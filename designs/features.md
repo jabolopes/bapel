@@ -195,28 +195,20 @@ In large multi-file modules (such as `bapel.compiler.codegen.cpp` with `CppPrint
 
 ---
 
-## 15. [Bug] Pointer Dereference + Field Projection (`(*p).field`) Copies the Struct Instead of Projecting In-Place
+## 15. In-Place Field Assignment (`s.field <- val` and `(*p).field <- val`)
 
-**Status:** Open (currently worked around using `SharedPtr` fields and `Ptr::set (p, set (*p) { ... })`).
+**Status:** Deferred (currently worked around using `Ptr::set (p, set (*p) { field = val })`).
 
 ### Problem
 
-In Bapel, dereferencing a pointer (`*p`) lowers to `Ptr::get(p)`, which returns `T` **by value** (a full copy of `*p`). As a result:
-1. **Field mutation via method call silently mutates a temporary:** `(*self).out.append s` copies `*self`, appends to the temporary copy's `out`, and discards it, leaving the original `self->out` unchanged.
-2. **Taking a pointer to a field (`&((*p).field)`) points to a temporary** rather than to the field inside `*p`.
-3. **Updating a single field requires copying the entire struct:** `Ptr::set (p, set (*p) { field = val })` instead of in-place `(*p).field <- val` (or `p.field <- val` with auto-deref).
+While `Ptr::get` already returns `A&` (so `(*p).field.method(...)` mutates `p->field` in place without copying), the assignment operator `<-` currently only accepts a plain variable identifier on the left-hand side (`x <- val`), not a field projection (`s.field <- val` or `(*p).field <- val`).
 
-### Motivation / Context (`CppPrinter.out`)
+As a result, updating a single field of a struct through a pointer (e.g. `idgen`, `last_term`, `position` in `CppPrinter`) requires copying the entire struct via `Ptr::set (p, set (*p) { field = val })`.
 
-In `bapel/compiler/codegen/cpp_printer.bpl`, `CppPrinter.out` had to be typed as `SharedPtr String` instead of `String` solely because `(*self).out.append s` would otherwise mutate a temporary copy, and `Ptr::set (self, set (*self) { out = ... })` on every write would copy the entire output buffer ($O(N^2)$).
+### Proposed Design
 
-Once this bug is fixed, `CppPrinter` should be simplified to:
-- Change `CppPrinter.out` from `SharedPtr String` back to `String`.
-- Replace `Ptr::set (p, set (*p) { ... })` updates throughout `bapel/compiler/codegen/cpp_*.bpl` with direct in-place field assignments.
-
-### Proposed Fix
-
-- Treat dereference + projection (`(*p).field`, `&((*p).field)`, `(*p).field.method(...)`, `(*p).field <- val`) as an lvalue projection that lowers to `p->field` (or `(&p->field)`) in C++ without calling `Ptr::get(p)` by value.
+- Extend the assignment grammar and typechecker to accept field projections on the LHS (`s.field <- val` and `(*p).field <- val`), lowering directly to `s.field = val` / `(*p).field = val` in C++.
+- Once supported, replace `Ptr::set (p, set (*p) { ... })` updates in `bapel/compiler/codegen/cpp_*.bpl` with direct field assignments.
 
 
 ---

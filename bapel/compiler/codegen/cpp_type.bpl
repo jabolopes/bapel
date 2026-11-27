@@ -413,8 +413,7 @@ pub fn sfinae_constraint(p: &CppPrinter, vk_var: &String, bound: &IrType) -> Str
     let temp: CppPrinter = CppPrinter::mk ((*p).mode, (*p).mod);
     let a: IrType = args.get ai;
     print_type (&temp, &a);
-    let temp_str: &String = temp.out.get ();
-    out.append (temp_str.view ());
+    out.append (temp.out.view ());
     ai <- ai + 1;
   }
   out.append ">) > 0)";

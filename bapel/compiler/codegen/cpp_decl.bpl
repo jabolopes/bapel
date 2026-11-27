@@ -743,5 +743,5 @@ pub fn print_module_content(p: &CppPrinter) -> () {
 pub fn print_module_to_string(mod_in: &IrTypedModule, mode: PrinterMode) -> String {
   let p: CppPrinter = CppPrinter::mk (mode, mod_in);
   print_module_content (&p);
-  *(p.out.get ())
+  p.out
 }
