@@ -69,12 +69,12 @@ functions {
   r:(Maybe 'a)
 }:(Maybe 'a)
   /* tests/testdata/in/variants.in:101-119 */pub fn mkOne() -> One {
-  (let v: One = (variant{One one = (1:(forall ['b] 'b) [i64]):i64}):One):One
+  (let v: One = (variant{One one = (1:(forall ['a] 'a) [i64]):i64}):One):One
   (let v1: i64 = (v:One.one):i64):i64
   (let v2: i64 = (v:One.0):i64):i64
   (let v3: i64 = (case v:One { one l -> l:i64 }):i64):i64
   (case v:One { one l -> l:i64 }):i64
-  (v:One <- (variant{One one = (2:(forall ['c] 'c) [i64]):i64}):One):One
+  (v:One <- (variant{One one = (2:(forall ['a] 'a) [i64]):i64}):One):One
   (let r: One = v:One):One
   r:One
 }:One

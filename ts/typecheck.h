@@ -20,69 +20,6 @@
 
 namespace ts {
 
-inline ::Context to_bapel_context(const Context& ctx) {
-  auto binds = ctx.list().collect();
-  ::Context bctx = ::inherents::Context::empty();
-  // binds is oldest-first; iterate in order so newest bindings are at the head of bctx.
-  for (const Binding& b : binds) {
-    switch (b.case_val) {
-      case BindCase::AliasBind:
-        if (b.alias) {
-          bctx = ::inherents::Context::add_bind_unchecked(
-              &bctx, ::inherents::Binding::new_alias(b.alias->name, b.alias->type));
-        }
-        break;
-      case BindCase::ConstBind:
-        if (b.const_data) {
-          bctx = ::inherents::Context::add_bind_unchecked(
-              &bctx, ::inherents::Binding::new_const(b.const_data->name, b.const_data->kind));
-        }
-        break;
-      case BindCase::ScopeBind:
-        if (b.scope) {
-          bctx = ::inherents::Context::add_bind_unchecked(
-              &bctx, ::inherents::Binding::new_scope(b.scope->level));
-        }
-        break;
-      case BindCase::TermDeclBind:
-        if (b.term_decl) {
-          bctx = ::inherents::Context::add_bind_unchecked(
-              &bctx, ::inherents::Binding::new_term_decl(b.term_decl->name, b.term_decl->type));
-        }
-        break;
-      case BindCase::TermDefBind:
-        if (b.term_def) {
-          bctx = ::inherents::Context::add_bind_unchecked(
-              &bctx, ::inherents::Binding::new_term_def(b.term_def->name, b.term_def->type));
-        }
-        break;
-      case BindCase::TypeParamBind:
-        if (b.type_param) {
-          bctx = ::inherents::Context::add_bind_unchecked(
-              &bctx, ::inherents::Binding::new_type_param(
-                  b.type_param->name, b.type_param->kind, b.type_param->bounds));
-        }
-        break;
-      case BindCase::TraitBind:
-        if (b.trait) {
-          bctx = ::inherents::Context::add_bind_unchecked(
-              &bctx, ::inherents::Binding::new_trait(
-                  b.trait->name, b.trait->type_params, b.trait->methods));
-        }
-        break;
-      case BindCase::TraitImplBind:
-        if (b.trait_impl) {
-          bctx = ::inherents::Context::add_bind_unchecked(
-              &bctx, ::inherents::Binding::new_trait_impl(
-                  b.trait_impl->type_params, b.trait_impl->trait_type,
-                  b.trait_impl->type_name, b.trait_impl->methods));
-        }
-        break;
-    }
-  }
-  return bctx;
-}
-
 class Typechecker {
  public:
   explicit Typechecker(Context context) : context_(std::move(context)) {}

@@ -7,7 +7,7 @@ decls {
 
 functions {
   /* tests/testdata/stlc/app_type.stlc.in:7-10 */fn typeApplicativeConst() -> () {
-  (1:(forall ['b] 'b) [i8]):i8
+  (1:(forall ['a] 'a) [i8]):i8
   ():()
 }:()
 }

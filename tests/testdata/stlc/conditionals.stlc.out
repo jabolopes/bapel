@@ -19,16 +19,16 @@ functions {
   /* tests/testdata/stlc/conditionals.stlc.in:13-36 */fn conditionals() -> () {
   true:bool
   false:bool
-  ((ifthen:(forall ['c] (bool, 'c) -> 'c) [bool]):((bool, bool) -> bool) (true:bool, {
+  ((ifthen:(forall ['a] (bool, 'a) -> 'a) [bool]):((bool, bool) -> bool) (true:bool, {
     true:bool
   }:bool):(bool, bool)):bool
-  ((ifthen:(forall ['e] (bool, 'e) -> 'e) [bool]):((bool, bool) -> bool) ((!:(bool -> bool) true:bool):bool, {
+  ((ifthen:(forall ['a] (bool, 'a) -> 'a) [bool]):((bool, bool) -> bool) ((!:(bool -> bool) true:bool):bool, {
     false:bool
   }:bool):(bool, bool)):bool
-  ((ifthen:(forall ['i] (bool, 'i) -> 'i) [bool]):((bool, bool) -> bool) (((==:(forall ['j] ('j, 'j) -> bool) [bool]):((bool, bool) -> bool) (true:bool, false:bool):(bool, bool)):bool, {
+  ((ifthen:(forall ['a] (bool, 'a) -> 'a) [bool]):((bool, bool) -> bool) (((==:(forall ['a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (true:bool, false:bool):(bool, bool)):bool, {
     false:bool
   }:bool):(bool, bool)):bool
-  ((ifelse:(forall ['n] (bool, 'n, 'n) -> 'n) [bool]):((bool, bool, bool) -> bool) (((==:(forall ['o] ('o, 'o) -> bool) [bool]):((bool, bool) -> bool) (true:bool, false:bool):(bool, bool)):bool, {
+  ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [bool]):((bool, bool, bool) -> bool) (((==:(forall ['a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (true:bool, false:bool):(bool, bool)):bool, {
     false:bool
   }:bool, {
     true:bool
@@ -45,30 +45,30 @@ functions {
   x:'a
 }:'a
   /* tests/testdata/stlc/conditionals.stlc.in:50-80 */fn conditionalsPolymorphic() -> bool {
-  ((ifelse:(forall ['d] (bool, 'd, 'd) -> 'd) [bool]):((bool, bool, bool) -> bool) (((id:(forall ['e] 'e -> 'e) [bool]):(bool -> bool) true:bool):bool, {
-    ((id:(forall ['f] 'f -> 'f) [bool]):(bool -> bool) true:bool):bool
+  ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [bool]):((bool, bool, bool) -> bool) (((id:(forall ['a] 'a -> 'a) [bool]):(bool -> bool) true:bool):bool, {
+    ((id:(forall ['a] 'a -> 'a) [bool]):(bool -> bool) true:bool):bool
   }:bool, {
-    ((id:(forall ['f] 'f -> 'f) [bool]):(bool -> bool) false:bool):bool
+    ((id:(forall ['a] 'a -> 'a) [bool]):(bool -> bool) false:bool):bool
   }:bool):(bool, bool, bool)):bool
-  ((ifelse:(forall ['i] (bool, 'i, 'i) -> 'i) [bool]):((bool, bool, bool) -> bool) (((id:(forall ['j] 'j -> 'j) [bool]):(bool -> bool) true:bool):bool, {
-    ((id:(forall ['k] 'k -> 'k) [bool]):(bool -> bool) true:bool):bool
+  ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [bool]):((bool, bool, bool) -> bool) (((id:(forall ['a] 'a -> 'a) [bool]):(bool -> bool) true:bool):bool, {
+    ((id:(forall ['a] 'a -> 'a) [bool]):(bool -> bool) true:bool):bool
   }:bool, {
-    ((id:(forall ['k] 'k -> 'k) [bool]):(bool -> bool) false:bool):bool
+    ((id:(forall ['a] 'a -> 'a) [bool]):(bool -> bool) false:bool):bool
   }:bool):(bool, bool, bool)):bool
-  ((ifelse:(forall ['o] (bool, 'o, 'o) -> 'o) [bool]):((bool, bool, bool) -> bool) ((((fconst:(forall ['q, 'r] ('q, 'r) -> 'q) [bool]):(forall ['r] (bool, 'r) -> bool) [()]):((bool, ()) -> bool) (true:bool, ():()):(bool, ())):bool, {
+  ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [bool]):((bool, bool, bool) -> bool) ((((fconst:(forall ['a, 'b] ('a, 'b) -> 'a) [bool]):(forall ['a] (bool, 'a) -> bool) [()]):((bool, ()) -> bool) (true:bool, ():()):(bool, ())):bool, {
     true:bool
   }:bool, {
     false:bool
   }:bool):(bool, bool, bool)):bool
-  ((ifelse:(forall ['ꞇ4] (bool, 'ꞇ4, 'ꞇ4) -> 'ꞇ4) [bool]):((bool, bool, bool) -> bool) ((((fconst:(forall ['ꞇ9, 'ꞇ10] ('ꞇ9, 'ꞇ10) -> 'ꞇ9) [bool]):(forall ['ꞇ13] (bool, 'ꞇ13) -> bool) [()]):((bool, ()) -> bool) (true:bool, ():()):(bool, ())):bool, {
+  ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [bool]):((bool, bool, bool) -> bool) ((((fconst:(forall ['a, 'b] ('a, 'b) -> 'a) [bool]):(forall ['a] (bool, 'a) -> bool) [()]):((bool, ()) -> bool) (true:bool, ():()):(bool, ())):bool, {
     true:bool
   }:bool, {
     false:bool
   }:bool):(bool, bool, bool)):bool
-  ((ifelse:(forall ['ꞇ91] (bool, 'ꞇ91, 'ꞇ91) -> 'ꞇ91) [bool]):((bool, bool, bool) -> bool) (((==:(forall ['ꞇ94] ('ꞇ94, 'ꞇ94) -> bool) [bool]):((bool, bool) -> bool) (((id:(forall ['ꞇ97] 'ꞇ97 -> 'ꞇ97) [bool]):(bool -> bool) true:bool):bool, ((id:(forall ['ꞇ100] 'ꞇ100 -> 'ꞇ100) [bool]):(bool -> bool) false:bool):bool):(bool, bool)):bool, {
-    ((==:(forall ['ꞇ103] ('ꞇ103, 'ꞇ103) -> bool) [bool]):((bool, bool) -> bool) (((id:(forall ['ꞇ106] 'ꞇ106 -> 'ꞇ106) [bool]):(bool -> bool) true:bool):bool, ((id:(forall ['ꞇ109] 'ꞇ109 -> 'ꞇ109) [bool]):(bool -> bool) false:bool):bool):(bool, bool)):bool
+  ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [bool]):((bool, bool, bool) -> bool) (((==:(forall ['a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (((id:(forall ['a] 'a -> 'a) [bool]):(bool -> bool) true:bool):bool, ((id:(forall ['a] 'a -> 'a) [bool]):(bool -> bool) false:bool):bool):(bool, bool)):bool, {
+    ((==:(forall ['a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (((id:(forall ['a] 'a -> 'a) [bool]):(bool -> bool) true:bool):bool, ((id:(forall ['a] 'a -> 'a) [bool]):(bool -> bool) false:bool):bool):(bool, bool)):bool
   }:bool, {
-    ((==:(forall ['ꞇ112] ('ꞇ112, 'ꞇ112) -> bool) [bool]):((bool, bool) -> bool) (((id:(forall ['ꞇ115] 'ꞇ115 -> 'ꞇ115) [bool]):(bool -> bool) false:bool):bool, ((id:(forall ['ꞇ118] 'ꞇ118 -> 'ꞇ118) [bool]):(bool -> bool) true:bool):bool):(bool, bool)):bool
+    ((==:(forall ['a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (((id:(forall ['a] 'a -> 'a) [bool]):(bool -> bool) false:bool):bool, ((id:(forall ['a] 'a -> 'a) [bool]):(bool -> bool) true:bool):bool):(bool, bool)):bool
   }:bool):(bool, bool, bool)):bool
 }:bool
 }

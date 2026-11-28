@@ -14,7 +14,7 @@ functions {
   x:i8
 }:i8
   /* tests/testdata/in/context3.in:13-16 */fn z() -> i16 {
-  (let x: i16 = (0:(forall ['b] 'b) [i16]):i16):i16
+  (let x: i16 = (0:(forall ['a] 'a) [i16]):i16):i16
   x:i16
 }:i16
 }

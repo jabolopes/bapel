@@ -380,20 +380,43 @@ impl IrType {
         if fa.param.var == *var_name {
           return *self;
         }
+        let target_captures: bool = match (*target).data {
+          var_t tv => tv == fa.param.var,
+          _ => false
+        };
+        let p_var: String = fa.param.var;
+        let p_bounds: Vector IrType = fa.param.bounds;
+        let body_t: IrType = *(fa.body.get ());
+        if target_captures {
+          let renamed: String = String::from_view (p_var.view ());
+          renamed.append "_";
+          let renamed_var: IrType = IrType::new_var renamed;
+          let rb: Vector IrType = Vector::mk [IrType] ();
+          let rbn: i64 = p_bounds.size ();
+          let rbi: i64 = 0;
+          for rbi < rbn {
+            let b: IrType = p_bounds.get rbi;
+            rb.push_back (IrType::substitute_var (&b, &p_var, &renamed_var));
+            rbi <- rbi + 1;
+          }
+          body_t <- IrType::substitute_var (&body_t, &p_var, &renamed_var);
+          p_var <- renamed;
+          p_bounds <- rb;
+        }
         let new_bounds: Vector IrType = Vector::mk [IrType] ();
-        let bn: i64 = fa.param.bounds.size ();
+        let bn: i64 = p_bounds.size ();
         let bi: i64 = 0;
         for bi < bn {
-          let b: IrType = fa.param.bounds.get bi;
+          let b: IrType = p_bounds.get bi;
           new_bounds.push_back (IrType::substitute_var (&b, var_name, target));
           bi <- bi + 1;
         }
         let new_param: TypeParam IrType = struct {
-          var = fa.param.var,
+          var = p_var,
           kind = fa.param.kind,
           bounds = new_bounds
         };
-        IrType::new_forall (new_param, IrType::substitute_var (fa.body.get (), var_name, target))
+        IrType::new_forall (new_param, IrType::substitute_var (&body_t, var_name, target))
       },
       lambda_t l => {
         if l.var == *var_name {

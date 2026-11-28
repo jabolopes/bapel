@@ -15,12 +15,12 @@ functions {
 }:bool
   /* tests/testdata/in/pattern_match.in:18-25 */pub fn color_code(c: Color) -> i64 {
   (case c:Color {
-      red u -> (1:(forall ['b] 'b) [i64]):i64
-      green u -> (2:(forall ['b] 'b) [i64]):i64
-      blue u -> (3:(forall ['b] 'b) [i64]):i64
-      _ -> (0:(forall ['b] 'b) [i64]):i64}):i64
+      red u -> (1:(forall ['a] 'a) [i64]):i64
+      green u -> (2:(forall ['a] 'a) [i64]):i64
+      blue u -> (3:(forall ['a] 'a) [i64]):i64
+      _ -> (0:(forall ['a] 'a) [i64]):i64}):i64
 }:i64
   /* tests/testdata/in/pattern_match.in:28-32 */pub fn always_zero(c: Color) -> i64 {
-  (case c:Color { _ -> (0:(forall ['b] 'b) [i64]):i64 }):i64
+  (case c:Color { _ -> (0:(forall ['a] 'a) [i64]):i64 }):i64
 }:i64
 }

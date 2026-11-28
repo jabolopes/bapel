@@ -10,7 +10,7 @@ decls {
 
 functions {
   /* tests/testdata/stlc/operators2.stlc.in:10-13 */fn hasTarget() -> bool {
-  (let t: i64 = (0:(forall ['b] 'b) [i64]):i64):i64
-  ((!=:(forall ['j] ('j, 'j) -> bool) [i64]):((i64, i64) -> bool) (t:i64, ((-:(forall ['k] ('k, 'k) -> 'k) [i64]):((i64, i64) -> i64) ((0:(forall ['l] 'l) [i64]):i64, (1:(forall ['m] 'm) [i64]):i64):(i64, i64)):i64):(i64, i64)):bool
+  (let t: i64 = (0:(forall ['a] 'a) [i64]):i64):i64
+  ((!=:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (t:i64, ((-:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) ((0:(forall ['a] 'a) [i64]):i64, (1:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64):(i64, i64)):bool
 }:bool
 }

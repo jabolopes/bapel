@@ -224,7 +224,7 @@ fn subtype_check_impl(
     },
     forall_t lf => match right.data {
       forall_t _ => {
-        let res: (Context, TypeParam IrType, IrType) = ctx.add_fresh_type (&right);
+        let res: (Context, TypeParam IrType, IrType) = ctx.add_fresh_forall_unique (&right);
         let new_ctx: Context = res.0;
         let tvar: TypeParam IrType = res.1;
         let right_body: IrType = res.2;

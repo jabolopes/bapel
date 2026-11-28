@@ -1,20 +1,20 @@
 in "tests/testdata/in/returns_bad1.in" in lines 4-12:
 expected type i8; got i32
-  unifying ^2382 and i32
-  inferring return x:i32
+  unifying ^23 and i32
+  inferring return x
   inferring {
-  return x:i32
+  return x
 }
-  inferring (((>:(forall ['f] ('f, 'f) -> bool) [^2372]):((^2372, ^2372) -> bool) (x:i32, (0:(forall ['g] 'g) [^2372]):i32):(i32, i32)):bool, {
-  return x:i32
+  inferring (> (x, 0), {
+  return x
 })
-  inferring ifthen:(forall ['c] (bool, 'c) -> ()) (((>:(forall ['f] ('f, 'f) -> bool) [^2372]):((^2372, ^2372) -> bool) (x:i32, (0:(forall ['g] 'g) [^2372]):i32):(i32, i32)):bool, {
-  return x:i32
+  inferring ifthen (> (x, 0), {
+  return x
 })
   inferring {
-  (let x: i32 = (0:(forall ['b] 'b) [i32]):i32):i32
-  ifthen:(forall ['c] (bool, 'c) -> ()) (((>:(forall ['f] ('f, 'f) -> bool) [^2372]):((^2372, ^2372) -> bool) (x:i32, (0:(forall ['g] 'g) [^2372]):i32):(i32, i32)):bool, {
-    return x:i32
-  })
+  let x: i32 = 0
+  ifthen (> (x, 0), {
+  return x
+})
   0
 }

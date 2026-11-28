@@ -387,11 +387,54 @@ impl Context {
   }
 
   fn gen_fresh_var_name(self: &Self) -> (String, i64) {
+    let alphabet: String = String::from_view "abcdefghijklmnopqrstuvwxyz";
+    let found: String = String::from_view "";
+    let i: i64 = 0;
+    for i < 26 && found.empty () {
+      let cand: String = alphabet.substr (i, 1);
+      if !self.contains_type_param (&cand) {
+        found <- cand;
+      }
+      i <- i + 1;
+    }
+    if !(found.empty ()) {
+      return (found, (*self).tvar_gen);
+    }
     let gen: i64 = (*self).tvar_gen;
     let name: String = String::from_view "ꞇ";
     let gs: String = i64_to_string gen;
     name.append (gs.view ());
     (name, gen + 1)
+  }
+
+  fn add_fresh_forall_unique(self: &Self, typ: &IrType) -> (Context, TypeParam IrType, IrType) {
+    match (*typ).data {
+      forall_t fa => {
+        let gen: i64 = (*self).tvar_gen;
+        let fresh_name: String = String::from_view "ꞇ";
+        let gs: String = i64_to_string gen;
+        fresh_name.append (gs.view ());
+        let fresh_var: IrType = IrType::new_var fresh_name;
+        let new_bounds: Vector IrType = Vector::mk [IrType] ();
+        let bn: i64 = fa.param.bounds.size ();
+        let bi: i64 = 0;
+        for bi < bn {
+          let b: IrType = fa.param.bounds.get bi;
+          new_bounds.push_back (b.substitute_var (&(fa.param.var), &fresh_var));
+          bi <- bi + 1;
+        }
+        let tp: TypeParam IrType = struct {
+          var = fresh_name,
+          kind = fa.param.kind,
+          bounds = new_bounds
+        };
+        let body: IrType = IrType::substitute_var (fa.body.get (), &(fa.param.var), &fresh_var);
+        let next_ctx: Context = self.add_bind_unchecked (Binding::new_type_param (tp.var, tp.kind, tp.bounds));
+        let next_ctx2: Context = set next_ctx { tvar_gen = gen + 1 };
+        (next_ctx2, tp, body)
+      },
+      _ => self.add_fresh_type typ
+    }
   }
 
   fn add_fresh_type(self: &Self, typ: &IrType) -> (Context, TypeParam IrType, IrType) {
@@ -455,5 +498,117 @@ impl Context {
         (*self, empty_tp, *typ)
       }
     }
+  }
+
+  fn lookup_method(self: &Self, receiver_type: &IrType, method_name: &String) -> (bool, String, IrType) {
+    let empty_t: IrType = IrType::new_tuple (Vector::mk [IrType] ());
+    let value_type: IrType = *receiver_type;
+    let peeling: bool = true;
+    for peeling {
+      let is_ptr: bool = match value_type.data {
+        app_t a => {
+          let bn: String = value_type.base_name ();
+          if bn.view () == "Ptr" {
+            value_type <- *(a.arg.get ());
+            true
+          } else {
+            false
+          }
+        },
+        _ => false
+      };
+      if !is_ptr { peeling <- false; }
+    }
+
+    let opt_mu: Optional String = lookup_mu_alias_name (self, &value_type);
+    if opt_mu.has_value () {
+      value_type <- IrType::new_name (opt_mu.get_value ());
+    }
+
+    let base_name: String = value_type.base_name ();
+    if !(base_name.empty ()) {
+      let inh_name: String = String::from_view (base_name.view ());
+      inh_name.append "::";
+      inh_name.append (method_name.view ());
+      let opt_t: Optional IrType = self.lookup_term (&inh_name);
+      if opt_t.has_value () {
+        return (true, inh_name, opt_t.get_value ());
+      }
+    }
+
+    match value_type.data {
+      var_t v => {
+        let opt_tp: Optional TypeParamBindData = self.lookup_type_param (&v);
+        if opt_tp.has_value () {
+          let tp: TypeParamBindData = opt_tp.get_value ();
+          let bn: i64 = tp.bounds.size ();
+          let bi: i64 = 0;
+          let found: bool = false;
+          let found_name: String = String::from_view "";
+          let found_type: IrType = empty_t;
+          for bi < bn && !found {
+            let b: IrType = tp.bounds.get bi;
+            let tname: String = b.base_name ();
+            if !(tname.empty ()) {
+              let tm_name: String = String::from_view (tname.view ());
+              tm_name.append "::";
+              tm_name.append (method_name.view ());
+              let opt_t: Optional IrType = self.lookup_term (&tm_name);
+              if opt_t.has_value () {
+                found <- true;
+                found_name <- tm_name;
+                found_type <- opt_t.get_value ();
+              }
+            }
+            bi <- bi + 1;
+          }
+          if found {
+            return (true, found_name, found_type);
+          }
+        }
+      },
+      _ => ()
+    }
+
+    let found: bool = false;
+    let found_name: String = String::from_view "";
+    let found_type: IrType = empty_t;
+    let cur: SharedPtr ContextNode = (*self).head;
+    for !(cur.is_null ()) && !found {
+      let node: &ContextNode = cur.get ();
+      match (*node).bind {
+        trait_impl_bind ti => {
+          let vars: Set String = Set::mk [String] ();
+          let n: i64 = ti.type_params.size ();
+          let i: i64 = 0;
+          for i < n {
+            let tp: TypeParam IrType = ti.type_params.get i;
+            vars.insert tp.var;
+            i <- i + 1;
+          }
+          let subs: Map String IrType = Map::mk [String, IrType] ();
+          if ts_match_type (&(ti.type_name), &value_type, &vars, &subs) {
+            let tname: String = ti.trait_type.base_name ();
+            if !(tname.empty ()) {
+              let tm_name: String = String::from_view (tname.view ());
+              tm_name.append "::";
+              tm_name.append (method_name.view ());
+              let opt_t: Optional IrType = self.lookup_term (&tm_name);
+              if opt_t.has_value () {
+                found <- true;
+                found_name <- tm_name;
+                found_type <- opt_t.get_value ();
+              }
+            }
+          }
+        },
+        _ => ()
+      }
+      cur <- (*node).next;
+    }
+    if found {
+      return (true, found_name, found_type);
+    }
+    (false, String::from_view "", empty_t)
   }
 }

@@ -15,10 +15,10 @@ functions {
   x:'a
 }:'a
   /* tests/testdata/stlc/polymorphism.stlc.in:14-16 */fn callPolymorphic() -> () {
-  ((print:(forall ['b] 'b -> ()) [i8]):(i8 -> ()) (1:(forall ['c] 'c) [i8]):i8):()
+  ((print:(forall ['a] 'a -> ()) [i8]):(i8 -> ()) (1:(forall ['a] 'a) [i8]):i8):()
 }:()
   /* tests/testdata/stlc/polymorphism.stlc.in:18-21 */fn functionSubtyping() -> () {
-  (let id2: i8 -> i8 = (id:(forall ['b] 'b -> 'b) [i8]):(i8 -> i8)):(i8 -> i8)
+  (let id2: i8 -> i8 = (id:(forall ['a] 'a -> 'a) [i8]):(i8 -> i8)):(i8 -> i8)
   ():()
 }:()
 }

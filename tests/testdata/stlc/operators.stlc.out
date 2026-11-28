@@ -22,31 +22,31 @@ decls {
 
 functions {
   /* tests/testdata/stlc/operators.stlc.in:26-58 */fn operators() -> bool {
-  (let x: i8 = (0:(forall ['b] 'b) [i8]):i8):i8
+  (let x: i8 = (0:(forall ['a] 'a) [i8]):i8):i8
   (let y: bool = true:bool):bool
   (||:((bool, bool) -> bool) (y:bool, y:bool):(bool, bool)):bool
   (&&:((bool, bool) -> bool) (y:bool, y:bool):(bool, bool)):bool
-  ((!=:(forall ['d] ('d, 'd) -> bool) [i8]):((i8, i8) -> bool) (x:i8, x:i8):(i8, i8)):bool
-  ((==:(forall ['f] ('f, 'f) -> bool) [i8]):((i8, i8) -> bool) (x:i8, x:i8):(i8, i8)):bool
-  ((>:(forall ['h] ('h, 'h) -> bool) [i8]):((i8, i8) -> bool) (x:i8, x:i8):(i8, i8)):bool
-  ((>=:(forall ['j] ('j, 'j) -> bool) [i8]):((i8, i8) -> bool) (x:i8, x:i8):(i8, i8)):bool
-  ((<:(forall ['l] ('l, 'l) -> bool) [i8]):((i8, i8) -> bool) (x:i8, x:i8):(i8, i8)):bool
-  ((<=:(forall ['n] ('n, 'n) -> bool) [i8]):((i8, i8) -> bool) (x:i8, x:i8):(i8, i8)):bool
-  ((+:(forall ['q] ('q, 'q) -> 'q) [i8]):((i8, i8) -> i8) (x:i8, (1:(forall ['r] 'r) [i8]):i8):(i8, i8)):i8
-  ((-:(forall ['u] ('u, 'u) -> 'u) [i8]):((i8, i8) -> i8) (x:i8, (1:(forall ['v] 'v) [i8]):i8):(i8, i8)):i8
-  ((*:(forall ['y] ('y, 'y) -> 'y) [i8]):((i8, i8) -> i8) (x:i8, (1:(forall ['z] 'z) [i8]):i8):(i8, i8)):i8
-  ((/:(forall ['ꞇ127] ('ꞇ127, 'ꞇ127) -> 'ꞇ127) [i8]):((i8, i8) -> i8) (x:i8, (1:(forall ['ꞇ130] 'ꞇ130) [i8]):i8):(i8, i8)):i8
+  ((!=:(forall ['a] ('a, 'a) -> bool) [i8]):((i8, i8) -> bool) (x:i8, x:i8):(i8, i8)):bool
+  ((==:(forall ['a] ('a, 'a) -> bool) [i8]):((i8, i8) -> bool) (x:i8, x:i8):(i8, i8)):bool
+  ((>:(forall ['a] ('a, 'a) -> bool) [i8]):((i8, i8) -> bool) (x:i8, x:i8):(i8, i8)):bool
+  ((>=:(forall ['a] ('a, 'a) -> bool) [i8]):((i8, i8) -> bool) (x:i8, x:i8):(i8, i8)):bool
+  ((<:(forall ['a] ('a, 'a) -> bool) [i8]):((i8, i8) -> bool) (x:i8, x:i8):(i8, i8)):bool
+  ((<=:(forall ['a] ('a, 'a) -> bool) [i8]):((i8, i8) -> bool) (x:i8, x:i8):(i8, i8)):bool
+  ((+:(forall ['a] ('a, 'a) -> 'a) [i8]):((i8, i8) -> i8) (x:i8, (1:(forall ['a] 'a) [i8]):i8):(i8, i8)):i8
+  ((-:(forall ['a] ('a, 'a) -> 'a) [i8]):((i8, i8) -> i8) (x:i8, (1:(forall ['a] 'a) [i8]):i8):(i8, i8)):i8
+  ((*:(forall ['a] ('a, 'a) -> 'a) [i8]):((i8, i8) -> i8) (x:i8, (1:(forall ['a] 'a) [i8]):i8):(i8, i8)):i8
+  ((/:(forall ['a] ('a, 'a) -> 'a) [i8]):((i8, i8) -> i8) (x:i8, (1:(forall ['a] 'a) [i8]):i8):(i8, i8)):i8
   (!:(bool -> bool) y:bool):bool
-  ((!=:(forall ['ꞇ133] ('ꞇ133, 'ꞇ133) -> bool) [i8]):((i8, i8) -> bool) ((1:(forall ['ꞇ136] 'ꞇ136) [i8]):i8, (2:(forall ['ꞇ139] 'ꞇ139) [i8]):i8):(i8, i8)):bool
-  ((==:(forall ['ꞇ142] ('ꞇ142, 'ꞇ142) -> bool) [i8]):((i8, i8) -> bool) ((1:(forall ['ꞇ145] 'ꞇ145) [i8]):i8, (2:(forall ['ꞇ148] 'ꞇ148) [i8]):i8):(i8, i8)):bool
-  ((>:(forall ['ꞇ151] ('ꞇ151, 'ꞇ151) -> bool) [i8]):((i8, i8) -> bool) ((1:(forall ['ꞇ154] 'ꞇ154) [i8]):i8, (2:(forall ['ꞇ157] 'ꞇ157) [i8]):i8):(i8, i8)):bool
-  ((>=:(forall ['ꞇ160] ('ꞇ160, 'ꞇ160) -> bool) [i8]):((i8, i8) -> bool) ((1:(forall ['ꞇ163] 'ꞇ163) [i8]):i8, (2:(forall ['ꞇ166] 'ꞇ166) [i8]):i8):(i8, i8)):bool
-  ((<:(forall ['ꞇ169] ('ꞇ169, 'ꞇ169) -> bool) [i8]):((i8, i8) -> bool) ((1:(forall ['ꞇ172] 'ꞇ172) [i8]):i8, (2:(forall ['ꞇ175] 'ꞇ175) [i8]):i8):(i8, i8)):bool
-  ((<=:(forall ['ꞇ178] ('ꞇ178, 'ꞇ178) -> bool) [i8]):((i8, i8) -> bool) ((1:(forall ['ꞇ181] 'ꞇ181) [i8]):i8, (2:(forall ['ꞇ184] 'ꞇ184) [i8]):i8):(i8, i8)):bool
-  ((+:(forall ['ꞇ187] ('ꞇ187, 'ꞇ187) -> 'ꞇ187) [i8]):((i8, i8) -> i8) ((1:(forall ['ꞇ190] 'ꞇ190) [i8]):i8, (2:(forall ['ꞇ193] 'ꞇ193) [i8]):i8):(i8, i8)):i8
-  ((-:(forall ['ꞇ196] ('ꞇ196, 'ꞇ196) -> 'ꞇ196) [i8]):((i8, i8) -> i8) ((1:(forall ['ꞇ199] 'ꞇ199) [i8]):i8, (2:(forall ['ꞇ202] 'ꞇ202) [i8]):i8):(i8, i8)):i8
-  ((*:(forall ['ꞇ205] ('ꞇ205, 'ꞇ205) -> 'ꞇ205) [i8]):((i8, i8) -> i8) ((1:(forall ['ꞇ208] 'ꞇ208) [i8]):i8, (2:(forall ['ꞇ211] 'ꞇ211) [i8]):i8):(i8, i8)):i8
-  ((/:(forall ['ꞇ214] ('ꞇ214, 'ꞇ214) -> 'ꞇ214) [i8]):((i8, i8) -> i8) ((1:(forall ['ꞇ217] 'ꞇ217) [i8]):i8, (2:(forall ['ꞇ220] 'ꞇ220) [i8]):i8):(i8, i8)):i8
+  ((!=:(forall ['a] ('a, 'a) -> bool) [i8]):((i8, i8) -> bool) ((1:(forall ['a] 'a) [i8]):i8, (2:(forall ['a] 'a) [i8]):i8):(i8, i8)):bool
+  ((==:(forall ['a] ('a, 'a) -> bool) [i8]):((i8, i8) -> bool) ((1:(forall ['a] 'a) [i8]):i8, (2:(forall ['a] 'a) [i8]):i8):(i8, i8)):bool
+  ((>:(forall ['a] ('a, 'a) -> bool) [i8]):((i8, i8) -> bool) ((1:(forall ['a] 'a) [i8]):i8, (2:(forall ['a] 'a) [i8]):i8):(i8, i8)):bool
+  ((>=:(forall ['a] ('a, 'a) -> bool) [i8]):((i8, i8) -> bool) ((1:(forall ['a] 'a) [i8]):i8, (2:(forall ['a] 'a) [i8]):i8):(i8, i8)):bool
+  ((<:(forall ['a] ('a, 'a) -> bool) [i8]):((i8, i8) -> bool) ((1:(forall ['a] 'a) [i8]):i8, (2:(forall ['a] 'a) [i8]):i8):(i8, i8)):bool
+  ((<=:(forall ['a] ('a, 'a) -> bool) [i8]):((i8, i8) -> bool) ((1:(forall ['a] 'a) [i8]):i8, (2:(forall ['a] 'a) [i8]):i8):(i8, i8)):bool
+  ((+:(forall ['a] ('a, 'a) -> 'a) [i8]):((i8, i8) -> i8) ((1:(forall ['a] 'a) [i8]):i8, (2:(forall ['a] 'a) [i8]):i8):(i8, i8)):i8
+  ((-:(forall ['a] ('a, 'a) -> 'a) [i8]):((i8, i8) -> i8) ((1:(forall ['a] 'a) [i8]):i8, (2:(forall ['a] 'a) [i8]):i8):(i8, i8)):i8
+  ((*:(forall ['a] ('a, 'a) -> 'a) [i8]):((i8, i8) -> i8) ((1:(forall ['a] 'a) [i8]):i8, (2:(forall ['a] 'a) [i8]):i8):(i8, i8)):i8
+  ((/:(forall ['a] ('a, 'a) -> 'a) [i8]):((i8, i8) -> i8) ((1:(forall ['a] 'a) [i8]):i8, (2:(forall ['a] 'a) [i8]):i8):(i8, i8)):i8
   (||:((bool, bool) -> bool) (true:bool, true:bool):(bool, bool)):bool
   (&&:((bool, bool) -> bool) (true:bool, true:bool):(bool, bool)):bool
   (!:(bool -> bool) true:bool):bool

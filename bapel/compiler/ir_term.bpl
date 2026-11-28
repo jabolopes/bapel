@@ -318,4 +318,178 @@ impl IrTerm {
     }
     (tvars, args, cur)
   }
+
+  fn to_string(self: &Self) -> String {
+    let s: String = match (*self).data {
+      app_term c => {
+        let out: String = IrTerm::to_string (c.fun.get ());
+        out.append " ";
+        let a: String = IrTerm::to_string (c.arg.get ());
+        out.append (a.view ());
+        out
+      },
+      app_type c => {
+        let out: String = IrTerm::to_string (c.fun.get ());
+        out.append " [";
+        let a: String = c.arg.to_string ();
+        out.append (a.view ());
+        out.append "]";
+        out
+      },
+      assign c => {
+        let out: String = IrTerm::to_string (c.ret.get ());
+        out.append " <- ";
+        let a: String = IrTerm::to_string (c.arg.get ());
+        out.append (a.view ());
+        out
+      },
+      block terms => {
+        let out: String = String::from_view "{\n";
+        let n: i64 = terms.size ();
+        let i: i64 = 0;
+        for i < n {
+          let t: IrTerm = terms.get i;
+          out.append "  ";
+          let ts: String = t.to_string ();
+          out.append (ts.view ());
+          out.append "\n";
+          i <- i + 1;
+        }
+        out.append "}";
+        out
+      },
+      const_t lit => match lit {
+        int_lit v => i64_to_string v,
+        float_lit _ => String::from_view "<float>",
+        rune_lit v => v,
+        str_lit v => v
+      },
+      injection c => {
+        let out: String = String::from_view "variant{";
+        let vt: String = c.variant_type.to_string ();
+        out.append (vt.view ());
+        out.append " ";
+        out.append (c.tag.view ());
+        out.append " = ";
+        let vs: String = IrTerm::to_string (c.value.get ());
+        out.append (vs.view ());
+        out.append "}";
+        out
+      },
+      lambda c => {
+        let out: String = String::from_view "\\(";
+        out.append (c.arg.id.view ());
+        out.append ": ";
+        let at: String = c.arg.typ.to_string ();
+        out.append (at.view ());
+        out.append ") -> ";
+        let bs: String = IrTerm::to_string (c.body.get ());
+        out.append (bs.view ());
+        out
+      },
+      let_t c => {
+        let out: String = String::from_view "let ";
+        out.append (c.var.view ());
+        if c.var_type.has_value () {
+          out.append ": ";
+          let vt: IrType = c.var_type.get_value ();
+          let vts: String = vt.to_string ();
+          out.append (vts.view ());
+        }
+        out.append " = ";
+        let vs: String = IrTerm::to_string (c.value.get ());
+        out.append (vs.view ());
+        out
+      },
+      match_t c => {
+        let out: String = String::from_view "case ";
+        let ts: String = IrTerm::to_string (c.term.get ());
+        out.append (ts.view ());
+        out.append " {";
+        let n: i64 = c.arms.size ();
+        let i: i64 = 0;
+        for i < n {
+          let arm: MatchArm IrTerm = c.arms.get i;
+          out.append "\n  ";
+          out.append (arm.tag.view ());
+          out.append " ";
+          out.append (arm.arg.view ());
+          out.append " -> ";
+          let bs: String = IrTerm::to_string (arm.body.get ());
+          out.append (bs.view ());
+          i <- i + 1;
+        }
+        out.append "}";
+        out
+      },
+      projection c => {
+        let out: String = IrTerm::to_string (c.term.get ());
+        out.append ".";
+        out.append (c.label.view ());
+        out
+      },
+      return_t expr => {
+        let out: String = String::from_view "return ";
+        let es: String = IrTerm::to_string (expr.get ());
+        out.append (es.view ());
+        out
+      },
+      set_t c => {
+        let out: String = String::from_view "set ";
+        let ts: String = IrTerm::to_string (c.term.get ());
+        out.append (ts.view ());
+        out
+      },
+      struct_t values => {
+        let out: String = String::from_view "struct{";
+        let n: i64 = values.size ();
+        let i: i64 = 0;
+        for i < n {
+          if i > 0 { out.append ", "; }
+          let lv: LabelValue IrTerm = values.get i;
+          out.append (lv.label.view ());
+          out.append " = ";
+          let vs: String = IrTerm::to_string (lv.value.get ());
+          out.append (vs.view ());
+          i <- i + 1;
+        }
+        out.append "}";
+        out
+      },
+      tuple_t elems => {
+        let out: String = String::from_view "(";
+        let n: i64 = elems.size ();
+        let i: i64 = 0;
+        for i < n {
+          if i > 0 { out.append ", "; }
+          let e: IrTerm = elems.get i;
+          let es: String = e.to_string ();
+          out.append (es.view ());
+          i <- i + 1;
+        }
+        out.append ")";
+        out
+      },
+      type_abs c => {
+        let out: String = String::from_view "/\\'";
+        out.append (c.param.var.view ());
+        out.append ". ";
+        let bs: String = IrTerm::to_string (c.body.get ());
+        out.append (bs.view ());
+        out
+      },
+      var_t id => id
+    };
+    if (*self).typ.has_value () {
+      let t: IrType = (*self).typ.get_value ();
+      let ts: String = t.to_string ();
+      let out: String = String::from_view "(";
+      out.append (s.view ());
+      out.append ":";
+      out.append (ts.view ());
+      out.append ")";
+      return out;
+    }
+    s
+  }
 }

@@ -9,5 +9,6 @@ impls {
   "ts/subtype.bpl"
   "ts/unify.bpl"
   "ts/solver.bpl"
+  "ts/inferencer.bpl"
   "ts/typecheck.bpl"
 }

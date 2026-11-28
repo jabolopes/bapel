@@ -18,48 +18,48 @@ decls {
 
 functions {
   /* tests/testdata/stlc/tuple.stlc.in:9-11 */fn mkTuple1() -> (i8, i16) {
-  ((1:(forall ['b] 'b) [i8]):i8, (2:(forall ['c] 'c) [i16]):i16):(i8, i16)
+  ((1:(forall ['a] 'a) [i8]):i8, (2:(forall ['a] 'a) [i16]):i16):(i8, i16)
 }:(i8, i16)
   /* tests/testdata/stlc/tuple.stlc.in:13-15 */fn mkTuple2() -> (i8, i16) {
-  ((1:(forall ['b] 'b) [i8]):i8, (2:(forall ['c] 'c) [i16]):i16):(i8, i16)
+  ((1:(forall ['a] 'a) [i8]):i8, (2:(forall ['a] 'a) [i16]):i16):(i8, i16)
 }:(i8, i16)
   /* tests/testdata/stlc/tuple.stlc.in:17-29 */fn mkTuple3() -> (i8, i16) {
-  (let r1: (i8, i16) = ((1:(forall ['b] 'b) [i8]):i8, (2:(forall ['c] 'c) [i16]):i16):(i8, i16)):(i8, i16)
-  (let r2: (i8, i16) = ((1:(forall ['d] 'd) [i8]):i8, (2:(forall ['e] 'e) [i16]):i16):(i8, i16)):(i8, i16)
+  (let r1: (i8, i16) = ((1:(forall ['a] 'a) [i8]):i8, (2:(forall ['a] 'a) [i16]):i16):(i8, i16)):(i8, i16)
+  (let r2: (i8, i16) = ((1:(forall ['a] 'a) [i8]):i8, (2:(forall ['a] 'a) [i16]):i16):(i8, i16)):(i8, i16)
   (let x: i8 = (r1:(i8, i16).0):i8):i8
   (let y: i16 = (r1:(i8, i16).1):i16):i16
-  set r1:(i8, i16) {0 = (3:(forall ['f] 'f) [i8]):i8, 1 = (4:(forall ['g] 'g) [i16]):i16}:(i8, i16)
-  (r1:(i8, i16) <- set r1:(i8, i16) {0 = (3:(forall ['h] 'h) [i8]):i8, 1 = (4:(forall ['i] 'i) [i16]):i16}:(i8, i16)):(i8, i16)
+  set r1:(i8, i16) {0 = (3:(forall ['a] 'a) [i8]):i8, 1 = (4:(forall ['a] 'a) [i16]):i16}:(i8, i16)
+  (r1:(i8, i16) <- set r1:(i8, i16) {0 = (3:(forall ['a] 'a) [i8]):i8, 1 = (4:(forall ['a] 'a) [i16]):i16}:(i8, i16)):(i8, i16)
   (let r: (i8, i16) = r1:(i8, i16)):(i8, i16)
   r1:(i8, i16)
 }:(i8, i16)
   /* tests/testdata/stlc/tuple.stlc.in:33-35 */fn mkPoint1() -> Point {
-  ((1:(forall ['b] 'b) [i8]):i8, (2:(forall ['c] 'c) [i16]):i16):(i8, i16)
+  ((1:(forall ['a] 'a) [i8]):i8, (2:(forall ['a] 'a) [i16]):i16):(i8, i16)
 }:(i8, i16)
   /* tests/testdata/stlc/tuple.stlc.in:37-39 */fn mkPoint2() -> Point {
-  ((1:(forall ['b] 'b) [i8]):i8, (2:(forall ['c] 'c) [i16]):i16):(i8, i16)
+  ((1:(forall ['a] 'a) [i8]):i8, (2:(forall ['a] 'a) [i16]):i16):(i8, i16)
 }:(i8, i16)
   /* tests/testdata/stlc/tuple.stlc.in:41-53 */fn mkPoint3() -> Point {
-  (let r1: Point = ((1:(forall ['b] 'b) [i8]):i8, (2:(forall ['c] 'c) [i16]):i16):(i8, i16)):Point
-  (let r2: Point = ((1:(forall ['d] 'd) [i8]):i8, (2:(forall ['e] 'e) [i16]):i16):(i8, i16)):Point
+  (let r1: Point = ((1:(forall ['a] 'a) [i8]):i8, (2:(forall ['a] 'a) [i16]):i16):(i8, i16)):Point
+  (let r2: Point = ((1:(forall ['a] 'a) [i8]):i8, (2:(forall ['a] 'a) [i16]):i16):(i8, i16)):Point
   (let x: i8 = (r1:Point.0):i8):i8
   (let y: i16 = (r1:Point.1):i16):i16
-  set r1:Point {0 = (3:(forall ['f] 'f) [i8]):i8, 1 = (4:(forall ['g] 'g) [i16]):i16}:Point
-  (r1:Point <- set r1:Point {0 = (3:(forall ['h] 'h) [i8]):i8, 1 = (4:(forall ['i] 'i) [i16]):i16}:Point):Point
+  set r1:Point {0 = (3:(forall ['a] 'a) [i8]):i8, 1 = (4:(forall ['a] 'a) [i16]):i16}:Point
+  (r1:Point <- set r1:Point {0 = (3:(forall ['a] 'a) [i8]):i8, 1 = (4:(forall ['a] 'a) [i16]):i16}:Point):Point
   (let r: Point = r1:Point):Point
   r1:Point
 }:Point
   /* tests/testdata/stlc/tuple.stlc.in:55-59 */fn mkPolymorphicTuple1() -> () {
-  (1:(forall ['b] 'b), 2:(forall ['c] 'c)):(forall ['c, 'd] ('c, 'd))
-  ((1:(forall ['d] 'd), 2:(forall ['e] 'e)):(forall ['e, 'f] ('e, 'f)), (3:(forall ['f] 'f), 4:(forall ['g] 'g)):(forall ['g, 'h] ('g, 'h))):(forall ['g, 'h, 'i, 'j] (('g, 'h), ('i, 'j)))
+  (1:(forall ['a] 'a), 2:(forall ['a] 'a)):(forall ['a, 'b] ('a, 'b))
+  ((1:(forall ['a] 'a), 2:(forall ['a] 'a)):(forall ['a, 'b] ('a, 'b)), (3:(forall ['a] 'a), 4:(forall ['a] 'a)):(forall ['a, 'b] ('a, 'b))):(forall ['a, 'b, 'c, 'd] (('a, 'b), ('c, 'd)))
   ():()
 }:()
   /* tests/testdata/stlc/tuple.stlc.in:61-64 */fn mkPolymorphicTuple2['a ∗](x: 'a) -> () {
-  mkPol:(forall ['d, 'e] 'd -> ('d, 'e))
+  mkPol:(forall ['b, 'c] 'b -> ('b, 'c))
   ():()
 }:()
   /* tests/testdata/stlc/tuple.stlc.in:66-69 */fn mkPolymorphicTuple3['a ∗](x: 'a) -> () {
-  (let t: ('a, i8) = (((mkPol:(forall ['d, 'e] 'd -> ('d, 'e)) ['a]):(forall ['e] 'a -> ('a, 'e)) [i8]):('a -> ('a, i8)) x:'a):('a, i8)):('a, i8)
+  (let t: ('a, i8) = (((mkPol:(forall ['b, 'c] 'b -> ('b, 'c)) ['a]):(forall ['b] 'a -> ('a, 'b)) [i8]):('a -> ('a, i8)) x:'a):('a, i8)):('a, i8)
   ():()
 }:()
 }
