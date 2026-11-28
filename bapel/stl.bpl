@@ -161,6 +161,9 @@ impl ['a] (Vector 'a) {
   fn push_back(v: &Self, val: 'a) -> () {
     VectorImpl::push_back (v, val)
   }
+  fn pop_back(v: &Self) -> () {
+    VectorImpl::pop_back v
+  }
   fn size(v: &Self) -> i64 {
     VectorImpl::size v
   }

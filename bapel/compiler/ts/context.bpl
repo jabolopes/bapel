@@ -1,0 +1,472 @@
+implements bapel.compiler.ts
+
+imports {
+  bapel.core
+  bapel.stl
+  bapel.compiler.ir
+}
+
+pub fn ts_match_type(
+  pattern: &IrType,
+  target: &IrType,
+  vars: &Set String,
+  subs: &Map String IrType
+) -> bool {
+  match (*pattern).data {
+    var_t pv => {
+      if vars.contains (&pv) {
+        let opt_s: Optional IrType = subs.get (&pv);
+        if opt_s.has_value () {
+          let existing: IrType = opt_s.get_value ();
+          return existing.equals target;
+        }
+        subs.insert (pv, *target);
+        return true;
+      }
+      match (*target).data {
+        var_t tv => pv == tv,
+        _ => false
+      }
+    },
+    name_t pn => match (*target).data {
+      name_t tn => pn == tn,
+      _ => false
+    },
+    mu_t pm => match (*target).data {
+      mu_t tm => {
+        if !ir_kind_equals (&(pm.kind), &(tm.kind)) { return false; }
+        let mu_name: String = String::from_view "__mu";
+        let mu_var: IrType = IrType::new_var mu_name;
+        let p_body: IrType = IrType::substitute_var (pm.body.get (), &(pm.var), &mu_var);
+        let t_body: IrType = IrType::substitute_var (tm.body.get (), &(tm.var), &mu_var);
+        ts_match_type (&p_body, &t_body, vars, subs)
+      },
+      _ => false
+    },
+    app_t pa => match (*target).data {
+      app_t ta => {
+        if !ts_match_type (pa.fun.get (), ta.fun.get (), vars, subs) { return false; }
+        ts_match_type (pa.arg.get (), ta.arg.get (), vars, subs)
+      },
+      _ => false
+    },
+    tuple_t pe => match (*target).data {
+      tuple_t te => {
+        let n: i64 = pe.size ();
+        if n != te.size () { return false; }
+        let i: i64 = 0;
+        let ok: bool = true;
+        for i < n && ok {
+          let a: IrType = pe.get i;
+          let b: IrType = te.get i;
+          if !ts_match_type (&a, &b, vars, subs) {
+            ok <- false;
+          }
+          i <- i + 1;
+        }
+        ok
+      },
+      _ => false
+    },
+    struct_t pf => match (*target).data {
+      struct_t tf => {
+        let n: i64 = pf.size ();
+        if n != tf.size () { return false; }
+        let i: i64 = 0;
+        let ok: bool = true;
+        for i < n && ok {
+          let a: NamedType IrType = pf.get i;
+          let b: NamedType IrType = tf.get i;
+          if a.id != b.id || !ts_match_type (a.typ.get (), b.typ.get (), vars, subs) {
+            ok <- false;
+          }
+          i <- i + 1;
+        }
+        ok
+      },
+      _ => false
+    },
+    fun_t pf => match (*target).data {
+      fun_t tf => {
+        if !ts_match_type (pf.arg.get (), tf.arg.get (), vars, subs) { return false; }
+        ts_match_type (pf.ret.get (), tf.ret.get (), vars, subs)
+      },
+      _ => false
+    },
+    _ => pattern.equals target
+  }
+}
+
+pub type ContextNode = struct {
+  bind: Binding,
+  next: SharedPtr ContextNode
+}
+
+pub type Context = struct {
+  head: SharedPtr ContextNode,
+  size_val: i64,
+  tvar_gen: i64
+}
+
+impl Context {
+  fn empty() -> Context {
+    struct {
+      head = SharedPtr::null [ContextNode] (),
+      size_val = 0,
+      tvar_gen = 0
+    }
+  }
+
+  fn is_empty(self: &Self) -> bool {
+    (*self).head.is_null ()
+  }
+
+  fn size(self: &Self) -> i64 {
+    (*self).size_val
+  }
+
+  fn add_bind_unchecked(self: &Self, b: Binding) -> Context {
+    let node: ContextNode = struct {
+      bind = b,
+      next = (*self).head
+    };
+    struct {
+      head = SharedPtr::make_shared [ContextNode] node,
+      size_val = (*self).size_val + 1,
+      tvar_gen = (*self).tvar_gen
+    }
+  }
+
+  fn lookup_alias(self: &Self, name: &String) -> Optional AliasBindData {
+    let res: Optional AliasBindData = Optional::none [AliasBindData] ();
+    let cur: SharedPtr ContextNode = (*self).head;
+    for !(cur.is_null ()) && !(res.has_value ()) {
+      let node: &ContextNode = cur.get ();
+      match (*node).bind {
+        alias_bind ad => {
+          if ad.name == *name {
+            res <- Optional::make_optional [AliasBindData] ad;
+          }
+        },
+        _ => ()
+      }
+      cur <- (*node).next;
+    }
+    res
+  }
+
+  fn contains_alias(self: &Self, name: &String) -> bool {
+    let opt: Optional AliasBindData = self.lookup_alias name;
+    opt.has_value ()
+  }
+
+  fn lookup_const(self: &Self, name: &String) -> Optional ConstBindData {
+    let res: Optional ConstBindData = Optional::none [ConstBindData] ();
+    let cur: SharedPtr ContextNode = (*self).head;
+    for !(cur.is_null ()) && !(res.has_value ()) {
+      let node: &ContextNode = cur.get ();
+      match (*node).bind {
+        const_bind cd => {
+          if cd.name == *name {
+            res <- Optional::make_optional [ConstBindData] cd;
+          }
+        },
+        _ => ()
+      }
+      cur <- (*node).next;
+    }
+    res
+  }
+
+  fn contains_const(self: &Self, name: &String) -> bool {
+    let opt: Optional ConstBindData = self.lookup_const name;
+    opt.has_value ()
+  }
+
+  fn lookup_trait(self: &Self, name: &String) -> Optional TraitBindData {
+    let res: Optional TraitBindData = Optional::none [TraitBindData] ();
+    let cur: SharedPtr ContextNode = (*self).head;
+    for !(cur.is_null ()) && !(res.has_value ()) {
+      let node: &ContextNode = cur.get ();
+      match (*node).bind {
+        trait_bind td => {
+          if td.name == *name {
+            res <- Optional::make_optional [TraitBindData] td;
+          }
+        },
+        _ => ()
+      }
+      cur <- (*node).next;
+    }
+    res
+  }
+
+  fn contains_trait(self: &Self, name: &String) -> bool {
+    let opt: Optional TraitBindData = self.lookup_trait name;
+    opt.has_value ()
+  }
+
+  fn lookup_type_param(self: &Self, tvar: &String) -> Optional TypeParamBindData {
+    let res: Optional TypeParamBindData = Optional::none [TypeParamBindData] ();
+    let cur: SharedPtr ContextNode = (*self).head;
+    for !(cur.is_null ()) && !(res.has_value ()) {
+      let node: &ContextNode = cur.get ();
+      match (*node).bind {
+        type_param_bind tp => {
+          if tp.name == *tvar {
+            res <- Optional::make_optional [TypeParamBindData] tp;
+          }
+        },
+        _ => ()
+      }
+      cur <- (*node).next;
+    }
+    res
+  }
+
+  fn contains_type_param(self: &Self, tvar: &String) -> bool {
+    let opt: Optional TypeParamBindData = self.lookup_type_param tvar;
+    opt.has_value ()
+  }
+
+  fn contains_type_param_in_scope(self: &Self, tvar: &String) -> bool {
+    let found: bool = false;
+    let done: bool = false;
+    let cur: SharedPtr ContextNode = (*self).head;
+    for !(cur.is_null ()) && !done {
+      let node: &ContextNode = cur.get ();
+      match (*node).bind {
+        scope_bind _ => { done <- true; () },
+        type_param_bind tp => {
+          if tp.name == *tvar {
+            found <- true;
+            done <- true;
+          }
+        },
+        _ => ()
+      }
+      cur <- (*node).next;
+    }
+    found
+  }
+
+  fn lookup_term(self: &Self, name: &String) -> Optional IrType {
+    let res: Optional IrType = Optional::none [IrType] ();
+    let cur: SharedPtr ContextNode = (*self).head;
+    for !(cur.is_null ()) && !(res.has_value ()) {
+      let node: &ContextNode = cur.get ();
+      match (*node).bind {
+        term_decl_bind td => {
+          if td.name == *name { res <- Optional::make_optional [IrType] td.typ; }
+        },
+        term_def_bind td => {
+          if td.name == *name { res <- Optional::make_optional [IrType] td.typ; }
+        },
+        _ => ()
+      }
+      cur <- (*node).next;
+    }
+    res
+  }
+
+  fn contains_term_decl_in_scope(self: &Self, name: &String) -> bool {
+    let found: bool = false;
+    let done: bool = false;
+    let cur: SharedPtr ContextNode = (*self).head;
+    for !(cur.is_null ()) && !done {
+      let node: &ContextNode = cur.get ();
+      match (*node).bind {
+        scope_bind _ => { done <- true; () },
+        term_decl_bind td => {
+          if td.name == *name {
+            found <- true;
+            done <- true;
+          }
+        },
+        _ => ()
+      }
+      cur <- (*node).next;
+    }
+    found
+  }
+
+  fn contains_term_def_in_scope(self: &Self, name: &String) -> bool {
+    let found: bool = false;
+    let done: bool = false;
+    let cur: SharedPtr ContextNode = (*self).head;
+    for !(cur.is_null ()) && !done {
+      let node: &ContextNode = cur.get ();
+      match (*node).bind {
+        scope_bind _ => { done <- true; () },
+        term_def_bind td => {
+          if td.name == *name {
+            found <- true;
+            done <- true;
+          }
+        },
+        _ => ()
+      }
+      cur <- (*node).next;
+    }
+    found
+  }
+
+  fn lookup_scope_level(self: &Self) -> i64 {
+    let lvl: i64 = 0;
+    let done: bool = false;
+    let cur: SharedPtr ContextNode = (*self).head;
+    for !(cur.is_null ()) && !done {
+      let node: &ContextNode = cur.get ();
+      match (*node).bind {
+        scope_bind s => {
+          lvl <- s.level;
+          done <- true;
+          ()
+        },
+        _ => ()
+      }
+      cur <- (*node).next;
+    }
+    lvl
+  }
+
+  fn lookup_trait_impl(self: &Self, trait_type: &IrType, type_name: &IrType) -> Optional TraitImplBindData {
+    let res: Optional TraitImplBindData = Optional::none [TraitImplBindData] ();
+    let cur: SharedPtr ContextNode = (*self).head;
+    for !(cur.is_null ()) && !(res.has_value ()) {
+      let node: &ContextNode = cur.get ();
+      match (*node).bind {
+        trait_impl_bind ti => {
+          let vars: Set String = Set::mk [String] ();
+          let n: i64 = ti.type_params.size ();
+          let i: i64 = 0;
+          for i < n {
+            let tp: TypeParam IrType = ti.type_params.get i;
+            vars.insert tp.var;
+            i <- i + 1;
+          }
+          let subs: Map String IrType = Map::mk [String, IrType] ();
+          if ts_match_type (&(ti.trait_type), trait_type, &vars, &subs) &&
+             ts_match_type (&(ti.type_name), type_name, &vars, &subs) {
+            res <- Optional::make_optional [TraitImplBindData] ti;
+          }
+        },
+        _ => ()
+      }
+      cur <- (*node).next;
+    }
+    res
+  }
+
+  fn enter_scope(self: &Self) -> Context {
+    let lvl: i64 = self.lookup_scope_level ();
+    self.add_bind_unchecked (Binding::new_scope (lvl + 1))
+  }
+
+  fn add_tvar(self: &Self, name: String) -> Context {
+    self.add_bind_unchecked (Binding::new_tvar name)
+  }
+
+  fn enter_function(self: &Self, type_params: &Vector (TypeParam IrType), args: &Vector FunctionArg) -> Context {
+    let c: Context = self.enter_scope ();
+    let tn: i64 = type_params.size ();
+    let ti: i64 = 0;
+    for ti < tn {
+      let tp: TypeParam IrType = type_params.get ti;
+      c <- c.add_bind_unchecked (Binding::new_type_param (tp.var, tp.kind, tp.bounds));
+      ti <- ti + 1;
+    }
+    let an: i64 = args.size ();
+    let ai: i64 = 0;
+    for ai < an {
+      let a: FunctionArg = args.get ai;
+      c <- c.add_bind_unchecked (Binding::new_term_def (a.id, a.typ));
+      ai <- ai + 1;
+    }
+    c
+  }
+
+  fn gen_fresh_var_name(self: &Self) -> (String, i64) {
+    let alphabet: String = String::from_view "abcdefghijklmnopqrstuvwxyz";
+    let found: String = String::from_view "";
+    let i: i64 = 0;
+    for i < 26 && found.empty () {
+      let cand: String = alphabet.substr (i, 1);
+      if !self.contains_type_param (&cand) {
+        found <- cand;
+      }
+      i <- i + 1;
+    }
+    if !(found.empty ()) {
+      return (found, (*self).tvar_gen);
+    }
+    let gen: i64 = (*self).tvar_gen;
+    let name: String = String::from_view "ꞇ";
+    let gs: String = i64_to_string gen;
+    name.append (gs.view ());
+    (name, gen + 1)
+  }
+
+  fn add_fresh_type(self: &Self, typ: &IrType) -> (Context, TypeParam IrType, IrType) {
+    match (*typ).data {
+      forall_t fa => {
+        let fres: (String, i64) = self.gen_fresh_var_name ();
+        let fresh_name: String = fres.0;
+        let fresh_var: IrType = IrType::new_var fresh_name;
+        let new_bounds: Vector IrType = Vector::mk [IrType] ();
+        let bn: i64 = fa.param.bounds.size ();
+        let bi: i64 = 0;
+        for bi < bn {
+          let b: IrType = fa.param.bounds.get bi;
+          new_bounds.push_back (b.substitute_var (&(fa.param.var), &fresh_var));
+          bi <- bi + 1;
+        }
+        let tp: TypeParam IrType = struct {
+          var = fresh_name,
+          kind = fa.param.kind,
+          bounds = new_bounds
+        };
+        let body: IrType = IrType::substitute_var (fa.body.get (), &(fa.param.var), &fresh_var);
+        let next_ctx: Context = self.add_bind_unchecked (Binding::new_type_param (tp.var, tp.kind, tp.bounds));
+        let next_ctx2: Context = set next_ctx { tvar_gen = fres.1 };
+        (next_ctx2, tp, body)
+      },
+      lambda_t l => {
+        let fres: (String, i64) = self.gen_fresh_var_name ();
+        let fresh_name: String = fres.0;
+        let fresh_var: IrType = IrType::new_var fresh_name;
+        let tp: TypeParam IrType = struct {
+          var = fresh_name,
+          kind = l.kind,
+          bounds = Vector::mk [IrType] ()
+        };
+        let body: IrType = IrType::substitute_var (l.body.get (), &(l.var), &fresh_var);
+        let next_ctx: Context = self.add_bind_unchecked (Binding::new_type_param (tp.var, tp.kind, tp.bounds));
+        let next_ctx2: Context = set next_ctx { tvar_gen = fres.1 };
+        (next_ctx2, tp, body)
+      },
+      mu_t m => {
+        let fres: (String, i64) = self.gen_fresh_var_name ();
+        let fresh_name: String = fres.0;
+        let fresh_var: IrType = IrType::new_var fresh_name;
+        let tp: TypeParam IrType = struct {
+          var = fresh_name,
+          kind = m.kind,
+          bounds = Vector::mk [IrType] ()
+        };
+        let body: IrType = IrType::substitute_var (m.body.get (), &(m.var), &fresh_var);
+        let next_ctx: Context = self.add_bind_unchecked (Binding::new_type_param (tp.var, tp.kind, tp.bounds));
+        let next_ctx2: Context = set next_ctx { tvar_gen = fres.1 };
+        (next_ctx2, tp, body)
+      },
+      _ => {
+        let empty_tp: TypeParam IrType = struct {
+          var = String::from_view "",
+          kind = IrKind::new_type (),
+          bounds = Vector::mk [IrType] ()
+        };
+        (*self, empty_tp, *typ)
+      }
+    }
+  }
+}

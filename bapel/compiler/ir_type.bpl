@@ -504,6 +504,14 @@ impl IrType {
     }
     ()
   }
+
+  fn equals(self: &Self, other: &IrType) -> bool {
+    ir_type_equals (self, other)
+  }
+
+  fn to_string(self: &Self) -> String {
+    ir_type_to_string self
+  }
 }
 
 pub fn ir_type_equals(a: &IrType, b: &IrType) -> bool {

@@ -1,0 +1,120 @@
+implements bapel.compiler.ts
+
+imports {
+  bapel.core
+  bapel.stl
+  bapel.compiler.ir
+}
+
+pub fn infer_kind(ctx: &Context, typ: &IrType) -> (Optional IrKind, String) {
+  match (*typ).data {
+    app_t a => {
+      let f_res: (Optional IrKind, String) = infer_kind (ctx, a.fun.get ());
+      if !(f_res.0.has_value ()) { return f_res; }
+      let a_res: (Optional IrKind, String) = infer_kind (ctx, a.arg.get ());
+      if !(a_res.0.has_value ()) { return a_res; }
+      let fk: IrKind = f_res.0.get_value ();
+      let ak: IrKind = a_res.0.get_value ();
+      match fk {
+        arrow_kind arr => {
+          if !ir_kind_equals (arr.left.get (), &ak) {
+            let err: String = String::from_view "expected argument in type application (";
+            let aks: String = ak.to_string ();
+            err.append (aks.view ());
+            err.append ") to match function argument (";
+            let lks: String = IrKind::to_string (arr.left.get ());
+            err.append (lks.view ());
+            err.append ")";
+            return (Optional::none [IrKind] (), err);
+          }
+          (Optional::make_optional [IrKind] (*(arr.right.get ())), String::from_view "")
+        },
+        _ => (
+          Optional::none [IrKind] (),
+          String::from_view "expected arrow kind (∗ -> ∗) in type application"
+        )
+      }
+    },
+    array_t _ => (Optional::make_optional [IrKind] (IrKind::new_type ()), String::from_view ""),
+    exist_var_t _ => (Optional::make_optional [IrKind] (IrKind::new_type ()), String::from_view ""),
+    forall_t _ => {
+      let res: (Context, TypeParam IrType, IrType) = ctx.add_fresh_type typ;
+      let new_ctx: Context = res.0;
+      let body: IrType = res.2;
+      let b_res: (Optional IrKind, String) = infer_kind (&new_ctx, &body);
+      if !(b_res.0.has_value ()) { return b_res; }
+      let bk: IrKind = b_res.0.get_value ();
+      if !(bk.is_type_kind ()) {
+        let err: String = String::from_view "expected type ";
+        let ts: String = typ.to_string ();
+        err.append (ts.view ());
+        err.append " to have kind ∗, but got kind ";
+        let bks: String = bk.to_string ();
+        err.append (bks.view ());
+        return (Optional::none [IrKind] (), err);
+      }
+      (Optional::make_optional [IrKind] bk, String::from_view "")
+    },
+    fun_t _ => (Optional::make_optional [IrKind] (IrKind::new_type ()), String::from_view ""),
+    lambda_t l => {
+      let res: (Context, TypeParam IrType, IrType) = ctx.add_fresh_type typ;
+      let new_ctx: Context = res.0;
+      let body: IrType = res.2;
+      let b_res: (Optional IrKind, String) = infer_kind (&new_ctx, &body);
+      if !(b_res.0.has_value ()) { return b_res; }
+      let rk: IrKind = b_res.0.get_value ();
+      (Optional::make_optional [IrKind] (IrKind::new_arrow (l.kind, rk)), String::from_view "")
+    },
+    mu_t m => {
+      if !(m.kind.is_type_kind ()) {
+        return (Optional::none [IrKind] (), String::from_view "recursive mu type must have kind *");
+      }
+      let res: (Context, TypeParam IrType, IrType) = ctx.add_fresh_type typ;
+      let new_ctx: Context = res.0;
+      let body: IrType = res.2;
+      let b_res: (Optional IrKind, String) = infer_kind (&new_ctx, &body);
+      if !(b_res.0.has_value ()) { return b_res; }
+      let bk: IrKind = b_res.0.get_value ();
+      if !(bk.is_type_kind ()) {
+        let err: String = String::from_view "expected mu type body ";
+        let ts: String = typ.to_string ();
+        err.append (ts.view ());
+        err.append " to have kind ∗, but got kind ";
+        let bks: String = bk.to_string ();
+        err.append (bks.view ());
+        return (Optional::none [IrKind] (), err);
+      }
+      (Optional::make_optional [IrKind] bk, String::from_view "")
+    },
+    name_t name => {
+      let opt_a: Optional AliasBindData = ctx.lookup_alias (&name);
+      if opt_a.has_value () {
+        let ad: AliasBindData = opt_a.get_value ();
+        return infer_kind (ctx, &(ad.typ));
+      }
+      let opt_c: Optional ConstBindData = ctx.lookup_const (&name);
+      if opt_c.has_value () {
+        let cd: ConstBindData = opt_c.get_value ();
+        return (Optional::make_optional [IrKind] cd.kind, String::from_view "");
+      }
+      let err: String = String::from_view "type \"";
+      err.append (name.view ());
+      err.append "\" is undefined";
+      (Optional::none [IrKind] (), err)
+    },
+    struct_t _ => (Optional::make_optional [IrKind] (IrKind::new_type ()), String::from_view ""),
+    tuple_t _ => (Optional::make_optional [IrKind] (IrKind::new_type ()), String::from_view ""),
+    variant_t _ => (Optional::make_optional [IrKind] (IrKind::new_type ()), String::from_view ""),
+    var_t v => {
+      let opt_tp: Optional TypeParamBindData = ctx.lookup_type_param (&v);
+      if opt_tp.has_value () {
+        let tp: TypeParamBindData = opt_tp.get_value ();
+        return (Optional::make_optional [IrKind] tp.kind, String::from_view "");
+      }
+      let err: String = String::from_view "type parameter \"";
+      err.append (v.view ());
+      err.append "\" is undefined";
+      (Optional::none [IrKind] (), err)
+    }
+  }
+}

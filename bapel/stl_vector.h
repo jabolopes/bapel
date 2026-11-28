@@ -10,6 +10,7 @@ using Vector = std::vector<T>;
 
 // @bpl: pub VectorImpl::mk: forall ['a] () -> Vector 'a
 // @bpl: pub VectorImpl::push_back: forall ['a] (&Vector 'a, 'a) -> ()
+// @bpl: pub VectorImpl::pop_back: forall ['a] &Vector 'a -> ()
 // @bpl: pub VectorImpl::size: forall ['a] &Vector 'a -> i64
 // @bpl: pub VectorImpl::get: forall ['a] (&Vector 'a, i64) -> 'a
 // @bpl: pub VectorImpl::set: forall ['a] (&Vector 'a, i64, 'a) -> ()
@@ -26,6 +27,12 @@ struct VectorImpl {
   template <typename T>
   static inline std::monostate push_back(Vector<T>* v, T value) {
     v->push_back(std::move(value));
+    return std::monostate();
+  }
+
+  template <typename T>
+  static inline std::monostate pop_back(Vector<T>* v) {
+    if (!v->empty()) v->pop_back();
     return std::monostate();
   }
 
