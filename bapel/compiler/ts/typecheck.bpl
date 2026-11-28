@@ -7,6 +7,9 @@ imports {
 }
 
 fn format_pos(pos: &Pos) -> String {
+  if (*pos).filename.empty () {
+    return String::from_view "";
+  }
   let s: String = String::from_view "in \"";
   s.append ((*pos).filename.view ());
   s.append "\" in ";
@@ -627,7 +630,12 @@ pub fn typecheck_function(ctx: &Context, f: &IrFunction) -> (Optional String, Co
     arg_types.push_back a.typ;
     ai <- ai + 1;
   }
-  let fn_type: IrType = IrType::new_fun (IrType::new_tuple arg_types, (*f).ret_type);
+  let arg_t: IrType = if an == 1 {
+    arg_types.get 0
+  } else {
+    IrType::new_tuple arg_types
+  };
+  let fn_type: IrType = IrType::new_fun (arg_t, (*f).ret_type);
   let tn: i64 = (*f).type_params.size ();
   let ti: i64 = tn - 1;
   for ti >= 0 {

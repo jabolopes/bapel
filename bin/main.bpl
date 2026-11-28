@@ -4,6 +4,7 @@ imports {
   bapel.args
   bapel.compiler.codegen.cpp
   bapel.compiler.ir
+  bapel.compiler.ts
   bapel.core
   bapel.os
   bapel.stl

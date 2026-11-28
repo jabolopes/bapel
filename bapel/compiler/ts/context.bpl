@@ -387,19 +387,6 @@ impl Context {
   }
 
   fn gen_fresh_var_name(self: &Self) -> (String, i64) {
-    let alphabet: String = String::from_view "abcdefghijklmnopqrstuvwxyz";
-    let found: String = String::from_view "";
-    let i: i64 = 0;
-    for i < 26 && found.empty () {
-      let cand: String = alphabet.substr (i, 1);
-      if !self.contains_type_param (&cand) {
-        found <- cand;
-      }
-      i <- i + 1;
-    }
-    if !(found.empty ()) {
-      return (found, (*self).tvar_gen);
-    }
     let gen: i64 = (*self).tvar_gen;
     let name: String = String::from_view "ꞇ";
     let gs: String = i64_to_string gen;
