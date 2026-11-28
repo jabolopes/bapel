@@ -3,6 +3,7 @@ module bin.main
 imports {
   bapel.args
   bapel.compiler.codegen.cpp
+  bapel.compiler.comp
   bapel.compiler.ir
   bapel.compiler.ts
   bapel.core

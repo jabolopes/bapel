@@ -7,7 +7,7 @@ PARSER_INCLUDES = -I. -Iout -Icpp_parser -Icpp_parser/generated -I/usr/include/a
 
 TEST_OBJS = $(patsubst tests/%.cc,$(TEST_OBJ_DIR)/%.o,$(TEST_SRCS))
 PARSER_OBJS = $(patsubst cpp_parser/generated/%.cpp,$(TEST_OBJ_DIR)/%.o,$(PARSER_GEN_SRCS))
-BAPEL_GEN_OBJS = $(TEST_OBJ_DIR)/bapel_ir.o $(TEST_OBJ_DIR)/bapel_codegen_cpp.o $(TEST_OBJ_DIR)/bapel_ts.o
+BAPEL_GEN_OBJS = $(TEST_OBJ_DIR)/bapel_ir.o $(TEST_OBJ_DIR)/bapel_codegen_cpp.o $(TEST_OBJ_DIR)/bapel_ts.o $(TEST_OBJ_DIR)/bapel_comp.o
 ALL_TEST_OBJS = $(TEST_OBJS) $(PARSER_OBJS) $(BAPEL_GEN_OBJS)
 DEPS = $(ALL_TEST_OBJS:.o=.d)
 
@@ -34,6 +34,9 @@ $(TEST_OBJ_DIR)/bapel_codegen_cpp.o: out/bapel/compiler/codegen/cpp.cc | $(TEST_
 	$(CXX) $(CXXFLAGS) -MMD -MP -c $< -o $@
 
 $(TEST_OBJ_DIR)/bapel_ts.o: out/bapel/compiler/ts.cc | $(TEST_OBJ_DIR)
+	$(CXX) $(CXXFLAGS) -MMD -MP -c $< -o $@
+
+$(TEST_OBJ_DIR)/bapel_comp.o: out/bapel/compiler/comp.cc | $(TEST_OBJ_DIR)
 	$(CXX) $(CXXFLAGS) -MMD -MP -c $< -o $@
 
 tests/test_runner: $(ALL_TEST_OBJS)
