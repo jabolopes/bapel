@@ -106,6 +106,162 @@ impl IrTerm {
     )
   }
 
+  fn new_app_term(fun: IrTerm, arg: IrTerm, typ: Optional IrType, pos: Pos) -> IrTerm {
+    IrTerm::mk (
+      variant { (IrTermData IrTerm) app_term = struct {
+        fun = SharedPtr::make_shared [IrTerm] fun,
+        arg = SharedPtr::make_shared [IrTerm] arg
+      } },
+      typ,
+      pos
+    )
+  }
+
+  fn new_app_type(fun: IrTerm, arg: IrType, typ: Optional IrType, pos: Pos) -> IrTerm {
+    IrTerm::mk (
+      variant { (IrTermData IrTerm) app_type = struct {
+        fun = SharedPtr::make_shared [IrTerm] fun,
+        arg = arg
+      } },
+      typ,
+      pos
+    )
+  }
+
+  fn new_assign(arg: IrTerm, ret: IrTerm, typ: Optional IrType, pos: Pos) -> IrTerm {
+    IrTerm::mk (
+      variant { (IrTermData IrTerm) assign = struct {
+        arg = SharedPtr::make_shared [IrTerm] arg,
+        ret = SharedPtr::make_shared [IrTerm] ret
+      } },
+      typ,
+      pos
+    )
+  }
+
+  fn new_block(terms: Vector IrTerm, typ: Optional IrType, pos: Pos) -> IrTerm {
+    IrTerm::mk (variant { (IrTermData IrTerm) block = terms }, typ, pos)
+  }
+
+  fn new_injection(
+    variant_type: IrType,
+    tag: String,
+    value: IrTerm,
+    tag_index: Optional i64,
+    typ: Optional IrType,
+    pos: Pos
+  ) -> IrTerm {
+    IrTerm::mk (
+      variant { (IrTermData IrTerm) injection = struct {
+        variant_type = variant_type,
+        tag = tag,
+        value = SharedPtr::make_shared [IrTerm] value,
+        tag_index = tag_index
+      } },
+      typ,
+      pos
+    )
+  }
+
+  fn new_lambda(arg: FunctionArg, body: IrTerm, typ: Optional IrType, pos: Pos) -> IrTerm {
+    IrTerm::mk (
+      variant { (IrTermData IrTerm) lambda = struct {
+        arg = arg,
+        body = SharedPtr::make_shared [IrTerm] body
+      } },
+      typ,
+      pos
+    )
+  }
+
+  fn new_let(
+    var: String,
+    var_type: Optional IrType,
+    value: IrTerm,
+    typ: Optional IrType,
+    pos: Pos
+  ) -> IrTerm {
+    IrTerm::mk (
+      variant { (IrTermData IrTerm) let_t = struct {
+        var = var,
+        var_type = var_type,
+        value = SharedPtr::make_shared [IrTerm] value
+      } },
+      typ,
+      pos
+    )
+  }
+
+  fn new_match(term: IrTerm, arms: Vector (MatchArm IrTerm), typ: Optional IrType, pos: Pos) -> IrTerm {
+    IrTerm::mk (
+      variant { (IrTermData IrTerm) match_t = struct {
+        term = SharedPtr::make_shared [IrTerm] term,
+        arms = arms
+      } },
+      typ,
+      pos
+    )
+  }
+
+  fn new_projection(
+    term: IrTerm,
+    label: String,
+    reduced_type: Optional IrType,
+    typ: Optional IrType,
+    pos: Pos
+  ) -> IrTerm {
+    IrTerm::mk (
+      variant { (IrTermData IrTerm) projection = struct {
+        term = SharedPtr::make_shared [IrTerm] term,
+        label = label,
+        reduced_type = reduced_type
+      } },
+      typ,
+      pos
+    )
+  }
+
+  fn new_return(expr: IrTerm, typ: Optional IrType, pos: Pos) -> IrTerm {
+    IrTerm::mk (
+      variant { (IrTermData IrTerm) return_t = SharedPtr::make_shared [IrTerm] expr },
+      typ,
+      pos
+    )
+  }
+
+  fn new_set(
+    term: IrTerm,
+    values: Vector (LabelValue IrTerm),
+    reduced_type: Optional IrType,
+    typ: Optional IrType,
+    pos: Pos
+  ) -> IrTerm {
+    IrTerm::mk (
+      variant { (IrTermData IrTerm) set_t = struct {
+        term = SharedPtr::make_shared [IrTerm] term,
+        values = values,
+        reduced_type = reduced_type
+      } },
+      typ,
+      pos
+    )
+  }
+
+  fn new_struct(values: Vector (LabelValue IrTerm), typ: Optional IrType, pos: Pos) -> IrTerm {
+    IrTerm::mk (variant { (IrTermData IrTerm) struct_t = values }, typ, pos)
+  }
+
+  fn new_type_abs(param: TypeParam IrType, body: IrTerm, typ: Optional IrType, pos: Pos) -> IrTerm {
+    IrTerm::mk (
+      variant { (IrTermData IrTerm) type_abs = struct {
+        param = param,
+        body = SharedPtr::make_shared [IrTerm] body
+      } },
+      typ,
+      pos
+    )
+  }
+
   fn app_types(self: &Self) -> (IrTerm, Vector IrType) {
     match (*self).data {
       app_type at => {
