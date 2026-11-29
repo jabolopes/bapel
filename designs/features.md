@@ -230,3 +230,19 @@ In `bapel.compiler.ir`, we added constructor methods (`IrType::new_app`, `IrType
 Ensure anonymous-struct payloads inside exported `variant` definitions are either:
 1. Resolved to the exact same canonical `__anonym_<hash>` type across modules (including identical `#ifndef __anonym_<hash>_DEFINED` guards and identical type-var parameterizations), or
 2. Constructed via the variant tag's named payload type / generated helper without requiring the caller module to re-synthesize a matching anonymous struct.
+
+---
+
+## 17. ANTLR Bapel Backend (Self-Hosted Grammar Generation)
+
+**Status:** Planned (currently using the C++ ANTLR4 target in `cpp_parser/` + `ast/`).
+
+### Problem
+
+The language grammar is maintained declaratively in `cpp_parser/bapel.g4` and compiled with ANTLR4's C++ target (`-lantlr4-runtime`). Replacing it with a hand-written Bapel lexer/parser would break the declarative `.g4` workflow and require maintaining grammar changes manually in imperative code.
+
+### Proposed Design
+
+- Implement a **Bapel backend/target for ANTLR4** (and a minimal Bapel runtime library) that generates Bapel `.bpl` lexer, parser, and visitor/listener code directly from `.g4` grammars.
+- Generate the Bapel compiler's own parser from `cpp_parser/bapel.g4` into `bapel.compiler.parser`, retiring the C++ `cpp_parser/` generated files and the `-lantlr4-runtime` dependency while keeping `bapel.g4` as the single source of truth for the language syntax.
+
