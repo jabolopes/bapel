@@ -31,6 +31,25 @@ impl Pos {
   fn is_empty(p: &Self) -> bool {
     (*p).filename.empty() && (*p).begin_line == 0 && (*p).end_line == 0
   }
+
+  fn to_string(p: &Self) -> String {
+    let s: String = String::from_view "in \"";
+    s.append ((*p).filename.view ());
+    s.append "\" ";
+    if (*p).begin_line == (*p).end_line {
+      s.append "in line ";
+      let ls: String = i64_to_string (*p).begin_line;
+      s.append (ls.view ());
+    } else {
+      s.append "in lines ";
+      let b: String = i64_to_string (*p).begin_line;
+      let e: String = i64_to_string (*p).end_line;
+      s.append (b.view ());
+      s.append "-";
+      s.append (e.view ());
+    }
+    s
+  }
 }
 
 pub type ModuleID = struct {

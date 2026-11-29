@@ -1,0 +1,654 @@
+implements bapel.compiler.comp
+
+imports {
+  bapel.core
+  bapel.stl
+  bapel.compiler.ir
+  bapel.compiler.ts
+}
+
+pub type TypecheckOptions = struct {
+  skip_default_context: bool,
+  skip_term_typechecker: bool,
+  skip_undefined_term_checks: bool
+}
+
+type SymbolStatus = struct {
+  sym_decl: IrDecl,
+  declared: bool,
+  defined: bool
+}
+
+pub fn new_default_context() -> Context {
+  let ctx: Context = Context::empty ();
+  let k: IrKind = IrKind::new_type ();
+
+  ctx <- ctx.add_bind_unchecked (Binding::new_const (String::from_view "bool", k));
+  ctx <- ctx.add_bind_unchecked (Binding::new_const (String::from_view "i8", k));
+  ctx <- ctx.add_bind_unchecked (Binding::new_const (String::from_view "i16", k));
+  ctx <- ctx.add_bind_unchecked (Binding::new_const (String::from_view "i32", k));
+  ctx <- ctx.add_bind_unchecked (Binding::new_const (String::from_view "i64", k));
+  ctx <- ctx.add_bind_unchecked (Binding::new_const (String::from_view "f32", k));
+  ctx <- ctx.add_bind_unchecked (Binding::new_const (String::from_view "f64", k));
+  ctx <- ctx.add_bind_unchecked (Binding::new_const (String::from_view "void", k));
+
+  let bool_t: IrType = IrType::new_name (String::from_view "bool");
+  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl (String::from_view "true", bool_t));
+  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl (String::from_view "false", bool_t));
+
+  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl (String::from_view "||", operator_type "||"));
+  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl (String::from_view "&&", operator_type "&&"));
+  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl (String::from_view "!=", operator_type "!="));
+  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl (String::from_view "==", operator_type "=="));
+  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl (String::from_view ">", operator_type ">"));
+  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl (String::from_view ">=", operator_type ">="));
+  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl (String::from_view "<", operator_type "<"));
+  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl (String::from_view "<=", operator_type "<="));
+  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl (String::from_view "+", operator_type "+"));
+  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl (String::from_view "-", operator_type "-"));
+  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl (String::from_view "*", operator_type "*"));
+  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl (String::from_view "/", operator_type "/"));
+  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl (String::from_view "!", operator_type "!"));
+
+  let tp_a: TypeParam IrType = struct {
+    var = String::from_view "a",
+    kind = k,
+    bounds = Vector::mk [IrType] ()
+  };
+  let a_var: IrType = IrType::new_var (String::from_view "a");
+  let unit_t: IrType = IrType::new_tuple (Vector::mk [IrType] ());
+
+  // ifthen: forall ['a] (bool, 'a) -> ()
+  let ifthen_args: Vector IrType = Vector::mk [IrType] ();
+  ifthen_args.push_back bool_t;
+  ifthen_args.push_back a_var;
+  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl (
+    String::from_view "ifthen",
+    IrType::new_forall (tp_a, IrType::new_fun (IrType::new_tuple ifthen_args, unit_t))
+  ));
+
+  // ifelse: forall ['a] (bool, 'a, 'a) -> 'a
+  let ifelse_args: Vector IrType = Vector::mk [IrType] ();
+  ifelse_args.push_back bool_t;
+  ifelse_args.push_back a_var;
+  ifelse_args.push_back a_var;
+  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl (
+    String::from_view "ifelse",
+    IrType::new_forall (tp_a, IrType::new_fun (IrType::new_tuple ifelse_args, a_var))
+  ));
+
+  // core::for: forall ['a] (bool, () -> 'a) -> ()
+  let for_args: Vector IrType = Vector::mk [IrType] ();
+  for_args.push_back bool_t;
+  for_args.push_back (IrType::new_fun (unit_t, a_var));
+  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl (
+    String::from_view "core::for",
+    IrType::new_forall (tp_a, IrType::new_fun (IrType::new_tuple for_args, unit_t))
+  ));
+
+  ctx
+}
+
+fn check_function_in_ctx(
+  ctx: &Context,
+  options: &TypecheckOptions,
+  fn_val: &IrFunction
+) -> (Optional String, IrFunction, Context) {
+  let ri: (Optional String, IrFunction, Context) = infer_function (ctx, fn_val);
+  if ri.0.has_value () {
+    let e: String = (*fn_val).pos.to_string ();
+    e.append ":\n";
+    let msg: String = ri.0.get_value ();
+    e.append (msg.view ());
+    return (Optional::make_optional [String] e, ri.1, ri.2);
+  }
+  if (*options).skip_term_typechecker {
+    return ri;
+  }
+  let rt: (Optional String, Context) = typecheck_function (ctx, &(ri.1));
+  if rt.0.has_value () {
+    return (rt.0, ri.1, rt.1);
+  }
+  (Optional::none [String] (), ri.1, rt.1)
+}
+
+fn check_trait_impl_in_ctx(
+  ctx: &Context,
+  options: &TypecheckOptions,
+  local_types: &Map String bool,
+  ti: &IrTraitImpl
+) -> (Optional String, IrTraitImpl) {
+  let base_type: String = (*ti).type_name.base_name ();
+  if base_type.empty () {
+    let err: String = (*ti).pos.to_string ();
+    err.append ": invalid type in impl: ";
+    let ts: String = (*ti).type_name.to_string ();
+    err.append (ts.view ());
+    return (Optional::make_optional [String] err, *ti);
+  }
+  let bv: StringView = base_type.view ();
+  if !(local_types.contains (&base_type)) && bv != "Ptr" && bv != "StringView" {
+    let err: String = (*ti).pos.to_string ();
+    err.append ": coherence violation: cannot implement trait for foreign type \"";
+    err.append bv;
+    err.append "\"";
+    return (Optional::make_optional [String] err, *ti);
+  }
+
+  let method_ctx: Context = *ctx;
+  let ntp: i64 = (*ti).type_params.size ();
+  let tpi: i64 = 0;
+  for tpi < ntp {
+    let tp: TypeParam IrType = (*ti).type_params.get tpi;
+    method_ctx <- method_ctx.add_bind_unchecked (Binding::new_type_param (tp.var, tp.kind, tp.bounds));
+    tpi <- tpi + 1;
+  }
+
+  let is_inherent: bool = match (*ti).case_val {
+    inherent_impl _ => true,
+    trait_impl _ => false
+  };
+
+  if is_inherent {
+    let new_methods: Vector IrFunction = Vector::mk [IrFunction] ();
+    let mn: i64 = (*ti).methods.size ();
+    let mi: i64 = 0;
+    let err: Optional String = Optional::none [String] ();
+    for mi < mn && !(err.has_value ()) {
+      let m: IrFunction = (*ti).methods.get mi;
+      let r: (Optional String, IrFunction, Context) = check_function_in_ctx (&method_ctx, options, &m);
+      if r.0.has_value () {
+        err <- r.0;
+      } else {
+        new_methods.push_back r.1;
+      }
+      mi <- mi + 1;
+    }
+    if err.has_value () {
+      return (err, *ti);
+    }
+    return (Optional::none [String] (), set (*ti) { methods = new_methods });
+  }
+
+  let trait_name: String = (*ti).trait_type.base_name ();
+  let opt_tr: Optional TraitBindData = ctx.lookup_trait (&trait_name);
+  if !(opt_tr.has_value ()) {
+    let err: String = String::from_view "trait \"";
+    err.append (trait_name.view ());
+    err.append "\" not found";
+    return (Optional::make_optional [String] err, *ti);
+  }
+  let tr: TraitBindData = opt_tr.get_value ();
+
+  let impl_by_name: Map String i64 = Map::mk [String, i64] ();
+  let mn: i64 = (*ti).methods.size ();
+  let mi: i64 = 0;
+  for mi < mn {
+    let m: IrFunction = (*ti).methods.get mi;
+    impl_by_name.insert (m.id, mi);
+    mi <- mi + 1;
+  }
+
+  let new_methods: Vector IrFunction = (*ti).methods;
+  let trait_args: Vector IrType = (*ti).trait_type.app_args ();
+  let self_var: String = String::from_view "Self";
+
+  let err: Optional String = Optional::none [String] ();
+  let tmn: i64 = tr.methods.size ();
+  let tmi: i64 = 0;
+  for tmi < tmn && !(err.has_value ()) {
+    let tm: IrSignature = tr.methods.get tmi;
+    let opt_idx: Optional i64 = impl_by_name.get (&(tm.id));
+    if !(opt_idx.has_value ()) {
+      let e: String = String::from_view "method \"";
+      e.append (tm.id.view ());
+      e.append "\" of trait ";
+      let tts: String = (*ti).trait_type.to_string ();
+      e.append (tts.view ());
+      e.append " is not implemented for ";
+      let tns: String = (*ti).type_name.to_string ();
+      e.append (tns.view ());
+      err <- Optional::make_optional [String] e;
+    } else {
+      let idx: i64 = opt_idx.get_value ();
+      let impl_m: IrFunction = new_methods.get idx;
+
+      let exp_args: Vector IrType = Vector::mk [IrType] ();
+      let ean: i64 = tm.args.size ();
+      let eai: i64 = 0;
+      for eai < ean {
+        let a: FunctionArg = tm.args.get eai;
+        let st: IrType = IrType::substitute_var (&(a.typ), &self_var, &((*ti).type_name));
+        let k: i64 = 0;
+        for k < tr.type_params.size () && k < trait_args.size () {
+          let tp: TypeParam IrType = tr.type_params.get k;
+          let ta: IrType = trait_args.get k;
+          st <- IrType::substitute_var (&st, &(tp.var), &ta);
+          k <- k + 1;
+        }
+        exp_args.push_back st;
+        eai <- eai + 1;
+      }
+      let exp_ret: IrType = IrType::substitute_var (&(tm.ret_type), &self_var, &((*ti).type_name));
+      let rk: i64 = 0;
+      for rk < tr.type_params.size () && rk < trait_args.size () {
+        let tp: TypeParam IrType = tr.type_params.get rk;
+        let ta: IrType = trait_args.get rk;
+        exp_ret <- IrType::substitute_var (&exp_ret, &(tp.var), &ta);
+        rk <- rk + 1;
+      }
+      let exp_arg_t: IrType = if ean == 1 { exp_args.get 0 } else { IrType::new_tuple exp_args };
+      let exp_type: IrType = IrType::new_fun (exp_arg_t, exp_ret);
+
+      let act_args: Vector IrType = Vector::mk [IrType] ();
+      let aan: i64 = impl_m.args.size ();
+      let aai: i64 = 0;
+      for aai < aan {
+        let a: FunctionArg = impl_m.args.get aai;
+        act_args.push_back a.typ;
+        aai <- aai + 1;
+      }
+      let act_arg_t: IrType = if aan == 1 { act_args.get 0 } else { IrType::new_tuple act_args };
+      let act_type: IrType = IrType::new_fun (act_arg_t, impl_m.ret_type);
+
+      let sub1: Optional String = subtype (&method_ctx, &exp_type, &act_type);
+      let sub2: Optional String = subtype (&method_ctx, &act_type, &exp_type);
+      if sub1.has_value () || sub2.has_value () {
+        let e: String = String::from_view "method \"";
+        e.append (impl_m.id.view ());
+        e.append "\" has type ";
+        let as1: String = act_type.to_string ();
+        e.append (as1.view ());
+        e.append " that does not match trait signature ";
+        let es1: String = exp_type.to_string ();
+        e.append (es1.view ());
+        err <- Optional::make_optional [String] e;
+      } else {
+        let r: (Optional String, IrFunction, Context) = check_function_in_ctx (&method_ctx, options, &impl_m);
+        if r.0.has_value () {
+          err <- r.0;
+        } else {
+          new_methods.set_at (idx, r.1);
+        }
+      }
+    }
+    tmi <- tmi + 1;
+  }
+
+  if err.has_value () {
+    return (err, *ti);
+  }
+  (Optional::none [String] (), set (*ti) { methods = new_methods })
+}
+
+pub fn typecheck_module(
+  options: TypecheckOptions,
+  mod: &IrModule
+) -> (Optional String, IrTypedModule) {
+  let empty_typed: IrTypedModule = struct {
+    module_id = (*mod).module_id,
+    mod_imports = (*mod).mod_imports,
+    mod_impls = (*mod).mod_impls,
+    mod_flags = (*mod).mod_flags,
+    import_decls = (*mod).import_decls,
+    ffi_decls = Vector::mk [IrDecl] (),
+    decls = Vector::mk [IrDecl] (),
+    trait_impls = Vector::mk [IrTraitImpl] (),
+    functions = Vector::mk [IrFunction] ()
+  };
+
+  let base_ctx: Context = if options.skip_default_context {
+    Context::empty ()
+  } else {
+    new_default_context ()
+  };
+
+  // Step 1: Index cached imports by ModuleID.
+  let decls_by_mod: Map String (Vector IrDecl) = Map::mk [String, Vector IrDecl] ();
+  let nin: i64 = (*mod).import_decls.size ();
+  let ini: i64 = 0;
+  for ini < nin {
+    let d: IrDecl = (*mod).import_decls.get ini;
+    let fn_key: String = d.pos.filename;
+    let opt_v: Optional (Vector IrDecl) = decls_by_mod.get (&fn_key);
+    let v: Vector IrDecl = if opt_v.has_value () { opt_v.get_value () } else { Vector::mk [IrDecl] () };
+    v.push_back d;
+    decls_by_mod.insert (fn_key, v);
+    ini <- ini + 1;
+  }
+
+  let deps_by_mod: Map String (Vector ModuleID) = Map::mk [String, Vector ModuleID] ();
+  let nimp: i64 = (*mod).mod_imports.size ();
+  let impi: i64 = 0;
+  for impi < nimp {
+    let im: IrResolvedImport = (*mod).mod_imports.get impi;
+    deps_by_mod.insert (im.module_id.name, im.deps);
+    impi <- impi + 1;
+  }
+
+  // Step 2: Collect & topologically sort module-local declarations.
+  let merged_decls: Vector IrDecl = Vector::mk [IrDecl] ();
+  let local_types: Map String bool = Map::mk [String, bool] ();
+  let symbols: Map String SymbolStatus = Map::mk [String, SymbolStatus] ();
+
+  let nfiles: i64 = (*mod).files.size ();
+  let fi: i64 = 0;
+  let err: Optional String = Optional::none [String] ();
+  for fi < nfiles && !(err.has_value ()) {
+    let f: IrFile = (*mod).files.get fi;
+    let is_ffi: bool = match f.case_val {
+      file_ffi _ => true,
+      _ => false
+    };
+    let dn: i64 = f.decls.size ();
+    let di: i64 = 0;
+    for di < dn && !(err.has_value ()) {
+      let d: IrDecl = f.decls.get di;
+      merged_decls.push_back d;
+      match d.data {
+        name_decl nd => { local_types.insert (nd.id, true); },
+        alias_decl ad => { local_types.insert (ad.id, true); },
+        term_decl td => {
+          if !is_ffi {
+            let opt_s: Optional SymbolStatus = symbols.get (&(td.id));
+            let already_decl: bool = if opt_s.has_value () {
+              let sv: SymbolStatus = opt_s.get_value ();
+              sv.declared
+            } else {
+              false
+            };
+            if already_decl {
+              let e: String = d.pos.to_string ();
+              e.append ": symbol \"";
+              e.append (td.id.view ());
+              e.append "\" already declared";
+              err <- Optional::make_optional [String] e;
+            } else {
+              let st: SymbolStatus = struct { sym_decl = d, declared = true, defined = false };
+              symbols.insert (td.id, st);
+            }
+          }
+        },
+        _ => ()
+      }
+      di <- di + 1;
+    }
+    fi <- fi + 1;
+  }
+  if err.has_value () {
+    return (err, empty_typed);
+  }
+
+  let sort_res: (Optional String, Vector IrDecl) = comp_topo_sort_decls (&merged_decls);
+  if sort_res.0.has_value () {
+    return (sort_res.0, empty_typed);
+  }
+  let sorted_decls: Vector IrDecl = sort_res.1;
+
+  // Step 3: Build per-file checking contexts.
+  let file_ctxs: Vector Context = Vector::mk [Context] ();
+  let ci: i64 = 0;
+  for ci < nfiles && !(err.has_value ()) {
+    let f: IrFile = (*mod).files.get ci;
+    let is_ffi: bool = match f.case_val {
+      file_ffi _ => true,
+      _ => false
+    };
+    if is_ffi {
+      file_ctxs.push_back (Context::empty ());
+    } else {
+      let ctx: Context = base_ctx;
+      // Reachable imports DFS
+      let order: Vector String = Vector::mk [String] ();
+      let visited: Map String bool = Map::mk [String, bool] ();
+      let stack: Vector String = Vector::mk [String] ();
+      let fin: i64 = f.file_imports.size ();
+      let fii: i64 = 0;
+      for fii < fin {
+        let imp: IrImport = f.file_imports.get fii;
+        if !(visited.contains (&(imp.module_id.name))) {
+          visited.insert (imp.module_id.name, true);
+          stack.push_back imp.module_id.name;
+        }
+        fii <- fii + 1;
+      }
+      for stack.size () > 0 {
+        let cur: String = stack.get (stack.size () - 1);
+        stack.pop_back ();
+        order.push_back cur;
+        let opt_deps: Optional (Vector ModuleID) = deps_by_mod.get (&cur);
+        if opt_deps.has_value () {
+          let deps: Vector ModuleID = opt_deps.get_value ();
+          let dn: i64 = deps.size ();
+          let di: i64 = 0;
+          for di < dn {
+            let dep: ModuleID = deps.get di;
+            if !(visited.contains (&(dep.name))) {
+              visited.insert (dep.name, true);
+              stack.push_back dep.name;
+            }
+            di <- di + 1;
+          }
+        }
+      }
+
+      let file_import_decls: Vector IrDecl = Vector::mk [IrDecl] ();
+      let on: i64 = order.size ();
+      let oi: i64 = 0;
+      for oi < on {
+        let mname: String = order.get oi;
+        let opt_md: Optional (Vector IrDecl) = decls_by_mod.get (&mname);
+        if opt_md.has_value () {
+          let md: Vector IrDecl = opt_md.get_value ();
+          let mdn: i64 = md.size ();
+          let mdi: i64 = 0;
+          for mdi < mdn {
+            file_import_decls.push_back (md.get mdi);
+            mdi <- mdi + 1;
+          }
+        }
+        oi <- oi + 1;
+      }
+
+      let fin_res: (Optional String, Vector IrDecl) = finalize_decls (&file_import_decls);
+      if fin_res.0.has_value () {
+        err <- fin_res.0;
+      } else {
+        let fid: Vector IrDecl = fin_res.1;
+        let fidn: i64 = fid.size ();
+        let fidi: i64 = 0;
+        for fidi < fidn && !(err.has_value ()) {
+          let d: IrDecl = fid.get fidi;
+          let ar: (Optional String, Context) = ctx.add_symbol (&d);
+          if ar.0.has_value () { err <- ar.0; } else { ctx <- ar.1; }
+          fidi <- fidi + 1;
+        }
+        if !(err.has_value ()) {
+          ctx <- ctx.enter_scope ();
+          let sdn: i64 = sorted_decls.size ();
+          let sdi: i64 = 0;
+          for sdi < sdn && !(err.has_value ()) {
+            let d: IrDecl = sorted_decls.get sdi;
+            let ar: (Optional String, Context) = ctx.add_symbol (&d);
+            if ar.0.has_value () { err <- ar.0; } else { ctx <- ar.1; }
+            sdi <- sdi + 1;
+          }
+        }
+        if !(err.has_value ()) {
+          let ofi: i64 = 0;
+          for ofi < nfiles && !(err.has_value ()) {
+            let ofile: IrFile = (*mod).files.get ofi;
+            let of_ffi: bool = match ofile.case_val {
+              file_ffi _ => true,
+              _ => false
+            };
+            if !of_ffi {
+              let tin: i64 = ofile.trait_impls.size ();
+              let tii: i64 = 0;
+              for tii < tin && !(err.has_value ()) {
+                let ti: IrTraitImpl = ofile.trait_impls.get tii;
+                let td: IrDecl = ti.to_decl ();
+                let ar: (Optional String, Context) = ctx.add_symbol (&td);
+                if ar.0.has_value () { err <- ar.0; } else { ctx <- ar.1; }
+                tii <- tii + 1;
+              }
+            }
+            ofi <- ofi + 1;
+          }
+        }
+        if !(err.has_value ()) {
+          let fdn: i64 = f.decls.size ();
+          let fdi: i64 = 0;
+          for fdi < fdn && !(err.has_value ()) {
+            let d: IrDecl = f.decls.get fdi;
+            let wf: Optional String = is_wellformed_decl (&ctx, &d);
+            if wf.has_value () {
+              let e: String = d.pos.to_string ();
+              e.append ": ";
+              let wfs: String = wf.get_value ();
+              e.append (wfs.view ());
+              err <- Optional::make_optional [String] e;
+            }
+            fdi <- fdi + 1;
+          }
+        }
+        file_ctxs.push_back ctx;
+      }
+    }
+    ci <- ci + 1;
+  }
+  if err.has_value () {
+    return (err, empty_typed);
+  }
+
+  // Step 4: Infer & verify bodies per file.
+  let out_ffi_decls: Vector IrDecl = Vector::mk [IrDecl] ();
+  let out_decls: Vector IrDecl = Vector::mk [IrDecl] ();
+  let out_trait_impls: Vector IrTraitImpl = Vector::mk [IrTraitImpl] ();
+  let out_functions: Vector IrFunction = Vector::mk [IrFunction] ();
+
+  let bi: i64 = 0;
+  for bi < nfiles && !(err.has_value ()) {
+    let f: IrFile = (*mod).files.get bi;
+    let is_ffi: bool = match f.case_val {
+      file_ffi _ => true,
+      _ => false
+    };
+    if is_ffi {
+      let dn: i64 = f.decls.size ();
+      let di: i64 = 0;
+      for di < dn {
+        out_ffi_decls.push_back (f.decls.get di);
+        di <- di + 1;
+      }
+    } else {
+      let dn: i64 = f.decls.size ();
+      let di: i64 = 0;
+      for di < dn {
+        out_decls.push_back (f.decls.get di);
+        di <- di + 1;
+      }
+
+      let ctx: Context = file_ctxs.get bi;
+      let fnn: i64 = f.functions.size ();
+      let fni: i64 = 0;
+      for fni < fnn && !(err.has_value ()) {
+        let fn_val: IrFunction = f.functions.get fni;
+        let d: IrDecl = fn_val.to_decl ();
+        let id: String = d.id ();
+        let opt_s: Optional SymbolStatus = symbols.get (&id);
+        let was_declared: bool = if opt_s.has_value () {
+          let sv: SymbolStatus = opt_s.get_value ();
+          sv.declared
+        } else {
+          false
+        };
+        let was_defined: bool = if opt_s.has_value () {
+          let sv: SymbolStatus = opt_s.get_value ();
+          sv.defined
+        } else {
+          false
+        };
+        if was_defined {
+          let e: String = d.pos.to_string ();
+          e.append ": symbol \"";
+          e.append (id.view ());
+          e.append "\" already defined";
+          err <- Optional::make_optional [String] e;
+        } else {
+          let st: SymbolStatus = struct { sym_decl = d, declared = was_declared, defined = true };
+          symbols.insert (id, st);
+          let r: (Optional String, IrFunction, Context) = check_function_in_ctx (&ctx, &options, &fn_val);
+          if r.0.has_value () {
+            err <- r.0;
+          } else {
+            ctx <- r.2;
+            out_functions.push_back r.1;
+          }
+        }
+        fni <- fni + 1;
+      }
+
+      let tin: i64 = f.trait_impls.size ();
+      let tii: i64 = 0;
+      for tii < tin && !(err.has_value ()) {
+        let ti: IrTraitImpl = f.trait_impls.get tii;
+        let r: (Optional String, IrTraitImpl) = check_trait_impl_in_ctx (&ctx, &options, &local_types, &ti);
+        if r.0.has_value () {
+          err <- r.0;
+        } else {
+          out_trait_impls.push_back r.1;
+        }
+        tii <- tii + 1;
+      }
+    }
+    bi <- bi + 1;
+  }
+  if err.has_value () {
+    return (err, empty_typed);
+  }
+
+  // Step 5: Check undefined terms across the module.
+  if !(options.skip_undefined_term_checks) {
+    let skeys: Vector String = symbols.keys ();
+    let skn: i64 = skeys.size ();
+    let ski: i64 = 0;
+    for ski < skn && !(err.has_value ()) {
+      let k: String = skeys.get ski;
+      let opt_st: Optional SymbolStatus = symbols.get (&k);
+      let st: SymbolStatus = opt_st.get_value ();
+      if st.declared && !(st.defined) {
+        let e: String = st.sym_decl.pos.to_string ();
+        e.append ": symbol \"";
+        e.append (k.view ());
+        e.append "\" is declared but not defined";
+        err <- Optional::make_optional [String] e;
+      }
+      ski <- ski + 1;
+    }
+  }
+  if err.has_value () {
+    return (err, empty_typed);
+  }
+
+  // Step 6: Clean & sort declarations into IrTypedModule.
+  let cleaned_ffi: Vector IrDecl = clean_decls (&out_ffi_decls);
+  let fin_decls: (Optional String, Vector IrDecl) = finalize_decls (&out_decls);
+  if fin_decls.0.has_value () {
+    return (fin_decls.0, empty_typed);
+  }
+  let cleaned_impls: Vector IrTraitImpl = clean_trait_impls (&out_trait_impls);
+
+  let typed: IrTypedModule = struct {
+    module_id = (*mod).module_id,
+    mod_imports = (*mod).mod_imports,
+    mod_impls = (*mod).mod_impls,
+    mod_flags = (*mod).mod_flags,
+    import_decls = (*mod).import_decls,
+    ffi_decls = cleaned_ffi,
+    decls = fin_decls.1,
+    trait_impls = cleaned_impls,
+    functions = out_functions
+  };
+  (Optional::none [String] (), typed)
+}

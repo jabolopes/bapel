@@ -611,4 +611,98 @@ impl Context {
     }
     (false, String::from_view "", empty_t)
   }
+
+  fn add_symbol(self: &Self, d: &IrDecl) -> (Optional String, Context) {
+    match (*d).data {
+      term_decl td => (Optional::none [String] (), self.add_bind_unchecked (Binding::new_term_decl (td.id, td.typ))),
+      alias_decl ad => (Optional::none [String] (), self.add_bind_unchecked (Binding::new_alias (ad.id, ad.typ))),
+      name_decl nd => (Optional::none [String] (), self.add_bind_unchecked (Binding::new_const (nd.id, nd.kind))),
+      trait_decl td => {
+        let c: Context = self.add_bind_unchecked (Binding::new_trait (td.id, td.type_params, td.methods));
+        let mn: i64 = td.methods.size ();
+        let mi: i64 = 0;
+        for mi < mn {
+          let m: IrSignature = td.methods.get mi;
+          let args: Vector IrType = Vector::mk [IrType] ();
+          let an: i64 = m.args.size ();
+          let ai: i64 = 0;
+          for ai < an {
+            let a: FunctionArg = m.args.get ai;
+            args.push_back a.typ;
+            ai <- ai + 1;
+          }
+          let arg_t: IrType = if an == 1 { args.get 0 } else { IrType::new_tuple args };
+          let mt: IrType = IrType::new_fun (arg_t, m.ret_type);
+          let tpn: i64 = td.type_params.size ();
+          let tpi: i64 = tpn - 1;
+          for tpi >= 0 {
+            mt <- IrType::new_forall (td.type_params.get tpi, mt);
+            tpi <- tpi - 1;
+          }
+          let self_tp: TypeParam IrType = struct {
+            var = String::from_view "Self",
+            kind = IrKind::new_type (),
+            bounds = Vector::mk [IrType] ()
+          };
+          mt <- IrType::new_forall (self_tp, mt);
+          let mname: String = String::from_view (td.id.view ());
+          mname.append "::";
+          mname.append (m.id.view ());
+          c <- c.add_bind_unchecked (Binding::new_term_decl (mname, mt));
+          mi <- mi + 1;
+        }
+        (Optional::none [String] (), c)
+      },
+      impl_decl im => {
+        let is_inherent: bool = match im.case_val {
+          inherent_impl _ => true,
+          trait_impl _ => false
+        };
+        if is_inherent {
+          let bn: String = im.type_name.base_name ();
+          if bn.empty () {
+            let err: String = String::from_view "invalid type for inherent impl: ";
+            let ts: String = im.type_name.to_string ();
+            err.append (ts.view ());
+            return (Optional::make_optional [String] err, *self);
+          }
+          let c: Context = *self;
+          let mn: i64 = im.methods.size ();
+          let mi: i64 = 0;
+          for mi < mn {
+            let m: IrSignature = im.methods.get mi;
+            let mname: String = String::from_view (bn.view ());
+            mname.append "::";
+            mname.append (m.id.view ());
+            let args: Vector IrType = Vector::mk [IrType] ();
+            let an: i64 = m.args.size ();
+            let ai: i64 = 0;
+            for ai < an {
+              let a: FunctionArg = m.args.get ai;
+              args.push_back a.typ;
+              ai <- ai + 1;
+            }
+            let arg_t: IrType = if an == 1 { args.get 0 } else { IrType::new_tuple args };
+          let mt: IrType = IrType::new_fun (arg_t, m.ret_type);
+            let m_tpn: i64 = m.type_params.size ();
+            let m_tpi: i64 = m_tpn - 1;
+            for m_tpi >= 0 {
+              mt <- IrType::new_forall (m.type_params.get m_tpi, mt);
+              m_tpi <- m_tpi - 1;
+            }
+            let i_tpn: i64 = im.type_params.size ();
+            let i_tpi: i64 = i_tpn - 1;
+            for i_tpi >= 0 {
+              mt <- IrType::new_forall (im.type_params.get i_tpi, mt);
+              i_tpi <- i_tpi - 1;
+            }
+            c <- c.add_bind_unchecked (Binding::new_term_decl (mname, mt));
+            mi <- mi + 1;
+          }
+          return (Optional::none [String] (), c);
+        }
+        (Optional::none [String] (), self.add_bind_unchecked (Binding::new_trait_impl (im.type_params, im.trait_type, im.type_name, Vector::mk [IrFunction] ())))
+      }
+    }
+  }
 }

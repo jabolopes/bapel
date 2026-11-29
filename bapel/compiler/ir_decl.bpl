@@ -154,13 +154,94 @@ impl IrDecl {
     }
   }
 
+  fn new_impl(case_val: ImplCase, type_params: Vector (TypeParam IrType), trait_type: IrType, type_name: IrType, methods: Vector IrSignature, pos: Pos) -> IrDecl {
+    struct {
+      data = variant {
+        IrDeclData impl_decl = struct {
+          case_val = case_val,
+          type_params = type_params,
+          trait_type = trait_type,
+          type_name = type_name,
+          methods = methods
+        }
+      },
+      export_flag = false,
+      pos = pos
+    }
+  }
+
   fn id(d: &Self) -> String {
     match (*d).data {
       term_decl t => t.id,
       alias_decl a => a.id,
       name_decl n => n.id,
       trait_decl tr => tr.id,
-      impl_decl _ => StringImpl::from_view("impl")
+      impl_decl im => {
+        let s: String = String::from_view "impl:";
+        match im.case_val {
+          inherent_impl _ => {
+            let tn: String = im.type_name.to_string ();
+            s.append (tn.view ());
+          },
+          trait_impl _ => {
+            let tt: String = im.trait_type.to_string ();
+            let tn: String = im.type_name.to_string ();
+            s.append (tt.view ());
+            s.append ":";
+            s.append (tn.view ());
+          }
+        }
+        s
+      }
     }
+  }
+}
+
+impl IrFunction {
+  fn to_decl(f: &Self) -> IrDecl {
+    let n_args: i64 = (*f).args.size ();
+    let arg_type: IrType = if n_args == 0 {
+      IrType::new_tuple (Vector::mk [IrType] ())
+    } else if n_args == 1 {
+      let a0: FunctionArg = (*f).args.get 0;
+      a0.typ
+    } else {
+      let elems: Vector IrType = Vector::mk [IrType] ();
+      let i: i64 = 0;
+      for i < n_args {
+        let ai: FunctionArg = (*f).args.get i;
+        elems.push_back ai.typ;
+        i <- i + 1;
+      }
+      IrType::new_tuple elems
+    };
+    let ft: IrType = IrType::new_fun (arg_type, (*f).ret_type);
+    let nt: i64 = (*f).type_params.size ();
+    let ti: i64 = nt - 1;
+    for ti >= 0 {
+      ft <- IrType::new_forall ((*f).type_params.get ti, ft);
+      ti <- ti - 1;
+    }
+    IrDecl::new_term ((*f).id, ft, (*f).export_flag, (*f).pos)
+  }
+}
+
+impl IrTraitImpl {
+  fn to_decl(ti: &Self) -> IrDecl {
+    let sigs: Vector IrSignature = Vector::mk [IrSignature] ();
+    let n: i64 = (*ti).methods.size ();
+    let i: i64 = 0;
+    for i < n {
+      let m: IrFunction = (*ti).methods.get i;
+      let sig: IrSignature = struct {
+        id = m.id,
+        type_params = m.type_params,
+        args = m.args,
+        ret_type = m.ret_type
+      };
+      sigs.push_back sig;
+      i <- i + 1;
+    }
+    IrDecl::new_impl ((*ti).case_val, (*ti).type_params, (*ti).trait_type, (*ti).type_name, sigs, (*ti).pos)
   }
 }
