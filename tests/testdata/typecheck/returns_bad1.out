@@ -1,11 +1,14 @@
 in "tests/testdata/in/returns_bad1.in" in lines 4-12:
 expected type i8; got i32
-  unifying ^23 and i32
+  unifying ^24 and i32
   inferring return x
   inferring {
   return x
 }
   inferring (> (x, 0), {
+  return x
+})
+  inferring (ifthen:forall ['a] (bool, 'a) -> ()) [^7] (> (x, 0), {
   return x
 })
   inferring ifthen (> (x, 0), {

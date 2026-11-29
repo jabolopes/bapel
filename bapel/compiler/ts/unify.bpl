@@ -35,7 +35,7 @@ impl UnificationState {
 
   fn new_evar(self: &Self) -> IrType {
     let id: i64 = (*self).evar_gen;
-    Ptr::set (self, set (*self) { evar_gen = id + 1 });
+    Ptr::set (&((*self).evar_gen), id + 1);
     IrType::new_exist_var id
   }
 

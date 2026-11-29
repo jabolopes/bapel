@@ -292,19 +292,19 @@ fn infer_term_impl(
           return (Optional::none [String] (), out, *ctx);
         },
         forall_t _ => {
-          let ra: (Optional String, IrTerm, Context) = infer_term (ctx, state, expect_returns, c.arg.get (), false, &none_t);
-          if ra.0.has_value () { return ra; }
           let fun_is_app: bool = match fun_term.data {
             app_term _ => true,
             _ => false
           };
           if !fun_is_app {
             let app_t: IrTerm = IrTerm::new_app_type (fun_term, state.new_evar (), none_t, fun_term.pos);
-            let next_term: IrTerm = IrTerm::new_app_term (app_t, ra.1, (*term).typ, pos);
+            let next_term: IrTerm = IrTerm::new_app_term (app_t, *(c.arg.get ()), (*term).typ, pos);
             return infer_term (ctx, state, expect_returns, &next_term, parent_is_app_type, expect_type);
           }
-          let next_term: IrTerm = IrTerm::new_app_term (fun_term, ra.1, (*term).typ, pos);
-          return infer_term (ctx, state, expect_returns, &next_term, parent_is_app_type, expect_type);
+          let ra: (Optional String, IrTerm, Context) = infer_term (ctx, state, expect_returns, c.arg.get (), false, &none_t);
+          if ra.0.has_value () { return ra; }
+          let out: IrTerm = IrTerm::new_app_term (fun_term, ra.1, (*term).typ, pos);
+          return (Optional::none [String] (), out, *ctx);
         },
         _ => ()
       }
@@ -377,8 +377,7 @@ fn infer_term_impl(
         }
       }
       let blk: IrTerm = IrTerm::new_block (new_terms, out_typ, pos);
-      let solved: IrTerm = solve_term (&cur_ctx, state, &blk);
-      (Optional::none [String] (), solved, *ctx)
+      (Optional::none [String] (), blk, *ctx)
     },
     const_t lit => {
       if lit.is_rune () {
