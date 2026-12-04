@@ -77,15 +77,6 @@ pub fn new_default_context() -> Context {
     IrType::new_forall (tp_a, IrType::new_fun (IrType::new_tuple ifelse_args, a_var))
   ));
 
-  // core::for: forall ['a] (bool, () -> 'a) -> ()
-  let for_args: Vector IrType = Vector::mk [IrType] ();
-  for_args.push_back bool_t;
-  for_args.push_back (IrType::new_fun (unit_t, a_var));
-  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl (
-    String::from_view "core::for",
-    IrType::new_forall (tp_a, IrType::new_fun (IrType::new_tuple for_args, unit_t))
-  ));
-
   ctx
 }
 

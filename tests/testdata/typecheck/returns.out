@@ -52,10 +52,10 @@ functions {
 }:()
   /* tests/testdata/in/returns.in:42-48 */fn unit_for_loop(n: i64) -> () {
   (let i: i64 = (0:(forall ['a] 'a) [i64]):i64):i64
-  ((core::for:(forall ['a] (bool, () -> 'a) -> ()) [()]):((bool, () -> ()) -> ()) (((<:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (i:i64, n:i64):(i64, i64)):bool, (\(_: ()) -> {
+  for ((<:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (i:i64, n:i64):(i64, i64)):bool {
     (i:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (i:i64, (1:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64):i64
     (noop:(() -> ()) ():()):()
-  }:()):(() -> ())):(bool, () -> ())):()
+  }:():()
 }:()
   /* tests/testdata/in/returns.in:50-56 */fn value_if_else_implicit(cond: bool) -> i64 {
   ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [i64]):((bool, i64, i64) -> i64) (cond:bool, {
@@ -66,12 +66,12 @@ functions {
 }:i64
   /* tests/testdata/in/returns.in:58-67 */fn value_for_early_return(n: i64) -> i64 {
   (let i: i64 = (0:(forall ['a] 'a) [i64]):i64):i64
-  ((core::for:(forall ['a] (bool, () -> 'a) -> ()) [i64]):((bool, () -> i64) -> ()) (((<:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (i:i64, n:i64):(i64, i64)):bool, (\(_: ()) -> {
+  for ((<:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (i:i64, n:i64):(i64, i64)):bool {
     ((ifthen:(forall ['a] (bool, 'a) -> ()) [i64]):((bool, i64) -> ()) (((==:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (i:i64, (5:(forall ['a] 'a) [i64]):i64):(i64, i64)):bool, {
       (return i:i64):i64
     }:i64):(bool, i64)):()
     (i:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (i:i64, (1:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64):i64
-  }:i64):(() -> i64)):(bool, () -> i64)):()
+  }:i64:()
   (0:(forall ['a] 'a) [i64]):i64
 }:i64
   /* tests/testdata/in/returns.in:74-79 */fn match_exhaustive_value(t: Choice) -> i64 {

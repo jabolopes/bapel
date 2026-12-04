@@ -7,9 +7,9 @@ file "tests/testdata/in/returns_bad4.in" (base) {
   functions {
     /* tests/testdata/in/returns_bad4.in:4-9 */fn return_for_only(n: i64) -> i64 {
   let i: i64 = 0
-  core::for (< (i, n), \(_: ()) -> {
+  for < (i, n) {
     return i
-  })
+  }
 }
   }
 }

@@ -594,7 +594,9 @@ public:
   antlrcpp::Any visitExpressionWithoutBlock(bapelParser::ExpressionWithoutBlockContext *ctx) override {
     if (ctx->assignTerm()) return ctx->assignTerm()->accept(this);
     if (ctx->operatorExpr()) return ctx->operatorExpr()->accept(this);
-    return ctx->returnTerm()->accept(this);
+    if (ctx->returnTerm()) return ctx->returnTerm()->accept(this);
+    if (ctx->breakTerm()) return ctx->breakTerm()->accept(this);
+    return ctx->continueTerm()->accept(this);
   }
 
   antlrcpp::Any visitExpressionWithBlock(bapelParser::ExpressionWithBlockContext *ctx) override {
@@ -622,6 +624,14 @@ public:
   antlrcpp::Any visitReturnTerm(bapelParser::ReturnTermContext *ctx) override {
     Expr expr = ctx->expressionWithoutBlock()->accept(this).as<Expr>();
     return new_return_expr(pos_from_context(filename_, ctx), std::move(expr));
+  }
+
+  antlrcpp::Any visitBreakTerm(bapelParser::BreakTermContext *ctx) override {
+    return new_break_expr(pos_from_context(filename_, ctx));
+  }
+
+  antlrcpp::Any visitContinueTerm(bapelParser::ContinueTermContext *ctx) override {
+    return new_continue_expr(pos_from_context(filename_, ctx));
   }
 
   antlrcpp::Any visitIfTerm(bapelParser::IfTermContext *ctx) override {

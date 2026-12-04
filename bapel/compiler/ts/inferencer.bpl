@@ -742,6 +742,28 @@ fn infer_term_impl(
       let out: IrTerm = IrTerm::new_return (expr_term, out_typ, pos);
       (Optional::none [String] (), out, *ctx)
     },
+    for_t f => {
+      let bool_t: IrType = IrType::new_name (String::from_view "bool");
+      let opt_bool: Optional IrType = Optional::make_optional [IrType] bool_t;
+      let rc: (Optional String, IrTerm, Context) = infer_term (ctx, state, expect_returns, f.cond.get (), false, &opt_bool);
+      if rc.0.has_value () { return rc; }
+      let rb: (Optional String, IrTerm, Context) = infer_term (ctx, state, expect_returns, f.body.get (), false, &none_t);
+      if rb.0.has_value () { return rb; }
+      let unit_t: IrType = IrType::new_tuple (Vector::mk [IrType] ());
+      let _u: Optional String = unify (ctx, state, evar, &unit_t);
+      let out: IrTerm = IrTerm::new_for (rc.1, rb.1, Optional::make_optional [IrType] unit_t, pos);
+      (Optional::none [String] (), out, *ctx)
+    },
+    break_t _ => {
+      let unit_t: IrType = IrType::new_tuple (Vector::mk [IrType] ());
+      let _u: Optional String = unify (ctx, state, evar, &unit_t);
+      (Optional::none [String] (), IrTerm::new_break (Optional::make_optional [IrType] unit_t, pos), *ctx)
+    },
+    continue_t _ => {
+      let unit_t: IrType = IrType::new_tuple (Vector::mk [IrType] ());
+      let _u: Optional String = unify (ctx, state, evar, &unit_t);
+      (Optional::none [String] (), IrTerm::new_continue (Optional::make_optional [IrType] unit_t, pos), *ctx)
+    },
     set_t c => {
       let rt: (Optional String, IrTerm, Context) = infer_term (ctx, state, expect_returns, c.term.get (), parent_is_app_type, expect_type);
       if rt.0.has_value () { return rt; }

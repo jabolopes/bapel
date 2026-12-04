@@ -65,6 +65,15 @@ inline void visit_term(IrTerm& term, F&& fn) {
         fn(*term.data.as_return_t());
       }
       break;
+    case IrTermData::Tag::for_t: {
+      auto& c = term.data.as_for_t();
+      if (c.cond) fn(*c.cond);
+      if (c.body) fn(*c.body);
+      break;
+    }
+    case IrTermData::Tag::break_t:
+    case IrTermData::Tag::continue_t:
+      break;
     case IrTermData::Tag::set_t: {
       auto& c = term.data.as_set_t();
       if (c.term) fn(*c.term);

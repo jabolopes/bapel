@@ -13,3 +13,45 @@ fn testLoop() -> () {
   };
   ()
 }
+
+fn testBreakContinueReturn(n: i64) -> i64 {
+  let i: i64 = 0;
+  let sum: i64 = 0;
+  for i < n {
+    i <- i + 1;
+    if i == 2 { continue; }
+    if i == 5 { break; }
+    if i == 9 { return 99; }
+    sum <- sum + i;
+  }
+  sum
+}
+
+fn testTailForLoop(n: i64) -> () {
+  let i: i64 = 0;
+  for i < n {
+    i <- i + 1;
+    if i == 2 { continue; }
+    if i == 5 { break; }
+    if i == 9 { return (); }
+    core::print [i8] 1;
+  }
+}
+
+fn testTailForEndingWithReturn(n: i64) -> () {
+  for n > 0 {
+    return ();
+  }
+}
+
+fn testTailForEndingWithBreak(n: i64) -> () {
+  for n > 0 {
+    break;
+  }
+}
+
+fn testTailForEndingWithContinue(n: i64) -> () {
+  for n > 0 {
+    continue;
+  }
+}

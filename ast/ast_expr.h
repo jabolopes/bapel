@@ -28,6 +28,8 @@ enum class ExprCase {
   TypeAbsExpr = 14,
   VarExpr = 15,
   ForExpr = 16,
+  BreakExpr = 17,
+  ContinueExpr = 18,
 };
 
 struct Expr;
@@ -244,6 +246,14 @@ struct Expr {
         ss << "return " << (return_data->expr ? return_data->expr->to_string(with_pos) : "");
         break;
       }
+      case ExprCase::BreakExpr: {
+        ss << "break";
+        break;
+      }
+      case ExprCase::ContinueExpr: {
+        ss << "continue";
+        break;
+      }
       case ExprCase::SetExpr: {
         if (!set_data) return "";
         ss << "set " << (set_data->expr ? set_data->expr->to_string(with_pos) : "") << " {";
@@ -457,6 +467,20 @@ inline Expr new_for_expr(Pos pos, Expr condition, Expr body) {
       std::make_shared<Expr>(std::move(condition)),
       std::make_shared<Expr>(std::move(body)),
   });
+  return e;
+}
+
+inline Expr new_break_expr(Pos pos) {
+  Expr e;
+  e.case_val = ExprCase::BreakExpr;
+  e.pos = pos;
+  return e;
+}
+
+inline Expr new_continue_expr(Pos pos) {
+  Expr e;
+  e.case_val = ExprCase::ContinueExpr;
+  e.pos = pos;
   return e;
 }
 

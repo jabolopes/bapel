@@ -15,16 +15,16 @@ public:
     WORKSPACE = 1, PACKAGES = 2, PREFIX = 3, MODULE = 4, IMPLEMENTS = 5, 
     IMPORTS = 6, IMPLS = 7, FLAGS = 8, IN = 9, PUB = 10, DECL = 11, FN = 12, 
     TYPE = 13, FORALL = 14, STRUCT = 15, VARIANT = 16, MATCH = 17, SET = 18, 
-    LET = 19, RETURN = 20, IF = 21, ELSE = 22, FOR = 23, TRAIT = 24, IMPL = 25, 
-    DOUBLE_COLON = 26, ARROW = 27, FAT_ARROW = 28, LARROW = 29, OR = 30, 
-    AND = 31, NE = 32, EQ = 33, GE = 34, LE = 35, GT = 36, LT = 37, PLUS = 38, 
-    MINUS = 39, MUL = 40, DIV = 41, NOT = 42, AMP = 43, DOT = 44, ASSIGN = 45, 
-    COMMA = 46, SEMI = 47, COLON = 48, LBRACE = 49, RBRACE = 50, LPAREN = 51, 
-    RPAREN = 52, LBRACKET = 53, RBRACKET = 54, SINGLE_QUOTE = 55, IDENTIFIER = 56, 
-    INT_LITERAL = 57, FLOAT_LITERAL = 58, RUNE_LITERAL = 59, STRING_LITERAL = 60, 
-    RAW_STRING_LITERAL = 61, UNTERMINATED_RUNE_LITERAL = 62, UNTERMINATED_STRING_LITERAL = 63, 
-    UNTERMINATED_RAW_STRING_LITERAL = 64, UNTERMINATED_BLOCK_COMMENT = 65, 
-    WS = 66, LINE_COMMENT = 67, BLOCK_COMMENT = 68
+    LET = 19, RETURN = 20, IF = 21, ELSE = 22, FOR = 23, BREAK = 24, CONTINUE = 25, 
+    TRAIT = 26, IMPL = 27, DOUBLE_COLON = 28, ARROW = 29, FAT_ARROW = 30, 
+    LARROW = 31, OR = 32, AND = 33, NE = 34, EQ = 35, GE = 36, LE = 37, 
+    GT = 38, LT = 39, PLUS = 40, MINUS = 41, MUL = 42, DIV = 43, NOT = 44, 
+    AMP = 45, DOT = 46, ASSIGN = 47, COMMA = 48, SEMI = 49, COLON = 50, 
+    LBRACE = 51, RBRACE = 52, LPAREN = 53, RPAREN = 54, LBRACKET = 55, RBRACKET = 56, 
+    SINGLE_QUOTE = 57, IDENTIFIER = 58, INT_LITERAL = 59, FLOAT_LITERAL = 60, 
+    RUNE_LITERAL = 61, STRING_LITERAL = 62, RAW_STRING_LITERAL = 63, UNTERMINATED_RUNE_LITERAL = 64, 
+    UNTERMINATED_STRING_LITERAL = 65, UNTERMINATED_RAW_STRING_LITERAL = 66, 
+    UNTERMINATED_BLOCK_COMMENT = 67, WS = 68, LINE_COMMENT = 69, BLOCK_COMMENT = 70
   };
 
   enum {
@@ -41,17 +41,17 @@ public:
     RuleField = 38, RuleTupleType = 39, RuleTupleTypeArgs = 40, RuleVariantType = 41, 
     RuleTags = 42, RuleTag = 43, RuleExpression = 44, RuleExpressionWithoutBlock = 45, 
     RuleExpressionWithBlock = 46, RuleAssignTerm = 47, RuleReturnTerm = 48, 
-    RuleIfTerm = 49, RuleForTerm = 50, RuleLambdaTerm = 51, RuleMatchTerm = 52, 
-    RuleMatchArms = 53, RuleMatchArm = 54, RuleSetTerm = 55, RuleBlockExpr = 56, 
-    RuleBlockStatements = 57, RuleStatements = 58, RuleStatement = 59, RuleLetStatement = 60, 
-    RuleExpressionStatement = 61, RuleOperatorExpr = 62, RuleLogicalOrExpr = 63, 
-    RuleLogicalAndExpr = 64, RuleEqualityExpr = 65, RuleComparisonExpr = 66, 
-    RuleAdditiveExpr = 67, RuleMultiplicativeExpr = 68, RuleUnaryExpr = 69, 
-    RuleApplicativeExpr = 70, RuleTypeApplicativeExpr = 71, RuleTypeApplicativeArgs = 72, 
-    RuleBasePrimaryExpr = 73, RulePrimaryExpr = 74, RuleProjectionExpr = 75, 
-    RuleDerefExpr = 76, RuleInjectionExpr = 77, RuleStructExpr = 78, RuleLabelValues = 79, 
-    RuleLabelValue = 80, RuleTupleExpr = 81, RuleTupleExprArgs = 82, RuleVarExpr = 83, 
-    RuleId = 84, RuleIdTokens = 85
+    RuleBreakTerm = 49, RuleContinueTerm = 50, RuleIfTerm = 51, RuleForTerm = 52, 
+    RuleLambdaTerm = 53, RuleMatchTerm = 54, RuleMatchArms = 55, RuleMatchArm = 56, 
+    RuleSetTerm = 57, RuleBlockExpr = 58, RuleBlockStatements = 59, RuleStatements = 60, 
+    RuleStatement = 61, RuleLetStatement = 62, RuleExpressionStatement = 63, 
+    RuleOperatorExpr = 64, RuleLogicalOrExpr = 65, RuleLogicalAndExpr = 66, 
+    RuleEqualityExpr = 67, RuleComparisonExpr = 68, RuleAdditiveExpr = 69, 
+    RuleMultiplicativeExpr = 70, RuleUnaryExpr = 71, RuleApplicativeExpr = 72, 
+    RuleTypeApplicativeExpr = 73, RuleTypeApplicativeArgs = 74, RuleBasePrimaryExpr = 75, 
+    RulePrimaryExpr = 76, RuleProjectionExpr = 77, RuleDerefExpr = 78, RuleInjectionExpr = 79, 
+    RuleStructExpr = 80, RuleLabelValues = 81, RuleLabelValue = 82, RuleTupleExpr = 83, 
+    RuleTupleExprArgs = 84, RuleVarExpr = 85, RuleId = 86, RuleIdTokens = 87
   };
 
   explicit bapelParser(antlr4::TokenStream *input);
@@ -113,6 +113,8 @@ public:
   class ExpressionWithBlockContext;
   class AssignTermContext;
   class ReturnTermContext;
+  class BreakTermContext;
+  class ContinueTermContext;
   class IfTermContext;
   class ForTermContext;
   class LambdaTermContext;
@@ -930,6 +932,8 @@ public:
     AssignTermContext *assignTerm();
     OperatorExprContext *operatorExpr();
     ReturnTermContext *returnTerm();
+    BreakTermContext *breakTerm();
+    ContinueTermContext *continueTerm();
 
 
     virtual antlrcpp::Any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
@@ -985,6 +989,32 @@ public:
   };
 
   ReturnTermContext* returnTerm();
+
+  class  BreakTermContext : public antlr4::ParserRuleContext {
+  public:
+    BreakTermContext(antlr4::ParserRuleContext *parent, size_t invokingState);
+    virtual size_t getRuleIndex() const override;
+    antlr4::tree::TerminalNode *BREAK();
+
+
+    virtual antlrcpp::Any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
+   
+  };
+
+  BreakTermContext* breakTerm();
+
+  class  ContinueTermContext : public antlr4::ParserRuleContext {
+  public:
+    ContinueTermContext(antlr4::ParserRuleContext *parent, size_t invokingState);
+    virtual size_t getRuleIndex() const override;
+    antlr4::tree::TerminalNode *CONTINUE();
+
+
+    virtual antlrcpp::Any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
+   
+  };
+
+  ContinueTermContext* continueTerm();
 
   class  IfTermContext : public antlr4::ParserRuleContext {
   public:

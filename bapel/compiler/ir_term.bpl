@@ -57,6 +57,12 @@ pub type IrTermData ['e] = variant {
     reduced_type: Optional IrType
   },
   return_t SharedPtr 'e,
+  for_t struct {
+    cond: SharedPtr 'e,
+    body: SharedPtr 'e
+  },
+  break_t (),
+  continue_t (),
   set_t struct {
     term: SharedPtr 'e,
     values: Vector (LabelValue 'e),
@@ -478,7 +484,18 @@ impl IrTerm {
         out.append (bs.view ());
         out
       },
-      var_t id => id
+      var_t id => id,
+      for_t f => {
+        let out: String = String::from_view "for ";
+        let cs: String = IrTerm::to_string (f.cond.get ());
+        let bs: String = IrTerm::to_string (f.body.get ());
+        out.append (cs.view ());
+        out.append " ";
+        out.append (bs.view ());
+        out
+      },
+      break_t _ => String::from_view "break",
+      continue_t _ => String::from_view "continue"
     };
     if (*self).typ.has_value () {
       let t: IrType = (*self).typ.get_value ();
@@ -491,5 +508,38 @@ impl IrTerm {
       return out;
     }
     s
+  }
+
+  fn new_for(cond: IrTerm, body: IrTerm, typ: Optional IrType, pos: Pos) -> IrTerm {
+    struct {
+      data = variant {
+        (IrTermData IrTerm) for_t = struct {
+          cond = SharedPtr::make_shared [IrTerm] cond,
+          body = SharedPtr::make_shared [IrTerm] body
+        }
+      },
+      typ = typ,
+      pos = pos
+    }
+  }
+
+  fn new_break(typ: Optional IrType, pos: Pos) -> IrTerm {
+    struct {
+      data = variant {
+        (IrTermData IrTerm) break_t = ()
+      },
+      typ = typ,
+      pos = pos
+    }
+  }
+
+  fn new_continue(typ: Optional IrType, pos: Pos) -> IrTerm {
+    struct {
+      data = variant {
+        (IrTermData IrTerm) continue_t = ()
+      },
+      typ = typ,
+      pos = pos
+    }
   }
 }

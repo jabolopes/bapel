@@ -127,6 +127,8 @@ expression: expressionWithoutBlock
 expressionWithoutBlock: assignTerm
                       | operatorExpr
                       | returnTerm
+                      | breakTerm
+                      | continueTerm
                       ;
 
 expressionWithBlock: blockExpr
@@ -140,6 +142,10 @@ expressionWithBlock: blockExpr
 assignTerm: (id | tupleExpr) LARROW expression;
 
 returnTerm: RETURN expressionWithoutBlock;
+
+breakTerm: BREAK;
+
+continueTerm: CONTINUE;
 
 ifTerm: IF expressionWithoutBlock blockExpr (ELSE (blockExpr | ifTerm))?;
 
@@ -285,6 +291,8 @@ RETURN: 'return';
 IF: 'if';
 ELSE: 'else';
 FOR: 'for';
+BREAK: 'break';
+CONTINUE: 'continue';
 TRAIT: 'trait';
 IMPL: 'impl';
 

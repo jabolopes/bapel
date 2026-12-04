@@ -121,6 +121,10 @@ public:
 
     virtual antlrcpp::Any visitReturnTerm(bapelParser::ReturnTermContext *context) = 0;
 
+    virtual antlrcpp::Any visitBreakTerm(bapelParser::BreakTermContext *context) = 0;
+
+    virtual antlrcpp::Any visitContinueTerm(bapelParser::ContinueTermContext *context) = 0;
+
     virtual antlrcpp::Any visitIfTerm(bapelParser::IfTermContext *context) = 0;
 
     virtual antlrcpp::Any visitForTerm(bapelParser::ForTermContext *context) = 0;

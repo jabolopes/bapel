@@ -132,6 +132,14 @@ pub fn solve_term(ctx: &Context, state: &UnificationState, term: &IrTerm) -> IrT
       IrTerm::new_projection (st, c.label, rtype, new_typ, pos)
     },
     return_t expr => IrTerm::new_return (solve_term (ctx, state, expr.get ()), new_typ, pos),
+    for_t f => IrTerm::new_for (
+      solve_term (ctx, state, f.cond.get ()),
+      solve_term (ctx, state, f.body.get ()),
+      new_typ,
+      pos
+    ),
+    break_t _ => IrTerm::new_break (new_typ, pos),
+    continue_t _ => IrTerm::new_continue (new_typ, pos),
     set_t c => {
       let st: IrTerm = solve_term (ctx, state, c.term.get ());
       let rtype: Optional IrType = if st.typ.has_value () {

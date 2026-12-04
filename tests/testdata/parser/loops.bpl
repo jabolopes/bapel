@@ -13,3 +13,57 @@ in "tests/testdata/in/loops.in" in lines 8-15 fn testLoop() -> () {
 }
   ()
 }
+
+in "tests/testdata/in/loops.in" in lines 17-28 fn testBreakContinueReturn(n: i64) -> i64 {
+  let i: i64 = 0
+  let sum: i64 = 0
+  for < (i, n) {
+  i <- + (i, 1)
+  ifthen (== (i, 2), {
+  continue
+})
+  ifthen (== (i, 5), {
+  break
+})
+  ifthen (== (i, 9), {
+  return 99
+})
+  sum <- + (sum, i)
+}
+  sum
+}
+
+in "tests/testdata/in/loops.in" in lines 30-39 fn testTailForLoop(n: i64) -> () {
+  let i: i64 = 0
+  for < (i, n) {
+  i <- + (i, 1)
+  ifthen (== (i, 2), {
+  continue
+})
+  ifthen (== (i, 5), {
+  break
+})
+  ifthen (== (i, 9), {
+  return ()
+})
+  core::print [i8] 1
+}
+}
+
+in "tests/testdata/in/loops.in" in lines 41-45 fn testTailForEndingWithReturn(n: i64) -> () {
+  for > (n, 0) {
+  return ()
+}
+}
+
+in "tests/testdata/in/loops.in" in lines 47-51 fn testTailForEndingWithBreak(n: i64) -> () {
+  for > (n, 0) {
+  break
+}
+}
+
+in "tests/testdata/in/loops.in" in lines 53-57 fn testTailForEndingWithContinue(n: i64) -> () {
+  for > (n, 0) {
+  continue
+}
+}

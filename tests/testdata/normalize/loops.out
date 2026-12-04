@@ -36,16 +36,70 @@ file "tests/testdata/in/loops.in" (base) {
     /* tests/testdata/in/loops.in:5 */bapel.core
   }
   decls {
+    /* tests/testdata/in/loops.in:17-28 */ testBreakContinueReturn: i64 -> i64
     /* tests/testdata/in/loops.in:8-15 */ testLoop: () -> ()
+    /* tests/testdata/in/loops.in:47-51 */ testTailForEndingWithBreak: i64 -> ()
+    /* tests/testdata/in/loops.in:53-57 */ testTailForEndingWithContinue: i64 -> ()
+    /* tests/testdata/in/loops.in:41-45 */ testTailForEndingWithReturn: i64 -> ()
+    /* tests/testdata/in/loops.in:30-39 */ testTailForLoop: i64 -> ()
   }
   functions {
     /* tests/testdata/in/loops.in:8-15 */fn testLoop() -> () {
   let i: i64 = 0
-  core::for (< (i, 10), \(_: ()) -> {
+  for < (i, 10) {
     core::print [i8] 1
     i <- + (i, 1)
-  })
+  }
   ()
+}
+    /* tests/testdata/in/loops.in:17-28 */fn testBreakContinueReturn(n: i64) -> i64 {
+  let i: i64 = 0
+  let sum: i64 = 0
+  for < (i, n) {
+    i <- + (i, 1)
+    ifthen (== (i, 2), {
+      continue
+    })
+    ifthen (== (i, 5), {
+      break
+    })
+    ifthen (== (i, 9), {
+      return 99
+    })
+    sum <- + (sum, i)
+  }
+  sum
+}
+    /* tests/testdata/in/loops.in:30-39 */fn testTailForLoop(n: i64) -> () {
+  let i: i64 = 0
+  for < (i, n) {
+    i <- + (i, 1)
+    ifthen (== (i, 2), {
+      continue
+    })
+    ifthen (== (i, 5), {
+      break
+    })
+    ifthen (== (i, 9), {
+      return ()
+    })
+    core::print [i8] 1
+  }
+}
+    /* tests/testdata/in/loops.in:41-45 */fn testTailForEndingWithReturn(n: i64) -> () {
+  for > (n, 0) {
+    return ()
+  }
+}
+    /* tests/testdata/in/loops.in:47-51 */fn testTailForEndingWithBreak(n: i64) -> () {
+  for > (n, 0) {
+    break
+  }
+}
+    /* tests/testdata/in/loops.in:53-57 */fn testTailForEndingWithContinue(n: i64) -> () {
+  for > (n, 0) {
+    continue
+  }
 }
   }
 }

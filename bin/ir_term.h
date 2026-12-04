@@ -186,6 +186,17 @@ inline std::string term_to_string(const IrTerm& term) {
       inner = "return " + (r ? term_to_string(*r) : "");
       break;
     }
+    case IrTermData::Tag::for_t: {
+      const auto& f = term.data.as_for_t();
+      inner = "for " + (f.cond ? term_to_string(*f.cond) : "") + " " + (f.body ? term_to_string(*f.body) : "");
+      break;
+    }
+    case IrTermData::Tag::break_t:
+      inner = "break";
+      break;
+    case IrTermData::Tag::continue_t:
+      inner = "continue";
+      break;
     case IrTermData::Tag::set_t: {
       const auto& st = term.data.as_set_t();
       std::string s = "set " + (st.term ? term_to_string(*st.term) : "") + " {";
@@ -418,6 +429,33 @@ inline IrTerm new_type_abs_term(TypeParam tp, IrTerm body) {
           std::move(tp),
           std::make_shared<IrTerm>(std::move(body)),
       }),
+      std::nullopt,
+      Pos{},
+  };
+}
+
+inline IrTerm new_for_term(IrTerm cond, IrTerm body) {
+  return IrTerm{
+      IrTermData::mk_for_t({
+          std::make_shared<IrTerm>(std::move(cond)),
+          std::make_shared<IrTerm>(std::move(body)),
+      }),
+      std::nullopt,
+      Pos{},
+  };
+}
+
+inline IrTerm new_break_term() {
+  return IrTerm{
+      IrTermData::mk_break_t(std::monostate{}),
+      std::nullopt,
+      Pos{},
+  };
+}
+
+inline IrTerm new_continue_term() {
+  return IrTerm{
+      IrTermData::mk_continue_t(std::monostate{}),
       std::nullopt,
       Pos{},
   };

@@ -145,27 +145,6 @@ pub fn print_app_term_term(p: &CppPrinter, term: &IrTerm) -> () {
           _ => ()
         }
       }
-      if vv == "core::for" {
-        match arg.data {
-          tuple_t elems => {
-            if elems.size () >= 2 {
-              let cond: IrTerm = elems.get 0;
-              let lam: IrTerm = elems.get 1;
-              let fn_res: (Vector (TypeParam IrType), Vector FunctionArg, IrTerm) = lam.to_function ();
-              let body: IrTerm = fn_res.2;
-              let old_last: bool = (*p).last_term;
-              Ptr::set (p, set (*p) { last_term = false });
-              p.write "while (";
-              print_term (p, &cond);
-              p.write ") ";
-              print_term (p, &body);
-              Ptr::set (p, set (*p) { last_term = old_last });
-              return ();
-            }
-          },
-          _ => ()
-        }
-      }
       if is_operator (&vname) {
         match arg.data {
           tuple_t elems => {
@@ -801,6 +780,21 @@ pub fn print_term(p: &CppPrinter, term: &IrTerm) -> () {
       print_term (p, r.get ());
       p.write ";";
       Ptr::set (p, set (*p) { last_term = old_last });
+    },
+    for_t f => {
+      let old_last: bool = (*p).last_term;
+      Ptr::set (p, set (*p) { last_term = false });
+      p.write "while (";
+      print_term (p, f.cond.get ());
+      p.write ") ";
+      print_term (p, f.body.get ());
+      Ptr::set (p, set (*p) { last_term = old_last });
+    },
+    break_t _ => {
+      p.write "break;";
+    },
+    continue_t _ => {
+      p.write "continue;";
     },
     tuple_t elems => {
       let was_last: bool = emit_last_term_prefix p;

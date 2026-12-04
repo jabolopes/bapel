@@ -219,6 +219,14 @@ public:
     return visitChildren(ctx);
   }
 
+  virtual antlrcpp::Any visitBreakTerm(bapelParser::BreakTermContext *ctx) override {
+    return visitChildren(ctx);
+  }
+
+  virtual antlrcpp::Any visitContinueTerm(bapelParser::ContinueTermContext *ctx) override {
+    return visitChildren(ctx);
+  }
+
   virtual antlrcpp::Any visitIfTerm(bapelParser::IfTermContext *ctx) override {
     return visitChildren(ctx);
   }

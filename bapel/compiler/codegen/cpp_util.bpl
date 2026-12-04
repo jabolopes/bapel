@@ -93,6 +93,9 @@ pub fn is_cpp_statement(term: &IrTerm) -> bool {
     let_t _ => true,
     match_t _ => true,
     return_t _ => true,
+    for_t _ => true,
+    break_t _ => true,
+    continue_t _ => true,
     app_term at => {
       let fun_term: &IrTerm = at.fun.get ();
       match (*fun_term).data {
@@ -100,7 +103,6 @@ pub fn is_cpp_statement(term: &IrTerm) -> bool {
           let sv: StringView = v.view ();
           if sv == "ifthen" { return true; }
           if sv == "ifelse" { return true; }
-          if sv == "core::for" { return true; }
           false
         },
         app_type ap => {
@@ -110,7 +112,6 @@ pub fn is_cpp_statement(term: &IrTerm) -> bool {
               let sv: StringView = v.view ();
               if sv == "ifthen" { return true; }
               if sv == "ifelse" { return true; }
-              if sv == "core::for" { return true; }
               false
             },
             _ => false

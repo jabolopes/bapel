@@ -76,13 +76,18 @@ inline ir::IrTerm desugar_expr(const Expr& expr) {
 
     case ExprCase::ForExpr:
       if (expr.for_data) {
-        ir::IrTerm body = expr.for_data->body ? desugar_expr(*expr.for_data->body) : ir::IrTerm{};
-        ir::IrTerm lambda = ir::new_lambda_term(ir::FunctionArg{"_", ir::new_tuple_type({})}, std::move(body));
-
         ir::IrTerm cond = expr.for_data->condition ? desugar_expr(*expr.for_data->condition) : ir::IrTerm{};
-        ir::IrTerm tuple_arg = ir::new_tuple_term({std::move(cond), std::move(lambda)});
-        res = ir::new_app_term(ir::new_var_term("core::for"), std::move(tuple_arg));
+        ir::IrTerm body = expr.for_data->body ? desugar_expr(*expr.for_data->body) : ir::IrTerm{};
+        res = ir::new_for_term(std::move(cond), std::move(body));
       }
+      break;
+
+    case ExprCase::BreakExpr:
+      res = ir::new_break_term();
+      break;
+
+    case ExprCase::ContinueExpr:
+      res = ir::new_continue_term();
       break;
 
     case ExprCase::InjectionExpr:

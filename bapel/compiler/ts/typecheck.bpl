@@ -548,6 +548,22 @@ fn typecheck_term_impl(
       }
       (Optional::none [String] (), *ctx)
     },
+    for_t f => {
+      let cond_ptr: &IrTerm = f.cond.get ();
+      let rc: (Optional String, Context) = typecheck_term (ctx, expect_returns, cond_ptr);
+      if rc.0.has_value () { return (rc.0, *ctx); }
+      if (*cond_ptr).typ.has_value () {
+        let bool_t: IrType = IrType::new_name (String::from_view "bool");
+        let ct: IrType = (*cond_ptr).typ.get_value ();
+        let e: Optional String = subtype (ctx, &bool_t, &ct);
+        if e.has_value () { return (e, *ctx); }
+      }
+      let rb: (Optional String, Context) = typecheck_term (ctx, expect_returns, f.body.get ());
+      if rb.0.has_value () { return (rb.0, *ctx); }
+      (Optional::none [String] (), *ctx)
+    },
+    break_t _ => (Optional::none [String] (), *ctx),
+    continue_t _ => (Optional::none [String] (), *ctx),
     set_t c => {
       let r1: (Optional String, Context) = typecheck_term (ctx, expect_returns, c.term.get ());
       if r1.0.has_value () { return (r1.0, *ctx); }
