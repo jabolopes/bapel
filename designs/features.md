@@ -40,8 +40,9 @@ pub type Expr = variant {
 
 ### Potential Extensions
 * **Wildcard payload binding (`nil _ => 0`):** Allow `_` as the payload variable name in a tag arm without emitting a C++ `auto &_ = std::get<idx>(...);` binding (avoiding unused-variable warnings).
-* **Literal & primitive matching:** Support `match` on `i8`, `i64`, `bool`, and `StringView` (e.g., `match ch { 'a' => ..., '0' => ..., _ => ... }`), useful when porting the lexer in Phase 6 of [`designs/migration.md`](migration.md).
+* **Literal & primitive matching:** Support `match` on `i8`, `i64`, `bool`, and `StringView` (e.g., `match ch { 'a' => ..., '0' => ..., _ => ... }`).
 * **Nested & destructuring patterns:** Tuple/struct destructuring inside arms (e.g., `cons (x, xs) => ...`, `app { fun, arg } => ...`), or-patterns (`a | b => ...`), and match guards (`lit x if x > 0 => ...`).
+* **`if let` / `matches!` & variant constructor shorthand:** Across `bapel/compiler/` (10.7k LOC), checking a single variant tag or unwrapping `Optional` requires 4-line `match` boilerplate (`let is_ffi: bool = match f.case_val { file_ffi _ => true, _ => false };`), and constructing a variant repeats `variant { IrFileCase file_base = () }` instead of `IrFileCase::file_base ()`. Adding `if let tag x = expr { ... }`, `matches!`, and `Variant::tag(val)` constructor shorthand would significantly reduce boilerplate.
 
 ---
 
@@ -203,7 +204,7 @@ In large multi-file modules (such as `bapel.compiler.codegen.cpp` with `CppPrint
 
 While `Ptr::get` already returns `A&` (so `(*p).field.method(...)` mutates `p->field` in place without copying), the assignment operator `<-` currently only accepts a plain variable identifier on the left-hand side (`x <- val`), not a field projection (`s.field <- val` or `(*p).field <- val`).
 
-As a result, updating a single field of a struct through a pointer (e.g. `idgen`, `last_term`, `position` in `CppPrinter`) requires copying the entire struct via `Ptr::set (p, set (*p) { field = val })`.
+As a result, updating a single field of a struct through a pointer (e.g. `idgen`, `last_term`, `position` in `CppPrinter`, or `evar_gen` in `UnificationState`) requires `Ptr::set (&((*self).field), val)` or copying the entire struct via `Ptr::set (p, set (*p) { field = val })` (~73 `Ptr::set` sites across `bapel/compiler/`). In `UnificationState::new_evar`, the struct-copy workaround accidentally deep-copied the entire `solutions: Map i64 IrType` on every `new_evar` call, causing an $O(N^2)$ performance regression.
 
 ### Proposed Design
 
@@ -245,4 +246,68 @@ The language grammar is maintained declaratively in `cpp_parser/bapel.g4` and co
 
 - Implement a **Bapel backend/target for ANTLR4** (and a minimal Bapel runtime library) that generates Bapel `.bpl` lexer, parser, and visitor/listener code directly from `.g4` grammars.
 - Generate the Bapel compiler's own parser from `cpp_parser/bapel.g4` into `bapel.compiler.parser`, retiring the C++ `cpp_parser/` generated files and the `-lantlr4-runtime` dependency while keeping `bapel.g4` as the single source of truth for the language syntax.
+
+---
+
+## 18. `Result ['t, 'e]` Type & `?` Error Propagation Operator
+
+**Status:** Proposed.
+
+### Problem
+
+Across `bapel/compiler/` (10.7k LOC), there are ~840 occurrences of `Optional::` / `has_value` / `get_value`. Because Bapel has no `Result ['t, 'e]` type or `?` early-return operator, every fallible function returns a tuple `(Optional String, T)` (or `(Optional String, T1, T2)`), every call site manually checks `if r.0.has_value () { return r; }`, and error paths have to construct dummy `empty_typed` / `dummy_term` values just to satisfy the tuple return type.
+
+### Proposed Design
+
+- Add a standard `Result ['t, 'e] = variant { ok 't, err 'e }` type in `bapel.core` / `bapel.stl`.
+- Add postfix `?` propagation for `Result` (and optionally `Optional`) that unwraps `ok v` or early-returns `err e` from the enclosing function.
+
+---
+
+## 19. Native Loops with `break`, `continue`, `return`, and Collection Iteration (`for x in vec`)
+
+**Status:** Proposed.
+
+### Problem
+
+Because `for cond { body }` currently desugars to a lambda (`core::for(cond, fn () { body })`), `return` cannot be used inside a loop, and there is no `break` or `continue`. Across `bapel/compiler/`, this forces ~76 guarded loops (`for i < n && !done` / `&& !(err.has_value ())`) with nested `if / else` blocks, plus hundreds of manual index loops (`let n: i64 = v.size (); let i: i64 = 0; for i < n { let x: T = v.get i; ... i <- i + 1; }`).
+
+### Proposed Design
+
+- Lower `for` loops natively to C++ `while` / `for` statements instead of `core::for` lambdas, enabling `break`, `continue`, and early `return` inside loops.
+- Add `for elem in collection { ... }` (backed by a simple `Iterable` / index protocol) to eliminate manual index boilerplate.
+
+---
+
+## 20. Bidirectional Type-Argument Inference on Constructors & `let` Bindings
+
+**Status:** Proposed.
+
+### Problem
+
+Across `bapel/compiler/`, there are ~198 `Vector::mk [T] ()` / `Map::mk [K, V] ()` / `Set::mk [T] ()` calls (plus `Optional::none [T] ()`, `SharedPtr::make_shared [T] (...)`) where type arguments must be repeated on both the `let` annotation and the constructor:
+```bpl
+let fields: Vector (NamedType IrType) = Vector::mk [NamedType IrType] ();
+let err: Optional String = Optional::none [String] ();
+```
+
+### Proposed Design
+
+- Propagate expected types from `let` annotations, function return types, struct fields, and call arguments into polymorphic constructor calls so `Vector::mk ()` and `Optional::none ()` infer their type arguments automatically.
+- Improve `let x = expr;` inference so redundant LHS annotations can be omitted when the RHS type is already known.
+
+---
+
+## 21. String Interpolation & `String` / `StringView` Ergonomics
+
+**Status:** Proposed.
+
+### Problem
+
+Across `bapel/compiler/`, there are ~585 occurrences of `String::from_view` / `.append` / `.view ()`. Building an error message or emitting formatted text requires 5–10 lines of imperative mutation because string literals are `StringView`, `String::append` only accepts `StringView`, and temporary `String` values must be bound to a `let` before calling `.view ()`.
+
+### Proposed Design
+
+- Add string interpolation (e.g., `f"method \"{id}\" has type {act_type}"`) or a `Display`/`ToString` trait + `+` concatenation for `String` / `StringView`.
+- Allow `String::append` (or a formatting helper) to accept both `String` and `StringView` without explicit `.view ()` conversions.
 
