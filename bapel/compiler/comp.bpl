@@ -8,5 +8,6 @@ imports {
 impls {
   "comp/rewrite_recursive_types.bpl"
   "comp/decl_utils.bpl"
+  "comp/module_finder.bpl"
   "comp/typecheck_module.bpl"
 }

@@ -61,6 +61,22 @@ impl ModuleID {
   fn mk(name: String) -> ModuleID {
     struct { name = name, pos = Pos::empty () }
   }
+
+  fn to_filename(self: &Self) -> String {
+    let s: String = String::from_view "";
+    let n: i64 = (*self).name.size ();
+    let i: i64 = 0;
+    for i < n {
+      let c: i8 = (*self).name.at i;
+      if c == '.' {
+        s.push_back '/';
+      } else {
+        s.push_back c;
+      }
+      i <- i + 1;
+    }
+    s
+  }
 }
 
 pub type Filename = struct {
