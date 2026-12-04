@@ -92,14 +92,12 @@ class Resolver {
     // 2. For each file, add implicit function decls, clean per-file imports/decls/trait_impls,
     // and resolve all unique imported modules.
     for (auto& file : mod.files) {
-      for (const auto& fn : file.functions) {
-        file.decls.push_back(ir::function_decl(fn));
-      }
-      file.file_imports = ir::clean_imports(std::move(file.file_imports));
-      file.trait_impls = ir::clean_trait_impls(std::move(file.trait_impls));
-      if (!finalize_decls(file.decls, err)) {
+      auto [prep_err, prep_file] = ::prepare_file_decls(&file);
+      if (prep_err.has_value()) {
+        err = *prep_err;
         return false;
       }
+      file = std::move(prep_file);
 
       for (const auto& imp : file.file_imports) {
         if (!resolve_module_import(imp.module_id, mod, err)) {
@@ -108,9 +106,7 @@ class Resolver {
       }
     }
 
-    std::sort(mod.mod_imports.begin(), mod.mod_imports.end(), [](const ir::IrResolvedImport& a, const ir::IrResolvedImport& b) {
-      return a.module_id.name < b.module_id.name;
-    });
+    mod.mod_imports = ::sort_resolved_imports(&mod.mod_imports);
 
     if (!finalize_decls(mod.import_decls, err)) {
       return false;

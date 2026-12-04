@@ -1,0 +1,151 @@
+implements bapel.compiler.comp
+
+imports {
+  bapel.core
+  bapel.stl
+  bapel.compiler.ir
+}
+
+pub fn filter_exported_decls(decls: &Vector IrDecl) -> Vector IrDecl {
+  let exported_types: Map String bool = Map::mk [String, bool] ();
+  exported_types.insert (String::from_view "Ptr", true);
+  exported_types.insert (String::from_view "StringView", true);
+
+  let n: i64 = decls.size ();
+  let i: i64 = 0;
+  for i < n {
+    let d: IrDecl = decls.get i;
+    if d.export_flag {
+      match d.data {
+        name_decl _ => { exported_types.insert (d.id (), true); },
+        alias_decl _ => { exported_types.insert (d.id (), true); },
+        _ => ()
+      }
+    }
+    i <- i + 1;
+  }
+
+  let out: Vector IrDecl = Vector::mk [IrDecl] ();
+  let j: i64 = 0;
+  for j < n {
+    let d: IrDecl = decls.get j;
+    let keep: bool = match d.data {
+      impl_decl im => {
+        let head_name: String = im.type_name.base_name ();
+        !(head_name.empty ()) && exported_types.contains (&head_name)
+      },
+      _ => d.export_flag
+    };
+    if keep {
+      out.push_back d;
+    }
+    j <- j + 1;
+  }
+  out
+}
+
+pub fn clean_imports(imps: &Vector IrImport) -> Vector IrImport {
+  let out: Vector IrImport = Vector::mk [IrImport] ();
+  let seen: Map String bool = Map::mk [String, bool] ();
+  let n: i64 = imps.size ();
+  let i: i64 = 0;
+  for i < n {
+    let imp: IrImport = imps.get i;
+    let norm: String = imp.module_id.to_filename ();
+    if !(seen.contains (&norm)) {
+      seen.insert (norm, true);
+      out.push_back imp;
+    }
+    i <- i + 1;
+  }
+  out
+}
+
+pub fn sort_resolved_imports(imps: &Vector IrResolvedImport) -> Vector IrResolvedImport {
+  let res: Vector IrResolvedImport = *imps;
+  let n: i64 = res.size ();
+  let i: i64 = 1;
+  for i < n {
+    let key: IrResolvedImport = res.get i;
+    let j: i64 = i - 1;
+    let done: bool = false;
+    for j >= 0 && !done {
+      let cur: IrResolvedImport = res.get j;
+      if cur.module_id.name > key.module_id.name {
+        res.set_at (j + 1, cur);
+        j <- j - 1;
+      } else {
+        done <- true;
+      }
+    }
+    res.set_at (j + 1, key);
+    i <- i + 1;
+  }
+  res
+}
+
+pub fn prepare_file_decls(f: &IrFile) -> (Optional String, IrFile) {
+  let decls: Vector IrDecl = (*f).decls;
+  let fn_n: i64 = (*f).functions.size ();
+  let fi: i64 = 0;
+  for fi < fn_n {
+    let fn_val: IrFunction = (*f).functions.get fi;
+    decls.push_back (fn_val.to_decl ());
+    fi <- fi + 1;
+  }
+  let cleaned_imps: Vector IrImport = clean_imports (&((*f).file_imports));
+  let cleaned_tis: Vector IrTraitImpl = clean_trait_impls (&((*f).trait_impls));
+  let fin_res: (Optional String, Vector IrDecl) = finalize_decls (&decls);
+  if fin_res.0.has_value () {
+    return (fin_res.0, *f);
+  }
+  let out_f: IrFile = set (*f) {
+    file_imports = cleaned_imps,
+    decls = fin_res.1,
+    trait_impls = cleaned_tis
+  };
+  (Optional::none [String] (), out_f)
+}
+
+fn replace_all(src: &String, from: StringView, to: StringView) -> String {
+  let res: String = *src;
+  let from_s: String = String::from_view from;
+  let to_s: String = String::from_view to;
+  let from_len: i64 = from_s.size ();
+  let to_len: i64 = to_s.size ();
+  let pos: i64 = 0;
+  let done: bool = false;
+  for !done {
+    let idx: i64 = res.find (&from_s, pos);
+    if idx < 0 {
+      done <- true;
+    } else {
+      res <- res.replace (idx, from_len, &to_s);
+      pos <- idx + to_len;
+    }
+  }
+  res
+}
+
+pub fn normalize_annotation_decl(raw: &String) -> Optional String {
+  let n: i64 = raw.size ();
+  let first: i64 = 0;
+  for first < n && (raw.at first == ' ' || raw.at first == '\t' || raw.at first == '\r' || raw.at first == '\n') {
+    first <- first + 1;
+  }
+  if first >= n {
+    return Optional::none [String] ();
+  }
+  let s: String = raw.substr (first, n - first);
+  let exp_pref: String = String::from_view "export ";
+  if s.starts_with (&exp_pref) {
+    let rest: String = s.substr (7, s.size () - 7);
+    let pub_s: String = String::from_view "pub ";
+    pub_s.append (rest.view ());
+    s <- pub_s;
+  }
+  s <- replace_all (&s, "∗", "*");
+  s <- replace_all (&s, ":: * -> * -> *", "['a, 'b]");
+  s <- replace_all (&s, ":: * -> *", "['a]");
+  Optional::make_optional [String] s
+}

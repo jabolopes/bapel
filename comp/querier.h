@@ -58,18 +58,10 @@ inline bool query_source_file(const std::string& filename, SourceFileQuery& out_
     while (std::getline(ifs, line)) {
       auto idx = line.find("@bpl:");
       if (idx == std::string::npos) continue;
-      std::string decl_text = line.substr(idx + 5);
-      size_t first = decl_text.find_first_not_of(" \t\r\n");
-      if (first == std::string::npos) continue;
-      decl_text = decl_text.substr(first);
-      if (decl_text.rfind("export ", 0) == 0) {
-        decl_text = "pub " + decl_text.substr(7);
-      }
-      replace_all_str(decl_text, "∗", "*");
-      replace_all_str(decl_text, ":: * -> * -> *", "['a, 'b]");
-      replace_all_str(decl_text, ":: * -> *", "['a]");
-      
-      auto res = parser::parse_decl(decl_text, "<stdin>");
+      std::string raw_decl = line.substr(idx + 5);
+      auto opt_decl = ::normalize_annotation_decl(&raw_decl);
+      if (!opt_decl.has_value()) continue;
+      auto res = parser::parse_decl(*opt_decl, "<stdin>");
       if (res.ok) {
         out_query.decls.push_back(std::move(res.value));
       }
@@ -164,25 +156,7 @@ class Querier {
     if (!query_module(module_id, out_query, err)) {
       return false;
     }
-    std::set<std::string> exported_types = {"Ptr", "StringView"};
-    for (const auto& d : out_query.decls) {
-      if (!d.export_flag) continue;
-      if (d.data.is(ir::IrDeclData::Tag::name_decl) || d.data.is(ir::IrDeclData::Tag::alias_decl)) {
-        exported_types.insert(ir::decl_id(d));
-      }
-    }
-    std::vector<ir::IrDecl> exported;
-    for (const auto& d : out_query.decls) {
-      if (d.data.is(ir::IrDeclData::Tag::impl_decl)) {
-        ir::IrType head = ir::type_app_fun(d.data.as_impl_decl().type_name);
-        if (head.data.is(ir::IrTypeData::Tag::name_t) && exported_types.count(head.data.as_name_t()) > 0) {
-          exported.push_back(d);
-        }
-      } else if (d.export_flag) {
-        exported.push_back(d);
-      }
-    }
-    out_query.decls = std::move(exported);
+    out_query.decls = ::filter_exported_decls(&out_query.decls);
     return true;
   }
 

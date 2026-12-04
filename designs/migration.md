@@ -6,45 +6,31 @@ This document complements [`designs/boot.md`](boot.md) with a concrete technical
 
 ## 1. Current State Summary
 
-Currently, the Bapel compiler (`bpl`) is split across two layers:
+Currently, the Bapel compiler (`bpl`) is **self-hosted across its entire middle-end and backend**, with only the ANTLR4 frontend remaining in C++:
 
 * **Written in Bapel (`bin/`, `bapel/`)**:
   * CLI driver, Bazel workspace/BUILD generator, and module build graph ([`bin/main.bpl`](../bin/main.bpl)).
   * Module/file query engine and `workspace.bpl` package resolution ([`bin/query.bpl`](../bin/query.bpl)).
-  * Core IR data model (`IrKind`, `IrType`, `IrTerm`, `IrDecl`, `IrFunction`, `IrTraitImpl`, `IrFile`, `IrModule`, `IrTypedModule`) in [`bapel/compiler/ir.bpl`](../bapel/compiler/ir.bpl) and its `ir_*.bpl` implementation files — now used directly by the C++ backend via `out/bapel/compiler/ir.h` with zero conversion bridge.
-  * C++17 code generator scaffolding and anonymous-type/topo-sort passes in [`bapel/compiler/codegen/cpp.bpl`](../bapel/compiler/codegen/cpp.bpl) (`fnv1a.h`, `cpp_util.bpl`, `cpp_anonymous_types.bpl`).
+  * Core IR data model (`IrKind`, `IrType`, `IrTerm`, `IrDecl`, `IrFunction`, `IrTraitImpl`, `IrFile`, `IrModule`, `IrTypedModule`) in [`bapel/compiler/ir.bpl`](../bapel/compiler/ir.bpl) and its `ir_*.bpl` implementation files — used directly via `out/bapel/compiler/ir.h` with zero conversion bridge.
+  * C++17 code generator (`CppPrinter`) in [`bapel/compiler/codegen/cpp.bpl`](../bapel/compiler/codegen/cpp.bpl) and `bapel/compiler/codegen/cpp_*.bpl`.
+  * Complete type system (context, bindings, kind inference, well-formedness, type reduction, coinductive subtyping, unifier, trait constraint solver, bidirectional inferencer, and read-only verifier) in [`bapel/compiler/ts.bpl`](../bapel/compiler/ts.bpl) and `bapel/compiler/ts/*.bpl`. The legacy C++ `ts/` directory (~2,895 lines) has been completely retired.
+  * Module compiler passes (`rewrite_recursive_types`, `typecheck_module` / `ModuleChecker`, `CompModuleFinder`, `decl_utils`, and `querier`/`resolver` IR logic) in [`bapel/compiler/comp.bpl`](../bapel/compiler/comp.bpl) and `bapel/compiler/comp/*.bpl`.
   * Standard library wrappers (`String`, `StringView`, `Vector`, `Deque`, `Optional`, `Map`, `Set`, `UnorderedMap`, `UnorderedSet`, `SharedPtr`, `UniquePtr`, `Ifstream`, `Ofstream`, `IStringStream`, `OStringStream`, `fs`, `os`, `args`).
-* **Written in C++ (`ast/`, `comp/`, `ts/`, `cpp_parser/`, `bin/ir_*.h`, `bin/codegen_impl.h`)**:
+* **Remaining in C++ (`cpp_parser/`, `ast/`, `comp/`, `bin/ir_*.h`)**:
   * ANTLR4 lexer/parser and AST data structures ([`cpp_parser/`](../cpp_parser), [`ast/`](../ast)).
-  * Whole-module desugaring, recursive-type rewriting, import/impl resolution, `Session` caching, and `ModuleChecker` ([`comp/`](../comp)).
-  * Bidirectional type inference, unification, trait solver, and read-only Core IR verifier ([`ts/`](../ts)).
-  * Thin C++ IR helper wrappers ([`bin/ir_*.h`](../bin), aliasing `bapel/compiler/ir.h`) and legacy C++17 code generator ([`bin/codegen_impl.h`](../bin/codegen_impl.h)).
-
-Communication between the Bapel frontend and C++ backend currently relies on `comp::Session` + FFI entry points (`typechecker::run` and `codegen::compile_module`).
+  * AST → Core IR desugaring ([`comp/desugar.h`](../comp/desugar.h)) and thin ANTLR-calling shells in [`comp/querier.h`](../comp/querier.h), [`comp/resolver.h`](../comp/resolver.h), [`comp/normalizer.h`](../comp/normalizer.h), and [`comp/session.h`](../comp/session.h).
+  * Thin C++ IR helper/formatting wrappers ([`bin/ir_*.h`](../bin), aliasing `bapel/compiler/ir.h`, primarily used by C++ golden tests).
 
 ---
 
-## 2. Best Next Component to Migrate
+## 2. Next Component to Migrate
 
-### Recommendation: Core IR Data Model (`bapel.compiler.ir`) + C++ Code Generator (`bapel.compiler.codegen.cpp`)
+### ANTLR Bapel Backend (`bapel.compiler.parser`) *(Planned)*
 
-The highest-leverage, lowest-risk next step is a two-part foundation replacing [`bin/ir_*.h`](../bin) and [`bin/codegen_impl.h`](../bin/codegen_impl.h):
+With the entire middle-end (`bapel.compiler.ir`, `bapel.compiler.ts`, `bapel.compiler.comp`) and backend (`bapel.compiler.codegen.cpp`) now self-hosted and bootstrapped, the only remaining C++ compiler subsystem is the ANTLR4 frontend (`cpp_parser/`, `ast/`, `comp/desugar.h`).
 
-#### Step 2.1: Define the Real Core IR in Bapel (`bapel.compiler.ir`) *(Completed)*
-* **Why first**: Every middle-end and backend pass (`normalizer`, `resolver`, `inferencer`, `typecheck`, `codegen`) operates on `IrModule`, `IrTypedModule`, `IrFile`, `IrDecl`, `IrTraitImpl`, `IrFunction`, `IrType`, `IrTerm`, and `IrKind`.
-* Implemented in [`bapel/compiler/ir.bpl`](../bapel/compiler/ir.bpl) and `ir_base.bpl`, `ir_kind.bpl`, `ir_type.bpl`, `ir_term.bpl`, `ir_decl.bpl`, using `variant`, `struct`, `Vector`, `Optional`, and `SharedPtr`, and verified to compile cleanly as a whole module with `clang++ -std=c++17 -fsyntax-only`.
-
-#### Step 2.2: Port `CppPrinter` (`bin/codegen_impl.h`) to Bapel (`bapel.compiler.codegen.cpp`) *(In Progress)*
-* **Leaf pipeline stage**: Code generation sits at the very end of the compilation pipeline (`IrTypedModule` $\rightarrow$ `.h`, `_private.h`, `.cc`). Because `bin/ir_*.h` now aliases `bapel/compiler/ir.h` directly, `bapel.compiler.codegen.cpp` operates on `IrTypedModule` with zero FFI conversion bridge.
-* **Pure tree-walk & string emission**: Unlike `ts/inferencer.h` (which requires mutable unification state, existential variables, and interleaved method/receiver elaboration) or `cpp_parser/` (lexing and precedence-climbing), `CppPrinter` is a straightforward recursive traversal plus declaration topological sorting.
-* **Authoritative test oracle**: [`tests/cpp_printer_test.cc`](../tests/cpp_printer_test.cc) already validates every golden test in `tests/testdata/cpp/*` byte-for-byte (`CppPrinterTest.GoldenFiles`) and runs `clang++ -std=c++17 -fsyntax-only` on all generated outputs (`CppPrinterTest.IsValidCpp`).
-* **Progress**: `cpp.bpl`, `fnv1a.h`, `cpp_util.bpl`, and `cpp_anonymous_types.bpl` are complete and compile cleanly; `cpp_printer.bpl`, `cpp_type.bpl`, `cpp_term.bpl`, `cpp_decl.bpl`, and wiring into `bin/codegen_impl.h` remain.
-
-#### Alternative Option: Native Lexer & Parser (`bapel.compiler.parser`)
-If you prefer to start at the front of the pipeline with zero FFI data-structure bridging:
-* Porting [`cpp_parser/`](../cpp_parser) and [`ast/`](../ast) to a hand-written Recursive Descent + Pratt parser in Bapel immediately eliminates the external `antlr4-runtime` C++ library dependency from [`Makefile`](../Makefile) and generated `out/BUILD` files.
-* Validated directly against `ParserTest.GoldenFiles` (`tests/testdata/parser/*.bpl`).
-* However, it still requires solving the recursive ADT blockers below for `ast::Expr` and `ir::IrType`.
+* Rather than replacing [`cpp_parser/bapel.g4`](../cpp_parser/bapel.g4) with a hand-written parser, the planned path is a **Bapel backend/target for ANTLR4** (see [`designs/features.md`](features.md) Section 17) that generates Bapel `.bpl` lexer/parser code directly from `.g4` grammars.
+* This keeps `bapel.g4` as the declarative single source of truth while retiring `cpp_parser/`, `ast/`, `comp/desugar.h`, and `-lantlr4-runtime`.
 
 ---
 
