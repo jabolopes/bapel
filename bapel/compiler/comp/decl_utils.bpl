@@ -226,7 +226,7 @@ fn topo_sort_alias_decls(decls: &Vector IrDecl) -> (Optional String, Vector IrDe
   (Optional::none [String] (), sorted)
 }
 
-fn comp_topo_sort_decls(decls: &Vector IrDecl) -> (Optional String, Vector IrDecl) {
+pub fn comp_topo_sort_decls(decls: &Vector IrDecl) -> (Optional String, Vector IrDecl) {
   let name_decls: Vector IrDecl = Vector::mk [IrDecl] ();
   let alias_decls: Vector IrDecl = Vector::mk [IrDecl] ();
   let trait_decls: Vector IrDecl = Vector::mk [IrDecl] ();

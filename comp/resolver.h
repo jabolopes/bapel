@@ -20,7 +20,13 @@ struct ImportedModuleState {
 
 inline bool finalize_decls(std::vector<ir::IrDecl>& decls, std::string& err) {
   decls = ir::clean_decls(std::move(decls));
-  return ir::topo_sort_decls(decls, decls, err);
+  auto res = ::comp_topo_sort_decls(&decls);
+  if (std::get<0>(res).has_value()) {
+    err = *std::get<0>(res);
+    return false;
+  }
+  decls = std::move(std::get<1>(res));
+  return true;
 }
 
 class Resolver {
