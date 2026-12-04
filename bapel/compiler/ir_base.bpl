@@ -33,6 +33,9 @@ impl Pos {
   }
 
   fn to_string(p: &Self) -> String {
+    if (*p).filename.empty () && (*p).begin_line == 0 {
+      return String::from_view "";
+    }
     let s: String = String::from_view "in \"";
     s.append ((*p).filename.view ());
     s.append "\" ";
@@ -48,6 +51,24 @@ impl Pos {
       s.append "-";
       s.append (e.view ());
     }
+    s
+  }
+
+  fn to_comment_string(p: &Self) -> String {
+    if (*p).filename.empty () && (*p).begin_line == 0 {
+      return String::from_view "";
+    }
+    let s: String = String::from_view "/* ";
+    s.append ((*p).filename.view ());
+    s.append ":";
+    let b: String = i64_to_string (*p).begin_line;
+    s.append (b.view ());
+    if (*p).begin_line != (*p).end_line {
+      s.append "-";
+      let e: String = i64_to_string (*p).end_line;
+      s.append (e.view ());
+    }
+    s.append " */";
     s
   }
 }
@@ -77,11 +98,35 @@ impl ModuleID {
     }
     s
   }
+
+  fn to_string(self: &Self, with_pos: bool) -> String {
+    if with_pos && !((*self).pos.filename.empty ()) {
+      let s: String = (*self).pos.to_comment_string ();
+      s.append ((*self).name.view ());
+      return s;
+    }
+    (*self).name
+  }
 }
 
 pub type Filename = struct {
   value: String,
   pos: Pos
+}
+
+impl Filename {
+  fn to_string(self: &Self, with_pos: bool) -> String {
+    let s: String = String::from_view "";
+    if with_pos && !((*self).pos.filename.empty ()) {
+      let ps: String = (*self).pos.to_comment_string ();
+      s.append (ps.view ());
+      s.append " ";
+    }
+    s.append "\"";
+    s.append ((*self).value.view ());
+    s.append "\"";
+    s
+  }
 }
 
 pub type IrImport = struct {
@@ -132,6 +177,31 @@ impl IrLiteral {
     match *l {
       str_lit v => true,
       _ => false
+    }
+  }
+
+  fn to_string(l: &Self) -> String {
+    match *l {
+      int_lit v => i64_to_string v,
+      float_lit fl => {
+        let s: String = i64_to_string fl.integer;
+        s.append ".";
+        let d: String = i64_to_string fl.decimal;
+        s.append (d.view ());
+        s
+      },
+      rune_lit r => {
+        let s: String = String::from_view "'";
+        s.append (r.view ());
+        s.append "'";
+        s
+      },
+      str_lit st => {
+        let s: String = String::from_view "\"";
+        s.append (st.view ());
+        s.append "\"";
+        s
+      }
     }
   }
 }

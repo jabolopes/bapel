@@ -38,17 +38,10 @@ using ::Filename;
 using ::ModuleID;
 
 inline std::string pos_to_string(const Pos& p, bool with_comment = false) {
-  if (p.filename.empty() && p.begin_line == 0) return "";
   if (with_comment) {
-    if (p.begin_line == p.end_line) {
-      return "/* " + p.filename + ":" + std::to_string(p.begin_line) + " */";
-    }
-    return "/* " + p.filename + ":" + std::to_string(p.begin_line) + "-" + std::to_string(p.end_line) + " */";
+    return ::inherents::Pos::to_comment_string(const_cast<::Pos*>(&p));
   }
-  if (p.begin_line == p.end_line) {
-    return "in \"" + p.filename + "\" in line " + std::to_string(p.begin_line);
-  }
-  return "in \"" + p.filename + "\" in lines " + std::to_string(p.begin_line) + "-" + std::to_string(p.end_line);
+  return ::inherents::Pos::to_string(const_cast<::Pos*>(&p));
 }
 
 inline Pos new_line_pos(std::string filename, int64_t line) {
@@ -60,10 +53,7 @@ inline Pos new_range_pos(std::string filename, int64_t begin_line, int64_t end_l
 }
 
 inline std::string filename_to_string(const Filename& f, bool with_pos = false) {
-  if (with_pos && !f.pos.filename.empty()) {
-    return pos_to_string(f.pos, true) + " \"" + f.value + "\"";
-  }
-  return "\"" + f.value + "\"";
+  return ::inherents::Filename::to_string(const_cast<::Filename*>(&f), with_pos);
 }
 
 inline Filename new_filename(std::string value, Pos pos = Pos{}) {
@@ -71,16 +61,11 @@ inline Filename new_filename(std::string value, Pos pos = Pos{}) {
 }
 
 inline std::string module_id_to_string(const ModuleID& m, bool with_pos = false) {
-  if (with_pos && !m.pos.filename.empty()) {
-    return pos_to_string(m.pos, true) + m.name;
-  }
-  return m.name;
+  return ::inherents::ModuleID::to_string(const_cast<::ModuleID*>(&m), with_pos);
 }
 
 inline std::string module_id_to_filename(const ModuleID& m) {
-  std::string s = m.name;
-  std::replace(s.begin(), s.end(), '.', '/');
-  return s;
+  return ::inherents::ModuleID::to_filename(const_cast<::ModuleID*>(&m));
 }
 
 inline ModuleID new_module_id(std::string name, Pos pos = Pos{}) {
@@ -98,14 +83,7 @@ inline bool is_arrow_kind(const IrKind& k) {
 }
 
 inline std::string kind_to_string(const IrKind& k) {
-  if (is_type_kind(k)) return "∗";
-  const auto& ak = k.as_arrow_kind();
-  std::string l = ak.left ? kind_to_string(*ak.left) : "∗";
-  std::string r = ak.right ? kind_to_string(*ak.right) : "∗";
-  if (ak.left && is_arrow_kind(*ak.left)) {
-    l = "(" + l + ")";
-  }
-  return l + " -> " + r;
+  return ::inherents::IrKind::to_bpl_string(const_cast<::IrKind*>(&k));
 }
 
 inline IrKind new_type_kind() {
@@ -120,17 +98,7 @@ inline IrKind new_arrow_kind(IrKind left, IrKind right) {
 }
 
 inline bool equals_kind(const IrKind& k1, const IrKind& k2) {
-  if (k1.tag() != k2.tag()) return false;
-  if (is_type_kind(k1)) return true;
-  if (is_arrow_kind(k1)) {
-    const auto& a1 = k1.as_arrow_kind();
-    const auto& a2 = k2.as_arrow_kind();
-    if (!a1.left || !a2.left || !a1.right || !a2.right) {
-      return a1.left == a2.left && a1.right == a2.right;
-    }
-    return equals_kind(*a1.left, *a2.left) && equals_kind(*a1.right, *a2.right);
-  }
-  return false;
+  return ::ir_kind_equals(const_cast<::IrKind*>(&k1), const_cast<::IrKind*>(&k2));
 }
 
 } // namespace ir
@@ -165,17 +133,7 @@ inline bool is_rune_literal(const IrLiteral& lit) { return lit.is(IrLiteral::Tag
 inline bool is_str_literal(const IrLiteral& lit) { return lit.is(IrLiteral::Tag::str_lit); }
 
 inline std::string literal_to_string(const IrLiteral& lit) {
-  switch (lit.tag()) {
-    case IrLiteral::Tag::int_lit:
-      return std::to_string(lit.as_int_lit());
-    case IrLiteral::Tag::float_lit:
-      return std::to_string(lit.as_float_lit().integer) + "." + std::to_string(lit.as_float_lit().decimal);
-    case IrLiteral::Tag::rune_lit:
-      return "'" + lit.as_rune_lit() + "'";
-    case IrLiteral::Tag::str_lit:
-      return "\"" + lit.as_str_lit() + "\"";
-  }
-  return "";
+  return ::inherents::IrLiteral::to_string(const_cast<::IrLiteral*>(&lit));
 }
 
 inline IrLiteral new_int_literal(Pos /*pos*/, int64_t val) {

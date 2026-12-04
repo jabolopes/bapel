@@ -66,6 +66,28 @@ impl IrKind {
       }
     }
   }
+
+  fn to_bpl_string(k: &Self) -> String {
+    match *k {
+      type_kind _ => String::from_view "∗",
+      arrow_kind a => {
+        let s: String = String::from_view "";
+        if (a.left.get()).is_arrow_kind() {
+          s.append "(";
+          let ls: String = (a.left.get()).to_bpl_string();
+          s.append (ls.view());
+          s.append ")";
+        } else {
+          let ls: String = (a.left.get()).to_bpl_string();
+          s.append (ls.view());
+        }
+        s.append " -> ";
+        let rs: String = (a.right.get()).to_bpl_string();
+        s.append (rs.view());
+        s
+      }
+    }
+  }
 }
 
 pub fn ir_kind_equals(a: &IrKind, b: &IrKind) -> bool {
