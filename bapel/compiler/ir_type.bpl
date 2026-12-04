@@ -201,7 +201,8 @@ impl IrType {
       match cur.data {
         forall_t fa => {
           out.push_back fa.param.var;
-          cur <- *(fa.body.get ());
+          let next: IrType = *(fa.body.get ());
+          cur <- next;
           ()
         },
         _ => {
@@ -221,7 +222,8 @@ impl IrType {
       match cur.data {
         forall_t fa => {
           out.push_back fa.param;
-          cur <- *(fa.body.get ());
+          let next: IrType = *(fa.body.get ());
+          cur <- next;
           ()
         },
         _ => {
@@ -248,7 +250,8 @@ impl IrType {
       match cur.data {
         lambda_t l => {
           out.push_back l.var;
-          cur <- *(l.body.get ());
+          let next: IrType = *(l.body.get ());
+          cur <- next;
           ()
         },
         _ => {
@@ -616,27 +619,96 @@ fn arg_needs_parens(t: &IrType) -> bool {
   }
 }
 
+fn fun_arg_needs_parens(t: &IrType) -> bool {
+  match (*t).data {
+    forall_t _ => true,
+    fun_t _ => true,
+    lambda_t _ => true,
+    _ => false
+  }
+}
+
+pub fn ir_struct_field_to_string(f: &NamedType IrType) -> String {
+  let s: String = (*f).id;
+  s.append ": ";
+  if (*f).typ.is_null () {
+    s.append "()";
+  } else {
+    let ts: String = ir_type_to_string ((*f).typ.get ());
+    s.append (ts.view ());
+  }
+  s
+}
+
+pub fn ir_variant_tag_to_string(t: &NamedType IrType) -> String {
+  let s: String = (*t).id;
+  s.append " ";
+  if (*t).typ.is_null () {
+    s.append "()";
+  } else {
+    let ts: String = ir_type_to_string ((*t).typ.get ());
+    s.append (ts.view ());
+  }
+  s
+}
+
+pub fn ir_function_arg_to_string(a: &FunctionArg) -> String {
+  let s: String = (*a).id;
+  s.append ": ";
+  let ts: String = ir_type_to_string (&(*a).typ);
+  s.append (ts.view ());
+  s
+}
+
+pub fn ir_type_param_to_string(tp: &TypeParam IrType) -> String {
+  let s: String = String::from_view "'";
+  s.append ((*tp).var.view ());
+  let bn: i64 = (*tp).bounds.size ();
+  if bn > 0 {
+    s.append ": ";
+    let bi: i64 = 0;
+    for bi < bn {
+      if bi > 0 {
+        s.append " + ";
+      }
+      let b: IrType = (*tp).bounds.get bi;
+      let bs: String = ir_type_to_string (&b);
+      s.append (bs.view ());
+      bi <- bi + 1;
+    }
+  }
+  s
+}
+
 pub fn ir_type_to_string(t: &IrType) -> String {
   match (*t).data {
     app_t a => {
-      let s: String = ir_type_to_string (a.fun.get ());
+      let s: String = if a.fun.is_null () {
+        String::from_view ""
+      } else {
+        ir_type_to_string (a.fun.get ())
+      };
       s.append " ";
-      let arg_ptr: &IrType = a.arg.get ();
-      let needs_parens: bool = arg_needs_parens arg_ptr;
-      if needs_parens {
-        s.append "(";
-      }
-      let as_: String = ir_type_to_string arg_ptr;
-      s.append (as_.view ());
-      if needs_parens {
-        s.append ")";
+      if !(a.arg.is_null ()) {
+        let arg_ptr: &IrType = a.arg.get ();
+        let needs_parens: bool = arg_needs_parens arg_ptr;
+        if needs_parens {
+          s.append "(";
+        }
+        let as_: String = ir_type_to_string arg_ptr;
+        s.append (as_.view ());
+        if needs_parens {
+          s.append ")";
+        }
       }
       s
     },
     array_t a => {
       let s: String = String::from_view "[";
-      let es: String = ir_type_to_string (a.elem.get());
-      s.append (es.view ());
+      if !(a.elem.is_null ()) {
+        let es: String = ir_type_to_string (a.elem.get());
+        s.append (es.view ());
+      }
       s.append ", ";
       let ns: String = i64_to_string a.size;
       s.append (ns.view ());
@@ -649,29 +721,55 @@ pub fn ir_type_to_string(t: &IrType) -> String {
       s.append (ns.view ());
       s
     },
-    forall_t f => {
-      let s: String = String::from_view "forall ['";
-      s.append (f.param.var.view ());
+    forall_t _ => {
+      let s: String = String::from_view "forall [";
+      let tps: Vector (TypeParam IrType) = IrType::forall_type_params t;
+      let n: i64 = tps.size ();
+      let i: i64 = 0;
+      for i < n {
+        if i > 0 {
+          s.append ", ";
+        }
+        let tp: TypeParam IrType = tps.get i;
+        let tps_str: String = ir_type_param_to_string (&tp);
+        s.append (tps_str.view ());
+        i <- i + 1;
+      }
       s.append "] ";
-      let bs: String = ir_type_to_string (f.body.get());
+      let body: IrType = IrType::forall_body t;
+      let bs: String = ir_type_to_string (&body);
       s.append (bs.view ());
       s
     },
     fun_t f => {
       let s: String = String::from_view "";
-      let as_: String = ir_type_to_string (f.arg.get());
-      s.append (as_.view ());
+      if !(f.arg.is_null ()) {
+        let arg_ptr: &IrType = f.arg.get ();
+        let needs_parens: bool = fun_arg_needs_parens arg_ptr;
+        if needs_parens {
+          s.append "(";
+        }
+        let as_: String = ir_type_to_string arg_ptr;
+        s.append (as_.view ());
+        if needs_parens {
+          s.append ")";
+        }
+      }
       s.append " -> ";
-      let rs: String = ir_type_to_string (f.ret.get());
-      s.append (rs.view ());
+      if !(f.ret.is_null ()) {
+        let rs: String = ir_type_to_string (f.ret.get());
+        s.append (rs.view ());
+      }
       s
     },
     lambda_t l => {
       let s: String = String::from_view "fun (";
       s.append (l.var.view ());
       s.append ") (";
-      let bs: String = ir_type_to_string (l.body.get());
-      s.append (bs.view ());
+      if !(l.body.is_null ()) {
+        let bs: String = ir_type_to_string (l.body.get());
+        s.append (bs.view ());
+      }
       s.append ")";
       s
     },
@@ -679,8 +777,10 @@ pub fn ir_type_to_string(t: &IrType) -> String {
       let s: String = String::from_view "mu '";
       s.append (m.var.view ());
       s.append ". ";
-      let bs: String = ir_type_to_string (m.body.get());
-      s.append (bs.view ());
+      if !(m.body.is_null ()) {
+        let bs: String = ir_type_to_string (m.body.get());
+        s.append (bs.view ());
+      }
       s
     },
     name_t n => n,
@@ -693,9 +793,7 @@ pub fn ir_type_to_string(t: &IrType) -> String {
           s.append ", ";
         }
         let f: NamedType IrType = fields.get i;
-        s.append (f.id.view ());
-        s.append ": ";
-        let fs: String = ir_type_to_string (f.typ.get());
+        let fs: String = ir_struct_field_to_string (&f);
         s.append (fs.view ());
         i <- i + 1;
       }
@@ -727,9 +825,7 @@ pub fn ir_type_to_string(t: &IrType) -> String {
           s.append ", ";
         }
         let tag: NamedType IrType = tags.get i;
-        s.append (tag.id.view ());
-        s.append " ";
-        let ts: String = ir_type_to_string (tag.typ.get());
+        let ts: String = ir_variant_tag_to_string (&tag);
         s.append (ts.view ());
         i <- i + 1;
       }
@@ -737,9 +833,14 @@ pub fn ir_type_to_string(t: &IrType) -> String {
       s
     },
     var_t v => {
-      let s: String = String::from_view "'";
-      s.append (v.view ());
-      s
+      let tick: String = String::from_view "'";
+      if v.empty () || v.starts_with (&tick) {
+        v
+      } else {
+        let s: String = String::from_view "'";
+        s.append (v.view ());
+        s
+      }
     }
   }
 }
@@ -1049,4 +1150,153 @@ pub fn ir_substitute_type(t: &IrType, source: &IrType, target: &IrType) -> IrTyp
     },
     _ => *t
   }
+}
+
+pub fn ir_named_type_equals(a: &NamedType IrType, b: &NamedType IrType) -> bool {
+  (*a).id == (*b).id && ir_type_equals ((*a).typ.get (), (*b).typ.get ())
+}
+
+pub fn ir_type_param_equals(a: &TypeParam IrType, b: &TypeParam IrType) -> bool {
+  (*a).var == (*b).var &&
+  ir_kind_equals (&(*a).kind, &(*b).kind) &&
+  equals_type_vec (&(*a).bounds, &(*b).bounds)
+}
+
+pub fn ir_type_fields(t: &IrType) -> Vector (NamedType IrType) {
+  match (*t).data {
+    struct_t fields => fields,
+    _ => Vector::mk [NamedType IrType] ()
+  }
+}
+
+pub fn ir_type_elems(t: &IrType) -> Vector IrType {
+  match (*t).data {
+    tuple_t elems => elems,
+    _ => Vector::mk [IrType] ()
+  }
+}
+
+pub fn ir_type_tags(t: &IrType) -> Vector (NamedType IrType) {
+  match (*t).data {
+    variant_t tags => tags,
+    _ => Vector::mk [NamedType IrType] ()
+  }
+}
+
+pub fn ir_type_field_ids(t: &IrType) -> Vector String {
+  let fields: Vector (NamedType IrType) = ir_type_fields t;
+  let out: Vector String = Vector::mk [String] ();
+  let n: i64 = fields.size ();
+  let i: i64 = 0;
+  for i < n {
+    let f: NamedType IrType = fields.get i;
+    out.push_back f.id;
+    i <- i + 1;
+  }
+  out
+}
+
+pub fn ir_type_tag_ids(t: &IrType) -> Vector String {
+  let tags: Vector (NamedType IrType) = ir_type_tags t;
+  let out: Vector String = Vector::mk [String] ();
+  let n: i64 = tags.size ();
+  let i: i64 = 0;
+  for i < n {
+    let tag: NamedType IrType = tags.get i;
+    out.push_back tag.id;
+    i <- i + 1;
+  }
+  out
+}
+
+pub fn ir_apply_types(fun: IrType, args: &Vector IrType) -> IrType {
+  let res: IrType = fun;
+  let n: i64 = args.size ();
+  let i: i64 = 0;
+  for i < n {
+    let arg: IrType = args.get i;
+    res <- IrType::new_app (res, arg);
+    i <- i + 1;
+  }
+  res
+}
+
+pub fn ir_forall_vars(params: &Vector (TypeParam IrType), body: IrType) -> IrType {
+  let res: IrType = body;
+  let i: i64 = params.size () - 1;
+  for i >= 0 {
+    let p: TypeParam IrType = params.get i;
+    res <- IrType::new_forall (p, res);
+    i <- i - 1;
+  }
+  res
+}
+
+pub fn ir_lambda_vars(params: &Vector (TypeParam IrType), body: IrType) -> IrType {
+  let res: IrType = body;
+  let i: i64 = params.size () - 1;
+  for i >= 0 {
+    let p: TypeParam IrType = params.get i;
+    res <- IrType::new_lambda (p.var, p.kind, res);
+    i <- i - 1;
+  }
+  res
+}
+
+pub fn ir_get_free_type_vars(t: &IrType) -> Vector (TypeParam IrType) {
+  let bound: Set String = Set::mk [String] ();
+  let free: Set String = Set::mk [String] ();
+  collect_free_type_vars (t, &bound, &free);
+  let out: Vector (TypeParam IrType) = Vector::mk [TypeParam IrType] ();
+  let keys: Vector String = free.values ();
+  let n: i64 = keys.size ();
+  let i: i64 = 0;
+  for i < n {
+    let v: String = keys.get i;
+    out.push_back (struct {
+      var = v,
+      kind = IrKind::new_type (),
+      bounds = Vector::mk [IrType] ()
+    });
+    i <- i + 1;
+  }
+  out
+}
+
+pub fn ir_quantify_type(t: IrType) -> IrType {
+  let free_vars: Vector (TypeParam IrType) = ir_get_free_type_vars (&t);
+  ir_forall_vars (&free_vars, t)
+}
+
+pub fn ir_operator_type(id: &String) -> IrType {
+  let tv_a: IrType = IrType::new_var (String::from_view "a");
+  let tp_a: TypeParam IrType = struct {
+    var = String::from_view "a",
+    kind = IrKind::new_type (),
+    bounds = Vector::mk [IrType] ()
+  };
+  let bool_t: IrType = IrType::new_name (String::from_view "bool");
+  let pair_a: Vector IrType = Vector::mk [IrType] ();
+  pair_a.push_back tv_a;
+  pair_a.push_back tv_a;
+  let pair_bool: Vector IrType = Vector::mk [IrType] ();
+  pair_bool.push_back bool_t;
+  pair_bool.push_back bool_t;
+
+  if *id == String::from_view "||" || *id == String::from_view "&&" {
+    return IrType::new_fun (IrType::new_tuple pair_bool, bool_t)
+  }
+  if *id == String::from_view "!=" || *id == String::from_view "==" ||
+     *id == String::from_view ">" || *id == String::from_view ">=" ||
+     *id == String::from_view "<" || *id == String::from_view "<=" {
+    return IrType::new_forall (tp_a, IrType::new_fun (IrType::new_tuple pair_a, bool_t))
+  }
+  if *id == String::from_view "+" || *id == String::from_view "-" ||
+     *id == String::from_view "*" || *id == String::from_view "/" {
+    return IrType::new_forall (tp_a, IrType::new_fun (IrType::new_tuple pair_a, tv_a))
+  }
+  if *id == String::from_view "!" {
+    return IrType::new_fun (bool_t, bool_t)
+  }
+  IrType::new_tuple (Vector::mk [IrType] ())
 }
