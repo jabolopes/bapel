@@ -299,7 +299,8 @@ impl IrTerm {
       match cur.data {
         type_abs ta => {
           tvars.push_back ta.param;
-          cur <- *(ta.body.get ());
+          let next: IrTerm = *(ta.body.get ());
+          cur <- next;
           ()
         },
         _ => {
@@ -313,7 +314,8 @@ impl IrTerm {
       match cur.data {
         lambda l => {
           args.push_back l.arg;
-          cur <- *(l.body.get ());
+          let next: IrTerm = *(l.body.get ());
+          cur <- next;
           ()
         },
         _ => {
@@ -541,5 +543,339 @@ impl IrTerm {
       typ = typ,
       pos = pos
     }
+  }
+
+  fn to_bpl_string(self: &Self) -> String {
+    let inner: String = match (*self).data {
+      app_term at => {
+        let fun_is_lam: bool = if at.fun.is_null () {
+          false
+        } else {
+          match (*(at.fun.get ())).data {
+            lambda _ => true,
+            _ => false
+          }
+        };
+        let arg_needs_p: bool = if at.arg.is_null () {
+          false
+        } else {
+          match (*(at.arg.get ())).data {
+            app_term _ => true,
+            lambda _ => true,
+            _ => false
+          }
+        };
+        let out: String = String::from_view "";
+        if fun_is_lam { out.append "("; }
+        if !(at.fun.is_null ()) {
+          let fs: String = IrTerm::to_bpl_string (at.fun.get ());
+          out.append (fs.view ());
+        }
+        if fun_is_lam { out.append ")"; }
+        out.append " ";
+        if arg_needs_p { out.append "("; }
+        if !(at.arg.is_null ()) {
+          let as_: String = IrTerm::to_bpl_string (at.arg.get ());
+          out.append (as_.view ());
+        }
+        if arg_needs_p { out.append ")"; }
+        out
+      },
+      app_type at => {
+        let out: String = if at.fun.is_null () {
+          String::from_view ""
+        } else {
+          IrTerm::to_bpl_string (at.fun.get ())
+        };
+        out.append " [";
+        let as_: String = ir_type_to_string (&at.arg);
+        out.append (as_.view ());
+        out.append "]";
+        out
+      },
+      assign a => {
+        let out: String = if a.ret.is_null () {
+          String::from_view ""
+        } else {
+          IrTerm::to_bpl_string (a.ret.get ())
+        };
+        out.append " <- ";
+        if !(a.arg.is_null ()) {
+          let as_: String = IrTerm::to_bpl_string (a.arg.get ());
+          out.append (as_.view ());
+        }
+        out
+      },
+      block terms => {
+        let out: String = String::from_view "{\n";
+        let n: i64 = terms.size ();
+        let i: i64 = 0;
+        let nl: String = String::from_view "\n";
+        for i < n {
+          let t: IrTerm = terms.get i;
+          let ts: String = IrTerm::to_bpl_string (&t);
+          let tlen: i64 = ts.size ();
+          let start: i64 = 0;
+          let sub: StringView = ts.view ();
+          for start < tlen {
+            let pos: i64 = ts.find (&nl, start);
+            out.append "  ";
+            if pos < 0 {
+              let rem: StringView = sub.substr (start, tlen - start);
+              out.append rem;
+              out.append "\n";
+              start <- tlen;
+            } else {
+              let line: StringView = sub.substr (start, pos - start + 1);
+              out.append line;
+              start <- pos + 1;
+            }
+          }
+          i <- i + 1;
+        }
+        out.append "}";
+        out
+      },
+      const_t lit => lit.to_string (),
+      injection inj => {
+        let type_needs_p: bool = match inj.variant_type.data {
+          app_t _ => true,
+          forall_t _ => true,
+          fun_t _ => true,
+          lambda_t _ => true,
+          _ => false
+        };
+        let out: String = String::from_view "variant{";
+        if type_needs_p { out.append "("; }
+        let vt: String = ir_type_to_string (&inj.variant_type);
+        out.append (vt.view ());
+        if type_needs_p { out.append ")"; }
+        out.append " ";
+        out.append (inj.tag.view ());
+        out.append " = ";
+        if !(inj.value.is_null ()) {
+          let vs: String = IrTerm::to_bpl_string (inj.value.get ());
+          out.append (vs.view ());
+        }
+        out.append "}";
+        out
+      },
+      lambda l => {
+        let out: String = String::from_view "\\(";
+        out.append (l.arg.id.view ());
+        out.append ": ";
+        let at: String = ir_type_to_string (&l.arg.typ);
+        out.append (at.view ());
+        out.append ") -> ";
+        if !(l.body.is_null ()) {
+          let bs: String = IrTerm::to_bpl_string (l.body.get ());
+          out.append (bs.view ());
+        }
+        out
+      },
+      let_t lt => {
+        let out: String = String::from_view "let ";
+        out.append (lt.var.view ());
+        if lt.var_type.has_value () {
+          out.append ": ";
+          let vt: IrType = lt.var_type.get_value ();
+          let vts: String = ir_type_to_string (&vt);
+          out.append (vts.view ());
+        }
+        out.append " = ";
+        if !(lt.value.is_null ()) {
+          let vs: String = IrTerm::to_bpl_string (lt.value.get ());
+          out.append (vs.view ());
+        }
+        out
+      },
+      match_t m => {
+        let out: String = String::from_view "case ";
+        if !(m.term.is_null ()) {
+          let ts: String = IrTerm::to_bpl_string (m.term.get ());
+          out.append (ts.view ());
+        }
+        out.append " {";
+        let n: i64 = m.arms.size ();
+        if n == 1 {
+          let arm: MatchArm IrTerm = m.arms.get 0;
+          out.append " ";
+          if arm.tag == String::from_view "_" {
+            out.append "_ -> ";
+          } else {
+            out.append (arm.tag.view ());
+            out.append " ";
+            out.append (arm.arg.view ());
+            out.append " -> ";
+          }
+          if !(arm.body.is_null ()) {
+            let bs: String = IrTerm::to_bpl_string (arm.body.get ());
+            out.append (bs.view ());
+          }
+          out.append " }";
+        } else if n > 1 {
+          out.append "\n";
+          let i: i64 = 0;
+          for i < n {
+            if i > 0 { out.append "\n"; }
+            out.append "    ";
+            let arm: MatchArm IrTerm = m.arms.get i;
+            if arm.tag == String::from_view "_" {
+              out.append "_ -> ";
+            } else {
+              out.append (arm.tag.view ());
+              out.append " ";
+              out.append (arm.arg.view ());
+              out.append " -> ";
+            }
+            if !(arm.body.is_null ()) {
+              let bs: String = IrTerm::to_bpl_string (arm.body.get ());
+              out.append (bs.view ());
+            }
+            i <- i + 1;
+          }
+          out.append "}";
+        } else {
+          out.append "}";
+        }
+        out
+      },
+      projection p => {
+        let out: String = if p.term.is_null () {
+          String::from_view ""
+        } else {
+          IrTerm::to_bpl_string (p.term.get ())
+        };
+        out.append ".";
+        out.append (p.label.view ());
+        out
+      },
+      return_t r => {
+        let out: String = String::from_view "return ";
+        if !(r.is_null ()) {
+          let rs: String = IrTerm::to_bpl_string (r.get ());
+          out.append (rs.view ());
+        }
+        out
+      },
+      for_t f => {
+        let out: String = String::from_view "for ";
+        if !(f.cond.is_null ()) {
+          let cs: String = IrTerm::to_bpl_string (f.cond.get ());
+          out.append (cs.view ());
+        }
+        out.append " ";
+        if !(f.body.is_null ()) {
+          let bs: String = IrTerm::to_bpl_string (f.body.get ());
+          out.append (bs.view ());
+        }
+        out
+      },
+      break_t _ => String::from_view "break",
+      continue_t _ => String::from_view "continue",
+      set_t st => {
+        let out: String = String::from_view "set ";
+        if !(st.term.is_null ()) {
+          let ts: String = IrTerm::to_bpl_string (st.term.get ());
+          out.append (ts.view ());
+        }
+        out.append " {";
+        let n: i64 = st.values.size ();
+        let i: i64 = 0;
+        for i < n {
+          if i > 0 { out.append ", "; }
+          let lv: LabelValue IrTerm = st.values.get i;
+          out.append (lv.label.view ());
+          out.append " = ";
+          if !(lv.value.is_null ()) {
+            let vs: String = IrTerm::to_bpl_string (lv.value.get ());
+            out.append (vs.view ());
+          }
+          i <- i + 1;
+        }
+        out.append "}";
+        out
+      },
+      struct_t vals => {
+        let out: String = String::from_view "struct{";
+        let n: i64 = vals.size ();
+        let i: i64 = 0;
+        for i < n {
+          if i > 0 { out.append ", "; }
+          let lv: LabelValue IrTerm = vals.get i;
+          out.append (lv.label.view ());
+          out.append " = ";
+          if !(lv.value.is_null ()) {
+            let vs: String = IrTerm::to_bpl_string (lv.value.get ());
+            out.append (vs.view ());
+          }
+          i <- i + 1;
+        }
+        out.append "}";
+        out
+      },
+      tuple_t elems => {
+        let out: String = String::from_view "(";
+        let n: i64 = elems.size ();
+        let i: i64 = 0;
+        for i < n {
+          if i > 0 { out.append ", "; }
+          let e: IrTerm = elems.get i;
+          let es: String = IrTerm::to_bpl_string (&e);
+          out.append (es.view ());
+          i <- i + 1;
+        }
+        out.append ")";
+        out
+      },
+      type_abs ta => {
+        let out: String = String::from_view "Λ";
+        let tps: String = ir_type_param_to_string (&ta.param);
+        out.append (tps.view ());
+        out.append ". ";
+        if !(ta.body.is_null ()) {
+          let bs: String = IrTerm::to_bpl_string (ta.body.get ());
+          out.append (bs.view ());
+        }
+        out
+      },
+      var_t v => v
+    };
+
+    if !((*self).typ.has_value ()) {
+      return inner
+    }
+
+    let term_needs_p: bool = match (*self).data {
+      app_term _ => true,
+      app_type _ => true,
+      assign _ => true,
+      injection _ => true,
+      lambda _ => true,
+      let_t _ => true,
+      match_t _ => true,
+      projection _ => true,
+      return_t _ => true,
+      type_abs _ => true,
+      _ => false
+    };
+    let t: IrType = (*self).typ.get_value ();
+    let type_needs_p: bool = match t.data {
+      app_t _ => true,
+      forall_t _ => true,
+      fun_t _ => true,
+      lambda_t _ => true,
+      _ => false
+    };
+    let res: String = String::from_view "";
+    if term_needs_p { res.append "("; }
+    res.append (inner.view ());
+    if term_needs_p { res.append ")"; }
+    res.append ":";
+    if type_needs_p { res.append "("; }
+    let ts: String = ir_type_to_string (&t);
+    res.append (ts.view ());
+    if type_needs_p { res.append ")"; }
+    res
   }
 }

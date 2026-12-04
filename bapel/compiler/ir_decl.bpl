@@ -224,6 +224,71 @@ impl IrFunction {
     }
     IrDecl::new_term ((*f).id, ft, (*f).export_flag, (*f).pos)
   }
+
+  fn to_bpl_string(f: &Self, with_pos: bool) -> String {
+    let s: String = String::from_view "";
+    if with_pos && !((*f).pos.filename.empty ()) {
+      let ps: String = (*f).pos.to_comment_string true;
+      s.append (ps.view ());
+    }
+    if (*f).export_flag {
+      s.append "pub ";
+    }
+    s.append "fn ";
+    s.append ((*f).id.view ());
+    let nt: i64 = (*f).type_params.size ();
+    if nt > 0 {
+      s.append "[";
+      let i: i64 = 0;
+      for i < nt {
+        if i > 0 { s.append ", "; }
+        let tp: TypeParam IrType = (*f).type_params.get i;
+        s.append "'";
+        s.append (tp.var.view ());
+        s.append " ";
+        let ks: String = tp.kind.to_bpl_string ();
+        s.append (ks.view ());
+        i <- i + 1;
+      }
+      s.append "]";
+    }
+    s.append "(";
+    let na: i64 = (*f).args.size ();
+    let j: i64 = 0;
+    for j < na {
+      if j > 0 { s.append ", "; }
+      let a: FunctionArg = (*f).args.get j;
+      let as_: String = ir_function_arg_to_string (&a);
+      s.append (as_.view ());
+      j <- j + 1;
+    }
+    s.append ") -> ";
+    let rs: String = ir_type_to_string (&(*f).ret_type);
+    s.append (rs.view ());
+    s.append " ";
+    let bs: String = (*f).body.to_bpl_string ();
+    s.append (bs.view ());
+    s
+  }
+
+  fn new_fn(
+    export_flag: bool,
+    id: String,
+    type_params: Vector (TypeParam IrType),
+    args: Vector FunctionArg,
+    ret_type: IrType,
+    body: IrTerm
+  ) -> IrFunction {
+    struct {
+      id = id,
+      type_params = type_params,
+      args = args,
+      ret_type = ret_type,
+      body = body,
+      export_flag = export_flag,
+      pos = Pos::empty ()
+    }
+  }
 }
 
 impl IrTraitImpl {
