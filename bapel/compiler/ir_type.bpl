@@ -800,3 +800,253 @@ pub fn ir_vec_contains_str(v: &Vector String, target: &String) -> bool {
   }
   found
 }
+
+fn collect_free_type_vars(t: &IrType, bound: &Set String, out: &Set String) -> () {
+  match (*t).data {
+    var_t v => {
+      if !(bound.contains (&v)) {
+        let _: bool = out.insert v;
+        ()
+      }
+    },
+    app_t a => {
+      collect_free_type_vars (a.fun.get (), bound, out);
+      collect_free_type_vars (a.arg.get (), bound, out);
+    },
+    fun_t f => {
+      collect_free_type_vars (f.arg.get (), bound, out);
+      collect_free_type_vars (f.ret.get (), bound, out);
+    },
+    forall_t fa => {
+      let bn: i64 = fa.param.bounds.size ();
+      let bi: i64 = 0;
+      for bi < bn {
+        let b: IrType = fa.param.bounds.get bi;
+        collect_free_type_vars (&b, bound, out);
+        bi <- bi + 1;
+      }
+      let next_bound: Set String = *bound;
+      let _: bool = next_bound.insert fa.param.var;
+      collect_free_type_vars (fa.body.get (), &next_bound, out);
+    },
+    lambda_t l => {
+      let next_bound: Set String = *bound;
+      let _: bool = next_bound.insert l.var;
+      collect_free_type_vars (l.body.get (), &next_bound, out);
+    },
+    mu_t m => {
+      let next_bound: Set String = *bound;
+      let _: bool = next_bound.insert m.var;
+      collect_free_type_vars (m.body.get (), &next_bound, out);
+    },
+    struct_t fields => {
+      let n: i64 = fields.size ();
+      let i: i64 = 0;
+      for i < n {
+        let f: NamedType IrType = fields.get i;
+        collect_free_type_vars (f.typ.get (), bound, out);
+        i <- i + 1;
+      }
+    },
+    tuple_t elems => {
+      let n: i64 = elems.size ();
+      let i: i64 = 0;
+      for i < n {
+        let e: IrType = elems.get i;
+        collect_free_type_vars (&e, bound, out);
+        i <- i + 1;
+      }
+    },
+    variant_t tags => {
+      let n: i64 = tags.size ();
+      let i: i64 = 0;
+      for i < n {
+        let tag: NamedType IrType = tags.get i;
+        collect_free_type_vars (tag.typ.get (), bound, out);
+        i <- i + 1;
+      }
+    },
+    array_t arr => { collect_free_type_vars (arr.elem.get (), bound, out); },
+    _ => ()
+  }
+}
+
+fn pick_fresh_binder(t: &IrType, binder_var: &String, source: &IrType, target_free: &Set String) -> String {
+  let used: Set String = *target_free;
+  let empty_b: Set String = Set::mk [String] ();
+  collect_free_type_vars (t, &empty_b, &used);
+  let _: bool = used.insert (*binder_var);
+  match (*source).data {
+    var_t v => {
+      let _: bool = used.insert v;
+      ()
+    },
+    _ => ()
+  }
+  let c: i8 = 'a';
+  for c <= 'z' {
+    let s: String = String::from_char c;
+    if !(used.contains (&s)) {
+      return s;
+    }
+    c <- c + 1;
+  }
+  let idx: i64 = 0;
+  for true {
+    let s: String = String::from_view "t";
+    let is: String = i64_to_string idx;
+    s.append (is.view ());
+    if !(used.contains (&s)) {
+      return s;
+    }
+    idx <- idx + 1;
+  }
+  String::from_view "t0"
+}
+
+pub fn ir_substitute_type(t: &IrType, source: &IrType, target: &IrType) -> IrType {
+  if ir_type_equals (t, source) {
+    return *target;
+  }
+  match (*t).data {
+    forall_t fa => {
+      let v: String = fa.param.var;
+      let is_same: bool = match (*source).data {
+        var_t sv => sv == v,
+        _ => false
+      };
+      if is_same {
+        let new_bounds: Vector IrType = Vector::mk [IrType] ();
+        let bn: i64 = fa.param.bounds.size ();
+        let bi: i64 = 0;
+        for bi < bn {
+          let b: IrType = fa.param.bounds.get bi;
+          new_bounds.push_back (ir_substitute_type (&b, source, target));
+          bi <- bi + 1;
+        }
+        let tp: TypeParam IrType = struct { var = v, kind = fa.param.kind, bounds = new_bounds };
+        return IrType::new_forall (tp, *(fa.body.get ()));
+      }
+      let target_free: Set String = Set::mk [String] ();
+      let empty_b: Set String = Set::mk [String] ();
+      collect_free_type_vars (target, &empty_b, &target_free);
+      if target_free.contains (&v) {
+        let fresh: String = pick_fresh_binder (t, &v, source, &target_free);
+        let v_type: IrType = IrType::new_var v;
+        let f_type: IrType = IrType::new_var fresh;
+        let final_bounds: Vector IrType = Vector::mk [IrType] ();
+        let bn: i64 = fa.param.bounds.size ();
+        let bi: i64 = 0;
+        for bi < bn {
+          let b: IrType = fa.param.bounds.get bi;
+          let rb: IrType = ir_substitute_type (&b, &v_type, &f_type);
+          final_bounds.push_back (ir_substitute_type (&rb, source, target));
+          bi <- bi + 1;
+        }
+        let renamed_body: IrType = ir_substitute_type (fa.body.get (), &v_type, &f_type);
+        let tp: TypeParam IrType = struct { var = fresh, kind = fa.param.kind, bounds = final_bounds };
+        return IrType::new_forall (tp, ir_substitute_type (&renamed_body, source, target));
+      }
+      let new_bounds: Vector IrType = Vector::mk [IrType] ();
+      let bn: i64 = fa.param.bounds.size ();
+      let bi: i64 = 0;
+      for bi < bn {
+        let b: IrType = fa.param.bounds.get bi;
+        new_bounds.push_back (ir_substitute_type (&b, source, target));
+        bi <- bi + 1;
+      }
+      let tp: TypeParam IrType = struct { var = v, kind = fa.param.kind, bounds = new_bounds };
+      IrType::new_forall (tp, ir_substitute_type (fa.body.get (), source, target))
+    },
+    lambda_t l => {
+      let v: String = l.var;
+      let is_same: bool = match (*source).data {
+        var_t sv => sv == v,
+        _ => false
+      };
+      if is_same { return *t; }
+      let target_free: Set String = Set::mk [String] ();
+      let empty_b: Set String = Set::mk [String] ();
+      collect_free_type_vars (target, &empty_b, &target_free);
+      if target_free.contains (&v) {
+        let fresh: String = pick_fresh_binder (t, &v, source, &target_free);
+        let v_type: IrType = IrType::new_var v;
+        let f_type: IrType = IrType::new_var fresh;
+        let renamed_body: IrType = ir_substitute_type (l.body.get (), &v_type, &f_type);
+        return IrType::new_lambda (fresh, l.kind, ir_substitute_type (&renamed_body, source, target));
+      }
+      IrType::new_lambda (v, l.kind, ir_substitute_type (l.body.get (), source, target))
+    },
+    mu_t m => {
+      let v: String = m.var;
+      let is_same: bool = match (*source).data {
+        var_t sv => sv == v,
+        _ => false
+      };
+      if is_same { return *t; }
+      let target_free: Set String = Set::mk [String] ();
+      let empty_b: Set String = Set::mk [String] ();
+      collect_free_type_vars (target, &empty_b, &target_free);
+      if target_free.contains (&v) {
+        let fresh: String = pick_fresh_binder (t, &v, source, &target_free);
+        let v_type: IrType = IrType::new_var v;
+        let f_type: IrType = IrType::new_var fresh;
+        let renamed_body: IrType = ir_substitute_type (m.body.get (), &v_type, &f_type);
+        return IrType::new_mu (fresh, m.kind, ir_substitute_type (&renamed_body, source, target));
+      }
+      IrType::new_mu (v, m.kind, ir_substitute_type (m.body.get (), source, target))
+    },
+    app_t a => IrType::new_app (
+      ir_substitute_type (a.fun.get (), source, target),
+      ir_substitute_type (a.arg.get (), source, target)
+    ),
+    fun_t f => IrType::new_fun (
+      ir_substitute_type (f.arg.get (), source, target),
+      ir_substitute_type (f.ret.get (), source, target)
+    ),
+    array_t arr => IrType::new_array (
+      ir_substitute_type (arr.elem.get (), source, target),
+      arr.size
+    ),
+    struct_t fields => {
+      let out: Vector (NamedType IrType) = Vector::mk [NamedType IrType] ();
+      let n: i64 = fields.size ();
+      let i: i64 = 0;
+      for i < n {
+        let f: NamedType IrType = fields.get i;
+        out.push_back (struct {
+          id = f.id,
+          typ = SharedPtr::make_shared [IrType] (ir_substitute_type (f.typ.get (), source, target))
+        });
+        i <- i + 1;
+      }
+      IrType::new_struct out
+    },
+    tuple_t elems => {
+      let out: Vector IrType = Vector::mk [IrType] ();
+      let n: i64 = elems.size ();
+      let i: i64 = 0;
+      for i < n {
+        let e: IrType = elems.get i;
+        out.push_back (ir_substitute_type (&e, source, target));
+        i <- i + 1;
+      }
+      IrType::new_tuple out
+    },
+    variant_t tags => {
+      let out: Vector (NamedType IrType) = Vector::mk [NamedType IrType] ();
+      let n: i64 = tags.size ();
+      let i: i64 = 0;
+      for i < n {
+        let tag: NamedType IrType = tags.get i;
+        out.push_back (struct {
+          id = tag.id,
+          typ = SharedPtr::make_shared [IrType] (ir_substitute_type (tag.typ.get (), source, target))
+        });
+        i <- i + 1;
+      }
+      IrType::new_variant out
+    },
+    _ => *t
+  }
+}
