@@ -276,6 +276,10 @@ fn finalize_decls(decls: &Vector IrDecl) -> (Optional String, Vector IrDecl) {
   comp_topo_sort_decls (&cleaned)
 }
 
+pub fn comp_finalize_decls(decls: &Vector IrDecl) -> (Optional String, Vector IrDecl) {
+  finalize_decls decls
+}
+
 pub fn operator_type(op: StringView) -> IrType {
   let bool_t: IrType = IrType::new_name (String::from_view "bool");
   let a_var: IrType = IrType::new_var (String::from_view "a");

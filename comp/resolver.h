@@ -19,8 +19,7 @@ struct ImportedModuleState {
 };
 
 inline bool finalize_decls(std::vector<ir::IrDecl>& decls, std::string& err) {
-  decls = ir::clean_decls(std::move(decls));
-  auto res = ::comp_topo_sort_decls(&decls);
+  auto res = ::comp_finalize_decls(&decls);
   if (std::get<0>(res).has_value()) {
     err = *std::get<0>(res);
     return false;
