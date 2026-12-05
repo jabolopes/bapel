@@ -393,10 +393,11 @@ fn is_unit_type(t: &IrType) -> bool {
 }
 
 fn print_function_body(p: &CppPrinter, body: &IrTerm, ret_type: &IrType) -> () {
+  let hoisted: IrTerm = hoist_function_body body;
   let old_last: bool = (*p).last_term;
   Ptr::set (p, set (*p) { last_term = true });
   if is_unit_type ret_type {
-    match (*body).data {
+    match hoisted.data {
       block terms => {
         p.write "{\n";
         let n: i64 = terms.size ();
@@ -428,7 +429,7 @@ fn print_function_body(p: &CppPrinter, body: &IrTerm, ret_type: &IrType) -> () {
       _ => ()
     }
   }
-  print_term (p, body);
+  print_term (p, &hoisted);
   Ptr::set (p, set (*p) { last_term = old_last });
   ()
 }
