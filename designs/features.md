@@ -311,3 +311,29 @@ Across `bapel/compiler/`, there are ~585 occurrences of `String::from_view` / `.
 - Add string interpolation (e.g., `f"method \"{id}\" has type {act_type}"`) or a `Display`/`ToString` trait + `+` concatenation for `String` / `StringView`.
 - Allow `String::append` (or a formatting helper) to accept both `String` and `StringView` without explicit `.view ()` conversions.
 
+---
+
+## 22. Simplify Core IR Loops to `loop_t` (`while (true)`)
+
+**Status:** Proposed.
+
+### Problem
+
+Core IR currently represents `for cond { body }` as `for_t { cond, body }`, which lowers to C++ `while (cond) { body }`. Because `cond` is evaluated on every iteration inside C++'s `while (...)` expression position, statement-like subexpressions (such as `?`, `match`, or blocks) cannot be hoisted out of `cond` without changing evaluation semantics.
+
+### Proposed Design
+
+- Replace `for_t { cond, body }` in Core IR with a simpler unconditional `loop_t IrTerm` (lowered to `while (true) { body }` in C++), matching Rust's HIR design.
+- Desugar `for cond { body }` into:
+  ```bpl
+  loop {
+    if cond { body } else { break }
+  }
+  ```
+- **Benefits:**
+  - Eliminates special-case condition handling in `cpp_hoist.bpl` so `?`, `match`, `if`, and blocks work inside `for` conditions automatically.
+  - Simplifies typechecking (`cond` is checked as `bool` by the normal `if` rule).
+  - Directly supports infinite loops (`for { ... }`) in surface syntax if desired.
+- Optionally, `cpp_term.bpl` can pattern-match the simple case (`loop { if simple_cond { body } else { break } }`) back to `while (simple_cond) { body }` to keep generated C++ concise.
+
+
