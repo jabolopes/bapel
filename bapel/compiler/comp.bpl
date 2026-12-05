@@ -8,6 +8,7 @@ imports {
 impls {
   "comp/rewrite_recursive_types.bpl"
   "comp/decl_utils.bpl"
+  "comp/desugar.bpl"
   "comp/module_finder.bpl"
   "comp/querier.bpl"
   "comp/typecheck_module.bpl"

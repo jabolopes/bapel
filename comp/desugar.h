@@ -6,11 +6,11 @@
 #include "bin/ir_base.h"
 #include "bin/ir_decl.h"
 #include "bin/ir_function.h"
-#include "bin/ir_visit_term.h"
 #include "bin/ir_substitute_type.h"
 #include "bin/ir_term.h"
 #include "bin/ir_type.h"
 #include "bin/ir_module.h"
+#include "bapel/compiler/comp.h"
 
 #include <memory>
 #include <string>
@@ -205,49 +205,12 @@ inline ir::IrFunction desugar_function(const Function& fn) {
 }
 
 inline void substitute_self_in_function(ir::IrFunction& fn, const ir::IrType& self_type) {
-  ir::IrType self_name = ir::new_name_type("Self");
-  auto sub = [&](const ir::IrType& t) {
-    return ir::substitute_type(t, self_name, self_type);
-  };
-  for (auto& tp : fn.type_params) {
-    for (auto& b : tp.bounds) {
-      b = sub(b);
-    }
-  }
-  for (auto& arg : fn.args) {
-    arg.typ = sub(arg.typ);
-  }
-  fn.ret_type = sub(fn.ret_type);
-  ir::rewrite_types_in_term(fn.body, sub);
+  fn = ::comp_substitute_self_in_function(&fn, const_cast<ir::IrType*>(&self_type));
 }
 
 inline ir::IrDecl desugar_trait(const ast::Trait& trait) {
   ir::IrDecl decl = trait.decl();
-  if (decl.data.is(ir::IrDeclData::Tag::trait_decl)) {
-    auto& td = decl.data.as_trait_decl();
-    ir::IrType self_name = ir::new_name_type("Self");
-    ir::IrType self_var = ir::new_var_type("Self");
-    auto sub = [&](const ir::IrType& t) {
-      return ir::substitute_type(t, self_name, self_var);
-    };
-    for (auto& tp : td.type_params) {
-      for (auto& b : tp.bounds) {
-        b = sub(b);
-      }
-    }
-    for (auto& m : td.methods) {
-      for (auto& tp : m.type_params) {
-        for (auto& b : tp.bounds) {
-          b = sub(b);
-        }
-      }
-      for (auto& arg : m.args) {
-        arg.typ = sub(arg.typ);
-      }
-      m.ret_type = sub(m.ret_type);
-    }
-  }
-  return decl;
+  return ::comp_desugar_trait_decl(&decl);
 }
 
 inline ir::IrTraitImpl desugar_impl(const Impl& impl) {

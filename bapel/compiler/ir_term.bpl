@@ -879,3 +879,205 @@ impl IrTerm {
     res
   }
 }
+
+fn sub_term_ptr(p: &SharedPtr IrTerm, source: &IrType, target: &IrType) -> SharedPtr IrTerm {
+  if p.is_null () {
+    *p
+  } else {
+    SharedPtr::make_shared [IrTerm] (ir_substitute_type_in_term (p.get (), source, target))
+  }
+}
+
+pub fn ir_substitute_type_in_term(term: &IrTerm, source: &IrType, target: &IrType) -> IrTerm {
+  let new_typ: Optional IrType = if (*term).typ.has_value () {
+    let t: IrType = (*term).typ.get_value ();
+    Optional::make_optional [IrType] (ir_substitute_type (&t, source, target))
+  } else {
+    Optional::none [IrType] ()
+  };
+  let new_data: IrTermData IrTerm = match (*term).data {
+    app_term at => variant {
+      (IrTermData IrTerm) app_term = struct {
+        fun = sub_term_ptr (&at.fun, source, target),
+        arg = sub_term_ptr (&at.arg, source, target)
+      }
+    },
+    app_type at => variant {
+      (IrTermData IrTerm) app_type = struct {
+        fun = sub_term_ptr (&at.fun, source, target),
+        arg = ir_substitute_type (&at.arg, source, target)
+      }
+    },
+    assign a => variant {
+      (IrTermData IrTerm) assign = struct {
+        arg = sub_term_ptr (&a.arg, source, target),
+        ret = sub_term_ptr (&a.ret, source, target)
+      }
+    },
+    block terms => {
+      let out: Vector IrTerm = Vector::mk [IrTerm] ();
+      let n: i64 = terms.size ();
+      let i: i64 = 0;
+      for i < n {
+        let t: IrTerm = terms.get i;
+        out.push_back (ir_substitute_type_in_term (&t, source, target));
+        i <- i + 1;
+      }
+      variant { (IrTermData IrTerm) block = out }
+    },
+    injection inj => variant {
+      (IrTermData IrTerm) injection = struct {
+        variant_type = ir_substitute_type (&inj.variant_type, source, target),
+        tag = inj.tag,
+        value = sub_term_ptr (&inj.value, source, target),
+        tag_index = inj.tag_index
+      }
+    },
+    lambda l => variant {
+      (IrTermData IrTerm) lambda = struct {
+        arg = struct {
+          id = l.arg.id,
+          typ = ir_substitute_type (&l.arg.typ, source, target)
+        },
+        body = sub_term_ptr (&l.body, source, target)
+      }
+    },
+    let_t lt => {
+      let new_vt: Optional IrType = if lt.var_type.has_value () {
+        let vt: IrType = lt.var_type.get_value ();
+        Optional::make_optional [IrType] (ir_substitute_type (&vt, source, target))
+      } else {
+        Optional::none [IrType] ()
+      };
+      variant {
+        (IrTermData IrTerm) let_t = struct {
+          var = lt.var,
+          var_type = new_vt,
+          value = sub_term_ptr (&lt.value, source, target)
+        }
+      }
+    },
+    match_t m => {
+      let new_arms: Vector (MatchArm IrTerm) = Vector::mk [MatchArm IrTerm] ();
+      let n: i64 = m.arms.size ();
+      let i: i64 = 0;
+      for i < n {
+        let arm: MatchArm IrTerm = m.arms.get i;
+        new_arms.push_back (struct {
+          tag = arm.tag,
+          arg = arm.arg,
+          body = sub_term_ptr (&arm.body, source, target),
+          index = arm.index
+        });
+        i <- i + 1;
+      }
+      variant {
+        (IrTermData IrTerm) match_t = struct {
+          term = sub_term_ptr (&m.term, source, target),
+          arms = new_arms
+        }
+      }
+    },
+    projection p => {
+      let new_rt: Optional IrType = if p.reduced_type.has_value () {
+        let rt: IrType = p.reduced_type.get_value ();
+        Optional::make_optional [IrType] (ir_substitute_type (&rt, source, target))
+      } else {
+        Optional::none [IrType] ()
+      };
+      variant {
+        (IrTermData IrTerm) projection = struct {
+          term = sub_term_ptr (&p.term, source, target),
+          label = p.label,
+          reduced_type = new_rt
+        }
+      }
+    },
+    return_t r => variant {
+      (IrTermData IrTerm) return_t = sub_term_ptr (&r, source, target)
+    },
+    for_t f => variant {
+      (IrTermData IrTerm) for_t = struct {
+        cond = sub_term_ptr (&f.cond, source, target),
+        body = sub_term_ptr (&f.body, source, target)
+      }
+    },
+    set_t st => {
+      let new_vals: Vector (LabelValue IrTerm) = Vector::mk [LabelValue IrTerm] ();
+      let n: i64 = st.values.size ();
+      let i: i64 = 0;
+      for i < n {
+        let lv: LabelValue IrTerm = st.values.get i;
+        new_vals.push_back (struct {
+          label = lv.label,
+          value = sub_term_ptr (&lv.value, source, target)
+        });
+        i <- i + 1;
+      }
+      let new_rt: Optional IrType = if st.reduced_type.has_value () {
+        let rt: IrType = st.reduced_type.get_value ();
+        Optional::make_optional [IrType] (ir_substitute_type (&rt, source, target))
+      } else {
+        Optional::none [IrType] ()
+      };
+      variant {
+        (IrTermData IrTerm) set_t = struct {
+          term = sub_term_ptr (&st.term, source, target),
+          values = new_vals,
+          reduced_type = new_rt
+        }
+      }
+    },
+    struct_t vals => {
+      let new_vals: Vector (LabelValue IrTerm) = Vector::mk [LabelValue IrTerm] ();
+      let n: i64 = vals.size ();
+      let i: i64 = 0;
+      for i < n {
+        let lv: LabelValue IrTerm = vals.get i;
+        new_vals.push_back (struct {
+          label = lv.label,
+          value = sub_term_ptr (&lv.value, source, target)
+        });
+        i <- i + 1;
+      }
+      variant { (IrTermData IrTerm) struct_t = new_vals }
+    },
+    tuple_t elems => {
+      let out: Vector IrTerm = Vector::mk [IrTerm] ();
+      let n: i64 = elems.size ();
+      let i: i64 = 0;
+      for i < n {
+        let e: IrTerm = elems.get i;
+        out.push_back (ir_substitute_type_in_term (&e, source, target));
+        i <- i + 1;
+      }
+      variant { (IrTermData IrTerm) tuple_t = out }
+    },
+    type_abs ta => {
+      let new_bounds: Vector IrType = Vector::mk [IrType] ();
+      let n: i64 = ta.param.bounds.size ();
+      let i: i64 = 0;
+      for i < n {
+        let b: IrType = ta.param.bounds.get i;
+        new_bounds.push_back (ir_substitute_type (&b, source, target));
+        i <- i + 1;
+      }
+      variant {
+        (IrTermData IrTerm) type_abs = struct {
+          param = struct {
+            var = ta.param.var,
+            kind = ta.param.kind,
+            bounds = new_bounds
+          },
+          body = sub_term_ptr (&ta.body, source, target)
+        }
+      }
+    },
+    _ => (*term).data
+  };
+  struct {
+    data = new_data,
+    typ = new_typ,
+    pos = (*term).pos
+  }
+}
