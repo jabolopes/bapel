@@ -119,20 +119,20 @@ fn subtype_check_impl(
   left_in: &IrType,
   right_in: &IrType,
   assumed: &Vector TypePair
-) -> Optional String {
+) -> Result () String {
   if left_in.equals right_in {
-    return Optional::none [String] ();
+    return Result::ok [(), String] ();
   }
 
   let left: IrType = reduce_whnf (ctx, left_in);
   let right: IrType = reduce_whnf (ctx, right_in);
 
   if left.equals (&right) {
-    return Optional::none [String] ();
+    return Result::ok [(), String] ();
   }
 
   if is_assumed (assumed, &left, &right) {
-    return Optional::none [String] ();
+    return Result::ok [(), String] ();
   }
 
   match left.data {
@@ -146,18 +146,16 @@ fn subtype_check_impl(
           let right_body: IrType = res.2;
           let fresh_v: IrType = IrType::new_var tvar.var;
           let left_body: IrType = IrType::substitute_var (lm.body.get (), &(lm.var), &fresh_v);
-          let err: Optional String = subtype_check_impl (&new_ctx, &left_body, &right_body, assumed);
+          let r: Result () String = subtype_check_impl (&new_ctx, &left_body, &right_body, assumed);
           assumed.pop_back ();
-          return err;
-          ()
+          return r;
         },
         _ => {
           assumed.push_back (struct { left = left, right = right });
           let unfolded: IrType = unfold_mu_type (&left);
-          let err: Optional String = subtype_check_impl (ctx, &unfolded, &right, assumed);
+          let r: Result () String = subtype_check_impl (ctx, &unfolded, &right, assumed);
           assumed.pop_back ();
-          return err;
-          ()
+          return r;
         }
       }
     },
@@ -168,10 +166,9 @@ fn subtype_check_impl(
     mu_t _ => {
       assumed.push_back (struct { left = left, right = right });
       let unfolded: IrType = unfold_mu_type (&right);
-      let err: Optional String = subtype_check_impl (ctx, &left, &unfolded, assumed);
+      let r: Result () String = subtype_check_impl (ctx, &left, &unfolded, assumed);
       assumed.pop_back ();
-      return err;
-      ()
+      return r;
     },
     _ => ()
   }
@@ -179,33 +176,35 @@ fn subtype_check_impl(
   match left.data {
     app_t la => match right.data {
       app_t ra => {
-        let e1: Optional String = subtype_check_impl (ctx, la.fun.get (), ra.fun.get (), assumed);
-        if e1.has_value () {
-          let err: String = String::from_view "mismatch in function types: ";
-          let e1s: String = e1.get_value ();
-          err.append (e1s.view ());
-          return Optional::make_optional [String] err;
+        match subtype_check_impl (ctx, la.fun.get (), ra.fun.get (), assumed) {
+          ok _ => (),
+          err e1s => {
+            let err: String = String::from_view "mismatch in function types: ";
+            err.append (e1s.view ());
+            return Result::err [(), String] err;
+          }
         }
-        let e2: Optional String = subtype_check_impl (ctx, la.arg.get (), ra.arg.get (), assumed);
-        if e2.has_value () {
-          let err: String = String::from_view "mismatch in argument types: ";
-          let e2s: String = e2.get_value ();
-          err.append (e2s.view ());
-          return Optional::make_optional [String] err;
+        match subtype_check_impl (ctx, la.arg.get (), ra.arg.get (), assumed) {
+          ok _ => (),
+          err e2s => {
+            let err: String = String::from_view "mismatch in argument types: ";
+            err.append (e2s.view ());
+            return Result::err [(), String] err;
+          }
         }
-        return Optional::none [String] ();
-        ()
+        return Result::ok [(), String] ();
       },
       _ => ()
     },
     array_t la => match right.data {
       array_t ra => {
-        let e1: Optional String = subtype_check_impl (ctx, la.elem.get (), ra.elem.get (), assumed);
-        if e1.has_value () {
-          let err: String = String::from_view "mismatch in array element types: ";
-          let e1s: String = e1.get_value ();
-          err.append (e1s.view ());
-          return Optional::make_optional [String] err;
+        match subtype_check_impl (ctx, la.elem.get (), ra.elem.get (), assumed) {
+          ok _ => (),
+          err e1s => {
+            let err: String = String::from_view "mismatch in array element types: ";
+            err.append (e1s.view ());
+            return Result::err [(), String] err;
+          }
         }
         if la.size != ra.size {
           let err: String = String::from_view "expected array with ";
@@ -215,10 +214,9 @@ fn subtype_check_impl(
           let rs: String = i64_to_string ra.size;
           err.append (rs.view ());
           err.append " elements";
-          return Optional::make_optional [String] err;
+          return Result::err [(), String] err;
         }
-        return Optional::none [String] ();
-        ()
+        return Result::ok [(), String] ();
       },
       _ => ()
     },
@@ -252,12 +250,11 @@ fn subtype_check_impl(
           i <- i + 1;
         }
         if !bounds_ok {
-          return Optional::make_optional [String] (String::from_view "bounds mismatch: right bounds do not satisfy left bounds");
+          return Result::err [(), String] (String::from_view "bounds mismatch: right bounds do not satisfy left bounds");
         }
 
         let left_body: IrType = IrType::substitute_var (lf.body.get (), &(lf.param.var), &fresh_v);
         return subtype_check_impl (&new_ctx, &left_body, &right_body, assumed);
-        ()
       },
       _ => ()
     },
@@ -270,16 +267,13 @@ fn subtype_check_impl(
         let fresh_v: IrType = IrType::new_var tvar.var;
         let left_body: IrType = IrType::substitute_var (ll.body.get (), &(ll.var), &fresh_v);
         return subtype_check_impl (&new_ctx, &left_body, &right_body, assumed);
-        ()
       },
       _ => ()
     },
     fun_t lf => match right.data {
       fun_t rf => {
-        let e1: Optional String = subtype_check_impl (ctx, rf.arg.get (), lf.arg.get (), assumed);
-        if e1.has_value () { return e1; }
+        let _: () = subtype_check_impl (ctx, rf.arg.get (), lf.arg.get (), assumed)?;
         return subtype_check_impl (ctx, lf.ret.get (), rf.ret.get (), assumed);
-        ()
       },
       _ => ()
     },
@@ -294,11 +288,10 @@ fn subtype_check_impl(
           err.append " fields; got ";
           let rs: String = i64_to_string rn;
           err.append (rs.view ());
-          return Optional::make_optional [String] err;
+          return Result::err [(), String] err;
         }
         let i: i64 = 0;
-        let err: Optional String = Optional::none [String] ();
-        for i < ln && !(err.has_value ()) {
+        for i < ln {
           let a: NamedType IrType = lf.get i;
           let b: NamedType IrType = rf.get i;
           if a.id != b.id {
@@ -306,14 +299,12 @@ fn subtype_check_impl(
             msg.append (a.id.view ());
             msg.append " != ";
             msg.append (b.id.view ());
-            err <- Optional::make_optional [String] msg;
-          } else {
-            err <- subtype_check_impl (ctx, a.typ.get (), b.typ.get (), assumed);
+            return Result::err [(), String] msg;
           }
+          let _: () = subtype_check_impl (ctx, a.typ.get (), b.typ.get (), assumed)?;
           i <- i + 1;
         }
-        return err;
-        ()
+        return Result::ok [(), String] ();
       },
       _ => ()
     },
@@ -328,18 +319,16 @@ fn subtype_check_impl(
           err.append " elements; got ";
           let rs: String = i64_to_string rn;
           err.append (rs.view ());
-          return Optional::make_optional [String] err;
+          return Result::err [(), String] err;
         }
         let i: i64 = 0;
-        let err: Optional String = Optional::none [String] ();
-        for i < ln && !(err.has_value ()) {
+        for i < ln {
           let a: IrType = le.get i;
           let b: IrType = re.get i;
-          err <- subtype_check_impl (ctx, &a, &b, assumed);
+          let _: () = subtype_check_impl (ctx, &a, &b, assumed)?;
           i <- i + 1;
         }
-        return err;
-        ()
+        return Result::ok [(), String] ();
       },
       _ => ()
     },
@@ -354,11 +343,10 @@ fn subtype_check_impl(
           err.append " tags; got ";
           let rs: String = i64_to_string rn;
           err.append (rs.view ());
-          return Optional::make_optional [String] err;
+          return Result::err [(), String] err;
         }
         let i: i64 = 0;
-        let err: Optional String = Optional::none [String] ();
-        for i < ln && !(err.has_value ()) {
+        for i < ln {
           let a: NamedType IrType = lt.get i;
           let b: NamedType IrType = rt.get i;
           if a.id != b.id {
@@ -366,27 +354,25 @@ fn subtype_check_impl(
             msg.append (a.id.view ());
             msg.append " != ";
             msg.append (b.id.view ());
-            err <- Optional::make_optional [String] msg;
-          } else {
-            err <- subtype_check_impl (ctx, a.typ.get (), b.typ.get (), assumed);
+            return Result::err [(), String] msg;
           }
+          let _: () = subtype_check_impl (ctx, a.typ.get (), b.typ.get (), assumed)?;
           i <- i + 1;
         }
-        return err;
-        ()
+        return Result::ok [(), String] ();
       },
       _ => ()
     },
     var_t lv => match right.data {
       var_t rv => {
-        if lv == rv { return Optional::none [String] (); }
+        if lv == rv { return Result::ok [(), String] (); }
       },
       _ => ()
     },
     name_t ln => match right.data {
       name_t rn => {
         if ln == rn && ctx.contains_const (&ln) {
-          return Optional::none [String] ();
+          return Result::ok [(), String] ();
         }
       },
       _ => ()
@@ -400,7 +386,7 @@ fn subtype_check_impl(
   err.append "; got ";
   let rs: String = right.to_string ();
   err.append (rs.view ());
-  Optional::make_optional [String] err
+  Result::err [(), String] err
 }
 
 pub fn subtype(ctx: &Context, left: &IrType, right: &IrType) -> Optional String {
@@ -409,16 +395,16 @@ pub fn subtype(ctx: &Context, left: &IrType, right: &IrType) -> Optional String 
   let e2: Optional String = is_wellformed_type (ctx, right);
   if e2.has_value () { return e2; }
   let assumed: Vector TypePair = Vector::mk [TypePair] ();
-  let err: Optional String = subtype_check_impl (ctx, left, right, &assumed);
-  if err.has_value () {
-    let msg: String = err.get_value ();
-    msg.append "\n  subtyping ";
-    let ls: String = left.to_string ();
-    msg.append (ls.view ());
-    msg.append " and ";
-    let rs: String = right.to_string ();
-    msg.append (rs.view ());
-    return Optional::make_optional [String] msg;
+  match subtype_check_impl (ctx, left, right, &assumed) {
+    ok _ => Optional::none [String] (),
+    err msg => {
+      msg.append "\n  subtyping ";
+      let ls: String = left.to_string ();
+      msg.append (ls.view ());
+      msg.append " and ";
+      let rs: String = right.to_string ();
+      msg.append (rs.view ());
+      Optional::make_optional [String] msg
+    }
   }
-  Optional::none [String] ()
 }
