@@ -75,7 +75,7 @@ in "tests/testdata/in/conditionals.in" in lines 76-106 fn conditionalsPolymorphi
 }, {
   id false
 })
-  ifelse (fconst [bool] [()] (true, ()), {
+  ifelse (fconst [bool, ()] (true, ()), {
   true
 }, {
   false

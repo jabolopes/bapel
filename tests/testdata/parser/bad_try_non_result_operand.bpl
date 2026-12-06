@@ -7,5 +7,5 @@ imports {
 
 in "tests/testdata/in/bad_try_non_result_operand.in" in lines 8-11 pub fn f(x: i64) -> Result i64 i32 {
   let y: i64 = (x)?
-  Result::ok [i64] [i32] y
+  Result::ok [i64, i32] y
 }

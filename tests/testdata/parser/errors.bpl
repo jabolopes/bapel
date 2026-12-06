@@ -19,21 +19,21 @@ in "tests/testdata/in/errors.in" in lines 12-19 impl Error for MyError {
 /* tests/testdata/in/errors.in:21-24 */ pub type Pair = struct{a: i64, b: i64}
 
 in "tests/testdata/in/errors.in" in lines 26-28 pub fn make_ok(x: i64) -> Result i64 MyError {
-  Result::ok [i64] [MyError] x
+  Result::ok [i64, MyError] x
 }
 
 in "tests/testdata/in/errors.in" in lines 30-32 pub fn make_err() -> Result i64 MyError {
-  Result::err [i64] [MyError] variant{MyError bad_input = ()}
+  Result::err [i64, MyError] variant{MyError bad_input = ()}
 }
 
 in "tests/testdata/in/errors.in" in lines 34-37 pub fn propagate_basic(x: i64) -> Result i64 MyError {
   let v: i64 = (make_ok x)?
-  Result::ok [i64] [MyError] (+ (v, 1))
+  Result::ok [i64, MyError] (+ (v, 1))
 }
 
 in "tests/testdata/in/errors.in" in lines 39-45 pub fn propagate_nested(x: i64) -> Result Pair MyError {
   let p: Pair = struct{a = (make_ok x)?, b = (make_ok (+ (x, 1)))?}
-  Result::ok [Pair] [MyError] p
+  Result::ok [Pair, MyError] p
 }
 
 in "tests/testdata/in/errors.in" in lines 47-56 pub fn propagate_in_loop(n: i64) -> Result i64 MyError {
@@ -44,13 +44,13 @@ in "tests/testdata/in/errors.in" in lines 47-56 pub fn propagate_in_loop(n: i64)
   sum <- + (sum, v)
   i <- + (i, 1)
 }
-  Result::ok [i64] [MyError] sum
+  Result::ok [i64, MyError] sum
 }
 
 in "tests/testdata/in/errors.in" in lines 58-62 pub fn propagate_assign(x: i64) -> Result i64 MyError {
   let acc: i64 = 0
   acc <- (make_ok x)?
-  Result::ok [i64] [MyError] acc
+  Result::ok [i64, MyError] acc
 }
 
 in "tests/testdata/in/errors.in" in lines 64-71 pub fn check_helpers(x: i64) -> i32 {

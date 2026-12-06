@@ -182,8 +182,19 @@ struct Expr {
       }
       case ExprCase::AppTypeExpr: {
         if (!app_type_data) return "";
-        std::string fun_str = app_type_data->fun ? app_type_data->fun->to_string(with_pos) : "";
-        ss << fun_str << " [" << ir::type_to_string(app_type_data->arg) << "]";
+        std::vector<ir::IrType> args;
+        const Expr* curr = this;
+        while (curr && curr->case_val == ExprCase::AppTypeExpr && curr->app_type_data) {
+          args.push_back(curr->app_type_data->arg);
+          curr = curr->app_type_data->fun.get();
+        }
+        std::string fun_str = curr ? curr->to_string(with_pos) : "";
+        ss << fun_str << " [";
+        for (int i = static_cast<int>(args.size()) - 1; i >= 0; --i) {
+          if (i < static_cast<int>(args.size()) - 1) ss << ", ";
+          ss << ir::type_to_string(args[i]);
+        }
+        ss << "]";
         break;
       }
       case ExprCase::AssignExpr: {
