@@ -336,4 +336,19 @@ Core IR currently represents `for cond { body }` as `for_t { cond, body }`, whic
   - Directly supports infinite loops (`for { ... }`) in surface syntax if desired.
 - Optionally, `cpp_term.bpl` can pattern-match the simple case (`loop { if simple_cond { body } else { break } }`) back to `while (simple_cond) { body }` to keep generated C++ concise.
 
+---
+
+## 23. Operator & Expression Precedence Golden Tests
+
+**Status:** Proposed.
+
+### Problem
+
+As new expression forms (such as postfix `?`) are added to `cpp_parser/bapel.g4`, it is easy to introduce subtle precedence surprises between binary operators, unary `!`/`-`, juxtaposition function application (`foo x`), type application (`f [T]`), dereference/address-of (`*x`, `&x`), projection (`x.y`), and postfix operators.
+
+### Proposed Design
+
+- Add a dedicated parser golden test (e.g., `tests/testdata/in/precedence.in`) that lists representative expressions across all precedence tiers side-by-side with their fully parenthesized parsed output, serving as both a human-readable precedence reference and a regression test for `bapel.g4`.
+
+
 
