@@ -50,6 +50,12 @@ file "tests/testdata/in/traits_inherent_impl.in" (base) {
       red u -> true
       _ -> false}
 }
+  pub fn red() -> Color {
+  variant{Color red = ()}
+}
+  pub fn green() -> Color {
+  variant{Color green = ()}
+}
 }
     /* tests/testdata/in/traits_inherent_impl.in:76-90 */impl IntList {
   fn is_nil(l: Ptr IntList) -> bool {
@@ -61,6 +67,12 @@ file "tests/testdata/in/traits_inherent_impl.in" (base) {
   case Ptr::get l {
       nil u -> 0
       cons pair -> + (pair.0, pair.1.sum ())}
+}
+  pub fn nil() -> IntList {
+  variant{IntList nil = ()}
+}
+  pub fn cons(v0: i64, v1: Ptr IntList) -> IntList {
+  variant{IntList cons = (v0, v1)}
 }
 }
   }

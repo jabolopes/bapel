@@ -175,8 +175,25 @@ importDecls {
   /* bapel.core:109-116 */ impl ['t, 'e] Error for Result 't 'e {
   fn error_code(self: Ptr (Result 't 'e)) -> ErrorCode
 }
-  /* bapel.core:81-103 */ impl ErrorCode {
+  /* bapel.core:61-79 */ pub impl ErrorCode {
   fn to_i32(self: Ptr ErrorCode) -> i32
+  fn ok() -> ErrorCode
+  fn cancelled() -> ErrorCode
+  fn unknown() -> ErrorCode
+  fn invalid_argument() -> ErrorCode
+  fn deadline_exceeded() -> ErrorCode
+  fn not_found() -> ErrorCode
+  fn already_exists() -> ErrorCode
+  fn permission_denied() -> ErrorCode
+  fn resource_exhausted() -> ErrorCode
+  fn failed_precondition() -> ErrorCode
+  fn aborted() -> ErrorCode
+  fn out_of_range() -> ErrorCode
+  fn unimplemented() -> ErrorCode
+  fn internal() -> ErrorCode
+  fn unavailable() -> ErrorCode
+  fn data_loss() -> ErrorCode
+  fn unauthenticated() -> ErrorCode
 }
   /* bapel.stl:232-245 */ impl Ifstream {
   fn open(filename: Ptr String) -> Ifstream

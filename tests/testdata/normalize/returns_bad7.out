@@ -5,6 +5,16 @@ file "tests/testdata/in/returns_bad7.in" (base) {
     /* tests/testdata/in/returns_bad7.in:4-7 */ type Choice = variant{a i64, b bool}
     /* tests/testdata/in/returns_bad7.in:9-14 */ return_match_mismatch: Choice -> i64
   }
+  traitImpls {
+    /* tests/testdata/in/returns_bad7.in:4-7 */impl Choice {
+  fn a(val: i64) -> Choice {
+  variant{Choice a = val}
+}
+  fn b(val: bool) -> Choice {
+  variant{Choice b = val}
+}
+}
+  }
   functions {
     /* tests/testdata/in/returns_bad7.in:9-14 */fn return_match_mismatch(c: Choice) -> i64 {
   case c {

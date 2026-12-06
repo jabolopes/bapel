@@ -1,0 +1,120 @@
+module variant_constructors
+
+imports {
+  bapel.core "bapel/core.bpl"
+}
+
+importDecls {
+  /* bapel.core:1 */ pub type Ptr :: ∗ -> ∗
+  /* bapel.core:1 */ pub type core::AbsPoint
+  /* bapel.core:1 */ pub type core::Point = struct{x: i32, y: i32}
+  /* bapel.core:61-79 */ pub type ErrorCode = variant{ok (), cancelled (), unknown (), invalid_argument (), deadline_exceeded (), not_found (), already_exists (), permission_denied (), resource_exhausted (), failed_precondition (), aborted (), out_of_range (), unimplemented (), internal (), unavailable (), data_loss (), unauthenticated ()}
+  /* bapel.core:11-14 */ pub type Result :: ∗ -> ∗ -> ∗ = fun (t) (fun (e) (variant{ok 't, err 'e}))
+  /* bapel.core:105-107 */ pub trait Error {
+  fn error_code(self: Ptr 'Self) -> ErrorCode
+}
+  /* bapel.core:1 */ pub Ptr::get: forall ['a] Ptr 'a -> 'a
+  /* bapel.core:1 */ pub Ptr::mk: forall ['a] 'a -> Ptr 'a
+  /* bapel.core:1 */ pub Ptr::set: forall ['a] (Ptr 'a, 'a) -> ()
+  /* bapel.core:1 */ pub arr::get: forall ['a] (['a, 10], i64) -> 'a
+  /* bapel.core:1 */ pub arr::mk: forall ['a] () -> ['a, 10]
+  /* bapel.core:1 */ pub arr::set: forall ['a] (['a, 10], i64, 'a) -> ()
+  /* bapel.core:1 */ pub core::abs: forall ['a] 'a -> 'a
+  /* bapel.core:1 */ pub core::absPointX: core::AbsPoint -> i32
+  /* bapel.core:1 */ pub core::eprint: forall ['a] 'a -> ()
+  /* bapel.core:1 */ pub core::i16_to_i32: i16 -> i32
+  /* bapel.core:1 */ pub core::i16_to_i64: i16 -> i64
+  /* bapel.core:1 */ pub core::i32_to_i64: i32 -> i64
+  /* bapel.core:1 */ pub core::i64_to_i32: i64 -> i32
+  /* bapel.core:1 */ pub core::i8_to_i32: i8 -> i32
+  /* bapel.core:1 */ pub core::i8_to_i64: i8 -> i64
+  /* bapel.core:1 */ pub core::mkAbsPoint: () -> core::AbsPoint
+  /* bapel.core:1 */ pub core::noopAbsPoint: core::AbsPoint -> ()
+  /* bapel.core:1 */ pub core::noopPoint: core::Point -> ()
+  /* bapel.core:1 */ pub core::print: forall ['a] 'a -> ()
+  /* bapel.core:1 */ pub core::squareRoot: f32 -> f32
+  /* bapel.core:1 */ pub core::time: () -> (i64, i64)
+  /* bapel.core:109-116 */ impl ['t, 'e] Error for Result 't 'e {
+  fn error_code(self: Ptr (Result 't 'e)) -> ErrorCode
+}
+  /* bapel.core:61-79 */ pub impl ErrorCode {
+  fn to_i32(self: Ptr ErrorCode) -> i32
+  fn ok() -> ErrorCode
+  fn cancelled() -> ErrorCode
+  fn unknown() -> ErrorCode
+  fn invalid_argument() -> ErrorCode
+  fn deadline_exceeded() -> ErrorCode
+  fn not_found() -> ErrorCode
+  fn already_exists() -> ErrorCode
+  fn permission_denied() -> ErrorCode
+  fn resource_exhausted() -> ErrorCode
+  fn failed_precondition() -> ErrorCode
+  fn aborted() -> ErrorCode
+  fn out_of_range() -> ErrorCode
+  fn unimplemented() -> ErrorCode
+  fn internal() -> ErrorCode
+  fn unavailable() -> ErrorCode
+  fn data_loss() -> ErrorCode
+  fn unauthenticated() -> ErrorCode
+}
+  /* bapel.core:16-59 */ impl ['t, 'e] Result 't 'e {
+  fn ok(val: 't) -> Result 't 'e
+  fn err(err_val: 'e) -> Result 't 'e
+  fn is_ok(self: Ptr (Result 't 'e)) -> bool
+  fn is_err(self: Ptr (Result 't 'e)) -> bool
+  fn unwrap_or(self: Ptr (Result 't 'e), default_val: 't) -> 't
+  fn map ['u](self: Ptr (Result 't 'e), func: 't -> 'u) -> Result 'u 'e
+  fn map_err ['f](self: Ptr (Result 't 'e), func: 'e -> 'f) -> Result 't 'f
+  fn and_then ['u](self: Ptr (Result 't 'e), func: 't -> Result 'u 'e) -> Result 'u 'e
+}
+}
+
+decls {
+  /* tests/testdata/in/variant_constructors.in:7-11 */ pub type Color = variant{red (), green (), rgb (i32, i32, i32)}
+  /* tests/testdata/in/variant_constructors.in:13-16 */ pub type MyOption :: ∗ -> ∗ = fun (a) (variant{none (), some 'a})
+  /* tests/testdata/in/variant_constructors.in:34-36 */ pub make_error_code: () -> ErrorCode
+  /* tests/testdata/in/variant_constructors.in:26-28 */ pub make_none: () -> MyOption i64
+  /* tests/testdata/in/variant_constructors.in:18-20 */ pub make_red: () -> Color
+  /* tests/testdata/in/variant_constructors.in:22-24 */ pub make_rgb: (i32, i32, i32) -> Color
+  /* tests/testdata/in/variant_constructors.in:30-32 */ pub make_some: i64 -> MyOption i64
+}
+
+traitImpls {
+  /* tests/testdata/in/variant_constructors.in:7-11 */impl Color {
+  pub fn red() -> Color {
+  (variant{Color red = ():()}):Color
+}:Color
+  pub fn green() -> Color {
+  (variant{Color green = ():()}):Color
+}:Color
+  pub fn rgb(v0: i32, v1: i32, v2: i32) -> Color {
+  (variant{Color rgb = (v0:i32, v1:i32, v2:i32):(i32, i32, i32)}):Color
+}:Color
+}
+  /* tests/testdata/in/variant_constructors.in:13-16 */impl ['a] MyOption 'a {
+  pub fn none() -> MyOption 'a {
+  (variant{(MyOption 'a) none = ():()}):(MyOption 'a)
+}:(MyOption 'a)
+  pub fn some(val: 'a) -> MyOption 'a {
+  (variant{(MyOption 'a) some = val:'a}):(MyOption 'a)
+}:(MyOption 'a)
+}
+}
+
+functions {
+  /* tests/testdata/in/variant_constructors.in:18-20 */pub fn make_red() -> Color {
+  (Color::red:(() -> Color) ():()):Color
+}:Color
+  /* tests/testdata/in/variant_constructors.in:22-24 */pub fn make_rgb(r: i32, g: i32, b: i32) -> Color {
+  (Color::rgb:((i32, i32, i32) -> Color) (r:i32, g:i32, b:i32):(i32, i32, i32)):Color
+}:Color
+  /* tests/testdata/in/variant_constructors.in:26-28 */pub fn make_none() -> MyOption i64 {
+  ((MyOption::none:(forall ['a] () -> MyOption 'a) [i64]):(() -> MyOption i64) ():()):(MyOption i64)
+}:(MyOption i64)
+  /* tests/testdata/in/variant_constructors.in:30-32 */pub fn make_some(x: i64) -> MyOption i64 {
+  ((MyOption::some:(forall ['a] 'a -> MyOption 'a) [i64]):(i64 -> MyOption i64) x:i64):(MyOption i64)
+}:(MyOption i64)
+  /* tests/testdata/in/variant_constructors.in:34-36 */pub fn make_error_code() -> ErrorCode {
+  (ErrorCode::not_found:(() -> ErrorCode) ():()):ErrorCode
+}:ErrorCode
+}

@@ -101,3 +101,25 @@ template <typename a>
   ::Maybe<a> r = v;
   return r;
 }
+
+namespace inherents {
+template <typename a>
+struct Maybe {
+  Maybe() = delete;
+  static inline ::Maybe<a> none() {
+    return ::Maybe<a>(std::in_place_index<0>, std::monostate());
+  }
+
+  static inline ::Maybe<a> some(a val) {
+    return ::Maybe<a>(std::in_place_index<1>, val);
+  }
+};
+}  // namespace inherents
+namespace inherents {
+struct One {
+  One() = delete;
+  static inline ::One one(int64_t val) {
+    return ::One(std::in_place_index<0>, val);
+  }
+};
+}  // namespace inherents

@@ -41,3 +41,11 @@ struct __anonym_11548725740611542807 {
 int64_t eval(::Expr e);
 int64_t sum_point(__anonym_11548725740611542807 p);
 ::Expr make_expr();
+namespace inherents {
+struct Expr {
+  Expr() = delete;
+  static inline ::Expr lit(int64_t val) {
+    return ::Expr(std::in_place_index<0>, val);
+  }
+};
+}  // namespace inherents

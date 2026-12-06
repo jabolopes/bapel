@@ -5,6 +5,19 @@ file "tests/testdata/in/bad_pattern_match_non_exhaustive.in" (base) {
     /* tests/testdata/in/bad_pattern_match_non_exhaustive.in:4-8 */ type Color = variant{red (), green (), blue ()}
     /* tests/testdata/in/bad_pattern_match_non_exhaustive.in:10-15 */ bad: Color -> i64
   }
+  traitImpls {
+    /* tests/testdata/in/bad_pattern_match_non_exhaustive.in:4-8 */impl Color {
+  fn red() -> Color {
+  variant{Color red = ()}
+}
+  fn green() -> Color {
+  variant{Color green = ()}
+}
+  fn blue() -> Color {
+  variant{Color blue = ()}
+}
+}
+  }
   functions {
     /* tests/testdata/in/bad_pattern_match_non_exhaustive.in:10-15 */fn bad(c: Color) -> i64 {
   case c {

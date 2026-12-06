@@ -46,3 +46,38 @@ template <typename a>
 ::Tree<a> mkLeaf(a x) {
   return ::Tree<a>(std::in_place_index<0>, x);
 }
+
+namespace inherents {
+struct IntList {
+  IntList() = delete;
+  static inline ::IntList nil() {
+    return ::IntList(std::in_place_index<0>, std::monostate());
+  }
+
+  static inline ::IntList cons(int64_t v0, ::SharedPtr<::IntList> v1) {
+    return ::IntList(std::in_place_index<1>, std::make_tuple(v0, v1));
+  }
+};
+}  // namespace inherents
+namespace inherents {
+template <typename a>
+struct Tree {
+  Tree() = delete;
+  static inline ::Tree<a> leaf(a val) {
+    return ::Tree<a>(std::in_place_index<0>, val);
+  }
+
+  static inline ::Tree<a> branch(::SharedPtr<::Tree<a>> v0,
+                                 ::SharedPtr<::Tree<a>> v1) {
+    return ::Tree<a>(std::in_place_index<1>, std::make_tuple(v0, v1));
+  }
+};
+}  // namespace inherents
+namespace inherents {
+struct Expr {
+  Expr() = delete;
+  static inline ::Expr lit(int64_t val) {
+    return ::Expr(std::in_place_index<0>, val);
+  }
+};
+}  // namespace inherents

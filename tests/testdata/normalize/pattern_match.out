@@ -7,6 +7,19 @@ file "tests/testdata/in/pattern_match.in" (base) {
     /* tests/testdata/in/pattern_match.in:18-25 */ pub color_code: Color -> i64
     /* tests/testdata/in/pattern_match.in:10-15 */ pub is_red: Color -> bool
   }
+  traitImpls {
+    /* tests/testdata/in/pattern_match.in:3-7 */impl Color {
+  pub fn red() -> Color {
+  variant{Color red = ()}
+}
+  pub fn green() -> Color {
+  variant{Color green = ()}
+}
+  pub fn blue() -> Color {
+  variant{Color blue = ()}
+}
+}
+  }
   functions {
     /* tests/testdata/in/pattern_match.in:10-15 */pub fn is_red(c: Color) -> bool {
   case c {

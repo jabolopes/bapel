@@ -95,6 +95,7 @@ pub fn prepare_file_decls(f: &IrFile) -> (Optional String, IrFile) {
   }
   let cleaned_imps: Vector IrImport = clean_imports (&((*f).file_imports));
   let cleaned_tis: Vector IrTraitImpl = clean_trait_impls (&((*f).trait_impls));
+  let synth_tis: Vector IrTraitImpl = comp_synthesize_variant_constructors (&decls, &cleaned_tis);
   let fin_res: (Optional String, Vector IrDecl) = finalize_decls (&decls);
   if fin_res.0.has_value () {
     return (fin_res.0, *f);
@@ -102,7 +103,7 @@ pub fn prepare_file_decls(f: &IrFile) -> (Optional String, IrFile) {
   let out_f: IrFile = set (*f) {
     file_imports = cleaned_imps,
     decls = fin_res.1,
-    trait_impls = cleaned_tis
+    trait_impls = synth_tis
   };
   (Optional::none [String] (), out_f)
 }

@@ -6,6 +6,13 @@ file "tests/testdata/in/lets.in" (base) {
     /* tests/testdata/in/lets.in:5 */ id: forall ['a] 'a -> 'a
     /* tests/testdata/in/lets.in:7-34 */ lets: () -> ()
   }
+  traitImpls {
+    /* tests/testdata/in/lets.in:3 */impl V {
+  fn x(val: i64) -> V {
+  variant{V x = val}
+}
+}
+  }
   functions {
     /* tests/testdata/in/lets.in:5 */fn id['a ∗](x: 'a) -> 'a {
   x

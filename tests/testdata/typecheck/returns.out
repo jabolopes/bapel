@@ -16,6 +16,17 @@ decls {
   /* tests/testdata/in/returns.in:50-56 */ value_if_else_implicit: bool -> i64
 }
 
+traitImpls {
+  /* tests/testdata/in/returns.in:69-72 */impl Choice {
+  fn a(val: i64) -> Choice {
+  (variant{Choice a = val:i64}):Choice
+}:Choice
+  fn b(val: i64) -> Choice {
+  (variant{Choice b = val:i64}):Choice
+}:Choice
+}
+}
+
 functions {
   /* tests/testdata/in/returns.in:3-5 */fn return1() -> i8 {
   (0:(forall ['a] 'a) [i8]):i8

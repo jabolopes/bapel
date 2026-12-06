@@ -54,6 +54,22 @@ file "tests/testdata/in/traits_bounds_ok.in" (base) {
       cons pair -> pair.0}
 }
 }
+    /* tests/testdata/in/traits_bounds_ok.in:48-51 */impl Color {
+  pub fn red() -> Color {
+  variant{Color red = ()}
+}
+  pub fn green() -> Color {
+  variant{Color green = ()}
+}
+}
+    /* tests/testdata/in/traits_bounds_ok.in:63-66 */impl IntList {
+  pub fn nil() -> IntList {
+  variant{IntList nil = ()}
+}
+  pub fn cons(v0: i64, v1: Ptr IntList) -> IntList {
+  variant{IntList cons = (v0, v1)}
+}
+}
   }
   functions {
     /* tests/testdata/in/traits_bounds_ok.in:77-79 */pub fn print_size['t ∗](x: Ptr 't) -> i64 {

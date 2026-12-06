@@ -64,6 +64,22 @@ file "tests/testdata/in/traits.in" (base) {
       cons pair -> + (pair.0, Size::size pair.1)}
 }
 }
+    /* tests/testdata/in/traits.in:66-69 */impl Color {
+  pub fn red() -> Color {
+  variant{Color red = ()}
+}
+  pub fn green() -> Color {
+  variant{Color green = ()}
+}
+}
+    /* tests/testdata/in/traits.in:81-84 */impl IntList {
+  pub fn nil() -> IntList {
+  variant{IntList nil = ()}
+}
+  pub fn cons(v0: i64, v1: Ptr IntList) -> IntList {
+  variant{IntList cons = (v0, v1)}
+}
+}
   }
   functions {
     /* tests/testdata/in/traits.in:49-51 */pub fn make_point(x: i64, y: i64) -> Point {

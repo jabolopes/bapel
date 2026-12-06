@@ -70,6 +70,22 @@ traitImpls {
       cons pair -> ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) ((pair:(i64, Ptr mu 'a. variant{nil (), cons (i64, Ptr 'a)}).0):i64, ((Size::size:(forall ['a] Ptr 'a -> i64) [mu 'a. variant{nil (), cons (i64, Ptr 'a)}]):(Ptr mu 'a. variant{nil (), cons (i64, Ptr 'a)} -> i64) (pair:(i64, Ptr mu 'a. variant{nil (), cons (i64, Ptr 'a)}).1):(Ptr mu 'a. variant{nil (), cons (i64, Ptr 'a)})):i64):(i64, i64)):i64}):i64
 }:i64
 }
+  /* tests/testdata/in/traits.in:66-69 */impl Color {
+  pub fn red() -> Color {
+  (variant{Color red = ():()}):Color
+}:Color
+  pub fn green() -> Color {
+  (variant{Color green = ():()}):Color
+}:Color
+}
+  /* tests/testdata/in/traits.in:81-84 */impl IntList {
+  pub fn nil() -> IntList {
+  (variant{IntList nil = ():()}):IntList
+}:IntList
+  pub fn cons(v0: i64, v1: Ptr IntList) -> IntList {
+  (variant{IntList cons = (v0:i64, v1:(Ptr IntList)):(i64, Ptr mu 'a. variant{nil (), cons (i64, Ptr 'a)})}):IntList
+}:IntList
+}
 }
 
 functions {

@@ -8,6 +8,14 @@ decls {
   /* tests/testdata/in/anonymous_structs.in:26-28 */ pub sum_point: struct{x: i64, y: i64} -> i64
 }
 
+traitImpls {
+  /* tests/testdata/in/anonymous_structs.in:3-9 */impl Expr {
+  pub fn lit(val: i64) -> Expr {
+  (variant{Expr lit = val:i64}):Expr
+}:Expr
+}
+}
+
 functions {
   /* tests/testdata/in/anonymous_structs.in:19-24 */pub fn eval(e: Expr) -> i64 {
   (case e:Expr {

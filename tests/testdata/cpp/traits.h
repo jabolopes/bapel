@@ -125,3 +125,27 @@ struct Size<::IntList> {
   }
 };
 }  // namespace traits
+namespace inherents {
+struct Color {
+  Color() = delete;
+  static inline ::Color red() {
+    return ::Color(std::in_place_index<0>, std::monostate());
+  }
+
+  static inline ::Color green() {
+    return ::Color(std::in_place_index<1>, std::monostate());
+  }
+};
+}  // namespace inherents
+namespace inherents {
+struct IntList {
+  IntList() = delete;
+  static inline ::IntList nil() {
+    return ::IntList(std::in_place_index<0>, std::monostate());
+  }
+
+  static inline ::IntList cons(int64_t v0, ::Ptr<::IntList> v1) {
+    return ::IntList(std::in_place_index<1>, std::make_tuple(v0, v1));
+  }
+};
+}  // namespace inherents

@@ -11,6 +11,29 @@ file "tests/testdata/in/variants.in" (base) {
     /* tests/testdata/in/variants.in:27-47 */ mkRight: forall ['a] i8 -> Choice 'a
     /* tests/testdata/in/variants.in:75-95 */ pub mkSome: forall ['a] 'a -> Maybe 'a
   }
+  traitImpls {
+    /* tests/testdata/in/variants.in:3 */impl ['a] Choice 'a {
+  fn left(val: 'a) -> Choice 'a {
+  variant{(Choice 'a) left = val}
+}
+  fn right(val: i8) -> Choice 'a {
+  variant{(Choice 'a) right = val}
+}
+}
+    /* tests/testdata/in/variants.in:51 */impl ['a] Maybe 'a {
+  pub fn none() -> Maybe 'a {
+  variant{(Maybe 'a) none = ()}
+}
+  pub fn some(val: 'a) -> Maybe 'a {
+  variant{(Maybe 'a) some = val}
+}
+}
+    /* tests/testdata/in/variants.in:99 */impl One {
+  pub fn one(val: i64) -> One {
+  variant{One one = val}
+}
+}
+  }
   functions {
     /* tests/testdata/in/variants.in:5-25 */fn mkLeft['a ∗](value: 'a) -> Choice 'a {
   let v: Choice 'a = variant{(Choice 'a) left = value}

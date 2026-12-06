@@ -48,3 +48,15 @@ struct Error<::MyError> {
   }
 };
 }  // namespace traits
+namespace inherents {
+struct MyError {
+  MyError() = delete;
+  static inline ::MyError bad_input() {
+    return ::MyError(std::in_place_index<0>, std::monostate());
+  }
+
+  static inline ::MyError missing() {
+    return ::MyError(std::in_place_index<1>, std::monostate());
+  }
+};
+}  // namespace inherents

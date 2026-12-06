@@ -10,3 +10,10 @@ template <typename a>
 a id(a x) {
   return x;
 }
+
+namespace inherents {
+struct V {
+  V() = delete;
+  static inline ::V x(int64_t val) { return ::V(std::in_place_index<0>, val); }
+};
+}  // namespace inherents

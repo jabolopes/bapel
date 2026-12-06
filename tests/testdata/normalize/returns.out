@@ -16,6 +16,16 @@ file "tests/testdata/in/returns.in" (base) {
     /* tests/testdata/in/returns.in:58-67 */ value_for_early_return: i64 -> i64
     /* tests/testdata/in/returns.in:50-56 */ value_if_else_implicit: bool -> i64
   }
+  traitImpls {
+    /* tests/testdata/in/returns.in:69-72 */impl Choice {
+  fn a(val: i64) -> Choice {
+  variant{Choice a = val}
+}
+  fn b(val: i64) -> Choice {
+  variant{Choice b = val}
+}
+}
+  }
   functions {
     /* tests/testdata/in/returns.in:3-5 */fn return1() -> i8 {
   0

@@ -7,6 +7,20 @@ decls {
   /* tests/testdata/in/pattern_match.in:10-15 */ pub is_red: Color -> bool
 }
 
+traitImpls {
+  /* tests/testdata/in/pattern_match.in:3-7 */impl Color {
+  pub fn red() -> Color {
+  (variant{Color red = ():()}):Color
+}:Color
+  pub fn green() -> Color {
+  (variant{Color green = ():()}):Color
+}:Color
+  pub fn blue() -> Color {
+  (variant{Color blue = ():()}):Color
+}:Color
+}
+}
+
 functions {
   /* tests/testdata/in/pattern_match.in:10-15 */pub fn is_red(c: Color) -> bool {
   (case c:Color {

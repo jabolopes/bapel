@@ -10,6 +10,25 @@ decls {
   /* tests/testdata/stlc/variants.stlc.in:64-79 */ pub mkSome: forall ['a] 'a -> Maybe 'a
 }
 
+traitImpls {
+  /* tests/testdata/stlc/variants.stlc.in:7 */impl ['a] Choice 'a {
+  fn left(val: 'a) -> Choice 'a {
+  (variant{(Choice 'a) left = val:'a}):(Choice 'a)
+}:(Choice 'a)
+  fn right(val: i8) -> Choice 'a {
+  (variant{(Choice 'a) right = val:i8}):(Choice 'a)
+}:(Choice 'a)
+}
+  /* tests/testdata/stlc/variants.stlc.in:45 */impl ['a] Maybe 'a {
+  pub fn none() -> Maybe 'a {
+  (variant{(Maybe 'a) none = ():()}):(Maybe 'a)
+}:(Maybe 'a)
+  pub fn some(val: 'a) -> Maybe 'a {
+  (variant{(Maybe 'a) some = val:'a}):(Maybe 'a)
+}:(Maybe 'a)
+}
+}
+
 functions {
   /* tests/testdata/stlc/variants.stlc.in:9-24 */fn mkLeft['a ∗](value: 'a) -> Choice 'a {
   (let v: Choice 'a = (variant{(Choice 'a) left = value:'a}):(Choice 'a)):(Choice 'a)

@@ -97,6 +97,7 @@ inline bool query_source_file(const std::string& filename, SourceFileQuery& out_
         break;
     }
   }
+  out_query.decls = ::comp_synthesize_query_variant_constructors(&out_query.decls);
   return true;
 }
 

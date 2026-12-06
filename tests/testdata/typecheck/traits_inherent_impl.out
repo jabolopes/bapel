@@ -56,6 +56,12 @@ traitImpls {
       red u -> true:bool
       _ -> false:bool}):bool
 }:bool
+  pub fn red() -> Color {
+  (variant{Color red = ():()}):Color
+}:Color
+  pub fn green() -> Color {
+  (variant{Color green = ():()}):Color
+}:Color
 }
   /* tests/testdata/in/traits_inherent_impl.in:76-90 */impl IntList {
   fn is_nil(l: Ptr IntList) -> bool {
@@ -68,6 +74,12 @@ traitImpls {
       nil u -> (0:(forall ['a] 'a) [i64]):i64
       cons pair -> ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) ((pair:(i64, Ptr mu 'a. variant{nil (), cons (i64, Ptr 'a)}).0):i64, (IntList::sum:(Ptr IntList -> i64) (pair:(i64, Ptr mu 'a. variant{nil (), cons (i64, Ptr 'a)}).1):(Ptr mu 'a. variant{nil (), cons (i64, Ptr 'a)})):i64):(i64, i64)):i64}):i64
 }:i64
+  pub fn nil() -> IntList {
+  (variant{IntList nil = ():()}):IntList
+}:IntList
+  pub fn cons(v0: i64, v1: Ptr IntList) -> IntList {
+  (variant{IntList cons = (v0:i64, v1:(Ptr IntList)):(i64, Ptr mu 'a. variant{nil (), cons (i64, Ptr 'a)})}):IntList
+}:IntList
 }
 }
 

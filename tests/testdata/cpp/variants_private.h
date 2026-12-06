@@ -89,3 +89,17 @@ template <typename a>
   ::Choice<a> r = v;
   return r;
 }
+
+namespace inherents {
+template <typename a>
+struct Choice {
+  Choice() = delete;
+  static inline ::Choice<a> left(a val) {
+    return ::Choice<a>(std::in_place_index<0>, val);
+  }
+
+  static inline ::Choice<a> right(int8_t val) {
+    return ::Choice<a>(std::in_place_index<1>, val);
+  }
+};
+}  // namespace inherents
