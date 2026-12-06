@@ -47,17 +47,17 @@ fn rewrite_type_self_rec(
   params: &Vector ParamInfo,
   self_var: &String,
   pos: &Pos
-) -> (Optional String, IrType) {
+) -> Result IrType String {
   match (*typ).data {
     name_t n => {
       if n == *alias_id {
         if params.size () == 0 {
           let v: IrType = IrType::new_var (*self_var);
-          return (Optional::none [String] (), set v { pos = (*typ).pos });
+          return Result::ok [IrType, String] (set v { pos = (*typ).pos });
         }
-        return (Optional::make_optional [String] (non_regular_err (pos, alias_id)), *typ);
+        return Result::err [IrType, String] (non_regular_err (pos, alias_id));
       }
-      (Optional::none [String] (), *typ)
+      Result::ok [IrType, String] (*typ)
     },
     app_t a => {
       let head: IrType = typ.app_fun ();
@@ -83,131 +83,97 @@ fn rewrite_type_self_rec(
         }
         if matches {
           let v: IrType = IrType::new_var (*self_var);
-          return (Optional::none [String] (), set v { pos = (*typ).pos });
+          return Result::ok [IrType, String] (set v { pos = (*typ).pos });
         }
-        return (Optional::make_optional [String] (non_regular_err (pos, alias_id)), *typ);
+        return Result::err [IrType, String] (non_regular_err (pos, alias_id));
       }
-      let r1: (Optional String, IrType) = rewrite_type_self_rec (a.fun.get (), alias_id, params, self_var, pos);
-      if r1.0.has_value () { return r1; }
-      let r2: (Optional String, IrType) = rewrite_type_self_rec (a.arg.get (), alias_id, params, self_var, pos);
-      if r2.0.has_value () { return r2; }
-      let res: IrType = IrType::new_app (r1.1, r2.1);
-      (Optional::none [String] (), set res { pos = (*typ).pos })
+      let r1: IrType = rewrite_type_self_rec (a.fun.get (), alias_id, params, self_var, pos)?;
+      let r2: IrType = rewrite_type_self_rec (a.arg.get (), alias_id, params, self_var, pos)?;
+      let res: IrType = IrType::new_app (r1, r2);
+      Result::ok [IrType, String] (set res { pos = (*typ).pos })
     },
     array_t arr => {
-      let r: (Optional String, IrType) = rewrite_type_self_rec (arr.elem.get (), alias_id, params, self_var, pos);
-      if r.0.has_value () { return r; }
-      let res: IrType = IrType::new_array (r.1, arr.size);
-      (Optional::none [String] (), set res { pos = (*typ).pos })
+      let r: IrType = rewrite_type_self_rec (arr.elem.get (), alias_id, params, self_var, pos)?;
+      let res: IrType = IrType::new_array (r, arr.size);
+      Result::ok [IrType, String] (set res { pos = (*typ).pos })
     },
     fun_t f => {
-      let r1: (Optional String, IrType) = rewrite_type_self_rec (f.arg.get (), alias_id, params, self_var, pos);
-      if r1.0.has_value () { return r1; }
-      let r2: (Optional String, IrType) = rewrite_type_self_rec (f.ret.get (), alias_id, params, self_var, pos);
-      if r2.0.has_value () { return r2; }
-      let res: IrType = IrType::new_fun (r1.1, r2.1);
-      (Optional::none [String] (), set res { pos = (*typ).pos })
+      let r1: IrType = rewrite_type_self_rec (f.arg.get (), alias_id, params, self_var, pos)?;
+      let r2: IrType = rewrite_type_self_rec (f.ret.get (), alias_id, params, self_var, pos)?;
+      let res: IrType = IrType::new_fun (r1, r2);
+      Result::ok [IrType, String] (set res { pos = (*typ).pos })
     },
     forall_t fa => {
       let new_bounds: Vector IrType = Vector::mk [IrType] ();
       let bn: i64 = fa.param.bounds.size ();
       let bi: i64 = 0;
-      let err: Optional String = Optional::none [String] ();
-      for bi < bn && !(err.has_value ()) {
+      for bi < bn {
         let b: IrType = fa.param.bounds.get bi;
-        let rb: (Optional String, IrType) = rewrite_type_self_rec (&b, alias_id, params, self_var, pos);
-        if rb.0.has_value () {
-          err <- rb.0;
-        } else {
-          new_bounds.push_back rb.1;
-        }
+        new_bounds.push_back (rewrite_type_self_rec (&b, alias_id, params, self_var, pos)?);
         bi <- bi + 1;
       }
-      if err.has_value () { return (err, *typ); }
-      let rbody: (Optional String, IrType) = rewrite_type_self_rec (fa.body.get (), alias_id, params, self_var, pos);
-      if rbody.0.has_value () { return rbody; }
+      let rbody: IrType = rewrite_type_self_rec (fa.body.get (), alias_id, params, self_var, pos)?;
       let np: TypeParam IrType = struct {
         var = fa.param.var,
         kind = fa.param.kind,
         bounds = new_bounds
       };
-      let res: IrType = IrType::new_forall (np, rbody.1);
-      (Optional::none [String] (), set res { pos = (*typ).pos })
+      let res: IrType = IrType::new_forall (np, rbody);
+      Result::ok [IrType, String] (set res { pos = (*typ).pos })
     },
     lambda_t l => {
-      let r: (Optional String, IrType) = rewrite_type_self_rec (l.body.get (), alias_id, params, self_var, pos);
-      if r.0.has_value () { return r; }
-      let res: IrType = IrType::new_lambda (l.var, l.kind, r.1);
-      (Optional::none [String] (), set res { pos = (*typ).pos })
+      let r: IrType = rewrite_type_self_rec (l.body.get (), alias_id, params, self_var, pos)?;
+      let res: IrType = IrType::new_lambda (l.var, l.kind, r);
+      Result::ok [IrType, String] (set res { pos = (*typ).pos })
     },
     mu_t m => {
-      let r: (Optional String, IrType) = rewrite_type_self_rec (m.body.get (), alias_id, params, self_var, pos);
-      if r.0.has_value () { return r; }
-      let res: IrType = IrType::new_mu (m.var, m.kind, r.1);
-      (Optional::none [String] (), set res { pos = (*typ).pos })
+      let r: IrType = rewrite_type_self_rec (m.body.get (), alias_id, params, self_var, pos)?;
+      let res: IrType = IrType::new_mu (m.var, m.kind, r);
+      Result::ok [IrType, String] (set res { pos = (*typ).pos })
     },
     struct_t fields => {
       let new_fields: Vector (NamedType IrType) = Vector::mk [NamedType IrType] ();
       let n: i64 = fields.size ();
       let i: i64 = 0;
-      let err: Optional String = Optional::none [String] ();
-      for i < n && !(err.has_value ()) {
+      for i < n {
         let f: NamedType IrType = fields.get i;
-        let rf: (Optional String, IrType) = rewrite_type_self_rec (f.typ.get (), alias_id, params, self_var, pos);
-        if rf.0.has_value () {
-          err <- rf.0;
-        } else {
-          new_fields.push_back (struct { id = f.id, typ = SharedPtr::make_shared [IrType] rf.1 });
-        }
+        let rf: IrType = rewrite_type_self_rec (f.typ.get (), alias_id, params, self_var, pos)?;
+        new_fields.push_back (struct { id = f.id, typ = SharedPtr::make_shared [IrType] rf });
         i <- i + 1;
       }
-      if err.has_value () { return (err, *typ); }
       let res: IrType = IrType::new_struct new_fields;
-      (Optional::none [String] (), set res { pos = (*typ).pos })
+      Result::ok [IrType, String] (set res { pos = (*typ).pos })
     },
     tuple_t elems => {
       let new_elems: Vector IrType = Vector::mk [IrType] ();
       let n: i64 = elems.size ();
       let i: i64 = 0;
-      let err: Optional String = Optional::none [String] ();
-      for i < n && !(err.has_value ()) {
+      for i < n {
         let e: IrType = elems.get i;
-        let re: (Optional String, IrType) = rewrite_type_self_rec (&e, alias_id, params, self_var, pos);
-        if re.0.has_value () {
-          err <- re.0;
-        } else {
-          new_elems.push_back re.1;
-        }
+        new_elems.push_back (rewrite_type_self_rec (&e, alias_id, params, self_var, pos)?);
         i <- i + 1;
       }
-      if err.has_value () { return (err, *typ); }
       let res: IrType = IrType::new_tuple new_elems;
-      (Optional::none [String] (), set res { pos = (*typ).pos })
+      Result::ok [IrType, String] (set res { pos = (*typ).pos })
     },
     variant_t tags => {
       let new_tags: Vector (NamedType IrType) = Vector::mk [NamedType IrType] ();
       let n: i64 = tags.size ();
       let i: i64 = 0;
-      let err: Optional String = Optional::none [String] ();
-      for i < n && !(err.has_value ()) {
+      for i < n {
         let tag: NamedType IrType = tags.get i;
-        let rt: (Optional String, IrType) = rewrite_type_self_rec (tag.typ.get (), alias_id, params, self_var, pos);
-        if rt.0.has_value () {
-          err <- rt.0;
-        } else {
-          new_tags.push_back (struct { id = tag.id, typ = SharedPtr::make_shared [IrType] rt.1 });
-        }
+        let rt: IrType = rewrite_type_self_rec (tag.typ.get (), alias_id, params, self_var, pos)?;
+        new_tags.push_back (struct { id = tag.id, typ = SharedPtr::make_shared [IrType] rt });
         i <- i + 1;
       }
-      if err.has_value () { return (err, *typ); }
       let res: IrType = IrType::new_variant new_tags;
-      (Optional::none [String] (), set res { pos = (*typ).pos })
+      Result::ok [IrType, String] (set res { pos = (*typ).pos })
     },
-    _ => (Optional::none [String] (), *typ)
+    _ => Result::ok [IrType, String] (*typ)
   }
 }
 
-fn rewrite_single_decl(d: &IrDecl) -> (Optional String, IrDecl) {
+fn rewrite_single_decl(d: &IrDecl) -> Result IrDecl String {
   match (*d).data {
     alias_decl ad => {
       let params: Vector ParamInfo = Vector::mk [ParamInfo] ();
@@ -230,7 +196,7 @@ fn rewrite_single_decl(d: &IrDecl) -> (Optional String, IrDecl) {
       let names: Set String = Set::mk [String] ();
       cur.get_free_names (&names);
       if !(names.contains (&(ad.id))) {
-        return (Optional::none [String] (), *d);
+        return Result::ok [IrDecl, String] (*d);
       }
 
       let bound: Vector String = Vector::mk [String] ();
@@ -254,10 +220,9 @@ fn rewrite_single_decl(d: &IrDecl) -> (Optional String, IrDecl) {
         idx <- idx + 1;
       }
 
-      let r: (Optional String, IrType) = rewrite_type_self_rec (&cur, &(ad.id), &params, &self_var, &((*d).pos));
-      if r.0.has_value () { return (r.0, *d); }
+      let r: IrType = rewrite_type_self_rec (&cur, &(ad.id), &params, &self_var, &((*d).pos))?;
 
-      let result: IrType = IrType::new_mu (self_var, IrKind::new_type (), r.1);
+      let result: IrType = IrType::new_mu (self_var, IrKind::new_type (), r);
       let ri: i64 = pn - 1;
       for ri >= 0 {
         let p: ParamInfo = params.get ri;
@@ -265,52 +230,53 @@ fn rewrite_single_decl(d: &IrDecl) -> (Optional String, IrDecl) {
         ri <- ri - 1;
       }
       let new_d: IrDecl = IrDecl::new_alias (ad.id, ad.kind, result, (*d).export_flag);
-      (Optional::none [String] (), set new_d { pos = (*d).pos })
+      Result::ok [IrDecl, String] (set new_d { pos = (*d).pos })
     },
-    _ => (Optional::none [String] (), *d)
+    _ => Result::ok [IrDecl, String] (*d)
   }
 }
 
-pub fn rewrite_self_recursive_decls(decls: &Vector IrDecl) -> (Optional String, Vector IrDecl) {
+fn rewrite_self_recursive_decls_res(decls: &Vector IrDecl) -> Result (Vector IrDecl) String {
   let out: Vector IrDecl = Vector::mk [IrDecl] ();
   let n: i64 = decls.size ();
   let i: i64 = 0;
-  let err: Optional String = Optional::none [String] ();
-  for i < n && !(err.has_value ()) {
+  for i < n {
     let d: IrDecl = decls.get i;
-    let r: (Optional String, IrDecl) = rewrite_single_decl (&d);
-    if r.0.has_value () {
-      err <- r.0;
-    } else {
-      out.push_back r.1;
-    }
+    out.push_back (rewrite_single_decl (&d)?);
     i <- i + 1;
   }
-  (err, out)
+  Result::ok [Vector IrDecl, String] out
 }
 
-pub fn rewrite_self_recursive_module(mod_in: &IrModule) -> (Optional String, IrModule) {
-  let r_imp: (Optional String, Vector IrDecl) = rewrite_self_recursive_decls (&((*mod_in).import_decls));
-  if r_imp.0.has_value () { return (r_imp.0, *mod_in); }
+pub fn rewrite_self_recursive_decls(decls: &Vector IrDecl) -> (Optional String, Vector IrDecl) {
+  match rewrite_self_recursive_decls_res decls {
+    ok out => (Optional::none [String] (), out),
+    err msg => (Optional::make_optional [String] msg, Vector::mk [IrDecl] ())
+  }
+}
+
+fn rewrite_self_recursive_module_res(mod_in: &IrModule) -> Result IrModule String {
+  let new_imp: Vector IrDecl = rewrite_self_recursive_decls_res (&((*mod_in).import_decls))?;
 
   let new_files: Vector IrFile = Vector::mk [IrFile] ();
   let fn_len: i64 = (*mod_in).files.size ();
   let fi: i64 = 0;
-  let err: Optional String = Optional::none [String] ();
-  for fi < fn_len && !(err.has_value ()) {
+  for fi < fn_len {
     let f: IrFile = (*mod_in).files.get fi;
-    let rf: (Optional String, Vector IrDecl) = rewrite_self_recursive_decls (&(f.decls));
-    if rf.0.has_value () {
-      err <- rf.0;
-    } else {
-      new_files.push_back (set f { decls = rf.1 });
-    }
+    let rf: Vector IrDecl = rewrite_self_recursive_decls_res (&(f.decls))?;
+    new_files.push_back (set f { decls = rf });
     fi <- fi + 1;
   }
-  if err.has_value () { return (err, *mod_in); }
 
-  (Optional::none [String] (), set (*mod_in) {
-    import_decls = r_imp.1,
+  Result::ok [IrModule, String] (set (*mod_in) {
+    import_decls = new_imp,
     files = new_files
   })
+}
+
+pub fn rewrite_self_recursive_module(mod_in: &IrModule) -> (Optional String, IrModule) {
+  match rewrite_self_recursive_module_res mod_in {
+    ok m => (Optional::none [String] (), m),
+    err msg => (Optional::make_optional [String] msg, *mod_in)
+  }
 }
