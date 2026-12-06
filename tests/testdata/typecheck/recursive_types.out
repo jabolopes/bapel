@@ -24,6 +24,11 @@ importDecls {
   /* bapel.stl:24 */ pub type Vector :: ∗ -> ∗
   /* bapel.core:1 */ pub type core::AbsPoint
   /* bapel.core:1 */ pub type core::Point = struct{x: i32, y: i32}
+  /* bapel.core:61-79 */ pub type ErrorCode = variant{ok (), cancelled (), unknown (), invalid_argument (), deadline_exceeded (), not_found (), already_exists (), permission_denied (), resource_exhausted (), failed_precondition (), aborted (), out_of_range (), unimplemented (), internal (), unavailable (), data_loss (), unauthenticated ()}
+  /* bapel.core:11-14 */ pub type Result :: ∗ -> ∗ -> ∗ = fun (t) (fun (e) (variant{ok 't, err 'e}))
+  /* bapel.core:105-107 */ pub trait Error {
+  fn error_code(self: Ptr Self) -> ErrorCode
+}
   /* bapel.stl:1 */ pub DequeImpl::empty: forall ['a] Ptr (Deque 'a) -> bool
   /* bapel.stl:1 */ pub DequeImpl::front: forall ['a] Ptr (Deque 'a) -> 'a
   /* bapel.stl:1 */ pub DequeImpl::mk: forall ['a] () -> Deque 'a
@@ -167,6 +172,12 @@ importDecls {
   fn front(d: Ptr (Deque 'a)) -> 'a
   fn empty(d: Ptr (Deque 'a)) -> bool
 }
+  /* bapel.core:109-116 */ impl ['t, 'e] Error for Result 't 'e {
+  fn error_code(self: Ptr (Result 't 'e)) -> ErrorCode
+}
+  /* bapel.core:81-103 */ impl ErrorCode {
+  fn to_i32(self: Ptr ErrorCode) -> i32
+}
   /* bapel.stl:232-245 */ impl Ifstream {
   fn open(filename: Ptr String) -> Ifstream
   fn is_open(f: Ptr Ifstream) -> bool
@@ -202,6 +213,16 @@ importDecls {
   fn make_optional(val: 'a) -> Optional 'a
   fn has_value(opt: Ptr (Optional 'a)) -> bool
   fn get_value(opt: Ptr (Optional 'a)) -> 'a
+}
+  /* bapel.core:16-59 */ impl ['t, 'e] Result 't 'e {
+  fn ok(val: 't) -> Result 't 'e
+  fn err(err_val: 'e) -> Result 't 'e
+  fn is_ok(self: Ptr (Result 't 'e)) -> bool
+  fn is_err(self: Ptr (Result 't 'e)) -> bool
+  fn unwrap_or(self: Ptr (Result 't 'e), default_val: 't) -> 't
+  fn map ['u](self: Ptr (Result 't 'e), func: 't -> 'u) -> Result 'u 'e
+  fn map_err ['f](self: Ptr (Result 't 'e), func: 'e -> 'f) -> Result 't 'f
+  fn and_then ['u](self: Ptr (Result 't 'e), func: 't -> Result 'u 'e) -> Result 'u 'e
 }
   /* bapel.stl:295-320 */ impl ['a] Set 'a {
   fn mk() -> Set 'a
