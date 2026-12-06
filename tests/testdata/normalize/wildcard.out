@@ -8,9 +8,9 @@ importDecls {
   /* bapel.core:1 */ pub type Ptr :: ∗ -> ∗
   /* bapel.core:1 */ pub type core::AbsPoint
   /* bapel.core:1 */ pub type core::Point = struct{x: i32, y: i32}
-  /* bapel.core:61-79 */ pub type ErrorCode = variant{ok (), cancelled (), unknown (), invalid_argument (), deadline_exceeded (), not_found (), already_exists (), permission_denied (), resource_exhausted (), failed_precondition (), aborted (), out_of_range (), unimplemented (), internal (), unavailable (), data_loss (), unauthenticated ()}
+  /* bapel.core:55-73 */ pub type ErrorCode = variant{ok (), cancelled (), unknown (), invalid_argument (), deadline_exceeded (), not_found (), already_exists (), permission_denied (), resource_exhausted (), failed_precondition (), aborted (), out_of_range (), unimplemented (), internal (), unavailable (), data_loss (), unauthenticated ()}
   /* bapel.core:11-14 */ pub type Result :: ∗ -> ∗ -> ∗ = fun (t) (fun (e) (variant{ok 't, err 'e}))
-  /* bapel.core:105-107 */ pub trait Error {
+  /* bapel.core:99-101 */ pub trait Error {
   fn error_code(self: Ptr 'Self) -> ErrorCode
 }
   /* bapel.core:1 */ pub Ptr::get: forall ['a] Ptr 'a -> 'a
@@ -34,10 +34,10 @@ importDecls {
   /* bapel.core:1 */ pub core::print: forall ['a] 'a -> ()
   /* bapel.core:1 */ pub core::squareRoot: f32 -> f32
   /* bapel.core:1 */ pub core::time: () -> (i64, i64)
-  /* bapel.core:109-116 */ impl ['t, 'e] Error for Result 't 'e {
+  /* bapel.core:103-110 */ impl ['t, 'e] Error for Result 't 'e {
   fn error_code(self: Ptr (Result 't 'e)) -> ErrorCode
 }
-  /* bapel.core:61-79 */ pub impl ErrorCode {
+  /* bapel.core:55-73 */ pub impl ErrorCode {
   fn to_i32(self: Ptr ErrorCode) -> i32
   fn ok() -> ErrorCode
   fn cancelled() -> ErrorCode
@@ -57,15 +57,15 @@ importDecls {
   fn data_loss() -> ErrorCode
   fn unauthenticated() -> ErrorCode
 }
-  /* bapel.core:16-59 */ impl ['t, 'e] Result 't 'e {
-  fn ok(val: 't) -> Result 't 'e
-  fn err(err_val: 'e) -> Result 't 'e
+  /* bapel.core:11-14 */ pub impl ['t, 'e] Result 't 'e {
   fn is_ok(self: Ptr (Result 't 'e)) -> bool
   fn is_err(self: Ptr (Result 't 'e)) -> bool
   fn unwrap_or(self: Ptr (Result 't 'e), default_val: 't) -> 't
   fn map ['u](self: Ptr (Result 't 'e), func: 't -> 'u) -> Result 'u 'e
   fn map_err ['f](self: Ptr (Result 't 'e), func: 'e -> 'f) -> Result 't 'f
   fn and_then ['u](self: Ptr (Result 't 'e), func: 't -> Result 'u 'e) -> Result 'u 'e
+  fn ok(val: 't) -> Result 't 'e
+  fn err(val: 'e) -> Result 't 'e
 }
 }
 

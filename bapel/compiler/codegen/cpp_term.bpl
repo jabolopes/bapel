@@ -63,11 +63,15 @@ fn callee_expects_single_param(id: &IrTerm) -> bool {
 fn print_arg_terms_for_callee(p: &CppPrinter, id: &IrTerm, arg: &IrTerm) -> () {
   match (*arg).data {
     tuple_t elems => {
-      let n: i64 = elems.size ();
-      if n == 0 && callee_expects_single_param id {
-        p.write "std::monostate()";
+      if callee_expects_single_param id {
+        if elems.size () == 0 {
+          p.write "std::monostate()";
+        } else {
+          print_term (p, arg);
+        }
         return ();
       }
+      let n: i64 = elems.size ();
       let i: i64 = 0;
       for i < n {
         if i > 0 { p.write ", "; }

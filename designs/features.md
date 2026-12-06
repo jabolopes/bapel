@@ -251,7 +251,7 @@ The language grammar is maintained declaratively in `cpp_parser/bapel.g4` and co
 
 ## 18. `Result ['t, 'e]` Type & `?` Error Propagation Operator
 
-**Status:** Proposed.
+**Status:** Implemented (Phase 1 & Stage 2 compiler migration complete; see [`designs/errors.md`](errors.md) and §26 for future extensions).
 
 ### Problem
 
@@ -266,7 +266,7 @@ Across `bapel/compiler/` (10.7k LOC), there are ~840 occurrences of `Optional::`
 
 ## 19. Native Loops with `break`, `continue`, `return`, and Collection Iteration (`for x in vec`)
 
-**Status:** Proposed.
+**Status:** Partially implemented (native `for`, `break`, `continue`, `return` are implemented; `for x in vec` collection iteration remains proposed).
 
 ### Problem
 
@@ -354,7 +354,7 @@ As new expression forms (such as postfix `?`) are added to `cpp_parser/bapel.g4`
 
 ## 24. Auto-Generated Inherent Constructor Methods for Variant Tags
 
-**Status:** Proposed.
+**Status:** Implemented (non-anonymous-struct variant tags; anonymous-struct payloads deferred until §16).
 
 ### Problem
 

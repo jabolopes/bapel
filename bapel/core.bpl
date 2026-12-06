@@ -14,12 +14,6 @@ pub type Result ['t, 'e] = variant {
 }
 
 impl ['t, 'e] (Result 't 'e) {
-  fn ok(val: 't) -> Result 't 'e {
-    variant { (Result 't 'e) ok = val }
-  }
-  fn err(err_val: 'e) -> Result 't 'e {
-    variant { (Result 't 'e) err = err_val }
-  }
   fn is_ok(self: &Self) -> bool {
     match *self {
       ok _ => true,
@@ -109,7 +103,7 @@ pub trait Error {
 impl ['t, 'e: Error] Error for (Result 't 'e) {
   fn error_code(self: &Self) -> ErrorCode {
     match *self {
-      ok _ => variant { ErrorCode ok = () },
+      ok _ => ErrorCode::ok (),
       err err_val => err_val.error_code ()
     }
   }
