@@ -27,7 +27,7 @@ importDecls {
   /* bapel.core:61-79 */ pub type ErrorCode = variant{ok (), cancelled (), unknown (), invalid_argument (), deadline_exceeded (), not_found (), already_exists (), permission_denied (), resource_exhausted (), failed_precondition (), aborted (), out_of_range (), unimplemented (), internal (), unavailable (), data_loss (), unauthenticated ()}
   /* bapel.core:11-14 */ pub type Result :: ∗ -> ∗ -> ∗ = fun (t) (fun (e) (variant{ok 't, err 'e}))
   /* bapel.core:105-107 */ pub trait Error {
-  fn error_code(self: Ptr Self) -> ErrorCode
+  fn error_code(self: Ptr 'Self) -> ErrorCode
 }
   /* bapel.stl:1 */ pub DequeImpl::empty: forall ['a] Ptr (Deque 'a) -> bool
   /* bapel.stl:1 */ pub DequeImpl::front: forall ['a] Ptr (Deque 'a) -> 'a

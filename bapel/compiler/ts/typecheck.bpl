@@ -484,11 +484,15 @@ fn typecheck_term_impl(
               if !(err.has_value ()) {
                 let ab_ptr: &IrTerm = arm.body.get ();
                 let ar: (Optional String, Context) = typecheck_term (&arm_ctx, expect_returns, ab_ptr);
+                let is_ret: bool = match (*ab_ptr).data {
+                  return_t _ => true,
+                  _ => false
+                };
                 if ar.0.has_value () {
                   err <- ar.0;
-                } else if !(match_type.has_value ()) && (*ab_ptr).typ.has_value () {
+                } else if !is_ret && !(match_type.has_value ()) && (*ab_ptr).typ.has_value () {
                   match_type <- Optional::make_optional [IrType] ((*ab_ptr).typ.get_value ());
-                } else if match_type.has_value () && (*ab_ptr).typ.has_value () {
+                } else if !is_ret && match_type.has_value () && (*ab_ptr).typ.has_value () {
                   let mt: IrType = match_type.get_value ();
                   let abt: IrType = (*ab_ptr).typ.get_value ();
                   err <- subtype (&arm_ctx, &abt, &mt);

@@ -90,7 +90,7 @@ inline bool query_source_file(const std::string& filename, SourceFileQuery& out_
         if (s.function_data) out_query.decls.push_back(s.function_data->decl());
         break;
       case ast::SourceCase::TraitSource:
-        if (s.trait_data) out_query.decls.push_back(s.trait_data->decl());
+        if (s.trait_data) out_query.decls.push_back(comp::desugar_trait(*s.trait_data));
         break;
       case ast::SourceCase::ImplSource:
         if (s.impl_data) out_query.decls.push_back(ir::trait_impl_decl(comp::desugar_impl(*s.impl_data)));
