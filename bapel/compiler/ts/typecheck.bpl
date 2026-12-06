@@ -90,33 +90,40 @@ fn resolve_trait_method_app(ctx: &Context, term: &IrTerm) -> (bool, String, Vect
   (false, String::from_view "", type_args)
 }
 
+fn typecheck_term_res(
+  ctx: &Context,
+  expect_returns: &Vector IrType,
+  term: &IrTerm
+) -> Result Context String {
+  match typecheck_term_impl (ctx, expect_returns, term) {
+    ok out_ctx => Result::ok [Context, String] out_ctx,
+    err msg => Result::err [Context, String] (prepend_pos (&((*term).pos), msg))
+  }
+}
+
 pub fn typecheck_term(
   ctx: &Context,
   expect_returns: &Vector IrType,
   term: &IrTerm
 ) -> (Optional String, Context) {
-  let res: (Optional String, Context) = typecheck_term_impl (ctx, expect_returns, term);
-  if res.0.has_value () {
-    let err: String = prepend_pos (&((*term).pos), res.0.get_value ());
-    return (Optional::make_optional [String] err, res.1);
+  match typecheck_term_res (ctx, expect_returns, term) {
+    ok out_ctx => (Optional::none [String] (), out_ctx),
+    err msg => (Optional::make_optional [String] msg, *ctx)
   }
-  res
 }
 
 fn typecheck_term_impl(
   ctx: &Context,
   expect_returns: &Vector IrType,
   term: &IrTerm
-) -> (Optional String, Context) {
+) -> Result Context String {
   match (*term).data {
     app_term c => {
-      let r1: (Optional String, Context) = typecheck_term (ctx, expect_returns, c.fun.get ());
-      if r1.0.has_value () { return r1; }
-      let r2: (Optional String, Context) = typecheck_term (ctx, expect_returns, c.arg.get ());
-      if r2.0.has_value () { return r2; }
+      let _1: Context = typecheck_term_res (ctx, expect_returns, c.fun.get ())?;
+      let _2: Context = typecheck_term_res (ctx, expect_returns, c.arg.get ())?;
       let fun_ptr: &IrTerm = c.fun.get ();
       if !((*fun_ptr).typ.has_value ()) {
-        return (Optional::make_optional [String] (String::from_view "expected term to have function type"), *ctx);
+        return Result::err [Context, String] (String::from_view "expected term to have function type");
       }
       let ft: IrType = (*fun_ptr).typ.get_value ();
       match ft.data {
@@ -124,41 +131,38 @@ fn typecheck_term_impl(
           let arg_ptr: &IrTerm = c.arg.get ();
           if (*arg_ptr).typ.has_value () {
             let at: IrType = (*arg_ptr).typ.get_value ();
-            let e: Optional String = subtype (ctx, &at, fun_type.arg.get ());
-            if e.has_value () { return (e, *ctx); }
+            let _: () = subtype_res (ctx, &at, fun_type.arg.get ())?;
           }
           if (*term).typ.has_value () {
             let tt: IrType = (*term).typ.get_value ();
-            let e: Optional String = subtype (ctx, fun_type.ret.get (), &tt);
-            if e.has_value () { return (e, *ctx); }
+            let _: () = subtype_res (ctx, fun_type.ret.get (), &tt)?;
           }
-          (Optional::none [String] (), *ctx)
+          Result::ok [Context, String] (*ctx)
         },
-        _ => (Optional::make_optional [String] (String::from_view "expected term to have function type"), *ctx)
+        _ => Result::err [Context, String] (String::from_view "expected term to have function type")
       }
     },
     app_type c => {
-      let r1: (Optional String, Context) = typecheck_term (ctx, expect_returns, c.fun.get ());
-      if r1.0.has_value () { return r1; }
+      let _: Context = typecheck_term_res (ctx, expect_returns, c.fun.get ())?;
       let fun_ptr: &IrTerm = c.fun.get ();
       if !((*fun_ptr).typ.has_value ()) {
-        return (Optional::make_optional [String] (String::from_view "expected term to have forall type"), *ctx);
+        return Result::err [Context, String] (String::from_view "expected term to have forall type");
       }
       let ft: IrType = (*fun_ptr).typ.get_value ();
       match ft.data {
         forall_t forall_type => {
           let wfe: Optional String = is_wellformed_type (ctx, &(c.arg));
-          if wfe.has_value () { return (wfe, *ctx); }
+          if wfe.has_value () { return Result::err [Context, String] (wfe.get_value ()); }
           let kres: (Optional IrKind, String) = infer_kind (ctx, &(c.arg));
           if !(kres.0.has_value ()) {
-            return (Optional::make_optional [String] kres.1, *ctx);
+            return Result::err [Context, String] kres.1;
           }
           let arg_kind: IrKind = kres.0.get_value ();
           if !ir_kind_equals (&(forall_type.param.kind), &arg_kind) {
-            return (Optional::make_optional [String] (String::from_view "expected argument in type application to match forall type's kind"), *ctx);
+            return Result::err [Context, String] (String::from_view "expected argument in type application to match forall type's kind");
           }
           let be: Optional String = satisfies_bounds (ctx, &(c.arg), &(forall_type.param.bounds));
-          if be.has_value () { return (be, *ctx); }
+          if be.has_value () { return Result::err [Context, String] (be.get_value ()); }
 
           let tm_res: (bool, String, Vector IrType) = resolve_trait_method_app (ctx, term);
           if tm_res.0 {
@@ -176,7 +180,7 @@ fn typecheck_term_impl(
                   i <- i + 1;
                 }
                 let tbe: Optional String = satisfies_bound (ctx, &self_type, &trait_type);
-                if tbe.has_value () { return (tbe, *ctx); }
+                if tbe.has_value () { return Result::err [Context, String] (tbe.get_value ()); }
               }
             }
           }
@@ -184,71 +188,61 @@ fn typecheck_term_impl(
           let typ: IrType = IrType::substitute_var (forall_type.body.get (), &(forall_type.param.var), &(c.arg));
           if (*term).typ.has_value () {
             let tt: IrType = (*term).typ.get_value ();
-            let e: Optional String = subtype (ctx, &typ, &tt);
-            if e.has_value () { return (e, *ctx); }
+            let _: () = subtype_res (ctx, &typ, &tt)?;
           }
-          (Optional::none [String] (), *ctx)
+          Result::ok [Context, String] (*ctx)
         },
-        _ => (Optional::make_optional [String] (String::from_view "expected term to have forall type"), *ctx)
+        _ => Result::err [Context, String] (String::from_view "expected term to have forall type")
       }
     },
-    assign _ => (Optional::none [String] (), *ctx),
+    assign _ => Result::ok [Context, String] (*ctx),
     block terms => {
       let cur_ctx: Context = ctx.enter_scope ();
       let n: i64 = terms.size ();
       let i: i64 = 0;
-      let err: Optional String = Optional::none [String] ();
-      for i < n && !(err.has_value ()) {
+      for i < n {
         let t: IrTerm = terms.get i;
-        let r: (Optional String, Context) = typecheck_term (&cur_ctx, expect_returns, &t);
-        if r.0.has_value () {
-          err <- r.0;
-        } else {
-          cur_ctx <- r.1;
-        }
+        let next_ctx: Context = typecheck_term_res (&cur_ctx, expect_returns, &t)?;
+        cur_ctx <- next_ctx;
         i <- i + 1;
       }
-      if err.has_value () { return (err, *ctx); }
       if n > 0 && (*term).typ.has_value () {
         let last_t: IrTerm = terms.get (n - 1);
         if last_t.typ.has_value () {
           let lt: IrType = last_t.typ.get_value ();
           let tt: IrType = (*term).typ.get_value ();
-          let e: Optional String = subtype (&cur_ctx, &lt, &tt);
-          if e.has_value () { return (e, *ctx); }
+          let _: () = subtype_res (&cur_ctx, &lt, &tt)?;
         }
       }
-      (Optional::none [String] (), *ctx)
+      Result::ok [Context, String] (*ctx)
     },
     const_t lit => {
       if lit.is_rune () {
         if (*term).typ.has_value () {
           let typ: IrType = IrType::new_name (String::from_view "i8");
           let tt: IrType = (*term).typ.get_value ();
-          let e: Optional String = subtype (ctx, &typ, &tt);
-          if e.has_value () { return (e, *ctx); }
+          let _: () = subtype_res (ctx, &typ, &tt)?;
         }
       } else if lit.is_str () {
         if (*term).typ.has_value () {
           let typ: IrType = IrType::new_name (String::from_view "StringView");
           let tt: IrType = (*term).typ.get_value ();
-          let e: Optional String = subtype (ctx, &typ, &tt);
-          if e.has_value () { return (e, *ctx); }
+          let _: () = subtype_res (ctx, &typ, &tt)?;
         }
       } else {
         if (*term).typ.has_value () {
           let tt: IrType = (*term).typ.get_value ();
           let kres: (Optional IrKind, String) = infer_kind (ctx, &tt);
           if !(kres.0.has_value ()) {
-            return (Optional::make_optional [String] kres.1, *ctx);
+            return Result::err [Context, String] kres.1;
           }
           let k: IrKind = kres.0.get_value ();
           if !(k.is_type_kind ()) {
-            return (Optional::make_optional [String] (String::from_view "expected type to have kind *"), *ctx);
+            return Result::err [Context, String] (String::from_view "expected type to have kind *");
           }
         }
       }
-      (Optional::none [String] (), *ctx)
+      Result::ok [Context, String] (*ctx)
     },
     injection c => {
       let reduced: IrType = reduce_whnf (ctx, &(c.variant_type));
@@ -257,11 +251,11 @@ fn typecheck_term_impl(
         variant_t tags => {
           let kres: (Optional IrKind, String) = infer_kind (ctx, &vt);
           if !(kres.0.has_value ()) {
-            return (Optional::make_optional [String] kres.1, *ctx);
+            return Result::err [Context, String] kres.1;
           }
           let k: IrKind = kres.0.get_value ();
           if !(k.is_type_kind ()) {
-            return (Optional::make_optional [String] (String::from_view "expected variant type to have kind *"), *ctx);
+            return Result::err [Context, String] (String::from_view "expected variant type to have kind *");
           }
           let found: bool = false;
           let tag_type: IrType = IrType::new_name (String::from_view "");
@@ -279,34 +273,31 @@ fn typecheck_term_impl(
             let err: String = String::from_view "tag ";
             err.append (c.tag.view ());
             err.append " not found in variant";
-            return (Optional::make_optional [String] err, *ctx);
+            return Result::err [Context, String] err;
           }
-          let r: (Optional String, Context) = typecheck_term (ctx, expect_returns, c.value.get ());
-          if r.0.has_value () { return (r.0, *ctx); }
+          let _: Context = typecheck_term_res (ctx, expect_returns, c.value.get ())?;
           let val_ptr: &IrTerm = c.value.get ();
           if (*val_ptr).typ.has_value () {
             let val_t: IrType = (*val_ptr).typ.get_value ();
-            let e: Optional String = subtype (ctx, &val_t, &tag_type);
-            if e.has_value () { return (e, *ctx); }
+            let _: () = subtype_res (ctx, &val_t, &tag_type)?;
           }
           if (*term).typ.has_value () {
             let tt: IrType = (*term).typ.get_value ();
-            let e: Optional String = subtype (ctx, &vt, &tt);
-            if e.has_value () { return (e, *ctx); }
+            let _: () = subtype_res (ctx, &vt, &tt)?;
           }
-          (Optional::none [String] (), *ctx)
+          Result::ok [Context, String] (*ctx)
         },
-        _ => (Optional::make_optional [String] (String::from_view "expected variant type"), *ctx)
+        _ => Result::err [Context, String] (String::from_view "expected variant type")
       }
     },
     lambda c => {
       let kres: (Optional IrKind, String) = infer_kind (ctx, &(c.arg.typ));
       if !(kres.0.has_value ()) {
-        return (Optional::make_optional [String] kres.1, *ctx);
+        return Result::err [Context, String] kres.1;
       }
       let k: IrKind = kres.0.get_value ();
       if !(k.is_type_kind ()) {
-        return (Optional::make_optional [String] (String::from_view "expected lambda argument to have kind *"), *ctx);
+        return Result::err [Context, String] (String::from_view "expected lambda argument to have kind *");
       }
       let empty_tps: Vector (TypeParam IrType) = Vector::mk [TypeParam IrType] ();
       let args: Vector FunctionArg = Vector::mk [FunctionArg] ();
@@ -330,40 +321,36 @@ fn typecheck_term_impl(
       }
 
       expect_returns.push_back lambda_ret;
-      let r: (Optional String, Context) = typecheck_term (&fn_ctx, expect_returns, body_ptr);
+      let r: Result Context String = typecheck_term_res (&fn_ctx, expect_returns, body_ptr);
       expect_returns.pop_back ();
-      if r.0.has_value () { return (r.0, *ctx); }
+      let _: Context = r?;
 
       let last: Vector IrTerm = Vector::mk [IrTerm] ();
       collect_last_terms (body_ptr, &last);
       let ln: i64 = last.size ();
       let li: i64 = 0;
-      let err: Optional String = Optional::none [String] ();
-      for li < ln && !(err.has_value ()) {
+      for li < ln {
         let lt: IrTerm = last.get li;
         match lt.data {
           return_t _ => {
-            err <- Optional::make_optional [String] (String::from_view "redundant 'return' statement as the last term of a function");
-            ()
+            return Result::err [Context, String] (String::from_view "redundant 'return' statement as the last term of a function");
           },
           _ => ()
         }
-        if !(err.has_value ()) && lt.typ.has_value () && (*body_ptr).typ.has_value () {
+        if lt.typ.has_value () && (*body_ptr).typ.has_value () {
           let bt: IrType = (*body_ptr).typ.get_value ();
           let ltt: IrType = lt.typ.get_value ();
-          err <- subtype (&fn_ctx, &bt, &ltt);
+          let _: () = subtype_res (&fn_ctx, &bt, &ltt)?;
         }
         li <- li + 1;
       }
-      if err.has_value () { return (err, *ctx); }
 
       if (*body_ptr).typ.has_value () && (*term).typ.has_value () {
         let ft: IrType = IrType::new_fun (c.arg.typ, (*body_ptr).typ.get_value ());
         let tt: IrType = (*term).typ.get_value ();
-        let e: Optional String = subtype (&fn_ctx, &ft, &tt);
-        if e.has_value () { return (e, *ctx); }
+        let _: () = subtype_res (&fn_ctx, &ft, &tt)?;
       }
-      (Optional::none [String] (), *ctx)
+      Result::ok [Context, String] (*ctx)
     },
     let_t c => {
       let val_ptr: &IrTerm = c.value.get ();
@@ -378,14 +365,14 @@ fn typecheck_term_impl(
       if c.var_type.has_value () {
         let vt: IrType = c.var_type.get_value ();
         let wfe: Optional String = is_wellformed_type (ctx, &vt);
-        if wfe.has_value () { return (wfe, *ctx); }
+        if wfe.has_value () { return Result::err [Context, String] (wfe.get_value ()); }
         let kres: (Optional IrKind, String) = infer_kind (ctx, &vt);
         if !(kres.0.has_value ()) {
-          return (Optional::make_optional [String] kres.1, *ctx);
+          return Result::err [Context, String] kres.1;
         }
         let k: IrKind = kres.0.get_value ();
         if !(k.is_type_kind ()) {
-          return (Optional::make_optional [String] (String::from_view "expected let variable to have kind *"), *ctx);
+          return Result::err [Context, String] (String::from_view "expected let variable to have kind *");
         }
       }
 
@@ -393,33 +380,29 @@ fn typecheck_term_impl(
         let err: String = String::from_view "Context is not wellformed: term \"";
         err.append (c.var.view ());
         err.append "\" is already defined";
-        return (Optional::make_optional [String] err, *ctx);
+        return Result::err [Context, String] err;
       }
 
       let next_ctx: Context = ctx.add_bind_unchecked (Binding::new_term_def (c.var, var_type));
-      let r: (Optional String, Context) = typecheck_term (&next_ctx, expect_returns, val_ptr);
-      if r.0.has_value () { return (r.0, next_ctx); }
+      let _: Context = typecheck_term_res (&next_ctx, expect_returns, val_ptr)?;
 
       if (*val_ptr).typ.has_value () && c.var_type.has_value () {
         let val_t: IrType = (*val_ptr).typ.get_value ();
         let vt: IrType = c.var_type.get_value ();
-        let e: Optional String = subtype (&next_ctx, &val_t, &vt);
-        if e.has_value () { return (e, next_ctx); }
+        let _: () = subtype_res (&next_ctx, &val_t, &vt)?;
       }
       if (*term).typ.has_value () && (*val_ptr).typ.has_value () {
         let val_t: IrType = (*val_ptr).typ.get_value ();
         let tt: IrType = (*term).typ.get_value ();
-        let e: Optional String = subtype (&next_ctx, &val_t, &tt);
-        if e.has_value () { return (e, next_ctx); }
+        let _: () = subtype_res (&next_ctx, &val_t, &tt)?;
       }
-      (Optional::none [String] (), next_ctx)
+      Result::ok [Context, String] next_ctx
     },
     match_t c => {
       let scr_ptr: &IrTerm = c.term.get ();
-      let r1: (Optional String, Context) = typecheck_term (ctx, expect_returns, scr_ptr);
-      if r1.0.has_value () { return (r1.0, *ctx); }
+      let _: Context = typecheck_term_res (ctx, expect_returns, scr_ptr)?;
       if !((*scr_ptr).typ.has_value ()) {
-        return (Optional::none [String] (), *ctx);
+        return Result::ok [Context, String] (*ctx);
       }
       let scr_t: IrType = (*scr_ptr).typ.get_value ();
       let reduced: IrType = reduce_whnf (ctx, &scr_t);
@@ -434,172 +417,148 @@ fn typecheck_term_impl(
 
           let an: i64 = c.arms.size ();
           let ai: i64 = 0;
-          let err: Optional String = Optional::none [String] ();
-          for ai < an && !(err.has_value ()) {
+          for ai < an {
             let arm: MatchArm IrTerm = c.arms.get ai;
             if has_wildcard {
-              err <- Optional::make_optional [String] (String::from_view "unreachable match arm after wildcard \"_\"");
+              return Result::err [Context, String] (String::from_view "unreachable match arm after wildcard \"_\"");
+            }
+            let arm_ctx: Context = *ctx;
+            if arm.tag.view () == "_" {
+              if arm.index.has_value () {
+                return Result::err [Context, String] (String::from_view "wildcard match arm must not have a tag index");
+              }
+              has_wildcard <- true;
             } else {
-              let arm_ctx: Context = *ctx;
-              if arm.tag.view () == "_" {
-                if arm.index.has_value () {
-                  err <- Optional::make_optional [String] (String::from_view "wildcard match arm must not have a tag index");
-                } else {
-                  has_wildcard <- true;
-                }
-              } else {
-                if !(arm.index.has_value ()) {
-                  let msg: String = String::from_view "invalid tag index for match arm \"";
-                  msg.append (arm.tag.view ());
-                  msg.append "\"";
-                  err <- Optional::make_optional [String] msg;
-                } else {
-                  let idx: i64 = arm.index.get_value ();
-                  if idx < 0 || idx >= tn {
-                    let msg: String = String::from_view "invalid tag index for match arm \"";
-                    msg.append (arm.tag.view ());
-                    msg.append "\"";
-                    err <- Optional::make_optional [String] msg;
-                  } else {
-                    let tag: NamedType IrType = tags.get idx;
-                    if tag.id != arm.tag {
-                      let msg: String = String::from_view "invalid tag index for match arm \"";
-                      msg.append (arm.tag.view ());
-                      msg.append "\"";
-                      err <- Optional::make_optional [String] msg;
-                    } else if seen.contains (&idx) {
-                      let msg: String = String::from_view "duplicate match arm for tag \"";
-                      msg.append (arm.tag.view ());
-                      msg.append "\"";
-                      err <- Optional::make_optional [String] msg;
-                    } else {
-                      seen.insert idx;
-                      remaining <- remaining - 1;
-                      arm_ctx <- arm_ctx.add_bind_unchecked (Binding::new_term_def (arm.arg, *(tag.typ.get ())));
-                    }
-                  }
-                }
+              if !(arm.index.has_value ()) {
+                let msg: String = String::from_view "invalid tag index for match arm \"";
+                msg.append (arm.tag.view ());
+                msg.append "\"";
+                return Result::err [Context, String] msg;
               }
+              let idx: i64 = arm.index.get_value ();
+              if idx < 0 || idx >= tn {
+                let msg: String = String::from_view "invalid tag index for match arm \"";
+                msg.append (arm.tag.view ());
+                msg.append "\"";
+                return Result::err [Context, String] msg;
+              }
+              let tag: NamedType IrType = tags.get idx;
+              if tag.id != arm.tag {
+                let msg: String = String::from_view "invalid tag index for match arm \"";
+                msg.append (arm.tag.view ());
+                msg.append "\"";
+                return Result::err [Context, String] msg;
+              }
+              if seen.contains (&idx) {
+                let msg: String = String::from_view "duplicate match arm for tag \"";
+                msg.append (arm.tag.view ());
+                msg.append "\"";
+                return Result::err [Context, String] msg;
+              }
+              seen.insert idx;
+              remaining <- remaining - 1;
+              arm_ctx <- arm_ctx.add_bind_unchecked (Binding::new_term_def (arm.arg, *(tag.typ.get ())));
+            }
 
-              if !(err.has_value ()) {
-                let ab_ptr: &IrTerm = arm.body.get ();
-                let ar: (Optional String, Context) = typecheck_term (&arm_ctx, expect_returns, ab_ptr);
-                let is_ret: bool = match (*ab_ptr).data {
-                  return_t _ => true,
-                  _ => false
-                };
-                if ar.0.has_value () {
-                  err <- ar.0;
-                } else if !is_ret && !(match_type.has_value ()) && (*ab_ptr).typ.has_value () {
-                  match_type <- Optional::make_optional [IrType] ((*ab_ptr).typ.get_value ());
-                } else if !is_ret && match_type.has_value () && (*ab_ptr).typ.has_value () {
-                  let mt: IrType = match_type.get_value ();
-                  let abt: IrType = (*ab_ptr).typ.get_value ();
-                  err <- subtype (&arm_ctx, &abt, &mt);
-                }
-              }
+            let ab_ptr: &IrTerm = arm.body.get ();
+            let _: Context = typecheck_term_res (&arm_ctx, expect_returns, ab_ptr)?;
+            let is_ret: bool = match (*ab_ptr).data {
+              return_t _ => true,
+              _ => false
+            };
+            if !is_ret && !(match_type.has_value ()) && (*ab_ptr).typ.has_value () {
+              match_type <- Optional::make_optional [IrType] ((*ab_ptr).typ.get_value ());
+            } else if !is_ret && match_type.has_value () && (*ab_ptr).typ.has_value () {
+              let mt: IrType = match_type.get_value ();
+              let abt: IrType = (*ab_ptr).typ.get_value ();
+              let _: () = subtype_res (&arm_ctx, &abt, &mt)?;
             }
             ai <- ai + 1;
           }
-          if err.has_value () { return (err, *ctx); }
 
           if !has_wildcard && remaining > 0 {
             let ti: i64 = 0;
-            for ti < tn && !(err.has_value ()) {
+            for ti < tn {
               if !(seen.contains (&ti)) {
                 let tag: NamedType IrType = tags.get ti;
                 let msg: String = String::from_view "non-exhaustive match: missing tag \"";
                 msg.append (tag.id.view ());
                 msg.append "\" of variant type";
-                err <- Optional::make_optional [String] msg;
+                return Result::err [Context, String] msg;
               }
               ti <- ti + 1;
             }
-            if err.has_value () { return (err, *ctx); }
           }
 
           if match_type.has_value () && (*term).typ.has_value () {
             let mt: IrType = match_type.get_value ();
             let tt: IrType = (*term).typ.get_value ();
-            let e: Optional String = subtype (ctx, &mt, &tt);
-            if e.has_value () { return (e, *ctx); }
+            let _: () = subtype_res (ctx, &mt, &tt)?;
           }
-          (Optional::none [String] (), *ctx)
+          Result::ok [Context, String] (*ctx)
         },
-        _ => (Optional::make_optional [String] (String::from_view "expected variant type in match"), *ctx)
+        _ => Result::err [Context, String] (String::from_view "expected variant type in match")
       }
     },
-    projection c => typecheck_term (ctx, expect_returns, c.term.get ()),
-    try_t expr => typecheck_term (ctx, expect_returns, expr.get ()),
+    projection c => typecheck_term_res (ctx, expect_returns, c.term.get ()),
+    try_t expr => typecheck_term_res (ctx, expect_returns, expr.get ()),
     return_t expr => {
       let en: i64 = expect_returns.size ();
       if en == 0 {
-        return (Optional::make_optional [String] (String::from_view "return statement must be inside a function or lambda"), *ctx);
+        return Result::err [Context, String] (String::from_view "return statement must be inside a function or lambda");
       }
       let expr_ptr: &IrTerm = expr.get ();
-      let r: (Optional String, Context) = typecheck_term (ctx, expect_returns, expr_ptr);
-      if r.0.has_value () { return (r.0, *ctx); }
+      let _: Context = typecheck_term_res (ctx, expect_returns, expr_ptr)?;
       if (*expr_ptr).typ.has_value () {
         let expected: IrType = expect_returns.get (en - 1);
         let et: IrType = (*expr_ptr).typ.get_value ();
-        let e: Optional String = subtype (ctx, &expected, &et);
-        if e.has_value () { return (e, *ctx); }
+        let _: () = subtype_res (ctx, &expected, &et)?;
       }
-      (Optional::none [String] (), *ctx)
+      Result::ok [Context, String] (*ctx)
     },
     for_t f => {
       let cond_ptr: &IrTerm = f.cond.get ();
-      let rc: (Optional String, Context) = typecheck_term (ctx, expect_returns, cond_ptr);
-      if rc.0.has_value () { return (rc.0, *ctx); }
+      let _1: Context = typecheck_term_res (ctx, expect_returns, cond_ptr)?;
       if (*cond_ptr).typ.has_value () {
         let bool_t: IrType = IrType::new_name (String::from_view "bool");
         let ct: IrType = (*cond_ptr).typ.get_value ();
-        let e: Optional String = subtype (ctx, &bool_t, &ct);
-        if e.has_value () { return (e, *ctx); }
+        let _: () = subtype_res (ctx, &bool_t, &ct)?;
       }
-      let rb: (Optional String, Context) = typecheck_term (ctx, expect_returns, f.body.get ());
-      if rb.0.has_value () { return (rb.0, *ctx); }
-      (Optional::none [String] (), *ctx)
+      let _2: Context = typecheck_term_res (ctx, expect_returns, f.body.get ())?;
+      Result::ok [Context, String] (*ctx)
     },
-    break_t _ => (Optional::none [String] (), *ctx),
-    continue_t _ => (Optional::none [String] (), *ctx),
+    break_t _ => Result::ok [Context, String] (*ctx),
+    continue_t _ => Result::ok [Context, String] (*ctx),
     set_t c => {
-      let r1: (Optional String, Context) = typecheck_term (ctx, expect_returns, c.term.get ());
-      if r1.0.has_value () { return (r1.0, *ctx); }
+      let _: Context = typecheck_term_res (ctx, expect_returns, c.term.get ())?;
       let n: i64 = c.values.size ();
       let i: i64 = 0;
-      let err: Optional String = Optional::none [String] ();
-      for i < n && !(err.has_value ()) {
+      for i < n {
         let lv: LabelValue IrTerm = c.values.get i;
-        let r: (Optional String, Context) = typecheck_term (ctx, expect_returns, lv.value.get ());
-        if r.0.has_value () { err <- r.0; }
+        let _: Context = typecheck_term_res (ctx, expect_returns, lv.value.get ())?;
         i <- i + 1;
       }
-      (err, *ctx)
+      Result::ok [Context, String] (*ctx)
     },
     struct_t values => {
       let n: i64 = values.size ();
       let i: i64 = 0;
-      let err: Optional String = Optional::none [String] ();
-      for i < n && !(err.has_value ()) {
+      for i < n {
         let lv: LabelValue IrTerm = values.get i;
-        let r: (Optional String, Context) = typecheck_term (ctx, expect_returns, lv.value.get ());
-        if r.0.has_value () { err <- r.0; }
+        let _: Context = typecheck_term_res (ctx, expect_returns, lv.value.get ())?;
         i <- i + 1;
       }
-      (err, *ctx)
+      Result::ok [Context, String] (*ctx)
     },
     tuple_t elems => {
       let n: i64 = elems.size ();
       let i: i64 = 0;
-      let err: Optional String = Optional::none [String] ();
-      for i < n && !(err.has_value ()) {
+      for i < n {
         let e: IrTerm = elems.get i;
-        let r: (Optional String, Context) = typecheck_term (ctx, expect_returns, &e);
-        if r.0.has_value () { err <- r.0; }
+        let _: Context = typecheck_term_res (ctx, expect_returns, &e)?;
         i <- i + 1;
       }
-      (err, *ctx)
+      Result::ok [Context, String] (*ctx)
     },
     type_abs c => {
       let tps: Vector (TypeParam IrType) = Vector::mk [TypeParam IrType] ();
@@ -607,15 +566,13 @@ fn typecheck_term_impl(
       let empty_args: Vector FunctionArg = Vector::mk [FunctionArg] ();
       let abs_ctx: Context = ctx.enter_function (&tps, &empty_args);
       let body_ptr: &IrTerm = c.body.get ();
-      let r: (Optional String, Context) = typecheck_term (&abs_ctx, expect_returns, body_ptr);
-      if r.0.has_value () { return (r.0, *ctx); }
+      let _: Context = typecheck_term_res (&abs_ctx, expect_returns, body_ptr)?;
       if (*body_ptr).typ.has_value () && (*term).typ.has_value () {
         let ft: IrType = IrType::new_forall (c.param, (*body_ptr).typ.get_value ());
         let tt: IrType = (*term).typ.get_value ();
-        let e: Optional String = subtype (&abs_ctx, &ft, &tt);
-        if e.has_value () { return (e, *ctx); }
+        let _: () = subtype_res (&abs_ctx, &ft, &tt)?;
       }
-      (Optional::none [String] (), *ctx)
+      Result::ok [Context, String] (*ctx)
     },
     var_t id => {
       let opt_t: Optional IrType = ctx.lookup_term (&id);
@@ -623,20 +580,19 @@ fn typecheck_term_impl(
         if (*term).typ.has_value () {
           let vt: IrType = opt_t.get_value ();
           let tt: IrType = (*term).typ.get_value ();
-          let e: Optional String = subtype (ctx, &vt, &tt);
-          if e.has_value () { return (e, *ctx); }
+          let _: () = subtype_res (ctx, &vt, &tt)?;
         }
-        return (Optional::none [String] (), *ctx);
+        return Result::ok [Context, String] (*ctx);
       }
       let err: String = String::from_view "variable \"";
       err.append (id.view ());
       err.append "\" is undefined";
-      (Optional::make_optional [String] err, *ctx)
+      Result::err [Context, String] err
     }
   }
 }
 
-pub fn typecheck_function(ctx: &Context, f: &IrFunction) -> (Optional String, Context) {
+fn typecheck_function_res(ctx: &Context, f: &IrFunction) -> Result Context String {
   let arg_types: Vector IrType = Vector::mk [IrType] ();
   let an: i64 = (*f).args.size ();
   let ai: i64 = 0;
@@ -665,45 +621,49 @@ pub fn typecheck_function(ctx: &Context, f: &IrFunction) -> (Optional String, Co
   let expect_returns: Vector IrType = Vector::mk [IrType] ();
   expect_returns.push_back (*f).ret_type;
 
-  let r: (Optional String, Context) = typecheck_term (&fn_ctx, &expect_returns, &((*f).body));
-  if r.0.has_value () { return (r.0, *ctx); }
+  let _: Context = typecheck_term_res (&fn_ctx, &expect_returns, &((*f).body))?;
 
   let last: Vector IrTerm = Vector::mk [IrTerm] ();
   collect_last_terms (&((*f).body), &last);
   let ln: i64 = last.size ();
   let li: i64 = 0;
-  let err: Optional String = Optional::none [String] ();
-  for li < ln && !(err.has_value ()) {
+  for li < ln {
     let lt: IrTerm = last.get li;
     match lt.data {
       return_t _ => {
         let msg: String = prepend_pos (&(lt.pos), String::from_view " redundant 'return' statement as the last term of a function");
-        err <- Optional::make_optional [String] msg;
-        ()
+        return Result::err [Context, String] msg;
       },
       _ => ()
     }
-    if !(err.has_value ()) && lt.typ.has_value () {
+    if lt.typ.has_value () {
       let ltt: IrType = lt.typ.get_value ();
-      let e: Optional String = subtype (&fn_ctx, &((*f).ret_type), &ltt);
-      if e.has_value () {
-        let msg: String = prepend_pos (&(lt.pos), e.get_value ());
-        err <- Optional::make_optional [String] msg;
+      match subtype_res (&fn_ctx, &((*f).ret_type), &ltt) {
+        ok _ => (),
+        err e => {
+          return Result::err [Context, String] (prepend_pos (&(lt.pos), e));
+        }
       }
     }
     li <- li + 1;
   }
-  if err.has_value () { return (err, *ctx); }
 
   match (*f).body.data {
     block _ => {
       if ln == 0 {
         let err: String = prepend_pos (&((*f).body.pos), String::from_view "expected non-empty function block");
-        return (Optional::make_optional [String] err, *ctx);
+        return Result::err [Context, String] err;
       }
     },
     _ => ()
   }
 
-  (Optional::none [String] (), out_ctx)
+  Result::ok [Context, String] out_ctx
+}
+
+pub fn typecheck_function(ctx: &Context, f: &IrFunction) -> (Optional String, Context) {
+  match typecheck_function_res (ctx, f) {
+    ok out_ctx => (Optional::none [String] (), out_ctx),
+    err msg => (Optional::make_optional [String] msg, *ctx)
+  }
 }

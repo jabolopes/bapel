@@ -389,14 +389,14 @@ fn subtype_check_impl(
   Result::err [(), String] err
 }
 
-pub fn subtype(ctx: &Context, left: &IrType, right: &IrType) -> Optional String {
+fn subtype_res(ctx: &Context, left: &IrType, right: &IrType) -> Result () String {
   let e1: Optional String = is_wellformed_type (ctx, left);
-  if e1.has_value () { return e1; }
+  if e1.has_value () { return Result::err [(), String] (e1.get_value ()); }
   let e2: Optional String = is_wellformed_type (ctx, right);
-  if e2.has_value () { return e2; }
+  if e2.has_value () { return Result::err [(), String] (e2.get_value ()); }
   let assumed: Vector TypePair = Vector::mk [TypePair] ();
   match subtype_check_impl (ctx, left, right, &assumed) {
-    ok _ => Optional::none [String] (),
+    ok _ => Result::ok [(), String] (),
     err msg => {
       msg.append "\n  subtyping ";
       let ls: String = left.to_string ();
@@ -404,7 +404,14 @@ pub fn subtype(ctx: &Context, left: &IrType, right: &IrType) -> Optional String 
       msg.append " and ";
       let rs: String = right.to_string ();
       msg.append (rs.view ());
-      Optional::make_optional [String] msg
+      Result::err [(), String] msg
     }
+  }
+}
+
+pub fn subtype(ctx: &Context, left: &IrType, right: &IrType) -> Optional String {
+  match subtype_res (ctx, left, right) {
+    ok _ => Optional::none [String] (),
+    err msg => Optional::make_optional [String] msg
   }
 }
