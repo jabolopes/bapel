@@ -23,35 +23,33 @@ fn has_duplicate_strings(ids: &Vector String) -> bool {
   dup
 }
 
-pub fn is_wellformed_type(ctx: &Context, t: &IrType) -> Optional String {
+fn is_wellformed_type_res(ctx: &Context, t: &IrType) -> Result () String {
   match (*t).data {
     app_t a => {
-      let e1: Optional String = is_wellformed_type (ctx, a.fun.get ());
-      if e1.has_value () { return e1; }
-      is_wellformed_type (ctx, a.arg.get ())
+      is_wellformed_type_res (ctx, a.fun.get ())?;
+      is_wellformed_type_res (ctx, a.arg.get ())
     },
-    array_t arr => is_wellformed_type (ctx, arr.elem.get ()),
-    exist_var_t _ => Optional::none [String] (),
+    array_t arr => is_wellformed_type_res (ctx, arr.elem.get ()),
+    exist_var_t _ => Result::ok [(), String] (),
     forall_t _ => {
       let res: (Context, TypeParam IrType, IrType) = ctx.add_fresh_type t;
       let new_ctx: Context = res.0;
       let body: IrType = res.2;
-      is_wellformed_type (&new_ctx, &body)
+      is_wellformed_type_res (&new_ctx, &body)
     },
     fun_t f => {
-      let e1: Optional String = is_wellformed_type (ctx, f.arg.get ());
-      if e1.has_value () { return e1; }
-      is_wellformed_type (ctx, f.ret.get ())
+      is_wellformed_type_res (ctx, f.arg.get ())?;
+      is_wellformed_type_res (ctx, f.ret.get ())
     },
     lambda_t _ => {
       let res: (Context, TypeParam IrType, IrType) = ctx.add_fresh_type t;
       let new_ctx: Context = res.0;
       let body: IrType = res.2;
-      is_wellformed_type (&new_ctx, &body)
+      is_wellformed_type_res (&new_ctx, &body)
     },
     mu_t m => {
       if !(m.kind.is_type_kind ()) {
-        return Optional::make_optional [String] (String::from_view "recursive mu type must have kind *");
+        return Result::err [(), String] (String::from_view "recursive mu type must have kind *");
       }
       let body_ptr: &IrType = m.body.get ();
       match (*body_ptr).data {
@@ -60,7 +58,7 @@ pub fn is_wellformed_type(ctx: &Context, t: &IrType) -> Optional String {
             let err: String = String::from_view "non-contractive recursive type: ";
             let ts: String = t.to_string ();
             err.append (ts.view ());
-            return Optional::make_optional [String] err;
+            return Result::err [(), String] err;
           }
         },
         _ => ()
@@ -68,16 +66,16 @@ pub fn is_wellformed_type(ctx: &Context, t: &IrType) -> Optional String {
       let res: (Context, TypeParam IrType, IrType) = ctx.add_fresh_type t;
       let new_ctx: Context = res.0;
       let body: IrType = res.2;
-      is_wellformed_type (&new_ctx, &body)
+      is_wellformed_type_res (&new_ctx, &body)
     },
     name_t name => {
       if ctx.contains_alias (&name) || ctx.contains_const (&name) || ctx.contains_trait (&name) {
-        return Optional::none [String] ();
+        return Result::ok [(), String] ();
       }
       let err: String = String::from_view "type \"";
       err.append (name.view ());
       err.append "\" is undefined";
-      Optional::make_optional [String] err
+      Result::err [(), String] err
     },
     struct_t fields => {
       let ids: Vector String = Vector::mk [String] ();
@@ -93,27 +91,25 @@ pub fn is_wellformed_type(ctx: &Context, t: &IrType) -> Optional String {
         let ts: String = t.to_string ();
         err.append (ts.view ());
         err.append " contains duplicate fields";
-        return Optional::make_optional [String] err;
+        return Result::err [(), String] err;
       }
       let j: i64 = 0;
-      let err: Optional String = Optional::none [String] ();
-      for j < n && !(err.has_value ()) {
+      for j < n {
         let f: NamedType IrType = fields.get j;
-        err <- is_wellformed_type (ctx, f.typ.get ());
+        is_wellformed_type_res (ctx, f.typ.get ())?;
         j <- j + 1;
       }
-      err
+      Result::ok [(), String] ()
     },
     tuple_t elems => {
       let n: i64 = elems.size ();
       let i: i64 = 0;
-      let err: Optional String = Optional::none [String] ();
-      for i < n && !(err.has_value ()) {
+      for i < n {
         let elem: IrType = elems.get i;
-        err <- is_wellformed_type (ctx, &elem);
+        is_wellformed_type_res (ctx, &elem)?;
         i <- i + 1;
       }
-      err
+      Result::ok [(), String] ()
     },
     variant_t tags => {
       let ids: Vector String = Vector::mk [String] ();
@@ -129,35 +125,41 @@ pub fn is_wellformed_type(ctx: &Context, t: &IrType) -> Optional String {
         let ts: String = t.to_string ();
         err.append (ts.view ());
         err.append " contains duplicate tags";
-        return Optional::make_optional [String] err;
+        return Result::err [(), String] err;
       }
       let j: i64 = 0;
-      let err: Optional String = Optional::none [String] ();
-      for j < n && !(err.has_value ()) {
+      for j < n {
         let tag: NamedType IrType = tags.get j;
-        err <- is_wellformed_type (ctx, tag.typ.get ());
+        is_wellformed_type_res (ctx, tag.typ.get ())?;
         j <- j + 1;
       }
-      err
+      Result::ok [(), String] ()
     },
     var_t v => {
       if ctx.contains_type_param (&v) {
-        return Optional::none [String] ();
+        return Result::ok [(), String] ();
       }
       let err: String = String::from_view "\"";
       let ts: String = t.to_string ();
       err.append (ts.view ());
       err.append "\" is undefined";
-      Optional::make_optional [String] err
+      Result::err [(), String] err
     }
   }
 }
 
-pub fn is_wellformed_decl(ctx: &Context, d: &IrDecl) -> Optional String {
+pub fn is_wellformed_type(ctx: &Context, t: &IrType) -> Optional String {
+  match is_wellformed_type_res (ctx, t) {
+    ok _ => Optional::none [String] (),
+    err msg => Optional::make_optional [String] msg
+  }
+}
+
+fn is_wellformed_decl_res(ctx: &Context, d: &IrDecl) -> Result () String {
   match (*d).data {
-    alias_decl ad => is_wellformed_type (ctx, &(ad.typ)),
-    name_decl _ => Optional::none [String] (),
-    term_decl td => is_wellformed_type (ctx, &(td.typ)),
+    alias_decl ad => is_wellformed_type_res (ctx, &(ad.typ)),
+    name_decl _ => Result::ok [(), String] (),
+    term_decl td => is_wellformed_type_res (ctx, &(td.typ)),
     trait_decl td => {
       let tp_ids: Vector String = Vector::mk [String] ();
       let tn: i64 = td.type_params.size ();
@@ -171,7 +173,7 @@ pub fn is_wellformed_decl(ctx: &Context, d: &IrDecl) -> Optional String {
         let err: String = String::from_view "trait \"";
         err.append (td.id.view ());
         err.append "\" contains duplicate type parameters";
-        return Optional::make_optional [String] err;
+        return Result::err [(), String] err;
       }
       let m_ids: Vector String = Vector::mk [String] ();
       let mn: i64 = td.methods.size ();
@@ -185,7 +187,7 @@ pub fn is_wellformed_decl(ctx: &Context, d: &IrDecl) -> Optional String {
         let err: String = String::from_view "trait \"";
         err.append (td.id.view ());
         err.append "\" contains duplicate methods";
-        return Optional::make_optional [String] err;
+        return Result::err [(), String] err;
       }
       let trait_ctx: Context = ctx.enter_scope ();
       trait_ctx <- trait_ctx.add_tvar (String::from_view "Self");
@@ -196,23 +198,27 @@ pub fn is_wellformed_decl(ctx: &Context, d: &IrDecl) -> Optional String {
         ti2 <- ti2 + 1;
       }
       let mi2: i64 = 0;
-      let err: Optional String = Optional::none [String] ();
-      for mi2 < mn && !(err.has_value ()) {
+      for mi2 < mn {
         let m: IrSignature = td.methods.get mi2;
         let an: i64 = m.args.size ();
         let ai: i64 = 0;
-        for ai < an && !(err.has_value ()) {
+        for ai < an {
           let a: FunctionArg = m.args.get ai;
-          err <- is_wellformed_type (&trait_ctx, &(a.typ));
+          is_wellformed_type_res (&trait_ctx, &(a.typ))?;
           ai <- ai + 1;
         }
-        if !(err.has_value ()) {
-          err <- is_wellformed_type (&trait_ctx, &(m.ret_type));
-        }
+        is_wellformed_type_res (&trait_ctx, &(m.ret_type))?;
         mi2 <- mi2 + 1;
       }
-      err
+      Result::ok [(), String] ()
     },
-    impl_decl _ => Optional::none [String] ()
+    impl_decl _ => Result::ok [(), String] ()
+  }
+}
+
+pub fn is_wellformed_decl(ctx: &Context, d: &IrDecl) -> Optional String {
+  match is_wellformed_decl_res (ctx, d) {
+    ok _ => Optional::none [String] (),
+    err msg => Optional::make_optional [String] msg
   }
 }
