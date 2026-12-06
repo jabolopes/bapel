@@ -1,0 +1,8 @@
+in "tests/testdata/in/bad_try_non_result_return.in" in lines 8-11:
+'?' operator requires enclosing function to return Result, got i64
+  inferring (x)?
+  inferring let y: i64 = (x)?
+  inferring {
+  let y: i64 = (x)?
+  y
+}

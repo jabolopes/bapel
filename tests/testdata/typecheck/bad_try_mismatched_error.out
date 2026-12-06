@@ -1,0 +1,9 @@
+in "tests/testdata/in/bad_try_mismatched_error.in" in lines 8-11:
+expected type i32; got bool
+  unifying i32 and bool
+  inferring (x)?
+  inferring let y: i64 = (x)?
+  inferring {
+  let y: i64 = (x)?
+  Result::ok [i64] [bool] y
+}
