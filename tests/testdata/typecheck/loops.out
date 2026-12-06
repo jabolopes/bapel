@@ -81,9 +81,9 @@ functions {
     ((ifthen:(forall ['a] (bool, 'a) -> ()) [()]):((bool, ()) -> ()) (((==:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (i:i64, (5:(forall ['a] 'a) [i64]):i64):(i64, i64)):bool, {
       break:()
     }:()):(bool, ())):()
-    ((ifthen:(forall ['a] (bool, 'a) -> ()) [i64]):((bool, i64) -> ()) (((==:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (i:i64, (9:(forall ['a] 'a) [i64]):i64):(i64, i64)):bool, {
-      (return (99:(forall ['a] 'a) [i64]):i64):i64
-    }:i64):(bool, i64)):()
+    ((ifthen:(forall ['a] (bool, 'a) -> ()) [^75]):((bool, ^75) -> ()) (((==:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (i:i64, (9:(forall ['a] 'a) [i64]):i64):(i64, i64)):bool, {
+      (return (99:(forall ['a] 'a) [i64]):i64):^75
+    }:^75):(bool, ^75)):()
     (sum:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (sum:i64, i:i64):(i64, i64)):i64):i64
   }:i64:()
   sum:i64
@@ -98,16 +98,16 @@ functions {
     ((ifthen:(forall ['a] (bool, 'a) -> ()) [()]):((bool, ()) -> ()) (((==:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (i:i64, (5:(forall ['a] 'a) [i64]):i64):(i64, i64)):bool, {
       break:()
     }:()):(bool, ())):()
-    ((ifthen:(forall ['a] (bool, 'a) -> ()) [()]):((bool, ()) -> ()) (((==:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (i:i64, (9:(forall ['a] 'a) [i64]):i64):(i64, i64)):bool, {
-      (return ():()):()
-    }:()):(bool, ())):()
+    ((ifthen:(forall ['a] (bool, 'a) -> ()) [^71]):((bool, ^71) -> ()) (((==:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (i:i64, (9:(forall ['a] 'a) [i64]):i64):(i64, i64)):bool, {
+      (return ():()):^71
+    }:^71):(bool, ^71)):()
     ((core::print:(forall ['a] 'a -> ()) [i8]):(i8 -> ()) (1:(forall ['a] 'a) [i8]):i8):()
   }:():()
 }:()
   /* tests/testdata/in/loops.in:41-45 */fn testTailForEndingWithReturn(n: i64) -> () {
   for ((>:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (n:i64, (0:(forall ['a] 'a) [i64]):i64):(i64, i64)):bool {
-    (return ():()):()
-  }:():()
+    (return ():()):^13
+  }:^13:()
 }:()
   /* tests/testdata/in/loops.in:47-51 */fn testTailForEndingWithBreak(n: i64) -> () {
   for ((>:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (n:i64, (0:(forall ['a] 'a) [i64]):i64):(i64, i64)):bool {

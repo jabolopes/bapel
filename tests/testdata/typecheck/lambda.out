@@ -21,15 +21,15 @@ functions {
 }:i8
   /* tests/testdata/in/lambda.in:13-29 */pub fn lambda3() -> i8 {
   (let add: i32 -> i32 = (\(x: i32) -> {
-    ((ifthen:(forall ['a] (bool, 'a) -> ()) [i32]):((bool, i32) -> ()) (((>:(forall ['a] ('a, 'a) -> bool) [i32]):((i32, i32) -> bool) (x:i32, (0:(forall ['a] 'a) [i32]):i32):(i32, i32)):bool, {
-      (return (0:(forall ['a] 'a) [i32]):i32):i32
-    }:i32):(bool, i32)):()
+    ((ifthen:(forall ['a] (bool, 'a) -> ()) [^7]):((bool, ^7) -> ()) (((>:(forall ['a] ('a, 'a) -> bool) [i32]):((i32, i32) -> bool) (x:i32, (0:(forall ['a] 'a) [i32]):i32):(i32, i32)):bool, {
+      (return (0:(forall ['a] 'a) [i32]):i32):^7
+    }:^7):(bool, ^7)):()
     (1:(forall ['a] 'a) [i32]):i32
   }:i32):(i32 -> i32)):(i32 -> i32)
   (let add2: i32 -> i32 = (\(x: i32) -> {
-    ((ifthen:(forall ['a] (bool, 'a) -> ()) [i32]):((bool, i32) -> ()) (((>:(forall ['a] ('a, 'a) -> bool) [i32]):((i32, i32) -> bool) (x:i32, (0:(forall ['a] 'a) [i32]):i32):(i32, i32)):bool, {
-      (return (0:(forall ['a] 'a) [i32]):i32):i32
-    }:i32):(bool, i32)):()
+    ((ifthen:(forall ['a] (bool, 'a) -> ()) [^35]):((bool, ^35) -> ()) (((>:(forall ['a] ('a, 'a) -> bool) [i32]):((i32, i32) -> bool) (x:i32, (0:(forall ['a] 'a) [i32]):i32):(i32, i32)):bool, {
+      (return (0:(forall ['a] 'a) [i32]):i32):^35
+    }:^35):(bool, ^35)):()
     (1:(forall ['a] 'a) [i32]):i32
   }:i32):(i32 -> i32)):(i32 -> i32)
   (0:(forall ['a] 'a) [i8]):i8

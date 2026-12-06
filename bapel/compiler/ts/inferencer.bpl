@@ -726,20 +726,16 @@ fn infer_term_impl(
         return (Optional::make_optional [String] (String::from_view "return statement must be inside a function or lambda"), *term, *ctx);
       }
       let ret_type: IrType = expect_returns.get (en - 1);
-      let u1: Optional String = unify (ctx, state, evar, &ret_type);
-      if u1.has_value () { return (u1, *term, *ctx); }
       let opt_rt: Optional IrType = Optional::make_optional [IrType] ret_type;
       let re: (Optional String, IrTerm, Context) = infer_term (ctx, state, expect_returns, expr.get (), false, &opt_rt);
       if re.0.has_value () { return re; }
       let expr_term: IrTerm = re.1;
-      let out_typ: Optional IrType = (*term).typ;
       if expr_term.typ.has_value () {
         let et: IrType = expr_term.typ.get_value ();
-        let u2: Optional String = unify (ctx, state, evar, &et);
+        let u2: Optional String = unify (ctx, state, &ret_type, &et);
         if u2.has_value () { return (u2, *term, *ctx); }
-        out_typ <- expr_term.typ;
       }
-      let out: IrTerm = IrTerm::new_return (expr_term, out_typ, pos);
+      let out: IrTerm = IrTerm::new_return (expr_term, Optional::make_optional [IrType] (*evar), pos);
       (Optional::none [String] (), out, *ctx)
     },
     for_t f => {

@@ -545,12 +545,6 @@ fn typecheck_term_impl(
         let e: Optional String = subtype (ctx, &expected, &et);
         if e.has_value () { return (e, *ctx); }
       }
-      if (*term).typ.has_value () && (*expr_ptr).typ.has_value () {
-        let et: IrType = (*expr_ptr).typ.get_value ();
-        let tt: IrType = (*term).typ.get_value ();
-        let e: Optional String = subtype (ctx, &et, &tt);
-        if e.has_value () { return (e, *ctx); }
-      }
       (Optional::none [String] (), *ctx)
     },
     for_t f => {

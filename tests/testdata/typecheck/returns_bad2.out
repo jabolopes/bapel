@@ -1,6 +1,6 @@
 in "tests/testdata/in/returns_bad2.in" in lines 4-16:
 expected type i8; got i32
-  unifying ^28 and i32
+  unifying i8 and i32
   inferring return y
   inferring {
   return y

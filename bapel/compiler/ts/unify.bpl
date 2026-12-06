@@ -299,7 +299,6 @@ fn unify_impl(
             let err: String = String::from_view "mismatch in function types: ";
             err.append (e1s.view ());
             return Result::err [bool, String] err;
-            ()
           }
         }
         match unify_impl (ctx, state, la.arg.get (), ra.arg.get (), assumed) {
@@ -308,7 +307,6 @@ fn unify_impl(
             let err: String = String::from_view "mismatch in argument types: ";
             err.append (e2s.view ());
             return Result::err [bool, String] err;
-            ()
           }
         }
         return Result::ok [bool, String] true;
@@ -324,7 +322,6 @@ fn unify_impl(
             let err: String = String::from_view "mismatch in array element types: ";
             err.append (e1s.view ());
             return Result::err [bool, String] err;
-            ()
           }
         }
         if la.size != ra.size {
