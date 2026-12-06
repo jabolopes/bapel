@@ -140,7 +140,7 @@ fn sort_decls_by_id(decls: &Vector IrDecl) -> Vector IrDecl {
   res
 }
 
-fn topo_sort_alias_decls(decls: &Vector IrDecl) -> (Optional String, Vector IrDecl) {
+fn topo_sort_alias_decls(decls: &Vector IrDecl) -> Result (Vector IrDecl) String {
   let n: i64 = decls.size ();
   let name_to_id: Map String i64 = Map::mk [String, i64] ();
   let i: i64 = 0;
@@ -221,12 +221,12 @@ fn topo_sort_alias_decls(decls: &Vector IrDecl) -> (Optional String, Vector IrDe
   }
 
   if sorted.size () != n {
-    return (Optional::make_optional [String] (String::from_view "cyclic dependency between type declarations"), sorted);
+    return Result::err [Vector IrDecl, String] (String::from_view "cyclic dependency between type declarations");
   }
-  (Optional::none [String] (), sorted)
+  Result::ok [Vector IrDecl, String] sorted
 }
 
-pub fn comp_topo_sort_decls(decls: &Vector IrDecl) -> (Optional String, Vector IrDecl) {
+fn topo_sort_decls_res(decls: &Vector IrDecl) -> Result (Vector IrDecl) String {
   let name_decls: Vector IrDecl = Vector::mk [IrDecl] ();
   let alias_decls: Vector IrDecl = Vector::mk [IrDecl] ();
   let trait_decls: Vector IrDecl = Vector::mk [IrDecl] ();
@@ -252,23 +252,27 @@ pub fn comp_topo_sort_decls(decls: &Vector IrDecl) -> (Optional String, Vector I
   let s_terms: Vector IrDecl = sort_decls_by_id (&term_decls);
   let s_impls: Vector IrDecl = sort_decls_by_id (&impl_decls);
 
-  let alias_res: (Optional String, Vector IrDecl) = topo_sort_alias_decls (&alias_decls);
-  if alias_res.0.has_value () {
-    return alias_res;
-  }
+  let sorted_aliases: Vector IrDecl = topo_sort_alias_decls (&alias_decls)?;
 
   let out: Vector IrDecl = Vector::mk [IrDecl] ();
   let a: i64 = 0;
   for a < s_names.size () { out.push_back (s_names.get a); a <- a + 1; }
   let b: i64 = 0;
-  for b < alias_res.1.size () { out.push_back (alias_res.1.get b); b <- b + 1; }
+  for b < sorted_aliases.size () { out.push_back (sorted_aliases.get b); b <- b + 1; }
   let c: i64 = 0;
   for c < s_traits.size () { out.push_back (s_traits.get c); c <- c + 1; }
   let e: i64 = 0;
   for e < s_terms.size () { out.push_back (s_terms.get e); e <- e + 1; }
   let f: i64 = 0;
   for f < s_impls.size () { out.push_back (s_impls.get f); f <- f + 1; }
-  (Optional::none [String] (), out)
+  Result::ok [Vector IrDecl, String] out
+}
+
+pub fn comp_topo_sort_decls(decls: &Vector IrDecl) -> (Optional String, Vector IrDecl) {
+  match topo_sort_decls_res decls {
+    ok sorted => (Optional::none [String] (), sorted),
+    err msg => (Optional::make_optional [String] msg, Vector::mk [IrDecl] ())
+  }
 }
 
 fn finalize_decls(decls: &Vector IrDecl) -> (Optional String, Vector IrDecl) {
