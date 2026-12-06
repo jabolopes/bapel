@@ -350,5 +350,46 @@ As new expression forms (such as postfix `?`) are added to `cpp_parser/bapel.g4`
 
 - Add a dedicated parser golden test (e.g., `tests/testdata/in/precedence.in`) that lists representative expressions across all precedence tiers side-by-side with their fully parenthesized parsed output, serving as both a human-readable precedence reference and a regression test for `bapel.g4`.
 
+---
+
+## 24. Auto-Generated Inherent Constructor Methods for Variant Tags
+
+**Status:** Proposed.
+
+### Problem
+
+Constructing variant values currently requires repeating the full variant type at every site:
+```bpl
+variant { (Result i64 String) ok = 42 }
+variant { ErrorCode not_found = () }
+```
+This forces types like `Result` to manually write boilerplate `ok`/`err` constructor methods in an `impl` block.
+
+### Proposed Design
+
+- For every named `variant` type alias (e.g. `type Result ['t, 'e] = variant { ok 't, err 'e }`, `type ErrorCode = variant { ok (), not_found (), ... }`), automatically generate inherent constructor methods for each tag (`Result::ok`, `Result::err`, `ErrorCode::not_found`, etc.).
+- Allow explicit user-defined inherent methods with the same name to override (or reject with a clear duplicate-method diagnostic).
+- Combines naturally with Section 20 (bidirectional constructor type-argument inference) so `Result::ok 42` works without explicit `[i64, String]`.
+
+---
+
+## 25. Unify Core IR Control Flow with Direct Style + Join Points
+
+**Status:** Proposed.
+
+### Problem
+
+Core IR (`IrTermData`) currently has separate term variants for each control-flow construct (`for_t`, `break_t`, `continue_t`, `return_t`, `try_t`), each requiring special-case handling across typechecking, solving, hoisting, and C++ codegen.
+
+### Proposed Design
+
+- Adopt **Direct Style + Join Points** (as in GHC Core — Maurer et al., *"Compiling without Continuations"*, PLDI 2017):
+  - `join j(x: T) = body in expr` (and recursive `join rec`) defines a local tail-only join point.
+  - `jump j(val)` transfers control to an enclosing join point `j` with `val` (never returning to the jump site).
+- Desugar `return`, `for`, `break`, `continue`, `?`, labeled loops, and `break value` into `join`/`jump`.
+- Lower `join`/`jump` directly to C++ local variables + `goto` labels (or `while (true)` for recursive joins) with zero closure allocation and full C++ RAII/destructor safety (since jumps only exit inner scopes).
+
+
+
 
 
