@@ -188,6 +188,8 @@ pub fn print_type(p: &CppPrinter, typ: &IrType) -> () {
       let fun: IrType = typ.app_fun ();
       print_type (p, &fun);
       let args: Vector IrType = typ.app_args ();
+      let old_pos: Position = (*p).position;
+      Ptr::set (p, set (*p) { position = variant { Position bind_position = () } });
       p.write "<";
       let n: i64 = args.size ();
       let i: i64 = 0;
@@ -198,6 +200,7 @@ pub fn print_type(p: &CppPrinter, typ: &IrType) -> () {
         i <- i + 1;
       }
       p.write ">";
+      Ptr::set (p, set (*p) { position = old_pos });
     },
     array_t arr => {
       p.write "std::array<";

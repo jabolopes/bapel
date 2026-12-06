@@ -42,6 +42,45 @@ fn print_types_bind(p: &CppPrinter, types: &Vector IrType) -> () {
   Ptr::set (p, set (*p) { position = old_pos });
 }
 
+fn callee_expects_single_param(id: &IrTerm) -> bool {
+  if !((*id).typ.has_value ()) {
+    return false;
+  }
+  let t: IrType = (*id).typ.get_value ();
+  let body: IrType = t.forall_body ();
+  match body.data {
+    fun_t fn_t => {
+      let arg_t: &IrType = fn_t.arg.get ();
+      match (*arg_t).data {
+        tuple_t _ => false,
+        _ => true
+      }
+    },
+    _ => false
+  }
+}
+
+fn print_arg_terms_for_callee(p: &CppPrinter, id: &IrTerm, arg: &IrTerm) -> () {
+  match (*arg).data {
+    tuple_t elems => {
+      let n: i64 = elems.size ();
+      if n == 0 && callee_expects_single_param id {
+        p.write "std::monostate()";
+        return ();
+      }
+      let i: i64 = 0;
+      for i < n {
+        if i > 0 { p.write ", "; }
+        let e: IrTerm = elems.get i;
+        print_term (p, &e);
+        i <- i + 1;
+      }
+      ()
+    },
+    _ => print_term (p, arg)
+  }
+}
+
 fn print_arg_terms(p: &CppPrinter, arg: &IrTerm) -> () {
   match (*arg).data {
     tuple_t elems => {
@@ -197,7 +236,7 @@ pub fn print_app_term_term(p: &CppPrinter, term: &IrTerm) -> () {
           p.write ">::";
           p.write_str (&method_name);
           p.write "(";
-          print_arg_terms (p, &arg);
+          print_arg_terms_for_callee (p, &id, &arg);
           p.write ")";
           return ();
         }
@@ -236,7 +275,7 @@ pub fn print_app_term_term(p: &CppPrinter, term: &IrTerm) -> () {
                 p.write ">";
               }
               p.write "(";
-              print_arg_terms (p, &arg);
+              print_arg_terms_for_callee (p, &id, &arg);
               p.write ")";
               return ();
             }
@@ -259,7 +298,7 @@ pub fn print_app_term_term(p: &CppPrinter, term: &IrTerm) -> () {
     _ => ()
   }
   p.write "(";
-  print_arg_terms (p, &arg);
+  print_arg_terms_for_callee (p, &id, &arg);
   p.write ")";
 }
 
