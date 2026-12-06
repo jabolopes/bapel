@@ -84,23 +84,25 @@ fn check_function_in_ctx(
   ctx: &Context,
   options: &TypecheckOptions,
   fn_val: &IrFunction
-) -> (Optional String, IrFunction, Context) {
+) -> Result (IrFunction, Context) String {
   let ri: (Optional String, IrFunction, Context) = infer_function (ctx, fn_val);
   if ri.0.has_value () {
     let e: String = (*fn_val).pos.to_string ();
     e.append ":\n";
     let msg: String = ri.0.get_value ();
     e.append (msg.view ());
-    return (Optional::make_optional [String] e, ri.1, ri.2);
+    return Result::err [(IrFunction, Context), String] e;
   }
   if (*options).skip_term_typechecker {
-    return ri;
+    let pair: (IrFunction, Context) = (ri.1, ri.2);
+    return Result::ok [(IrFunction, Context), String] pair;
   }
   let rt: (Optional String, Context) = typecheck_function (ctx, &(ri.1));
   if rt.0.has_value () {
-    return (rt.0, ri.1, rt.1);
+    return Result::err [(IrFunction, Context), String] (rt.0.get_value ());
   }
-  (Optional::none [String] (), ri.1, rt.1)
+  let pair: (IrFunction, Context) = (ri.1, rt.1);
+  Result::ok [(IrFunction, Context), String] pair
 }
 
 fn check_trait_impl_in_ctx(
@@ -108,14 +110,14 @@ fn check_trait_impl_in_ctx(
   options: &TypecheckOptions,
   local_types: &Map String bool,
   ti: &IrTraitImpl
-) -> (Optional String, IrTraitImpl) {
+) -> Result IrTraitImpl String {
   let base_type: String = (*ti).type_name.base_name ();
   if base_type.empty () {
     let err: String = (*ti).pos.to_string ();
     err.append ": invalid type in impl: ";
     let ts: String = (*ti).type_name.to_string ();
     err.append (ts.view ());
-    return (Optional::make_optional [String] err, *ti);
+    return Result::err [IrTraitImpl, String] err;
   }
   let bv: StringView = base_type.view ();
   if !(local_types.contains (&base_type)) && bv != "Ptr" && bv != "StringView" {
@@ -123,7 +125,7 @@ fn check_trait_impl_in_ctx(
     err.append ": coherence violation: cannot implement trait for foreign type \"";
     err.append bv;
     err.append "\"";
-    return (Optional::make_optional [String] err, *ti);
+    return Result::err [IrTraitImpl, String] err;
   }
 
   let method_ctx: Context = *ctx;
@@ -144,21 +146,13 @@ fn check_trait_impl_in_ctx(
     let new_methods: Vector IrFunction = Vector::mk [IrFunction] ();
     let mn: i64 = (*ti).methods.size ();
     let mi: i64 = 0;
-    let err: Optional String = Optional::none [String] ();
-    for mi < mn && !(err.has_value ()) {
+    for mi < mn {
       let m: IrFunction = (*ti).methods.get mi;
-      let r: (Optional String, IrFunction, Context) = check_function_in_ctx (&method_ctx, options, &m);
-      if r.0.has_value () {
-        err <- r.0;
-      } else {
-        new_methods.push_back r.1;
-      }
+      let r: (IrFunction, Context) = check_function_in_ctx (&method_ctx, options, &m)?;
+      new_methods.push_back r.0;
       mi <- mi + 1;
     }
-    if err.has_value () {
-      return (err, *ti);
-    }
-    return (Optional::none [String] (), set (*ti) { methods = new_methods });
+    return Result::ok [IrTraitImpl, String] (set (*ti) { methods = new_methods });
   }
 
   let trait_name: String = (*ti).trait_type.base_name ();
@@ -167,7 +161,7 @@ fn check_trait_impl_in_ctx(
     let err: String = String::from_view "trait \"";
     err.append (trait_name.view ());
     err.append "\" not found";
-    return (Optional::make_optional [String] err, *ti);
+    return Result::err [IrTraitImpl, String] err;
   }
   let tr: TraitBindData = opt_tr.get_value ();
 
@@ -184,10 +178,9 @@ fn check_trait_impl_in_ctx(
   let trait_args: Vector IrType = (*ti).trait_type.app_args ();
   let self_var: String = String::from_view "Self";
 
-  let err: Optional String = Optional::none [String] ();
   let tmn: i64 = tr.methods.size ();
   let tmi: i64 = 0;
-  for tmi < tmn && !(err.has_value ()) {
+  for tmi < tmn {
     let tm: IrSignature = tr.methods.get tmi;
     let opt_idx: Optional i64 = impl_by_name.get (&(tm.id));
     if !(opt_idx.has_value ()) {
@@ -199,77 +192,68 @@ fn check_trait_impl_in_ctx(
       e.append " is not implemented for ";
       let tns: String = (*ti).type_name.to_string ();
       e.append (tns.view ());
-      err <- Optional::make_optional [String] e;
-    } else {
-      let idx: i64 = opt_idx.get_value ();
-      let impl_m: IrFunction = new_methods.get idx;
-
-      let exp_args: Vector IrType = Vector::mk [IrType] ();
-      let ean: i64 = tm.args.size ();
-      let eai: i64 = 0;
-      for eai < ean {
-        let a: FunctionArg = tm.args.get eai;
-        let st: IrType = IrType::substitute_var (&(a.typ), &self_var, &((*ti).type_name));
-        let k: i64 = 0;
-        for k < tr.type_params.size () && k < trait_args.size () {
-          let tp: TypeParam IrType = tr.type_params.get k;
-          let ta: IrType = trait_args.get k;
-          st <- IrType::substitute_var (&st, &(tp.var), &ta);
-          k <- k + 1;
-        }
-        exp_args.push_back st;
-        eai <- eai + 1;
-      }
-      let exp_ret: IrType = IrType::substitute_var (&(tm.ret_type), &self_var, &((*ti).type_name));
-      let rk: i64 = 0;
-      for rk < tr.type_params.size () && rk < trait_args.size () {
-        let tp: TypeParam IrType = tr.type_params.get rk;
-        let ta: IrType = trait_args.get rk;
-        exp_ret <- IrType::substitute_var (&exp_ret, &(tp.var), &ta);
-        rk <- rk + 1;
-      }
-      let exp_arg_t: IrType = if ean == 1 { exp_args.get 0 } else { IrType::new_tuple exp_args };
-      let exp_type: IrType = IrType::new_fun (exp_arg_t, exp_ret);
-
-      let act_args: Vector IrType = Vector::mk [IrType] ();
-      let aan: i64 = impl_m.args.size ();
-      let aai: i64 = 0;
-      for aai < aan {
-        let a: FunctionArg = impl_m.args.get aai;
-        act_args.push_back a.typ;
-        aai <- aai + 1;
-      }
-      let act_arg_t: IrType = if aan == 1 { act_args.get 0 } else { IrType::new_tuple act_args };
-      let act_type: IrType = IrType::new_fun (act_arg_t, impl_m.ret_type);
-
-      let sub1: Optional String = subtype (&method_ctx, &exp_type, &act_type);
-      let sub2: Optional String = subtype (&method_ctx, &act_type, &exp_type);
-      if sub1.has_value () || sub2.has_value () {
-        let e: String = String::from_view "method \"";
-        e.append (impl_m.id.view ());
-        e.append "\" has type ";
-        let as1: String = act_type.to_string ();
-        e.append (as1.view ());
-        e.append " that does not match trait signature ";
-        let es1: String = exp_type.to_string ();
-        e.append (es1.view ());
-        err <- Optional::make_optional [String] e;
-      } else {
-        let r: (Optional String, IrFunction, Context) = check_function_in_ctx (&method_ctx, options, &impl_m);
-        if r.0.has_value () {
-          err <- r.0;
-        } else {
-          new_methods.set_at (idx, r.1);
-        }
-      }
+      return Result::err [IrTraitImpl, String] e;
     }
+    let idx: i64 = opt_idx.get_value ();
+    let impl_m: IrFunction = new_methods.get idx;
+
+    let exp_args: Vector IrType = Vector::mk [IrType] ();
+    let ean: i64 = tm.args.size ();
+    let eai: i64 = 0;
+    for eai < ean {
+      let a: FunctionArg = tm.args.get eai;
+      let st: IrType = IrType::substitute_var (&(a.typ), &self_var, &((*ti).type_name));
+      let k: i64 = 0;
+      for k < tr.type_params.size () && k < trait_args.size () {
+        let tp: TypeParam IrType = tr.type_params.get k;
+        let ta: IrType = trait_args.get k;
+        st <- IrType::substitute_var (&st, &(tp.var), &ta);
+        k <- k + 1;
+      }
+      exp_args.push_back st;
+      eai <- eai + 1;
+    }
+    let exp_ret: IrType = IrType::substitute_var (&(tm.ret_type), &self_var, &((*ti).type_name));
+    let rk: i64 = 0;
+    for rk < tr.type_params.size () && rk < trait_args.size () {
+      let tp: TypeParam IrType = tr.type_params.get rk;
+      let ta: IrType = trait_args.get rk;
+      exp_ret <- IrType::substitute_var (&exp_ret, &(tp.var), &ta);
+      rk <- rk + 1;
+    }
+    let exp_arg_t: IrType = if ean == 1 { exp_args.get 0 } else { IrType::new_tuple exp_args };
+    let exp_type: IrType = IrType::new_fun (exp_arg_t, exp_ret);
+
+    let act_args: Vector IrType = Vector::mk [IrType] ();
+    let aan: i64 = impl_m.args.size ();
+    let aai: i64 = 0;
+    for aai < aan {
+      let a: FunctionArg = impl_m.args.get aai;
+      act_args.push_back a.typ;
+      aai <- aai + 1;
+    }
+    let act_arg_t: IrType = if aan == 1 { act_args.get 0 } else { IrType::new_tuple act_args };
+    let act_type: IrType = IrType::new_fun (act_arg_t, impl_m.ret_type);
+
+    let sub1: Optional String = subtype (&method_ctx, &exp_type, &act_type);
+    let sub2: Optional String = subtype (&method_ctx, &act_type, &exp_type);
+    if sub1.has_value () || sub2.has_value () {
+      let e: String = String::from_view "method \"";
+      e.append (impl_m.id.view ());
+      e.append "\" has type ";
+      let as1: String = act_type.to_string ();
+      e.append (as1.view ());
+      e.append " that does not match trait signature ";
+      let es1: String = exp_type.to_string ();
+      e.append (es1.view ());
+      return Result::err [IrTraitImpl, String] e;
+    }
+    let r: (IrFunction, Context) = check_function_in_ctx (&method_ctx, options, &impl_m)?;
+    new_methods.set_at (idx, r.0);
     tmi <- tmi + 1;
   }
 
-  if err.has_value () {
-    return (err, *ti);
-  }
-  (Optional::none [String] (), set (*ti) { methods = new_methods })
+  Result::ok [IrTraitImpl, String] (set (*ti) { methods = new_methods })
 }
 
 pub fn typecheck_module(
@@ -569,12 +553,17 @@ pub fn typecheck_module(
         } else {
           let st: SymbolStatus = struct { sym_decl = d, declared = was_declared, defined = true };
           symbols.insert (id, st);
-          let r: (Optional String, IrFunction, Context) = check_function_in_ctx (&ctx, &options, &fn_val);
-          if r.0.has_value () {
-            err <- r.0;
-          } else {
-            ctx <- r.2;
-            out_functions.push_back r.1;
+          let r: Result (IrFunction, Context) String = check_function_in_ctx (&ctx, &options, &fn_val);
+          match r {
+            ok pair => {
+              ctx <- pair.1;
+              out_functions.push_back pair.0;
+              ()
+            },
+            err msg => {
+              err <- Optional::make_optional [String] msg;
+              ()
+            }
           }
         }
         fni <- fni + 1;
@@ -584,11 +573,16 @@ pub fn typecheck_module(
       let tii: i64 = 0;
       for tii < tin && !(err.has_value ()) {
         let ti: IrTraitImpl = f.trait_impls.get tii;
-        let r: (Optional String, IrTraitImpl) = check_trait_impl_in_ctx (&ctx, &options, &local_types, &ti);
-        if r.0.has_value () {
-          err <- r.0;
-        } else {
-          out_trait_impls.push_back r.1;
+        let r: Result IrTraitImpl String = check_trait_impl_in_ctx (&ctx, &options, &local_types, &ti);
+        match r {
+          ok checked_ti => {
+            out_trait_impls.push_back checked_ti;
+            ()
+          },
+          err msg => {
+            err <- Optional::make_optional [String] msg;
+            ()
+          }
         }
         tii <- tii + 1;
       }
