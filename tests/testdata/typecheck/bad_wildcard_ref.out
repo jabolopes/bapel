@@ -1,0 +1,7 @@
+in "tests/testdata/in/bad_wildcard_ref.in" in lines 4-7:
+term variable "_" is undefined
+  inferring _
+  inferring {
+  let _: i64 = 1
+  _
+}

@@ -499,7 +499,11 @@ fn infer_term_impl(
         }
         let raw_vt: IrType = val_term.typ.get_value ();
         let var_type: IrType = predicate_type (ctx, &raw_vt);
-        let next_ctx: Context = ctx.add_bind_unchecked (Binding::new_term_def (c.var, var_type));
+        let next_ctx: Context = if c.var.view () == "_" {
+          *ctx
+        } else {
+          ctx.add_bind_unchecked (Binding::new_term_def (c.var, var_type))
+        };
         let _u: Optional String = unify (&next_ctx, state, evar, &var_type);
         let out: IrTerm = IrTerm::new_let (
           c.var,
@@ -511,7 +515,11 @@ fn infer_term_impl(
         return (Optional::none [String] (), out, next_ctx);
       }
       let var_type: IrType = c.var_type.get_value ();
-      let next_ctx: Context = ctx.add_bind_unchecked (Binding::new_term_def (c.var, var_type));
+      let next_ctx: Context = if c.var.view () == "_" {
+        *ctx
+      } else {
+        ctx.add_bind_unchecked (Binding::new_term_def (c.var, var_type))
+      };
       let opt_vt: Optional IrType = Optional::make_optional [IrType] var_type;
       let rv: (Optional String, IrTerm, Context) = infer_term (&next_ctx, state, expect_returns, c.value.get (), false, &opt_vt);
       if rv.0.has_value () { return (rv.0, *term, next_ctx); }

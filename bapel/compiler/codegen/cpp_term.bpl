@@ -306,6 +306,20 @@ pub fn print_let_term(p: &CppPrinter, term: &IrTerm) -> () {
   match (*term).data {
     let_t c => {
       let val_term: &IrTerm = c.value.get ();
+      if c.var.view () == "_" {
+        if is_cpp_statement val_term {
+          let old_dest: String = (*p).var_destination;
+          let old_last: bool = (*p).last_term;
+          Ptr::set (p, set (*p) { var_destination = String::from_view "", last_term = false });
+          print_term (p, val_term);
+          Ptr::set (p, set (*p) { var_destination = old_dest, last_term = old_last });
+        } else {
+          p.write "(void)(";
+          print_term (p, val_term);
+          p.write ")";
+        }
+        return ();
+      }
       let auto_flag: bool = is_type_abs_term val_term;
       let old_auto: bool = (*p).auto_type;
       let old_pos: Position = (*p).position;

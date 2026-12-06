@@ -119,8 +119,8 @@ fn typecheck_term_impl(
 ) -> Result Context String {
   match (*term).data {
     app_term c => {
-      let _1: Context = typecheck_term_res (ctx, expect_returns, c.fun.get ())?;
-      let _2: Context = typecheck_term_res (ctx, expect_returns, c.arg.get ())?;
+      typecheck_term_res (ctx, expect_returns, c.fun.get ())?;
+      typecheck_term_res (ctx, expect_returns, c.arg.get ())?;
       let fun_ptr: &IrTerm = c.fun.get ();
       if !((*fun_ptr).typ.has_value ()) {
         return Result::err [Context, String] (String::from_view "expected term to have function type");
@@ -376,14 +376,19 @@ fn typecheck_term_impl(
         }
       }
 
-      if ctx.contains_term_def_in_scope (&(c.var)) {
+      let is_wildcard: bool = c.var.view () == "_";
+      if !is_wildcard && ctx.contains_term_def_in_scope (&(c.var)) {
         let err: String = String::from_view "Context is not wellformed: term \"";
         err.append (c.var.view ());
         err.append "\" is already defined";
         return Result::err [Context, String] err;
       }
 
-      let next_ctx: Context = ctx.add_bind_unchecked (Binding::new_term_def (c.var, var_type));
+      let next_ctx: Context = if is_wildcard {
+        *ctx
+      } else {
+        ctx.add_bind_unchecked (Binding::new_term_def (c.var, var_type))
+      };
       let _: Context = typecheck_term_res (&next_ctx, expect_returns, val_ptr)?;
 
       if (*val_ptr).typ.has_value () && c.var_type.has_value () {

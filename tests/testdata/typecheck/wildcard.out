@@ -1,0 +1,88 @@
+module wildcard
+
+imports {
+  bapel.core "bapel/core.bpl"
+}
+
+importDecls {
+  /* bapel.core:1 */ pub type Ptr :: ∗ -> ∗
+  /* bapel.core:1 */ pub type core::AbsPoint
+  /* bapel.core:1 */ pub type core::Point = struct{x: i32, y: i32}
+  /* bapel.core:61-79 */ pub type ErrorCode = variant{ok (), cancelled (), unknown (), invalid_argument (), deadline_exceeded (), not_found (), already_exists (), permission_denied (), resource_exhausted (), failed_precondition (), aborted (), out_of_range (), unimplemented (), internal (), unavailable (), data_loss (), unauthenticated ()}
+  /* bapel.core:11-14 */ pub type Result :: ∗ -> ∗ -> ∗ = fun (t) (fun (e) (variant{ok 't, err 'e}))
+  /* bapel.core:105-107 */ pub trait Error {
+  fn error_code(self: Ptr 'Self) -> ErrorCode
+}
+  /* bapel.core:1 */ pub Ptr::get: forall ['a] Ptr 'a -> 'a
+  /* bapel.core:1 */ pub Ptr::mk: forall ['a] 'a -> Ptr 'a
+  /* bapel.core:1 */ pub Ptr::set: forall ['a] (Ptr 'a, 'a) -> ()
+  /* bapel.core:1 */ pub arr::get: forall ['a] (['a, 10], i64) -> 'a
+  /* bapel.core:1 */ pub arr::mk: forall ['a] () -> ['a, 10]
+  /* bapel.core:1 */ pub arr::set: forall ['a] (['a, 10], i64, 'a) -> ()
+  /* bapel.core:1 */ pub core::abs: forall ['a] 'a -> 'a
+  /* bapel.core:1 */ pub core::absPointX: core::AbsPoint -> i32
+  /* bapel.core:1 */ pub core::eprint: forall ['a] 'a -> ()
+  /* bapel.core:1 */ pub core::i16_to_i32: i16 -> i32
+  /* bapel.core:1 */ pub core::i16_to_i64: i16 -> i64
+  /* bapel.core:1 */ pub core::i32_to_i64: i32 -> i64
+  /* bapel.core:1 */ pub core::i64_to_i32: i64 -> i32
+  /* bapel.core:1 */ pub core::i8_to_i32: i8 -> i32
+  /* bapel.core:1 */ pub core::i8_to_i64: i8 -> i64
+  /* bapel.core:1 */ pub core::mkAbsPoint: () -> core::AbsPoint
+  /* bapel.core:1 */ pub core::noopAbsPoint: core::AbsPoint -> ()
+  /* bapel.core:1 */ pub core::noopPoint: core::Point -> ()
+  /* bapel.core:1 */ pub core::print: forall ['a] 'a -> ()
+  /* bapel.core:1 */ pub core::squareRoot: f32 -> f32
+  /* bapel.core:1 */ pub core::time: () -> (i64, i64)
+  /* bapel.core:109-116 */ impl ['t, 'e] Error for Result 't 'e {
+  fn error_code(self: Ptr (Result 't 'e)) -> ErrorCode
+}
+  /* bapel.core:81-103 */ impl ErrorCode {
+  fn to_i32(self: Ptr ErrorCode) -> i32
+}
+  /* bapel.core:16-59 */ impl ['t, 'e] Result 't 'e {
+  fn ok(val: 't) -> Result 't 'e
+  fn err(err_val: 'e) -> Result 't 'e
+  fn is_ok(self: Ptr (Result 't 'e)) -> bool
+  fn is_err(self: Ptr (Result 't 'e)) -> bool
+  fn unwrap_or(self: Ptr (Result 't 'e), default_val: 't) -> 't
+  fn map ['u](self: Ptr (Result 't 'e), func: 't -> 'u) -> Result 'u 'e
+  fn map_err ['f](self: Ptr (Result 't 'e), func: 'e -> 'f) -> Result 't 'f
+  fn and_then ['u](self: Ptr (Result 't 'e), func: 't -> Result 'u 'e) -> Result 'u 'e
+}
+}
+
+decls {
+  /* tests/testdata/in/wildcard.in:7-9 */ pub make_ok: i64 -> Result i64 i32
+  /* tests/testdata/in/wildcard.in:11-17 */ pub multiple_wildcards: i64 -> i64
+  /* tests/testdata/in/wildcard.in:19-24 */ pub wildcard_with_try: i64 -> Result i64 i32
+}
+
+functions {
+  /* tests/testdata/in/wildcard.in:7-9 */pub fn make_ok(x: i64) -> Result i64 i32 {
+  (((Result::ok:(forall ['a, 'b] 'a -> Result 'a 'b) [i64]):(forall ['a] i64 -> Result i64 'a) [i32]):(i64 -> Result i64 i32) x:i64):(Result i64 i32)
+}:(Result i64 i32)
+  /* tests/testdata/in/wildcard.in:11-17 */pub fn multiple_wildcards(x: i64) -> i64 {
+  (let _: i64 = ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (x:i64, (1:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64):i64
+  (let _: i64 = ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (x:i64, (2:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64):i64
+  (let _: bool = ((>:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (x:i64, (0:(forall ['a] 'a) [i64]):i64):(i64, i64)):bool):bool
+  (let _: i64 = ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [i64]):((bool, i64, i64) -> i64) (((>:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (x:i64, (0:(forall ['a] 'a) [i64]):i64):(i64, i64)):bool, {
+    x:i64
+  }:i64, {
+    (0:(forall ['a] 'a) [i64]):i64
+  }:i64):(bool, i64, i64)):i64):i64
+  x:i64
+}:i64
+  /* tests/testdata/in/wildcard.in:19-24 */pub fn wildcard_with_try(x: i64) -> Result i64 i32 {
+  (let _: i64 = (case (make_ok:(i64 -> Result i64 i32) x:i64):(Result i64 i32) {
+      ok __try_v -> __try_v:i64
+      err __try_e -> (return (variant{(Result i64 i32) err = __try_e:i32}):(Result i64 i32)):(Result i64 i32)}):i64):i64
+  (let _: i64 = (case (make_ok:(i64 -> Result i64 i32) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (x:i64, (1:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64)):(Result i64 i32) {
+      ok __try_v -> __try_v:i64
+      err __try_e -> (return (variant{(Result i64 i32) err = __try_e:i32}):(Result i64 i32)):(Result i64 i32)}):i64):i64
+  (case (make_ok:(i64 -> Result i64 i32) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (x:i64, (2:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64)):(Result i64 i32) {
+      ok __try_v -> __try_v:i64
+      err __try_e -> (return (variant{(Result i64 i32) err = __try_e:i32}):(Result i64 i32)):(Result i64 i32)}):i64
+  (((Result::ok:(forall ['a, 'b] 'a -> Result 'a 'b) [i64]):(forall ['a] i64 -> Result i64 'a) [i32]):(i64 -> Result i64 i32) x:i64):(Result i64 i32)
+}:(Result i64 i32)
+}
