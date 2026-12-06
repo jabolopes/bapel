@@ -171,7 +171,7 @@ fn unify_impl(
   left: &IrType,
   right: &IrType,
   assumed: &Vector TypePair
-) -> Optional String {
+) -> Result bool String {
   if state.is_assigned left {
     let sol: IrType = state.get_solution left;
     return unify_impl (ctx, state, &sol, right, assumed);
@@ -184,7 +184,7 @@ fn unify_impl(
   match (*left).data {
     exist_var_t lid => match (*right).data {
       exist_var_t rid => {
-        if lid == rid { return Optional::none [String] (); }
+        if lid == rid { return Result::ok [bool, String] true; }
       },
       _ => ()
     },
@@ -193,19 +193,19 @@ fn unify_impl(
 
   if state.is_unassigned left && UnificationState::can_assign (left, right) {
     state.solve_evar (left, *right);
-    return Optional::none [String] ();
+    return Result::ok [bool, String] true;
   }
   if state.is_unassigned right && UnificationState::can_assign (right, left) {
     state.solve_evar (right, *left);
-    return Optional::none [String] ();
+    return Result::ok [bool, String] true;
   }
 
   if left.equals right {
-    return Optional::none [String] ();
+    return Result::ok [bool, String] true;
   }
 
   if is_assumed (assumed, left, right) {
-    return Optional::none [String] ();
+    return Result::ok [bool, String] true;
   }
 
   match (*right).data {
@@ -239,17 +239,17 @@ fn unify_impl(
         let body: IrType = res.2;
         let fresh_v: IrType = IrType::new_var tp.var;
         let right_body: IrType = IrType::substitute_var (rm.body.get (), &(rm.var), &fresh_v);
-        let err: Optional String = unify_impl (&new_ctx, state, &body, &right_body, assumed);
+        let r: Result bool String = unify_impl (&new_ctx, state, &body, &right_body, assumed);
         assumed.pop_back ();
-        return err;
+        return r;
         ()
       },
       _ => {
         assumed.push_back (struct { left = *left, right = *right });
         let unfolded: IrType = unfold_mu_type left;
-        let err: Optional String = unify_impl (ctx, state, &unfolded, right, assumed);
+        let r: Result bool String = unify_impl (ctx, state, &unfolded, right, assumed);
         assumed.pop_back ();
-        return err;
+        return r;
         ()
       }
     },
@@ -260,9 +260,9 @@ fn unify_impl(
     mu_t _ => {
       assumed.push_back (struct { left = *left, right = *right });
       let unfolded: IrType = unfold_mu_type right;
-      let err: Optional String = unify_impl (ctx, state, left, &unfolded, assumed);
+      let r: Result bool String = unify_impl (ctx, state, left, &unfolded, assumed);
       assumed.pop_back ();
-      return err;
+      return r;
       ()
     },
     _ => ()
@@ -293,33 +293,39 @@ fn unify_impl(
   match (*left).data {
     app_t la => match (*right).data {
       app_t ra => {
-        let e1: Optional String = unify_impl (ctx, state, la.fun.get (), ra.fun.get (), assumed);
-        if e1.has_value () {
-          let err: String = String::from_view "mismatch in function types: ";
-          let e1s: String = e1.get_value ();
-          err.append (e1s.view ());
-          return Optional::make_optional [String] err;
+        match unify_impl (ctx, state, la.fun.get (), ra.fun.get (), assumed) {
+          ok _ => (),
+          err e1s => {
+            let err: String = String::from_view "mismatch in function types: ";
+            err.append (e1s.view ());
+            return Result::err [bool, String] err;
+            ()
+          }
         }
-        let e2: Optional String = unify_impl (ctx, state, la.arg.get (), ra.arg.get (), assumed);
-        if e2.has_value () {
-          let err: String = String::from_view "mismatch in argument types: ";
-          let e2s: String = e2.get_value ();
-          err.append (e2s.view ());
-          return Optional::make_optional [String] err;
+        match unify_impl (ctx, state, la.arg.get (), ra.arg.get (), assumed) {
+          ok _ => (),
+          err e2s => {
+            let err: String = String::from_view "mismatch in argument types: ";
+            err.append (e2s.view ());
+            return Result::err [bool, String] err;
+            ()
+          }
         }
-        return Optional::none [String] ();
+        return Result::ok [bool, String] true;
         ()
       },
       _ => ()
     },
     array_t la => match (*right).data {
       array_t ra => {
-        let e1: Optional String = unify_impl (ctx, state, la.elem.get (), ra.elem.get (), assumed);
-        if e1.has_value () {
-          let err: String = String::from_view "mismatch in array element types: ";
-          let e1s: String = e1.get_value ();
-          err.append (e1s.view ());
-          return Optional::make_optional [String] err;
+        match unify_impl (ctx, state, la.elem.get (), ra.elem.get (), assumed) {
+          ok _ => (),
+          err e1s => {
+            let err: String = String::from_view "mismatch in array element types: ";
+            err.append (e1s.view ());
+            return Result::err [bool, String] err;
+            ()
+          }
         }
         if la.size != ra.size {
           let err: String = String::from_view "expected array with ";
@@ -329,9 +335,9 @@ fn unify_impl(
           let rs: String = i64_to_string ra.size;
           err.append (rs.view ());
           err.append " elements";
-          return Optional::make_optional [String] err;
+          return Result::err [bool, String] err;
         }
-        return Optional::none [String] ();
+        return Result::ok [bool, String] true;
         ()
       },
       _ => ()
@@ -351,8 +357,7 @@ fn unify_impl(
     },
     fun_t lf => match (*right).data {
       fun_t rf => {
-        let e1: Optional String = unify_impl (ctx, state, lf.arg.get (), rf.arg.get (), assumed);
-        if e1.has_value () { return e1; }
+        let _: bool = unify_impl (ctx, state, lf.arg.get (), rf.arg.get (), assumed)?;
         return unify_impl (ctx, state, lf.ret.get (), rf.ret.get (), assumed);
         ()
       },
@@ -363,14 +368,13 @@ fn unify_impl(
         if same_named_ids (&lf, &rf) {
           let n: i64 = lf.size ();
           let i: i64 = 0;
-          let err: Optional String = Optional::none [String] ();
-          for i < n && !(err.has_value ()) {
+          for i < n {
             let a: NamedType IrType = lf.get i;
             let b: NamedType IrType = rf.get i;
-            err <- unify_impl (ctx, state, a.typ.get (), b.typ.get (), assumed);
+            let _: bool = unify_impl (ctx, state, a.typ.get (), b.typ.get (), assumed)?;
             i <- i + 1;
           }
-          return err;
+          return Result::ok [bool, String] true;
         }
       },
       _ => ()
@@ -380,14 +384,13 @@ fn unify_impl(
         let n: i64 = le.size ();
         if n == re.size () {
           let i: i64 = 0;
-          let err: Optional String = Optional::none [String] ();
-          for i < n && !(err.has_value ()) {
+          for i < n {
             let a: IrType = le.get i;
             let b: IrType = re.get i;
-            err <- unify_impl (ctx, state, &a, &b, assumed);
+            let _: bool = unify_impl (ctx, state, &a, &b, assumed)?;
             i <- i + 1;
           }
-          return err;
+          return Result::ok [bool, String] true;
         }
       },
       _ => ()
@@ -397,14 +400,13 @@ fn unify_impl(
         if same_named_ids (&lt, &rt) {
           let n: i64 = lt.size ();
           let i: i64 = 0;
-          let err: Optional String = Optional::none [String] ();
-          for i < n && !(err.has_value ()) {
+          for i < n {
             let a: NamedType IrType = lt.get i;
             let b: NamedType IrType = rt.get i;
-            err <- unify_impl (ctx, state, a.typ.get (), b.typ.get (), assumed);
+            let _: bool = unify_impl (ctx, state, a.typ.get (), b.typ.get (), assumed)?;
             i <- i + 1;
           }
-          return err;
+          return Result::ok [bool, String] true;
         }
       },
       _ => ()
@@ -412,14 +414,14 @@ fn unify_impl(
     name_t ln => match (*right).data {
       name_t rn => {
         if ln == rn && ctx.contains_const (&ln) {
-          return Optional::none [String] ();
+          return Result::ok [bool, String] true;
         }
       },
       _ => ()
     },
     var_t lv => match (*right).data {
       var_t rv => {
-        if lv == rv { return Optional::none [String] (); }
+        if lv == rv { return Result::ok [bool, String] true; }
       },
       _ => ()
     },
@@ -432,7 +434,7 @@ fn unify_impl(
   err.append "; got ";
   let rs: String = right.to_string ();
   err.append (rs.view ());
-  Optional::make_optional [String] err
+  Result::err [bool, String] err
 }
 
 pub fn unify(ctx: &Context, state: &UnificationState, left: &IrType, right: &IrType) -> Optional String {
@@ -441,16 +443,16 @@ pub fn unify(ctx: &Context, state: &UnificationState, left: &IrType, right: &IrT
   let e2: Optional String = is_wellformed_type (ctx, right);
   if e2.has_value () { return e2; }
   let assumed: Vector TypePair = Vector::mk [TypePair] ();
-  let err: Optional String = unify_impl (ctx, state, left, right, &assumed);
-  if err.has_value () {
-    let msg: String = err.get_value ();
-    msg.append "\n  unifying ";
-    let ls: String = left.to_string ();
-    msg.append (ls.view ());
-    msg.append " and ";
-    let rs: String = right.to_string ();
-    msg.append (rs.view ());
-    return Optional::make_optional [String] msg;
+  match unify_impl (ctx, state, left, right, &assumed) {
+    ok _ => Optional::none [String] (),
+    err msg => {
+      msg.append "\n  unifying ";
+      let ls: String = left.to_string ();
+      msg.append (ls.view ());
+      msg.append " and ";
+      let rs: String = right.to_string ();
+      msg.append (rs.view ());
+      Optional::make_optional [String] msg
+    }
   }
-  Optional::none [String] ()
 }
