@@ -176,18 +176,9 @@ Because the Bapel compiler is self-hosted (`bootstrap/bpl` compiles `bapel/compi
     * `Result` helper methods (`ok`, `err`, `is_ok`, `is_err`, `unwrap_or`, `map`, `map_err`, `and_then`) and `res.error_code ()` via `impl Error for Result`.
     * Negative typecheck tests: `?` on a non-`Result` expression, `?` inside a function not returning `Result`, and `?` with a mismatched error type `E`.
 
-### Phase 2: Expand `?` to Additional Built-in Types
-* Extend `?` to `Optional ['t]` (in functions returning `Optional ['u]`) and/or automatic error-type conversion.
-
-### Phase 3: Trait-Based `?` (`trait Try`)
-* Generalize `?` via a trait (similar to Rust's `Try` trait) so any user-defined type can opt into `?` propagation without compiler hardcoding:
-  ```bpl
-  trait Try ['t, 'e] {
-    fn is_ok(self: &Self) -> bool
-    fn unwrap_ok(self: Self) -> 't
-    fn from_err(e: 'e) -> Self
-  }
-  ```
+### Future Extensions (Tracked in `designs/features.md` §26)
+* **Phase 2:** Extend `?` to `Optional ['t]` and automatic error-type conversion.
+* **Phase 3:** Generalize `?` via `trait Try ['t, 'e]` (enabling user-defined types and optional `bapel.absl` interop).
 
 ---
 

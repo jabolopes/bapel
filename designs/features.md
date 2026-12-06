@@ -389,6 +389,26 @@ Core IR (`IrTermData`) currently has separate term variants for each control-flo
 - Desugar `return`, `for`, `break`, `continue`, `?`, labeled loops, and `break value` into `join`/`jump`.
 - Lower `join`/`jump` directly to C++ local variables + `goto` labels (or `while (true)` for recursive joins) with zero closure allocation and full C++ RAII/destructor safety (since jumps only exit inner scopes).
 
+---
+
+## 26. Expand `?` Operator (`Optional`, Error Conversion, and `trait Try`)
+
+**Status:** Proposed (follow-up to `designs/errors.md` Phase 1).
+
+### Phase 2: Additional Built-in Types & Error Conversion
+- Extend `?` to `Optional ['t]` in functions returning `Optional ['u]`.
+- Support automatic error-type conversion (e.g., via a `From`/`Into` trait) when the operand's error type differs from the enclosing function's error type.
+
+### Phase 3: Trait-Based `?` (`trait Try`)
+- Generalize `?` via a trait (similar to Rust's `Try` trait) so any user-defined or external type (including `Result`, `Optional`, or `absl::Status` / `absl::StatusOr<T>` in an optional `bapel.absl` library) can opt into `?` propagation without compiler hardcoding:
+  ```bpl
+  trait Try ['t, 'e] {
+    fn is_ok(self: &Self) -> bool
+    fn unwrap_ok(self: Self) -> 't
+    fn from_err(e: 'e) -> Self
+  }
+  ```
+
 
 
 
