@@ -161,7 +161,7 @@ Because the Bapel compiler is self-hosted (`bootstrap/bpl` compiles `bapel/compi
 2. **Stage 2 (Adopt in compiler sources):** Only after `bootstrap/bpl` supports `?` should `bapel/compiler/` start using `?` or migrating `(Optional String, T)` return types to `Result T String`.
 
 ### Phase 1: Predefined Error Type Only
-* **Syntax:** Postfix `expr?` at projection precedence (`foo (x)?.bar ()`, `a.b ()?`).
+* **Syntax:** Postfix `expr?` on `applicativeExpr` (`applicativeExpr QUESTION`), so `foo x?`, `a.b ()?`, `foo x? + 1`, and `(foo x)?.bar ()` all parse naturally.
 * **Typechecking:**
   * `expr` must have type `Result T E`.
   * The enclosing function's return type must be `Result U E` with the same error type `E`.
