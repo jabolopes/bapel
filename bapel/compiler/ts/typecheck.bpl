@@ -202,8 +202,7 @@ fn typecheck_term_impl(
       let i: i64 = 0;
       for i < n {
         let t: IrTerm = terms.get i;
-        let next_ctx: Context = typecheck_term_res (&cur_ctx, expect_returns, &t)?;
-        cur_ctx <- next_ctx;
+        cur_ctx <- typecheck_term_res (&cur_ctx, expect_returns, &t)?;
         i <- i + 1;
       }
       if n > 0 && (*term).typ.has_value () {

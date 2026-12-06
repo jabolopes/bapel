@@ -99,6 +99,29 @@
   return ::inherents::Result<int64_t, ::MyError>::ok(sum);
 }
 
+::Result<int64_t, ::MyError> propagate_assign(int64_t x) {
+  int64_t acc = static_cast<int64_t>(0);
+  int64_t __hoist_0;
+  {
+    auto __v_4 = make_ok(x);
+    switch (__v_4.index()) {
+      case 0: {
+        auto& __try_v = std::get<0>(__v_4);
+        __hoist_0 = __try_v;
+        break;
+      }
+      case 1: {
+        auto& __try_e = std::get<1>(__v_4);
+        return ::Result<int64_t, ::MyError>(std::in_place_index<1>, __try_e);
+        ;
+        break;
+      }
+    }
+  };
+  acc = __hoist_0;
+  return ::inherents::Result<int64_t, ::MyError>::ok(acc);
+}
+
 int32_t check_helpers(int64_t x) {
   ::Result<int64_t, ::MyError> r = make_ok(x);
   bool _ok = ::inherents::Result<int64_t, ::MyError>::is_ok(

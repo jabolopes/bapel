@@ -59,9 +59,10 @@ file "tests/testdata/in/errors.in" (base) {
   decls {
     /* tests/testdata/in/errors.in:21-24 */ pub type Pair = struct{a: i64, b: i64}
     /* tests/testdata/in/errors.in:7-10 */ pub type MyError = variant{bad_input (), missing ()}
-    /* tests/testdata/in/errors.in:58-65 */ pub check_helpers: i64 -> i32
+    /* tests/testdata/in/errors.in:64-71 */ pub check_helpers: i64 -> i32
     /* tests/testdata/in/errors.in:30-32 */ pub make_err: () -> Result i64 MyError
     /* tests/testdata/in/errors.in:26-28 */ pub make_ok: i64 -> Result i64 MyError
+    /* tests/testdata/in/errors.in:58-62 */ pub propagate_assign: i64 -> Result i64 MyError
     /* tests/testdata/in/errors.in:34-37 */ pub propagate_basic: i64 -> Result i64 MyError
     /* tests/testdata/in/errors.in:47-56 */ pub propagate_in_loop: i64 -> Result i64 MyError
     /* tests/testdata/in/errors.in:39-45 */ pub propagate_nested: i64 -> Result Pair MyError
@@ -100,7 +101,12 @@ file "tests/testdata/in/errors.in" (base) {
   }
   Result::ok [i64] [MyError] sum
 }
-    /* tests/testdata/in/errors.in:58-65 */pub fn check_helpers(x: i64) -> i32 {
+    /* tests/testdata/in/errors.in:58-62 */pub fn propagate_assign(x: i64) -> Result i64 MyError {
+  let acc: i64 = 0
+  acc <- (make_ok x)?
+  Result::ok [i64] [MyError] acc
+}
+    /* tests/testdata/in/errors.in:64-71 */pub fn check_helpers(x: i64) -> i32 {
   let r: Result i64 MyError = make_ok x
   let _ok: bool = r.is_ok ()
   let _err: bool = r.is_err ()

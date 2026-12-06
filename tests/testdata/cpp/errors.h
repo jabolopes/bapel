@@ -24,6 +24,7 @@ BAPEL_VARIANT(MyError, (bad_input, (std::monostate)),
 ::Result<int64_t, ::MyError> propagate_basic(int64_t x);
 ::Result<::Pair, ::MyError> propagate_nested(int64_t x);
 ::Result<int64_t, ::MyError> propagate_in_loop(int64_t n);
+::Result<int64_t, ::MyError> propagate_assign(int64_t x);
 int32_t check_helpers(int64_t x);
 namespace traits {
 template <>

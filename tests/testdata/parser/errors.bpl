@@ -47,7 +47,13 @@ in "tests/testdata/in/errors.in" in lines 47-56 pub fn propagate_in_loop(n: i64)
   Result::ok [i64] [MyError] sum
 }
 
-in "tests/testdata/in/errors.in" in lines 58-65 pub fn check_helpers(x: i64) -> i32 {
+in "tests/testdata/in/errors.in" in lines 58-62 pub fn propagate_assign(x: i64) -> Result i64 MyError {
+  let acc: i64 = 0
+  acc <- (make_ok x)?
+  Result::ok [i64] [MyError] acc
+}
+
+in "tests/testdata/in/errors.in" in lines 64-71 pub fn check_helpers(x: i64) -> i32 {
   let r: Result i64 MyError = make_ok x
   let _ok: bool = r.is_ok ()
   let _err: bool = r.is_err ()

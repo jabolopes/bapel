@@ -209,6 +209,11 @@ fn hoist_stmt(term: &IrTerm, counter: &i64) -> IrTerm {
             };
             IrTerm::new_let (lt.var, lt.var_type, new_val, e.typ, e.pos)
           },
+          assign a => {
+            let arg_t: IrTerm = if a.arg.is_null () { IrTerm::new_tuple (Vector::mk [IrTerm] ()) } else { hoist_expr (a.arg.get (), &stmts, counter) };
+            let ret_t: IrTerm = if a.ret.is_null () { IrTerm::new_tuple (Vector::mk [IrTerm] ()) } else { hoist_expr (a.ret.get (), &stmts, counter) };
+            IrTerm::new_assign (arg_t, ret_t, e.typ, e.pos)
+          },
           _ => if is_if_app_term (&e) {
             hoist_if_stmt (&e, &stmts, counter)
           } else if is_cpp_statement (&e) {
