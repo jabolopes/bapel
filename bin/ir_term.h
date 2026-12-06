@@ -108,4 +108,8 @@ inline IrTerm new_continue_term() {
   return ::inherents::IrTerm::new_continue(std::nullopt, Pos{});
 }
 
+inline IrTerm new_try_term(IrTerm expr) {
+  return ::inherents::IrTerm::new_try(std::move(expr), std::nullopt, Pos{});
+}
+
 } // namespace ir

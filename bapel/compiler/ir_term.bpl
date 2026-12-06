@@ -63,6 +63,7 @@ pub type IrTermData ['e] = variant {
   },
   break_t (),
   continue_t (),
+  try_t SharedPtr 'e,
   set_t struct {
     term: SharedPtr 'e,
     values: Vector (LabelValue 'e),
@@ -497,7 +498,14 @@ impl IrTerm {
         out
       },
       break_t _ => String::from_view "break",
-      continue_t _ => String::from_view "continue"
+      continue_t _ => String::from_view "continue",
+      try_t e => {
+        let out: String = String::from_view "(";
+        let es: String = IrTerm::to_string (e.get ());
+        out.append (es.view ());
+        out.append ")?";
+        out
+      }
     };
     if (*self).typ.has_value () {
       let t: IrType = (*self).typ.get_value ();
@@ -539,6 +547,16 @@ impl IrTerm {
     struct {
       data = variant {
         (IrTermData IrTerm) continue_t = ()
+      },
+      typ = typ,
+      pos = pos
+    }
+  }
+
+  fn new_try(expr: IrTerm, typ: Optional IrType, pos: Pos) -> IrTerm {
+    struct {
+      data = variant {
+        (IrTermData IrTerm) try_t = SharedPtr::make_shared [IrTerm] expr
       },
       typ = typ,
       pos = pos
@@ -773,6 +791,15 @@ impl IrTerm {
       },
       break_t _ => String::from_view "break",
       continue_t _ => String::from_view "continue",
+      try_t e => {
+        let out: String = String::from_view "(";
+        if !(e.is_null ()) {
+          let es: String = IrTerm::to_bpl_string (e.get ());
+          out.append (es.view ());
+        }
+        out.append ")?";
+        out
+      },
       set_t st => {
         let out: String = String::from_view "set ";
         if !(st.term.is_null ()) {
@@ -995,6 +1022,9 @@ pub fn ir_substitute_type_in_term(term: &IrTerm, source: &IrType, target: &IrTyp
     },
     return_t r => variant {
       (IrTermData IrTerm) return_t = sub_term_ptr (&r, source, target)
+    },
+    try_t e => variant {
+      (IrTermData IrTerm) try_t = sub_term_ptr (&e, source, target)
     },
     for_t f => variant {
       (IrTermData IrTerm) for_t = struct {

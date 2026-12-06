@@ -90,6 +90,13 @@ inline ir::IrTerm desugar_expr(const Expr& expr) {
       res = ir::new_continue_term();
       break;
 
+    case ExprCase::TryExpr:
+      if (expr.try_data) {
+        ir::IrTerm inner = expr.try_data->expr ? desugar_expr(*expr.try_data->expr) : ir::IrTerm{};
+        res = ir::new_try_term(std::move(inner));
+      }
+      break;
+
     case ExprCase::InjectionExpr:
       if (expr.injection_data) {
         ir::IrTerm val = expr.injection_data->expr ? desugar_expr(*expr.injection_data->expr) : ir::IrTerm{};

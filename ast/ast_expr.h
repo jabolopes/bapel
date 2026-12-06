@@ -30,6 +30,7 @@ enum class ExprCase {
   ForExpr = 16,
   BreakExpr = 17,
   ContinueExpr = 18,
+  TryExpr = 19,
 };
 
 struct Expr;
@@ -105,6 +106,10 @@ struct ReturnData {
   std::shared_ptr<Expr> expr;
 };
 
+struct TryData {
+  std::shared_ptr<Expr> expr;
+};
+
 struct SetData {
   std::shared_ptr<Expr> expr;
   std::vector<LabelValue> values;
@@ -153,6 +158,7 @@ struct Expr {
   std::shared_ptr<TypeAbsData> type_abs_data;
   std::shared_ptr<VarData> var_data;
   std::shared_ptr<ForData> for_data;
+  std::shared_ptr<TryData> try_data;
 
   bool is(ExprCase c) const { return case_val == c; }
 
@@ -252,6 +258,12 @@ struct Expr {
       }
       case ExprCase::ContinueExpr: {
         ss << "continue";
+        break;
+      }
+      case ExprCase::TryExpr: {
+        if (try_data && try_data->expr) {
+          ss << "(" << try_data->expr->to_string(with_pos) << ")?";
+        }
         break;
       }
       case ExprCase::SetExpr: {
@@ -505,6 +517,14 @@ inline Expr new_type_abs_expr(Pos pos, ir::TypeParam arg, Expr body) {
       std::move(arg),
       std::make_shared<Expr>(std::move(body)),
   });
+  return e;
+}
+
+inline Expr new_try_expr(Pos pos, Expr expr) {
+  Expr e;
+  e.case_val = ExprCase::TryExpr;
+  e.pos = pos;
+  e.try_data = std::make_shared<TryData>(TryData{std::make_shared<Expr>(std::move(expr))});
   return e;
 }
 

@@ -862,6 +862,10 @@ public:
   antlrcpp::Any visitApplicativeExpr(bapelParser::ApplicativeExprContext *ctx) override {
     if (ctx->applicativeExpr()) {
       Expr fun = ctx->applicativeExpr()->accept(this).as<Expr>();
+      if (ctx->QUESTION()) {
+        Pos pos = fun.pos;
+        return new_try_expr(pos, std::move(fun));
+      }
       Expr arg = ctx->basePrimaryExpr()->accept(this).as<Expr>();
       Pos pos = make_pos(fun.pos, arg.pos);
       return new_app_term_expr(pos, std::move(fun), std::move(arg));

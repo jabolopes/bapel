@@ -210,6 +210,7 @@ unaryExpr: (NOT | MINUS) typeApplicativeArgs? unaryExpr
          ;
 
 applicativeExpr: applicativeExpr basePrimaryExpr
+               | applicativeExpr QUESTION
                | typeApplicativeExpr
                ;
 
@@ -327,6 +328,7 @@ RPAREN: ')';
 LBRACKET: '[';
 RBRACKET: ']';
 SINGLE_QUOTE: '\'';
+QUESTION: '?';
 
 IDENTIFIER: [a-zA-Z_][a-zA-Z0-9_]*;
 INT_LITERAL: [0-9]+ | '0x' [0-9a-fA-F]+;

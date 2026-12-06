@@ -796,6 +796,7 @@ pub fn print_term(p: &CppPrinter, term: &IrTerm) -> () {
     continue_t _ => {
       p.write "continue;";
     },
+    try_t _ => (),
     tuple_t elems => {
       let was_last: bool = emit_last_term_prefix p;
       let n: i64 = elems.size ();

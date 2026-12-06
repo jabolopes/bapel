@@ -759,6 +759,93 @@ fn infer_term_impl(
       let _u: Optional String = unify (ctx, state, evar, &unit_t);
       (Optional::none [String] (), IrTerm::new_break (Optional::make_optional [IrType] unit_t, pos), *ctx)
     },
+    try_t expr => {
+      let en: i64 = expect_returns.size ();
+      if en == 0 {
+        return (Optional::make_optional [String] (String::from_view "'?' operator must be inside a function or lambda"), *term, *ctx);
+      }
+      let ret_type: IrType = expect_returns.get (en - 1);
+      let ret_solved: IrType = state.solve_type (&ret_type);
+      let ret_base: String = ret_solved.base_name ();
+      let ret_args: Vector IrType = ret_solved.app_args ();
+      if ret_base != String::from_view "Result" || ret_args.size () != 2 {
+        let err: String = String::from_view "'?' operator requires enclosing function to return Result, got ";
+        let rs: String = ret_solved.to_string ();
+        err.append (rs.view ());
+        return (Optional::make_optional [String] err, *term, *ctx);
+      }
+      let ret_err_type: IrType = ret_args.get 1;
+
+      let re: (Optional String, IrTerm, Context) = infer_term (ctx, state, expect_returns, expr.get (), false, &none_t);
+      if re.0.has_value () { return re; }
+      let expr_term: IrTerm = re.1;
+      if !(expr_term.typ.has_value ()) {
+        return (Optional::make_optional [String] (String::from_view "'?' operator operand has no type"), *term, *ctx);
+      }
+      let expr_typ: IrType = expr_term.typ.get_value ();
+      let expr_solved: IrType = state.solve_type (&expr_typ);
+      let expr_base: String = expr_solved.base_name ();
+      let expr_args: Vector IrType = expr_solved.app_args ();
+      if expr_base != String::from_view "Result" || expr_args.size () != 2 {
+        let err: String = String::from_view "'?' operator requires a Result operand, got ";
+        let es: String = expr_solved.to_string ();
+        err.append (es.view ());
+        return (Optional::make_optional [String] err, *term, *ctx);
+      }
+      let ok_type: IrType = expr_args.get 0;
+      let err_type: IrType = expr_args.get 1;
+
+      let u_err: Optional String = unify (ctx, state, &err_type, &ret_err_type);
+      if u_err.has_value () { return (u_err, *term, *ctx); }
+      let u_ok: Optional String = unify (ctx, state, evar, &ok_type);
+      if u_ok.has_value () { return (u_ok, *term, *ctx); }
+
+      let ok_var_name: String = String::from_view "__try_v";
+      let err_var_name: String = String::from_view "__try_e";
+      let ok_body: IrTerm = IrTerm::mk (
+        variant { (IrTermData IrTerm) var_t = ok_var_name },
+        Optional::make_optional [IrType] ok_type,
+        pos
+      );
+      let err_var: IrTerm = IrTerm::mk (
+        variant { (IrTermData IrTerm) var_t = err_var_name },
+        Optional::make_optional [IrType] err_type,
+        pos
+      );
+      let err_inj: IrTerm = IrTerm::new_injection (
+        ret_solved,
+        String::from_view "err",
+        err_var,
+        Optional::make_optional [i64] 1,
+        Optional::make_optional [IrType] ret_solved,
+        pos
+      );
+      let err_ret: IrTerm = IrTerm::new_return (
+        err_inj,
+        Optional::make_optional [IrType] ret_solved,
+        pos
+      );
+      let arms: Vector (MatchArm IrTerm) = Vector::mk [MatchArm IrTerm] ();
+      arms.push_back (struct {
+        tag = String::from_view "ok",
+        arg = ok_var_name,
+        body = SharedPtr::make_shared [IrTerm] ok_body,
+        index = Optional::make_optional [i64] 0
+      });
+      arms.push_back (struct {
+        tag = String::from_view "err",
+        arg = err_var_name,
+        body = SharedPtr::make_shared [IrTerm] err_ret,
+        index = Optional::make_optional [i64] 1
+      });
+      let out: IrTerm = IrTerm::new_match (
+        expr_term,
+        arms,
+        Optional::make_optional [IrType] ok_type,
+        pos
+      );
+      (Optional::none [String] (), out, *ctx)
+    },
     continue_t _ => {
       let unit_t: IrType = IrType::new_tuple (Vector::mk [IrType] ());
       let _u: Optional String = unify (ctx, state, evar, &unit_t);

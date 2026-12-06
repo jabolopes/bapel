@@ -526,6 +526,7 @@ fn typecheck_term_impl(
       }
     },
     projection c => typecheck_term (ctx, expect_returns, c.term.get ()),
+    try_t expr => typecheck_term (ctx, expect_returns, expr.get ()),
     return_t expr => {
       let en: i64 = expect_returns.size ();
       if en == 0 {
