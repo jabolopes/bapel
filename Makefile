@@ -16,7 +16,7 @@ DEPS = $(ALL_TEST_OBJS:.o=.d)
 -include $(DEPS)
 
 .PHONY: all
-all: bpl program query
+all: bpl query
 
 $(TEST_OBJ_DIR):
 	mkdir -p $(TEST_OBJ_DIR)
@@ -61,10 +61,6 @@ bpl: bootstrap/bpl
 .PHONY: bootstrap
 bootstrap: bpl
 	cp bpl bootstrap/bpl
-
-.PHONY: program
-program: bpl
-	./bpl build program
 
 .PHONY: query
 query: bpl
