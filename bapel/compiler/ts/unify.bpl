@@ -434,14 +434,12 @@ fn unify_impl(
   Result::err [(), String] err
 }
 
-pub fn unify(ctx: &Context, state: &UnificationState, left: &IrType, right: &IrType) -> Optional String {
-  let e1: Optional String = is_wellformed_type (ctx, left);
-  if e1.has_value () { return e1; }
-  let e2: Optional String = is_wellformed_type (ctx, right);
-  if e2.has_value () { return e2; }
-  let assumed: Vector TypePair = Vector::mk [TypePair] ();
+pub fn unify(ctx: &Context, state: &UnificationState, left: &IrType, right: &IrType) -> Result () String {
+  let _ = is_wellformed_type_res (ctx, left)?;
+  let _ = is_wellformed_type_res (ctx, right)?;
+  let assumed: Vector TypePair = Vector::mk ();
   match unify_impl (ctx, state, left, right, &assumed) {
-    ok _ => Optional::none [String] (),
+    ok _ => Result::ok (),
     err msg => {
       msg.append "\n  unifying ";
       let ls: String = left.to_string ();
@@ -449,7 +447,7 @@ pub fn unify(ctx: &Context, state: &UnificationState, left: &IrType, right: &IrT
       msg.append " and ";
       let rs: String = right.to_string ();
       msg.append (rs.view ());
-      Optional::make_optional [String] msg
+      Result::err msg
     }
   }
 }
