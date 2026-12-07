@@ -170,6 +170,9 @@ impl ['a] (Vector 'a) {
   fn get(v: &Self, index: i64) -> 'a {
     VectorImpl::get (v, index)
   }
+  fn get_ptr(v: &Self, index: i64) -> &'a {
+    VectorImpl::get_ptr (v, index)
+  }
   fn set_at(v: &Self, index: i64, val: 'a) -> () {
     VectorImpl::set (v, index, val)
   }

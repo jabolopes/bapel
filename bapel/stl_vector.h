@@ -13,6 +13,7 @@ using Vector = std::vector<T>;
 // @bpl: pub VectorImpl::pop_back: forall ['a] &Vector 'a -> ()
 // @bpl: pub VectorImpl::size: forall ['a] &Vector 'a -> i64
 // @bpl: pub VectorImpl::get: forall ['a] (&Vector 'a, i64) -> 'a
+// @bpl: pub VectorImpl::get_ptr: forall ['a] (&Vector 'a, i64) -> &'a
 // @bpl: pub VectorImpl::set: forall ['a] (&Vector 'a, i64, 'a) -> ()
 // @bpl: pub VectorImpl::sort: forall ['a] &Vector 'a -> ()
 // @bpl: pub VectorImpl::dedup: forall ['a] &Vector 'a -> ()
@@ -44,6 +45,11 @@ struct VectorImpl {
   template <typename T>
   static inline T get(Vector<T>* v, int64_t index) {
     return (*v)[index];
+  }
+
+  template <typename T>
+  static inline T* get_ptr(Vector<T>* v, int64_t index) {
+    return &(*v)[index];
   }
 
   template <typename T>

@@ -48,30 +48,28 @@ pub fn canonical_mu_hash(typ: &IrType) -> String {
 pub fn find_decl_in_list(list: &Vector IrDecl, id: &String) -> Optional IrDecl {
   let n: i64 = list.size ();
   let i: i64 = 0;
-  let found: Optional IrDecl = Optional::none [IrDecl] ();
-  for i < n && !(found.has_value ()) {
-    let d: IrDecl = list.get i;
-    let did: String = IrDecl::id (&d);
+  for i < n {
+    let d: &IrDecl = list.get_ptr i;
+    let did: String = IrDecl::id d;
     if did == *id {
-      found <- Optional::make_optional [IrDecl] d;
+      return Optional::make_optional [IrDecl] (*d);
     }
     i <- i + 1;
   }
-  found
+  Optional::none [IrDecl] ()
 }
 
 pub fn find_mu_name_in_list(list: &Vector IrDecl, h: &String) -> String {
   let n: i64 = list.size ();
   let i: i64 = 0;
-  let res: String = String::from_view "";
-  for i < n && res.empty () {
-    let d: IrDecl = list.get i;
-    match d.data {
+  for i < n {
+    let d: &IrDecl = list.get_ptr i;
+    match (*d).data {
       alias_decl ad => {
         match ad.typ.data {
           mu_t _ => {
             if canonical_mu_hash (&(ad.typ)) == *h {
-              res <- ad.id;
+              return ad.id;
             }
             ()
           },
@@ -82,7 +80,7 @@ pub fn find_mu_name_in_list(list: &Vector IrDecl, h: &String) -> String {
     }
     i <- i + 1;
   }
-  res
+  String::from_view ""
 }
 
 fn named_ids_equal(a: &Vector (NamedType IrType), b: &Vector (NamedType IrType)) -> bool {
@@ -308,13 +306,12 @@ impl CppPrinter {
   fn find_decl_for_hash_in_list(self: &Self, list: &Vector IrDecl, target_hash: &String) -> Optional IrDecl {
     let n: i64 = list.size ();
     let i: i64 = 0;
-    let found: Optional IrDecl = Optional::none [IrDecl] ();
-    for i < n && !(found.has_value ()) {
-      let d: IrDecl = list.get i;
-      match d.data {
+    for i < n {
+      let d: &IrDecl = list.get_ptr i;
+      match (*d).data {
         alias_decl ad => {
           if CppPrinter::canonical_hash_type (self, &(ad.typ)) == *target_hash {
-            found <- Optional::make_optional [IrDecl] d;
+            return Optional::make_optional [IrDecl] (*d);
           }
           ()
         },
@@ -322,7 +319,7 @@ impl CppPrinter {
       }
       i <- i + 1;
     }
-    found
+    Optional::none [IrDecl] ()
   }
 
   fn find_decl_for_type(self: &Self, typ: &IrType) -> Optional IrDecl {

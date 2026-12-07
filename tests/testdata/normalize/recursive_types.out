@@ -125,6 +125,7 @@ importDecls {
   /* bapel.stl:1 */ pub UnorderedSetImpl::values: forall ['a] Ptr (UnorderedSet 'a) -> Vector 'a
   /* bapel.stl:1 */ pub VectorImpl::dedup: forall ['a] Ptr (Vector 'a) -> ()
   /* bapel.stl:1 */ pub VectorImpl::get: forall ['a] (Ptr (Vector 'a), i64) -> 'a
+  /* bapel.stl:1 */ pub VectorImpl::get_ptr: forall ['a] (Ptr (Vector 'a), i64) -> Ptr 'a
   /* bapel.stl:1 */ pub VectorImpl::mk: forall ['a] () -> Vector 'a
   /* bapel.stl:1 */ pub VectorImpl::pop_back: forall ['a] Ptr (Vector 'a) -> ()
   /* bapel.stl:1 */ pub VectorImpl::push_back: forall ['a] (Ptr (Vector 'a), 'a) -> ()
@@ -165,7 +166,7 @@ importDecls {
   /* bapel.stl:1 */ pub getline: forall ['s] (Ptr 's, Ptr String) -> bool
   /* bapel.stl:1 */ pub parse_i64: StringView -> Optional i64
   /* bapel.stl:1 */ pub to_string: forall ['a] 'a -> String
-  /* bapel.stl:199-215 */ impl ['a] Deque 'a {
+  /* bapel.stl:202-218 */ impl ['a] Deque 'a {
   fn mk() -> Deque 'a
   fn push_back(d: Ptr (Deque 'a), val: 'a) -> ()
   fn pop_front(d: Ptr (Deque 'a)) -> ()
@@ -195,13 +196,13 @@ importDecls {
   fn data_loss() -> ErrorCode
   fn unauthenticated() -> ErrorCode
 }
-  /* bapel.stl:232-245 */ impl Ifstream {
+  /* bapel.stl:235-248 */ impl Ifstream {
   fn open(filename: Ptr String) -> Ifstream
   fn is_open(f: Ptr Ifstream) -> bool
   fn close(f: Ptr Ifstream) -> ()
   fn read ['a](f: Ptr Ifstream, val: Ptr 'a) -> bool
 }
-  /* bapel.stl:262-293 */ impl ['k, 'v] Map 'k 'v {
+  /* bapel.stl:265-296 */ impl ['k, 'v] Map 'k 'v {
   fn mk() -> Map 'k 'v
   fn insert(m: Ptr (Map 'k 'v), key: 'k, val: 'v) -> ()
   fn remove(m: Ptr (Map 'k 'v), key: Ptr 'k) -> bool
@@ -213,19 +214,19 @@ importDecls {
   fn keys(m: Ptr (Map 'k 'v)) -> Vector 'k
   fn entries(m: Ptr (Map 'k 'v)) -> Vector ('k, 'v)
 }
-  /* bapel.stl:247-260 */ impl OStringStream {
+  /* bapel.stl:250-263 */ impl OStringStream {
   fn mk() -> OStringStream
   fn write(oss: Ptr OStringStream, s: StringView) -> ()
   fn write_char(oss: Ptr OStringStream, c: i8) -> ()
   fn str(oss: Ptr OStringStream) -> String
 }
-  /* bapel.stl:217-230 */ impl Ofstream {
+  /* bapel.stl:220-233 */ impl Ofstream {
   fn open(filename: Ptr String) -> Ofstream
   fn is_open(f: Ptr Ofstream) -> bool
   fn close(f: Ptr Ofstream) -> ()
   fn write(f: Ptr Ofstream, s: String) -> ()
 }
-  /* bapel.stl:184-197 */ impl ['a] Optional 'a {
+  /* bapel.stl:187-200 */ impl ['a] Optional 'a {
   fn none() -> Optional 'a
   fn make_optional(val: 'a) -> Optional 'a
   fn has_value(opt: Ptr (Optional 'a)) -> bool
@@ -241,7 +242,7 @@ importDecls {
   fn ok(val: 't) -> Result 't 'e
   fn err(val: 'e) -> Result 't 'e
 }
-  /* bapel.stl:295-320 */ impl ['a] Set 'a {
+  /* bapel.stl:298-323 */ impl ['a] Set 'a {
   fn mk() -> Set 'a
   fn insert(s: Ptr (Set 'a), val: 'a) -> bool
   fn remove(s: Ptr (Set 'a), val: Ptr 'a) -> bool
@@ -251,7 +252,7 @@ importDecls {
   fn contains(s: Ptr (Set 'a), val: Ptr 'a) -> bool
   fn values(s: Ptr (Set 'a)) -> Vector 'a
 }
-  /* bapel.stl:370-386 */ impl ['a] SharedPtr 'a {
+  /* bapel.stl:373-389 */ impl ['a] SharedPtr 'a {
   fn make_shared(val: 'a) -> SharedPtr 'a
   fn null() -> SharedPtr 'a
   fn is_null(ptr: Ptr (SharedPtr 'a)) -> bool
@@ -293,14 +294,14 @@ importDecls {
   fn trim_prefix(s: Ptr StringView, pref: StringView) -> bool
   fn trim_suffix(s: Ptr StringView, suff: StringView) -> bool
 }
-  /* bapel.stl:388-404 */ impl ['a] UniquePtr 'a {
+  /* bapel.stl:391-407 */ impl ['a] UniquePtr 'a {
   fn make_unique(val: 'a) -> UniquePtr 'a
   fn null() -> UniquePtr 'a
   fn is_null(ptr: Ptr (UniquePtr 'a)) -> bool
   fn get(ptr: Ptr (UniquePtr 'a)) -> Ptr 'a
   fn reset(ptr: Ptr (UniquePtr 'a)) -> ()
 }
-  /* bapel.stl:322-341 */ impl ['k, 'v] UnorderedMap 'k 'v {
+  /* bapel.stl:325-344 */ impl ['k, 'v] UnorderedMap 'k 'v {
   fn mk() -> UnorderedMap 'k 'v
   fn insert(m: Ptr (UnorderedMap 'k 'v), key: 'k, val: 'v) -> ()
   fn size(m: Ptr (UnorderedMap 'k 'v)) -> i64
@@ -308,7 +309,7 @@ importDecls {
   fn contains(m: Ptr (UnorderedMap 'k 'v), key: Ptr 'k) -> bool
   fn get(m: Ptr (UnorderedMap 'k 'v), key: Ptr 'k) -> Optional 'v
 }
-  /* bapel.stl:343-368 */ impl ['a] UnorderedSet 'a {
+  /* bapel.stl:346-371 */ impl ['a] UnorderedSet 'a {
   fn mk() -> UnorderedSet 'a
   fn insert(s: Ptr (UnorderedSet 'a), val: 'a) -> bool
   fn remove(s: Ptr (UnorderedSet 'a), val: Ptr 'a) -> bool
@@ -318,12 +319,13 @@ importDecls {
   fn contains(s: Ptr (UnorderedSet 'a), val: Ptr 'a) -> bool
   fn values(s: Ptr (UnorderedSet 'a)) -> Vector 'a
 }
-  /* bapel.stl:157-182 */ impl ['a] Vector 'a {
+  /* bapel.stl:157-185 */ impl ['a] Vector 'a {
   fn mk() -> Vector 'a
   fn push_back(v: Ptr (Vector 'a), val: 'a) -> ()
   fn pop_back(v: Ptr (Vector 'a)) -> ()
   fn size(v: Ptr (Vector 'a)) -> i64
   fn get(v: Ptr (Vector 'a), index: i64) -> 'a
+  fn get_ptr(v: Ptr (Vector 'a), index: i64) -> Ptr 'a
   fn set_at(v: Ptr (Vector 'a), index: i64, val: 'a) -> ()
   fn sort(v: Ptr (Vector 'a)) -> ()
   fn dedup(v: Ptr (Vector 'a)) -> ()
