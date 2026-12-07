@@ -19,14 +19,20 @@ in "tests/testdata/in/loops.in" in lines 17-28 fn testBreakContinueReturn(n: i64
   let sum: i64 = 0
   for < (i, n) {
   i <- + (i, 1)
-  ifthen (== (i, 2), {
+  ifelse (== (i, 2), {
   continue
+}, {
+  ()
 })
-  ifthen (== (i, 5), {
+  ifelse (== (i, 5), {
   break
+}, {
+  ()
 })
-  ifthen (== (i, 9), {
+  ifelse (== (i, 9), {
   return 99
+}, {
+  ()
 })
   sum <- + (sum, i)
 }
@@ -37,14 +43,20 @@ in "tests/testdata/in/loops.in" in lines 30-39 fn testTailForLoop(n: i64) -> () 
   let i: i64 = 0
   for < (i, n) {
   i <- + (i, 1)
-  ifthen (== (i, 2), {
+  ifelse (== (i, 2), {
   continue
+}, {
+  ()
 })
-  ifthen (== (i, 5), {
+  ifelse (== (i, 5), {
   break
+}, {
+  ()
 })
-  ifthen (== (i, 9), {
+  ifelse (== (i, 9), {
   return ()
+}, {
+  ()
 })
   core::print [i8] 1
 }

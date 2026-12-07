@@ -6,12 +6,15 @@ std::monostate conditionals() {
   false;
   if (true) {
     true;
+    std::monostate();
   };
   if (!(true)) {
     false;
+    std::monostate();
   };
   if ((true) == (false)) {
     false;
+    std::monostate();
   };
   bool v1;
   if ((true) == (false)) {

@@ -27,6 +27,8 @@ std::monostate noop() { return std::monostate(); }
 std::monostate unit_if_no_else(bool cond) {
   if (cond) {
     return noop();
+  } else {
+    return std::monostate();
   };
   return std::monostate();
 }
@@ -38,6 +40,8 @@ std::monostate unit_early_return_if(bool cond) {
   };
   if (cond) {
     return noop();
+  } else {
+    return std::monostate();
   };
   return std::monostate();
 }

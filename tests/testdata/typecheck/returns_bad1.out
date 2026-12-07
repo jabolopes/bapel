@@ -7,17 +7,25 @@ expected type i8; got i32
 }
   inferring (> (x, 0), {
   return x
+}, {
+  ()
 })
-  inferring (ifthen:forall ['a] (bool, 'a) -> ()) [^7] (> (x, 0), {
+  inferring (ifelse:forall ['a] (bool, 'a, 'a) -> 'a) [^7] (> (x, 0), {
   return x
+}, {
+  ()
 })
-  inferring ifthen (> (x, 0), {
+  inferring ifelse (> (x, 0), {
   return x
+}, {
+  ()
 })
   inferring {
   let x: i32 = 0
-  ifthen (> (x, 0), {
+  ifelse (> (x, 0), {
   return x
+}, {
+  ()
 })
   0
 }

@@ -1,3 +1,4 @@
+in "tests/testdata/in/returns_bad3.in" in lines 4-8:
 in "tests/testdata/in/returns_bad3.in" in lines 5-7:
-expected type i64; got ()
-  subtyping i64 and ()
+expected type (); got i64
+  subtyping (bool, i64, ()) and (bool, i64, i64)

@@ -358,13 +358,9 @@ fn infer_term_impl(
       let ret_term: IrTerm = rr.0;
       let ra: (IrTerm, Context) = infer_term_res (ctx, state, expect_returns, c.arg.get (), false, &(ret_term.typ))?;
       let arg_term: IrTerm = ra.0;
-      let out_typ: Optional IrType = (*term).typ;
-      if arg_term.typ.has_value () {
-        let at: IrType = arg_term.typ.get_value ();
-        let _u: Optional String = unify (ctx, state, evar, &at);
-        out_typ <- Optional::make_optional [IrType] at;
-      }
-      let out: IrTerm = IrTerm::new_assign (arg_term, ret_term, out_typ, pos);
+      let unit_t: IrType = IrType::new_tuple (Vector::mk [IrType] ());
+      let _u: Optional String = unify (ctx, state, evar, &unit_t);
+      let out: IrTerm = IrTerm::new_assign (arg_term, ret_term, Optional::make_optional [IrType] unit_t, pos);
       infer_ok (out, *ctx)
     },
     block terms => {
@@ -492,6 +488,7 @@ fn infer_term_impl(
       if !has_fun_expect && body_term.typ.has_value () {
         let bt: IrType = body_term.typ.get_value ();
         let _u: Optional String = unify (&fn_ctx, state, &expect_body, &bt);
+        ()
       }
       let typ: IrType = IrType::new_fun (c.arg.typ, expect_body);
       let _u2: Optional String = unify (ctx, state, evar, &typ);

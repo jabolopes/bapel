@@ -7,39 +7,53 @@ expected type i8; got i32
 }
   inferring (> (x, 0), {
   return y
+}, {
+  ()
 })
-  inferring (ifthen:forall ['a] (bool, 'a) -> ()) [^11] (> (x, 0), {
+  inferring (ifelse:forall ['a] (bool, 'a, 'a) -> 'a) [^11] (> (x, 0), {
   return y
+}, {
+  ()
 })
-  inferring ifthen (> (x, 0), {
+  inferring ifelse (> (x, 0), {
   return y
+}, {
+  ()
 })
   inferring {
   let y: i32 = 0
-  ifthen (> (x, 0), {
+  ifelse (> (x, 0), {
   return y
+}, {
+  ()
 })
   0
 }
   inferring \(x: i8) -> {
   let y: i32 = 0
-  ifthen (> (x, 0), {
+  ifelse (> (x, 0), {
   return y
+}, {
+  ()
 })
   0
 }
   inferring let f: i8 -> i8 = \(x: i8) -> {
   let y: i32 = 0
-  ifthen (> (x, 0), {
+  ifelse (> (x, 0), {
   return y
+}, {
+  ()
 })
   0
 }
   inferring {
   let f: i8 -> i8 = \(x: i8) -> {
   let y: i32 = 0
-  ifthen (> (x, 0), {
+  ifelse (> (x, 0), {
   return y
+}, {
+  ()
 })
   0
 }

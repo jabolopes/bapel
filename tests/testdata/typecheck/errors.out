@@ -127,16 +127,16 @@ functions {
     (let v: i64 = (case (make_ok:(i64 -> Result i64 MyError) i:i64):(Result i64 MyError) {
         ok __try_v -> __try_v:i64
         err __try_e -> (return (variant{(Result i64 MyError) err = __try_e:MyError}):(Result i64 MyError)):(Result i64 MyError)}):i64):i64
-    (sum:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (sum:i64, v:i64):(i64, i64)):i64):i64
-    (i:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (i:i64, (1:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64):i64
-  }:i64:()
+    (sum:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (sum:i64, v:i64):(i64, i64)):i64):()
+    (i:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (i:i64, (1:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64):()
+  }:():()
   (((Result::ok:(forall ['a, 'b] 'a -> Result 'a 'b) [i64]):(forall ['a] i64 -> Result i64 'a) [MyError]):(i64 -> Result i64 MyError) sum:i64):(Result i64 MyError)
 }:(Result i64 MyError)
   /* tests/testdata/in/errors.in:58-62 */pub fn propagate_assign(x: i64) -> Result i64 MyError {
   (let acc: i64 = (0:(forall ['a] 'a) [i64]):i64):i64
   (acc:i64 <- (case (make_ok:(i64 -> Result i64 MyError) x:i64):(Result i64 MyError) {
       ok __try_v -> __try_v:i64
-      err __try_e -> (return (variant{(Result i64 MyError) err = __try_e:MyError}):(Result i64 MyError)):(Result i64 MyError)}):i64):i64
+      err __try_e -> (return (variant{(Result i64 MyError) err = __try_e:MyError}):(Result i64 MyError)):(Result i64 MyError)}):i64):()
   (((Result::ok:(forall ['a, 'b] 'a -> Result 'a 'b) [i64]):(forall ['a] i64 -> Result i64 'a) [MyError]):(i64 -> Result i64 MyError) acc:i64):(Result i64 MyError)
 }:(Result i64 MyError)
   /* tests/testdata/in/errors.in:64-71 */pub fn check_helpers(x: i64) -> i32 {

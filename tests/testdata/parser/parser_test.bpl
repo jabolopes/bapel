@@ -230,8 +230,10 @@ in "tests/testdata/in/parser_test.in" in lines 280-283 fn comments() -> () {
 }
 
 in "tests/testdata/in/parser_test.in" in lines 285-291 fn conditionals() -> () {
-  ifthen (a, {
+  ifelse (a, {
   b
+}, {
+  ()
 })
   ifelse (a, {
   b
@@ -240,8 +242,10 @@ in "tests/testdata/in/parser_test.in" in lines 285-291 fn conditionals() -> () {
 })
   ifelse (a, {
   b
-}, ifthen (c, {
+}, ifelse (c, {
   d
+}, {
+  ()
 }))
   ifelse (a, {
   b

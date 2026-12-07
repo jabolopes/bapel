@@ -6,8 +6,10 @@ file "tests/testdata/in/returns_bad3.in" (base) {
   }
   functions {
     /* tests/testdata/in/returns_bad3.in:4-8 */fn return_if_no_else(cond: bool) -> i64 {
-  ifthen (cond, {
+  ifelse (cond, {
     return 1
+  }, {
+    ()
   })
 }
   }

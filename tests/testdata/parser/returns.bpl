@@ -5,8 +5,10 @@ in "tests/testdata/in/returns.in" in lines 3-5 fn return1() -> i8 {
 }
 
 in "tests/testdata/in/returns.in" in lines 7-12 fn return2() -> i8 {
-  ifthen (true, {
+  ifelse (true, {
   return 0
+}, {
+  ()
 })
   1
 }
@@ -25,17 +27,23 @@ in "tests/testdata/in/returns.in" in lines 23-25 fn noop() -> () {
 }
 
 in "tests/testdata/in/returns.in" in lines 27-31 fn unit_if_no_else(cond: bool) -> () {
-  ifthen (cond, {
+  ifelse (cond, {
   noop ()
+}, {
+  ()
 })
 }
 
 in "tests/testdata/in/returns.in" in lines 33-40 fn unit_early_return_if(cond: bool) -> () {
-  ifthen (cond, {
+  ifelse (cond, {
   return ()
+}, {
+  ()
 })
-  ifthen (cond, {
+  ifelse (cond, {
   noop ()
+}, {
+  ()
 })
 }
 
@@ -58,8 +66,10 @@ in "tests/testdata/in/returns.in" in lines 50-56 fn value_if_else_implicit(cond:
 in "tests/testdata/in/returns.in" in lines 58-67 fn value_for_early_return(n: i64) -> i64 {
   let i: i64 = 0
   for < (i, n) {
-  ifthen (== (i, 5), {
+  ifelse (== (i, 5), {
   return i
+}, {
+  ()
 })
   i <- + (i, 1)
 }

@@ -17,6 +17,7 @@ fn has_duplicate_strings(ids: &Vector String) -> bool {
       dup <- true;
     } else {
       seen.insert s;
+      ()
     }
     i <- i + 1;
   }

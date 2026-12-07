@@ -647,8 +647,11 @@ public:
       std::vector<Expr> args = {std::move(condition), std::move(then_branch), std::move(else_branch)};
       return new_app_term_expr(pos, new_var_expr(pos, "ifelse"), new_tuple_expr(pos, std::move(args)));
     }
-    std::vector<Expr> args = {std::move(condition), std::move(then_branch)};
-    return new_app_term_expr(pos, new_var_expr(pos, "ifthen"), new_tuple_expr(pos, std::move(args)));
+    std::vector<Expr> unit_elems;
+    std::vector<Expr> else_terms = {new_tuple_expr(pos, std::move(unit_elems))};
+    Expr else_branch = new_block_expr(pos, std::move(else_terms));
+    std::vector<Expr> args = {std::move(condition), std::move(then_branch), std::move(else_branch)};
+    return new_app_term_expr(pos, new_var_expr(pos, "ifelse"), new_tuple_expr(pos, std::move(args)));
   }
 
   antlrcpp::Any visitForTerm(bapelParser::ForTermContext *ctx) override {

@@ -180,8 +180,26 @@ pub fn print_app_term_term(p: &CppPrinter, term: &IrTerm) -> () {
               Ptr::set (p, set (*p) { last_term = old_last });
               p.write ") ";
               print_term (p, &then_term);
-              p.write " else ";
-              print_term (p, &else_term);
+              let is_empty_else: bool = match else_term.data {
+                block bterms => {
+                  if bterms.size () == 1 {
+                    let only: IrTerm = bterms.get 0;
+                    match only.data {
+                      tuple_t telems => telems.size () == 0,
+                      _ => false
+                    }
+                  } else {
+                    false
+                  }
+                },
+                _ => false
+              };
+              let dest_s: String = (*p).var_destination;
+              let is_value_if: bool = (*p).last_term || !(dest_s.empty ());
+              if !is_empty_else || is_value_if {
+                p.write " else ";
+                print_term (p, &else_term);
+              }
               return ();
             }
           },

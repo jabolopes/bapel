@@ -5,15 +5,18 @@ fn conditionals() -> () {
   false;
 
   if true {
-    true
+    true;
+    ()
   }
 
   if !true {
-    false
+    false;
+    ()
   }
 
   if true == false {
-    false
+    false;
+    ()
   }
 
   let v1: bool = if true == false {

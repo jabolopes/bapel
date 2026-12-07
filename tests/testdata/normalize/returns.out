@@ -31,8 +31,10 @@ file "tests/testdata/in/returns.in" (base) {
   0
 }
     /* tests/testdata/in/returns.in:7-12 */fn return2() -> i8 {
-  ifthen (true, {
+  ifelse (true, {
     return 0
+  }, {
+    ()
   })
   1
 }
@@ -48,16 +50,22 @@ file "tests/testdata/in/returns.in" (base) {
   ()
 }
     /* tests/testdata/in/returns.in:27-31 */fn unit_if_no_else(cond: bool) -> () {
-  ifthen (cond, {
+  ifelse (cond, {
     noop ()
+  }, {
+    ()
   })
 }
     /* tests/testdata/in/returns.in:33-40 */fn unit_early_return_if(cond: bool) -> () {
-  ifthen (cond, {
+  ifelse (cond, {
     return ()
+  }, {
+    ()
   })
-  ifthen (cond, {
+  ifelse (cond, {
     noop ()
+  }, {
+    ()
   })
 }
     /* tests/testdata/in/returns.in:42-48 */fn unit_for_loop(n: i64) -> () {
@@ -77,8 +85,10 @@ file "tests/testdata/in/returns.in" (base) {
     /* tests/testdata/in/returns.in:58-67 */fn value_for_early_return(n: i64) -> i64 {
   let i: i64 = 0
   for < (i, n) {
-    ifthen (== (i, 5), {
+    ifelse (== (i, 5), {
       return i
+    }, {
+      ()
     })
     i <- + (i, 1)
   }
