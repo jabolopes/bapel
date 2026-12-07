@@ -204,18 +204,15 @@ impl CppPrinter {
 
   fn find_decl(self: &Self, id: &String) -> Optional IrDecl {
     let m: &IrTypedModule = (*self).mod;
-    let decls: Vector IrDecl = (*m).decls;
-    let r1: Optional IrDecl = find_decl_in_list (&decls, id);
+    let r1: Optional IrDecl = find_decl_in_list (&((*m).decls), id);
     if r1.has_value () {
       return r1;
     }
-    let import_decls: Vector IrDecl = (*m).import_decls;
-    let r2: Optional IrDecl = find_decl_in_list (&import_decls, id);
+    let r2: Optional IrDecl = find_decl_in_list (&((*m).import_decls), id);
     if r2.has_value () {
       return r2;
     }
-    let ffi_decls: Vector IrDecl = (*m).ffi_decls;
-    find_decl_in_list (&ffi_decls, id)
+    find_decl_in_list (&((*m).ffi_decls), id)
   }
 
   fn normalize_mu_refs(self: &Self, typ: &IrType) -> IrType {
@@ -223,15 +220,12 @@ impl CppPrinter {
       mu_t _ => {
         let h: String = canonical_mu_hash typ;
         let m: &IrTypedModule = (*self).mod;
-        let decls: Vector IrDecl = (*m).decls;
-        let name: String = find_mu_name_in_list (&decls, &h);
+        let name: String = find_mu_name_in_list (&((*m).decls), &h);
         if name.empty () {
-          let import_decls: Vector IrDecl = (*m).import_decls;
-          name <- find_mu_name_in_list (&import_decls, &h);
+          name <- find_mu_name_in_list (&((*m).import_decls), &h);
         }
         if name.empty () {
-          let ffi_decls: Vector IrDecl = (*m).ffi_decls;
-          name <- find_mu_name_in_list (&ffi_decls, &h);
+          name <- find_mu_name_in_list (&((*m).ffi_decls), &h);
         }
         if !(name.empty ()) {
           return IrType::new_name name;
@@ -325,24 +319,21 @@ impl CppPrinter {
   fn find_decl_for_type(self: &Self, typ: &IrType) -> Optional IrDecl {
     let m: &IrTypedModule = (*self).mod;
     let target_hash: String = CppPrinter::canonical_hash_type (self, typ);
-    let decls: Vector IrDecl = (*m).decls;
-    let r1: Optional IrDecl = CppPrinter::find_decl_for_hash_in_list (self, &decls, &target_hash);
+    let r1: Optional IrDecl = CppPrinter::find_decl_for_hash_in_list (self, &((*m).decls), &target_hash);
     if r1.has_value () { return r1; }
-    let import_decls: Vector IrDecl = (*m).import_decls;
-    let r2: Optional IrDecl = CppPrinter::find_decl_for_hash_in_list (self, &import_decls, &target_hash);
+    let r2: Optional IrDecl = CppPrinter::find_decl_for_hash_in_list (self, &((*m).import_decls), &target_hash);
     if r2.has_value () { return r2; }
-    let ffi_decls: Vector IrDecl = (*m).ffi_decls;
-    let r3: Optional IrDecl = CppPrinter::find_decl_for_hash_in_list (self, &ffi_decls, &target_hash);
+    let r3: Optional IrDecl = CppPrinter::find_decl_for_hash_in_list (self, &((*m).ffi_decls), &target_hash);
     if r3.has_value () { return r3; }
 
     match (*typ).data {
       mu_t tm => {
         let tbody: &IrType = tm.body.get ();
-        let m1: Optional IrDecl = match_mu_shape_in_list (&decls, tbody);
+        let m1: Optional IrDecl = match_mu_shape_in_list (&((*m).decls), tbody);
         if m1.has_value () { return m1; }
-        let m2: Optional IrDecl = match_mu_shape_in_list (&import_decls, tbody);
+        let m2: Optional IrDecl = match_mu_shape_in_list (&((*m).import_decls), tbody);
         if m2.has_value () { return m2; }
-        match_mu_shape_in_list (&ffi_decls, tbody)
+        match_mu_shape_in_list (&((*m).ffi_decls), tbody)
       },
       _ => Optional::none [IrDecl] ()
     }
