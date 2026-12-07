@@ -432,6 +432,7 @@ fn typecheck_term_impl(
                 return Result::err [Context, String] (String::from_view "wildcard match arm must not have a tag index");
               }
               has_wildcard <- true;
+              ()
             } else {
               if !(arm.index.has_value ()) {
                 let msg: String = String::from_view "invalid tag index for match arm \"";
@@ -462,6 +463,7 @@ fn typecheck_term_impl(
               seen.insert idx;
               remaining <- remaining - 1;
               arm_ctx <- arm_ctx.add_bind_unchecked (Binding::new_term_def (arm.arg, *(tag.typ.get ())));
+              ()
             }
 
             let ab_ptr: &IrTerm = arm.body.get ();
@@ -472,6 +474,7 @@ fn typecheck_term_impl(
             };
             if !is_ret && !(match_type.has_value ()) && (*ab_ptr).typ.has_value () {
               match_type <- Optional::make_optional [IrType] ((*ab_ptr).typ.get_value ());
+              ()
             } else if !is_ret && match_type.has_value () && (*ab_ptr).typ.has_value () {
               let mt: IrType = match_type.get_value ();
               let abt: IrType = (*ab_ptr).typ.get_value ();

@@ -78,7 +78,7 @@ traitImpls {
   (variant{IntList nil = ():()}):IntList
 }:IntList
   pub fn cons(v0: i64, v1: Ptr IntList) -> IntList {
-  (variant{IntList cons = (v0:i64, v1:(Ptr IntList)):(i64, Ptr mu 'a. variant{nil (), cons (i64, Ptr 'a)})}):IntList
+  (variant{IntList cons = (v0:i64, v1:(Ptr IntList)):(i64, Ptr IntList)}):IntList
 }:IntList
 }
 }

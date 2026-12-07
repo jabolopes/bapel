@@ -51,8 +51,10 @@ impl CompModuleFinder {
       if opt.has_value () {
         res <- opt;
         done <- true;
+        ()
       } else if name.empty () {
         done <- true;
+        ()
       }
     }
     res

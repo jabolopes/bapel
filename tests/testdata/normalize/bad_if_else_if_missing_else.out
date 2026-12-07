@@ -1,0 +1,16 @@
+module bad_if_else_if_missing_else
+
+file "tests/testdata/in/bad_if_else_if_missing_else.in" (base) {
+  decls {
+    /* tests/testdata/in/bad_if_else_if_missing_else.in:4-10 */ pub f: (bool, bool) -> bool
+  }
+  functions {
+    /* tests/testdata/in/bad_if_else_if_missing_else.in:4-10 */pub fn f(a: bool, b: bool) -> bool {
+  ifelse (a, {
+    false
+  }, ifthen (b, {
+    true
+  }))
+}
+  }
+}

@@ -149,12 +149,16 @@ fn infer_term_res(
   expect_type: &Optional IrType
 ) -> Result (IrTerm, Context) String {
   let evar: IrType = state.new_evar ();
-  if expect_type.has_value () {
+  let solved_expect: Optional IrType = if expect_type.has_value () {
     let et: IrType = expect_type.get_value ();
-    let _u: Optional String = unify (ctx, state, &evar, &et);
-  }
+    let s_et: IrType = state.solve_type (&et);
+    let _u: Optional String = unify (ctx, state, &evar, &s_et);
+    Optional::make_optional [IrType] s_et
+  } else {
+    *expect_type
+  };
 
-  match infer_term_impl (ctx, state, expect_returns, &evar, term, parent_is_app_type, expect_type) {
+  match infer_term_impl (ctx, state, expect_returns, &evar, term, parent_is_app_type, &solved_expect) {
     ok pair => {
       let out_term: IrTerm = pair.0;
       if out_term.typ.has_value () {
@@ -272,6 +276,7 @@ fn infer_term_impl(
                         }
                         let tup: IrTerm = IrTerm::new_tuple new_elems;
                         new_arg <- set tup { pos = (*arg_ptr).pos };
+                        ()
                       }
                       let new_fun: IrTerm = set (IrTerm::new_var method_name) { pos = (*fun_ptr).pos };
                       let rewritten: IrTerm = IrTerm::new_app_term (new_fun, new_arg, none_t, pos);
@@ -301,9 +306,9 @@ fn infer_term_impl(
         fun_t f => {
           let arg_type: IrType = *(f.arg.get ());
           let ret_type: IrType = *(f.ret.get ());
-          let opt_arg_t: Optional IrType = Optional::make_optional [IrType] arg_type;
-          let ra: (IrTerm, Context) = infer_term_res (ctx, state, expect_returns, c.arg.get (), false, &opt_arg_t)?;
           let _u1: Optional String = unify (ctx, state, evar, &ret_type);
+          let opt_arg_t: Optional IrType = Optional::make_optional [IrType] (state.solve_type (&arg_type));
+          let ra: (IrTerm, Context) = infer_term_res (ctx, state, expect_returns, c.arg.get (), false, &opt_arg_t)?;
           let expected_ft: IrType = IrType::new_fun (arg_type, *evar);
           let _u2: Optional String = unify (ctx, state, &ftyp, &expected_ft);
           let out: IrTerm = IrTerm::new_app_term (fun_term, ra.0, Optional::make_optional [IrType] ret_type, pos);
@@ -567,6 +572,7 @@ fn infer_term_impl(
             let arm_idx: Optional i64 = Optional::none [i64] ();
             if arm.tag.view () == "_" {
               has_wildcard <- true;
+              ()
             } else {
               let found_idx: i64 = 0 - 1;
               let tag_type: IrType = IrType::new_tuple (Vector::mk [IrType] ());
@@ -597,6 +603,7 @@ fn infer_term_impl(
               remaining <- remaining - 1;
               arm_idx <- Optional::make_optional [i64] found_idx;
               arm_ctx <- arm_ctx.add_bind_unchecked (Binding::new_term_def (arm.arg, tag_type));
+              ()
             }
 
             let expect_arm: Optional IrType = if match_type.has_value () { match_type } else { *expect_type };
@@ -982,11 +989,7 @@ fn infer_term_impl(
         result_elems.push_back etyp;
         i <- i + 1;
       }
-      let final_t: IrType = if tuple_type.has_value () {
-        tuple_type.get_value ()
-      } else {
-        IrType::new_tuple result_elems
-      };
+      let final_t: IrType = IrType::new_tuple result_elems;
       let _u: Optional String = unify (ctx, state, evar, &final_t);
       let tup: IrTerm = IrTerm::new_tuple new_elems;
       let out: IrTerm = set tup { typ = Optional::make_optional [IrType] final_t, pos = pos };

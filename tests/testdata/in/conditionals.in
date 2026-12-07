@@ -26,12 +26,16 @@ fn conditionals() -> () {
     false
   } else if false == true {
     true
+  } else {
+    false
   }
 
   let v2: bool = if true == false {
     false
   } else if false == true {
     true
+  } else {
+    false
   };
 
   if true == false {

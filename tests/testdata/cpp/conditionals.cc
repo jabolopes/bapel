@@ -23,12 +23,16 @@ std::monostate conditionals() {
     false;
   } else if ((false) == (true)) {
     true;
+  } else {
+    false;
   };
   bool v2;
   if ((true) == (false)) {
     v2 = false;
   } else if ((false) == (true)) {
     v2 = true;
+  } else {
+    v2 = false;
   };
   if ((true) == (false)) {
     false;

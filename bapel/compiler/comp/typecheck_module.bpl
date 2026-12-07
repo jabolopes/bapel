@@ -338,6 +338,7 @@ pub fn typecheck_module(
               e.append (td.id.view ());
               e.append "\" already declared";
               err <- Optional::make_optional [String] e;
+              ()
             } else {
               let st: SymbolStatus = struct { sym_decl = d, declared = true, defined = false };
               symbols.insert (td.id, st);
@@ -428,6 +429,7 @@ pub fn typecheck_module(
       let fin_res: (Optional String, Vector IrDecl) = finalize_decls (&file_import_decls);
       if fin_res.0.has_value () {
         err <- fin_res.0;
+        ()
       } else {
         let fid: Vector IrDecl = fin_res.1;
         let fidn: i64 = fid.size ();
@@ -435,7 +437,7 @@ pub fn typecheck_module(
         for fidi < fidn && !(err.has_value ()) {
           let d: IrDecl = fid.get fidi;
           let ar: (Optional String, Context) = ctx.add_symbol (&d);
-          if ar.0.has_value () { err <- ar.0; } else { ctx <- ar.1; }
+          if ar.0.has_value () { err <- ar.0; () } else { ctx <- ar.1; () }
           fidi <- fidi + 1;
         }
         if !(err.has_value ()) {
@@ -445,7 +447,7 @@ pub fn typecheck_module(
           for sdi < sdn && !(err.has_value ()) {
             let d: IrDecl = sorted_decls.get sdi;
             let ar: (Optional String, Context) = ctx.add_symbol (&d);
-            if ar.0.has_value () { err <- ar.0; } else { ctx <- ar.1; }
+            if ar.0.has_value () { err <- ar.0; () } else { ctx <- ar.1; () }
             sdi <- sdi + 1;
           }
         }
@@ -464,7 +466,7 @@ pub fn typecheck_module(
                 let ti: IrTraitImpl = ofile.trait_impls.get tii;
                 let td: IrDecl = ti.to_decl ();
                 let ar: (Optional String, Context) = ctx.add_symbol (&td);
-                if ar.0.has_value () { err <- ar.0; } else { ctx <- ar.1; }
+                if ar.0.has_value () { err <- ar.0; () } else { ctx <- ar.1; () }
                 tii <- tii + 1;
               }
             }
@@ -550,6 +552,7 @@ pub fn typecheck_module(
           e.append (id.view ());
           e.append "\" already defined";
           err <- Optional::make_optional [String] e;
+          ()
         } else {
           let st: SymbolStatus = struct { sym_decl = d, declared = was_declared, defined = true };
           symbols.insert (id, st);

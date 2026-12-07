@@ -2,15 +2,15 @@ module conditionals
 
 file "tests/testdata/in/conditionals.in" (base) {
   decls {
-    /* tests/testdata/in/conditionals.in:3-54 */ conditionals: () -> ()
-    /* tests/testdata/in/conditionals.in:76-106 */ conditionalsPolymorphic: () -> bool
-    /* tests/testdata/in/conditionals.in:72-74 */ fconst: forall ['a, 'b] ('a, 'b) -> 'a
-    /* tests/testdata/in/conditionals.in:64-66 */ ftrue: () -> bool
-    /* tests/testdata/in/conditionals.in:68-70 */ id: forall ['a] 'a -> 'a
-    /* tests/testdata/in/conditionals.in:56-62 */ ifLastTerm: () -> bool
+    /* tests/testdata/in/conditionals.in:3-58 */ conditionals: () -> ()
+    /* tests/testdata/in/conditionals.in:80-110 */ conditionalsPolymorphic: () -> bool
+    /* tests/testdata/in/conditionals.in:76-78 */ fconst: forall ['a, 'b] ('a, 'b) -> 'a
+    /* tests/testdata/in/conditionals.in:68-70 */ ftrue: () -> bool
+    /* tests/testdata/in/conditionals.in:72-74 */ id: forall ['a] 'a -> 'a
+    /* tests/testdata/in/conditionals.in:60-66 */ ifLastTerm: () -> bool
   }
   functions {
-    /* tests/testdata/in/conditionals.in:3-54 */fn conditionals() -> () {
+    /* tests/testdata/in/conditionals.in:3-58 */fn conditionals() -> () {
   true
   false
   ifthen (true, {
@@ -29,13 +29,17 @@ file "tests/testdata/in/conditionals.in" (base) {
   })
   ifelse (== (true, false), {
     false
-  }, ifthen (== (false, true), {
+  }, ifelse (== (false, true), {
     true
+  }, {
+    false
   }))
   let v2: bool = ifelse (== (true, false), {
     false
-  }, ifthen (== (false, true), {
+  }, ifelse (== (false, true), {
     true
+  }, {
+    false
   }))
   ifelse (== (true, false), {
     false
@@ -53,23 +57,23 @@ file "tests/testdata/in/conditionals.in" (base) {
   }))
   ()
 }
-    /* tests/testdata/in/conditionals.in:56-62 */fn ifLastTerm() -> bool {
+    /* tests/testdata/in/conditionals.in:60-66 */fn ifLastTerm() -> bool {
   ifelse (true, {
     false
   }, {
     true
   })
 }
-    /* tests/testdata/in/conditionals.in:64-66 */fn ftrue() -> bool {
+    /* tests/testdata/in/conditionals.in:68-70 */fn ftrue() -> bool {
   true
 }
-    /* tests/testdata/in/conditionals.in:68-70 */fn id['a ∗](x: 'a) -> 'a {
+    /* tests/testdata/in/conditionals.in:72-74 */fn id['a ∗](x: 'a) -> 'a {
   x
 }
-    /* tests/testdata/in/conditionals.in:72-74 */fn fconst['a ∗, 'b ∗](x: 'a, y: 'b) -> 'a {
+    /* tests/testdata/in/conditionals.in:76-78 */fn fconst['a ∗, 'b ∗](x: 'a, y: 'b) -> 'a {
   x
 }
-    /* tests/testdata/in/conditionals.in:76-106 */fn conditionalsPolymorphic() -> bool {
+    /* tests/testdata/in/conditionals.in:80-110 */fn conditionalsPolymorphic() -> bool {
   ifelse (id [bool] true, {
     id [bool] true
   }, {

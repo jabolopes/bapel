@@ -74,8 +74,10 @@ pub fn sort_resolved_imports(imps: &Vector IrResolvedImport) -> Vector IrResolve
       if cur.module_id.name > key.module_id.name {
         res.set_at (j + 1, cur);
         j <- j - 1;
+        ()
       } else {
         done <- true;
+        ()
       }
     }
     res.set_at (j + 1, key);
@@ -120,9 +122,11 @@ fn replace_all(src: &String, from: StringView, to: StringView) -> String {
     let idx: i64 = res.find (&from_s, pos);
     if idx < 0 {
       done <- true;
+      ()
     } else {
       res <- res.replace (idx, from_len, &to_s);
       pos <- idx + to_len;
+      ()
     }
   }
   res
