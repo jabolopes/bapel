@@ -93,6 +93,42 @@ fn is_ptr_type(t: &IrType) -> bool {
   }
 }
 
+fn unwrap_ptr_inner(t: &IrType) -> Optional IrType {
+  match (*t).data {
+    app_t a => {
+      let bn: String = t.base_name ();
+      if bn.view () == "Ptr" {
+        return Optional::make_optional [IrType] (*(a.arg.get ()));
+      }
+      Optional::none [IrType] ()
+    },
+    _ => Optional::none [IrType] ()
+  }
+}
+
+fn wrap_ptr_get(cur_term: IrTerm, inner: IrType, pos: Pos) -> IrTerm {
+  let a_var: IrType = IrType::new_var (String::from_view "a");
+  let ptr_a: IrType = IrType::new_app (IrType::new_name (String::from_view "Ptr"), a_var);
+  let tp_a: TypeParam IrType = struct {
+    var = String::from_view "a",
+    kind = IrKind::new_type (),
+    bounds = Vector::mk [IrType] ()
+  };
+  let ptr_get_ty: IrType = IrType::new_forall (
+    tp_a,
+    IrType::new_fun (ptr_a, IrType::new_var (String::from_view "a"))
+  );
+  let ptr_inner: IrType = IrType::new_app (IrType::new_name (String::from_view "Ptr"), inner);
+  let inst_ty: IrType = IrType::new_fun (ptr_inner, inner);
+  let var_term: IrTerm = struct {
+    data = variant { (IrTermData IrTerm) var_t = String::from_view "Ptr::get" },
+    typ = Optional::make_optional [IrType] ptr_get_ty,
+    pos = pos
+  };
+  let app_ty_term: IrTerm = IrTerm::new_app_type (var_term, inner, Optional::make_optional [IrType] inst_ty, pos);
+  IrTerm::new_app_term (app_ty_term, cur_term, Optional::make_optional [IrType] inner, pos)
+}
+
 fn strip_forall(typ: &IrType) -> IrType {
   let cur: IrType = *typ;
   let looping: bool = true;
@@ -657,16 +693,27 @@ fn infer_term_impl(
         return infer_ok (out, *ctx);
       }
       let obj_raw: IrType = obj_term.typ.get_value ();
-      let obj_type: IrType = reduce_and_predicate_type (ctx, &obj_raw);
-      let opt_red: Optional IrType = Optional::make_optional [IrType] obj_type;
+      let cur_term: IrTerm = obj_term;
+      let cur_raw: IrType = state.solve_type (&obj_raw);
+      let obj_type: IrType = reduce_and_predicate_type (ctx, &cur_raw);
+      let deref_type: IrType = obj_type;
+      for {
+        let opt_inner: Optional IrType = unwrap_ptr_inner (&deref_type);
+        if !(opt_inner.has_value ()) { break; }
+        let inner: IrType = opt_inner.get_value ();
+        cur_term <- wrap_ptr_get (cur_term, inner, pos);
+        cur_raw <- state.solve_type (&inner);
+        deref_type <- reduce_and_predicate_type (ctx, &cur_raw);
+      }
+      let opt_red: Optional IrType = Optional::make_optional [IrType] deref_type;
 
-      match obj_type.data {
+      match deref_type.data {
         struct_t fields => {
           let opt_ft: Optional IrType = find_struct_field_by_label (&fields, &(c.label));
           if opt_ft.has_value () {
             let ft: IrType = opt_ft.get_value ();
             let _u: Optional String = unify (ctx, state, evar, &ft);
-            let out: IrTerm = IrTerm::new_projection (obj_term, c.label, opt_red, opt_ft, pos);
+            let out: IrTerm = IrTerm::new_projection (cur_term, c.label, opt_red, opt_ft, pos);
             return infer_ok (out, *ctx);
           }
         },
@@ -675,7 +722,7 @@ fn infer_term_impl(
           if opt_et.has_value () {
             let et: IrType = opt_et.get_value ();
             let _u: Optional String = unify (ctx, state, evar, &et);
-            let out: IrTerm = IrTerm::new_projection (obj_term, c.label, opt_red, opt_et, pos);
+            let out: IrTerm = IrTerm::new_projection (cur_term, c.label, opt_red, opt_et, pos);
             return infer_ok (out, *ctx);
           }
         },
@@ -684,7 +731,7 @@ fn infer_term_impl(
           if opt_tt.has_value () {
             let tt: IrType = opt_tt.get_value ();
             let _u: Optional String = unify (ctx, state, evar, &tt);
-            let out: IrTerm = IrTerm::new_projection (obj_term, c.label, opt_red, opt_tt, pos);
+            let out: IrTerm = IrTerm::new_projection (cur_term, c.label, opt_red, opt_tt, pos);
             return infer_ok (out, *ctx);
           }
         },
