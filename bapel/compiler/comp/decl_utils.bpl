@@ -315,5 +315,5 @@ pub fn operator_type(op: StringView) -> IrType {
     args.push_back a_var;
     return IrType::new_forall (tp_a, IrType::new_fun (IrType::new_tuple args, a_var));
   }
-  IrType::new_tuple (Vector::mk [IrType] ())
+  IrType::new_unit ()
 }

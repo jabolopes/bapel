@@ -100,7 +100,7 @@ pub fn solve_term(ctx: &Context, state: &UnificationState, term: &IrTerm) -> IrT
         let red: IrType = reduce_whnf (ctx, &stt);
         unfold_mu_type (&red)
       } else {
-        IrType::new_tuple (Vector::mk [IrType] ())
+        IrType::new_unit ()
       };
       let new_arms: Vector (MatchArm IrTerm) = Vector::mk [MatchArm IrTerm] ();
       let n: i64 = c.arms.size ();

@@ -75,41 +75,41 @@ fn hoist_expr(
 
   match (*term).data {
     app_term at => {
-      let f: IrTerm = if at.fun.is_null () { IrTerm::new_tuple (Vector::mk [IrTerm] ()) } else { hoist_expr (at.fun.get (), stmts, counter) };
-      let a: IrTerm = if at.arg.is_null () { IrTerm::new_tuple (Vector::mk [IrTerm] ()) } else { hoist_expr (at.arg.get (), stmts, counter) };
+      let f: IrTerm = if at.fun.is_null () { IrTerm::new_unit () } else { hoist_expr (at.fun.get (), stmts, counter) };
+      let a: IrTerm = if at.arg.is_null () { IrTerm::new_unit () } else { hoist_expr (at.arg.get (), stmts, counter) };
       IrTerm::new_app_term (f, a, (*term).typ, (*term).pos)
     },
     app_type at => {
-      let f: IrTerm = if at.fun.is_null () { IrTerm::new_tuple (Vector::mk [IrTerm] ()) } else { hoist_expr (at.fun.get (), stmts, counter) };
+      let f: IrTerm = if at.fun.is_null () { IrTerm::new_unit () } else { hoist_expr (at.fun.get (), stmts, counter) };
       IrTerm::new_app_type (f, at.arg, (*term).typ, (*term).pos)
     },
     assign a => {
-      let arg_t: IrTerm = if a.arg.is_null () { IrTerm::new_tuple (Vector::mk [IrTerm] ()) } else { hoist_expr (a.arg.get (), stmts, counter) };
-      let ret_t: IrTerm = if a.ret.is_null () { IrTerm::new_tuple (Vector::mk [IrTerm] ()) } else { hoist_expr (a.ret.get (), stmts, counter) };
+      let arg_t: IrTerm = if a.arg.is_null () { IrTerm::new_unit () } else { hoist_expr (a.arg.get (), stmts, counter) };
+      let ret_t: IrTerm = if a.ret.is_null () { IrTerm::new_unit () } else { hoist_expr (a.ret.get (), stmts, counter) };
       IrTerm::new_assign (arg_t, ret_t, (*term).typ, (*term).pos)
     },
     injection inj => {
-      let v: IrTerm = if inj.value.is_null () { IrTerm::new_tuple (Vector::mk [IrTerm] ()) } else { hoist_expr (inj.value.get (), stmts, counter) };
+      let v: IrTerm = if inj.value.is_null () { IrTerm::new_unit () } else { hoist_expr (inj.value.get (), stmts, counter) };
       IrTerm::new_injection (inj.variant_type, inj.tag, v, inj.tag_index, (*term).typ, (*term).pos)
     },
     lambda l => {
-      let b: IrTerm = if l.body.is_null () { IrTerm::new_tuple (Vector::mk [IrTerm] ()) } else { hoist_stmt (l.body.get (), counter) };
+      let b: IrTerm = if l.body.is_null () { IrTerm::new_unit () } else { hoist_stmt (l.body.get (), counter) };
       IrTerm::new_lambda (l.arg, b, (*term).typ, (*term).pos)
     },
     type_abs ta => {
-      let b: IrTerm = if ta.body.is_null () { IrTerm::new_tuple (Vector::mk [IrTerm] ()) } else { hoist_stmt (ta.body.get (), counter) };
+      let b: IrTerm = if ta.body.is_null () { IrTerm::new_unit () } else { hoist_stmt (ta.body.get (), counter) };
       IrTerm::new_type_abs (ta.param, b, (*term).typ, (*term).pos)
     },
     projection p => {
-      let t: IrTerm = if p.term.is_null () { IrTerm::new_tuple (Vector::mk [IrTerm] ()) } else { hoist_expr (p.term.get (), stmts, counter) };
+      let t: IrTerm = if p.term.is_null () { IrTerm::new_unit () } else { hoist_expr (p.term.get (), stmts, counter) };
       IrTerm::new_projection (t, p.label, p.reduced_type, (*term).typ, (*term).pos)
     },
     return_t r => {
-      let e: IrTerm = if r.is_null () { IrTerm::new_tuple (Vector::mk [IrTerm] ()) } else { hoist_expr (r.get (), stmts, counter) };
+      let e: IrTerm = if r.is_null () { IrTerm::new_unit () } else { hoist_expr (r.get (), stmts, counter) };
       IrTerm::new_return (e, (*term).typ, (*term).pos)
     },
     set_t st => {
-      let t: IrTerm = if st.term.is_null () { IrTerm::new_tuple (Vector::mk [IrTerm] ()) } else { hoist_expr (st.term.get (), stmts, counter) };
+      let t: IrTerm = if st.term.is_null () { IrTerm::new_unit () } else { hoist_expr (st.term.get (), stmts, counter) };
       let new_vals: Vector (LabelValue IrTerm) = Vector::mk [LabelValue IrTerm] ();
       let n: i64 = st.values.size ();
       let i: i64 = 0;
@@ -201,7 +201,7 @@ fn hoist_stmt(term: &IrTerm, counter: &i64) -> IrTerm {
         let rewritten: IrTerm = match e.data {
           let_t lt => {
             let new_val: IrTerm = if lt.value.is_null () {
-              IrTerm::new_tuple (Vector::mk [IrTerm] ())
+              IrTerm::new_unit ()
             } else if is_cpp_statement (lt.value.get ()) {
               hoist_stmt (lt.value.get (), counter)
             } else {
@@ -210,8 +210,8 @@ fn hoist_stmt(term: &IrTerm, counter: &i64) -> IrTerm {
             IrTerm::new_let (lt.var, lt.var_type, new_val, e.typ, e.pos)
           },
           assign a => {
-            let arg_t: IrTerm = if a.arg.is_null () { IrTerm::new_tuple (Vector::mk [IrTerm] ()) } else { hoist_expr (a.arg.get (), &stmts, counter) };
-            let ret_t: IrTerm = if a.ret.is_null () { IrTerm::new_tuple (Vector::mk [IrTerm] ()) } else { hoist_expr (a.ret.get (), &stmts, counter) };
+            let arg_t: IrTerm = if a.arg.is_null () { IrTerm::new_unit () } else { hoist_expr (a.arg.get (), &stmts, counter) };
+            let ret_t: IrTerm = if a.ret.is_null () { IrTerm::new_unit () } else { hoist_expr (a.ret.get (), &stmts, counter) };
             IrTerm::new_assign (arg_t, ret_t, e.typ, e.pos)
           },
           _ => if is_if_app_term (&e) {
@@ -235,7 +235,7 @@ fn hoist_stmt(term: &IrTerm, counter: &i64) -> IrTerm {
     },
     match_t m => {
       let stmts: Vector IrTerm = Vector::mk [IrTerm] ();
-      let new_scrut: IrTerm = if m.term.is_null () { IrTerm::new_tuple (Vector::mk [IrTerm] ()) } else { hoist_expr (m.term.get (), &stmts, counter) };
+      let new_scrut: IrTerm = if m.term.is_null () { IrTerm::new_unit () } else { hoist_expr (m.term.get (), &stmts, counter) };
       let new_arms: Vector (MatchArm IrTerm) = Vector::mk [MatchArm IrTerm] ();
       let n: i64 = m.arms.size ();
       let i: i64 = 0;
@@ -258,21 +258,21 @@ fn hoist_stmt(term: &IrTerm, counter: &i64) -> IrTerm {
       }
     },
     for_t f => {
-      let c: IrTerm = if f.cond.is_null () { IrTerm::new_tuple (Vector::mk [IrTerm] ()) } else { *(f.cond.get ()) };
-      let b: IrTerm = if f.body.is_null () { IrTerm::new_tuple (Vector::mk [IrTerm] ()) } else { hoist_stmt (f.body.get (), counter) };
+      let c: IrTerm = if f.cond.is_null () { IrTerm::new_unit () } else { *(f.cond.get ()) };
+      let b: IrTerm = if f.body.is_null () { IrTerm::new_unit () } else { hoist_stmt (f.body.get (), counter) };
       IrTerm::new_for (c, b, (*term).typ, (*term).pos)
     },
     lambda l => {
-      let b: IrTerm = if l.body.is_null () { IrTerm::new_tuple (Vector::mk [IrTerm] ()) } else { hoist_stmt (l.body.get (), counter) };
+      let b: IrTerm = if l.body.is_null () { IrTerm::new_unit () } else { hoist_stmt (l.body.get (), counter) };
       IrTerm::new_lambda (l.arg, b, (*term).typ, (*term).pos)
     },
     type_abs ta => {
-      let b: IrTerm = if ta.body.is_null () { IrTerm::new_tuple (Vector::mk [IrTerm] ()) } else { hoist_stmt (ta.body.get (), counter) };
+      let b: IrTerm = if ta.body.is_null () { IrTerm::new_unit () } else { hoist_stmt (ta.body.get (), counter) };
       IrTerm::new_type_abs (ta.param, b, (*term).typ, (*term).pos)
     },
     return_t r => {
       let stmts: Vector IrTerm = Vector::mk [IrTerm] ();
-      let e: IrTerm = if r.is_null () { IrTerm::new_tuple (Vector::mk [IrTerm] ()) } else { hoist_expr (r.get (), &stmts, counter) };
+      let e: IrTerm = if r.is_null () { IrTerm::new_unit () } else { hoist_expr (r.get (), &stmts, counter) };
       let new_r: IrTerm = IrTerm::new_return (e, (*term).typ, (*term).pos);
       if stmts.size () == 0 {
         new_r
@@ -284,7 +284,7 @@ fn hoist_stmt(term: &IrTerm, counter: &i64) -> IrTerm {
     let_t lt => {
       let stmts: Vector IrTerm = Vector::mk [IrTerm] ();
       let new_val: IrTerm = if lt.value.is_null () {
-        IrTerm::new_tuple (Vector::mk [IrTerm] ())
+        IrTerm::new_unit ()
       } else if is_cpp_statement (lt.value.get ()) {
         hoist_stmt (lt.value.get (), counter)
       } else {

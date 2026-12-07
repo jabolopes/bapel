@@ -56,7 +56,7 @@ pub fn new_default_context() -> Context {
     bounds = Vector::mk [IrType] ()
   };
   let a_var: IrType = IrType::new_var (String::from_view "a");
-  let unit_t: IrType = IrType::new_tuple (Vector::mk [IrType] ());
+  let unit_t: IrType = IrType::new_unit ();
 
   // ifthen: forall ['a] (bool, 'a) -> ()
   let ifthen_args: Vector IrType = Vector::mk [IrType] ();

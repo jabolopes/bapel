@@ -214,7 +214,7 @@ impl IrFunction {
   fn to_decl(f: &Self) -> IrDecl {
     let n_args: i64 = (*f).args.size ();
     let arg_type: IrType = if n_args == 0 {
-      IrType::new_tuple (Vector::mk [IrType] ())
+      IrType::new_unit ()
     } else if n_args == 1 {
       let a0: FunctionArg = (*f).args.get 0;
       a0.typ
@@ -349,7 +349,7 @@ impl IrTraitImpl {
     struct {
       case_val = variant { ImplCase inherent_impl = () },
       type_params = type_params,
-      trait_type = IrType::new_tuple (Vector::mk [IrType] ()),
+      trait_type = IrType::new_unit (),
       type_name = type_name,
       methods = methods,
       pos = pos

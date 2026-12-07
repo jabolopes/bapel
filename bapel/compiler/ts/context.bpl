@@ -485,7 +485,7 @@ impl Context {
   }
 
   fn lookup_method(self: &Self, receiver_type: &IrType, method_name: &String) -> (bool, String, IrType) {
-    let empty_t: IrType = IrType::new_tuple (Vector::mk [IrType] ());
+    let empty_t: IrType = IrType::new_unit ();
     let value_type: IrType = *receiver_type;
     let peeling: bool = true;
     for peeling {

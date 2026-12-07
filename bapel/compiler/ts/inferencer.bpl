@@ -358,7 +358,7 @@ fn infer_term_impl(
       let ret_term: IrTerm = rr.0;
       let ra: (IrTerm, Context) = infer_term_res (ctx, state, expect_returns, c.arg.get (), false, &(ret_term.typ))?;
       let arg_term: IrTerm = ra.0;
-      let unit_t: IrType = IrType::new_tuple (Vector::mk [IrType] ());
+      let unit_t: IrType = IrType::new_unit ();
       let _u: Optional String = unify (ctx, state, evar, &unit_t);
       let out: IrTerm = IrTerm::new_assign (arg_term, ret_term, Optional::make_optional [IrType] unit_t, pos);
       infer_ok (out, *ctx)
@@ -420,7 +420,7 @@ fn infer_term_impl(
           let tn: i64 = tags.size ();
           let ti: i64 = 0;
           let found_idx: i64 = 0 - 1;
-          let tag_type: IrType = IrType::new_tuple (Vector::mk [IrType] ());
+          let tag_type: IrType = IrType::new_unit ();
           for ti < tn && found_idx < 0 {
             let tag: NamedType IrType = tags.get ti;
             if tag.id == c.tag {
@@ -572,7 +572,7 @@ fn infer_term_impl(
               ()
             } else {
               let found_idx: i64 = 0 - 1;
-              let tag_type: IrType = IrType::new_tuple (Vector::mk [IrType] ());
+              let tag_type: IrType = IrType::new_unit ();
               let ti: i64 = 0;
               for ti < tn && found_idx < 0 {
                 let tag: NamedType IrType = tags.get ti;
@@ -747,13 +747,13 @@ fn infer_term_impl(
       let opt_bool: Optional IrType = Optional::make_optional [IrType] bool_t;
       let rc: (IrTerm, Context) = infer_term_res (ctx, state, expect_returns, f.cond.get (), false, &opt_bool)?;
       let rb: (IrTerm, Context) = infer_term_res (ctx, state, expect_returns, f.body.get (), false, &none_t)?;
-      let unit_t: IrType = IrType::new_tuple (Vector::mk [IrType] ());
+      let unit_t: IrType = IrType::new_unit ();
       let _u: Optional String = unify (ctx, state, evar, &unit_t);
       let out: IrTerm = IrTerm::new_for (rc.0, rb.0, Optional::make_optional [IrType] unit_t, pos);
       infer_ok (out, *ctx)
     },
     break_t _ => {
-      let unit_t: IrType = IrType::new_tuple (Vector::mk [IrType] ());
+      let unit_t: IrType = IrType::new_unit ();
       let _u: Optional String = unify (ctx, state, evar, &unit_t);
       infer_ok (IrTerm::new_break (Optional::make_optional [IrType] unit_t, pos), *ctx)
     },
@@ -844,14 +844,14 @@ fn infer_term_impl(
       infer_ok (out, *ctx)
     },
     continue_t _ => {
-      let unit_t: IrType = IrType::new_tuple (Vector::mk [IrType] ());
+      let unit_t: IrType = IrType::new_unit ();
       let _u: Optional String = unify (ctx, state, evar, &unit_t);
       infer_ok (IrTerm::new_continue (Optional::make_optional [IrType] unit_t, pos), *ctx)
     },
     set_t c => {
       let rt: (IrTerm, Context) = infer_term_res (ctx, state, expect_returns, c.term.get (), parent_is_app_type, expect_type)?;
       let obj_term: IrTerm = rt.0;
-      let obj_type: IrType = IrType::new_tuple (Vector::mk [IrType] ());
+      let obj_type: IrType = IrType::new_unit ();
       let opt_red: Optional IrType = c.reduced_type;
       if obj_term.typ.has_value () {
         let ot: IrType = obj_term.typ.get_value ();
@@ -939,7 +939,7 @@ fn infer_term_impl(
         let rv: (IrTerm, Context) = infer_term_res (ctx, state, expect_returns, lv.value.get (), false, &field_expect)?;
         let vt: IrTerm = rv.0;
         new_vals.push_back (struct { label = lv.label, value = SharedPtr::make_shared [IrTerm] vt });
-        let ftyp: IrType = if vt.typ.has_value () { vt.typ.get_value () } else { IrType::new_tuple (Vector::mk [IrType] ()) };
+        let ftyp: IrType = if vt.typ.has_value () { vt.typ.get_value () } else { IrType::new_unit () };
         result_fields.push_back (struct { id = lv.label, typ = SharedPtr::make_shared [IrType] ftyp });
         i <- i + 1;
       }
@@ -982,7 +982,7 @@ fn infer_term_impl(
         let re: (IrTerm, Context) = infer_term_res (ctx, state, expect_returns, &e, false, &elem_expect)?;
         let et: IrTerm = re.0;
         new_elems.push_back et;
-        let etyp: IrType = if et.typ.has_value () { et.typ.get_value () } else { IrType::new_tuple (Vector::mk [IrType] ()) };
+        let etyp: IrType = if et.typ.has_value () { et.typ.get_value () } else { IrType::new_unit () };
         result_elems.push_back etyp;
         i <- i + 1;
       }

@@ -106,6 +106,10 @@ impl IrType {
     IrType::mk (variant { (IrTypeData IrType) tuple_t = elems }, Pos::empty ())
   }
 
+  fn new_unit() -> IrType {
+    IrType::new_tuple (Vector::mk [IrType] ())
+  }
+
   fn new_struct(fields: Vector (NamedType IrType)) -> IrType {
     IrType::mk (variant { (IrTypeData IrType) struct_t = fields }, Pos::empty ())
   }

@@ -304,7 +304,7 @@ fn typecheck_term_impl(
       let fn_ctx: Context = ctx.enter_function (&empty_tps, &args);
 
       let body_ptr: &IrTerm = c.body.get ();
-      let lambda_ret: IrType = IrType::new_tuple (Vector::mk [IrType] ());
+      let lambda_ret: IrType = IrType::new_unit ();
       if (*term).typ.has_value () {
         let tt: IrType = (*term).typ.get_value ();
         match tt.data {
@@ -358,7 +358,7 @@ fn typecheck_term_impl(
       } else if (*val_ptr).typ.has_value () {
         (*val_ptr).typ.get_value ()
       } else {
-        IrType::new_tuple (Vector::mk [IrType] ())
+        IrType::new_unit ()
       };
 
       if c.var_type.has_value () {

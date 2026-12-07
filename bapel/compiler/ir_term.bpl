@@ -113,6 +113,10 @@ impl IrTerm {
     )
   }
 
+  fn new_unit() -> IrTerm {
+    IrTerm::new_tuple (Vector::mk [IrTerm] ())
+  }
+
   fn new_app_term(fun: IrTerm, arg: IrTerm, typ: Optional IrType, pos: Pos) -> IrTerm {
     IrTerm::mk (
       variant { (IrTermData IrTerm) app_term = struct {

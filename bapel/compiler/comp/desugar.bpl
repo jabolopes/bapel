@@ -250,7 +250,7 @@ pub fn comp_synthesize_variant_constructors(
                 let new_ti: IrTraitImpl = struct {
                   case_val = variant { ImplCase inherent_impl = () },
                   type_params = tps,
-                  trait_type = IrType::new_tuple (Vector::mk [IrType] ()),
+                  trait_type = IrType::new_unit (),
                   type_name = self_type,
                   methods = new_methods,
                   pos = d.pos
@@ -370,7 +370,7 @@ pub fn comp_synthesize_query_variant_constructors(decls: &Vector IrDecl) -> Vect
                 let new_decl: IrDecl = set (IrDecl::new_impl (
                   variant { ImplCase inherent_impl = () },
                   tps,
-                  IrType::new_tuple (Vector::mk [IrType] ()),
+                  IrType::new_unit (),
                   self_type,
                   new_sigs,
                   d.pos
