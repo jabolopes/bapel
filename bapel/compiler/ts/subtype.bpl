@@ -262,7 +262,7 @@ fn subtype_check_impl(
     },
     fun_t lf => match right.data {
       fun_t rf => {
-        let _: () = subtype_check_impl (ctx, rf.arg.get (), lf.arg.get (), assumed)?;
+        subtype_check_impl (ctx, rf.arg.get (), lf.arg.get (), assumed)?;
         return subtype_check_impl (ctx, lf.ret.get (), rf.ret.get (), assumed);
       },
       _ => ()
@@ -291,7 +291,7 @@ fn subtype_check_impl(
             msg.append (b.id.view ());
             return Result::err [(), String] msg;
           }
-          let _: () = subtype_check_impl (ctx, a.typ.get (), b.typ.get (), assumed)?;
+          subtype_check_impl (ctx, a.typ.get (), b.typ.get (), assumed)?;
           i <- i + 1;
         }
         return Result::ok [(), String] ();
@@ -315,7 +315,7 @@ fn subtype_check_impl(
         for i < ln {
           let a: IrType = le.get i;
           let b: IrType = re.get i;
-          let _: () = subtype_check_impl (ctx, &a, &b, assumed)?;
+          subtype_check_impl (ctx, &a, &b, assumed)?;
           i <- i + 1;
         }
         return Result::ok [(), String] ();
@@ -346,7 +346,7 @@ fn subtype_check_impl(
             msg.append (b.id.view ());
             return Result::err [(), String] msg;
           }
-          let _: () = subtype_check_impl (ctx, a.typ.get (), b.typ.get (), assumed)?;
+          subtype_check_impl (ctx, a.typ.get (), b.typ.get (), assumed)?;
           i <- i + 1;
         }
         return Result::ok [(), String] ();

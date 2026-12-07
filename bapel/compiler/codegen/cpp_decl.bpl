@@ -91,7 +91,7 @@ pub fn print_alias_decl(p: &CppPrinter, id: &String, typ: &IrType, tvars: &Vecto
       if prev.has_value () {
         restore_map.insert (m.var, prev.get_value ());
       } else {
-        let _: bool = restore_map.remove (&(m.var));
+        restore_map.remove (&(m.var));
         ()
       }
       Ptr::set (p, set (*p) { mu_self_names = restore_map });

@@ -130,11 +130,9 @@ fn strip_forall(typ: &IrType) -> IrType {
     match cur.data {
       forall_t fa => {
         cur <- *(fa.body.get ());
-        ()
       },
       _ => {
         looping <- false;
-        ()
       }
     }
   }
@@ -182,7 +180,7 @@ fn infer_term_res(
   let solved_expect: Optional IrType = if expect_type.has_value () {
     let et: IrType = expect_type.get_value ();
     let s_et: IrType = state.solve_type (&et);
-    let _ = unify (ctx, state, &evar, &s_et);
+    unify (ctx, state, &evar, &s_et);
     Optional::make_optional [IrType] s_et
   } else {
     *expect_type
@@ -306,7 +304,6 @@ fn infer_term_impl(
                         }
                         let tup: IrTerm = IrTerm::new_tuple new_elems;
                         new_arg <- set tup { pos = arg_ptr.pos };
-                        ()
                       }
                       let new_fun: IrTerm = set (IrTerm::new_var method_name) { pos = fun_ptr.pos };
                       let rewritten: IrTerm = IrTerm::new_app_term (new_fun, new_arg, none_t, pos);
@@ -336,11 +333,11 @@ fn infer_term_impl(
         fun_t f => {
           let arg_type: IrType = *(f.arg.get ());
           let ret_type: IrType = *(f.ret.get ());
-          let _ = unify (ctx, state, evar, &ret_type);
+          unify (ctx, state, evar, &ret_type);
           let opt_arg_t: Optional IrType = Optional::make_optional [IrType] (state.solve_type (&arg_type));
           let ra: (IrTerm, Context) = infer_term_res (ctx, state, expect_returns, c.arg.get (), false, &opt_arg_t)?;
           let expected_ft: IrType = IrType::new_fun (arg_type, *evar);
-          let _ = unify (ctx, state, &ftyp, &expected_ft);
+          unify (ctx, state, &ftyp, &expected_ft);
           let out: IrTerm = IrTerm::new_app_term (fun_term, ra.0, Optional::make_optional [IrType] ret_type, pos);
           return infer_ok (out, *ctx);
         },
@@ -374,7 +371,7 @@ fn infer_term_impl(
       match ftyp.data {
         forall_t fa => {
           let typ: IrType = IrType::substitute_var (fa.body.get (), &(fa.param.var), &(c.arg));
-          let _ = unify (ctx, state, evar, &typ);
+          unify (ctx, state, evar, &typ);
           let out: IrTerm = IrTerm::new_app_type (fun_term, c.arg, Optional::make_optional [IrType] typ, pos);
           return infer_ok (out, *ctx);
         },
@@ -389,7 +386,7 @@ fn infer_term_impl(
       let ra: (IrTerm, Context) = infer_term_res (ctx, state, expect_returns, c.arg.get (), false, &(ret_term.typ))?;
       let arg_term: IrTerm = ra.0;
       let unit_t: IrType = IrType::new_unit ();
-      let _ = unify (ctx, state, evar, &unit_t);
+      unify (ctx, state, evar, &unit_t);
       let out: IrTerm = IrTerm::new_assign (arg_term, ret_term, Optional::make_optional [IrType] unit_t, pos);
       infer_ok (out, *ctx)
     },
@@ -411,7 +408,7 @@ fn infer_term_impl(
         let last_t: IrTerm = new_terms.get (n - 1);
         if last_t.typ.has_value () {
           let lt: IrType = last_t.typ.get_value ();
-          let _ = unify (&cur_ctx, state, evar, &lt);
+          unify (&cur_ctx, state, evar, &lt);
           out_typ <- Optional::make_optional [IrType] lt;
         }
       }
@@ -421,12 +418,12 @@ fn infer_term_impl(
     const_t lit => {
       if lit.is_rune () {
         let typ: IrType = IrType::new_name (String::from_view "i8");
-        let _ = unify (ctx, state, evar, &typ);
+        unify (ctx, state, evar, &typ);
         return infer_ok (set (*term) { typ = Optional::make_optional [IrType] typ }, *ctx);
       }
       if lit.is_str () {
         let typ: IrType = IrType::new_name (String::from_view "StringView");
-        let _ = unify (ctx, state, evar, &typ);
+        unify (ctx, state, evar, &typ);
         return infer_ok (set (*term) { typ = Optional::make_optional [IrType] typ }, *ctx);
       }
       if !parent_is_app_type && expect_type.has_value () {
@@ -440,7 +437,7 @@ fn infer_term_impl(
         bounds = Vector::mk [IrType] ()
       };
       let typ: IrType = IrType::new_forall (tp, IrType::new_var (String::from_view "a"));
-      let _ = unify (ctx, state, evar, &typ);
+      unify (ctx, state, evar, &typ);
       infer_ok (set (*term) { typ = Optional::make_optional [IrType] typ }, *ctx)
     },
     injection c => {
@@ -469,7 +466,7 @@ fn infer_term_impl(
           }
           let opt_tt: Optional IrType = Optional::make_optional [IrType] tag_type;
           let rv: (IrTerm, Context) = infer_term_res (ctx, state, expect_returns, c.value.get (), false, &opt_tt)?;
-          let _ = unify (ctx, state, evar, &(c.variant_type));
+          unify (ctx, state, evar, &(c.variant_type));
           let out: IrTerm = IrTerm::new_injection (
             c.variant_type,
             c.tag,
@@ -502,7 +499,6 @@ fn infer_term_impl(
           fun_t ft => {
             expect_body <- *(ft.ret.get ());
             has_fun_expect <- true;
-            ()
           },
           _ => ()
         }
@@ -517,11 +513,11 @@ fn infer_term_impl(
       let body_term: IrTerm = body_pair.0;
       if !has_fun_expect && body_term.typ.has_value () {
         let bt: IrType = body_term.typ.get_value ();
-        let _ = unify (&fn_ctx, state, &expect_body, &bt);
+        unify (&fn_ctx, state, &expect_body, &bt);
         ()
       }
       let typ: IrType = IrType::new_fun (c.arg.typ, expect_body);
-      let _ = unify (ctx, state, evar, &typ);
+      unify (ctx, state, evar, &typ);
       let out: IrTerm = IrTerm::new_lambda (c.arg, body_term, Optional::make_optional [IrType] typ, pos);
       infer_ok (out, *ctx)
     },
@@ -542,7 +538,7 @@ fn infer_term_impl(
         } else {
           ctx.add_bind_unchecked (Binding::new_term_def (c.var, var_type))
         };
-        let _ = unify (&next_ctx, state, evar, &var_type);
+        unify (&next_ctx, state, evar, &var_type);
         let out: IrTerm = IrTerm::new_let (
           c.var,
           Optional::make_optional [IrType] var_type,
@@ -560,7 +556,7 @@ fn infer_term_impl(
       };
       let opt_vt: Optional IrType = Optional::make_optional [IrType] var_type;
       let rv: (IrTerm, Context) = infer_term_res (&next_ctx, state, expect_returns, c.value.get (), false, &opt_vt)?;
-      let _ = unify (&next_ctx, state, evar, &var_type);
+      unify (&next_ctx, state, evar, &var_type);
       let out: IrTerm = IrTerm::new_let (
         c.var,
         c.var_type,
@@ -599,7 +595,6 @@ fn infer_term_impl(
             let arm_idx: Optional i64 = Optional::none [i64] ();
             if arm.tag.view () == "_" {
               has_wildcard <- true;
-              ()
             } else {
               let found_idx: i64 = 0 - 1;
               let tag_type: IrType = IrType::new_unit ();
@@ -630,7 +625,6 @@ fn infer_term_impl(
               remaining <- remaining - 1;
               arm_idx <- Optional::make_optional [i64] found_idx;
               arm_ctx <- arm_ctx.add_bind_unchecked (Binding::new_term_def (arm.arg, tag_type));
-              ()
             }
 
             let expect_arm: Optional IrType = if match_type.has_value () { match_type } else { *expect_type };
@@ -667,7 +661,7 @@ fn infer_term_impl(
           let out_typ: Optional IrType = term.typ;
           if match_type.has_value () {
             let mt: IrType = match_type.get_value ();
-            let _ = unify (ctx, state, evar, &mt);
+            unify (ctx, state, evar, &mt);
             out_typ <- match_type;
           }
           let out: IrTerm = IrTerm::new_match (scr_term, new_arms, out_typ, pos);
@@ -706,7 +700,7 @@ fn infer_term_impl(
           let opt_ft: Optional IrType = find_struct_field_by_label (&fields, &(c.label));
           if opt_ft.has_value () {
             let ft: IrType = opt_ft.get_value ();
-            let _ = unify (ctx, state, evar, &ft);
+            unify (ctx, state, evar, &ft);
             let out: IrTerm = IrTerm::new_projection (cur_term, c.label, opt_red, opt_ft, pos);
             return infer_ok (out, *ctx);
           }
@@ -715,7 +709,7 @@ fn infer_term_impl(
           let opt_et: Optional IrType = find_tuple_elem_by_label (&elems, &(c.label));
           if opt_et.has_value () {
             let et: IrType = opt_et.get_value ();
-            let _ = unify (ctx, state, evar, &et);
+            unify (ctx, state, evar, &et);
             let out: IrTerm = IrTerm::new_projection (cur_term, c.label, opt_red, opt_et, pos);
             return infer_ok (out, *ctx);
           }
@@ -724,7 +718,7 @@ fn infer_term_impl(
           let opt_tt: Optional IrType = find_variant_tag_by_label (&tags, &(c.label));
           if opt_tt.has_value () {
             let tt: IrType = opt_tt.get_value ();
-            let _ = unify (ctx, state, evar, &tt);
+            unify (ctx, state, evar, &tt);
             let out: IrTerm = IrTerm::new_projection (cur_term, c.label, opt_red, opt_tt, pos);
             return infer_ok (out, *ctx);
           }
@@ -777,7 +771,7 @@ fn infer_term_impl(
       let expr_term: IrTerm = re.0;
       if expr_term.typ.has_value () {
         let et: IrType = expr_term.typ.get_value ();
-        let _ = unify (ctx, state, &ret_type, &et)?;
+        unify (ctx, state, &ret_type, &et)?;
       }
       let out: IrTerm = IrTerm::new_return (expr_term, Optional::make_optional [IrType] (*evar), pos);
       infer_ok (out, *ctx)
@@ -785,13 +779,13 @@ fn infer_term_impl(
     loop_t body => {
       let rb: (IrTerm, Context) = infer_term_res (ctx, state, expect_returns, body.get (), false, &none_t)?;
       let unit_t: IrType = IrType::new_unit ();
-      let _ = unify (ctx, state, evar, &unit_t);
+      unify (ctx, state, evar, &unit_t);
       let out: IrTerm = IrTerm::new_loop (rb.0, Optional::make_optional [IrType] unit_t, pos);
       infer_ok (out, *ctx)
     },
     break_t _ => {
       let unit_t: IrType = IrType::new_unit ();
-      let _ = unify (ctx, state, evar, &unit_t);
+      unify (ctx, state, evar, &unit_t);
       infer_ok (IrTerm::new_break (Optional::make_optional [IrType] unit_t, pos), *ctx)
     },
     try_t expr => {
@@ -829,8 +823,8 @@ fn infer_term_impl(
       let ok_type: IrType = expr_args.get 0;
       let err_type: IrType = expr_args.get 1;
 
-      let _ = unify (ctx, state, &err_type, &ret_err_type)?;
-      let _ = unify (ctx, state, evar, &ok_type)?;
+      unify (ctx, state, &err_type, &ret_err_type)?;
+      unify (ctx, state, evar, &ok_type)?;
 
       let ok_var_name: String = String::from_view "__try_v";
       let err_var_name: String = String::from_view "__try_e";
@@ -880,7 +874,7 @@ fn infer_term_impl(
     },
     continue_t _ => {
       let unit_t: IrType = IrType::new_unit ();
-      let _ = unify (ctx, state, evar, &unit_t);
+      unify (ctx, state, evar, &unit_t);
       infer_ok (IrTerm::new_continue (Optional::make_optional [IrType] unit_t, pos), *ctx)
     },
     set_t c => {
@@ -911,7 +905,6 @@ fn infer_term_impl(
               return infer_err msg;
             }
             expected_v <- opt_ft;
-            ()
           },
           tuple_t elems => {
             let opt_et: Optional IrType = find_tuple_elem_by_label (&elems, &(lv.label));
@@ -924,7 +917,6 @@ fn infer_term_impl(
               return infer_err msg;
             }
             expected_v <- opt_et;
-            ()
           },
           _ => ()
         }
@@ -935,7 +927,7 @@ fn infer_term_impl(
       let out_typ: Optional IrType = term.typ;
       if obj_term.typ.has_value () {
         let ot: IrType = obj_term.typ.get_value ();
-        let _ = unify (ctx, state, evar, &ot);
+        unify (ctx, state, evar, &ot);
         out_typ <- obj_term.typ;
       }
       let out: IrTerm = IrTerm::new_set (obj_term, new_vals, opt_red, out_typ, pos);
@@ -949,7 +941,6 @@ fn infer_term_impl(
         match red.data {
           struct_t _ => {
             struct_type <- Optional::make_optional [IrType] red;
-            ()
           },
           _ => ()
         }
@@ -966,7 +957,6 @@ fn infer_term_impl(
           match st.data {
             struct_t sfields => {
               field_expect <- find_struct_field_by_label (&sfields, &(lv.label));
-              ()
             },
             _ => ()
           }
@@ -983,7 +973,7 @@ fn infer_term_impl(
       } else {
         IrType::new_struct result_fields
       };
-      let _ = unify (ctx, state, evar, &final_t);
+      unify (ctx, state, evar, &final_t);
       let out: IrTerm = IrTerm::new_struct (new_vals, Optional::make_optional [IrType] final_t, pos);
       infer_ok (out, *ctx)
     },
@@ -997,7 +987,6 @@ fn infer_term_impl(
           tuple_t te => {
             tuple_type <- Optional::make_optional [IrType] red;
             tuple_elems <- te;
-            ()
           },
           _ => ()
         }
@@ -1022,7 +1011,7 @@ fn infer_term_impl(
         i <- i + 1;
       }
       let final_t: IrType = IrType::new_tuple result_elems;
-      let _ = unify (ctx, state, evar, &final_t);
+      unify (ctx, state, evar, &final_t);
       let tup: IrTerm = IrTerm::new_tuple new_elems;
       let out: IrTerm = set tup { typ = Optional::make_optional [IrType] final_t, pos = pos };
       infer_ok (out, *ctx)
@@ -1037,7 +1026,7 @@ fn infer_term_impl(
       let out_typ: Optional IrType = term.typ;
       if bterm.typ.has_value () {
         let ft: IrType = IrType::new_forall (c.param, bterm.typ.get_value ());
-        let _ = unify (ctx, state, evar, &ft);
+        unify (ctx, state, evar, &ft);
         out_typ <- Optional::make_optional [IrType] ft;
       }
       let out: IrTerm = IrTerm::new_type_abs (c.param, bterm, out_typ, pos);
@@ -1047,7 +1036,7 @@ fn infer_term_impl(
       let opt_t: Optional IrType = ctx.lookup_term (&id);
       if opt_t.has_value () {
         let vt: IrType = opt_t.get_value ();
-        let _ = unify (ctx, state, evar, &vt);
+        unify (ctx, state, evar, &vt);
         return infer_ok (set (*term) { typ = opt_t }, *ctx);
       }
       let err: String = String::from_view "term variable \"";

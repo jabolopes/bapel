@@ -303,11 +303,9 @@ impl IrTerm {
           tvars.push_back ta.param;
           let next: IrTerm = *(ta.body.get ());
           cur <- next;
-          ()
         },
         _ => {
           peeling_t <- false;
-          ()
         }
       }
     }
@@ -318,11 +316,9 @@ impl IrTerm {
           args.push_back l.arg;
           let next: IrTerm = *(l.body.get ());
           cur <- next;
-          ()
         },
         _ => {
           peeling_l <- false;
-          ()
         }
       }
     }

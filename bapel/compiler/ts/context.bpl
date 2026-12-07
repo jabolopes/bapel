@@ -310,7 +310,6 @@ impl Context {
         scope_bind s => {
           lvl <- s.level;
           done <- true;
-          ()
         },
         _ => ()
       }

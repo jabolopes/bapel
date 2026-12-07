@@ -138,7 +138,7 @@ fn try_print_generic_struct_in_list(
                 let vn: i64 = lvars.size ();
                 let vi: i64 = 0;
                 for vi < vn {
-                  let _: bool = var_set.insert (lvars.get vi);
+                  var_set.insert (lvars.get vi);
                   vi <- vi + 1;
                 }
                 let subs: Map String IrType = Map::mk [String, IrType] ();

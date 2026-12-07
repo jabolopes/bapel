@@ -150,11 +150,9 @@ pub fn comp_synthesize_variant_constructors(
             lambda_t lt => {
               tps.push_back (struct { var = lt.var, kind = lt.kind, bounds = Vector::mk [IrType] () });
               curr <- *(lt.body.get ());
-              ()
             },
             _ => {
               peeling <- false;
-              ()
             }
           }
         }
@@ -286,11 +284,9 @@ pub fn comp_synthesize_query_variant_constructors(decls: &Vector IrDecl) -> Vect
               lambda_t lt => {
                 tps.push_back (struct { var = lt.var, kind = lt.kind, bounds = Vector::mk [IrType] () });
                 curr <- *(lt.body.get ());
-                ()
               },
               _ => {
                 peeling <- false;
-                ()
               }
             }
           }

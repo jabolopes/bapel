@@ -184,11 +184,9 @@ fn rewrite_single_decl(d: &IrDecl) -> Result IrDecl String {
           lambda_t l => {
             params.push_back (struct { name = l.var, kind = l.kind });
             cur <- *(l.body.get ());
-            ()
           },
           _ => {
             peeling <- false;
-            ()
           }
         }
       }

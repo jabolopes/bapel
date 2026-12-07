@@ -207,11 +207,9 @@ impl IrType {
           out.push_back fa.param.var;
           let next: IrType = *(fa.body.get ());
           cur <- next;
-          ()
         },
         _ => {
           running <- false;
-          ()
         }
       }
     }
@@ -228,11 +226,9 @@ impl IrType {
           out.push_back fa.param;
           let next: IrType = *(fa.body.get ());
           cur <- next;
-          ()
         },
         _ => {
           running <- false;
-          ()
         }
       }
     }
@@ -256,11 +252,9 @@ impl IrType {
           out.push_back l.var;
           let next: IrType = *(l.body.get ());
           cur <- next;
-          ()
         },
         _ => {
           running <- false;
-          ()
         }
       }
     }
@@ -293,7 +287,7 @@ impl IrType {
     match self.data {
       var_t v => {
         if !ir_vec_contains_str (bound, &v) {
-          let _: bool = out.insert v;
+          out.insert v;
           ()
         }
         ()
@@ -483,7 +477,7 @@ impl IrType {
   fn get_free_names(self: &Self, out: &Set String) -> () {
     match self.data {
       name_t n => {
-        let _: bool = out.insert n;
+        out.insert n;
         ()
       },
       app_t a => {
@@ -910,7 +904,7 @@ fn collect_free_type_vars(t: &IrType, bound: &Set String, out: &Set String) -> (
   match t.data {
     var_t v => {
       if !(bound.contains (&v)) {
-        let _: bool = out.insert v;
+        out.insert v;
         ()
       }
     },
@@ -931,17 +925,17 @@ fn collect_free_type_vars(t: &IrType, bound: &Set String, out: &Set String) -> (
         bi <- bi + 1;
       }
       let next_bound: Set String = *bound;
-      let _: bool = next_bound.insert fa.param.var;
+      next_bound.insert fa.param.var;
       collect_free_type_vars (fa.body.get (), &next_bound, out);
     },
     lambda_t l => {
       let next_bound: Set String = *bound;
-      let _: bool = next_bound.insert l.var;
+      next_bound.insert l.var;
       collect_free_type_vars (l.body.get (), &next_bound, out);
     },
     mu_t m => {
       let next_bound: Set String = *bound;
-      let _: bool = next_bound.insert m.var;
+      next_bound.insert m.var;
       collect_free_type_vars (m.body.get (), &next_bound, out);
     },
     struct_t fields => {
@@ -980,10 +974,10 @@ fn pick_fresh_binder(t: &IrType, binder_var: &String, source: &IrType, target_fr
   let used: Set String = *target_free;
   let empty_b: Set String = Set::mk [String] ();
   collect_free_type_vars (t, &empty_b, &used);
-  let _: bool = used.insert (*binder_var);
+  used.insert (*binder_var);
   match source.data {
     var_t v => {
-      let _: bool = used.insert v;
+      used.insert v;
       ()
     },
     _ => ()

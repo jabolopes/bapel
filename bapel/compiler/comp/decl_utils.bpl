@@ -130,10 +130,8 @@ fn sort_decls_by_id(decls: &Vector IrDecl) -> Vector IrDecl {
       if cur_id > key_id {
         res.set_at (j + 1, cur);
         j <- j - 1;
-        ()
       } else {
         done <- true;
-        ()
       }
     }
     res.set_at (j + 1, key);

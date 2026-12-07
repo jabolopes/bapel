@@ -530,7 +530,6 @@ pub fn print_projection_term(p: &CppPrinter, term: &IrTerm) -> () {
       match obj_type.data {
         mu_t m => {
           obj_type <- *(m.body.get ());
-          ()
         },
         _ => ()
       }
@@ -598,7 +597,6 @@ pub fn print_set_term(p: &CppPrinter, term: &IrTerm) -> () {
       match obj_type.data {
         mu_t m => {
           obj_type <- *(m.body.get ());
-          ()
         },
         _ => ()
       }
@@ -829,7 +827,6 @@ pub fn print_term(p: &CppPrinter, term: &IrTerm) -> () {
                     match vbody.data {
                       mu_t m => {
                         vbody <- *(m.body.get ());
-                        ()
                       },
                       _ => ()
                     }

@@ -354,7 +354,7 @@ fn unify_impl(
     },
     fun_t lf => match right.data {
       fun_t rf => {
-        let _: () = unify_impl (ctx, state, lf.arg.get (), rf.arg.get (), assumed)?;
+        unify_impl (ctx, state, lf.arg.get (), rf.arg.get (), assumed)?;
         return unify_impl (ctx, state, lf.ret.get (), rf.ret.get (), assumed);
         ()
       },
@@ -368,7 +368,7 @@ fn unify_impl(
           for i < n {
             let a: NamedType IrType = lf.get i;
             let b: NamedType IrType = rf.get i;
-            let _: () = unify_impl (ctx, state, a.typ.get (), b.typ.get (), assumed)?;
+            unify_impl (ctx, state, a.typ.get (), b.typ.get (), assumed)?;
             i <- i + 1;
           }
           return Result::ok [(), String] ();
@@ -384,7 +384,7 @@ fn unify_impl(
           for i < n {
             let a: IrType = le.get i;
             let b: IrType = re.get i;
-            let _: () = unify_impl (ctx, state, &a, &b, assumed)?;
+            unify_impl (ctx, state, &a, &b, assumed)?;
             i <- i + 1;
           }
           return Result::ok [(), String] ();
@@ -400,7 +400,7 @@ fn unify_impl(
           for i < n {
             let a: NamedType IrType = lt.get i;
             let b: NamedType IrType = rt.get i;
-            let _: () = unify_impl (ctx, state, a.typ.get (), b.typ.get (), assumed)?;
+            unify_impl (ctx, state, a.typ.get (), b.typ.get (), assumed)?;
             i <- i + 1;
           }
           return Result::ok [(), String] ();
@@ -435,8 +435,8 @@ fn unify_impl(
 }
 
 pub fn unify(ctx: &Context, state: &UnificationState, left: &IrType, right: &IrType) -> Result () String {
-  let _ = is_wellformed_type_res (ctx, left)?;
-  let _ = is_wellformed_type_res (ctx, right)?;
+  is_wellformed_type_res (ctx, left)?;
+  is_wellformed_type_res (ctx, right)?;
   let assumed: Vector TypePair = Vector::mk ();
   match unify_impl (ctx, state, left, right, &assumed) {
     ok _ => Result::ok (),
