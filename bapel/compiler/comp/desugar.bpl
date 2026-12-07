@@ -243,7 +243,8 @@ pub fn comp_synthesize_variant_constructors(
             if added_any {
               if existing_idx >= 0 {
                 let old_ti: IrTraitImpl = out_tis.get existing_idx;
-                out_tis.set_at (existing_idx, set old_ti { methods = new_methods });
+                old_ti.methods <- new_methods;
+                out_tis.set_at (existing_idx, old_ti);
               } else {
                 let new_ti: IrTraitImpl = struct {
                   case_val = variant { ImplCase inherent_impl = () },
@@ -363,14 +364,15 @@ pub fn comp_synthesize_query_variant_constructors(decls: &Vector IrDecl) -> Vect
               }
 
               if added_any {
-                let new_decl: IrDecl = set (IrDecl::new_impl (
+                let new_decl: IrDecl = IrDecl::new_impl (
                   variant { ImplCase inherent_impl = () },
                   tps,
                   IrType::new_unit (),
                   self_type,
                   new_sigs,
                   d.pos
-                )) { export_flag = true };
+                );
+                new_decl.export_flag <- true;
                 if existing_idx >= 0 {
                   out_decls.set_at (existing_idx, new_decl);
                 } else {

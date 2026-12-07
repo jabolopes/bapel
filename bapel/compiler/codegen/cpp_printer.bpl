@@ -195,7 +195,7 @@ impl CppPrinter {
 
   fn gen_id(self: &Self) -> String {
     let id: i64 = self.idgen;
-    Ptr::set (self, set (*self) { idgen = id + 1 });
+    self.idgen <- id + 1;
     let res: String = String::from_view "__v_";
     let num: String = i64_to_string id;
     res.append (num.view ());

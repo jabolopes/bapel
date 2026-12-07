@@ -34,7 +34,8 @@ pub fn unfold_mu_type(typ: &IrType) -> IrType {
   match typ.data {
     mu_t m => {
       let unfolded: IrType = IrType::substitute_var (m.body.get (), &(m.var), typ);
-      set unfolded { pos = typ.pos }
+      unfolded.pos <- typ.pos;
+      unfolded
     },
     _ => *typ
   }
@@ -133,7 +134,8 @@ fn predicate_impl(
 pub fn predicate_type(ctx: &Context, typ: &IrType) -> IrType {
   let tvars: Vector (TypeParam IrType) = Vector::mk [TypeParam IrType] ();
   let res: (IrType, Context) = predicate_impl (ctx, typ, &tvars);
-  let out: IrType = set res.0 { pos = typ.pos };
+  let out: IrType = res.0;
+  out.pos <- typ.pos;
   let n: i64 = tvars.size ();
   let i: i64 = n - 1;
   for i >= 0 {

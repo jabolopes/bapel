@@ -150,27 +150,37 @@ impl Context {
           },
           _ => ()
         }
-        return (set (*self) { size_val = self.size_val + 1 });
+        let out: Context = *self;
+        out.size_val <- self.size_val + 1;
+        return out;
       },
       const_bind cd => {
         let m: &UnorderedMap String ConstBindData = self.consts.get ();
         m.insert (cd.name, cd);
-        return (set (*self) { size_val = self.size_val + 1 });
+        let out: Context = *self;
+        out.size_val <- self.size_val + 1;
+        return out;
       },
       trait_bind td => {
         let m: &UnorderedMap String TraitBindData = self.traits.get ();
         m.insert (td.name, td);
-        return (set (*self) { size_val = self.size_val + 1 });
+        let out: Context = *self;
+        out.size_val <- self.size_val + 1;
+        return out;
       },
       term_decl_bind td => {
         let m: &UnorderedMap String IrType = self.global_terms.get ();
         m.insert (td.name, td.typ);
-        return (set (*self) { size_val = self.size_val + 1 });
+        let out: Context = *self;
+        out.size_val <- self.size_val + 1;
+        return out;
       },
       trait_impl_bind ti => {
         let v: &Vector TraitImplBindData = self.trait_impls.get ();
         v.push_back ti;
-        return (set (*self) { size_val = self.size_val + 1 });
+        let out: Context = *self;
+        out.size_val <- self.size_val + 1;
+        return out;
       },
       _ => ()
     }
@@ -178,10 +188,10 @@ impl Context {
       bind = b,
       next = self.head
     };
-    set (*self) {
-      head = SharedPtr::make_shared [ContextNode] node,
-      size_val = self.size_val + 1
-    }
+    let out: Context = *self;
+    out.head <- SharedPtr::make_shared [ContextNode] node;
+    out.size_val <- self.size_val + 1;
+    out
   }
 
   fn lookup_alias(self: &Self, name: &String) -> Optional AliasBindData {
@@ -413,7 +423,8 @@ impl Context {
         };
         let body: IrType = IrType::substitute_var (fa.body.get (), &(fa.param.var), &fresh_var);
         let next_ctx: Context = self.add_bind_unchecked (Binding::new_type_param (tp.var, tp.kind, tp.bounds));
-        let next_ctx2: Context = set next_ctx { tvar_gen = gen + 1 };
+        let next_ctx2: Context = next_ctx;
+        next_ctx2.tvar_gen <- gen + 1;
         (next_ctx2, tp, body)
       },
       _ => self.add_fresh_type typ
@@ -441,7 +452,8 @@ impl Context {
         };
         let body: IrType = IrType::substitute_var (fa.body.get (), &(fa.param.var), &fresh_var);
         let next_ctx: Context = self.add_bind_unchecked (Binding::new_type_param (tp.var, tp.kind, tp.bounds));
-        let next_ctx2: Context = set next_ctx { tvar_gen = fres.1 };
+        let next_ctx2: Context = next_ctx;
+        next_ctx2.tvar_gen <- fres.1;
         (next_ctx2, tp, body)
       },
       lambda_t l => {
@@ -455,7 +467,8 @@ impl Context {
         };
         let body: IrType = IrType::substitute_var (l.body.get (), &(l.var), &fresh_var);
         let next_ctx: Context = self.add_bind_unchecked (Binding::new_type_param (tp.var, tp.kind, tp.bounds));
-        let next_ctx2: Context = set next_ctx { tvar_gen = fres.1 };
+        let next_ctx2: Context = next_ctx;
+        next_ctx2.tvar_gen <- fres.1;
         (next_ctx2, tp, body)
       },
       mu_t m => {
@@ -469,7 +482,8 @@ impl Context {
         };
         let body: IrType = IrType::substitute_var (m.body.get (), &(m.var), &fresh_var);
         let next_ctx: Context = self.add_bind_unchecked (Binding::new_type_param (tp.var, tp.kind, tp.bounds));
-        let next_ctx2: Context = set next_ctx { tvar_gen = fres.1 };
+        let next_ctx2: Context = next_ctx;
+        next_ctx2.tvar_gen <- fres.1;
         (next_ctx2, tp, body)
       },
       _ => {

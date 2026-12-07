@@ -100,11 +100,10 @@ pub fn prepare_file_decls(f: &IrFile) -> (Optional String, IrFile) {
   if fin_res.0.has_value () {
     return (fin_res.0, *f);
   }
-  let out_f: IrFile = set (*f) {
-    file_imports = cleaned_imps,
-    decls = fin_res.1,
-    trait_impls = synth_tis
-  };
+  let out_f: IrFile = *f;
+  out_f.file_imports <- cleaned_imps;
+  out_f.decls <- fin_res.1;
+  out_f.trait_impls <- synth_tis;
   (Optional::none [String] (), out_f)
 }
 

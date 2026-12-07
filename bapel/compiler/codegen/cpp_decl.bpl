@@ -85,7 +85,7 @@ pub fn print_alias_decl(p: &CppPrinter, id: &String, typ: &IrType, tvars: &Vecto
       let cur_map: Map String String = p.mu_self_names;
       let prev: Optional String = cur_map.get (&(m.var));
       cur_map.insert (m.var, self_name);
-      Ptr::set (p, set (*p) { mu_self_names = cur_map });
+      p.mu_self_names <- cur_map;
       print_alias_decl (p, id, m.body.get (), tvars);
       let restore_map: Map String String = p.mu_self_names;
       if prev.has_value () {
@@ -94,7 +94,7 @@ pub fn print_alias_decl(p: &CppPrinter, id: &String, typ: &IrType, tvars: &Vecto
         restore_map.remove (&(m.var));
         ()
       }
-      Ptr::set (p, set (*p) { mu_self_names = restore_map });
+      p.mu_self_names <- restore_map;
     },
     name_t _ => {
       p.write "using ";
@@ -123,7 +123,7 @@ pub fn print_alias_decl(p: &CppPrinter, id: &String, typ: &IrType, tvars: &Vecto
       p.write_str id;
       p.write " : ";
       let old_pos: Position = p.position;
-      Ptr::set (p, set (*p) { position = variant { Position bind_position = () } });
+      p.position <- variant { Position bind_position = () };
       print_type (p, typ);
       p.write " { ";
       p.write_str id;
@@ -132,7 +132,7 @@ pub fn print_alias_decl(p: &CppPrinter, id: &String, typ: &IrType, tvars: &Vecto
       p.write "& arg) : ";
       print_type (p, typ);
       p.write "(arg) {}}";
-      Ptr::set (p, set (*p) { position = old_pos });
+      p.position <- old_pos;
     },
     variant_t tags => {
       p.write "BAPEL_VARIANT(";
@@ -146,9 +146,9 @@ pub fn print_alias_decl(p: &CppPrinter, id: &String, typ: &IrType, tvars: &Vecto
         p.write_str (&tid);
         p.write ", (";
         let old_pos: Position = p.position;
-        Ptr::set (p, set (*p) { position = variant { Position bind_position = () } });
+        p.position <- variant { Position bind_position = () };
         print_type (p, tag.typ.get ());
-        Ptr::set (p, set (*p) { position = old_pos });
+        p.position <- old_pos;
         p.write "))";
         i <- i + 1;
       }
@@ -238,9 +238,9 @@ pub fn print_decl(p: &CppPrinter, d: &IrDecl) -> () {
           let ns_res: (bool, String) = open_namespace (p, &(td.id));
           let base_id: String = ns_res.1;
           let old_pos: Position = p.position;
-          Ptr::set (p, set (*p) { position = variant { Position bind_position = () } });
+          p.position <- variant { Position bind_position = () };
           print_type (p, fn_t.ret.get ());
-          Ptr::set (p, set (*p) { position = old_pos });
+          p.position <- old_pos;
           p.write " ";
           p.write_str (&base_id);
           p.write "(";
@@ -252,66 +252,66 @@ pub fn print_decl(p: &CppPrinter, d: &IrDecl) -> () {
           let ns_res: (bool, String) = open_namespace (p, &(td.id));
           let base_id: String = ns_res.1;
           let old_pos: Position = p.position;
-          Ptr::set (p, set (*p) { position = variant { Position bind_position = () } });
+          p.position <- variant { Position bind_position = () };
           print_type (p, &typ);
           p.write " ";
           p.write_str (&base_id);
-          Ptr::set (p, set (*p) { position = old_pos });
+          p.position <- old_pos;
           close_namespace (p, ns_res.0);
         },
         array_t _ => {
           let ns_res: (bool, String) = open_namespace (p, &(td.id));
           let base_id: String = ns_res.1;
           let old_pos: Position = p.position;
-          Ptr::set (p, set (*p) { position = variant { Position bind_position = () } });
+          p.position <- variant { Position bind_position = () };
           print_type (p, &typ);
           p.write " ";
           p.write_str (&base_id);
-          Ptr::set (p, set (*p) { position = old_pos });
+          p.position <- old_pos;
           close_namespace (p, ns_res.0);
         },
         exist_var_t _ => {
           let ns_res: (bool, String) = open_namespace (p, &(td.id));
           let base_id: String = ns_res.1;
           let old_pos: Position = p.position;
-          Ptr::set (p, set (*p) { position = variant { Position bind_position = () } });
+          p.position <- variant { Position bind_position = () };
           print_type (p, &typ);
           p.write " ";
           p.write_str (&base_id);
-          Ptr::set (p, set (*p) { position = old_pos });
+          p.position <- old_pos;
           close_namespace (p, ns_res.0);
         },
         name_t _ => {
           let ns_res: (bool, String) = open_namespace (p, &(td.id));
           let base_id: String = ns_res.1;
           let old_pos: Position = p.position;
-          Ptr::set (p, set (*p) { position = variant { Position bind_position = () } });
+          p.position <- variant { Position bind_position = () };
           print_type (p, &typ);
           p.write " ";
           p.write_str (&base_id);
-          Ptr::set (p, set (*p) { position = old_pos });
+          p.position <- old_pos;
           close_namespace (p, ns_res.0);
         },
         tuple_t _ => {
           let ns_res: (bool, String) = open_namespace (p, &(td.id));
           let base_id: String = ns_res.1;
           let old_pos: Position = p.position;
-          Ptr::set (p, set (*p) { position = variant { Position bind_position = () } });
+          p.position <- variant { Position bind_position = () };
           print_type (p, &typ);
           p.write " ";
           p.write_str (&base_id);
-          Ptr::set (p, set (*p) { position = old_pos });
+          p.position <- old_pos;
           close_namespace (p, ns_res.0);
         },
         var_t _ => {
           let ns_res: (bool, String) = open_namespace (p, &(td.id));
           let base_id: String = ns_res.1;
           let old_pos: Position = p.position;
-          Ptr::set (p, set (*p) { position = variant { Position bind_position = () } });
+          p.position <- variant { Position bind_position = () };
           print_type (p, &typ);
           p.write " ";
           p.write_str (&base_id);
-          Ptr::set (p, set (*p) { position = old_pos });
+          p.position <- old_pos;
           close_namespace (p, ns_res.0);
         },
         _ => ()
@@ -365,9 +365,9 @@ pub fn print_function_signature(p: &CppPrinter, f: &IrFunction) -> () {
   let tps: Vector (TypeParam IrType) = f.type_params;
   print_template_params (p, &tps, false);
   let old_pos: Position = p.position;
-  Ptr::set (p, set (*p) { position = variant { Position bind_position = () } });
+  p.position <- variant { Position bind_position = () };
   print_type (p, &(f.ret_type));
-  Ptr::set (p, set (*p) { position = old_pos });
+  p.position <- old_pos;
   p.write " ";
   p.write_str (&base_id);
   p.write "(";
@@ -396,7 +396,7 @@ fn is_unit_type(t: &IrType) -> bool {
 fn print_function_body(p: &CppPrinter, body: &IrTerm, ret_type: &IrType) -> () {
   let hoisted: IrTerm = hoist_function_body body;
   let old_last: bool = p.last_term;
-  Ptr::set (p, set (*p) { last_term = true });
+  p.last_term <- true;
   if is_unit_type ret_type {
     match hoisted.data {
       block terms => {
@@ -413,10 +413,10 @@ fn print_function_body(p: &CppPrinter, body: &IrTerm, ret_type: &IrType) -> () {
               needs_unit_ret <- true;
             }
           } else {
-            Ptr::set (p, set (*p) { last_term = false });
+            p.last_term <- false;
             print_term (p, &t);
             p.write ";\n";
-            Ptr::set (p, set (*p) { last_term = true });
+            p.last_term <- true;
           }
           i <- i + 1;
         }
@@ -424,14 +424,14 @@ fn print_function_body(p: &CppPrinter, body: &IrTerm, ret_type: &IrType) -> () {
           p.write "return std::monostate();\n";
         }
         p.write "}\n";
-        Ptr::set (p, set (*p) { last_term = old_last });
+        p.last_term <- old_last;
         return ();
       },
       _ => ()
     }
   }
   print_term (p, &hoisted);
-  Ptr::set (p, set (*p) { last_term = old_last });
+  p.last_term <- old_last;
   ()
 }
 
@@ -441,9 +441,9 @@ pub fn print_function_full(p: &CppPrinter, f: &IrFunction) -> () {
   let tps: Vector (TypeParam IrType) = f.type_params;
   print_template_params (p, &tps, true);
   let old_pos: Position = p.position;
-  Ptr::set (p, set (*p) { position = variant { Position bind_position = () } });
+  p.position <- variant { Position bind_position = () };
   print_type (p, &(f.ret_type));
-  Ptr::set (p, set (*p) { position = old_pos });
+  p.position <- old_pos;
   p.write " ";
   p.write_str (&base_id);
   p.write "(";
@@ -473,9 +473,9 @@ fn print_impl_methods(p: &CppPrinter, methods: &Vector IrFunction) -> () {
     print_template_params (p, &mtps, false);
     p.write "  static inline ";
     let old_pos: Position = p.position;
-    Ptr::set (p, set (*p) { position = variant { Position bind_position = () } });
+    p.position <- variant { Position bind_position = () };
     print_type (p, &(m.ret_type));
-    Ptr::set (p, set (*p) { position = old_pos });
+    p.position <- old_pos;
     p.write " ";
     p.write_str (&(m.id));
     p.write "(";
@@ -567,7 +567,7 @@ pub fn print_trait_impl(p: &CppPrinter, ti: &IrTraitImpl) -> () {
       p.write_str (&base_id);
       p.write "<";
       let old_pos: Position = p.position;
-      Ptr::set (p, set (*p) { position = variant { Position bind_position = () } });
+      p.position <- variant { Position bind_position = () };
       print_type (p, &(ti.type_name));
       let targs: Vector IrType = ti.trait_type.app_args ();
       let an: i64 = targs.size ();
@@ -578,7 +578,7 @@ pub fn print_trait_impl(p: &CppPrinter, ti: &IrTraitImpl) -> () {
         print_type (p, &a);
         ai <- ai + 1;
       }
-      Ptr::set (p, set (*p) { position = old_pos });
+      p.position <- old_pos;
       p.write "> {\n";
       print_impl_methods (p, &methods);
       p.write "};\n";

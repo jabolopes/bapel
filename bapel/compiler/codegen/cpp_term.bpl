@@ -16,21 +16,21 @@ fn emit_last_term_prefix(p: &CppPrinter) -> bool {
       p.write_str (&dest);
       p.write " = ";
     }
-    Ptr::set (p, set (*p) { last_term = false });
+    p.last_term <- false;
   }
   was_last
 }
 
 fn restore_last_term(p: &CppPrinter, was_last: bool) -> () {
   if was_last {
-    Ptr::set (p, set (*p) { last_term = true });
+    p.last_term <- true;
   }
   ()
 }
 
 fn print_types_bind(p: &CppPrinter, types: &Vector IrType) -> () {
   let old_pos: Position = p.position;
-  Ptr::set (p, set (*p) { position = variant { Position bind_position = () } });
+  p.position <- variant { Position bind_position = () };
   let n: i64 = types.size ();
   let i: i64 = 0;
   for i < n {
@@ -39,7 +39,7 @@ fn print_types_bind(p: &CppPrinter, types: &Vector IrType) -> () {
     print_type (p, &t);
     i <- i + 1;
   }
-  Ptr::set (p, set (*p) { position = old_pos });
+  p.position <- old_pos;
 }
 
 fn callee_expects_single_param(id: &IrTerm) -> bool {
@@ -155,9 +155,9 @@ pub fn print_app_term_term(p: &CppPrinter, term: &IrTerm) -> () {
               let then_term: IrTerm = elems.get 1;
               p.write "if (";
               let old_last: bool = p.last_term;
-              Ptr::set (p, set (*p) { last_term = false });
+              p.last_term <- false;
               print_term (p, &cond);
-              Ptr::set (p, set (*p) { last_term = old_last });
+              p.last_term <- old_last;
               p.write ") ";
               print_term (p, &then_term);
               return ();
@@ -175,9 +175,9 @@ pub fn print_app_term_term(p: &CppPrinter, term: &IrTerm) -> () {
               let else_term: IrTerm = elems.get 2;
               p.write "if (";
               let old_last: bool = p.last_term;
-              Ptr::set (p, set (*p) { last_term = false });
+              p.last_term <- false;
               print_term (p, &cond);
-              Ptr::set (p, set (*p) { last_term = old_last });
+              p.last_term <- old_last;
               p.write ") ";
               print_term (p, &then_term);
               let is_empty_else: bool = match else_term.data {
@@ -332,9 +332,11 @@ pub fn print_let_term(p: &CppPrinter, term: &IrTerm) -> () {
         if is_cpp_statement val_term {
           let old_dest: String = p.var_destination;
           let old_last: bool = p.last_term;
-          Ptr::set (p, set (*p) { var_destination = String::from_view "", last_term = false });
+          p.var_destination <- String::from_view "";
+          p.last_term <- false;
           print_term (p, val_term);
-          Ptr::set (p, set (*p) { var_destination = old_dest, last_term = old_last });
+          p.var_destination <- old_dest;
+          p.last_term <- old_last;
         } else {
           p.write "(void)(";
           print_term (p, val_term);
@@ -345,22 +347,26 @@ pub fn print_let_term(p: &CppPrinter, term: &IrTerm) -> () {
       let auto_flag: bool = is_type_abs_term val_term;
       let old_auto: bool = p.auto_type;
       let old_pos: Position = p.position;
-      Ptr::set (p, set (*p) { auto_type = auto_flag, position = variant { Position bind_position = () } });
+      p.auto_type <- auto_flag;
+      p.position <- variant { Position bind_position = () };
       if c.var_type.has_value () {
         let vt: IrType = c.var_type.get_value ();
         print_type (p, &vt);
         p.write " ";
       }
       p.write_str (&(c.var));
-      Ptr::set (p, set (*p) { auto_type = old_auto, position = old_pos });
+      p.auto_type <- old_auto;
+      p.position <- old_pos;
 
       if is_cpp_statement val_term {
         let old_dest: String = p.var_destination;
         let old_last: bool = p.last_term;
-        Ptr::set (p, set (*p) { var_destination = c.var, last_term = true });
+        p.var_destination <- c.var;
+        p.last_term <- true;
         p.write ";\n";
         print_term (p, val_term);
-        Ptr::set (p, set (*p) { var_destination = old_dest, last_term = old_last });
+        p.var_destination <- old_dest;
+        p.last_term <- old_last;
       } else {
         p.write " = ";
         print_term (p, val_term);
@@ -405,9 +411,9 @@ pub fn print_match_term(p: &CppPrinter, term: &IrTerm) -> () {
       p.write_str (&variant_id);
       p.write " = ";
       let old_last: bool = p.last_term;
-      Ptr::set (p, set (*p) { last_term = false });
+      p.last_term <- false;
       print_term (p, c.term.get ());
-      Ptr::set (p, set (*p) { last_term = old_last });
+      p.last_term <- old_last;
       p.write ";\nswitch (";
       p.write_str (&variant_id);
       p.write ".index()) {\n";
@@ -711,9 +717,9 @@ pub fn print_lambda_term(p: &CppPrinter, term: &IrTerm) -> () {
   p.write ")";
 
   let old_last: bool = p.last_term;
-  Ptr::set (p, set (*p) { last_term = true });
+  p.last_term <- true;
   print_term (p, &body);
-  Ptr::set (p, set (*p) { last_term = old_last });
+  p.last_term <- old_last;
 }
 
 pub fn print_term(p: &CppPrinter, term: &IrTerm) -> () {
@@ -764,10 +770,10 @@ pub fn print_term(p: &CppPrinter, term: &IrTerm) -> () {
           p.write ";}\n";
         } else {
           let old_last: bool = p.last_term;
-          Ptr::set (p, set (*p) { last_term = false });
+          p.last_term <- false;
           print_term (p, &t);
           p.write ";\n";
-          Ptr::set (p, set (*p) { last_term = old_last });
+          p.last_term <- old_last;
         }
         i <- i + 1;
       }
@@ -859,14 +865,14 @@ pub fn print_term(p: &CppPrinter, term: &IrTerm) -> () {
             }
           }
           let old_pos: Position = p.position;
-          Ptr::set (p, set (*p) { position = variant { Position bind_position = () } });
+          p.position <- variant { Position bind_position = () };
           if found_tag_type {
             print_type (p, &tag_type);
           } else if val_term.typ.has_value () {
             let vt: IrType = val_term.typ.get_value ();
             print_type (p, &vt);
           }
-          Ptr::set (p, set (*p) { position = old_pos });
+          p.position <- old_pos;
         },
         _ => ()
       }
@@ -877,24 +883,24 @@ pub fn print_term(p: &CppPrinter, term: &IrTerm) -> () {
     lambda _ => {
       let was_last: bool = emit_last_term_prefix p;
       let old_last: bool = p.last_term;
-      Ptr::set (p, set (*p) { last_term = false });
+      p.last_term <- false;
       print_lambda_term (p, term);
-      Ptr::set (p, set (*p) { last_term = old_last });
+      p.last_term <- old_last;
       restore_last_term (p, was_last);
     },
     type_abs _ => {
       let was_last: bool = emit_last_term_prefix p;
       let old_last: bool = p.last_term;
-      Ptr::set (p, set (*p) { last_term = false });
+      p.last_term <- false;
       print_lambda_term (p, term);
-      Ptr::set (p, set (*p) { last_term = old_last });
+      p.last_term <- old_last;
       restore_last_term (p, was_last);
     },
     let_t _ => {
       let old_last: bool = p.last_term;
-      Ptr::set (p, set (*p) { last_term = false });
+      p.last_term <- false;
       print_let_term (p, term);
-      Ptr::set (p, set (*p) { last_term = old_last });
+      p.last_term <- old_last;
     },
     match_t _ => {
       print_match_term (p, term);
@@ -906,18 +912,18 @@ pub fn print_term(p: &CppPrinter, term: &IrTerm) -> () {
     },
     return_t r => {
       let old_last: bool = p.last_term;
-      Ptr::set (p, set (*p) { last_term = false });
+      p.last_term <- false;
       p.write "return ";
       print_term (p, r.get ());
       p.write ";";
-      Ptr::set (p, set (*p) { last_term = old_last });
+      p.last_term <- old_last;
     },
     loop_t body => {
       let old_last: bool = p.last_term;
-      Ptr::set (p, set (*p) { last_term = false });
+      p.last_term <- false;
       p.write "while (true) ";
       print_term (p, body.get ());
-      Ptr::set (p, set (*p) { last_term = old_last });
+      p.last_term <- old_last;
     },
     break_t _ => {
       p.write "break;";

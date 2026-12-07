@@ -178,9 +178,15 @@ pub fn solve_term(ctx: &Context, state: &UnificationState, term: &IrTerm) -> IrT
         i <- i + 1;
       }
       let res: IrTerm = IrTerm::new_tuple ne;
-      set res { typ = new_typ, pos = pos }
+      res.typ <- new_typ;
+      res.pos <- pos;
+      res
     },
     type_abs c => IrTerm::new_type_abs (c.param, solve_term (ctx, state, c.body.get ()), new_typ, pos),
-    _ => set (*term) { typ = new_typ }
+    _ => {
+      let out: IrTerm = *term;
+      out.typ <- new_typ;
+      out
+    }
   }
 }

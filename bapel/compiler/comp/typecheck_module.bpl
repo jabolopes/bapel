@@ -152,7 +152,9 @@ fn check_trait_impl_in_ctx(
       new_methods.push_back r.0;
       mi <- mi + 1;
     }
-    return Result::ok [IrTraitImpl, String] (set (*ti) { methods = new_methods });
+    let out_ti: IrTraitImpl = *ti;
+    out_ti.methods <- new_methods;
+    return Result::ok [IrTraitImpl, String] out_ti;
   }
 
   let trait_name: String = ti.trait_type.base_name ();
@@ -253,7 +255,9 @@ fn check_trait_impl_in_ctx(
     tmi <- tmi + 1;
   }
 
-  Result::ok [IrTraitImpl, String] (set (*ti) { methods = new_methods })
+  let out_ti: IrTraitImpl = *ti;
+  out_ti.methods <- new_methods;
+  Result::ok [IrTraitImpl, String] out_ti
 }
 
 pub fn typecheck_module(

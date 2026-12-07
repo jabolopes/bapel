@@ -193,7 +193,7 @@ fn infer_term_res(
         let t0: IrType = out_term.typ.get_value ();
         let t1: IrType = state.solve_type (&t0);
         let t2: IrType = predicate_type (&(pair.1), &t1);
-        out_term <- set out_term { typ = Optional::make_optional [IrType] t2 };
+        out_term.typ <- Optional::make_optional [IrType] t2;
       }
       infer_ok (out_term, pair.1)
     },
@@ -303,9 +303,11 @@ fn infer_term_impl(
                           }
                         }
                         let tup: IrTerm = IrTerm::new_tuple new_elems;
-                        new_arg <- set tup { pos = arg_ptr.pos };
+                        tup.pos <- arg_ptr.pos;
+                        new_arg <- tup;
                       }
-                      let new_fun: IrTerm = set (IrTerm::new_var method_name) { pos = fun_ptr.pos };
+                      let new_fun: IrTerm = IrTerm::new_var method_name;
+                      new_fun.pos <- fun_ptr.pos;
                       let rewritten: IrTerm = IrTerm::new_app_term (new_fun, new_arg, none_t, pos);
                       return infer_term_res (ctx, state, expect_returns, &rewritten, parent_is_app_type, expect_type);
                     },
@@ -419,12 +421,16 @@ fn infer_term_impl(
       if lit.is_rune () {
         let typ: IrType = IrType::new_name (String::from_view "i8");
         unify (ctx, state, evar, &typ);
-        return infer_ok (set (*term) { typ = Optional::make_optional [IrType] typ }, *ctx);
+        let out: IrTerm = *term;
+        out.typ <- Optional::make_optional [IrType] typ;
+        return infer_ok (out, *ctx);
       }
       if lit.is_str () {
         let typ: IrType = IrType::new_name (String::from_view "StringView");
         unify (ctx, state, evar, &typ);
-        return infer_ok (set (*term) { typ = Optional::make_optional [IrType] typ }, *ctx);
+        let out: IrTerm = *term;
+        out.typ <- Optional::make_optional [IrType] typ;
+        return infer_ok (out, *ctx);
       }
       if !parent_is_app_type && expect_type.has_value () {
         let et: IrType = expect_type.get_value ();
@@ -438,7 +444,9 @@ fn infer_term_impl(
       };
       let typ: IrType = IrType::new_forall (tp, IrType::new_var (String::from_view "a"));
       unify (ctx, state, evar, &typ);
-      infer_ok (set (*term) { typ = Optional::make_optional [IrType] typ }, *ctx)
+      let out: IrTerm = *term;
+      out.typ <- Optional::make_optional [IrType] typ;
+      infer_ok (out, *ctx)
     },
     injection c => {
       let vt: IrType = reduce_and_predicate_type (ctx, &(c.variant_type));
@@ -743,7 +751,8 @@ fn infer_term_impl(
               let expects_ptr: bool = is_ptr_type farg;
               let is_ptr: bool = is_ptr_type (&obj_type);
               let adj: IrTerm = adjust_receiver (&obj_term, expects_ptr, is_ptr);
-              let new_fun: IrTerm = set (IrTerm::new_var method_name) { pos = pos };
+              let new_fun: IrTerm = IrTerm::new_var method_name;
+              new_fun.pos <- pos;
               let rewritten: IrTerm = IrTerm::new_app_term (new_fun, adj, none_t, pos);
               return infer_term_res (ctx, state, expect_returns, &rewritten, parent_is_app_type, expect_type);
             }
@@ -1013,7 +1022,9 @@ fn infer_term_impl(
       let final_t: IrType = IrType::new_tuple result_elems;
       unify (ctx, state, evar, &final_t);
       let tup: IrTerm = IrTerm::new_tuple new_elems;
-      let out: IrTerm = set tup { typ = Optional::make_optional [IrType] final_t, pos = pos };
+      let out: IrTerm = tup;
+      out.typ <- Optional::make_optional [IrType] final_t;
+      out.pos <- pos;
       infer_ok (out, *ctx)
     },
     type_abs c => {
@@ -1037,7 +1048,9 @@ fn infer_term_impl(
       if opt_t.has_value () {
         let vt: IrType = opt_t.get_value ();
         unify (ctx, state, evar, &vt);
-        return infer_ok (set (*term) { typ = opt_t }, *ctx);
+        let out: IrTerm = *term;
+        out.typ <- opt_t;
+        return infer_ok (out, *ctx);
       }
       let err: String = String::from_view "term variable \"";
       err.append (id.view ());
@@ -1081,7 +1094,8 @@ pub fn infer_function(ctx: &Context, f: &IrFunction) -> (Optional String, IrFunc
   match infer_term_res (&fn_ctx, &state, &expect_returns, &(f.body), false, &opt_ret) {
     ok pair => {
       let solved_body: IrTerm = solve_term (&fn_ctx, &state, &(pair.0));
-      let out_fn: IrFunction = set (*f) { body = solved_body };
+      let out_fn: IrFunction = *f;
+      out_fn.body <- solved_body;
       (Optional::none [String] (), out_fn, out_ctx)
     },
     err msg => (Optional::make_optional [String] msg, *f, *ctx)

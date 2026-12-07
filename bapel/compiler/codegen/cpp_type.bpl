@@ -189,7 +189,7 @@ pub fn print_type(p: &CppPrinter, typ: &IrType) -> () {
       print_type (p, &fun);
       let args: Vector IrType = typ.app_args ();
       let old_pos: Position = p.position;
-      Ptr::set (p, set (*p) { position = variant { Position bind_position = () } });
+      p.position <- variant { Position bind_position = () };
       p.write "<";
       let n: i64 = args.size ();
       let i: i64 = 0;
@@ -200,7 +200,7 @@ pub fn print_type(p: &CppPrinter, typ: &IrType) -> () {
         i <- i + 1;
       }
       p.write ">";
-      Ptr::set (p, set (*p) { position = old_pos });
+      p.position <- old_pos;
     },
     array_t arr => {
       p.write "std::array<";
@@ -233,9 +233,9 @@ pub fn print_type(p: &CppPrinter, typ: &IrType) -> () {
     fun_t fn_t => {
       p.write "std::function<";
       let old_pos: Position = p.position;
-      Ptr::set (p, set (*p) { position = variant { Position bind_position = () } });
+      p.position <- variant { Position bind_position = () };
       print_type (p, fn_t.ret.get ());
-      Ptr::set (p, set (*p) { position = old_pos });
+      p.position <- old_pos;
       p.write "(";
       print_type (p, fn_t.arg.get ());
       p.write ")>";
@@ -351,7 +351,7 @@ pub fn print_type(p: &CppPrinter, typ: &IrType) -> () {
         }
       }
       let saved: bool = p.in_variant_base;
-      Ptr::set (p, set (*p) { in_variant_base = false });
+      p.in_variant_base <- false;
       p.write "std::variant<";
       let tn: i64 = tags.size ();
       let ti: i64 = 0;
@@ -359,9 +359,9 @@ pub fn print_type(p: &CppPrinter, typ: &IrType) -> () {
         if ti > 0 { p.write ", "; }
         let tag: NamedType IrType = tags.get ti;
         let old_pos: Position = p.position;
-        Ptr::set (p, set (*p) { position = variant { Position bind_position = () } });
+        p.position <- variant { Position bind_position = () };
         print_type (p, tag.typ.get ());
-        Ptr::set (p, set (*p) { position = old_pos });
+        p.position <- old_pos;
         p.write "/* ";
         let cid: String = p.to_id (&(tag.id));
         p.write_str (&cid);
@@ -369,7 +369,7 @@ pub fn print_type(p: &CppPrinter, typ: &IrType) -> () {
         ti <- ti + 1;
       }
       p.write ">";
-      Ptr::set (p, set (*p) { in_variant_base = saved });
+      p.in_variant_base <- saved;
     },
     mu_t m => {
       let opt_d: Optional IrDecl = p.find_decl_for_type typ;
