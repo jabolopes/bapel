@@ -40,18 +40,18 @@ public:
     RulePrimaryType = 34, RuleArrayType = 35, RuleStructType = 36, RuleFields = 37, 
     RuleField = 38, RuleTupleType = 39, RuleTupleTypeArgs = 40, RuleVariantType = 41, 
     RuleTags = 42, RuleTag = 43, RuleExpression = 44, RuleExpressionWithoutBlock = 45, 
-    RuleExpressionWithBlock = 46, RuleAssignTerm = 47, RuleReturnTerm = 48, 
-    RuleBreakTerm = 49, RuleContinueTerm = 50, RuleIfTerm = 51, RuleForTerm = 52, 
-    RuleLambdaTerm = 53, RuleMatchTerm = 54, RuleMatchArms = 55, RuleMatchArm = 56, 
-    RuleSetTerm = 57, RuleBlockExpr = 58, RuleBlockStatements = 59, RuleStatements = 60, 
-    RuleStatement = 61, RuleLetStatement = 62, RuleExpressionStatement = 63, 
-    RuleOperatorExpr = 64, RuleLogicalOrExpr = 65, RuleLogicalAndExpr = 66, 
-    RuleEqualityExpr = 67, RuleComparisonExpr = 68, RuleAdditiveExpr = 69, 
-    RuleMultiplicativeExpr = 70, RuleUnaryExpr = 71, RuleApplicativeExpr = 72, 
-    RuleTypeApplicativeExpr = 73, RuleTypeApplicativeArgs = 74, RuleBasePrimaryExpr = 75, 
-    RulePrimaryExpr = 76, RuleProjectionExpr = 77, RuleDerefExpr = 78, RuleInjectionExpr = 79, 
-    RuleStructExpr = 80, RuleLabelValues = 81, RuleLabelValue = 82, RuleTupleExpr = 83, 
-    RuleTupleExprArgs = 84, RuleVarExpr = 85, RuleId = 86, RuleIdTokens = 87
+    RuleExpressionWithBlock = 46, RuleAssignLhs = 47, RuleAssignTerm = 48, 
+    RuleReturnTerm = 49, RuleBreakTerm = 50, RuleContinueTerm = 51, RuleIfTerm = 52, 
+    RuleForTerm = 53, RuleLambdaTerm = 54, RuleMatchTerm = 55, RuleMatchArms = 56, 
+    RuleMatchArm = 57, RuleSetTerm = 58, RuleBlockExpr = 59, RuleBlockStatements = 60, 
+    RuleStatements = 61, RuleStatement = 62, RuleLetStatement = 63, RuleExpressionStatement = 64, 
+    RuleOperatorExpr = 65, RuleLogicalOrExpr = 66, RuleLogicalAndExpr = 67, 
+    RuleEqualityExpr = 68, RuleComparisonExpr = 69, RuleAdditiveExpr = 70, 
+    RuleMultiplicativeExpr = 71, RuleUnaryExpr = 72, RuleApplicativeExpr = 73, 
+    RuleTypeApplicativeExpr = 74, RuleTypeApplicativeArgs = 75, RuleBasePrimaryExpr = 76, 
+    RulePrimaryExpr = 77, RuleProjectionExpr = 78, RuleDerefExpr = 79, RuleInjectionExpr = 80, 
+    RuleStructExpr = 81, RuleLabelValues = 82, RuleLabelValue = 83, RuleTupleExpr = 84, 
+    RuleTupleExprArgs = 85, RuleVarExpr = 86, RuleId = 87, RuleIdTokens = 88
   };
 
   explicit bapelParser(antlr4::TokenStream *input);
@@ -111,6 +111,7 @@ public:
   class ExpressionContext;
   class ExpressionWithoutBlockContext;
   class ExpressionWithBlockContext;
+  class AssignLhsContext;
   class AssignTermContext;
   class ReturnTermContext;
   class BreakTermContext;
@@ -960,14 +961,37 @@ public:
 
   ExpressionWithBlockContext* expressionWithBlock();
 
+  class  AssignLhsContext : public antlr4::ParserRuleContext {
+  public:
+    AssignLhsContext(antlr4::ParserRuleContext *parent, size_t invokingState);
+    virtual size_t getRuleIndex() const override;
+    IdContext *id();
+    std::vector<antlr4::tree::TerminalNode *> DOT();
+    antlr4::tree::TerminalNode* DOT(size_t i);
+    std::vector<antlr4::tree::TerminalNode *> IDENTIFIER();
+    antlr4::tree::TerminalNode* IDENTIFIER(size_t i);
+    std::vector<antlr4::tree::TerminalNode *> INT_LITERAL();
+    antlr4::tree::TerminalNode* INT_LITERAL(size_t i);
+    antlr4::tree::TerminalNode *MUL();
+    PrimaryExprContext *primaryExpr();
+    antlr4::tree::TerminalNode *LPAREN();
+    antlr4::tree::TerminalNode *RPAREN();
+    TupleExprContext *tupleExpr();
+
+
+    virtual antlrcpp::Any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
+   
+  };
+
+  AssignLhsContext* assignLhs();
+
   class  AssignTermContext : public antlr4::ParserRuleContext {
   public:
     AssignTermContext(antlr4::ParserRuleContext *parent, size_t invokingState);
     virtual size_t getRuleIndex() const override;
+    AssignLhsContext *assignLhs();
     antlr4::tree::TerminalNode *LARROW();
     ExpressionContext *expression();
-    IdContext *id();
-    TupleExprContext *tupleExpr();
 
 
     virtual antlrcpp::Any accept(antlr4::tree::ParseTreeVisitor *visitor) override;

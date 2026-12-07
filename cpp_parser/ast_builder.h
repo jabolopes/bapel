@@ -608,14 +608,33 @@ public:
     return ctx->setTerm()->accept(this);
   }
 
-  antlrcpp::Any visitAssignTerm(bapelParser::AssignTermContext *ctx) override {
-    Expr ret;
+  antlrcpp::Any visitAssignLhs(bapelParser::AssignLhsContext *ctx) override {
+    if (ctx->tupleExpr()) {
+      return ctx->tupleExpr()->accept(this);
+    }
+    Pos pos = pos_from_context(filename_, ctx);
+    Expr base;
     if (ctx->id()) {
       ID id = ctx->id()->accept(this).as<ID>();
-      ret = new_var_expr(id.pos, id.value);
+      base = new_var_expr(id.pos, id.value);
     } else {
-      ret = ctx->tupleExpr()->accept(this).as<Expr>();
+      Expr inner = ctx->primaryExpr()->accept(this).as<Expr>();
+      base = new_app_term_expr(pos, new_var_expr(pos, "Ptr::get"), std::move(inner));
     }
+    // Apply any `.field` / `.0` projections in source order.
+    size_t child_count = ctx->children.size();
+    for (size_t i = 0; i < child_count; ++i) {
+      if (ctx->children[i]->getText() == "." && i + 1 < child_count) {
+        std::string label = ctx->children[i + 1]->getText();
+        base = new_projection_expr(pos, std::move(base), label);
+        ++i;
+      }
+    }
+    return base;
+  }
+
+  antlrcpp::Any visitAssignTerm(bapelParser::AssignTermContext *ctx) override {
+    Expr ret = ctx->assignLhs()->accept(this).as<Expr>();
     Expr arg = ctx->expression()->accept(this).as<Expr>();
     Pos pos = make_pos(arg.pos, ret.pos);
     return new_assign_expr(pos, std::move(arg), std::move(ret));

@@ -117,6 +117,8 @@ public:
 
     virtual antlrcpp::Any visitExpressionWithBlock(bapelParser::ExpressionWithBlockContext *context) = 0;
 
+    virtual antlrcpp::Any visitAssignLhs(bapelParser::AssignLhsContext *context) = 0;
+
     virtual antlrcpp::Any visitAssignTerm(bapelParser::AssignTermContext *context) = 0;
 
     virtual antlrcpp::Any visitReturnTerm(bapelParser::ReturnTermContext *context) = 0;

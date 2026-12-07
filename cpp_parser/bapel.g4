@@ -139,7 +139,13 @@ expressionWithBlock: blockExpr
                    | setTerm
                    ;
 
-assignTerm: (id | tupleExpr) LARROW expression;
+assignLhs: id (DOT (IDENTIFIER | INT_LITERAL))*
+         | MUL primaryExpr
+         | LPAREN MUL primaryExpr RPAREN (DOT (IDENTIFIER | INT_LITERAL))*
+         | tupleExpr
+         ;
+
+assignTerm: assignLhs LARROW expression;
 
 returnTerm: RETURN expressionWithoutBlock;
 

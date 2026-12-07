@@ -195,7 +195,18 @@ fn typecheck_term_impl(
         _ => Result::err [Context, String] (String::from_view "expected term to have forall type")
       }
     },
-    assign _ => Result::ok [Context, String] (*ctx),
+    assign a => {
+      let ret_ptr: &IrTerm = a.ret.get ();
+      let arg_ptr: &IrTerm = a.arg.get ();
+      let _ = typecheck_term_res (ctx, expect_returns, ret_ptr)?;
+      let _ = typecheck_term_res (ctx, expect_returns, arg_ptr)?;
+      if ret_ptr.typ.has_value () && arg_ptr.typ.has_value () {
+        let rt: IrType = ret_ptr.typ.get_value ();
+        let at: IrType = arg_ptr.typ.get_value ();
+        let _ = subtype_res (ctx, &rt, &at)?;
+      }
+      Result::ok [Context, String] (*ctx)
+    },
     block terms => {
       let cur_ctx: Context = ctx.enter_scope ();
       let n: i64 = terms.size ();

@@ -735,14 +735,25 @@ pub fn print_term(p: &CppPrinter, term: &IrTerm) -> () {
       }
     },
     assign a => {
-      let was_last: bool = emit_last_term_prefix p;
+      let old_last: bool = p.last_term;
       let old_pos: Position = p.position;
-      Ptr::set (p, set (*p) { position = variant { Position bind_position = () } });
+      p.last_term <- false;
+      p.position <- variant { Position bind_position = () };
       print_term (p, a.ret.get ());
-      Ptr::set (p, set (*p) { position = old_pos });
+      p.position <- old_pos;
       p.write " = ";
       print_term (p, a.arg.get ());
-      restore_last_term (p, was_last);
+      if old_last {
+        p.write ";\n";
+        let dest: String = p.var_destination;
+        if dest.empty () {
+          p.write "return std::monostate()";
+        } else {
+          p.write_str (&dest);
+          p.write " = std::monostate()";
+        }
+      }
+      p.last_term <- old_last;
     },
     block terms => {
       p.write "{\n";

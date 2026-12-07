@@ -1,0 +1,151 @@
+module assignment
+
+imports {
+  bapel.core "bapel/core.bpl"
+}
+
+importDecls {
+  /* bapel.core:1 */ pub type Ptr :: ∗ -> ∗
+  /* bapel.core:1 */ pub type core::AbsPoint
+  /* bapel.core:1 */ pub type core::Point = struct{x: i32, y: i32}
+  /* bapel.core:55-73 */ pub type ErrorCode = variant{ok (), cancelled (), unknown (), invalid_argument (), deadline_exceeded (), not_found (), already_exists (), permission_denied (), resource_exhausted (), failed_precondition (), aborted (), out_of_range (), unimplemented (), internal (), unavailable (), data_loss (), unauthenticated ()}
+  /* bapel.core:11-14 */ pub type Result :: ∗ -> ∗ -> ∗ = fun (t) (fun (e) (variant{ok 't, err 'e}))
+  /* bapel.core:99-101 */ pub trait Error {
+  fn error_code(self: Ptr 'Self) -> ErrorCode
+}
+  /* bapel.core:1 */ pub Ptr::get: forall ['a] Ptr 'a -> 'a
+  /* bapel.core:1 */ pub Ptr::mk: forall ['a] 'a -> Ptr 'a
+  /* bapel.core:1 */ pub Ptr::set: forall ['a] (Ptr 'a, 'a) -> ()
+  /* bapel.core:1 */ pub arr::get: forall ['a] (['a, 10], i64) -> 'a
+  /* bapel.core:1 */ pub arr::mk: forall ['a] () -> ['a, 10]
+  /* bapel.core:1 */ pub arr::set: forall ['a] (['a, 10], i64, 'a) -> ()
+  /* bapel.core:1 */ pub core::abs: forall ['a] 'a -> 'a
+  /* bapel.core:1 */ pub core::absPointX: core::AbsPoint -> i32
+  /* bapel.core:1 */ pub core::eprint: forall ['a] 'a -> ()
+  /* bapel.core:1 */ pub core::i16_to_i32: i16 -> i32
+  /* bapel.core:1 */ pub core::i16_to_i64: i16 -> i64
+  /* bapel.core:1 */ pub core::i32_to_i64: i32 -> i64
+  /* bapel.core:1 */ pub core::i64_to_i32: i64 -> i32
+  /* bapel.core:1 */ pub core::i8_to_i32: i8 -> i32
+  /* bapel.core:1 */ pub core::i8_to_i64: i8 -> i64
+  /* bapel.core:1 */ pub core::mkAbsPoint: () -> core::AbsPoint
+  /* bapel.core:1 */ pub core::noopAbsPoint: core::AbsPoint -> ()
+  /* bapel.core:1 */ pub core::noopPoint: core::Point -> ()
+  /* bapel.core:1 */ pub core::print: forall ['a] 'a -> ()
+  /* bapel.core:1 */ pub core::squareRoot: f32 -> f32
+  /* bapel.core:1 */ pub core::time: () -> (i64, i64)
+  /* bapel.core:103-110 */ impl ['t, 'e] Error for Result 't 'e {
+  fn error_code(self: Ptr (Result 't 'e)) -> ErrorCode
+}
+  /* bapel.core:55-73 */ pub impl ErrorCode {
+  fn to_i32(self: Ptr ErrorCode) -> i32
+  fn ok() -> ErrorCode
+  fn cancelled() -> ErrorCode
+  fn unknown() -> ErrorCode
+  fn invalid_argument() -> ErrorCode
+  fn deadline_exceeded() -> ErrorCode
+  fn not_found() -> ErrorCode
+  fn already_exists() -> ErrorCode
+  fn permission_denied() -> ErrorCode
+  fn resource_exhausted() -> ErrorCode
+  fn failed_precondition() -> ErrorCode
+  fn aborted() -> ErrorCode
+  fn out_of_range() -> ErrorCode
+  fn unimplemented() -> ErrorCode
+  fn internal() -> ErrorCode
+  fn unavailable() -> ErrorCode
+  fn data_loss() -> ErrorCode
+  fn unauthenticated() -> ErrorCode
+}
+  /* bapel.core:11-14 */ pub impl ['t, 'e] Result 't 'e {
+  fn is_ok(self: Ptr (Result 't 'e)) -> bool
+  fn is_err(self: Ptr (Result 't 'e)) -> bool
+  fn unwrap_or(self: Ptr (Result 't 'e), default_val: 't) -> 't
+  fn map ['u](self: Ptr (Result 't 'e), func: 't -> 'u) -> Result 'u 'e
+  fn map_err ['f](self: Ptr (Result 't 'e), func: 'e -> 'f) -> Result 't 'f
+  fn and_then ['u](self: Ptr (Result 't 'e), func: 't -> Result 'u 'e) -> Result 'u 'e
+  fn ok(val: 't) -> Result 't 'e
+  fn err(val: 'e) -> Result 't 'e
+}
+}
+
+decls {
+  /* tests/testdata/in/assignment.in:7-10 */ pub type Point = struct{x: i64, y: i64}
+  /* tests/testdata/in/assignment.in:12-14 */ pub type Outer = struct{inner: Point}
+  /* tests/testdata/in/assignment.in:16-18 */ pub type OuterPtr = struct{inner_ptr: Ptr Point}
+  /* tests/testdata/in/assignment.in:44-46 */ assignChainedPtr: Ptr OuterPtr -> ()
+  /* tests/testdata/in/assignment.in:48-50 */ assignDerefPtr: Ptr i64 -> ()
+  /* tests/testdata/in/assignment.in:76-80 */ assignHoistedRhs: (Ptr Point, bool) -> Result () i32
+  /* tests/testdata/in/assignment.in:33-37 */ assignNestedField: () -> Outer
+  /* tests/testdata/in/assignment.in:20-24 */ assignPrimitive: () -> i64
+  /* tests/testdata/in/assignment.in:26-31 */ assignStructField: () -> Point
+  /* tests/testdata/in/assignment.in:39-42 */ assignThroughPtr: Ptr Point -> ()
+  /* tests/testdata/in/assignment.in:59-64 */ assignTupleDestructure: () -> i64
+  /* tests/testdata/in/assignment.in:52-57 */ assignTupleElem: () -> (i64, bool)
+  /* tests/testdata/in/assignment.in:66-70 */ assignVariant: () -> Result i64 i32
+  /* tests/testdata/in/assignment.in:72-74 */ getVal: () -> Result i64 i32
+}
+
+functions {
+  /* tests/testdata/in/assignment.in:20-24 */fn assignPrimitive() -> i64 {
+  (let x: i64 = (1:(forall ['a] 'a) [i64]):i64):i64
+  (x:i64 <- (2:(forall ['a] 'a) [i64]):i64):()
+  x:i64
+}:i64
+  /* tests/testdata/in/assignment.in:26-31 */fn assignStructField() -> Point {
+  (let p: Point = struct{x = (1:(forall ['a] 'a) [i64]):i64, y = (2:(forall ['a] 'a) [i64]):i64}:struct{x: i64, y: i64}):Point
+  ((p:Point.x):i64 <- (10:(forall ['a] 'a) [i64]):i64):()
+  ((p:Point.y):i64 <- (20:(forall ['a] 'a) [i64]):i64):()
+  p:Point
+}:Point
+  /* tests/testdata/in/assignment.in:33-37 */fn assignNestedField() -> Outer {
+  (let o: Outer = struct{inner = struct{x = (1:(forall ['a] 'a) [i64]):i64, y = (2:(forall ['a] 'a) [i64]):i64}:struct{x: i64, y: i64}}:struct{inner: Point}):Outer
+  (((o:Outer.inner):Point.x):i64 <- (30:(forall ['a] 'a) [i64]):i64):()
+  o:Outer
+}:Outer
+  /* tests/testdata/in/assignment.in:39-42 */fn assignThroughPtr(p: Ptr Point) -> () {
+  ((((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Point]):(Ptr Point -> Point) p:(Ptr Point)):Point.x):i64 <- (40:(forall ['a] 'a) [i64]):i64):()
+  ((((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Point]):(Ptr Point -> Point) p:(Ptr Point)):Point.y):i64 <- (50:(forall ['a] 'a) [i64]):i64):()
+}:()
+  /* tests/testdata/in/assignment.in:44-46 */fn assignChainedPtr(o: Ptr OuterPtr) -> () {
+  ((((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Point]):(Ptr Point -> Point) (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [OuterPtr]):(Ptr OuterPtr -> OuterPtr) o:(Ptr OuterPtr)):OuterPtr.inner_ptr):(Ptr Point)):Point.x):i64 <- (55:(forall ['a] 'a) [i64]):i64):()
+}:()
+  /* tests/testdata/in/assignment.in:48-50 */fn assignDerefPtr(q: Ptr i64) -> () {
+  (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [i64]):(Ptr i64 -> i64) q:(Ptr i64)):i64 <- (60:(forall ['a] 'a) [i64]):i64):()
+}:()
+  /* tests/testdata/in/assignment.in:52-57 */fn assignTupleElem() -> (i64, bool) {
+  (let t: (i64, bool) = ((1:(forall ['a] 'a) [i64]):i64, false:bool):(i64, bool)):(i64, bool)
+  ((t:(i64, bool).0):i64 <- (70:(forall ['a] 'a) [i64]):i64):()
+  ((t:(i64, bool).1):bool <- true:bool):()
+  t:(i64, bool)
+}:(i64, bool)
+  /* tests/testdata/in/assignment.in:59-64 */fn assignTupleDestructure() -> i64 {
+  (let a: i64 = (0:(forall ['a] 'a) [i64]):i64):i64
+  (let b: bool = false:bool):bool
+  ((a:i64, b:bool):(i64, bool) <- ((80:(forall ['a] 'a) [i64]):i64, true:bool):(i64, bool)):()
+  ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [i64]):((bool, i64, i64) -> i64) (b:bool, {
+    a:i64
+  }:i64, {
+    (0:(forall ['a] 'a) [i64]):i64
+  }:i64):(bool, i64, i64)):i64
+}:i64
+  /* tests/testdata/in/assignment.in:66-70 */fn assignVariant() -> Result i64 i32 {
+  (let r: Result i64 i32 = (((Result::err:(forall ['a, 'b] 'b -> Result 'a 'b) [i64]):(forall ['a] 'a -> Result i64 'a) [i32]):(i32 -> Result i64 i32) (1:(forall ['a] 'a) [i32]):i32):(Result i64 i32)):(Result i64 i32)
+  (r:(Result i64 i32) <- (((Result::ok:(forall ['a, 'b] 'a -> Result 'a 'b) [i64]):(forall ['a] i64 -> Result i64 'a) [i32]):(i64 -> Result i64 i32) (90:(forall ['a] 'a) [i64]):i64):(Result i64 i32)):()
+  r:(Result i64 i32)
+}:(Result i64 i32)
+  /* tests/testdata/in/assignment.in:72-74 */fn getVal() -> Result i64 i32 {
+  (((Result::ok:(forall ['a, 'b] 'a -> Result 'a 'b) [i64]):(forall ['a] i64 -> Result i64 'a) [i32]):(i64 -> Result i64 i32) (100:(forall ['a] 'a) [i64]):i64):(Result i64 i32)
+}:(Result i64 i32)
+  /* tests/testdata/in/assignment.in:76-80 */fn assignHoistedRhs(p: Ptr Point, cond: bool) -> Result () i32 {
+  ((((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Point]):(Ptr Point -> Point) p:(Ptr Point)):Point.x):i64 <- (case (getVal:(() -> Result i64 i32) ():()):(Result i64 i32) {
+      ok __try_v -> __try_v:i64
+      err __try_e -> (return (variant{(Result () i32) err = __try_e:i32}):(Result () i32)):(Result () i32)}):i64):()
+  ((((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Point]):(Ptr Point -> Point) p:(Ptr Point)):Point.y):i64 <- ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [i64]):((bool, i64, i64) -> i64) (cond:bool, {
+    (1:(forall ['a] 'a) [i64]):i64
+  }:i64, {
+    (2:(forall ['a] 'a) [i64]):i64
+  }:i64):(bool, i64, i64)):i64):()
+  (((Result::ok:(forall ['a, 'b] 'a -> Result 'a 'b) [()]):(forall ['a] () -> Result () 'a) [i32]):(() -> Result () i32) ():()):(Result () i32)
+}:(Result () i32)
+}

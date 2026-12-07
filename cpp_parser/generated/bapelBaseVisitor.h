@@ -211,6 +211,10 @@ public:
     return visitChildren(ctx);
   }
 
+  virtual antlrcpp::Any visitAssignLhs(bapelParser::AssignLhsContext *ctx) override {
+    return visitChildren(ctx);
+  }
+
   virtual antlrcpp::Any visitAssignTerm(bapelParser::AssignTermContext *ctx) override {
     return visitChildren(ctx);
   }
