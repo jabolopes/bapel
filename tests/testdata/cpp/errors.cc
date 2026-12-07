@@ -75,26 +75,32 @@
 ::Result<int64_t, ::MyError> propagate_in_loop(int64_t n) {
   int64_t sum = static_cast<int64_t>(0);
   int64_t i = static_cast<int64_t>(0);
-  while ((i) < (n)) {
-    int64_t v;
-    {
-      auto __v_3 = make_ok(i);
-      switch (__v_3.index()) {
-        case 0: {
-          auto& __try_v = std::get<0>(__v_3);
-          v = __try_v;
-          break;
+  while (true) {
+    if ((i) < (n)) {
+      int64_t v;
+      {
+        auto __v_3 = make_ok(i);
+        switch (__v_3.index()) {
+          case 0: {
+            auto& __try_v = std::get<0>(__v_3);
+            v = __try_v;
+            break;
+          }
+          case 1: {
+            auto& __try_e = std::get<1>(__v_3);
+            return ::Result<int64_t, ::MyError>(std::in_place_index<1>,
+                                                __try_e);
+            ;
+            break;
+          }
         }
-        case 1: {
-          auto& __try_e = std::get<1>(__v_3);
-          return ::Result<int64_t, ::MyError>(std::in_place_index<1>, __try_e);
-          ;
-          break;
-        }
-      }
+      };
+      sum = (sum) + (v);
+      i = (i) + (static_cast<int64_t>(1));
+    } else {
+      break;
+      ;
     };
-    sum = (sum) + (v);
-    i = (i) + (static_cast<int64_t>(1));
   };
   return ::inherents::Result<int64_t, ::MyError>::ok(sum);
 }

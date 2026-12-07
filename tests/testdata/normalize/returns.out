@@ -70,9 +70,13 @@ file "tests/testdata/in/returns.in" (base) {
 }
     /* tests/testdata/in/returns.in:42-48 */fn unit_for_loop(n: i64) -> () {
   let i: i64 = 0
-  for < (i, n) {
-    i <- + (i, 1)
-    noop ()
+  for {
+    ifelse (< (i, n), {
+      i <- + (i, 1)
+      noop ()
+    }, {
+      break
+    })
   }
 }
     /* tests/testdata/in/returns.in:50-56 */fn value_if_else_implicit(cond: bool) -> i64 {
@@ -84,13 +88,17 @@ file "tests/testdata/in/returns.in" (base) {
 }
     /* tests/testdata/in/returns.in:58-67 */fn value_for_early_return(n: i64) -> i64 {
   let i: i64 = 0
-  for < (i, n) {
-    ifelse (== (i, 5), {
-      return i
+  for {
+    ifelse (< (i, n), {
+      ifelse (== (i, 5), {
+        return i
+      }, {
+        ()
+      })
+      i <- + (i, 1)
     }, {
-      ()
+      break
     })
-    i <- + (i, 1)
   }
   0
 }

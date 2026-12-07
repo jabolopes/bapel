@@ -123,12 +123,16 @@ functions {
   /* tests/testdata/in/errors.in:47-56 */pub fn propagate_in_loop(n: i64) -> Result i64 MyError {
   (let sum: i64 = (0:(forall ['a] 'a) [i64]):i64):i64
   (let i: i64 = (0:(forall ['a] 'a) [i64]):i64):i64
-  for ((<:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (i:i64, n:i64):(i64, i64)):bool {
-    (let v: i64 = (case (make_ok:(i64 -> Result i64 MyError) i:i64):(Result i64 MyError) {
-        ok __try_v -> __try_v:i64
-        err __try_e -> (return (variant{(Result i64 MyError) err = __try_e:MyError}):(Result i64 MyError)):(Result i64 MyError)}):i64):i64
-    (sum:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (sum:i64, v:i64):(i64, i64)):i64):()
-    (i:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (i:i64, (1:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64):()
+  for {
+    ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [()]):((bool, (), ()) -> ()) (((<:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (i:i64, n:i64):(i64, i64)):bool, {
+      (let v: i64 = (case (make_ok:(i64 -> Result i64 MyError) i:i64):(Result i64 MyError) {
+          ok __try_v -> __try_v:i64
+          err __try_e -> (return (variant{(Result i64 MyError) err = __try_e:MyError}):(Result i64 MyError)):(Result i64 MyError)}):i64):i64
+      (sum:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (sum:i64, v:i64):(i64, i64)):i64):()
+      (i:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (i:i64, (1:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64):()
+    }:(), {
+      break:()
+    }:()):(bool, (), ())):()
   }:():()
   (((Result::ok:(forall ['a, 'b] 'a -> Result 'a 'b) [i64]):(forall ['a] i64 -> Result i64 'a) [MyError]):(i64 -> Result i64 MyError) sum:i64):(Result i64 MyError)
 }:(Result i64 MyError)

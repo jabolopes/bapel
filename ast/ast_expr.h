@@ -317,8 +317,11 @@ struct Expr {
       }
       case ExprCase::ForExpr: {
         if (!for_data) return "";
-        ss << "for " << (for_data->condition ? for_data->condition->to_string(with_pos) : "")
-           << " " << (for_data->body ? for_data->body->to_string(with_pos) : "");
+        ss << "for ";
+        if (for_data->condition) {
+          ss << for_data->condition->to_string(with_pos) << " ";
+        }
+        ss << (for_data->body ? for_data->body->to_string(with_pos) : "");
         break;
       }
     }
@@ -488,6 +491,17 @@ inline Expr new_for_expr(Pos pos, Expr condition, Expr body) {
   e.pos = pos;
   e.for_data = std::make_shared<ForData>(ForData{
       std::make_shared<Expr>(std::move(condition)),
+      std::make_shared<Expr>(std::move(body)),
+  });
+  return e;
+}
+
+inline Expr new_loop_expr(Pos pos, Expr body) {
+  Expr e;
+  e.case_val = ExprCase::ForExpr;
+  e.pos = pos;
+  e.for_data = std::make_shared<ForData>(ForData{
+      nullptr,
       std::make_shared<Expr>(std::move(body)),
   });
   return e;

@@ -57,10 +57,7 @@ pub type IrTermData ['e] = variant {
     reduced_type: Optional IrType
   },
   return_t SharedPtr 'e,
-  for_t struct {
-    cond: SharedPtr 'e,
-    body: SharedPtr 'e
-  },
+  loop_t SharedPtr 'e,
   break_t (),
   continue_t (),
   try_t SharedPtr 'e,
@@ -492,12 +489,9 @@ impl IrTerm {
         out
       },
       var_t id => id,
-      for_t f => {
-        let out: String = String::from_view "for ";
-        let cs: String = IrTerm::to_string (f.cond.get ());
-        let bs: String = IrTerm::to_string (f.body.get ());
-        out.append (cs.view ());
-        out.append " ";
+      loop_t b => {
+        let out: String = String::from_view "loop ";
+        let bs: String = IrTerm::to_string (b.get ());
         out.append (bs.view ());
         out
       },
@@ -524,13 +518,10 @@ impl IrTerm {
     s
   }
 
-  fn new_for(cond: IrTerm, body: IrTerm, typ: Optional IrType, pos: Pos) -> IrTerm {
+  fn new_loop(body: IrTerm, typ: Optional IrType, pos: Pos) -> IrTerm {
     struct {
       data = variant {
-        (IrTermData IrTerm) for_t = struct {
-          cond = SharedPtr::make_shared [IrTerm] cond,
-          body = SharedPtr::make_shared [IrTerm] body
-        }
+        (IrTermData IrTerm) loop_t = SharedPtr::make_shared [IrTerm] body
       },
       typ = typ,
       pos = pos
@@ -780,15 +771,10 @@ impl IrTerm {
         }
         out
       },
-      for_t f => {
+      loop_t b => {
         let out: String = String::from_view "for ";
-        if !(f.cond.is_null ()) {
-          let cs: String = IrTerm::to_bpl_string (f.cond.get ());
-          out.append (cs.view ());
-        }
-        out.append " ";
-        if !(f.body.is_null ()) {
-          let bs: String = IrTerm::to_bpl_string (f.body.get ());
+        if !(b.is_null ()) {
+          let bs: String = IrTerm::to_bpl_string (b.get ());
           out.append (bs.view ());
         }
         out
@@ -1030,11 +1016,8 @@ pub fn ir_substitute_type_in_term(term: &IrTerm, source: &IrType, target: &IrTyp
     try_t e => variant {
       (IrTermData IrTerm) try_t = sub_term_ptr (&e, source, target)
     },
-    for_t f => variant {
-      (IrTermData IrTerm) for_t = struct {
-        cond = sub_term_ptr (&f.cond, source, target),
-        body = sub_term_ptr (&f.body, source, target)
-      }
+    loop_t b => variant {
+      (IrTermData IrTerm) loop_t = sub_term_ptr (&b, source, target)
     },
     set_t st => {
       let new_vals: Vector (LabelValue IrTerm) = Vector::mk [LabelValue IrTerm] ();

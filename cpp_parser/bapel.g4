@@ -149,7 +149,7 @@ continueTerm: CONTINUE;
 
 ifTerm: IF expressionWithoutBlock blockExpr (ELSE (blockExpr | ifTerm))?;
 
-forTerm: FOR expressionWithoutBlock blockExpr;
+forTerm: FOR expressionWithoutBlock? blockExpr;
 
 lambdaTerm: FN typeAbstraction? functionArgs blockExpr;
 

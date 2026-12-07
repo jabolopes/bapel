@@ -257,10 +257,9 @@ fn hoist_stmt(term: &IrTerm, counter: &i64) -> IrTerm {
         IrTerm::new_block (stmts, (*term).typ, (*term).pos)
       }
     },
-    for_t f => {
-      let c: IrTerm = if f.cond.is_null () { IrTerm::new_unit () } else { *(f.cond.get ()) };
-      let b: IrTerm = if f.body.is_null () { IrTerm::new_unit () } else { hoist_stmt (f.body.get (), counter) };
-      IrTerm::new_for (c, b, (*term).typ, (*term).pos)
+    loop_t body => {
+      let b: IrTerm = if body.is_null () { IrTerm::new_unit () } else { hoist_stmt (body.get (), counter) };
+      IrTerm::new_loop (b, (*term).typ, (*term).pos)
     },
     lambda l => {
       let b: IrTerm = if l.body.is_null () { IrTerm::new_unit () } else { hoist_stmt (l.body.get (), counter) };

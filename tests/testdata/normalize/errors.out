@@ -119,10 +119,14 @@ file "tests/testdata/in/errors.in" (base) {
     /* tests/testdata/in/errors.in:47-56 */pub fn propagate_in_loop(n: i64) -> Result i64 MyError {
   let sum: i64 = 0
   let i: i64 = 0
-  for < (i, n) {
-    let v: i64 = (make_ok i)?
-    sum <- + (sum, v)
-    i <- + (i, 1)
+  for {
+    ifelse (< (i, n), {
+      let v: i64 = (make_ok i)?
+      sum <- + (sum, v)
+      i <- + (i, 1)
+    }, {
+      break
+    })
   }
   Result::ok [i64] [MyError] sum
 }

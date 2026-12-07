@@ -890,13 +890,11 @@ pub fn print_term(p: &CppPrinter, term: &IrTerm) -> () {
       p.write ";";
       Ptr::set (p, set (*p) { last_term = old_last });
     },
-    for_t f => {
+    loop_t body => {
       let old_last: bool = (*p).last_term;
       Ptr::set (p, set (*p) { last_term = false });
-      p.write "while (";
-      print_term (p, f.cond.get ());
-      p.write ") ";
-      print_term (p, f.body.get ());
+      p.write "while (true) ";
+      print_term (p, body.get ());
       Ptr::set (p, set (*p) { last_term = old_last });
     },
     break_t _ => {

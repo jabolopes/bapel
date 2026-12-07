@@ -48,9 +48,14 @@ std::monostate unit_early_return_if(bool cond) {
 
 std::monostate unit_for_loop(int64_t n) {
   int64_t i = static_cast<int64_t>(0);
-  while ((i) < (n)) {
-    i = (i) + (static_cast<int64_t>(1));
-    noop();
+  while (true) {
+    if ((i) < (n)) {
+      i = (i) + (static_cast<int64_t>(1));
+      noop();
+    } else {
+      break;
+      ;
+    };
   };
   return std::monostate();
 }
@@ -65,12 +70,17 @@ int64_t value_if_else_implicit(bool cond) {
 
 int64_t value_for_early_return(int64_t n) {
   int64_t i = static_cast<int64_t>(0);
-  while ((i) < (n)) {
-    if ((i) == (static_cast<int64_t>(5))) {
-      return i;
+  while (true) {
+    if ((i) < (n)) {
+      if ((i) == (static_cast<int64_t>(5))) {
+        return i;
+        ;
+      };
+      i = (i) + (static_cast<int64_t>(1));
+    } else {
+      break;
       ;
     };
-    i = (i) + (static_cast<int64_t>(1));
   };
   return static_cast<int64_t>(0);
 }

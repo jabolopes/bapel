@@ -96,8 +96,8 @@ inline IrTerm new_type_abs_term(TypeParam tp, IrTerm body) {
   return ::inherents::IrTerm::new_type_abs(std::move(tp), std::move(body), std::nullopt, Pos{});
 }
 
-inline IrTerm new_for_term(IrTerm cond, IrTerm body) {
-  return ::inherents::IrTerm::new_for(std::move(cond), std::move(body), std::nullopt, Pos{});
+inline IrTerm new_loop_term(IrTerm body) {
+  return ::inherents::IrTerm::new_loop(std::move(body), std::nullopt, Pos{});
 }
 
 inline IrTerm new_break_term() {

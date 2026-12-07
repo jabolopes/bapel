@@ -742,14 +742,11 @@ fn infer_term_impl(
       let out: IrTerm = IrTerm::new_return (expr_term, Optional::make_optional [IrType] (*evar), pos);
       infer_ok (out, *ctx)
     },
-    for_t f => {
-      let bool_t: IrType = IrType::new_name (String::from_view "bool");
-      let opt_bool: Optional IrType = Optional::make_optional [IrType] bool_t;
-      let rc: (IrTerm, Context) = infer_term_res (ctx, state, expect_returns, f.cond.get (), false, &opt_bool)?;
-      let rb: (IrTerm, Context) = infer_term_res (ctx, state, expect_returns, f.body.get (), false, &none_t)?;
+    loop_t body => {
+      let rb: (IrTerm, Context) = infer_term_res (ctx, state, expect_returns, body.get (), false, &none_t)?;
       let unit_t: IrType = IrType::new_unit ();
       let _u: Optional String = unify (ctx, state, evar, &unit_t);
-      let out: IrTerm = IrTerm::new_for (rc.0, rb.0, Optional::make_optional [IrType] unit_t, pos);
+      let out: IrTerm = IrTerm::new_loop (rb.0, Optional::make_optional [IrType] unit_t, pos);
       infer_ok (out, *ctx)
     },
     break_t _ => {

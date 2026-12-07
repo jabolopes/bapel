@@ -655,9 +655,12 @@ public:
   }
 
   antlrcpp::Any visitForTerm(bapelParser::ForTermContext *ctx) override {
-    Expr condition = ctx->expressionWithoutBlock()->accept(this).as<Expr>();
     Expr body = ctx->blockExpr()->accept(this).as<Expr>();
-    return new_for_expr(pos_from_context(filename_, ctx), std::move(condition), std::move(body));
+    if (ctx->expressionWithoutBlock()) {
+      Expr condition = ctx->expressionWithoutBlock()->accept(this).as<Expr>();
+      return new_for_expr(pos_from_context(filename_, ctx), std::move(condition), std::move(body));
+    }
+    return new_loop_expr(pos_from_context(filename_, ctx), std::move(body));
   }
 
   antlrcpp::Any visitLambdaTerm(bapelParser::LambdaTermContext *ctx) override {

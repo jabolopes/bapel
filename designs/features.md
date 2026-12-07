@@ -315,7 +315,7 @@ Across `bapel/compiler/`, there are ~585 occurrences of `String::from_view` / `.
 
 ## 22. Simplify Core IR Loops to `loop_t` (`while (true)`)
 
-**Status:** Proposed.
+**Status:** Implemented.
 
 ### Problem
 

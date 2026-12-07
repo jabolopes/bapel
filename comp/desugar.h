@@ -76,9 +76,23 @@ inline ir::IrTerm desugar_expr(const Expr& expr) {
 
     case ExprCase::ForExpr:
       if (expr.for_data) {
-        ir::IrTerm cond = expr.for_data->condition ? desugar_expr(*expr.for_data->condition) : ir::IrTerm{};
         ir::IrTerm body = expr.for_data->body ? desugar_expr(*expr.for_data->body) : ir::IrTerm{};
-        res = ir::new_for_term(std::move(cond), std::move(body));
+        if (expr.for_data->condition) {
+          ir::IrTerm cond = desugar_expr(*expr.for_data->condition);
+          ir::IrTerm break_block = ir::new_block_term({ir::new_break_term()});
+          break_block.pos = expr.pos;
+          ir::IrTerm ifelse_var = ir::new_var_term("ifelse");
+          ifelse_var.pos = expr.pos;
+          ir::IrTerm args = ir::new_tuple_term({std::move(cond), std::move(body), std::move(break_block)});
+          args.pos = expr.pos;
+          ir::IrTerm ifelse_term = ir::new_app_term(std::move(ifelse_var), std::move(args));
+          ifelse_term.pos = expr.pos;
+          ir::IrTerm loop_body = ir::new_block_term({std::move(ifelse_term)});
+          loop_body.pos = expr.pos;
+          res = ir::new_loop_term(std::move(loop_body));
+        } else {
+          res = ir::new_loop_term(std::move(body));
+        }
       }
       break;
 

@@ -523,15 +523,8 @@ fn typecheck_term_impl(
       }
       Result::ok [Context, String] (*ctx)
     },
-    for_t f => {
-      let cond_ptr: &IrTerm = f.cond.get ();
-      let _1: Context = typecheck_term_res (ctx, expect_returns, cond_ptr)?;
-      if (*cond_ptr).typ.has_value () {
-        let bool_t: IrType = IrType::new_name (String::from_view "bool");
-        let ct: IrType = (*cond_ptr).typ.get_value ();
-        let _: () = subtype_res (ctx, &bool_t, &ct)?;
-      }
-      let _2: Context = typecheck_term_res (ctx, expect_returns, f.body.get ())?;
+    loop_t body => {
+      let _: Context = typecheck_term_res (ctx, expect_returns, body.get ())?;
       Result::ok [Context, String] (*ctx)
     },
     break_t _ => Result::ok [Context, String] (*ctx),

@@ -55,3 +55,24 @@ fn testTailForEndingWithContinue(n: i64) -> () {
     continue;
   }
 }
+
+fn testInfiniteLoop(n: i64) -> i64 {
+  let i: i64 = 0;
+  for {
+    if i >= n { break; }
+    i <- i + 1;
+  }
+  i
+}
+
+fn checkStep(i: i64) -> Result bool i64 {
+  if i < 5 { Result::ok true } else { Result::ok false }
+}
+
+fn testTryInForCondition() -> Result i64 i64 {
+  let i: i64 = 0;
+  for checkStep i? {
+    i <- i + 1;
+  }
+  Result::ok i
+}

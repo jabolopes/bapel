@@ -79,3 +79,32 @@ in "tests/testdata/in/loops.in" in lines 53-57 fn testTailForEndingWithContinue(
   continue
 }
 }
+
+in "tests/testdata/in/loops.in" in lines 59-66 fn testInfiniteLoop(n: i64) -> i64 {
+  let i: i64 = 0
+  for {
+  ifelse (>= (i, n), {
+  break
+}, {
+  ()
+})
+  i <- + (i, 1)
+}
+  i
+}
+
+in "tests/testdata/in/loops.in" in lines 68-70 fn checkStep(i: i64) -> Result bool i64 {
+  ifelse (< (i, 5), {
+  Result::ok true
+}, {
+  Result::ok false
+})
+}
+
+in "tests/testdata/in/loops.in" in lines 72-78 fn testTryInForCondition() -> Result i64 i64 {
+  let i: i64 = 0
+  for (checkStep i)? {
+  i <- + (i, 1)
+}
+  Result::ok i
+}

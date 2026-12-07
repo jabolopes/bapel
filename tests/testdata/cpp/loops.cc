@@ -4,9 +4,14 @@
 
 std::monostate testLoop() {
   int64_t i = static_cast<int64_t>(0);
-  while ((i) < (static_cast<int64_t>(10))) {
-    ::core::print<int8_t>(static_cast<int8_t>(1));
-    i = (i) + (static_cast<int64_t>(1));
+  while (true) {
+    if ((i) < (static_cast<int64_t>(10))) {
+      ::core::print<int8_t>(static_cast<int8_t>(1));
+      i = (i) + (static_cast<int64_t>(1));
+    } else {
+      break;
+      ;
+    };
   };
   return std::monostate();
 }
@@ -14,66 +19,141 @@ std::monostate testLoop() {
 int64_t testBreakContinueReturn(int64_t n) {
   int64_t i = static_cast<int64_t>(0);
   int64_t sum = static_cast<int64_t>(0);
-  while ((i) < (n)) {
-    i = (i) + (static_cast<int64_t>(1));
-    if ((i) == (static_cast<int64_t>(2))) {
-      continue;
-      ;
-    };
-    if ((i) == (static_cast<int64_t>(5))) {
+  while (true) {
+    if ((i) < (n)) {
+      i = (i) + (static_cast<int64_t>(1));
+      if ((i) == (static_cast<int64_t>(2))) {
+        continue;
+        ;
+      };
+      if ((i) == (static_cast<int64_t>(5))) {
+        break;
+        ;
+      };
+      if ((i) == (static_cast<int64_t>(9))) {
+        return static_cast<int64_t>(99);
+        ;
+      };
+      sum = (sum) + (i);
+    } else {
       break;
       ;
     };
-    if ((i) == (static_cast<int64_t>(9))) {
-      return static_cast<int64_t>(99);
-      ;
-    };
-    sum = (sum) + (i);
   };
   return sum;
 }
 
 std::monostate testTailForLoop(int64_t n) {
   int64_t i = static_cast<int64_t>(0);
-  while ((i) < (n)) {
-    i = (i) + (static_cast<int64_t>(1));
-    if ((i) == (static_cast<int64_t>(2))) {
-      continue;
-      ;
-    };
-    if ((i) == (static_cast<int64_t>(5))) {
+  while (true) {
+    if ((i) < (n)) {
+      i = (i) + (static_cast<int64_t>(1));
+      if ((i) == (static_cast<int64_t>(2))) {
+        continue;
+        ;
+      };
+      if ((i) == (static_cast<int64_t>(5))) {
+        break;
+        ;
+      };
+      if ((i) == (static_cast<int64_t>(9))) {
+        return std::monostate();
+        ;
+      };
+      ::core::print<int8_t>(static_cast<int8_t>(1));
+    } else {
       break;
       ;
     };
-    if ((i) == (static_cast<int64_t>(9))) {
-      return std::monostate();
-      ;
-    };
-    ::core::print<int8_t>(static_cast<int8_t>(1));
   };
   return std::monostate();
 }
 
 std::monostate testTailForEndingWithReturn(int64_t n) {
-  while ((n) > (static_cast<int64_t>(0))) {
-    return std::monostate();
-    ;
+  while (true) {
+    if ((n) > (static_cast<int64_t>(0))) {
+      return std::monostate();
+      ;
+    } else {
+      break;
+      ;
+    };
   };
   return std::monostate();
 }
 
 std::monostate testTailForEndingWithBreak(int64_t n) {
-  while ((n) > (static_cast<int64_t>(0))) {
-    break;
-    ;
+  while (true) {
+    if ((n) > (static_cast<int64_t>(0))) {
+      break;
+      ;
+    } else {
+      break;
+      ;
+    };
   };
   return std::monostate();
 }
 
 std::monostate testTailForEndingWithContinue(int64_t n) {
-  while ((n) > (static_cast<int64_t>(0))) {
-    continue;
-    ;
+  while (true) {
+    if ((n) > (static_cast<int64_t>(0))) {
+      continue;
+      ;
+    } else {
+      break;
+      ;
+    };
   };
   return std::monostate();
+}
+
+int64_t testInfiniteLoop(int64_t n) {
+  int64_t i = static_cast<int64_t>(0);
+  while (true) {
+    if ((i) >= (n)) {
+      break;
+      ;
+    };
+    i = (i) + (static_cast<int64_t>(1));
+  };
+  return i;
+}
+
+::Result<bool, int64_t> checkStep(int64_t i) {
+  if ((i) < (static_cast<int64_t>(5))) {
+    return ::inherents::Result<bool, int64_t>::ok(true);
+  } else {
+    return ::inherents::Result<bool, int64_t>::ok(false);
+  };
+}
+
+::Result<int64_t, int64_t> testTryInForCondition() {
+  int64_t i = static_cast<int64_t>(0);
+  while (true) {
+    bool __hoist_0;
+    {
+      auto __v_0 = checkStep(i);
+      switch (__v_0.index()) {
+        case 0: {
+          auto& __try_v = std::get<0>(__v_0);
+          __hoist_0 = __try_v;
+          break;
+        }
+        case 1: {
+          auto& __try_e = std::get<1>(__v_0);
+          return ::Result<int64_t, int64_t>(std::in_place_index<1>, __try_e);
+          ;
+          break;
+        }
+      }
+    };
+    if (__hoist_0) {
+      i = (i) + (static_cast<int64_t>(1));
+    } else {
+      break;
+      ;
+    };
+  };
+  return ::inherents::Result<int64_t, int64_t>::ok(i);
 }
