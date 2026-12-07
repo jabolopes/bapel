@@ -1,0 +1,16 @@
+module bad_scope_block_leak
+
+file "tests/testdata/in/bad_scope_block_leak.in" (base) {
+  decls {
+    /* tests/testdata/in/bad_scope_block_leak.in:4-10 */ pub f: () -> i64
+  }
+  functions {
+    /* tests/testdata/in/bad_scope_block_leak.in:4-10 */pub fn f() -> i64 {
+  let _: i64 = {
+    let inner: i64 = 1
+    inner
+  }
+  inner
+}
+  }
+}

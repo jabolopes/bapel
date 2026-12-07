@@ -1,0 +1,26 @@
+module bad_scope_match_leak
+
+file "tests/testdata/in/bad_scope_match_leak.in" (base) {
+  decls {
+    /* tests/testdata/in/bad_scope_match_leak.in:4-7 */ pub type Opt = variant{none (), some i64}
+    /* tests/testdata/in/bad_scope_match_leak.in:9-15 */ pub f: Opt -> i64
+  }
+  traitImpls {
+    /* tests/testdata/in/bad_scope_match_leak.in:4-7 */impl Opt {
+  pub fn none() -> Opt {
+  variant{Opt none = ()}
+}
+  pub fn some(val: i64) -> Opt {
+  variant{Opt some = val}
+}
+}
+  }
+  functions {
+    /* tests/testdata/in/bad_scope_match_leak.in:9-15 */pub fn f(o: Opt) -> i64 {
+  let _: i64 = case o {
+      none _ -> 0
+      some v -> v}
+  v
+}
+  }
+}

@@ -1,0 +1,9 @@
+in "tests/testdata/in/bad_scope_match_leak.in" in lines 9-15:
+term variable "v" is undefined
+  inferring v
+  inferring {
+  let _: i64 = case o {
+  none _ -> 0
+  some v -> v}
+  v
+}
