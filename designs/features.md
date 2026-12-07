@@ -249,21 +249,6 @@ The language grammar is maintained declaratively in `cpp_parser/bapel.g4` and co
 
 ---
 
-## 18. `Result ['t, 'e]` Type & `?` Error Propagation Operator
-
-**Status:** Implemented (Phase 1 & Stage 2 compiler migration complete; see [`designs/errors.md`](errors.md) and §26 for future extensions).
-
-### Problem
-
-Across `bapel/compiler/` (10.7k LOC), there are ~840 occurrences of `Optional::` / `has_value` / `get_value`. Because Bapel has no `Result ['t, 'e]` type or `?` early-return operator, every fallible function returns a tuple `(Optional String, T)` (or `(Optional String, T1, T2)`), every call site manually checks `if r.0.has_value () { return r; }`, and error paths have to construct dummy `empty_typed` / `dummy_term` values just to satisfy the tuple return type.
-
-### Proposed Design
-
-- Add a standard `Result ['t, 'e] = variant { ok 't, err 'e }` type in `bapel.core` / `bapel.stl`.
-- Add postfix `?` propagation for `Result` (and optionally `Optional`) that unwraps `ok v` or early-returns `err e` from the enclosing function.
-
----
-
 ## 19. Native Loops with `break`, `continue`, `return`, and Collection Iteration (`for x in vec`)
 
 **Status:** Partially implemented (native `for`, `break`, `continue`, `return` are implemented; `for x in vec` collection iteration remains proposed).
@@ -310,31 +295,6 @@ Across `bapel/compiler/`, there are ~585 occurrences of `String::from_view` / `.
 
 - Add string interpolation (e.g., `f"method \"{id}\" has type {act_type}"`) or a `Display`/`ToString` trait + `+` concatenation for `String` / `StringView`.
 - Allow `String::append` (or a formatting helper) to accept both `String` and `StringView` without explicit `.view ()` conversions.
-
----
-
-## 22. Simplify Core IR Loops to `loop_t` (`while (true)`)
-
-**Status:** Implemented.
-
-### Problem
-
-Core IR currently represents `for cond { body }` as `for_t { cond, body }`, which lowers to C++ `while (cond) { body }`. Because `cond` is evaluated on every iteration inside C++'s `while (...)` expression position, statement-like subexpressions (such as `?`, `match`, or blocks) cannot be hoisted out of `cond` without changing evaluation semantics.
-
-### Proposed Design
-
-- Replace `for_t { cond, body }` in Core IR with a simpler unconditional `loop_t IrTerm` (lowered to `while (true) { body }` in C++), matching Rust's HIR design.
-- Desugar `for cond { body }` into:
-  ```bpl
-  loop {
-    if cond { body } else { break }
-  }
-  ```
-- **Benefits:**
-  - Eliminates special-case condition handling in `cpp_hoist.bpl` so `?`, `match`, `if`, and blocks work inside `for` conditions automatically.
-  - Simplifies typechecking (`cond` is checked as `bool` by the normal `if` rule).
-  - Directly supports infinite loops (`for { ... }`) in surface syntax if desired.
-- Optionally, `cpp_term.bpl` can pattern-match the simple case (`loop { if simple_cond { body } else { break } }`) back to `while (simple_cond) { body }` to keep generated C++ concise.
 
 ---
 
