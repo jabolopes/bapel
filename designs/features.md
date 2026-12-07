@@ -409,6 +409,29 @@ Core IR (`IrTermData`) currently has separate term variants for each control-flo
   }
   ```
 
+---
+
+## 27. Move Semantics, Explicit `Clone`, and Zero-Copy Borrowing
+
+**Status:** Proposed (closely related to `designs/regions.md`).
+
+### Problem
+
+Silent implicit deep copies of heap-owning values are one of the largest sources of performance regressions in Bapel (as observed while profiling the self-hosted compiler):
+- `let decls: Vector IrDecl = (*m).decls;` silently deep-copies an entire `Vector`.
+- `let d: IrDecl = list.get i;` silently copies elements instead of borrowing `&IrDecl`.
+- `match (*node).bind { tag u => ... }` binds `u` by value, requiring a copy of the matched payload because Bapel cannot yet forbid mutating the scrutinee while `u` aliases it.
+
+### Proposed Design
+
+- **Distinguish `Copy` vs. move-only types:**
+  - Trivial value types (`i8`..`i64`, `f32`, `f64`, `bool`, `()`, `&T`, `StringView`, and aggregates of `Copy` types) copy implicitly.
+  - Heap-owning types (`Vector`, `String`, `Map`, `UnorderedMap`, `Set`, `SharedPtr`, and structs/variants containing them) are **move-only** and require an explicit `.clone()` call to deep-copy.
+  - Moving out of a borrowed pointer (`let v = (*m).decls;`) is a compile-time error, nudging callers to borrow (`&((*m).decls)`) or explicitly `.clone()`.
+- **Zero-copy `match` & indexing:**
+  - Pair with regions/borrowing (`designs/regions.md`) so `match` borrows its scrutinee immutably and supports by-reference arm bindings (`tag &u` / `match &expr`), eliminating payload copies.
+  - Make `Vector` / `Map` indexing return `&T` by default (like `get_ptr`) so reading elements never copies accidentally.
+
 
 
 
