@@ -281,7 +281,7 @@ Because `for cond { body }` currently desugars to a lambda (`core::for(cond, fn 
 
 ## 20. Bidirectional Type-Argument Inference on Constructors & `let` Bindings
 
-**Status:** Proposed.
+**Status:** Implemented (expected-type propagation for `let`, returns, struct fields, and call arguments is done; default `i64` fallback for unconstrained integer literals like `let i = 0;` remains future work).
 
 ### Problem
 
