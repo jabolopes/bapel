@@ -9,28 +9,18 @@ imports {
 pub fn lookup_mu_alias_name(ctx: &Context, mu_type: &IrType) -> Optional String {
   match (*mu_type).data {
     mu_t _ => {
-      let res: Optional String = Optional::none [String] ();
-      let cur: SharedPtr ContextNode = (*ctx).head;
+      let mu_v: &Vector AliasBindData = (*ctx).mu_aliases.get ();
       let empty_vars: Set String = Set::mk [String] ();
-      for !(cur.is_null ()) && !(res.has_value ()) {
-        let node: &ContextNode = cur.get ();
-        match (*node).bind {
-          alias_bind ad => {
-            match ad.typ.data {
-              mu_t _ => {
-                let empty_subs: Map String IrType = Map::mk [String, IrType] ();
-                if ts_match_type (&(ad.typ), mu_type, &empty_vars, &empty_subs) {
-                  res <- Optional::make_optional [String] ad.name;
-                }
-              },
-              _ => ()
-            }
-          },
-          _ => ()
+      let idx: i64 = mu_v.size () - 1;
+      for idx >= 0 {
+        let ad: AliasBindData = mu_v.get idx;
+        let empty_subs: Map String IrType = Map::mk [String, IrType] ();
+        if ts_match_type (&(ad.typ), mu_type, &empty_vars, &empty_subs) {
+          return Optional::make_optional [String] ad.name;
         }
-        cur <- (*node).next;
+        idx <- idx - 1;
       }
-      res
+      Optional::none [String] ()
     },
     _ => Optional::none [String] ()
   }
