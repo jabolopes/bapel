@@ -3,14 +3,14 @@
 
 int64_t eval(::Expr e) {
   {
-    auto __v_0 = e;
+    const auto& __v_0 = e;
     switch (__v_0.index()) {
       case 0: {
-        auto& x = std::get<0>(__v_0);
+        auto x = std::get<0>(__v_0);
         return x;
       }
       case 1: {
-        auto& p = std::get<1>(__v_0);
+        auto p = std::get<1>(__v_0);
         return (p.lhs) + (p.rhs);
       }
       default:

@@ -76,10 +76,10 @@ struct Color {
   Color() = delete;
   static inline bool is_red(::Ptr<::Color> c) {
     {
-      auto __v_0 = ::inherents::Ptr<::Color>::get(c);
+      const auto& __v_0 = ::inherents::Ptr<::Color>::get(c);
       switch (__v_0.index()) {
         case 0: {
-          auto& u = std::get<0>(__v_0);
+          auto u = std::get<0>(__v_0);
           return true;
         }
         default: {
@@ -103,10 +103,10 @@ struct IntList {
   IntList() = delete;
   static inline bool is_nil(::Ptr<::IntList> l) {
     {
-      auto __v_1 = ::inherents::Ptr<::IntList>::get(l);
+      const auto& __v_1 = ::inherents::Ptr<::IntList>::get(l);
       switch (__v_1.index()) {
         case 0: {
-          auto& u = std::get<0>(__v_1);
+          auto u = std::get<0>(__v_1);
           return true;
         }
         default: {
@@ -118,14 +118,14 @@ struct IntList {
 
   static inline int64_t sum(::Ptr<::IntList> l) {
     {
-      auto __v_2 = ::inherents::Ptr<::IntList>::get(l);
+      const auto& __v_2 = ::inherents::Ptr<::IntList>::get(l);
       switch (__v_2.index()) {
         case 0: {
-          auto& u = std::get<0>(__v_2);
+          auto u = std::get<0>(__v_2);
           return static_cast<int64_t>(0);
         }
         case 1: {
-          auto& pair = std::get<1>(__v_2);
+          auto pair = std::get<1>(__v_2);
           return (std::get<0>(pair)) +
                  (::inherents::IntList::sum(std::get<1>(pair)));
         }

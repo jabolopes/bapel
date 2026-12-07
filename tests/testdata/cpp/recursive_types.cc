@@ -9,14 +9,14 @@
 
 int64_t sumList(::Ptr<::IntList> l) {
   {
-    auto __v_0 = ::inherents::Ptr<::IntList>::get(l);
+    const auto& __v_0 = ::inherents::Ptr<::IntList>::get(l);
     switch (__v_0.index()) {
       case 0: {
-        auto& u = std::get<0>(__v_0);
+        auto u = std::get<0>(__v_0);
         return static_cast<int64_t>(0);
       }
       case 1: {
-        auto& pair = std::get<1>(__v_0);
+        auto pair = std::get<1>(__v_0);
         return (std::get<0>(pair)) +
                (sumList(::inherents::SharedPtr<::IntList>::get(
                    ::inherents::Ptr<::SharedPtr<::IntList>>::mk(

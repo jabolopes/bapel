@@ -31,14 +31,12 @@ template <>
 struct Error<::MyError> {
   static inline ::ErrorCode error_code(::Ptr<::MyError> self) {
     {
-      auto __v_0 = ::inherents::Ptr<::MyError>::get(self);
+      const auto& __v_0 = ::inherents::Ptr<::MyError>::get(self);
       switch (__v_0.index()) {
         case 0: {
-          auto& _ = std::get<0>(__v_0);
           return ::ErrorCode(std::in_place_index<3>, std::monostate());
         }
         case 1: {
-          auto& _ = std::get<1>(__v_0);
           return ::ErrorCode(std::in_place_index<5>, std::monostate());
         }
         default:

@@ -7,20 +7,20 @@
   int64_t v2 = std::get<0>(v);
   int64_t v3;
   {
-    auto __v_0 = v;
+    const auto& __v_0 = v;
     switch (__v_0.index()) {
       case 0: {
-        auto& l = std::get<0>(__v_0);
+        auto l = std::get<0>(__v_0);
         v3 = l;
         break;
       }
     }
   };
   {
-    auto __v_1 = v;
+    const auto& __v_1 = v;
     switch (__v_1.index()) {
       case 0: {
-        auto& l = std::get<0>(__v_1);
+        auto l = std::get<0>(__v_1);
         l;
         break;
       }

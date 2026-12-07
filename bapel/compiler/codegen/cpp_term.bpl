@@ -352,11 +352,38 @@ pub fn print_let_term(p: &CppPrinter, term: &IrTerm) -> () {
   }
 }
 
+fn is_pure_lvalue_path(term: &IrTerm) -> bool {
+  match (*term).data {
+    var_t _ => true,
+    projection pr => is_pure_lvalue_path (pr.term.get ()),
+    app_term _ => {
+      let app_res: (IrTerm, Vector IrType, IrTerm) = term.app_args ();
+      let id: IrTerm = app_res.0;
+      match id.data {
+        var_t vname => {
+          if vname.view () == "Ptr::get" {
+            let arg: IrTerm = app_res.2;
+            return is_pure_lvalue_path (&arg);
+          }
+          false
+        },
+        _ => false
+      }
+    },
+    _ => false
+  }
+}
+
 pub fn print_match_term(p: &CppPrinter, term: &IrTerm) -> () {
   match (*term).data {
     match_t c => {
+      let by_ref: bool = is_pure_lvalue_path (c.term.get ());
       let variant_id: String = p.gen_id ();
-      p.write "{\nauto ";
+      if by_ref {
+        p.write "{\nconst auto &";
+      } else {
+        p.write "{\nauto ";
+      }
       p.write_str (&variant_id);
       p.write " = ";
       let old_last: bool = (*p).last_term;
@@ -390,13 +417,20 @@ pub fn print_match_term(p: &CppPrinter, term: &IrTerm) -> () {
           let idx_s: String = i64_to_string idx;
           p.write "case ";
           p.write_str (&idx_s);
-          p.write ": {\nauto &";
-          p.write_str (&(arm.arg));
-          p.write " = std::get<";
-          p.write_str (&idx_s);
-          p.write ">(";
-          p.write_str (&variant_id);
-          p.write ");\n";
+          p.write ": {\n";
+          if arm.arg.view () != "_" {
+            if by_ref {
+              p.write "auto ";
+            } else {
+              p.write "auto &";
+            }
+            p.write_str (&(arm.arg));
+            p.write " = std::get<";
+            p.write_str (&idx_s);
+            p.write ">(";
+            p.write_str (&variant_id);
+            p.write ");\n";
+          }
           print_term (p, arm_body);
           p.write ";\n";
           if needs_break { p.write "break;\n"; }

@@ -82,10 +82,10 @@ template <>
 struct Size<::Color> {
   static inline int64_t size(::Ptr<::Color> c) {
     {
-      auto __v_0 = ::inherents::Ptr<::Color>::get(c);
+      const auto& __v_0 = ::inherents::Ptr<::Color>::get(c);
       switch (__v_0.index()) {
         case 0: {
-          auto& u = std::get<0>(__v_0);
+          auto u = std::get<0>(__v_0);
           return static_cast<int64_t>(1);
         }
         default: {
@@ -101,14 +101,14 @@ template <>
 struct Size<::IntList> {
   static inline int64_t size(::Ptr<::IntList> l) {
     {
-      auto __v_1 = ::inherents::Ptr<::IntList>::get(l);
+      const auto& __v_1 = ::inherents::Ptr<::IntList>::get(l);
       switch (__v_1.index()) {
         case 0: {
-          auto& u = std::get<0>(__v_1);
+          auto u = std::get<0>(__v_1);
           return static_cast<int64_t>(0);
         }
         case 1: {
-          auto& pair = std::get<1>(__v_1);
+          auto pair = std::get<1>(__v_1);
           return std::get<0>(pair);
         }
         default:

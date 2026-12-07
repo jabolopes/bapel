@@ -27,30 +27,30 @@ template <typename a>
   std::monostate v2 = std::get<0>(v);
   std::monostate v3;
   {
-    auto __v_0 = v;
+    const auto& __v_0 = v;
     switch (__v_0.index()) {
       case 0: {
-        auto& l = std::get<0>(__v_0);
+        auto l = std::get<0>(__v_0);
         v3 = l;
         break;
       }
       case 1: {
-        auto& r = std::get<1>(__v_0);
+        auto r = std::get<1>(__v_0);
         v3 = v1;
         break;
       }
     }
   };
   {
-    auto __v_1 = v;
+    const auto& __v_1 = v;
     switch (__v_1.index()) {
       case 0: {
-        auto& l = std::get<0>(__v_1);
+        auto l = std::get<0>(__v_1);
         l;
         break;
       }
       case 1: {
-        auto& r = std::get<1>(__v_1);
+        auto r = std::get<1>(__v_1);
         v1;
         break;
       }
@@ -68,30 +68,30 @@ template <typename a>
   a v2 = std::get<1>(v);
   a v3;
   {
-    auto __v_2 = v;
+    const auto& __v_2 = v;
     switch (__v_2.index()) {
       case 0: {
-        auto& l = std::get<0>(__v_2);
+        auto l = std::get<0>(__v_2);
         v3 = v2;
         break;
       }
       case 1: {
-        auto& r = std::get<1>(__v_2);
+        auto r = std::get<1>(__v_2);
         v3 = r;
         break;
       }
     }
   };
   {
-    auto __v_3 = v;
+    const auto& __v_3 = v;
     switch (__v_3.index()) {
       case 0: {
-        auto& l = std::get<0>(__v_3);
+        auto l = std::get<0>(__v_3);
         v2;
         break;
       }
       case 1: {
-        auto& r = std::get<1>(__v_3);
+        auto r = std::get<1>(__v_3);
         r;
         break;
       }
