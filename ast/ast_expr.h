@@ -22,7 +22,6 @@ enum class ExprCase {
   MatchExpr = 8,
   ProjectionExpr = 9,
   ReturnExpr = 10,
-  SetExpr = 11,
   StructExpr = 12,
   TupleExpr = 13,
   TypeAbsExpr = 14,
@@ -110,11 +109,6 @@ struct TryData {
   std::shared_ptr<Expr> expr;
 };
 
-struct SetData {
-  std::shared_ptr<Expr> expr;
-  std::vector<LabelValue> values;
-};
-
 struct StructData {
   std::vector<LabelValue> values;
 };
@@ -152,7 +146,6 @@ struct Expr {
   std::shared_ptr<MatchData> match_data;
   std::shared_ptr<ProjectionData> projection_data;
   std::shared_ptr<ReturnData> return_data;
-  std::shared_ptr<SetData> set_data;
   std::shared_ptr<StructData> struct_data;
   std::shared_ptr<TupleData> tuple_data;
   std::shared_ptr<TypeAbsData> type_abs_data;
@@ -275,15 +268,6 @@ struct Expr {
         if (try_data && try_data->expr) {
           ss << "(" << try_data->expr->to_string(with_pos) << ")?";
         }
-        break;
-      }
-      case ExprCase::SetExpr: {
-        if (!set_data) return "";
-        ss << "set " << (set_data->expr ? set_data->expr->to_string(with_pos) : "") << " {";
-        ir::Interleave(set_data->values, [&]() { ss << ", "; }, [&](int, const LabelValue& lv) {
-          ss << lv.to_string(with_pos);
-        });
-        ss << "}";
         break;
       }
       case ExprCase::StructExpr: {
@@ -443,17 +427,6 @@ inline Expr new_return_expr(Pos pos, Expr expr) {
   e.pos = pos;
   e.return_data = std::make_shared<ReturnData>(ReturnData{
       std::make_shared<Expr>(std::move(expr)),
-  });
-  return e;
-}
-
-inline Expr new_set_expr(Pos pos, Expr expr, std::vector<LabelValue> values) {
-  Expr e;
-  e.case_val = ExprCase::SetExpr;
-  e.pos = pos;
-  e.set_data = std::make_shared<SetData>(SetData{
-      std::make_shared<Expr>(std::move(expr)),
-      std::move(values),
   });
   return e;
 }

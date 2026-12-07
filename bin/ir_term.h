@@ -88,10 +88,6 @@ inline IrTerm new_match_term(IrTerm term, std::vector<MatchArm> arms) {
   return ::inherents::IrTerm::new_match(std::move(term), std::move(arms), std::nullopt, Pos{});
 }
 
-inline IrTerm new_set_term(IrTerm term, std::vector<LabelValue> values) {
-  return ::inherents::IrTerm::new_set(std::move(term), std::move(values), std::nullopt, std::nullopt, Pos{});
-}
-
 inline IrTerm new_type_abs_term(TypeParam tp, IrTerm body) {
   return ::inherents::IrTerm::new_type_abs(std::move(tp), std::move(body), std::nullopt, Pos{});
 }

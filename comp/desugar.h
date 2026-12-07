@@ -162,20 +162,6 @@ inline ir::IrTerm desugar_expr(const Expr& expr) {
       }
       break;
 
-    case ExprCase::SetExpr:
-      if (expr.set_data) {
-        ir::IrTerm term = expr.set_data->expr ? desugar_expr(*expr.set_data->expr) : ir::IrTerm{};
-        std::vector<ir::LabelValue> values;
-        for (const auto& lv : expr.set_data->values) {
-          ir::LabelValue ir_lv;
-          ir_lv.label = lv.label;
-          ir_lv.value = std::make_shared<ir::IrTerm>(lv.value ? desugar_expr(*lv.value) : ir::IrTerm{});
-          values.push_back(std::move(ir_lv));
-        }
-        res = ir::new_set_term(std::move(term), std::move(values));
-      }
-      break;
-
     case ExprCase::StructExpr:
       if (expr.struct_data) {
         std::vector<ir::LabelValue> values;

@@ -9,11 +9,11 @@ fn mkPoint() -> core::Point {
   let x: i32 = r.x;
   let y: i32 = r.y;
 
-  set r {x = 3, y = 4};
-  r <- set r {x = 3, y = 4};
+  r.x <- 3;
+  r.y <- 4;
 
-  set r {0 = 3, 1 = 4};
-  r <- set r {0 = 3, 1 = 4};
+  r.0 <- 3;
+  r.1 <- 4;
 
   core::noopPoint r;
 

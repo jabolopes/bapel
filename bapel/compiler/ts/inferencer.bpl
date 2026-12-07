@@ -886,62 +886,6 @@ fn infer_term_impl(
       unify (ctx, state, evar, &unit_t);
       infer_ok (IrTerm::new_continue (Optional::make_optional [IrType] unit_t, pos), *ctx)
     },
-    set_t c => {
-      let rt: (IrTerm, Context) = infer_term_res (ctx, state, expect_returns, c.term.get (), parent_is_app_type, expect_type)?;
-      let obj_term: IrTerm = rt.0;
-      let obj_type: IrType = IrType::new_unit ();
-      let opt_red: Optional IrType = c.reduced_type;
-      if obj_term.typ.has_value () {
-        let ot: IrType = obj_term.typ.get_value ();
-        obj_type <- reduce_and_predicate_type (ctx, &ot);
-        opt_red <- Optional::make_optional [IrType] obj_type;
-      }
-      let new_vals: Vector (LabelValue IrTerm) = Vector::mk [LabelValue IrTerm] ();
-      let vn: i64 = c.values.size ();
-      let vi: i64 = 0;
-      for vi < vn {
-        let lv: LabelValue IrTerm = c.values.get vi;
-        let expected_v: Optional IrType = none_t;
-        match obj_type.data {
-          struct_t fields => {
-            let opt_ft: Optional IrType = find_struct_field_by_label (&fields, &(lv.label));
-            if !(opt_ft.has_value ()) {
-              let msg: String = String::from_view "field ";
-              msg.append (lv.label.view ());
-              msg.append " not found in struct ";
-              let ots: String = obj_type.to_string ();
-              msg.append (ots.view ());
-              return infer_err msg;
-            }
-            expected_v <- opt_ft;
-          },
-          tuple_t elems => {
-            let opt_et: Optional IrType = find_tuple_elem_by_label (&elems, &(lv.label));
-            if !(opt_et.has_value ()) {
-              let msg: String = String::from_view "tuple index ";
-              msg.append (lv.label.view ());
-              msg.append " out of bounds in ";
-              let ots: String = obj_type.to_string ();
-              msg.append (ots.view ());
-              return infer_err msg;
-            }
-            expected_v <- opt_et;
-          },
-          _ => ()
-        }
-        let rv: (IrTerm, Context) = infer_term_res (ctx, state, expect_returns, lv.value.get (), parent_is_app_type, &expected_v)?;
-        new_vals.push_back (struct { label = lv.label, value = SharedPtr::make_shared [IrTerm] rv.0 });
-        vi <- vi + 1;
-      }
-      let out_typ: Optional IrType = term.typ;
-      if obj_term.typ.has_value () {
-        let ot: IrType = obj_term.typ.get_value ();
-        unify (ctx, state, evar, &ot);
-        out_typ <- obj_term.typ;
-      }
-      let out: IrTerm = IrTerm::new_set (obj_term, new_vals, opt_red, out_typ, pos);
-      infer_ok (out, *ctx)
-    },
     struct_t values => {
       let struct_type: Optional IrType = none_t;
       if expect_type.has_value () {

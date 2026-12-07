@@ -136,7 +136,6 @@ expressionWithBlock: blockExpr
                    | forTerm
                    | lambdaTerm
                    | matchTerm
-                   | setTerm
                    ;
 
 assignLhs: id (DOT (IDENTIFIER | INT_LITERAL))*
@@ -164,8 +163,6 @@ matchArms: matchArm (COMMA matchArm)*;
 matchArm: id IDENTIFIER FAT_ARROW expression
         | IDENTIFIER FAT_ARROW expression
         ;
-
-setTerm: SET expression LBRACE labelValues (COMMA?) RBRACE;
 
 blockExpr: LBRACE blockStatements RBRACE;
 blockStatements: statements expressionWithoutBlock?
@@ -272,7 +269,7 @@ id: idTokens
   | LPAREN ( OR | AND | NE | EQ | GT | GE | LT | LE | PLUS | MINUS | MUL | DIV | NOT ) RPAREN
   ;
 
-idTokens: IDENTIFIER (DOUBLE_COLON (IDENTIFIER | SET))*;
+idTokens: IDENTIFIER (DOUBLE_COLON IDENTIFIER)*;
 
 // Lexer rules
 WORKSPACE: 'workspace';
@@ -292,7 +289,6 @@ FORALL: 'forall';
 STRUCT: 'struct';
 VARIANT: 'variant';
 MATCH: 'match';
-SET: 'set';
 LET: 'let';
 RETURN: 'return';
 IF: 'if';

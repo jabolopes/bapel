@@ -255,10 +255,6 @@ public:
     return visitChildren(ctx);
   }
 
-  virtual antlrcpp::Any visitSetTerm(bapelParser::SetTermContext *ctx) override {
-    return visitChildren(ctx);
-  }
-
   virtual antlrcpp::Any visitBlockExpr(bapelParser::BlockExprContext *ctx) override {
     return visitChildren(ctx);
   }

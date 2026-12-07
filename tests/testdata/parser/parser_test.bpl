@@ -179,24 +179,7 @@ in "tests/testdata/in/parser_test.in" in lines 117-182 fn matchTerms() -> () {
   ()
 }
 
-in "tests/testdata/in/parser_test.in" in lines 184-221 fn setTerms() -> () {
-  set p {x = 0}
-  set p {x = 0, y = 1}
-  set p {x = 0}
-  set p {x = 0, y = 1}
-  let p2: P = set p {x = 0}
-  let p2: P = set p {x = 0, y = 1}
-  let p2: P = set p {x = 0}
-  let p2: P = set p {x = 0, y = 1}
-  p2 <- set p {x = 0}
-  p2 <- set p {x = 0, y = 1}
-  p2 <- set p {x = 0}
-  p2 <- set p {x = 0, y = 1}
-  let p2: P = set struct{a = 0, b = 1} {x = 0, y = 1}
-  ()
-}
-
-in "tests/testdata/in/parser_test.in" in lines 223-258 fn structTerms() -> () {
+in "tests/testdata/in/parser_test.in" in lines 184-219 fn structTerms() -> () {
   struct{}
   struct{a = 0}
   struct{a = 0, b = 1}
@@ -215,7 +198,7 @@ in "tests/testdata/in/parser_test.in" in lines 223-258 fn structTerms() -> () {
   ()
 }
 
-in "tests/testdata/in/parser_test.in" in lines 260-277 fn variantTerms() -> () {
+in "tests/testdata/in/parser_test.in" in lines 221-238 fn variantTerms() -> () {
   variant{V left = l}
   variant{V left = l}
   let v: V = variant{V left = l}
@@ -225,11 +208,11 @@ in "tests/testdata/in/parser_test.in" in lines 260-277 fn variantTerms() -> () {
   ()
 }
 
-in "tests/testdata/in/parser_test.in" in lines 280-283 fn comments() -> () {
+in "tests/testdata/in/parser_test.in" in lines 241-244 fn comments() -> () {
   ()
 }
 
-in "tests/testdata/in/parser_test.in" in lines 285-291 fn conditionals() -> () {
+in "tests/testdata/in/parser_test.in" in lines 246-252 fn conditionals() -> () {
   ifelse (a, {
   b
 }, {
@@ -257,7 +240,7 @@ in "tests/testdata/in/parser_test.in" in lines 285-291 fn conditionals() -> () {
   ()
 }
 
-in "tests/testdata/in/parser_test.in" in lines 293-300 fn blocks() -> () {
+in "tests/testdata/in/parser_test.in" in lines 254-261 fn blocks() -> () {
   {
   ()
 }
@@ -272,67 +255,67 @@ in "tests/testdata/in/parser_test.in" in lines 293-300 fn blocks() -> () {
   ()
 }
 
-in "tests/testdata/in/parser_test.in" in lines 302-307 fn loops() -> () {
+in "tests/testdata/in/parser_test.in" in lines 263-268 fn loops() -> () {
   for < (x, 10) {
   ()
 }
   ()
 }
 
-/* tests/testdata/in/parser_test.in:309 */ x: i8
+/* tests/testdata/in/parser_test.in:270 */ x: i8
 
-/* tests/testdata/in/parser_test.in:310 */ x: i16
+/* tests/testdata/in/parser_test.in:271 */ x: i16
 
-/* tests/testdata/in/parser_test.in:311 */ x: struct{}
+/* tests/testdata/in/parser_test.in:272 */ x: struct{}
 
-/* tests/testdata/in/parser_test.in:312 */ x: struct{a: i8}
+/* tests/testdata/in/parser_test.in:273 */ x: struct{a: i8}
 
-/* tests/testdata/in/parser_test.in:313 */ x: struct{a: i8, b: i16}
+/* tests/testdata/in/parser_test.in:274 */ x: struct{a: i8, b: i16}
 
-/* tests/testdata/in/parser_test.in:314-316 */ x: struct{a: i8}
+/* tests/testdata/in/parser_test.in:275-277 */ x: struct{a: i8}
 
-/* tests/testdata/in/parser_test.in:317-320 */ x: struct{a: i8, b: i16}
+/* tests/testdata/in/parser_test.in:278-281 */ x: struct{a: i8, b: i16}
 
-/* tests/testdata/in/parser_test.in:321 */ x: variant{left i8}
+/* tests/testdata/in/parser_test.in:282 */ x: variant{left i8}
 
-/* tests/testdata/in/parser_test.in:322 */ x: variant{left i8, right i16}
+/* tests/testdata/in/parser_test.in:283 */ x: variant{left i8, right i16}
 
-/* tests/testdata/in/parser_test.in:323-325 */ x: variant{left i8}
+/* tests/testdata/in/parser_test.in:284-286 */ x: variant{left i8}
 
-/* tests/testdata/in/parser_test.in:326-329 */ x: variant{left i8, right i16}
+/* tests/testdata/in/parser_test.in:287-290 */ x: variant{left i8, right i16}
 
-/* tests/testdata/in/parser_test.in:330 */ x: ()
+/* tests/testdata/in/parser_test.in:291 */ x: ()
 
-/* tests/testdata/in/parser_test.in:331 */ x: (i8, i16)
+/* tests/testdata/in/parser_test.in:292 */ x: (i8, i16)
 
-/* tests/testdata/in/parser_test.in:332 */ x: [i8, 10]
+/* tests/testdata/in/parser_test.in:293 */ x: [i8, 10]
 
-/* tests/testdata/in/parser_test.in:333 */ x: () -> ()
+/* tests/testdata/in/parser_test.in:294 */ x: () -> ()
 
-/* tests/testdata/in/parser_test.in:334 */ x: i8 -> i16
+/* tests/testdata/in/parser_test.in:295 */ x: i8 -> i16
 
-/* tests/testdata/in/parser_test.in:335 */ x: i8 -> (i8, i16)
+/* tests/testdata/in/parser_test.in:296 */ x: i8 -> (i8, i16)
 
-/* tests/testdata/in/parser_test.in:336 */ x: (i8, i16) -> i8
+/* tests/testdata/in/parser_test.in:297 */ x: (i8, i16) -> i8
 
-/* tests/testdata/in/parser_test.in:337 */ x: (i8, i16) -> (i8, i16)
+/* tests/testdata/in/parser_test.in:298 */ x: (i8, i16) -> (i8, i16)
 
-/* tests/testdata/in/parser_test.in:338 */ x: forall ['a] 'a -> 'a
+/* tests/testdata/in/parser_test.in:299 */ x: forall ['a] 'a -> 'a
 
-/* tests/testdata/in/parser_test.in:340 */ type T = struct{}
+/* tests/testdata/in/parser_test.in:301 */ type T = struct{}
 
-/* tests/testdata/in/parser_test.in:341 */ type T = struct{a: i8}
+/* tests/testdata/in/parser_test.in:302 */ type T = struct{a: i8}
 
-/* tests/testdata/in/parser_test.in:342 */ type T = struct{a: i8, b: i16}
+/* tests/testdata/in/parser_test.in:303 */ type T = struct{a: i8, b: i16}
 
-/* tests/testdata/in/parser_test.in:343-345 */ type T = struct{a: i8}
+/* tests/testdata/in/parser_test.in:304-306 */ type T = struct{a: i8}
 
-/* tests/testdata/in/parser_test.in:346-349 */ type T = struct{a: i8, b: i16}
+/* tests/testdata/in/parser_test.in:307-310 */ type T = struct{a: i8, b: i16}
 
-/* tests/testdata/in/parser_test.in:350 */ type T = variant{left i8}
+/* tests/testdata/in/parser_test.in:311 */ type T = variant{left i8}
 
-/* tests/testdata/in/parser_test.in:351 */ type T = variant{left i8, right i16}
+/* tests/testdata/in/parser_test.in:312 */ type T = variant{left i8, right i16}
 
-/* tests/testdata/in/parser_test.in:352-354 */ type T = variant{left i8}
+/* tests/testdata/in/parser_test.in:313-315 */ type T = variant{left i8}
 
-/* tests/testdata/in/parser_test.in:355-358 */ type T = variant{left i8, right i16}
+/* tests/testdata/in/parser_test.in:316-319 */ type T = variant{left i8, right i16}

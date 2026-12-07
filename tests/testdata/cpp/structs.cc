@@ -16,26 +16,10 @@ __anonym_6676189813872021938 mkStruct3() {
                                      .y = static_cast<int16_t>(0)};
   int8_t x = r1.x;
   int16_t y = r1.y;
-  ([&, __v_0 = r1]() mutable {
-    __v_0.x = static_cast<int8_t>(3);
-    __v_0.y = static_cast<int16_t>(4);
-    return __v_0;
-  })();
-  r1 = ([&, __v_1 = r1]() mutable {
-    __v_1.x = static_cast<int8_t>(3);
-    __v_1.y = static_cast<int16_t>(4);
-    return __v_1;
-  })();
-  ([&, __v_2 = r1]() mutable {
-    __v_2.x = static_cast<int8_t>(3);
-    __v_2.y = static_cast<int16_t>(4);
-    return __v_2;
-  })();
-  r1 = ([&, __v_3 = r1]() mutable {
-    __v_3.x = static_cast<int8_t>(3);
-    __v_3.y = static_cast<int16_t>(4);
-    return __v_3;
-  })();
+  r1.x = static_cast<int8_t>(3);
+  r1.y = static_cast<int16_t>(4);
+  r1.x = static_cast<int8_t>(3);
+  r1.y = static_cast<int16_t>(4);
   __anonym_6676189813872021938 r = r1;
   return r;
 }
@@ -57,26 +41,10 @@ int16_t getStruct2(__anonym_6676189813872021938 r) { return r.y; }
   ::Point r2 = {.x = static_cast<int8_t>(0), .y = static_cast<int16_t>(0)};
   int8_t x = r1.x;
   int16_t y = r1.y;
-  ([&, __v_4 = r1]() mutable {
-    __v_4.x = static_cast<int8_t>(3);
-    __v_4.y = static_cast<int16_t>(4);
-    return __v_4;
-  })();
-  r1 = ([&, __v_5 = r1]() mutable {
-    __v_5.x = static_cast<int8_t>(3);
-    __v_5.y = static_cast<int16_t>(4);
-    return __v_5;
-  })();
-  ([&, __v_6 = r1]() mutable {
-    __v_6.x = static_cast<int8_t>(3);
-    __v_6.y = static_cast<int16_t>(4);
-    return __v_6;
-  })();
-  r1 = ([&, __v_7 = r1]() mutable {
-    __v_7.x = static_cast<int8_t>(3);
-    __v_7.y = static_cast<int16_t>(4);
-    return __v_7;
-  })();
+  r1.x = static_cast<int8_t>(3);
+  r1.y = static_cast<int16_t>(4);
+  r1.x = static_cast<int8_t>(3);
+  r1.y = static_cast<int16_t>(4);
   ::Point r = r1;
   return r;
 }

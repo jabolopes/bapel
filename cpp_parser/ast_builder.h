@@ -604,8 +604,7 @@ public:
     if (ctx->ifTerm()) return ctx->ifTerm()->accept(this);
     if (ctx->forTerm()) return ctx->forTerm()->accept(this);
     if (ctx->lambdaTerm()) return ctx->lambdaTerm()->accept(this);
-    if (ctx->matchTerm()) return ctx->matchTerm()->accept(this);
-    return ctx->setTerm()->accept(this);
+    return ctx->matchTerm()->accept(this);
   }
 
   antlrcpp::Any visitAssignLhs(bapelParser::AssignLhsContext *ctx) override {
@@ -725,12 +724,6 @@ public:
     }
     arm.body = std::make_shared<Expr>(std::move(body));
     return arm;
-  }
-
-  antlrcpp::Any visitSetTerm(bapelParser::SetTermContext *ctx) override {
-    Expr expr = ctx->expression()->accept(this).as<Expr>();
-    std::vector<LabelValue> values = ctx->labelValues()->accept(this).as<std::vector<LabelValue>>();
-    return new_set_expr(pos_from_context(filename_, ctx), std::move(expr), std::move(values));
   }
 
   antlrcpp::Any visitBlockExpr(bapelParser::BlockExprContext *ctx) override {

@@ -136,26 +136,6 @@ pub fn solve_term(ctx: &Context, state: &UnificationState, term: &IrTerm) -> IrT
     loop_t body => IrTerm::new_loop (solve_term (ctx, state, body.get ()), new_typ, pos),
     break_t _ => IrTerm::new_break (new_typ, pos),
     continue_t _ => IrTerm::new_continue (new_typ, pos),
-    set_t c => {
-      let st: IrTerm = solve_term (ctx, state, c.term.get ());
-      let rtype: Optional IrType = if st.typ.has_value () {
-        let stt: IrType = st.typ.get_value ();
-        let red: IrType = reduce_whnf (ctx, &stt);
-        Optional::make_optional [IrType] (unfold_mu_type (&red))
-      } else {
-        c.reduced_type
-      };
-      let nvals: Vector (LabelValue IrTerm) = Vector::mk [LabelValue IrTerm] ();
-      let n: i64 = c.values.size ();
-      let i: i64 = 0;
-      for i < n {
-        let lv: LabelValue IrTerm = c.values.get i;
-        let sv: IrTerm = solve_term (ctx, state, lv.value.get ());
-        nvals.push_back (struct { label = lv.label, value = SharedPtr::make_shared [IrTerm] sv });
-        i <- i + 1;
-      }
-      IrTerm::new_set (st, nvals, rtype, new_typ, pos)
-    },
     struct_t values => {
       let nvals: Vector (LabelValue IrTerm) = Vector::mk [LabelValue IrTerm] ();
       let n: i64 = values.size ();

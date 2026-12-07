@@ -590,81 +590,6 @@ pub fn print_projection_term(p: &CppPrinter, term: &IrTerm) -> () {
   }
 }
 
-pub fn print_set_term(p: &CppPrinter, term: &IrTerm) -> () {
-  match term.data {
-    set_t c => {
-      let obj_type: IrType = if c.reduced_type.has_value () {
-        c.reduced_type.get_value ()
-      } else if term.typ.has_value () {
-        term.typ.get_value ()
-      } else {
-        IrType::new_name (String::from_view "")
-      };
-      match obj_type.data {
-        mu_t m => {
-          obj_type <- *(m.body.get ());
-        },
-        _ => ()
-      }
-
-      let values: Vector (LabelValue IrTerm) = c.values;
-      let vn: i64 = values.size ();
-      match obj_type.data {
-        struct_t fields => {
-          let struct_id: String = p.gen_id ();
-          p.write "([&, ";
-          p.write_str (&struct_id);
-          p.write " = ";
-          print_term (p, c.term.get ());
-          p.write "]() mutable {\n";
-          let vi: i64 = 0;
-          for vi < vn {
-            let lv: LabelValue IrTerm = values.get vi;
-            let fname: String = find_field_name (&fields, &(lv.label));
-            if !(fname.empty ()) {
-              p.write_str (&struct_id);
-              p.write ".";
-              p.write_str (&fname);
-              p.write " = ";
-              print_term (p, lv.value.get ());
-              p.write ";\n";
-            }
-            vi <- vi + 1;
-          }
-          p.write "return ";
-          p.write_str (&struct_id);
-          p.write ";\n})()";
-        },
-        tuple_t _ => {
-          let tuple_id: String = p.gen_id ();
-          p.write "([";
-          p.write_str (&tuple_id);
-          p.write " = ";
-          print_term (p, c.term.get ());
-          p.write "]() mutable {\n";
-          let vi: i64 = 0;
-          for vi < vn {
-            let lv: LabelValue IrTerm = values.get vi;
-            p.write "std::get<";
-            p.write_str (&(lv.label));
-            p.write ">(";
-            p.write_str (&tuple_id);
-            p.write ") = ";
-            print_term (p, lv.value.get ());
-            p.write ";\n";
-            vi <- vi + 1;
-          }
-          p.write "return ";
-          p.write_str (&tuple_id);
-          p.write ";\n})()";
-        },
-        _ => ()
-      }
-    },
-    _ => ()
-  }
-}
-
 pub fn print_lambda_term(p: &CppPrinter, term: &IrTerm) -> () {
   let fn_res: (Vector (TypeParam IrType), Vector FunctionArg, IrTerm) = term.to_function ();
   let tvars: Vector (TypeParam IrType) = fn_res.0;
@@ -953,11 +878,6 @@ pub fn print_term(p: &CppPrinter, term: &IrTerm) -> () {
         i <- i + 1;
       }
       p.write ")";
-      restore_last_term (p, was_last);
-    },
-    set_t _ => {
-      let was_last: bool = emit_last_term_prefix p;
-      print_set_term (p, term);
       restore_last_term (p, was_last);
     },
     struct_t values => {

@@ -139,8 +139,6 @@ public:
 
     virtual antlrcpp::Any visitMatchArm(bapelParser::MatchArmContext *context) = 0;
 
-    virtual antlrcpp::Any visitSetTerm(bapelParser::SetTermContext *context) = 0;
-
     virtual antlrcpp::Any visitBlockExpr(bapelParser::BlockExprContext *context) = 0;
 
     virtual antlrcpp::Any visitBlockStatements(bapelParser::BlockStatementsContext *context) = 0;

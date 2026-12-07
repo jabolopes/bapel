@@ -535,17 +535,6 @@ fn typecheck_term_impl(
     },
     break_t _ => Result::ok [Context, String] (*ctx),
     continue_t _ => Result::ok [Context, String] (*ctx),
-    set_t c => {
-      typecheck_term_res (ctx, expect_returns, c.term.get ())?;
-      let n: i64 = c.values.size ();
-      let i: i64 = 0;
-      for i < n {
-        let lv: LabelValue IrTerm = c.values.get i;
-        typecheck_term_res (ctx, expect_returns, lv.value.get ())?;
-        i <- i + 1;
-      }
-      Result::ok [Context, String] (*ctx)
-    },
     struct_t values => {
       let n: i64 = values.size ();
       let i: i64 = 0;

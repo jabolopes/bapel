@@ -13,8 +13,8 @@ in "tests/testdata/in/tuple.in" in lines 11-23 fn mkTuple3() -> (i8, i16) {
   let r2: (i8, i16) = (1 [i8], 2 [i16])
   let x: i8 = r1.0
   let y: i16 = r1.1
-  set r1 {0 = 3, 1 = 4}
-  r1 <- set r1 {0 = 3, 1 = 4}
+  r1.0 <- 3
+  r1.1 <- 4
   let r: (i8, i16) = r1
   r1
 }
@@ -34,8 +34,8 @@ in "tests/testdata/in/tuple.in" in lines 35-47 fn mkPoint3() -> Point {
   let r2: Point = (1 [i8], 2 [i16])
   let x: i8 = r1.0
   let y: i16 = r1.1
-  set r1 {0 = 3, 1 = 4}
-  r1 <- set r1 {0 = 3, 1 = 4}
+  r1.0 <- 3
+  r1.1 <- 4
   let r: Point = r1
   r1
 }

@@ -108,21 +108,6 @@ fn hoist_expr(
       let e: IrTerm = if r.is_null () { IrTerm::new_unit () } else { hoist_expr (r.get (), stmts, counter) };
       IrTerm::new_return (e, term.typ, term.pos)
     },
-    set_t st => {
-      let t: IrTerm = if st.term.is_null () { IrTerm::new_unit () } else { hoist_expr (st.term.get (), stmts, counter) };
-      let new_vals: Vector (LabelValue IrTerm) = Vector::mk [LabelValue IrTerm] ();
-      let n: i64 = st.values.size ();
-      let i: i64 = 0;
-      for i < n {
-        let lv: LabelValue IrTerm = st.values.get i;
-        new_vals.push_back (struct {
-          label = lv.label,
-          value = hoist_expr_ptr (&lv.value, stmts, counter)
-        });
-        i <- i + 1;
-      }
-      IrTerm::new_set (t, new_vals, st.reduced_type, term.typ, term.pos)
-    },
     struct_t vals => {
       let new_vals: Vector (LabelValue IrTerm) = Vector::mk [LabelValue IrTerm] ();
       let n: i64 = vals.size ();

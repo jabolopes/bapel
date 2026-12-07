@@ -21,8 +21,8 @@ fn mkTuple3() -> (i8, i16) {
   let x: i8 = r1.0;
   let y: i16 = r1.1;
 
-  set r1 {0 = 3, 1 = 4};
-  r1 <- set r1 {0 = 3, 1 = 4};
+  r1.0 <- 3;
+  r1.1 <- 4;
 
   let r: (i8, i16) = r1;
   r1
@@ -45,8 +45,8 @@ fn mkPoint3() -> Point {
   let x: i8 = r1.0;
   let y: i16 = r1.1;
 
-  set r1 {0 = 3, 1 = 4};
-  r1 <- set r1 {0 = 3, 1 = 4};
+  r1.0 <- 3;
+  r1.1 <- 4;
 
   let r: Point = r1;
   r1

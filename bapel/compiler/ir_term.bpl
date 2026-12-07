@@ -61,11 +61,6 @@ pub type IrTermData ['e] = variant {
   break_t (),
   continue_t (),
   try_t SharedPtr 'e,
-  set_t struct {
-    term: SharedPtr 'e,
-    values: Vector (LabelValue 'e),
-    reduced_type: Optional IrType
-  },
   struct_t Vector (LabelValue 'e),
   tuple_t Vector 'e,
   type_abs struct {
@@ -232,24 +227,6 @@ impl IrTerm {
   fn new_return(expr: IrTerm, typ: Optional IrType, pos: Pos) -> IrTerm {
     IrTerm::mk (
       variant { (IrTermData IrTerm) return_t = SharedPtr::make_shared [IrTerm] expr },
-      typ,
-      pos
-    )
-  }
-
-  fn new_set(
-    term: IrTerm,
-    values: Vector (LabelValue IrTerm),
-    reduced_type: Optional IrType,
-    typ: Optional IrType,
-    pos: Pos
-  ) -> IrTerm {
-    IrTerm::mk (
-      variant { (IrTermData IrTerm) set_t = struct {
-        term = SharedPtr::make_shared [IrTerm] term,
-        values = values,
-        reduced_type = reduced_type
-      } },
       typ,
       pos
     )
@@ -438,12 +415,6 @@ impl IrTerm {
         let out: String = String::from_view "return ";
         let es: String = IrTerm::to_string (expr.get ());
         out.append (es.view ());
-        out
-      },
-      set_t c => {
-        let out: String = String::from_view "set ";
-        let ts: String = IrTerm::to_string (c.term.get ());
-        out.append (ts.view ());
         out
       },
       struct_t values => {
@@ -786,29 +757,6 @@ impl IrTerm {
         out.append ")?";
         out
       },
-      set_t st => {
-        let out: String = String::from_view "set ";
-        if !(st.term.is_null ()) {
-          let ts: String = IrTerm::to_bpl_string (st.term.get ());
-          out.append (ts.view ());
-        }
-        out.append " {";
-        let n: i64 = st.values.size ();
-        let i: i64 = 0;
-        for i < n {
-          if i > 0 { out.append ", "; }
-          let lv: LabelValue IrTerm = st.values.get i;
-          out.append (lv.label.view ());
-          out.append " = ";
-          if !(lv.value.is_null ()) {
-            let vs: String = IrTerm::to_bpl_string (lv.value.get ());
-            out.append (vs.view ());
-          }
-          i <- i + 1;
-        }
-        out.append "}";
-        out
-      },
       struct_t vals => {
         let out: String = String::from_view "struct{";
         let n: i64 = vals.size ();
@@ -1014,32 +962,6 @@ pub fn ir_substitute_type_in_term(term: &IrTerm, source: &IrType, target: &IrTyp
     },
     loop_t b => variant {
       (IrTermData IrTerm) loop_t = sub_term_ptr (&b, source, target)
-    },
-    set_t st => {
-      let new_vals: Vector (LabelValue IrTerm) = Vector::mk [LabelValue IrTerm] ();
-      let n: i64 = st.values.size ();
-      let i: i64 = 0;
-      for i < n {
-        let lv: LabelValue IrTerm = st.values.get i;
-        new_vals.push_back (struct {
-          label = lv.label,
-          value = sub_term_ptr (&lv.value, source, target)
-        });
-        i <- i + 1;
-      }
-      let new_rt: Optional IrType = if st.reduced_type.has_value () {
-        let rt: IrType = st.reduced_type.get_value ();
-        Optional::make_optional [IrType] (ir_substitute_type (&rt, source, target))
-      } else {
-        Optional::none [IrType] ()
-      };
-      variant {
-        (IrTermData IrTerm) set_t = struct {
-          term = sub_term_ptr (&st.term, source, target),
-          values = new_vals,
-          reduced_type = new_rt
-        }
-      }
     },
     struct_t vals => {
       let new_vals: Vector (LabelValue IrTerm) = Vector::mk [LabelValue IrTerm] ();
