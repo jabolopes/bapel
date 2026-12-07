@@ -24,7 +24,7 @@ int64_t multiple_wildcards(int64_t x) {
     switch (__v_0.index()) {
       case 0: {
         auto& __try_v = std::get<0>(__v_0);
-        __try_v;
+        (void)__try_v;
         break;
       }
       case 1: {
@@ -40,7 +40,7 @@ int64_t multiple_wildcards(int64_t x) {
     switch (__v_1.index()) {
       case 0: {
         auto& __try_v = std::get<0>(__v_1);
-        __try_v;
+        (void)__try_v;
         break;
       }
       case 1: {
@@ -56,7 +56,7 @@ int64_t multiple_wildcards(int64_t x) {
     switch (__v_2.index()) {
       case 0: {
         auto& __try_v = std::get<0>(__v_2);
-        __try_v;
+        (void)__try_v;
         break;
       }
       case 1: {

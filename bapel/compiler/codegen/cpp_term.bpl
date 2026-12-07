@@ -426,6 +426,13 @@ pub fn print_match_term(p: &CppPrinter, term: &IrTerm) -> () {
         if arm.tag.view () == "_" {
           has_default <- true;
           p.write "default: {\n";
+          let arm_is_var: bool = match arm_body.data {
+            var_t _ => true,
+            _ => false
+          };
+          if non_returning && dest_s.empty () && arm_is_var {
+            p.write "(void)";
+          }
           print_term (p, arm_body);
           p.write ";\n";
           if needs_break { p.write "break;\n"; }
@@ -448,6 +455,13 @@ pub fn print_match_term(p: &CppPrinter, term: &IrTerm) -> () {
             p.write ">(";
             p.write_str (&variant_id);
             p.write ");\n";
+          }
+          let arm_is_var: bool = match arm_body.data {
+            var_t _ => true,
+            _ => false
+          };
+          if non_returning && dest_s.empty () && arm_is_var {
+            p.write "(void)";
           }
           print_term (p, arm_body);
           p.write ";\n";

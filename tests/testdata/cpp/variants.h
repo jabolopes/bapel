@@ -46,12 +46,12 @@ template <typename a>
     switch (__v_1.index()) {
       case 0: {
         auto l = std::get<0>(__v_1);
-        l;
+        (void)l;
         break;
       }
       case 1: {
         auto r = std::get<1>(__v_1);
-        v1;
+        (void)v1;
         break;
       }
     }
@@ -87,12 +87,12 @@ template <typename a>
     switch (__v_3.index()) {
       case 0: {
         auto l = std::get<0>(__v_3);
-        v2;
+        (void)v2;
         break;
       }
       case 1: {
         auto r = std::get<1>(__v_3);
-        r;
+        (void)r;
         break;
       }
     }
