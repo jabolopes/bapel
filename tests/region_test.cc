@@ -2,12 +2,19 @@
 #include "tests/test_util.h"
 
 #include <cstdint>
+#include <vector>
 
 namespace {
 
 struct TestPoint {
   int64_t x;
   int64_t y;
+};
+
+struct TrackedResource {
+  int id;
+  std::vector<int>* log;
+  ~TrackedResource() { log->push_back(id); }
 };
 
 }  // namespace
@@ -57,4 +64,124 @@ TEST(RegionTest, NullAllocatorSetsOom) {
   auto* p = r.try_alloc<int64_t>(7);
   EXPECT_TRUE(p == nullptr);
   EXPECT_TRUE(r.is_oom());
+}
+
+TEST(RegionTest, DeferLifoOrderAndOwn) {
+  std::vector<int> log;
+  {
+    unsigned char buf[1024];
+    std::pmr::monotonic_buffer_resource arena(buf, sizeof(buf), std::pmr::null_memory_resource());
+    bapel::Region r(&arena);
+
+    EXPECT_TRUE(r.defer([&log]() { log.push_back(1); }));
+    auto* res = r.try_alloc<TrackedResource>(2, &log);
+    EXPECT_TRUE(res != nullptr);
+    EXPECT_TRUE(r.own(res));
+    EXPECT_TRUE(r.defer([&log]() { log.push_back(3); }));
+    EXPECT_EQ(static_cast<int>(log.size()), 0);
+  }
+  // LIFO execution on region exit: 3, 2, 1.
+  EXPECT_EQ(static_cast<int>(log.size()), 3);
+  EXPECT_EQ(log[0], 3);
+  EXPECT_EQ(log[1], 2);
+  EXPECT_EQ(log[2], 1);
+}
+
+TEST(RegionTest, DeferOnOomFailsGracefully) {
+  bapel::Region r(std::pmr::null_memory_resource());
+  int called = 0;
+  EXPECT_FALSE(r.defer([&called]() { ++called; }));
+  EXPECT_TRUE(r.is_oom());
+  r.run_defers();
+  EXPECT_EQ(called, 0);
+}
+
+TEST(RegionTest, SliceAndRegionString) {
+  unsigned char buf[256];
+  std::pmr::monotonic_buffer_resource arena(buf, sizeof(buf), std::pmr::null_memory_resource());
+  bapel::Region r(&arena);
+
+  bapel::RegionString s = r.copy_string("hello");
+  EXPECT_FALSE(r.is_oom());
+  EXPECT_EQ(s.size(), 5);
+  EXPECT_EQ(s.view(), "hello");
+  auto bytes = s.as_bytes();
+  EXPECT_EQ(static_cast<int>(bytes.size()), 5);
+  EXPECT_EQ(bytes[0], static_cast<uint8_t>('h'));
+  EXPECT_EQ(bytes[4], static_cast<uint8_t>('o'));
+}
+
+TEST(RegionTest, VecGrowthCloneIntoAndOom) {
+  unsigned char buf1[1024];
+  std::pmr::monotonic_buffer_resource arena1(buf1, sizeof(buf1), std::pmr::null_memory_resource());
+  bapel::Region r1(&arena1);
+
+  bapel::Vec<int64_t> v(&r1);
+  for (int64_t i = 0; i < 10; ++i) {
+    EXPECT_TRUE(v.push(i * 10));
+  }
+  EXPECT_FALSE(r1.is_oom());
+  EXPECT_EQ(v.size(), 10);
+  EXPECT_EQ(v.at(0), 0);
+  EXPECT_EQ(v.at(9), 90);
+
+  // MutSlice modifies in place and downgrades to Slice.
+  bapel::MutSlice<int64_t> ms = v.as_mut_slice();
+  ms[3] = 999;
+  bapel::Slice<int64_t> s = ms;
+  EXPECT_EQ(s[3], 999);
+
+  // Explicit clone_into another region.
+  unsigned char buf2[1024];
+  std::pmr::monotonic_buffer_resource arena2(buf2, sizeof(buf2), std::pmr::null_memory_resource());
+  bapel::Region r2(&arena2);
+  bapel::Vec<int64_t> v2 = v.clone_into(&r2);
+  EXPECT_FALSE(r2.is_oom());
+  EXPECT_EQ(v2.size(), 10);
+  EXPECT_EQ(v2.at(3), 999);
+
+  // OOM on zero-capacity region.
+  bapel::Region r_oom(std::pmr::null_memory_resource());
+  bapel::Vec<int64_t> v_oom(&r_oom);
+  EXPECT_FALSE(v_oom.push(1));
+  EXPECT_TRUE(r_oom.is_oom());
+}
+
+TEST(RegionTest, StringBuilderFreeze) {
+  unsigned char buf[512];
+  std::pmr::monotonic_buffer_resource arena(buf, sizeof(buf), std::pmr::null_memory_resource());
+  bapel::Region r(&arena);
+
+  bapel::StringBuilder sb(&r);
+  EXPECT_TRUE(sb.append("hello"));
+  EXPECT_TRUE(sb.append(", "));
+  EXPECT_TRUE(sb.append("regions!"));
+  EXPECT_FALSE(r.is_oom());
+
+  bapel::RegionString frozen = sb.freeze();
+  EXPECT_EQ(frozen.view(), "hello, regions!");
+  EXPECT_EQ(frozen.size(), 15);
+}
+
+TEST(RegionTest, MapInsertLookupAndOom) {
+  unsigned char buf[4096];
+  std::pmr::monotonic_buffer_resource arena(buf, sizeof(buf), std::pmr::null_memory_resource());
+  bapel::Region r(&arena);
+
+  bapel::Map<int64_t, int64_t> m(&r);
+  EXPECT_TRUE(m.insert(1, 100));
+  EXPECT_TRUE(m.insert(2, 200));
+  EXPECT_TRUE(m.insert(1, 150));
+  EXPECT_FALSE(r.is_oom());
+  EXPECT_EQ(m.size(), 2);
+  EXPECT_TRUE(m.contains(1));
+  EXPECT_FALSE(m.contains(3));
+  EXPECT_EQ(m.get_copy(1).value(), 150);
+  EXPECT_EQ(m.get_copy(2).value(), 200);
+  EXPECT_FALSE(m.get_copy(3).has_value());
+
+  bapel::Region r_oom(std::pmr::null_memory_resource());
+  bapel::Map<int64_t, int64_t> m_oom(&r_oom);
+  EXPECT_FALSE(m_oom.insert(1, 10));
+  EXPECT_TRUE(r_oom.is_oom());
 }

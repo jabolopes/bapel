@@ -1,36 +1,284 @@
 #pragma once
 
+#include <cstddef>
+#include <cstdint>
+#include <cstring>
 #include <memory_resource>
 #include <new>
+#include <optional>
+#include <span>
+#include <string_view>
+#include <type_traits>
+#include <unordered_map>
 #include <utility>
 #include <variant>
 
 namespace bapel {
 
+struct DeferNode {
+  DeferNode* next = nullptr;
+  void (*fn)(void*) = nullptr;
+  void* state = nullptr;
+};
+
+template <typename T>
+using Slice = std::span<const T>;
+
+template <typename T>
+using MutSlice = std::span<T>;
+
+struct RegionString {
+  std::string_view sv;
+
+  RegionString() = default;
+  constexpr RegionString(std::string_view s) : sv(s) {}
+  constexpr RegionString(const char* s) : sv(s) {}
+
+  constexpr int64_t size() const { return static_cast<int64_t>(sv.size()); }
+  constexpr bool empty() const { return sv.empty(); }
+  constexpr std::string_view view() const { return sv; }
+
+  Slice<uint8_t> as_bytes() const {
+    return Slice<uint8_t>(reinterpret_cast<const uint8_t*>(sv.data()), sv.size());
+  }
+
+  constexpr bool operator==(const RegionString& other) const { return sv == other.sv; }
+  constexpr bool operator!=(const RegionString& other) const { return sv != other.sv; }
+};
+
 struct Region {
   std::pmr::memory_resource* alloc = nullptr;
   bool oom = false;
+  DeferNode* defer_head = nullptr;
+
+  Region() = default;
+  explicit Region(std::pmr::memory_resource* a, bool is_oom = false)
+      : alloc(a), oom(is_oom), defer_head(nullptr) {}
+
+  Region(const Region&) = delete;
+  Region& operator=(const Region&) = delete;
+
+  ~Region() { run_defers(); }
+
+  void run_defers() {
+    while (defer_head != nullptr) {
+      DeferNode* node = defer_head;
+      defer_head = node->next;
+      if (node->fn) {
+        node->fn(node->state);
+      }
+    }
+  }
 
   bool is_oom() const { return oom; }
 
-  template <typename T, typename... Args>
-  T* try_alloc(Args&&... args) {
+  void* try_alloc_raw(size_t bytes, size_t alignment) {
     if (oom || !alloc) {
       oom = true;
       return nullptr;
     }
     try {
-      void* mem = alloc->allocate(sizeof(T), alignof(T));
-      return new (mem) T(std::forward<Args>(args)...);
+      return alloc->allocate(bytes, alignment);
     } catch (const std::bad_alloc&) {
       oom = true;
       return nullptr;
     }
   }
+
+  template <typename T, typename... Args>
+  T* try_alloc(Args&&... args) {
+    void* mem = try_alloc_raw(sizeof(T), alignof(T));
+    if (!mem) return nullptr;
+    return new (mem) T(std::forward<Args>(args)...);
+  }
+
+  template <typename F>
+  bool defer(F&& fn) {
+    using DecayF = std::decay_t<F>;
+    DecayF* state = try_alloc<DecayF>(std::forward<F>(fn));
+    if (!state) return false;
+    DeferNode* node = try_alloc<DeferNode>();
+    if (!node) return false;
+    node->fn = [](void* p) {
+      auto* f = static_cast<DecayF*>(p);
+      (*f)();
+      f->~DecayF();
+    };
+    node->state = state;
+    node->next = defer_head;
+    defer_head = node;
+    return true;
+  }
+
+  template <typename T>
+  bool own(T* ptr) {
+    if (!ptr) return true;
+    return defer([ptr]() { ptr->~T(); });
+  }
+
+  RegionString copy_string(std::string_view sv) {
+    if (sv.empty()) return RegionString{};
+    char* buf = static_cast<char*>(try_alloc_raw(sv.size(), alignof(char)));
+    if (!buf) return RegionString{};
+    std::memcpy(buf, sv.data(), sv.size());
+    return RegionString{std::string_view(buf, sv.size())};
+  }
 };
 
 struct Context {
   Region* region = nullptr;
+};
+
+template <typename T>
+class Vec {
+ public:
+  explicit Vec(Region* r) : region_(r) {}
+
+  Vec(const Vec&) = delete;
+  Vec& operator=(const Vec&) = delete;
+
+  Vec(Vec&& other) noexcept
+      : region_(other.region_), data_(other.data_), len_(other.len_), cap_(other.cap_) {
+    other.data_ = nullptr;
+    other.len_ = 0;
+    other.cap_ = 0;
+  }
+
+  Vec& operator=(Vec&& other) noexcept {
+    if (this != &other) {
+      region_ = other.region_;
+      data_ = other.data_;
+      len_ = other.len_;
+      cap_ = other.cap_;
+      other.data_ = nullptr;
+      other.len_ = 0;
+      other.cap_ = 0;
+    }
+    return *this;
+  }
+
+  int64_t size() const { return len_; }
+  int64_t capacity() const { return cap_; }
+  bool empty() const { return len_ == 0; }
+
+  bool push(T val) {
+    if (len_ == cap_) {
+      int64_t new_cap = cap_ == 0 ? 4 : cap_ * 2;
+      if (!reserve(new_cap)) return false;
+    }
+    new (&data_[len_]) T(std::move(val));
+    ++len_;
+    return true;
+  }
+
+  bool reserve(int64_t new_cap) {
+    if (new_cap <= cap_) return true;
+    if (!region_) return false;
+    void* mem = region_->try_alloc_raw(static_cast<size_t>(new_cap) * sizeof(T), alignof(T));
+    if (!mem) return false;
+    T* new_data = static_cast<T*>(mem);
+    for (int64_t i = 0; i < len_; ++i) {
+      new (&new_data[i]) T(std::move(data_[i]));
+    }
+    data_ = new_data;
+    cap_ = new_cap;
+    return true;
+  }
+
+  const T& at(int64_t i) const { return data_[i]; }
+  T& at(int64_t i) { return data_[i]; }
+
+  Slice<T> as_slice() const { return Slice<T>(data_, static_cast<size_t>(len_)); }
+  MutSlice<T> as_mut_slice() { return MutSlice<T>(data_, static_cast<size_t>(len_)); }
+
+  Vec<T> clone_into(Region* target) const {
+    Vec<T> out(target);
+    if (!out.reserve(len_)) return out;
+    for (int64_t i = 0; i < len_; ++i) {
+      out.push(data_[i]);
+    }
+    return out;
+  }
+
+ private:
+  Region* region_ = nullptr;
+  T* data_ = nullptr;
+  int64_t len_ = 0;
+  int64_t cap_ = 0;
+};
+
+class StringBuilder {
+ public:
+  explicit StringBuilder(Region* r) : buf_(r) {}
+
+  StringBuilder(const StringBuilder&) = delete;
+  StringBuilder& operator=(const StringBuilder&) = delete;
+  StringBuilder(StringBuilder&&) = default;
+  StringBuilder& operator=(StringBuilder&&) = default;
+
+  bool append(std::string_view sv) {
+    if (sv.empty()) return true;
+    int64_t needed = buf_.size() + static_cast<int64_t>(sv.size());
+    if (!buf_.reserve(needed)) return false;
+    for (char ch : sv) {
+      if (!buf_.push(ch)) return false;
+    }
+    return true;
+  }
+
+  int64_t size() const { return buf_.size(); }
+
+  // O(1) freeze into a RegionString backed by the same region.
+  RegionString freeze() const {
+    auto s = buf_.as_slice();
+    return RegionString{std::string_view(s.data(), s.size())};
+  }
+
+ private:
+  Vec<char> buf_;
+};
+
+template <typename K, typename V>
+class Map {
+ public:
+  explicit Map(Region* r)
+      : region_(r),
+        map_(r && r->alloc ? r->alloc : std::pmr::null_memory_resource()) {}
+
+  Map(const Map&) = delete;
+  Map& operator=(const Map&) = delete;
+  Map(Map&&) = default;
+  Map& operator=(Map&&) = default;
+
+  bool insert(K key, V val) {
+    if (!region_ || region_->is_oom()) {
+      if (region_) region_->oom = true;
+      return false;
+    }
+    try {
+      map_.insert_or_assign(std::move(key), std::move(val));
+      return true;
+    } catch (const std::bad_alloc&) {
+      region_->oom = true;
+      return false;
+    }
+  }
+
+  bool contains(const K& key) const { return map_.find(key) != map_.end(); }
+
+  // Follows Section 6 (container invalidation invariant): returns a copy rather
+  // than a raw pointer into an evictable/rehashable bucket.
+  std::optional<V> get_copy(const K& key) const {
+    auto it = map_.find(key);
+    if (it == map_.end()) return std::nullopt;
+    return it->second;
+  }
+
+  int64_t size() const { return static_cast<int64_t>(map_.size()); }
+
+ private:
+  Region* region_ = nullptr;
+  std::pmr::unordered_map<K, V> map_;
 };
 
 inline std::pmr::unsynchronized_pool_resource& global_pool() {
