@@ -169,14 +169,14 @@ impl IrType {
   }
 
   fn app_fun(self: &Self) -> IrType {
-    match (*self).data {
+    match self.data {
       app_t a => IrType::app_fun (a.fun.get ()),
       _ => *self
     }
   }
 
   fn app_args(self: &Self) -> Vector IrType {
-    match (*self).data {
+    match self.data {
       app_t a => {
         let args: Vector IrType = IrType::app_args (a.fun.get ());
         args.push_back (*(a.arg.get ()));
@@ -187,7 +187,7 @@ impl IrType {
   }
 
   fn base_name(self: &Self) -> String {
-    match (*self).data {
+    match self.data {
       name_t n => n,
       app_t _ => {
         let fun: IrType = IrType::app_fun self;
@@ -240,7 +240,7 @@ impl IrType {
   }
 
   fn forall_body(self: &Self) -> IrType {
-    match (*self).data {
+    match self.data {
       forall_t fa => IrType::forall_body (fa.body.get ()),
       _ => *self
     }
@@ -268,21 +268,21 @@ impl IrType {
   }
 
   fn lambda_body(self: &Self) -> IrType {
-    match (*self).data {
+    match self.data {
       lambda_t l => IrType::lambda_body (l.body.get ()),
       _ => *self
     }
   }
 
   fn count_alias_type_vars(self: &Self) -> i64 {
-    match (*self).data {
+    match self.data {
       lambda_t l => 1 + IrType::count_alias_type_vars (l.body.get ()),
       _ => 0
     }
   }
 
   fn is_mu_alias(self: &Self) -> bool {
-    match (*self).data {
+    match self.data {
       lambda_t l => IrType::is_mu_alias (l.body.get ()),
       mu_t _ => true,
       _ => false
@@ -290,7 +290,7 @@ impl IrType {
   }
 
   fn collect_free_vars(self: &Self, bound: &Vector String, out: &Set String) -> () {
-    match (*self).data {
+    match self.data {
       var_t v => {
         if !ir_vec_contains_str (bound, &v) {
           let _: bool = out.insert v;
@@ -364,7 +364,7 @@ impl IrType {
   }
 
   fn substitute_var(self: &Self, var_name: &String, target: &IrType) -> IrType {
-    match (*self).data {
+    match self.data {
       var_t v => {
         if v == *var_name {
           return *target;
@@ -387,7 +387,7 @@ impl IrType {
         if fa.param.var == *var_name {
           return *self;
         }
-        let target_captures: bool = match (*target).data {
+        let target_captures: bool = match target.data {
           var_t tv => tv == fa.param.var,
           _ => false
         };
@@ -481,7 +481,7 @@ impl IrType {
   }
 
   fn get_free_names(self: &Self, out: &Set String) -> () {
-    match (*self).data {
+    match self.data {
       name_t n => {
         let _: bool = out.insert n;
         ()
@@ -545,24 +545,24 @@ impl IrType {
 }
 
 pub fn ir_type_equals(a: &IrType, b: &IrType) -> bool {
-  match (*a).data {
-    app_t aa => match (*b).data {
+  match a.data {
+    app_t aa => match b.data {
       app_t bb =>
         ir_type_equals (aa.fun.get(), bb.fun.get()) &&
         ir_type_equals (aa.arg.get(), bb.arg.get()),
       _ => false
     },
-    array_t aa => match (*b).data {
+    array_t aa => match b.data {
       array_t bb =>
         aa.size == bb.size &&
         ir_type_equals (aa.elem.get(), bb.elem.get()),
       _ => false
     },
-    exist_var_t ea => match (*b).data {
+    exist_var_t ea => match b.data {
       exist_var_t eb => ea == eb,
       _ => false
     },
-    forall_t fa => match (*b).data {
+    forall_t fa => match b.data {
       forall_t fb =>
         fa.param.var == fb.param.var &&
         ir_kind_equals (&fa.param.kind, &fb.param.kind) &&
@@ -570,43 +570,43 @@ pub fn ir_type_equals(a: &IrType, b: &IrType) -> bool {
         ir_type_equals (fa.body.get(), fb.body.get()),
       _ => false
     },
-    fun_t fa => match (*b).data {
+    fun_t fa => match b.data {
       fun_t fb =>
         ir_type_equals (fa.arg.get(), fb.arg.get()) &&
         ir_type_equals (fa.ret.get(), fb.ret.get()),
       _ => false
     },
-    lambda_t la => match (*b).data {
+    lambda_t la => match b.data {
       lambda_t lb =>
         la.var == lb.var &&
         ir_kind_equals (&la.kind, &lb.kind) &&
         ir_type_equals (la.body.get(), lb.body.get()),
       _ => false
     },
-    mu_t ma => match (*b).data {
+    mu_t ma => match b.data {
       mu_t mb =>
         ma.var == mb.var &&
         ir_kind_equals (&ma.kind, &mb.kind) &&
         ir_type_equals (ma.body.get(), mb.body.get()),
       _ => false
     },
-    name_t na => match (*b).data {
+    name_t na => match b.data {
       name_t nb => na == nb,
       _ => false
     },
-    struct_t sa => match (*b).data {
+    struct_t sa => match b.data {
       struct_t sb => equals_named_type_vec (&sa, &sb),
       _ => false
     },
-    tuple_t ta => match (*b).data {
+    tuple_t ta => match b.data {
       tuple_t tb => equals_type_vec (&ta, &tb),
       _ => false
     },
-    variant_t va => match (*b).data {
+    variant_t va => match b.data {
       variant_t vb => equals_named_type_vec (&va, &vb),
       _ => false
     },
-    var_t va => match (*b).data {
+    var_t va => match b.data {
       var_t vb => va == vb,
       _ => false
     }
@@ -614,7 +614,7 @@ pub fn ir_type_equals(a: &IrType, b: &IrType) -> bool {
 }
 
 fn arg_needs_parens(t: &IrType) -> bool {
-  match (*t).data {
+  match t.data {
     app_t _ => true,
     forall_t _ => true,
     fun_t _ => true,
@@ -624,7 +624,7 @@ fn arg_needs_parens(t: &IrType) -> bool {
 }
 
 fn fun_arg_needs_parens(t: &IrType) -> bool {
-  match (*t).data {
+  match t.data {
     forall_t _ => true,
     fun_t _ => true,
     lambda_t _ => true,
@@ -633,41 +633,41 @@ fn fun_arg_needs_parens(t: &IrType) -> bool {
 }
 
 pub fn ir_struct_field_to_string(f: &NamedType IrType) -> String {
-  let s: String = (*f).id;
+  let s: String = f.id;
   s.append ": ";
-  if (*f).typ.is_null () {
+  if f.typ.is_null () {
     s.append "()";
   } else {
-    let ts: String = ir_type_to_string ((*f).typ.get ());
+    let ts: String = ir_type_to_string (f.typ.get ());
     s.append (ts.view ());
   }
   s
 }
 
 pub fn ir_variant_tag_to_string(t: &NamedType IrType) -> String {
-  let s: String = (*t).id;
+  let s: String = t.id;
   s.append " ";
-  if (*t).typ.is_null () {
+  if t.typ.is_null () {
     s.append "()";
   } else {
-    let ts: String = ir_type_to_string ((*t).typ.get ());
+    let ts: String = ir_type_to_string (t.typ.get ());
     s.append (ts.view ());
   }
   s
 }
 
 pub fn ir_function_arg_to_string(a: &FunctionArg) -> String {
-  let s: String = (*a).id;
+  let s: String = a.id;
   s.append ": ";
-  let ts: String = ir_type_to_string (&(*a).typ);
+  let ts: String = ir_type_to_string (&a.typ);
   s.append (ts.view ());
   s
 }
 
 pub fn ir_type_param_to_string(tp: &TypeParam IrType) -> String {
   let s: String = String::from_view "'";
-  s.append ((*tp).var.view ());
-  let bn: i64 = (*tp).bounds.size ();
+  s.append (tp.var.view ());
+  let bn: i64 = tp.bounds.size ();
   if bn > 0 {
     s.append ": ";
     let bi: i64 = 0;
@@ -675,7 +675,7 @@ pub fn ir_type_param_to_string(tp: &TypeParam IrType) -> String {
       if bi > 0 {
         s.append " + ";
       }
-      let b: IrType = (*tp).bounds.get bi;
+      let b: IrType = tp.bounds.get bi;
       let bs: String = ir_type_to_string (&b);
       s.append (bs.view ());
       bi <- bi + 1;
@@ -685,7 +685,7 @@ pub fn ir_type_param_to_string(tp: &TypeParam IrType) -> String {
 }
 
 pub fn ir_type_to_string(t: &IrType) -> String {
-  match (*t).data {
+  match t.data {
     app_t a => {
       let s: String = if a.fun.is_null () {
         String::from_view ""
@@ -907,7 +907,7 @@ pub fn ir_vec_contains_str(v: &Vector String, target: &String) -> bool {
 }
 
 fn collect_free_type_vars(t: &IrType, bound: &Set String, out: &Set String) -> () {
-  match (*t).data {
+  match t.data {
     var_t v => {
       if !(bound.contains (&v)) {
         let _: bool = out.insert v;
@@ -981,7 +981,7 @@ fn pick_fresh_binder(t: &IrType, binder_var: &String, source: &IrType, target_fr
   let empty_b: Set String = Set::mk [String] ();
   collect_free_type_vars (t, &empty_b, &used);
   let _: bool = used.insert (*binder_var);
-  match (*source).data {
+  match source.data {
     var_t v => {
       let _: bool = used.insert v;
       ()
@@ -1013,10 +1013,10 @@ pub fn ir_substitute_type(t: &IrType, source: &IrType, target: &IrType) -> IrTyp
   if ir_type_equals (t, source) {
     return *target;
   }
-  match (*t).data {
+  match t.data {
     forall_t fa => {
       let v: String = fa.param.var;
-      let is_same: bool = match (*source).data {
+      let is_same: bool = match source.data {
         var_t sv => sv == v,
         _ => false
       };
@@ -1065,7 +1065,7 @@ pub fn ir_substitute_type(t: &IrType, source: &IrType, target: &IrType) -> IrTyp
     },
     lambda_t l => {
       let v: String = l.var;
-      let is_same: bool = match (*source).data {
+      let is_same: bool = match source.data {
         var_t sv => sv == v,
         _ => false
       };
@@ -1084,7 +1084,7 @@ pub fn ir_substitute_type(t: &IrType, source: &IrType, target: &IrType) -> IrTyp
     },
     mu_t m => {
       let v: String = m.var;
-      let is_same: bool = match (*source).data {
+      let is_same: bool = match source.data {
         var_t sv => sv == v,
         _ => false
       };
@@ -1157,31 +1157,31 @@ pub fn ir_substitute_type(t: &IrType, source: &IrType, target: &IrType) -> IrTyp
 }
 
 pub fn ir_named_type_equals(a: &NamedType IrType, b: &NamedType IrType) -> bool {
-  (*a).id == (*b).id && ir_type_equals ((*a).typ.get (), (*b).typ.get ())
+  a.id == b.id && ir_type_equals (a.typ.get (), b.typ.get ())
 }
 
 pub fn ir_type_param_equals(a: &TypeParam IrType, b: &TypeParam IrType) -> bool {
-  (*a).var == (*b).var &&
-  ir_kind_equals (&(*a).kind, &(*b).kind) &&
-  equals_type_vec (&(*a).bounds, &(*b).bounds)
+  a.var == b.var &&
+  ir_kind_equals (&a.kind, &b.kind) &&
+  equals_type_vec (&a.bounds, &b.bounds)
 }
 
 pub fn ir_type_fields(t: &IrType) -> Vector (NamedType IrType) {
-  match (*t).data {
+  match t.data {
     struct_t fields => fields,
     _ => Vector::mk [NamedType IrType] ()
   }
 }
 
 pub fn ir_type_elems(t: &IrType) -> Vector IrType {
-  match (*t).data {
+  match t.data {
     tuple_t elems => elems,
     _ => Vector::mk [IrType] ()
   }
 }
 
 pub fn ir_type_tags(t: &IrType) -> Vector (NamedType IrType) {
-  match (*t).data {
+  match t.data {
     variant_t tags => tags,
     _ => Vector::mk [NamedType IrType] ()
   }

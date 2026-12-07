@@ -271,7 +271,7 @@ impl IrTerm {
   }
 
   fn app_types(self: &Self) -> (IrTerm, Vector IrType) {
-    match (*self).data {
+    match self.data {
       app_type at => {
         let res: (IrTerm, Vector IrType) = IrTerm::app_types (at.fun.get ());
         let types: Vector IrType = res.1;
@@ -283,7 +283,7 @@ impl IrTerm {
   }
 
   fn app_args(self: &Self) -> (IrTerm, Vector IrType, IrTerm) {
-    match (*self).data {
+    match self.data {
       app_term at => {
         let app_t: (IrTerm, Vector IrType) = IrTerm::app_types (at.fun.get ());
         (app_t.0, app_t.1, *(at.arg.get ()))
@@ -330,7 +330,7 @@ impl IrTerm {
   }
 
   fn to_string(self: &Self) -> String {
-    let s: String = match (*self).data {
+    let s: String = match self.data {
       app_term c => {
         let out: String = IrTerm::to_string (c.fun.get ());
         out.append " ";
@@ -505,8 +505,8 @@ impl IrTerm {
         out
       }
     };
-    if (*self).typ.has_value () {
-      let t: IrType = (*self).typ.get_value ();
+    if self.typ.has_value () {
+      let t: IrType = self.typ.get_value ();
       let ts: String = t.to_string ();
       let out: String = String::from_view "(";
       out.append (s.view ());
@@ -559,7 +559,7 @@ impl IrTerm {
   }
 
   fn to_bpl_string(self: &Self) -> String {
-    let inner: String = match (*self).data {
+    let inner: String = match self.data {
       app_term at => {
         let fun_is_lam: bool = if at.fun.is_null () {
           false
@@ -859,11 +859,11 @@ impl IrTerm {
       var_t v => v
     };
 
-    if !((*self).typ.has_value ()) {
+    if !(self.typ.has_value ()) {
       return inner
     }
 
-    let term_needs_p: bool = match (*self).data {
+    let term_needs_p: bool = match self.data {
       app_term _ => true,
       app_type _ => true,
       assign _ => true,
@@ -876,7 +876,7 @@ impl IrTerm {
       type_abs _ => true,
       _ => false
     };
-    let t: IrType = (*self).typ.get_value ();
+    let t: IrType = self.typ.get_value ();
     let type_needs_p: bool = match t.data {
       app_t _ => true,
       forall_t _ => true,
@@ -906,13 +906,13 @@ fn sub_term_ptr(p: &SharedPtr IrTerm, source: &IrType, target: &IrType) -> Share
 }
 
 pub fn ir_substitute_type_in_term(term: &IrTerm, source: &IrType, target: &IrType) -> IrTerm {
-  let new_typ: Optional IrType = if (*term).typ.has_value () {
-    let t: IrType = (*term).typ.get_value ();
+  let new_typ: Optional IrType = if term.typ.has_value () {
+    let t: IrType = term.typ.get_value ();
     Optional::make_optional [IrType] (ir_substitute_type (&t, source, target))
   } else {
     Optional::none [IrType] ()
   };
-  let new_data: IrTermData IrTerm = match (*term).data {
+  let new_data: IrTermData IrTerm = match term.data {
     app_term at => variant {
       (IrTermData IrTerm) app_term = struct {
         fun = sub_term_ptr (&at.fun, source, target),
@@ -1090,11 +1090,11 @@ pub fn ir_substitute_type_in_term(term: &IrTerm, source: &IrType, target: &IrTyp
         }
       }
     },
-    _ => (*term).data
+    _ => term.data
   };
   struct {
     data = new_data,
     typ = new_typ,
-    pos = (*term).pos
+    pos = term.pos
   }
 }

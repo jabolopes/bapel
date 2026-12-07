@@ -26,25 +26,25 @@ pub fn clean_decls(decls: &Vector IrDecl) -> Vector IrDecl {
 
 fn trait_impl_key(ti: &IrTraitImpl) -> String {
   let s: String = String::from_view "";
-  match (*ti).case_val {
+  match ti.case_val {
     inherent_impl _ => {
       s.append "inherent:";
-      let tn: String = (*ti).type_name.to_string ();
+      let tn: String = ti.type_name.to_string ();
       s.append (tn.view ());
     },
     trait_impl _ => {
       s.append "trait:";
-      let tt: String = (*ti).trait_type.to_string ();
-      let tn: String = (*ti).type_name.to_string ();
+      let tt: String = ti.trait_type.to_string ();
+      let tn: String = ti.type_name.to_string ();
       s.append (tt.view ());
       s.append ":";
       s.append (tn.view ());
     }
   }
-  let n: i64 = (*ti).methods.size ();
+  let n: i64 = ti.methods.size ();
   let i: i64 = 0;
   for i < n {
-    let m: IrFunction = (*ti).methods.get i;
+    let m: IrFunction = ti.methods.get i;
     s.append ":";
     s.append (m.id.view ());
     i <- i + 1;
@@ -70,7 +70,7 @@ pub fn clean_trait_impls(tis: &Vector IrTraitImpl) -> Vector IrTraitImpl {
 }
 
 fn collect_name_types(t: &IrType, out: &Map String bool) -> () {
-  match (*t).data {
+  match t.data {
     name_t name => { out.insert (name, true); },
     app_t a => {
       collect_name_types (a.fun.get (), out);

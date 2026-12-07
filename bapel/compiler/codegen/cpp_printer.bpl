@@ -20,7 +20,7 @@ pub type CppPrinter = struct {
 }
 
 pub fn is_type_decl(d: &IrDecl) -> bool {
-  match (*d).data {
+  match d.data {
     name_decl _ => true,
     alias_decl _ => true,
     _ => false
@@ -33,7 +33,7 @@ pub fn hash_type(typ: &IrType) -> String {
 }
 
 pub fn canonical_mu_hash(typ: &IrType) -> String {
-  match (*typ).data {
+  match typ.data {
     mu_t m => {
       let mu_name: String = String::from_view "__mu";
       let target: IrType = IrType::new_var mu_name;
@@ -64,7 +64,7 @@ pub fn find_mu_name_in_list(list: &Vector IrDecl, h: &String) -> String {
   let i: i64 = 0;
   for i < n {
     let d: &IrDecl = list.get_ptr i;
-    match (*d).data {
+    match d.data {
       alias_decl ad => {
         match ad.typ.data {
           mu_t _ => {
@@ -113,9 +113,9 @@ pub fn match_mu_shape_in_list(list: &Vector IrDecl, tbody: &IrType) -> Optional 
         match ad.typ.data {
           mu_t dm => {
             let dbody: &IrType = dm.body.get ();
-            match (*tbody).data {
+            match tbody.data {
               struct_t tfields => {
-                match (*dbody).data {
+                match dbody.data {
                   struct_t dfields => {
                     if named_ids_equal (&tfields, &dfields) {
                       found <- Optional::make_optional [IrDecl] d;
@@ -126,7 +126,7 @@ pub fn match_mu_shape_in_list(list: &Vector IrDecl, tbody: &IrType) -> Optional 
                 }
               },
               variant_t ttags => {
-                match (*dbody).data {
+                match dbody.data {
                   variant_t dtags => {
                     if named_ids_equal (&ttags, &dtags) {
                       found <- Optional::make_optional [IrDecl] d;
@@ -186,15 +186,15 @@ impl CppPrinter {
   }
 
   fn write(self: &Self, s: StringView) -> () {
-    (*self).out.append s;
+    self.out.append s;
   }
 
   fn write_str(self: &Self, s: &String) -> () {
-    (*self).out.append (s.view ());
+    self.out.append (s.view ());
   }
 
   fn gen_id(self: &Self) -> String {
-    let id: i64 = (*self).idgen;
+    let id: i64 = self.idgen;
     Ptr::set (self, set (*self) { idgen = id + 1 });
     let res: String = String::from_view "__v_";
     let num: String = i64_to_string id;
@@ -203,29 +203,29 @@ impl CppPrinter {
   }
 
   fn find_decl(self: &Self, id: &String) -> Optional IrDecl {
-    let m: &IrTypedModule = (*self).mod;
-    let r1: Optional IrDecl = find_decl_in_list (&((*m).decls), id);
+    let m: &IrTypedModule = self.mod;
+    let r1: Optional IrDecl = find_decl_in_list (&(m.decls), id);
     if r1.has_value () {
       return r1;
     }
-    let r2: Optional IrDecl = find_decl_in_list (&((*m).import_decls), id);
+    let r2: Optional IrDecl = find_decl_in_list (&(m.import_decls), id);
     if r2.has_value () {
       return r2;
     }
-    find_decl_in_list (&((*m).ffi_decls), id)
+    find_decl_in_list (&(m.ffi_decls), id)
   }
 
   fn normalize_mu_refs(self: &Self, typ: &IrType) -> IrType {
-    match (*typ).data {
+    match typ.data {
       mu_t _ => {
         let h: String = canonical_mu_hash typ;
-        let m: &IrTypedModule = (*self).mod;
-        let name: String = find_mu_name_in_list (&((*m).decls), &h);
+        let m: &IrTypedModule = self.mod;
+        let name: String = find_mu_name_in_list (&(m.decls), &h);
         if name.empty () {
-          name <- find_mu_name_in_list (&((*m).import_decls), &h);
+          name <- find_mu_name_in_list (&(m.import_decls), &h);
         }
         if name.empty () {
-          name <- find_mu_name_in_list (&((*m).ffi_decls), &h);
+          name <- find_mu_name_in_list (&(m.ffi_decls), &h);
         }
         if !(name.empty ()) {
           return IrType::new_name name;
@@ -288,7 +288,7 @@ impl CppPrinter {
   }
 
   fn canonical_hash_type(self: &Self, typ: &IrType) -> String {
-    match (*typ).data {
+    match typ.data {
       mu_t _ => canonical_mu_hash typ,
       _ => {
         let norm: IrType = CppPrinter::normalize_mu_refs (self, typ);
@@ -302,7 +302,7 @@ impl CppPrinter {
     let i: i64 = 0;
     for i < n {
       let d: &IrDecl = list.get_ptr i;
-      match (*d).data {
+      match d.data {
         alias_decl ad => {
           if CppPrinter::canonical_hash_type (self, &(ad.typ)) == *target_hash {
             return Optional::make_optional [IrDecl] (*d);
@@ -317,43 +317,43 @@ impl CppPrinter {
   }
 
   fn find_decl_for_type(self: &Self, typ: &IrType) -> Optional IrDecl {
-    let m: &IrTypedModule = (*self).mod;
+    let m: &IrTypedModule = self.mod;
     let target_hash: String = CppPrinter::canonical_hash_type (self, typ);
-    let r1: Optional IrDecl = CppPrinter::find_decl_for_hash_in_list (self, &((*m).decls), &target_hash);
+    let r1: Optional IrDecl = CppPrinter::find_decl_for_hash_in_list (self, &(m.decls), &target_hash);
     if r1.has_value () { return r1; }
-    let r2: Optional IrDecl = CppPrinter::find_decl_for_hash_in_list (self, &((*m).import_decls), &target_hash);
+    let r2: Optional IrDecl = CppPrinter::find_decl_for_hash_in_list (self, &(m.import_decls), &target_hash);
     if r2.has_value () { return r2; }
-    let r3: Optional IrDecl = CppPrinter::find_decl_for_hash_in_list (self, &((*m).ffi_decls), &target_hash);
+    let r3: Optional IrDecl = CppPrinter::find_decl_for_hash_in_list (self, &(m.ffi_decls), &target_hash);
     if r3.has_value () { return r3; }
 
-    match (*typ).data {
+    match typ.data {
       mu_t tm => {
         let tbody: &IrType = tm.body.get ();
-        let m1: Optional IrDecl = match_mu_shape_in_list (&((*m).decls), tbody);
+        let m1: Optional IrDecl = match_mu_shape_in_list (&(m.decls), tbody);
         if m1.has_value () { return m1; }
-        let m2: Optional IrDecl = match_mu_shape_in_list (&((*m).import_decls), tbody);
+        let m2: Optional IrDecl = match_mu_shape_in_list (&(m.import_decls), tbody);
         if m2.has_value () { return m2; }
-        match_mu_shape_in_list (&((*m).ffi_decls), tbody)
+        match_mu_shape_in_list (&(m.ffi_decls), tbody)
       },
       _ => Optional::none [IrDecl] ()
     }
   }
 
   fn find_trait_decl(self: &Self, id: &String) -> Optional IrDecl {
-    let m: &IrTypedModule = (*self).mod;
-    let decls: Vector IrDecl = (*m).decls;
+    let m: &IrTypedModule = self.mod;
+    let decls: Vector IrDecl = m.decls;
     let r1: Optional IrDecl = find_trait_decl_in_list (&decls, id);
     if r1.has_value () { return r1; }
-    let import_decls: Vector IrDecl = (*m).import_decls;
+    let import_decls: Vector IrDecl = m.import_decls;
     let r2: Optional IrDecl = find_trait_decl_in_list (&import_decls, id);
     if r2.has_value () { return r2; }
-    let ffi_decls: Vector IrDecl = (*m).ffi_decls;
+    let ffi_decls: Vector IrDecl = m.ffi_decls;
     find_trait_decl_in_list (&ffi_decls, id)
   }
 
   fn has_function(self: &Self, id: &String) -> bool {
-    let m: &IrTypedModule = (*self).mod;
-    let fns: Vector IrFunction = (*m).functions;
+    let m: &IrTypedModule = self.mod;
+    let fns: Vector IrFunction = m.functions;
     let n: i64 = fns.size ();
     let i: i64 = 0;
     let found: bool = false;

@@ -7,7 +7,7 @@ imports {
 }
 
 pub fn infer_kind(ctx: &Context, typ: &IrType) -> (Optional IrKind, String) {
-  match (*typ).data {
+  match typ.data {
     app_t a => {
       let f_res: (Optional IrKind, String) = infer_kind (ctx, a.fun.get ());
       if !(f_res.0.has_value ()) { return f_res; }

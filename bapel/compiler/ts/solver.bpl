@@ -7,7 +7,7 @@ imports {
 }
 
 fn find_tag_idx(vt: &IrType, tag_name: &String) -> Optional i64 {
-  match (*vt).data {
+  match vt.data {
     variant_t tags => {
       let n: i64 = tags.size ();
       let i: i64 = 0;
@@ -26,15 +26,15 @@ fn find_tag_idx(vt: &IrType, tag_name: &String) -> Optional i64 {
 }
 
 pub fn solve_term(ctx: &Context, state: &UnificationState, term: &IrTerm) -> IrTerm {
-  let new_typ: Optional IrType = if (*term).typ.has_value () {
-    let t: IrType = (*term).typ.get_value ();
+  let new_typ: Optional IrType = if term.typ.has_value () {
+    let t: IrType = term.typ.get_value ();
     Optional::make_optional [IrType] (state.solve_type (&t))
   } else {
     Optional::none [IrType] ()
   };
-  let pos: Pos = (*term).pos;
+  let pos: Pos = term.pos;
 
-  match (*term).data {
+  match term.data {
     app_term c => IrTerm::new_app_term (
       solve_term (ctx, state, c.fun.get ()),
       solve_term (ctx, state, c.arg.get ()),

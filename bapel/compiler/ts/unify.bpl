@@ -34,36 +34,36 @@ impl UnificationState {
   }
 
   fn new_evar(self: &Self) -> IrType {
-    let id: i64 = (*self).evar_gen;
-    Ptr::set (&((*self).evar_gen), id + 1);
+    let id: i64 = self.evar_gen;
+    Ptr::set (&(self.evar_gen), id + 1);
     IrType::new_exist_var id
   }
 
   fn is_assigned(self: &Self, tvar: &IrType) -> bool {
-    match (*tvar).data {
-      exist_var_t id => (*self).solutions.contains (&id),
+    match tvar.data {
+      exist_var_t id => self.solutions.contains (&id),
       _ => false
     }
   }
 
   fn is_unassigned(self: &Self, tvar: &IrType) -> bool {
-    match (*tvar).data {
-      exist_var_t id => !((*self).solutions.contains (&id)),
+    match tvar.data {
+      exist_var_t id => !(self.solutions.contains (&id)),
       _ => false
     }
   }
 
   fn get_solution(self: &Self, evar: &IrType) -> IrType {
-    match (*evar).data {
+    match evar.data {
       exist_var_t id => {
-        let opt: Optional IrType = (*self).solutions.get (&id);
+        let opt: Optional IrType = self.solutions.get (&id);
         if !(opt.has_value ()) {
           return *evar;
         }
         let sol: IrType = opt.get_value ();
         if self.is_assigned (&sol) {
           let final_sol: IrType = self.get_solution (&sol);
-          (*self).solutions.insert (id, final_sol);
+          self.solutions.insert (id, final_sol);
           return final_sol;
         }
         sol
@@ -73,9 +73,9 @@ impl UnificationState {
   }
 
   fn can_assign(evar: &IrType, typ: &IrType) -> bool {
-    match (*typ).data {
+    match typ.data {
       forall_t _ => false,
-      exist_var_t tid => match (*evar).data {
+      exist_var_t tid => match evar.data {
         exist_var_t eid => tid < eid,
         _ => false
       },
@@ -84,16 +84,16 @@ impl UnificationState {
   }
 
   fn solve_evar(self: &Self, evar: &IrType, typ: IrType) -> () {
-    match (*evar).data {
+    match evar.data {
       exist_var_t id => {
-        (*self).solutions.insert (id, typ);
+        self.solutions.insert (id, typ);
       },
       _ => ()
     }
   }
 
   fn solve_type(self: &Self, typ: &IrType) -> IrType {
-    match (*typ).data {
+    match typ.data {
       exist_var_t _ => {
         if self.is_assigned typ {
           let sol: IrType = self.get_solution typ;
@@ -181,8 +181,8 @@ fn unify_impl(
     return unify_impl (ctx, state, left, &sol, assumed);
   }
 
-  match (*left).data {
-    exist_var_t lid => match (*right).data {
+  match left.data {
+    exist_var_t lid => match right.data {
       exist_var_t rid => {
         if lid == rid { return Result::ok [(), String] (); }
       },
@@ -208,7 +208,7 @@ fn unify_impl(
     return Result::ok [(), String] ();
   }
 
-  match (*right).data {
+  match right.data {
     forall_t _ => {
       let res: (Context, TypeParam IrType, IrType) = ctx.add_fresh_type right;
       let new_ctx: Context = res.0;
@@ -219,7 +219,7 @@ fn unify_impl(
     _ => ()
   }
 
-  match (*left).data {
+  match left.data {
     forall_t lf => {
       let evar: IrType = state.new_evar ();
       let new_body: IrType = IrType::substitute_var (lf.body.get (), &(lf.param.var), &evar);
@@ -229,8 +229,8 @@ fn unify_impl(
     _ => ()
   }
 
-  match (*left).data {
-    mu_t _ => match (*right).data {
+  match left.data {
+    mu_t _ => match right.data {
       mu_t rm => {
         assumed.push_back (struct { left = *left, right = *right });
         let res: (Context, TypeParam IrType, IrType) = ctx.add_fresh_type left;
@@ -256,7 +256,7 @@ fn unify_impl(
     _ => ()
   }
 
-  match (*right).data {
+  match right.data {
     mu_t _ => {
       assumed.push_back (struct { left = *left, right = *right });
       let unfolded: IrType = unfold_mu_type right;
@@ -268,7 +268,7 @@ fn unify_impl(
     _ => ()
   }
 
-  match (*left).data {
+  match left.data {
     name_t ln => {
       let opt_a: Optional AliasBindData = ctx.lookup_alias (&ln);
       if opt_a.has_value () {
@@ -279,7 +279,7 @@ fn unify_impl(
     _ => ()
   }
 
-  match (*right).data {
+  match right.data {
     name_t rn => {
       let opt_a: Optional AliasBindData = ctx.lookup_alias (&rn);
       if opt_a.has_value () {
@@ -290,8 +290,8 @@ fn unify_impl(
     _ => ()
   }
 
-  match (*left).data {
-    app_t la => match (*right).data {
+  match left.data {
+    app_t la => match right.data {
       app_t ra => {
         match unify_impl (ctx, state, la.fun.get (), ra.fun.get (), assumed) {
           ok _ => (),
@@ -314,7 +314,7 @@ fn unify_impl(
       },
       _ => ()
     },
-    array_t la => match (*right).data {
+    array_t la => match right.data {
       array_t ra => {
         match unify_impl (ctx, state, la.elem.get (), ra.elem.get (), assumed) {
           ok _ => (),
@@ -339,7 +339,7 @@ fn unify_impl(
       },
       _ => ()
     },
-    lambda_t _ => match (*right).data {
+    lambda_t _ => match right.data {
       lambda_t rl => {
         let res: (Context, TypeParam IrType, IrType) = ctx.add_fresh_type left;
         let new_ctx: Context = res.0;
@@ -352,7 +352,7 @@ fn unify_impl(
       },
       _ => ()
     },
-    fun_t lf => match (*right).data {
+    fun_t lf => match right.data {
       fun_t rf => {
         let _: () = unify_impl (ctx, state, lf.arg.get (), rf.arg.get (), assumed)?;
         return unify_impl (ctx, state, lf.ret.get (), rf.ret.get (), assumed);
@@ -360,7 +360,7 @@ fn unify_impl(
       },
       _ => ()
     },
-    struct_t lf => match (*right).data {
+    struct_t lf => match right.data {
       struct_t rf => {
         if same_named_ids (&lf, &rf) {
           let n: i64 = lf.size ();
@@ -376,7 +376,7 @@ fn unify_impl(
       },
       _ => ()
     },
-    tuple_t le => match (*right).data {
+    tuple_t le => match right.data {
       tuple_t re => {
         let n: i64 = le.size ();
         if n == re.size () {
@@ -392,7 +392,7 @@ fn unify_impl(
       },
       _ => ()
     },
-    variant_t lt => match (*right).data {
+    variant_t lt => match right.data {
       variant_t rt => {
         if same_named_ids (&lt, &rt) {
           let n: i64 = lt.size ();
@@ -408,7 +408,7 @@ fn unify_impl(
       },
       _ => ()
     },
-    name_t ln => match (*right).data {
+    name_t ln => match right.data {
       name_t rn => {
         if ln == rn && ctx.contains_const (&ln) {
           return Result::ok [(), String] ();
@@ -416,7 +416,7 @@ fn unify_impl(
       },
       _ => ()
     },
-    var_t lv => match (*right).data {
+    var_t lv => match right.data {
       var_t rv => {
         if lv == rv { return Result::ok [(), String] (); }
       },

@@ -87,16 +87,16 @@ pub fn sort_resolved_imports(imps: &Vector IrResolvedImport) -> Vector IrResolve
 }
 
 pub fn prepare_file_decls(f: &IrFile) -> (Optional String, IrFile) {
-  let decls: Vector IrDecl = (*f).decls;
-  let fn_n: i64 = (*f).functions.size ();
+  let decls: Vector IrDecl = f.decls;
+  let fn_n: i64 = f.functions.size ();
   let fi: i64 = 0;
   for fi < fn_n {
-    let fn_val: IrFunction = (*f).functions.get fi;
+    let fn_val: IrFunction = f.functions.get fi;
     decls.push_back (fn_val.to_decl ());
     fi <- fi + 1;
   }
-  let cleaned_imps: Vector IrImport = clean_imports (&((*f).file_imports));
-  let cleaned_tis: Vector IrTraitImpl = clean_trait_impls (&((*f).trait_impls));
+  let cleaned_imps: Vector IrImport = clean_imports (&(f.file_imports));
+  let cleaned_tis: Vector IrTraitImpl = clean_trait_impls (&(f.trait_impls));
   let synth_tis: Vector IrTraitImpl = comp_synthesize_variant_constructors (&decls, &cleaned_tis);
   let fin_res: (Optional String, Vector IrDecl) = finalize_decls (&decls);
   if fin_res.0.has_value () {

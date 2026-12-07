@@ -29,24 +29,24 @@ impl Pos {
   }
 
   fn is_empty(p: &Self) -> bool {
-    (*p).filename.empty() && (*p).begin_line == 0 && (*p).end_line == 0
+    p.filename.empty() && p.begin_line == 0 && p.end_line == 0
   }
 
   fn to_string(p: &Self) -> String {
-    if (*p).filename.empty () && (*p).begin_line == 0 {
+    if p.filename.empty () && p.begin_line == 0 {
       return String::from_view "";
     }
     let s: String = String::from_view "in \"";
-    s.append ((*p).filename.view ());
+    s.append (p.filename.view ());
     s.append "\" ";
-    if (*p).begin_line == (*p).end_line {
+    if p.begin_line == p.end_line {
       s.append "in line ";
-      let ls: String = i64_to_string (*p).begin_line;
+      let ls: String = i64_to_string p.begin_line;
       s.append (ls.view ());
     } else {
       s.append "in lines ";
-      let b: String = i64_to_string (*p).begin_line;
-      let e: String = i64_to_string (*p).end_line;
+      let b: String = i64_to_string p.begin_line;
+      let e: String = i64_to_string p.end_line;
       s.append (b.view ());
       s.append "-";
       s.append (e.view ());
@@ -55,17 +55,17 @@ impl Pos {
   }
 
   fn to_comment_string(p: &Self) -> String {
-    if (*p).filename.empty () && (*p).begin_line == 0 {
+    if p.filename.empty () && p.begin_line == 0 {
       return String::from_view "";
     }
     let s: String = String::from_view "/* ";
-    s.append ((*p).filename.view ());
+    s.append (p.filename.view ());
     s.append ":";
-    let b: String = i64_to_string (*p).begin_line;
+    let b: String = i64_to_string p.begin_line;
     s.append (b.view ());
-    if (*p).begin_line != (*p).end_line {
+    if p.begin_line != p.end_line {
       s.append "-";
-      let e: String = i64_to_string (*p).end_line;
+      let e: String = i64_to_string p.end_line;
       s.append (e.view ());
     }
     s.append " */";
@@ -85,10 +85,10 @@ impl ModuleID {
 
   fn to_filename(self: &Self) -> String {
     let s: String = String::from_view "";
-    let n: i64 = (*self).name.size ();
+    let n: i64 = self.name.size ();
     let i: i64 = 0;
     for i < n {
-      let c: i8 = (*self).name.at i;
+      let c: i8 = self.name.at i;
       if c == '.' {
         s.push_back '/';
       } else {
@@ -100,12 +100,12 @@ impl ModuleID {
   }
 
   fn to_string(self: &Self, with_pos: bool) -> String {
-    if with_pos && !((*self).pos.filename.empty ()) {
-      let s: String = (*self).pos.to_comment_string ();
-      s.append ((*self).name.view ());
+    if with_pos && !(self.pos.filename.empty ()) {
+      let s: String = self.pos.to_comment_string ();
+      s.append (self.name.view ());
       return s;
     }
-    (*self).name
+    self.name
   }
 }
 
@@ -117,13 +117,13 @@ pub type Filename = struct {
 impl Filename {
   fn to_string(self: &Self, with_pos: bool) -> String {
     let s: String = String::from_view "";
-    if with_pos && !((*self).pos.filename.empty ()) {
-      let ps: String = (*self).pos.to_comment_string ();
+    if with_pos && !(self.pos.filename.empty ()) {
+      let ps: String = self.pos.to_comment_string ();
       s.append (ps.view ());
       s.append " ";
     }
     s.append "\"";
-    s.append ((*self).value.view ());
+    s.append (self.value.view ());
     s.append "\"";
     s
   }

@@ -7,22 +7,22 @@ imports {
 }
 
 fn format_pos(pos: &Pos) -> String {
-  if (*pos).filename.empty () {
+  if pos.filename.empty () {
     return String::from_view "";
   }
   let s: String = String::from_view "in \"";
-  s.append ((*pos).filename.view ());
+  s.append (pos.filename.view ());
   s.append "\" in ";
-  if (*pos).begin_line == (*pos).end_line {
+  if pos.begin_line == pos.end_line {
     s.append "line ";
-    let ls: String = i64_to_string (*pos).begin_line;
+    let ls: String = i64_to_string pos.begin_line;
     s.append (ls.view ());
   } else {
     s.append "lines ";
-    let sl: String = i64_to_string (*pos).begin_line;
+    let sl: String = i64_to_string pos.begin_line;
     s.append (sl.view ());
     s.append "-";
-    let el: String = i64_to_string (*pos).end_line;
+    let el: String = i64_to_string pos.end_line;
     s.append (el.view ());
   }
   s
@@ -36,7 +36,7 @@ fn prepend_pos(pos: &Pos, err: String) -> String {
 }
 
 fn collect_last_terms(term: &IrTerm, out: &Vector IrTerm) -> () {
-  match (*term).data {
+  match term.data {
     block terms => {
       let n: i64 = terms.size ();
       if n > 0 {
@@ -97,7 +97,7 @@ fn typecheck_term_res(
 ) -> Result Context String {
   match typecheck_term_impl (ctx, expect_returns, term) {
     ok out_ctx => Result::ok [Context, String] out_ctx,
-    err msg => Result::err [Context, String] (prepend_pos (&((*term).pos), msg))
+    err msg => Result::err [Context, String] (prepend_pos (&(term.pos), msg))
   }
 }
 
@@ -117,24 +117,24 @@ fn typecheck_term_impl(
   expect_returns: &Vector IrType,
   term: &IrTerm
 ) -> Result Context String {
-  match (*term).data {
+  match term.data {
     app_term c => {
       typecheck_term_res (ctx, expect_returns, c.fun.get ())?;
       typecheck_term_res (ctx, expect_returns, c.arg.get ())?;
       let fun_ptr: &IrTerm = c.fun.get ();
-      if !((*fun_ptr).typ.has_value ()) {
+      if !(fun_ptr.typ.has_value ()) {
         return Result::err [Context, String] (String::from_view "expected term to have function type");
       }
-      let ft: IrType = (*fun_ptr).typ.get_value ();
+      let ft: IrType = fun_ptr.typ.get_value ();
       match ft.data {
         fun_t fun_type => {
           let arg_ptr: &IrTerm = c.arg.get ();
-          if (*arg_ptr).typ.has_value () {
-            let at: IrType = (*arg_ptr).typ.get_value ();
+          if arg_ptr.typ.has_value () {
+            let at: IrType = arg_ptr.typ.get_value ();
             let _: () = subtype_res (ctx, &at, fun_type.arg.get ())?;
           }
-          if (*term).typ.has_value () {
-            let tt: IrType = (*term).typ.get_value ();
+          if term.typ.has_value () {
+            let tt: IrType = term.typ.get_value ();
             let _: () = subtype_res (ctx, fun_type.ret.get (), &tt)?;
           }
           Result::ok [Context, String] (*ctx)
@@ -145,10 +145,10 @@ fn typecheck_term_impl(
     app_type c => {
       let _: Context = typecheck_term_res (ctx, expect_returns, c.fun.get ())?;
       let fun_ptr: &IrTerm = c.fun.get ();
-      if !((*fun_ptr).typ.has_value ()) {
+      if !(fun_ptr.typ.has_value ()) {
         return Result::err [Context, String] (String::from_view "expected term to have forall type");
       }
-      let ft: IrType = (*fun_ptr).typ.get_value ();
+      let ft: IrType = fun_ptr.typ.get_value ();
       match ft.data {
         forall_t forall_type => {
           let wfe: Optional String = is_wellformed_type (ctx, &(c.arg));
@@ -186,8 +186,8 @@ fn typecheck_term_impl(
           }
 
           let typ: IrType = IrType::substitute_var (forall_type.body.get (), &(forall_type.param.var), &(c.arg));
-          if (*term).typ.has_value () {
-            let tt: IrType = (*term).typ.get_value ();
+          if term.typ.has_value () {
+            let tt: IrType = term.typ.get_value ();
             let _: () = subtype_res (ctx, &typ, &tt)?;
           }
           Result::ok [Context, String] (*ctx)
@@ -205,11 +205,11 @@ fn typecheck_term_impl(
         cur_ctx <- typecheck_term_res (&cur_ctx, expect_returns, &t)?;
         i <- i + 1;
       }
-      if n > 0 && (*term).typ.has_value () {
+      if n > 0 && term.typ.has_value () {
         let last_t: IrTerm = terms.get (n - 1);
         if last_t.typ.has_value () {
           let lt: IrType = last_t.typ.get_value ();
-          let tt: IrType = (*term).typ.get_value ();
+          let tt: IrType = term.typ.get_value ();
           let _: () = subtype_res (&cur_ctx, &lt, &tt)?;
         }
       }
@@ -217,20 +217,20 @@ fn typecheck_term_impl(
     },
     const_t lit => {
       if lit.is_rune () {
-        if (*term).typ.has_value () {
+        if term.typ.has_value () {
           let typ: IrType = IrType::new_name (String::from_view "i8");
-          let tt: IrType = (*term).typ.get_value ();
+          let tt: IrType = term.typ.get_value ();
           let _: () = subtype_res (ctx, &typ, &tt)?;
         }
       } else if lit.is_str () {
-        if (*term).typ.has_value () {
+        if term.typ.has_value () {
           let typ: IrType = IrType::new_name (String::from_view "StringView");
-          let tt: IrType = (*term).typ.get_value ();
+          let tt: IrType = term.typ.get_value ();
           let _: () = subtype_res (ctx, &typ, &tt)?;
         }
       } else {
-        if (*term).typ.has_value () {
-          let tt: IrType = (*term).typ.get_value ();
+        if term.typ.has_value () {
+          let tt: IrType = term.typ.get_value ();
           let kres: (Optional IrKind, String) = infer_kind (ctx, &tt);
           if !(kres.0.has_value ()) {
             return Result::err [Context, String] kres.1;
@@ -276,12 +276,12 @@ fn typecheck_term_impl(
           }
           let _: Context = typecheck_term_res (ctx, expect_returns, c.value.get ())?;
           let val_ptr: &IrTerm = c.value.get ();
-          if (*val_ptr).typ.has_value () {
-            let val_t: IrType = (*val_ptr).typ.get_value ();
+          if val_ptr.typ.has_value () {
+            let val_t: IrType = val_ptr.typ.get_value ();
             let _: () = subtype_res (ctx, &val_t, &tag_type)?;
           }
-          if (*term).typ.has_value () {
-            let tt: IrType = (*term).typ.get_value ();
+          if term.typ.has_value () {
+            let tt: IrType = term.typ.get_value ();
             let _: () = subtype_res (ctx, &vt, &tt)?;
           }
           Result::ok [Context, String] (*ctx)
@@ -305,18 +305,18 @@ fn typecheck_term_impl(
 
       let body_ptr: &IrTerm = c.body.get ();
       let lambda_ret: IrType = IrType::new_unit ();
-      if (*term).typ.has_value () {
-        let tt: IrType = (*term).typ.get_value ();
+      if term.typ.has_value () {
+        let tt: IrType = term.typ.get_value ();
         match tt.data {
           fun_t ft => { lambda_ret <- *(ft.ret.get ()); () },
           _ => {
-            if (*body_ptr).typ.has_value () {
-              lambda_ret <- (*body_ptr).typ.get_value ();
+            if body_ptr.typ.has_value () {
+              lambda_ret <- body_ptr.typ.get_value ();
             }
           }
         }
-      } else if (*body_ptr).typ.has_value () {
-        lambda_ret <- (*body_ptr).typ.get_value ();
+      } else if body_ptr.typ.has_value () {
+        lambda_ret <- body_ptr.typ.get_value ();
       }
 
       expect_returns.push_back lambda_ret;
@@ -336,17 +336,17 @@ fn typecheck_term_impl(
           },
           _ => ()
         }
-        if lt.typ.has_value () && (*body_ptr).typ.has_value () {
-          let bt: IrType = (*body_ptr).typ.get_value ();
+        if lt.typ.has_value () && body_ptr.typ.has_value () {
+          let bt: IrType = body_ptr.typ.get_value ();
           let ltt: IrType = lt.typ.get_value ();
           let _: () = subtype_res (&fn_ctx, &bt, &ltt)?;
         }
         li <- li + 1;
       }
 
-      if (*body_ptr).typ.has_value () && (*term).typ.has_value () {
-        let ft: IrType = IrType::new_fun (c.arg.typ, (*body_ptr).typ.get_value ());
-        let tt: IrType = (*term).typ.get_value ();
+      if body_ptr.typ.has_value () && term.typ.has_value () {
+        let ft: IrType = IrType::new_fun (c.arg.typ, body_ptr.typ.get_value ());
+        let tt: IrType = term.typ.get_value ();
         let _: () = subtype_res (&fn_ctx, &ft, &tt)?;
       }
       Result::ok [Context, String] (*ctx)
@@ -355,8 +355,8 @@ fn typecheck_term_impl(
       let val_ptr: &IrTerm = c.value.get ();
       let var_type: IrType = if c.var_type.has_value () {
         c.var_type.get_value ()
-      } else if (*val_ptr).typ.has_value () {
-        (*val_ptr).typ.get_value ()
+      } else if val_ptr.typ.has_value () {
+        val_ptr.typ.get_value ()
       } else {
         IrType::new_unit ()
       };
@@ -390,14 +390,14 @@ fn typecheck_term_impl(
       };
       let _: Context = typecheck_term_res (&next_ctx, expect_returns, val_ptr)?;
 
-      if (*val_ptr).typ.has_value () && c.var_type.has_value () {
-        let val_t: IrType = (*val_ptr).typ.get_value ();
+      if val_ptr.typ.has_value () && c.var_type.has_value () {
+        let val_t: IrType = val_ptr.typ.get_value ();
         let vt: IrType = c.var_type.get_value ();
         let _: () = subtype_res (&next_ctx, &val_t, &vt)?;
       }
-      if (*term).typ.has_value () && (*val_ptr).typ.has_value () {
-        let val_t: IrType = (*val_ptr).typ.get_value ();
-        let tt: IrType = (*term).typ.get_value ();
+      if term.typ.has_value () && val_ptr.typ.has_value () {
+        let val_t: IrType = val_ptr.typ.get_value ();
+        let tt: IrType = term.typ.get_value ();
         let _: () = subtype_res (&next_ctx, &val_t, &tt)?;
       }
       Result::ok [Context, String] next_ctx
@@ -405,10 +405,10 @@ fn typecheck_term_impl(
     match_t c => {
       let scr_ptr: &IrTerm = c.term.get ();
       let _: Context = typecheck_term_res (ctx, expect_returns, scr_ptr)?;
-      if !((*scr_ptr).typ.has_value ()) {
+      if !(scr_ptr.typ.has_value ()) {
         return Result::ok [Context, String] (*ctx);
       }
-      let scr_t: IrType = (*scr_ptr).typ.get_value ();
+      let scr_t: IrType = scr_ptr.typ.get_value ();
       let reduced: IrType = reduce_whnf (ctx, &scr_t);
       let vt: IrType = unfold_mu_type (&reduced);
       match vt.data {
@@ -468,16 +468,16 @@ fn typecheck_term_impl(
 
             let ab_ptr: &IrTerm = arm.body.get ();
             let _: Context = typecheck_term_res (&arm_ctx, expect_returns, ab_ptr)?;
-            let is_ret: bool = match (*ab_ptr).data {
+            let is_ret: bool = match ab_ptr.data {
               return_t _ => true,
               _ => false
             };
-            if !is_ret && !(match_type.has_value ()) && (*ab_ptr).typ.has_value () {
-              match_type <- Optional::make_optional [IrType] ((*ab_ptr).typ.get_value ());
+            if !is_ret && !(match_type.has_value ()) && ab_ptr.typ.has_value () {
+              match_type <- Optional::make_optional [IrType] (ab_ptr.typ.get_value ());
               ()
-            } else if !is_ret && match_type.has_value () && (*ab_ptr).typ.has_value () {
+            } else if !is_ret && match_type.has_value () && ab_ptr.typ.has_value () {
               let mt: IrType = match_type.get_value ();
-              let abt: IrType = (*ab_ptr).typ.get_value ();
+              let abt: IrType = ab_ptr.typ.get_value ();
               let _: () = subtype_res (&arm_ctx, &abt, &mt)?;
             }
             ai <- ai + 1;
@@ -497,9 +497,9 @@ fn typecheck_term_impl(
             }
           }
 
-          if match_type.has_value () && (*term).typ.has_value () {
+          if match_type.has_value () && term.typ.has_value () {
             let mt: IrType = match_type.get_value ();
-            let tt: IrType = (*term).typ.get_value ();
+            let tt: IrType = term.typ.get_value ();
             let _: () = subtype_res (ctx, &mt, &tt)?;
           }
           Result::ok [Context, String] (*ctx)
@@ -516,9 +516,9 @@ fn typecheck_term_impl(
       }
       let expr_ptr: &IrTerm = expr.get ();
       let _: Context = typecheck_term_res (ctx, expect_returns, expr_ptr)?;
-      if (*expr_ptr).typ.has_value () {
+      if expr_ptr.typ.has_value () {
         let expected: IrType = expect_returns.get (en - 1);
-        let et: IrType = (*expr_ptr).typ.get_value ();
+        let et: IrType = expr_ptr.typ.get_value ();
         let _: () = subtype_res (ctx, &expected, &et)?;
       }
       Result::ok [Context, String] (*ctx)
@@ -567,9 +567,9 @@ fn typecheck_term_impl(
       let abs_ctx: Context = ctx.enter_function (&tps, &empty_args);
       let body_ptr: &IrTerm = c.body.get ();
       let _: Context = typecheck_term_res (&abs_ctx, expect_returns, body_ptr)?;
-      if (*body_ptr).typ.has_value () && (*term).typ.has_value () {
-        let ft: IrType = IrType::new_forall (c.param, (*body_ptr).typ.get_value ());
-        let tt: IrType = (*term).typ.get_value ();
+      if body_ptr.typ.has_value () && term.typ.has_value () {
+        let ft: IrType = IrType::new_forall (c.param, body_ptr.typ.get_value ());
+        let tt: IrType = term.typ.get_value ();
         let _: () = subtype_res (&abs_ctx, &ft, &tt)?;
       }
       Result::ok [Context, String] (*ctx)
@@ -577,9 +577,9 @@ fn typecheck_term_impl(
     var_t id => {
       let opt_t: Optional IrType = ctx.lookup_term (&id);
       if opt_t.has_value () {
-        if (*term).typ.has_value () {
+        if term.typ.has_value () {
           let vt: IrType = opt_t.get_value ();
-          let tt: IrType = (*term).typ.get_value ();
+          let tt: IrType = term.typ.get_value ();
           let _: () = subtype_res (ctx, &vt, &tt)?;
         }
         return Result::ok [Context, String] (*ctx);
@@ -594,10 +594,10 @@ fn typecheck_term_impl(
 
 fn typecheck_function_res(ctx: &Context, f: &IrFunction) -> Result Context String {
   let arg_types: Vector IrType = Vector::mk [IrType] ();
-  let an: i64 = (*f).args.size ();
+  let an: i64 = f.args.size ();
   let ai: i64 = 0;
   for ai < an {
-    let a: FunctionArg = (*f).args.get ai;
+    let a: FunctionArg = f.args.get ai;
     arg_types.push_back a.typ;
     ai <- ai + 1;
   }
@@ -606,25 +606,25 @@ fn typecheck_function_res(ctx: &Context, f: &IrFunction) -> Result Context Strin
   } else {
     IrType::new_tuple arg_types
   };
-  let fn_type: IrType = IrType::new_fun (arg_t, (*f).ret_type);
-  let tn: i64 = (*f).type_params.size ();
+  let fn_type: IrType = IrType::new_fun (arg_t, f.ret_type);
+  let tn: i64 = f.type_params.size ();
   let ti: i64 = tn - 1;
   for ti >= 0 {
-    let tp: TypeParam IrType = (*f).type_params.get ti;
+    let tp: TypeParam IrType = f.type_params.get ti;
     fn_type <- IrType::new_forall (tp, fn_type);
     ti <- ti - 1;
   }
 
-  let out_ctx: Context = ctx.add_bind_unchecked (Binding::new_term_def ((*f).id, fn_type));
-  let fn_ctx: Context = out_ctx.enter_function (&((*f).type_params), &((*f).args));
+  let out_ctx: Context = ctx.add_bind_unchecked (Binding::new_term_def (f.id, fn_type));
+  let fn_ctx: Context = out_ctx.enter_function (&(f.type_params), &(f.args));
 
   let expect_returns: Vector IrType = Vector::mk [IrType] ();
-  expect_returns.push_back (*f).ret_type;
+  expect_returns.push_back f.ret_type;
 
-  let _: Context = typecheck_term_res (&fn_ctx, &expect_returns, &((*f).body))?;
+  let _: Context = typecheck_term_res (&fn_ctx, &expect_returns, &(f.body))?;
 
   let last: Vector IrTerm = Vector::mk [IrTerm] ();
-  collect_last_terms (&((*f).body), &last);
+  collect_last_terms (&(f.body), &last);
   let ln: i64 = last.size ();
   let li: i64 = 0;
   for li < ln {
@@ -638,7 +638,7 @@ fn typecheck_function_res(ctx: &Context, f: &IrFunction) -> Result Context Strin
     }
     if lt.typ.has_value () {
       let ltt: IrType = lt.typ.get_value ();
-      match subtype_res (&fn_ctx, &((*f).ret_type), &ltt) {
+      match subtype_res (&fn_ctx, &(f.ret_type), &ltt) {
         ok _ => (),
         err e => {
           return Result::err [Context, String] (prepend_pos (&(lt.pos), e));
@@ -648,10 +648,10 @@ fn typecheck_function_res(ctx: &Context, f: &IrFunction) -> Result Context Strin
     li <- li + 1;
   }
 
-  match (*f).body.data {
+  match f.body.data {
     block _ => {
       if ln == 0 {
-        let err: String = prepend_pos (&((*f).body.pos), String::from_view "expected non-empty function block");
+        let err: String = prepend_pos (&(f.body.pos), String::from_view "expected non-empty function block");
         return Result::err [Context, String] err;
       }
     },

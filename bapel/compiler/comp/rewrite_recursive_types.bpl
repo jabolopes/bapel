@@ -12,22 +12,22 @@ type ParamInfo = struct {
 }
 
 fn format_pos_comp(pos: &Pos) -> String {
-  if (*pos).filename.empty () {
+  if pos.filename.empty () {
     return String::from_view "";
   }
   let s: String = String::from_view "in \"";
-  s.append ((*pos).filename.view ());
+  s.append (pos.filename.view ());
   s.append "\" in ";
-  if (*pos).begin_line == (*pos).end_line {
+  if pos.begin_line == pos.end_line {
     s.append "line ";
-    let ls: String = i64_to_string (*pos).begin_line;
+    let ls: String = i64_to_string pos.begin_line;
     s.append (ls.view ());
   } else {
     s.append "lines ";
-    let sl: String = i64_to_string (*pos).begin_line;
+    let sl: String = i64_to_string pos.begin_line;
     s.append (sl.view ());
     s.append "-";
-    let el: String = i64_to_string (*pos).end_line;
+    let el: String = i64_to_string pos.end_line;
     s.append (el.view ());
   }
   s
@@ -48,12 +48,12 @@ fn rewrite_type_self_rec(
   self_var: &String,
   pos: &Pos
 ) -> Result IrType String {
-  match (*typ).data {
+  match typ.data {
     name_t n => {
       if n == *alias_id {
         if params.size () == 0 {
           let v: IrType = IrType::new_var (*self_var);
-          return Result::ok [IrType, String] (set v { pos = (*typ).pos });
+          return Result::ok [IrType, String] (set v { pos = typ.pos });
         }
         return Result::err [IrType, String] (non_regular_err (pos, alias_id));
       }
@@ -83,25 +83,25 @@ fn rewrite_type_self_rec(
         }
         if matches {
           let v: IrType = IrType::new_var (*self_var);
-          return Result::ok [IrType, String] (set v { pos = (*typ).pos });
+          return Result::ok [IrType, String] (set v { pos = typ.pos });
         }
         return Result::err [IrType, String] (non_regular_err (pos, alias_id));
       }
       let r1: IrType = rewrite_type_self_rec (a.fun.get (), alias_id, params, self_var, pos)?;
       let r2: IrType = rewrite_type_self_rec (a.arg.get (), alias_id, params, self_var, pos)?;
       let res: IrType = IrType::new_app (r1, r2);
-      Result::ok [IrType, String] (set res { pos = (*typ).pos })
+      Result::ok [IrType, String] (set res { pos = typ.pos })
     },
     array_t arr => {
       let r: IrType = rewrite_type_self_rec (arr.elem.get (), alias_id, params, self_var, pos)?;
       let res: IrType = IrType::new_array (r, arr.size);
-      Result::ok [IrType, String] (set res { pos = (*typ).pos })
+      Result::ok [IrType, String] (set res { pos = typ.pos })
     },
     fun_t f => {
       let r1: IrType = rewrite_type_self_rec (f.arg.get (), alias_id, params, self_var, pos)?;
       let r2: IrType = rewrite_type_self_rec (f.ret.get (), alias_id, params, self_var, pos)?;
       let res: IrType = IrType::new_fun (r1, r2);
-      Result::ok [IrType, String] (set res { pos = (*typ).pos })
+      Result::ok [IrType, String] (set res { pos = typ.pos })
     },
     forall_t fa => {
       let new_bounds: Vector IrType = Vector::mk [IrType] ();
@@ -119,17 +119,17 @@ fn rewrite_type_self_rec(
         bounds = new_bounds
       };
       let res: IrType = IrType::new_forall (np, rbody);
-      Result::ok [IrType, String] (set res { pos = (*typ).pos })
+      Result::ok [IrType, String] (set res { pos = typ.pos })
     },
     lambda_t l => {
       let r: IrType = rewrite_type_self_rec (l.body.get (), alias_id, params, self_var, pos)?;
       let res: IrType = IrType::new_lambda (l.var, l.kind, r);
-      Result::ok [IrType, String] (set res { pos = (*typ).pos })
+      Result::ok [IrType, String] (set res { pos = typ.pos })
     },
     mu_t m => {
       let r: IrType = rewrite_type_self_rec (m.body.get (), alias_id, params, self_var, pos)?;
       let res: IrType = IrType::new_mu (m.var, m.kind, r);
-      Result::ok [IrType, String] (set res { pos = (*typ).pos })
+      Result::ok [IrType, String] (set res { pos = typ.pos })
     },
     struct_t fields => {
       let new_fields: Vector (NamedType IrType) = Vector::mk [NamedType IrType] ();
@@ -142,7 +142,7 @@ fn rewrite_type_self_rec(
         i <- i + 1;
       }
       let res: IrType = IrType::new_struct new_fields;
-      Result::ok [IrType, String] (set res { pos = (*typ).pos })
+      Result::ok [IrType, String] (set res { pos = typ.pos })
     },
     tuple_t elems => {
       let new_elems: Vector IrType = Vector::mk [IrType] ();
@@ -154,7 +154,7 @@ fn rewrite_type_self_rec(
         i <- i + 1;
       }
       let res: IrType = IrType::new_tuple new_elems;
-      Result::ok [IrType, String] (set res { pos = (*typ).pos })
+      Result::ok [IrType, String] (set res { pos = typ.pos })
     },
     variant_t tags => {
       let new_tags: Vector (NamedType IrType) = Vector::mk [NamedType IrType] ();
@@ -167,14 +167,14 @@ fn rewrite_type_self_rec(
         i <- i + 1;
       }
       let res: IrType = IrType::new_variant new_tags;
-      Result::ok [IrType, String] (set res { pos = (*typ).pos })
+      Result::ok [IrType, String] (set res { pos = typ.pos })
     },
     _ => Result::ok [IrType, String] (*typ)
   }
 }
 
 fn rewrite_single_decl(d: &IrDecl) -> Result IrDecl String {
-  match (*d).data {
+  match d.data {
     alias_decl ad => {
       let params: Vector ParamInfo = Vector::mk [ParamInfo] ();
       let cur: IrType = ad.typ;
@@ -220,7 +220,7 @@ fn rewrite_single_decl(d: &IrDecl) -> Result IrDecl String {
         idx <- idx + 1;
       }
 
-      let r: IrType = rewrite_type_self_rec (&cur, &(ad.id), &params, &self_var, &((*d).pos))?;
+      let r: IrType = rewrite_type_self_rec (&cur, &(ad.id), &params, &self_var, &(d.pos))?;
 
       let result: IrType = IrType::new_mu (self_var, IrKind::new_type (), r);
       let ri: i64 = pn - 1;
@@ -229,8 +229,8 @@ fn rewrite_single_decl(d: &IrDecl) -> Result IrDecl String {
         result <- IrType::new_lambda (p.name, p.kind, result);
         ri <- ri - 1;
       }
-      let new_d: IrDecl = IrDecl::new_alias (ad.id, ad.kind, result, (*d).export_flag);
-      Result::ok [IrDecl, String] (set new_d { pos = (*d).pos })
+      let new_d: IrDecl = IrDecl::new_alias (ad.id, ad.kind, result, d.export_flag);
+      Result::ok [IrDecl, String] (set new_d { pos = d.pos })
     },
     _ => Result::ok [IrDecl, String] (*d)
   }
@@ -256,13 +256,13 @@ pub fn rewrite_self_recursive_decls(decls: &Vector IrDecl) -> (Optional String, 
 }
 
 fn rewrite_self_recursive_module_res(mod_in: &IrModule) -> Result IrModule String {
-  let new_imp: Vector IrDecl = rewrite_self_recursive_decls_res (&((*mod_in).import_decls))?;
+  let new_imp: Vector IrDecl = rewrite_self_recursive_decls_res (&(mod_in.import_decls))?;
 
   let new_files: Vector IrFile = Vector::mk [IrFile] ();
-  let fn_len: i64 = (*mod_in).files.size ();
+  let fn_len: i64 = mod_in.files.size ();
   let fi: i64 = 0;
   for fi < fn_len {
-    let f: IrFile = (*mod_in).files.get fi;
+    let f: IrFile = mod_in.files.get fi;
     let rf: Vector IrDecl = rewrite_self_recursive_decls_res (&(f.decls))?;
     new_files.push_back (set f { decls = rf });
     fi <- fi + 1;

@@ -12,7 +12,7 @@ pub fn ts_match_type(
   vars: &Set String,
   subs: &Map String IrType
 ) -> bool {
-  match (*pattern).data {
+  match pattern.data {
     var_t pv => {
       if vars.contains (&pv) {
         let opt_s: Optional IrType = subs.get (&pv);
@@ -23,16 +23,16 @@ pub fn ts_match_type(
         subs.insert (pv, *target);
         return true;
       }
-      match (*target).data {
+      match target.data {
         var_t tv => pv == tv,
         _ => false
       }
     },
-    name_t pn => match (*target).data {
+    name_t pn => match target.data {
       name_t tn => pn == tn,
       _ => false
     },
-    mu_t pm => match (*target).data {
+    mu_t pm => match target.data {
       mu_t tm => {
         if !ir_kind_equals (&(pm.kind), &(tm.kind)) { return false; }
         let mu_name: String = String::from_view "__mu";
@@ -43,14 +43,14 @@ pub fn ts_match_type(
       },
       _ => false
     },
-    app_t pa => match (*target).data {
+    app_t pa => match target.data {
       app_t ta => {
         if !ts_match_type (pa.fun.get (), ta.fun.get (), vars, subs) { return false; }
         ts_match_type (pa.arg.get (), ta.arg.get (), vars, subs)
       },
       _ => false
     },
-    tuple_t pe => match (*target).data {
+    tuple_t pe => match target.data {
       tuple_t te => {
         let n: i64 = pe.size ();
         if n != te.size () { return false; }
@@ -68,7 +68,7 @@ pub fn ts_match_type(
       },
       _ => false
     },
-    struct_t pf => match (*target).data {
+    struct_t pf => match target.data {
       struct_t tf => {
         let n: i64 = pf.size ();
         if n != tf.size () { return false; }
@@ -86,7 +86,7 @@ pub fn ts_match_type(
       },
       _ => false
     },
-    fun_t pf => match (*target).data {
+    fun_t pf => match target.data {
       fun_t tf => {
         if !ts_match_type (pf.arg.get (), tf.arg.get (), vars, subs) { return false; }
         ts_match_type (pf.ret.get (), tf.ret.get (), vars, subs)
@@ -130,96 +130,96 @@ impl Context {
   }
 
   fn is_empty(self: &Self) -> bool {
-    (*self).size_val == 0
+    self.size_val == 0
   }
 
   fn size(self: &Self) -> i64 {
-    (*self).size_val
+    self.size_val
   }
 
   fn add_bind_unchecked(self: &Self, b: Binding) -> Context {
     match b {
       alias_bind ad => {
-        let m: &UnorderedMap String AliasBindData = (*self).aliases.get ();
+        let m: &UnorderedMap String AliasBindData = self.aliases.get ();
         m.insert (ad.name, ad);
         match ad.typ.data {
           mu_t _ => {
-            let mu_v: &Vector AliasBindData = (*self).mu_aliases.get ();
+            let mu_v: &Vector AliasBindData = self.mu_aliases.get ();
             mu_v.push_back ad;
             ()
           },
           _ => ()
         }
-        return (set (*self) { size_val = (*self).size_val + 1 });
+        return (set (*self) { size_val = self.size_val + 1 });
       },
       const_bind cd => {
-        let m: &UnorderedMap String ConstBindData = (*self).consts.get ();
+        let m: &UnorderedMap String ConstBindData = self.consts.get ();
         m.insert (cd.name, cd);
-        return (set (*self) { size_val = (*self).size_val + 1 });
+        return (set (*self) { size_val = self.size_val + 1 });
       },
       trait_bind td => {
-        let m: &UnorderedMap String TraitBindData = (*self).traits.get ();
+        let m: &UnorderedMap String TraitBindData = self.traits.get ();
         m.insert (td.name, td);
-        return (set (*self) { size_val = (*self).size_val + 1 });
+        return (set (*self) { size_val = self.size_val + 1 });
       },
       term_decl_bind td => {
-        let m: &UnorderedMap String IrType = (*self).global_terms.get ();
+        let m: &UnorderedMap String IrType = self.global_terms.get ();
         m.insert (td.name, td.typ);
-        return (set (*self) { size_val = (*self).size_val + 1 });
+        return (set (*self) { size_val = self.size_val + 1 });
       },
       trait_impl_bind ti => {
-        let v: &Vector TraitImplBindData = (*self).trait_impls.get ();
+        let v: &Vector TraitImplBindData = self.trait_impls.get ();
         v.push_back ti;
-        return (set (*self) { size_val = (*self).size_val + 1 });
+        return (set (*self) { size_val = self.size_val + 1 });
       },
       _ => ()
     }
     let node: ContextNode = struct {
       bind = b,
-      next = (*self).head
+      next = self.head
     };
     set (*self) {
       head = SharedPtr::make_shared [ContextNode] node,
-      size_val = (*self).size_val + 1
+      size_val = self.size_val + 1
     }
   }
 
   fn lookup_alias(self: &Self, name: &String) -> Optional AliasBindData {
-    let m: &UnorderedMap String AliasBindData = (*self).aliases.get ();
+    let m: &UnorderedMap String AliasBindData = self.aliases.get ();
     m.get name
   }
 
   fn contains_alias(self: &Self, name: &String) -> bool {
-    let m: &UnorderedMap String AliasBindData = (*self).aliases.get ();
+    let m: &UnorderedMap String AliasBindData = self.aliases.get ();
     m.contains name
   }
 
   fn lookup_const(self: &Self, name: &String) -> Optional ConstBindData {
-    let m: &UnorderedMap String ConstBindData = (*self).consts.get ();
+    let m: &UnorderedMap String ConstBindData = self.consts.get ();
     m.get name
   }
 
   fn contains_const(self: &Self, name: &String) -> bool {
-    let m: &UnorderedMap String ConstBindData = (*self).consts.get ();
+    let m: &UnorderedMap String ConstBindData = self.consts.get ();
     m.contains name
   }
 
   fn lookup_trait(self: &Self, name: &String) -> Optional TraitBindData {
-    let m: &UnorderedMap String TraitBindData = (*self).traits.get ();
+    let m: &UnorderedMap String TraitBindData = self.traits.get ();
     m.get name
   }
 
   fn contains_trait(self: &Self, name: &String) -> bool {
-    let m: &UnorderedMap String TraitBindData = (*self).traits.get ();
+    let m: &UnorderedMap String TraitBindData = self.traits.get ();
     m.contains name
   }
 
   fn lookup_type_param(self: &Self, tvar: &String) -> Optional TypeParamBindData {
     let res: Optional TypeParamBindData = Optional::none [TypeParamBindData] ();
-    let cur: SharedPtr ContextNode = (*self).head;
+    let cur: SharedPtr ContextNode = self.head;
     for !(cur.is_null ()) && !(res.has_value ()) {
       let node: &ContextNode = cur.get ();
-      match (*node).bind {
+      match node.bind {
         type_param_bind tp => {
           if tp.name == *tvar {
             res <- Optional::make_optional [TypeParamBindData] tp;
@@ -227,7 +227,7 @@ impl Context {
         },
         _ => ()
       }
-      cur <- (*node).next;
+      cur <- node.next;
     }
     res
   }
@@ -240,10 +240,10 @@ impl Context {
   fn contains_type_param_in_scope(self: &Self, tvar: &String) -> bool {
     let found: bool = false;
     let done: bool = false;
-    let cur: SharedPtr ContextNode = (*self).head;
+    let cur: SharedPtr ContextNode = self.head;
     for !(cur.is_null ()) && !done {
       let node: &ContextNode = cur.get ();
-      match (*node).bind {
+      match node.bind {
         scope_bind _ => { done <- true; () },
         type_param_bind tp => {
           if tp.name == *tvar {
@@ -253,39 +253,39 @@ impl Context {
         },
         _ => ()
       }
-      cur <- (*node).next;
+      cur <- node.next;
     }
     found
   }
 
   fn lookup_term(self: &Self, name: &String) -> Optional IrType {
-    let cur: SharedPtr ContextNode = (*self).head;
+    let cur: SharedPtr ContextNode = self.head;
     for !(cur.is_null ()) {
       let node: &ContextNode = cur.get ();
-      match (*node).bind {
+      match node.bind {
         term_def_bind td => {
           if td.name == *name { return Optional::make_optional [IrType] td.typ; }
         },
         _ => ()
       }
-      cur <- (*node).next;
+      cur <- node.next;
     }
-    let m: &UnorderedMap String IrType = (*self).global_terms.get ();
+    let m: &UnorderedMap String IrType = self.global_terms.get ();
     m.get name
   }
 
   fn contains_term_decl_in_scope(self: &Self, name: &String) -> bool {
-    let m: &UnorderedMap String IrType = (*self).global_terms.get ();
+    let m: &UnorderedMap String IrType = self.global_terms.get ();
     m.contains name
   }
 
   fn contains_term_def_in_scope(self: &Self, name: &String) -> bool {
     let found: bool = false;
     let done: bool = false;
-    let cur: SharedPtr ContextNode = (*self).head;
+    let cur: SharedPtr ContextNode = self.head;
     for !(cur.is_null ()) && !done {
       let node: &ContextNode = cur.get ();
-      match (*node).bind {
+      match node.bind {
         scope_bind _ => { done <- true; () },
         term_def_bind td => {
           if td.name == *name {
@@ -295,7 +295,7 @@ impl Context {
         },
         _ => ()
       }
-      cur <- (*node).next;
+      cur <- node.next;
     }
     found
   }
@@ -303,10 +303,10 @@ impl Context {
   fn lookup_scope_level(self: &Self) -> i64 {
     let lvl: i64 = 0;
     let done: bool = false;
-    let cur: SharedPtr ContextNode = (*self).head;
+    let cur: SharedPtr ContextNode = self.head;
     for !(cur.is_null ()) && !done {
       let node: &ContextNode = cur.get ();
-      match (*node).bind {
+      match node.bind {
         scope_bind s => {
           lvl <- s.level;
           done <- true;
@@ -314,13 +314,13 @@ impl Context {
         },
         _ => ()
       }
-      cur <- (*node).next;
+      cur <- node.next;
     }
     lvl
   }
 
   fn lookup_trait_impl(self: &Self, trait_type: &IrType, type_name: &IrType) -> Optional TraitImplBindData {
-    let v: &Vector TraitImplBindData = (*self).trait_impls.get ();
+    let v: &Vector TraitImplBindData = self.trait_impls.get ();
     let idx: i64 = v.size () - 1;
     for idx >= 0 {
       let ti: TraitImplBindData = v.get idx;
@@ -382,9 +382,9 @@ impl Context {
       i <- i + 1;
     }
     if !(found.empty ()) {
-      return (found, (*self).tvar_gen);
+      return (found, self.tvar_gen);
     }
-    let gen: i64 = (*self).tvar_gen;
+    let gen: i64 = self.tvar_gen;
     let name: String = String::from_view "ꞇ";
     let gs: String = i64_to_string gen;
     name.append (gs.view ());
@@ -392,9 +392,9 @@ impl Context {
   }
 
   fn add_fresh_forall_unique(self: &Self, typ: &IrType) -> (Context, TypeParam IrType, IrType) {
-    match (*typ).data {
+    match typ.data {
       forall_t fa => {
-        let gen: i64 = (*self).tvar_gen;
+        let gen: i64 = self.tvar_gen;
         let fresh_name: String = String::from_view "ꞇ";
         let gs: String = i64_to_string gen;
         fresh_name.append (gs.view ());
@@ -422,7 +422,7 @@ impl Context {
   }
 
   fn add_fresh_type(self: &Self, typ: &IrType) -> (Context, TypeParam IrType, IrType) {
-    match (*typ).data {
+    match typ.data {
       forall_t fa => {
         let fres: (String, i64) = self.gen_fresh_var_name ();
         let fresh_name: String = fres.0;
@@ -554,7 +554,7 @@ impl Context {
       _ => ()
     }
 
-    let v: &Vector TraitImplBindData = (*self).trait_impls.get ();
+    let v: &Vector TraitImplBindData = self.trait_impls.get ();
     let idx: i64 = v.size () - 1;
     for idx >= 0 {
       let ti: TraitImplBindData = v.get idx;
@@ -585,7 +585,7 @@ impl Context {
   }
 
   fn add_symbol(self: &Self, d: &IrDecl) -> (Optional String, Context) {
-    match (*d).data {
+    match d.data {
       term_decl td => (Optional::none [String] (), self.add_bind_unchecked (Binding::new_term_decl (td.id, td.typ))),
       alias_decl ad => (Optional::none [String] (), self.add_bind_unchecked (Binding::new_alias (ad.id, ad.typ))),
       name_decl nd => (Optional::none [String] (), self.add_bind_unchecked (Binding::new_const (nd.id, nd.kind))),

@@ -55,23 +55,23 @@ fn sub_args(
 
 pub fn comp_substitute_self_in_function(fn_: &IrFunction, self_type: &IrType) -> IrFunction {
   let self_name: IrType = IrType::new_name (String::from_view "Self");
-  let new_tps: Vector (TypeParam IrType) = sub_type_params (&(*fn_).type_params, &self_name, self_type);
-  let new_args: Vector FunctionArg = sub_args (&(*fn_).args, &self_name, self_type);
-  let new_ret: IrType = ir_substitute_type (&(*fn_).ret_type, &self_name, self_type);
-  let new_body: IrTerm = ir_substitute_type_in_term (&(*fn_).body, &self_name, self_type);
+  let new_tps: Vector (TypeParam IrType) = sub_type_params (&fn_.type_params, &self_name, self_type);
+  let new_args: Vector FunctionArg = sub_args (&fn_.args, &self_name, self_type);
+  let new_ret: IrType = ir_substitute_type (&fn_.ret_type, &self_name, self_type);
+  let new_body: IrTerm = ir_substitute_type_in_term (&fn_.body, &self_name, self_type);
   struct {
-    id = (*fn_).id,
+    id = fn_.id,
     type_params = new_tps,
     args = new_args,
     ret_type = new_ret,
     body = new_body,
-    export_flag = (*fn_).export_flag,
-    pos = (*fn_).pos
+    export_flag = fn_.export_flag,
+    pos = fn_.pos
   }
 }
 
 pub fn comp_desugar_trait_decl(d: &IrDecl) -> IrDecl {
-  match (*d).data {
+  match d.data {
     trait_decl td => {
       let self_name: IrType = IrType::new_name (String::from_view "Self");
       let self_var: IrType = IrType::new_var (String::from_view "Self");
@@ -89,14 +89,14 @@ pub fn comp_desugar_trait_decl(d: &IrDecl) -> IrDecl {
         });
         i <- i + 1;
       }
-      IrDecl::new_trait (td.id, new_tps, new_methods, (*d).export_flag, (*d).pos)
+      IrDecl::new_trait (td.id, new_tps, new_methods, d.export_flag, d.pos)
     },
     _ => *d
   }
 }
 
 fn is_anon_struct_type(t: &IrType) -> bool {
-  match (*t).data {
+  match t.data {
     struct_t _ => true,
     _ => false
   }

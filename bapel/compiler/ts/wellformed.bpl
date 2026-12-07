@@ -25,7 +25,7 @@ fn has_duplicate_strings(ids: &Vector String) -> bool {
 }
 
 fn is_wellformed_type_res(ctx: &Context, t: &IrType) -> Result () String {
-  match (*t).data {
+  match t.data {
     app_t a => {
       is_wellformed_type_res (ctx, a.fun.get ())?;
       is_wellformed_type_res (ctx, a.arg.get ())
@@ -53,7 +53,7 @@ fn is_wellformed_type_res(ctx: &Context, t: &IrType) -> Result () String {
         return Result::err [(), String] (String::from_view "recursive mu type must have kind *");
       }
       let body_ptr: &IrType = m.body.get ();
-      match (*body_ptr).data {
+      match body_ptr.data {
         var_t v => {
           if v == m.var {
             let err: String = String::from_view "non-contractive recursive type: ";
@@ -157,7 +157,7 @@ pub fn is_wellformed_type(ctx: &Context, t: &IrType) -> Optional String {
 }
 
 fn is_wellformed_decl_res(ctx: &Context, d: &IrDecl) -> Result () String {
-  match (*d).data {
+  match d.data {
     alias_decl ad => is_wellformed_type_res (ctx, &(ad.typ)),
     name_decl _ => Result::ok [(), String] (),
     term_decl td => is_wellformed_type_res (ctx, &(td.typ)),

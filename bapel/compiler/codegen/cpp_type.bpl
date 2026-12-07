@@ -12,7 +12,7 @@ pub fn match_type(
   vars: &Set String,
   subs: &Map String IrType
 ) -> bool {
-  match (*pat).data {
+  match pat.data {
     var_t v => {
       if vars.contains (&v) {
         let opt_existing: Optional IrType = subs.get (&v);
@@ -26,7 +26,7 @@ pub fn match_type(
       ir_type_equals (pat, target)
     },
     app_t pa => {
-      match (*target).data {
+      match target.data {
         app_t ta =>
           match_type (pa.fun.get (), ta.fun.get (), vars, subs) &&
           match_type (pa.arg.get (), ta.arg.get (), vars, subs),
@@ -34,7 +34,7 @@ pub fn match_type(
       }
     },
     array_t pa => {
-      match (*target).data {
+      match target.data {
         array_t ta =>
           pa.size == ta.size &&
           match_type (pa.elem.get (), ta.elem.get (), vars, subs),
@@ -42,7 +42,7 @@ pub fn match_type(
       }
     },
     fun_t pf => {
-      match (*target).data {
+      match target.data {
         fun_t tf =>
           match_type (pf.arg.get (), tf.arg.get (), vars, subs) &&
           match_type (pf.ret.get (), tf.ret.get (), vars, subs),
@@ -50,7 +50,7 @@ pub fn match_type(
       }
     },
     struct_t pfields => {
-      match (*target).data {
+      match target.data {
         struct_t tfields => {
           let np: i64 = pfields.size ();
           let nt: i64 = tfields.size ();
@@ -71,7 +71,7 @@ pub fn match_type(
       }
     },
     tuple_t pelems => {
-      match (*target).data {
+      match target.data {
         tuple_t telems => {
           let np: i64 = pelems.size ();
           let nt: i64 = telems.size ();
@@ -92,7 +92,7 @@ pub fn match_type(
       }
     },
     variant_t ptags => {
-      match (*target).data {
+      match target.data {
         variant_t ttags => {
           let np: i64 = ptags.size ();
           let nt: i64 = ttags.size ();
@@ -178,17 +178,17 @@ fn try_print_generic_struct_in_list(
 }
 
 pub fn print_type(p: &CppPrinter, typ: &IrType) -> () {
-  if (*p).auto_type {
+  if p.auto_type {
     p.write "auto";
     return ();
   }
 
-  match (*typ).data {
+  match typ.data {
     app_t _ => {
       let fun: IrType = typ.app_fun ();
       print_type (p, &fun);
       let args: Vector IrType = typ.app_args ();
-      let old_pos: Position = (*p).position;
+      let old_pos: Position = p.position;
       Ptr::set (p, set (*p) { position = variant { Position bind_position = () } });
       p.write "<";
       let n: i64 = args.size ();
@@ -232,7 +232,7 @@ pub fn print_type(p: &CppPrinter, typ: &IrType) -> () {
     },
     fun_t fn_t => {
       p.write "std::function<";
-      let old_pos: Position = (*p).position;
+      let old_pos: Position = p.position;
       Ptr::set (p, set (*p) { position = variant { Position bind_position = () } });
       print_type (p, fn_t.ret.get ());
       Ptr::set (p, set (*p) { position = old_pos });
@@ -284,12 +284,12 @@ pub fn print_type(p: &CppPrinter, typ: &IrType) -> () {
         }
         return ();
       }
-      let m: &IrTypedModule = (*p).mod;
-      let decls: Vector IrDecl = (*m).decls;
+      let m: &IrTypedModule = p.mod;
+      let decls: Vector IrDecl = m.decls;
       if try_print_generic_struct_in_list (p, &decls, typ) { return (); }
-      let import_decls: Vector IrDecl = (*m).import_decls;
+      let import_decls: Vector IrDecl = m.import_decls;
       if try_print_generic_struct_in_list (p, &import_decls, typ) { return (); }
-      let ffi_decls: Vector IrDecl = (*m).ffi_decls;
+      let ffi_decls: Vector IrDecl = m.ffi_decls;
       if try_print_generic_struct_in_list (p, &ffi_decls, typ) { return (); }
 
       p.write "struct {";
@@ -308,7 +308,7 @@ pub fn print_type(p: &CppPrinter, typ: &IrType) -> () {
     },
     tuple_t elems => {
       let en: i64 = elems.size ();
-      match (*p).position {
+      match p.position {
         type_position _ => {
           let i: i64 = 0;
           for i < en {
@@ -339,7 +339,7 @@ pub fn print_type(p: &CppPrinter, typ: &IrType) -> () {
       }
     },
     variant_t tags => {
-      if !((*p).in_variant_base) {
+      if !(p.in_variant_base) {
         let opt_d: Optional IrDecl = p.find_decl_for_type typ;
         if opt_d.has_value () {
           let d: IrDecl = opt_d.get_value ();
@@ -350,7 +350,7 @@ pub fn print_type(p: &CppPrinter, typ: &IrType) -> () {
           return ();
         }
       }
-      let saved: bool = (*p).in_variant_base;
+      let saved: bool = p.in_variant_base;
       Ptr::set (p, set (*p) { in_variant_base = false });
       p.write "std::variant<";
       let tn: i64 = tags.size ();
@@ -358,7 +358,7 @@ pub fn print_type(p: &CppPrinter, typ: &IrType) -> () {
       for ti < tn {
         if ti > 0 { p.write ", "; }
         let tag: NamedType IrType = tags.get ti;
-        let old_pos: Position = (*p).position;
+        let old_pos: Position = p.position;
         Ptr::set (p, set (*p) { position = variant { Position bind_position = () } });
         print_type (p, tag.typ.get ());
         Ptr::set (p, set (*p) { position = old_pos });
@@ -384,7 +384,7 @@ pub fn print_type(p: &CppPrinter, typ: &IrType) -> () {
       print_type (p, m.body.get ());
     },
     var_t v => {
-      let self_names: Map String String = (*p).mu_self_names;
+      let self_names: Map String String = p.mu_self_names;
       let opt_s: Optional String = self_names.get (&v);
       if opt_s.has_value () {
         let s: String = opt_s.get_value ();
@@ -413,7 +413,7 @@ pub fn sfinae_constraint(p: &CppPrinter, vk_var: &String, bound: &IrType) -> Str
   let ai: i64 = 0;
   for ai < an {
     out.append ", ";
-    let temp: CppPrinter = CppPrinter::mk ((*p).mode, (*p).mod);
+    let temp: CppPrinter = CppPrinter::mk (p.mode, p.mod);
     let a: IrType = args.get ai;
     print_type (&temp, &a);
     out.append (temp.out.view ());

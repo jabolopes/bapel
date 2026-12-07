@@ -7,9 +7,9 @@ imports {
 }
 
 pub fn lookup_mu_alias_name(ctx: &Context, mu_type: &IrType) -> Optional String {
-  match (*mu_type).data {
+  match mu_type.data {
     mu_t _ => {
-      let mu_v: &Vector AliasBindData = (*ctx).mu_aliases.get ();
+      let mu_v: &Vector AliasBindData = ctx.mu_aliases.get ();
       let empty_vars: Set String = Set::mk [String] ();
       let idx: i64 = mu_v.size () - 1;
       for idx >= 0 {
@@ -27,7 +27,7 @@ pub fn lookup_mu_alias_name(ctx: &Context, mu_type: &IrType) -> Optional String 
 }
 
 pub fn satisfies_bound(ctx: &Context, self_type: &IrType, bound: &IrType) -> Optional String {
-  match (*self_type).data {
+  match self_type.data {
     var_t v => {
       let opt_tp: Optional TypeParamBindData = ctx.lookup_type_param (&v);
       if opt_tp.has_value () {

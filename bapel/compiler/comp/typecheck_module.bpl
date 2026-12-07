@@ -87,13 +87,13 @@ fn check_function_in_ctx(
 ) -> Result (IrFunction, Context) String {
   let ri: (Optional String, IrFunction, Context) = infer_function (ctx, fn_val);
   if ri.0.has_value () {
-    let e: String = (*fn_val).pos.to_string ();
+    let e: String = fn_val.pos.to_string ();
     e.append ":\n";
     let msg: String = ri.0.get_value ();
     e.append (msg.view ());
     return Result::err [(IrFunction, Context), String] e;
   }
-  if (*options).skip_term_typechecker {
+  if options.skip_term_typechecker {
     let pair: (IrFunction, Context) = (ri.1, ri.2);
     return Result::ok [(IrFunction, Context), String] pair;
   }
@@ -111,17 +111,17 @@ fn check_trait_impl_in_ctx(
   local_types: &Map String bool,
   ti: &IrTraitImpl
 ) -> Result IrTraitImpl String {
-  let base_type: String = (*ti).type_name.base_name ();
+  let base_type: String = ti.type_name.base_name ();
   if base_type.empty () {
-    let err: String = (*ti).pos.to_string ();
+    let err: String = ti.pos.to_string ();
     err.append ": invalid type in impl: ";
-    let ts: String = (*ti).type_name.to_string ();
+    let ts: String = ti.type_name.to_string ();
     err.append (ts.view ());
     return Result::err [IrTraitImpl, String] err;
   }
   let bv: StringView = base_type.view ();
   if !(local_types.contains (&base_type)) && bv != "Ptr" && bv != "StringView" {
-    let err: String = (*ti).pos.to_string ();
+    let err: String = ti.pos.to_string ();
     err.append ": coherence violation: cannot implement trait for foreign type \"";
     err.append bv;
     err.append "\"";
@@ -129,25 +129,25 @@ fn check_trait_impl_in_ctx(
   }
 
   let method_ctx: Context = *ctx;
-  let ntp: i64 = (*ti).type_params.size ();
+  let ntp: i64 = ti.type_params.size ();
   let tpi: i64 = 0;
   for tpi < ntp {
-    let tp: TypeParam IrType = (*ti).type_params.get tpi;
+    let tp: TypeParam IrType = ti.type_params.get tpi;
     method_ctx <- method_ctx.add_bind_unchecked (Binding::new_type_param (tp.var, tp.kind, tp.bounds));
     tpi <- tpi + 1;
   }
 
-  let is_inherent: bool = match (*ti).case_val {
+  let is_inherent: bool = match ti.case_val {
     inherent_impl _ => true,
     trait_impl _ => false
   };
 
   if is_inherent {
     let new_methods: Vector IrFunction = Vector::mk [IrFunction] ();
-    let mn: i64 = (*ti).methods.size ();
+    let mn: i64 = ti.methods.size ();
     let mi: i64 = 0;
     for mi < mn {
-      let m: IrFunction = (*ti).methods.get mi;
+      let m: IrFunction = ti.methods.get mi;
       let r: (IrFunction, Context) = check_function_in_ctx (&method_ctx, options, &m)?;
       new_methods.push_back r.0;
       mi <- mi + 1;
@@ -155,7 +155,7 @@ fn check_trait_impl_in_ctx(
     return Result::ok [IrTraitImpl, String] (set (*ti) { methods = new_methods });
   }
 
-  let trait_name: String = (*ti).trait_type.base_name ();
+  let trait_name: String = ti.trait_type.base_name ();
   let opt_tr: Optional TraitBindData = ctx.lookup_trait (&trait_name);
   if !(opt_tr.has_value ()) {
     let err: String = String::from_view "trait \"";
@@ -166,16 +166,16 @@ fn check_trait_impl_in_ctx(
   let tr: TraitBindData = opt_tr.get_value ();
 
   let impl_by_name: Map String i64 = Map::mk [String, i64] ();
-  let mn: i64 = (*ti).methods.size ();
+  let mn: i64 = ti.methods.size ();
   let mi: i64 = 0;
   for mi < mn {
-    let m: IrFunction = (*ti).methods.get mi;
+    let m: IrFunction = ti.methods.get mi;
     impl_by_name.insert (m.id, mi);
     mi <- mi + 1;
   }
 
-  let new_methods: Vector IrFunction = (*ti).methods;
-  let trait_args: Vector IrType = (*ti).trait_type.app_args ();
+  let new_methods: Vector IrFunction = ti.methods;
+  let trait_args: Vector IrType = ti.trait_type.app_args ();
   let self_var: String = String::from_view "Self";
 
   let tmn: i64 = tr.methods.size ();
@@ -187,10 +187,10 @@ fn check_trait_impl_in_ctx(
       let e: String = String::from_view "method \"";
       e.append (tm.id.view ());
       e.append "\" of trait ";
-      let tts: String = (*ti).trait_type.to_string ();
+      let tts: String = ti.trait_type.to_string ();
       e.append (tts.view ());
       e.append " is not implemented for ";
-      let tns: String = (*ti).type_name.to_string ();
+      let tns: String = ti.type_name.to_string ();
       e.append (tns.view ());
       return Result::err [IrTraitImpl, String] e;
     }
@@ -202,7 +202,7 @@ fn check_trait_impl_in_ctx(
     let eai: i64 = 0;
     for eai < ean {
       let a: FunctionArg = tm.args.get eai;
-      let st: IrType = IrType::substitute_var (&(a.typ), &self_var, &((*ti).type_name));
+      let st: IrType = IrType::substitute_var (&(a.typ), &self_var, &(ti.type_name));
       let k: i64 = 0;
       for k < tr.type_params.size () && k < trait_args.size () {
         let tp: TypeParam IrType = tr.type_params.get k;
@@ -213,7 +213,7 @@ fn check_trait_impl_in_ctx(
       exp_args.push_back st;
       eai <- eai + 1;
     }
-    let exp_ret: IrType = IrType::substitute_var (&(tm.ret_type), &self_var, &((*ti).type_name));
+    let exp_ret: IrType = IrType::substitute_var (&(tm.ret_type), &self_var, &(ti.type_name));
     let rk: i64 = 0;
     for rk < tr.type_params.size () && rk < trait_args.size () {
       let tp: TypeParam IrType = tr.type_params.get rk;
@@ -261,11 +261,11 @@ pub fn typecheck_module(
   mod: &IrModule
 ) -> (Optional String, IrTypedModule) {
   let empty_typed: IrTypedModule = struct {
-    module_id = (*mod).module_id,
-    mod_imports = (*mod).mod_imports,
-    mod_impls = (*mod).mod_impls,
-    mod_flags = (*mod).mod_flags,
-    import_decls = (*mod).import_decls,
+    module_id = mod.module_id,
+    mod_imports = mod.mod_imports,
+    mod_impls = mod.mod_impls,
+    mod_flags = mod.mod_flags,
+    import_decls = mod.import_decls,
     ffi_decls = Vector::mk [IrDecl] (),
     decls = Vector::mk [IrDecl] (),
     trait_impls = Vector::mk [IrTraitImpl] (),
@@ -280,10 +280,10 @@ pub fn typecheck_module(
 
   // Step 1: Index cached imports by ModuleID.
   let decls_by_mod: Map String (Vector IrDecl) = Map::mk [String, Vector IrDecl] ();
-  let nin: i64 = (*mod).import_decls.size ();
+  let nin: i64 = mod.import_decls.size ();
   let ini: i64 = 0;
   for ini < nin {
-    let d: IrDecl = (*mod).import_decls.get ini;
+    let d: IrDecl = mod.import_decls.get ini;
     let fn_key: String = d.pos.filename;
     let opt_v: Optional (Vector IrDecl) = decls_by_mod.get (&fn_key);
     let v: Vector IrDecl = if opt_v.has_value () { opt_v.get_value () } else { Vector::mk [IrDecl] () };
@@ -293,10 +293,10 @@ pub fn typecheck_module(
   }
 
   let deps_by_mod: Map String (Vector ModuleID) = Map::mk [String, Vector ModuleID] ();
-  let nimp: i64 = (*mod).mod_imports.size ();
+  let nimp: i64 = mod.mod_imports.size ();
   let impi: i64 = 0;
   for impi < nimp {
-    let im: IrResolvedImport = (*mod).mod_imports.get impi;
+    let im: IrResolvedImport = mod.mod_imports.get impi;
     deps_by_mod.insert (im.module_id.name, im.deps);
     impi <- impi + 1;
   }
@@ -306,11 +306,11 @@ pub fn typecheck_module(
   let local_types: Map String bool = Map::mk [String, bool] ();
   let symbols: Map String SymbolStatus = Map::mk [String, SymbolStatus] ();
 
-  let nfiles: i64 = (*mod).files.size ();
+  let nfiles: i64 = mod.files.size ();
   let fi: i64 = 0;
   let err: Optional String = Optional::none [String] ();
   for fi < nfiles && !(err.has_value ()) {
-    let f: IrFile = (*mod).files.get fi;
+    let f: IrFile = mod.files.get fi;
     let is_ffi: bool = match f.case_val {
       file_ffi _ => true,
       _ => false
@@ -365,7 +365,7 @@ pub fn typecheck_module(
   let file_ctxs: Vector Context = Vector::mk [Context] ();
   let ci: i64 = 0;
   for ci < nfiles && !(err.has_value ()) {
-    let f: IrFile = (*mod).files.get ci;
+    let f: IrFile = mod.files.get ci;
     let is_ffi: bool = match f.case_val {
       file_ffi _ => true,
       _ => false
@@ -454,7 +454,7 @@ pub fn typecheck_module(
         if !(err.has_value ()) {
           let ofi: i64 = 0;
           for ofi < nfiles && !(err.has_value ()) {
-            let ofile: IrFile = (*mod).files.get ofi;
+            let ofile: IrFile = mod.files.get ofi;
             let of_ffi: bool = match ofile.case_val {
               file_ffi _ => true,
               _ => false
@@ -506,7 +506,7 @@ pub fn typecheck_module(
 
   let bi: i64 = 0;
   for bi < nfiles && !(err.has_value ()) {
-    let f: IrFile = (*mod).files.get bi;
+    let f: IrFile = mod.files.get bi;
     let is_ffi: bool = match f.case_val {
       file_ffi _ => true,
       _ => false
@@ -628,11 +628,11 @@ pub fn typecheck_module(
   let cleaned_impls: Vector IrTraitImpl = clean_trait_impls (&out_trait_impls);
 
   let typed: IrTypedModule = struct {
-    module_id = (*mod).module_id,
-    mod_imports = (*mod).mod_imports,
-    mod_impls = (*mod).mod_impls,
-    mod_flags = (*mod).mod_flags,
-    import_decls = (*mod).import_decls,
+    module_id = mod.module_id,
+    mod_imports = mod.mod_imports,
+    mod_impls = mod.mod_impls,
+    mod_flags = mod.mod_flags,
+    import_decls = mod.import_decls,
     ffi_decls = cleaned_ffi,
     decls = fin_decls.1,
     trait_impls = cleaned_impls,

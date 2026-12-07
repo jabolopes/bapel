@@ -184,7 +184,7 @@ impl IrDecl {
   }
 
   fn id(d: &Self) -> String {
-    match (*d).data {
+    match d.data {
       term_decl t => t.id,
       alias_decl a => a.id,
       name_decl n => n.id,
@@ -212,50 +212,50 @@ impl IrDecl {
 
 impl IrFunction {
   fn to_decl(f: &Self) -> IrDecl {
-    let n_args: i64 = (*f).args.size ();
+    let n_args: i64 = f.args.size ();
     let arg_type: IrType = if n_args == 0 {
       IrType::new_unit ()
     } else if n_args == 1 {
-      let a0: FunctionArg = (*f).args.get 0;
+      let a0: FunctionArg = f.args.get 0;
       a0.typ
     } else {
       let elems: Vector IrType = Vector::mk [IrType] ();
       let i: i64 = 0;
       for i < n_args {
-        let ai: FunctionArg = (*f).args.get i;
+        let ai: FunctionArg = f.args.get i;
         elems.push_back ai.typ;
         i <- i + 1;
       }
       IrType::new_tuple elems
     };
-    let ft: IrType = IrType::new_fun (arg_type, (*f).ret_type);
-    let nt: i64 = (*f).type_params.size ();
+    let ft: IrType = IrType::new_fun (arg_type, f.ret_type);
+    let nt: i64 = f.type_params.size ();
     let ti: i64 = nt - 1;
     for ti >= 0 {
-      ft <- IrType::new_forall ((*f).type_params.get ti, ft);
+      ft <- IrType::new_forall (f.type_params.get ti, ft);
       ti <- ti - 1;
     }
-    IrDecl::new_term ((*f).id, ft, (*f).export_flag, (*f).pos)
+    IrDecl::new_term (f.id, ft, f.export_flag, f.pos)
   }
 
   fn to_bpl_string(f: &Self, with_pos: bool) -> String {
     let s: String = String::from_view "";
-    if with_pos && !((*f).pos.filename.empty ()) {
-      let ps: String = (*f).pos.to_comment_string true;
+    if with_pos && !(f.pos.filename.empty ()) {
+      let ps: String = f.pos.to_comment_string true;
       s.append (ps.view ());
     }
-    if (*f).export_flag {
+    if f.export_flag {
       s.append "pub ";
     }
     s.append "fn ";
-    s.append ((*f).id.view ());
-    let nt: i64 = (*f).type_params.size ();
+    s.append (f.id.view ());
+    let nt: i64 = f.type_params.size ();
     if nt > 0 {
       s.append "[";
       let i: i64 = 0;
       for i < nt {
         if i > 0 { s.append ", "; }
-        let tp: TypeParam IrType = (*f).type_params.get i;
+        let tp: TypeParam IrType = f.type_params.get i;
         s.append "'";
         s.append (tp.var.view ());
         s.append " ";
@@ -266,20 +266,20 @@ impl IrFunction {
       s.append "]";
     }
     s.append "(";
-    let na: i64 = (*f).args.size ();
+    let na: i64 = f.args.size ();
     let j: i64 = 0;
     for j < na {
       if j > 0 { s.append ", "; }
-      let a: FunctionArg = (*f).args.get j;
+      let a: FunctionArg = f.args.get j;
       let as_: String = ir_function_arg_to_string (&a);
       s.append (as_.view ());
       j <- j + 1;
     }
     s.append ") -> ";
-    let rs: String = ir_type_to_string (&(*f).ret_type);
+    let rs: String = ir_type_to_string (&f.ret_type);
     s.append (rs.view ());
     s.append " ";
-    let bs: String = (*f).body.to_bpl_string ();
+    let bs: String = f.body.to_bpl_string ();
     s.append (bs.view ());
     s
   }
@@ -307,10 +307,10 @@ impl IrFunction {
 impl IrTraitImpl {
   fn to_decl(ti: &Self) -> IrDecl {
     let sigs: Vector IrSignature = Vector::mk [IrSignature] ();
-    let n: i64 = (*ti).methods.size ();
+    let n: i64 = ti.methods.size ();
     let i: i64 = 0;
     for i < n {
-      let m: IrFunction = (*ti).methods.get i;
+      let m: IrFunction = ti.methods.get i;
       let sig: IrSignature = struct {
         id = m.id,
         type_params = m.type_params,
@@ -320,7 +320,7 @@ impl IrTraitImpl {
       sigs.push_back sig;
       i <- i + 1;
     }
-    IrDecl::new_impl ((*ti).case_val, (*ti).type_params, (*ti).trait_type, (*ti).type_name, sigs, (*ti).pos)
+    IrDecl::new_impl (ti.case_val, ti.type_params, ti.trait_type, ti.type_name, sigs, ti.pos)
   }
 
   fn new_trait_impl(
@@ -358,45 +358,45 @@ impl IrTraitImpl {
 
   fn to_bpl_string(ti: &Self, with_pos: bool) -> String {
     let s: String = String::from_view "";
-    if with_pos && !((*ti).pos.filename.empty ()) {
-      let ps: String = (*ti).pos.to_comment_string true;
+    if with_pos && !(ti.pos.filename.empty ()) {
+      let ps: String = ti.pos.to_comment_string true;
       s.append (ps.view ());
     }
     s.append "impl";
-    let nt: i64 = (*ti).type_params.size ();
+    let nt: i64 = ti.type_params.size ();
     if nt > 0 {
       s.append " [";
       let i: i64 = 0;
       for i < nt {
         if i > 0 { s.append ", "; }
-        let tp: TypeParam IrType = (*ti).type_params.get i;
+        let tp: TypeParam IrType = ti.type_params.get i;
         s.append "'";
         s.append (tp.var.view ());
         i <- i + 1;
       }
       s.append "]";
     }
-    match (*ti).case_val {
+    match ti.case_val {
       inherent_impl _ => {
         s.append " ";
-        let tn: String = ir_type_to_string (&(*ti).type_name);
+        let tn: String = ir_type_to_string (&ti.type_name);
         s.append (tn.view ());
         s.append " {\n";
       },
       trait_impl _ => {
         s.append " ";
-        let tt: String = ir_type_to_string (&(*ti).trait_type);
+        let tt: String = ir_type_to_string (&ti.trait_type);
         s.append (tt.view ());
         s.append " for ";
-        let tn: String = ir_type_to_string (&(*ti).type_name);
+        let tn: String = ir_type_to_string (&ti.type_name);
         s.append (tn.view ());
         s.append " {\n";
       }
     }
-    let nm: i64 = (*ti).methods.size ();
+    let nm: i64 = ti.methods.size ();
     let j: i64 = 0;
     for j < nm {
-      let m: IrFunction = (*ti).methods.get j;
+      let m: IrFunction = ti.methods.get j;
       s.append "  ";
       let ms: String = m.to_bpl_string false;
       s.append (ms.view ());
@@ -411,14 +411,14 @@ impl IrTraitImpl {
 impl IrSignature {
   fn to_bpl_string(sig: &Self) -> String {
     let s: String = String::from_view "fn ";
-    s.append ((*sig).id.view ());
-    let nt: i64 = (*sig).type_params.size ();
+    s.append (sig.id.view ());
+    let nt: i64 = sig.type_params.size ();
     if nt > 0 {
       s.append " [";
       let i: i64 = 0;
       for i < nt {
         if i > 0 { s.append ", "; }
-        let tp: TypeParam IrType = (*sig).type_params.get i;
+        let tp: TypeParam IrType = sig.type_params.get i;
         s.append "'";
         s.append (tp.var.view ());
         i <- i + 1;
@@ -426,17 +426,17 @@ impl IrSignature {
       s.append "]";
     }
     s.append "(";
-    let na: i64 = (*sig).args.size ();
+    let na: i64 = sig.args.size ();
     let j: i64 = 0;
     for j < na {
       if j > 0 { s.append ", "; }
-      let a: FunctionArg = (*sig).args.get j;
+      let a: FunctionArg = sig.args.get j;
       let as_: String = ir_function_arg_to_string (&a);
       s.append (as_.view ());
       j <- j + 1;
     }
     s.append ") -> ";
-    let rs: String = ir_type_to_string (&(*sig).ret_type);
+    let rs: String = ir_type_to_string (&sig.ret_type);
     s.append (rs.view ());
     s
   }
@@ -444,15 +444,15 @@ impl IrSignature {
 
 pub fn ir_decl_to_bpl_string(d: &IrDecl, with_pos: bool) -> String {
   let s: String = String::from_view "";
-  if with_pos && !((*d).pos.filename.empty ()) {
-    let ps: String = (*d).pos.to_comment_string true;
+  if with_pos && !(d.pos.filename.empty ()) {
+    let ps: String = d.pos.to_comment_string true;
     s.append (ps.view ());
     s.append " ";
   }
-  if (*d).export_flag {
+  if d.export_flag {
     s.append "pub ";
   }
-  match (*d).data {
+  match d.data {
     term_decl term => {
       s.append (term.id.view ());
       s.append ": ";
@@ -575,7 +575,7 @@ impl IrImpl {
 
 impl IrFile {
   fn case_string(f: &Self) -> String {
-    match (*f).case_val {
+    match f.case_val {
       file_base _ => String::from_view "base",
       file_impl _ => String::from_view "impl",
       file_ffi _ => String::from_view "ffi"
@@ -584,17 +584,17 @@ impl IrFile {
 
   fn to_bpl_string(f: &Self, with_pos: bool) -> String {
     let s: String = String::from_view "file \"";
-    s.append ((*f).filename.value.view ());
+    s.append (f.filename.value.view ());
     s.append "\" (";
     let cs: String = IrFile::case_string f;
     s.append (cs.view ());
     s.append ") {\n";
-    let ni: i64 = (*f).file_imports.size ();
+    let ni: i64 = f.file_imports.size ();
     if ni > 0 {
       s.append "  imports {\n";
       let i: i64 = 0;
       for i < ni {
-        let imp: IrImport = (*f).file_imports.get i;
+        let imp: IrImport = f.file_imports.get i;
         s.append "    ";
         let ms: String = imp.module_id.to_string with_pos;
         s.append (ms.view ());
@@ -603,12 +603,12 @@ impl IrFile {
       }
       s.append "  }\n";
     }
-    let nd: i64 = (*f).decls.size ();
+    let nd: i64 = f.decls.size ();
     if nd > 0 {
       s.append "  decls {\n";
       let i: i64 = 0;
       for i < nd {
-        let d: IrDecl = (*f).decls.get i;
+        let d: IrDecl = f.decls.get i;
         s.append "    ";
         let ds: String = ir_decl_to_bpl_string (&d, with_pos);
         s.append (ds.view ());
@@ -617,12 +617,12 @@ impl IrFile {
       }
       s.append "  }\n";
     }
-    let nti: i64 = (*f).trait_impls.size ();
+    let nti: i64 = f.trait_impls.size ();
     if nti > 0 {
       s.append "  traitImpls {\n";
       let i: i64 = 0;
       for i < nti {
-        let ti: IrTraitImpl = (*f).trait_impls.get i;
+        let ti: IrTraitImpl = f.trait_impls.get i;
         s.append "    ";
         let tis: String = ti.to_bpl_string with_pos;
         s.append (tis.view ());
@@ -631,12 +631,12 @@ impl IrFile {
       }
       s.append "  }\n";
     }
-    let nf: i64 = (*f).functions.size ();
+    let nf: i64 = f.functions.size ();
     if nf > 0 {
       s.append "  functions {\n";
       let i: i64 = 0;
       for i < nf {
-        let fn_: IrFunction = (*f).functions.get i;
+        let fn_: IrFunction = f.functions.get i;
         s.append "    ";
         let fns: String = fn_.to_bpl_string with_pos;
         s.append (fns.view ());
@@ -653,14 +653,14 @@ impl IrFile {
 impl IrModule {
   fn to_bpl_string(m: &Self, with_pos: bool) -> String {
     let s: String = String::from_view "module ";
-    s.append ((*m).module_id.name.view ());
+    s.append (m.module_id.name.view ());
     s.append "\n";
-    let ni: i64 = (*m).mod_imports.size ();
+    let ni: i64 = m.mod_imports.size ();
     if ni > 0 {
       s.append "\nimports {\n";
       let i: i64 = 0;
       for i < ni {
-        let imp: IrResolvedImport = (*m).mod_imports.get i;
+        let imp: IrResolvedImport = m.mod_imports.get i;
         s.append "  ";
         s.append (imp.module_id.name.view ());
         if !(imp.resolved_filename.value.empty ()) {
@@ -673,12 +673,12 @@ impl IrModule {
       }
       s.append "}\n";
     }
-    let nim: i64 = (*m).mod_impls.size ();
+    let nim: i64 = m.mod_impls.size ();
     if nim > 0 {
       s.append "\nimpls {\n";
       let i: i64 = 0;
       for i < nim {
-        let im: IrImpl = (*m).mod_impls.get i;
+        let im: IrImpl = m.mod_impls.get i;
         s.append "  \"";
         s.append (im.relative_filename.value.view ());
         s.append "\"\n";
@@ -686,12 +686,12 @@ impl IrModule {
       }
       s.append "}\n";
     }
-    let nfl: i64 = (*m).mod_flags.size ();
+    let nfl: i64 = m.mod_flags.size ();
     if nfl > 0 {
       s.append "\nflags {\n";
       let i: i64 = 0;
       for i < nfl {
-        let fl: String = (*m).mod_flags.get i;
+        let fl: String = m.mod_flags.get i;
         s.append "  \"";
         s.append (fl.view ());
         s.append "\"\n";
@@ -699,12 +699,12 @@ impl IrModule {
       }
       s.append "}\n";
     }
-    let nid: i64 = (*m).import_decls.size ();
+    let nid: i64 = m.import_decls.size ();
     if nid > 0 {
       s.append "\nimportDecls {\n";
       let i: i64 = 0;
       for i < nid {
-        let d: IrDecl = (*m).import_decls.get i;
+        let d: IrDecl = m.import_decls.get i;
         s.append "  ";
         let ds: String = ir_decl_to_bpl_string (&d, with_pos);
         s.append (ds.view ());
@@ -713,10 +713,10 @@ impl IrModule {
       }
       s.append "}\n";
     }
-    let nf: i64 = (*m).files.size ();
+    let nf: i64 = m.files.size ();
     let fi: i64 = 0;
     for fi < nf {
-      let f: IrFile = (*m).files.get fi;
+      let f: IrFile = m.files.get fi;
       s.append "\n";
       let fs: String = f.to_bpl_string with_pos;
       s.append (fs.view ());
@@ -729,14 +729,14 @@ impl IrModule {
 impl IrTypedModule {
   fn to_bpl_string(m: &Self, with_pos: bool) -> String {
     let s: String = String::from_view "module ";
-    s.append ((*m).module_id.name.view ());
+    s.append (m.module_id.name.view ());
     s.append "\n";
-    let ni: i64 = (*m).mod_imports.size ();
+    let ni: i64 = m.mod_imports.size ();
     if ni > 0 {
       s.append "\nimports {\n";
       let i: i64 = 0;
       for i < ni {
-        let imp: IrResolvedImport = (*m).mod_imports.get i;
+        let imp: IrResolvedImport = m.mod_imports.get i;
         s.append "  ";
         s.append (imp.module_id.name.view ());
         s.append " \"";
@@ -746,12 +746,12 @@ impl IrTypedModule {
       }
       s.append "}\n";
     }
-    let nim: i64 = (*m).mod_impls.size ();
+    let nim: i64 = m.mod_impls.size ();
     if nim > 0 {
       s.append "\nimpls {\n";
       let i: i64 = 0;
       for i < nim {
-        let im: IrImpl = (*m).mod_impls.get i;
+        let im: IrImpl = m.mod_impls.get i;
         s.append "  \"";
         s.append (im.relative_filename.value.view ());
         s.append "\"\n";
@@ -759,12 +759,12 @@ impl IrTypedModule {
       }
       s.append "}\n";
     }
-    let nfl: i64 = (*m).mod_flags.size ();
+    let nfl: i64 = m.mod_flags.size ();
     if nfl > 0 {
       s.append "\nflags {\n";
       let i: i64 = 0;
       for i < nfl {
-        let fl: String = (*m).mod_flags.get i;
+        let fl: String = m.mod_flags.get i;
         s.append "  \"";
         s.append (fl.view ());
         s.append "\"\n";
@@ -772,12 +772,12 @@ impl IrTypedModule {
       }
       s.append "}\n";
     }
-    let nid: i64 = (*m).import_decls.size ();
+    let nid: i64 = m.import_decls.size ();
     if nid > 0 {
       s.append "\nimportDecls {\n";
       let i: i64 = 0;
       for i < nid {
-        let d: IrDecl = (*m).import_decls.get i;
+        let d: IrDecl = m.import_decls.get i;
         s.append "  ";
         let ds: String = ir_decl_to_bpl_string (&d, with_pos);
         s.append (ds.view ());
@@ -786,12 +786,12 @@ impl IrTypedModule {
       }
       s.append "}\n";
     }
-    let nffi: i64 = (*m).ffi_decls.size ();
+    let nffi: i64 = m.ffi_decls.size ();
     if nffi > 0 {
       s.append "\nffiDecls {\n";
       let i: i64 = 0;
       for i < nffi {
-        let d: IrDecl = (*m).ffi_decls.get i;
+        let d: IrDecl = m.ffi_decls.get i;
         s.append "  ";
         let ds: String = ir_decl_to_bpl_string (&d, with_pos);
         s.append (ds.view ());
@@ -800,12 +800,12 @@ impl IrTypedModule {
       }
       s.append "}\n";
     }
-    let nd: i64 = (*m).decls.size ();
+    let nd: i64 = m.decls.size ();
     if nd > 0 {
       s.append "\ndecls {\n";
       let i: i64 = 0;
       for i < nd {
-        let d: IrDecl = (*m).decls.get i;
+        let d: IrDecl = m.decls.get i;
         s.append "  ";
         let ds: String = ir_decl_to_bpl_string (&d, with_pos);
         s.append (ds.view ());
@@ -814,12 +814,12 @@ impl IrTypedModule {
       }
       s.append "}\n";
     }
-    let nti: i64 = (*m).trait_impls.size ();
+    let nti: i64 = m.trait_impls.size ();
     if nti > 0 {
       s.append "\ntraitImpls {\n";
       let i: i64 = 0;
       for i < nti {
-        let ti: IrTraitImpl = (*m).trait_impls.get i;
+        let ti: IrTraitImpl = m.trait_impls.get i;
         s.append "  ";
         let tis: String = ti.to_bpl_string with_pos;
         s.append (tis.view ());
@@ -828,12 +828,12 @@ impl IrTypedModule {
       }
       s.append "}\n";
     }
-    let nf: i64 = (*m).functions.size ();
+    let nf: i64 = m.functions.size ();
     if nf > 0 {
       s.append "\nfunctions {\n";
       let i: i64 = 0;
       for i < nf {
-        let f: IrFunction = (*m).functions.get i;
+        let f: IrFunction = m.functions.get i;
         s.append "  ";
         let fs: String = f.to_bpl_string with_pos;
         s.append (fs.view ());

@@ -49,7 +49,7 @@ fn is_mode_source(mode: &PrinterMode) -> bool {
 }
 
 pub fn print_alias_decl(p: &CppPrinter, id: &String, typ: &IrType, tvars: &Vector String) -> () {
-  match (*typ).data {
+  match typ.data {
     lambda_t _ => {
       let lvars: Vector String = typ.lambda_vars ();
       p.write "template <";
@@ -82,12 +82,12 @@ pub fn print_alias_decl(p: &CppPrinter, id: &String, typ: &IrType, tvars: &Vecto
         }
         self_name.append ">";
       }
-      let cur_map: Map String String = (*p).mu_self_names;
+      let cur_map: Map String String = p.mu_self_names;
       let prev: Optional String = cur_map.get (&(m.var));
       cur_map.insert (m.var, self_name);
       Ptr::set (p, set (*p) { mu_self_names = cur_map });
       print_alias_decl (p, id, m.body.get (), tvars);
-      let restore_map: Map String String = (*p).mu_self_names;
+      let restore_map: Map String String = p.mu_self_names;
       if prev.has_value () {
         restore_map.insert (m.var, prev.get_value ());
       } else {
@@ -122,7 +122,7 @@ pub fn print_alias_decl(p: &CppPrinter, id: &String, typ: &IrType, tvars: &Vecto
       p.write "struct ";
       p.write_str id;
       p.write " : ";
-      let old_pos: Position = (*p).position;
+      let old_pos: Position = p.position;
       Ptr::set (p, set (*p) { position = variant { Position bind_position = () } });
       print_type (p, typ);
       p.write " { ";
@@ -145,7 +145,7 @@ pub fn print_alias_decl(p: &CppPrinter, id: &String, typ: &IrType, tvars: &Vecto
         let tid: String = p.to_id (&(tag.id));
         p.write_str (&tid);
         p.write ", (";
-        let old_pos: Position = (*p).position;
+        let old_pos: Position = p.position;
         Ptr::set (p, set (*p) { position = variant { Position bind_position = () } });
         print_type (p, tag.typ.get ());
         Ptr::set (p, set (*p) { position = old_pos });
@@ -159,7 +159,7 @@ pub fn print_alias_decl(p: &CppPrinter, id: &String, typ: &IrType, tvars: &Vecto
 }
 
 pub fn print_trait_decl(p: &CppPrinter, d: &IrDecl) -> () {
-  match (*d).data {
+  match d.data {
     trait_decl td => {
       let tname: String = trait_cpp_name (&(td.id));
       let ns_res: (bool, String) = open_namespace (p, &tname);
@@ -184,12 +184,12 @@ pub fn print_trait_decl(p: &CppPrinter, d: &IrDecl) -> () {
 }
 
 pub fn print_decl(p: &CppPrinter, d: &IrDecl) -> () {
-  let m: PrinterMode = (*p).mode;
+  let m: PrinterMode = p.mode;
   if is_mode_source (&m) { return (); }
-  if is_mode_public (&m) && !((*d).export_flag) { return (); }
-  if is_mode_private (&m) && (*d).export_flag { return (); }
+  if is_mode_public (&m) && !(d.export_flag) { return (); }
+  if is_mode_private (&m) && d.export_flag { return (); }
 
-  match (*d).data {
+  match d.data {
     trait_decl _ => {
       print_trait_decl (p, d);
     },
@@ -230,14 +230,14 @@ pub fn print_decl(p: &CppPrinter, d: &IrDecl) -> () {
           let base_id: String = ns_res.1;
           let tvars: Vector (TypeParam IrType) = typ.forall_type_params ();
           print_template_params (p, &tvars, false);
-          let inner_decl: IrDecl = IrDecl::new_term (base_id, typ.forall_body (), (*d).export_flag, (*d).pos);
+          let inner_decl: IrDecl = IrDecl::new_term (base_id, typ.forall_body (), d.export_flag, d.pos);
           print_decl (p, &inner_decl);
           close_namespace (p, ns_res.0);
         },
         fun_t fn_t => {
           let ns_res: (bool, String) = open_namespace (p, &(td.id));
           let base_id: String = ns_res.1;
-          let old_pos: Position = (*p).position;
+          let old_pos: Position = p.position;
           Ptr::set (p, set (*p) { position = variant { Position bind_position = () } });
           print_type (p, fn_t.ret.get ());
           Ptr::set (p, set (*p) { position = old_pos });
@@ -251,7 +251,7 @@ pub fn print_decl(p: &CppPrinter, d: &IrDecl) -> () {
         app_t _ => {
           let ns_res: (bool, String) = open_namespace (p, &(td.id));
           let base_id: String = ns_res.1;
-          let old_pos: Position = (*p).position;
+          let old_pos: Position = p.position;
           Ptr::set (p, set (*p) { position = variant { Position bind_position = () } });
           print_type (p, &typ);
           p.write " ";
@@ -262,7 +262,7 @@ pub fn print_decl(p: &CppPrinter, d: &IrDecl) -> () {
         array_t _ => {
           let ns_res: (bool, String) = open_namespace (p, &(td.id));
           let base_id: String = ns_res.1;
-          let old_pos: Position = (*p).position;
+          let old_pos: Position = p.position;
           Ptr::set (p, set (*p) { position = variant { Position bind_position = () } });
           print_type (p, &typ);
           p.write " ";
@@ -273,7 +273,7 @@ pub fn print_decl(p: &CppPrinter, d: &IrDecl) -> () {
         exist_var_t _ => {
           let ns_res: (bool, String) = open_namespace (p, &(td.id));
           let base_id: String = ns_res.1;
-          let old_pos: Position = (*p).position;
+          let old_pos: Position = p.position;
           Ptr::set (p, set (*p) { position = variant { Position bind_position = () } });
           print_type (p, &typ);
           p.write " ";
@@ -284,7 +284,7 @@ pub fn print_decl(p: &CppPrinter, d: &IrDecl) -> () {
         name_t _ => {
           let ns_res: (bool, String) = open_namespace (p, &(td.id));
           let base_id: String = ns_res.1;
-          let old_pos: Position = (*p).position;
+          let old_pos: Position = p.position;
           Ptr::set (p, set (*p) { position = variant { Position bind_position = () } });
           print_type (p, &typ);
           p.write " ";
@@ -295,7 +295,7 @@ pub fn print_decl(p: &CppPrinter, d: &IrDecl) -> () {
         tuple_t _ => {
           let ns_res: (bool, String) = open_namespace (p, &(td.id));
           let base_id: String = ns_res.1;
-          let old_pos: Position = (*p).position;
+          let old_pos: Position = p.position;
           Ptr::set (p, set (*p) { position = variant { Position bind_position = () } });
           print_type (p, &typ);
           p.write " ";
@@ -306,7 +306,7 @@ pub fn print_decl(p: &CppPrinter, d: &IrDecl) -> () {
         var_t _ => {
           let ns_res: (bool, String) = open_namespace (p, &(td.id));
           let base_id: String = ns_res.1;
-          let old_pos: Position = (*p).position;
+          let old_pos: Position = p.position;
           Ptr::set (p, set (*p) { position = variant { Position bind_position = () } });
           print_type (p, &typ);
           p.write " ";
@@ -323,12 +323,12 @@ pub fn print_decl(p: &CppPrinter, d: &IrDecl) -> () {
 }
 
 pub fn print_type_def(p: &CppPrinter, d: &IrDecl) -> () {
-  let m: PrinterMode = (*p).mode;
+  let m: PrinterMode = p.mode;
   if is_mode_source (&m) { return (); }
-  if is_mode_public (&m) && !((*d).export_flag) { return (); }
-  if is_mode_private (&m) && (*d).export_flag { return (); }
+  if is_mode_public (&m) && !(d.export_flag) { return (); }
+  if is_mode_private (&m) && d.export_flag { return (); }
 
-  match (*d).data {
+  match d.data {
     name_decl nd => {
       let nt: IrType = IrType::new_name nd.id;
       print_type (p, &nt);
@@ -360,18 +360,18 @@ pub fn print_type_def(p: &CppPrinter, d: &IrDecl) -> () {
 }
 
 pub fn print_function_signature(p: &CppPrinter, f: &IrFunction) -> () {
-  let ns_res: (bool, String) = open_namespace (p, &((*f).id));
+  let ns_res: (bool, String) = open_namespace (p, &(f.id));
   let base_id: String = ns_res.1;
-  let tps: Vector (TypeParam IrType) = (*f).type_params;
+  let tps: Vector (TypeParam IrType) = f.type_params;
   print_template_params (p, &tps, false);
-  let old_pos: Position = (*p).position;
+  let old_pos: Position = p.position;
   Ptr::set (p, set (*p) { position = variant { Position bind_position = () } });
-  print_type (p, &((*f).ret_type));
+  print_type (p, &(f.ret_type));
   Ptr::set (p, set (*p) { position = old_pos });
   p.write " ";
   p.write_str (&base_id);
   p.write "(";
-  let args: Vector FunctionArg = (*f).args;
+  let args: Vector FunctionArg = f.args;
   let n: i64 = args.size ();
   let i: i64 = 0;
   for i < n {
@@ -387,7 +387,7 @@ pub fn print_function_signature(p: &CppPrinter, f: &IrFunction) -> () {
 }
 
 fn is_unit_type(t: &IrType) -> bool {
-  match (*t).data {
+  match t.data {
     tuple_t elems => elems.size () == 0,
     _ => false
   }
@@ -395,7 +395,7 @@ fn is_unit_type(t: &IrType) -> bool {
 
 fn print_function_body(p: &CppPrinter, body: &IrTerm, ret_type: &IrType) -> () {
   let hoisted: IrTerm = hoist_function_body body;
-  let old_last: bool = (*p).last_term;
+  let old_last: bool = p.last_term;
   Ptr::set (p, set (*p) { last_term = true });
   if is_unit_type ret_type {
     match hoisted.data {
@@ -436,18 +436,18 @@ fn print_function_body(p: &CppPrinter, body: &IrTerm, ret_type: &IrType) -> () {
 }
 
 pub fn print_function_full(p: &CppPrinter, f: &IrFunction) -> () {
-  let ns_res: (bool, String) = open_namespace (p, &((*f).id));
+  let ns_res: (bool, String) = open_namespace (p, &(f.id));
   let base_id: String = ns_res.1;
-  let tps: Vector (TypeParam IrType) = (*f).type_params;
+  let tps: Vector (TypeParam IrType) = f.type_params;
   print_template_params (p, &tps, true);
-  let old_pos: Position = (*p).position;
+  let old_pos: Position = p.position;
   Ptr::set (p, set (*p) { position = variant { Position bind_position = () } });
-  print_type (p, &((*f).ret_type));
+  print_type (p, &(f.ret_type));
   Ptr::set (p, set (*p) { position = old_pos });
   p.write " ";
   p.write_str (&base_id);
   p.write "(";
-  let args: Vector FunctionArg = (*f).args;
+  let args: Vector FunctionArg = f.args;
   let n: i64 = args.size ();
   let i: i64 = 0;
   for i < n {
@@ -459,7 +459,7 @@ pub fn print_function_full(p: &CppPrinter, f: &IrFunction) -> () {
     i <- i + 1;
   }
   p.write ")\n";
-  print_function_body (p, &((*f).body), &((*f).ret_type));
+  print_function_body (p, &(f.body), &(f.ret_type));
   p.write "\n";
   close_namespace (p, ns_res.0);
 }
@@ -472,7 +472,7 @@ fn print_impl_methods(p: &CppPrinter, methods: &Vector IrFunction) -> () {
     let mtps: Vector (TypeParam IrType) = m.type_params;
     print_template_params (p, &mtps, false);
     p.write "  static inline ";
-    let old_pos: Position = (*p).position;
+    let old_pos: Position = p.position;
     Ptr::set (p, set (*p) { position = variant { Position bind_position = () } });
     print_type (p, &(m.ret_type));
     Ptr::set (p, set (*p) { position = old_pos });
@@ -500,7 +500,7 @@ fn print_impl_methods(p: &CppPrinter, methods: &Vector IrFunction) -> () {
 
 pub fn print_trait_impl(p: &CppPrinter, ti: &IrTraitImpl) -> () {
   let exported: bool = false;
-  let base_name: String = (*ti).type_name.base_name ();
+  let base_name: String = ti.type_name.base_name ();
   if !(base_name.empty ()) {
     let opt_d: Optional IrDecl = p.find_decl (&base_name);
     if opt_d.has_value () {
@@ -509,16 +509,16 @@ pub fn print_trait_impl(p: &CppPrinter, ti: &IrTraitImpl) -> () {
     }
   }
 
-  let m: PrinterMode = (*p).mode;
+  let m: PrinterMode = p.mode;
   if is_mode_source (&m) { return (); }
   if is_mode_public (&m) && !exported { return (); }
   if is_mode_private (&m) && exported { return (); }
 
-  let tps: Vector (TypeParam IrType) = (*ti).type_params;
+  let tps: Vector (TypeParam IrType) = ti.type_params;
   let tn: i64 = tps.size ();
-  let methods: Vector IrFunction = (*ti).methods;
+  let methods: Vector IrFunction = ti.methods;
 
-  match (*ti).case_val {
+  match ti.case_val {
     inherent_impl _ => {
       let inh_name: String = inherent_cpp_name (&base_name);
       let ns_res: (bool, String) = open_namespace (p, &inh_name);
@@ -545,7 +545,7 @@ pub fn print_trait_impl(p: &CppPrinter, ti: &IrTraitImpl) -> () {
       close_namespace (p, ns_res.0);
     },
     trait_impl _ => {
-      let trait_name: String = (*ti).trait_type.base_name ();
+      let trait_name: String = ti.trait_type.base_name ();
       let tcpp: String = trait_cpp_name (&trait_name);
       let ns_res: (bool, String) = open_namespace (p, &tcpp);
       let base_id: String = ns_res.1;
@@ -566,10 +566,10 @@ pub fn print_trait_impl(p: &CppPrinter, ti: &IrTraitImpl) -> () {
       p.write "struct ";
       p.write_str (&base_id);
       p.write "<";
-      let old_pos: Position = (*p).position;
+      let old_pos: Position = p.position;
       Ptr::set (p, set (*p) { position = variant { Position bind_position = () } });
-      print_type (p, &((*ti).type_name));
-      let targs: Vector IrType = (*ti).trait_type.app_args ();
+      print_type (p, &(ti.type_name));
+      let targs: Vector IrType = ti.trait_type.app_args ();
       let an: i64 = targs.size ();
       let ai: i64 = 0;
       for ai < an {
@@ -589,20 +589,20 @@ pub fn print_trait_impl(p: &CppPrinter, ti: &IrTraitImpl) -> () {
 }
 
 pub fn print_module_top(p: &CppPrinter) -> () {
-  let mod_ref: &IrTypedModule = (*p).mod;
-  match (*p).mode {
+  let mod_ref: &IrTypedModule = p.mod;
+  match p.mode {
     mode_public_header _ => {
       p.write "#pragma once\n\n#include <array>\n#include <cstdlib>\n#include <cmath>\n#include <functional>\n#include <optional>\n#include <string>\n#include <tuple>\n#include <variant>\n#include <vector>\n\n#include \"bapel/core_variant.h\"\n\n";
     },
     mode_private_header _ => {
       p.write "#pragma once\n\n#include \"";
-      let h_path: String = to_header_path (&((*mod_ref).module_id));
+      let h_path: String = to_header_path (&(mod_ref.module_id));
       p.write_str (&h_path);
       p.write "\"\n\n";
     },
     mode_source _ => {
       p.write "\n#include \"";
-      let h_path: String = to_header_path (&((*mod_ref).module_id));
+      let h_path: String = to_header_path (&(mod_ref.module_id));
       let dot_h: String = String::from_view ".h";
       let pos: i64 = h_path.rfind (&dot_h);
       let priv_path: String = if pos >= 0 { h_path.substr (0, pos) } else { h_path };
@@ -615,10 +615,10 @@ pub fn print_module_top(p: &CppPrinter) -> () {
 }
 
 pub fn print_imports(p: &CppPrinter) -> () {
-  let m: PrinterMode = (*p).mode;
+  let m: PrinterMode = p.mode;
   if is_mode_public (&m) || is_mode_source (&m) {
-    let mod_ref: &IrTypedModule = (*p).mod;
-    let imps: Vector IrResolvedImport = (*mod_ref).mod_imports;
+    let mod_ref: &IrTypedModule = p.mod;
+    let imps: Vector IrResolvedImport = mod_ref.mod_imports;
     p.write "\n";
     let n: i64 = imps.size ();
     let i: i64 = 0;
@@ -636,10 +636,10 @@ pub fn print_imports(p: &CppPrinter) -> () {
 }
 
 pub fn print_impls(p: &CppPrinter) -> () {
-  let m: PrinterMode = (*p).mode;
+  let m: PrinterMode = p.mode;
   if !is_mode_public (&m) { return (); }
-  let mod_ref: &IrTypedModule = (*p).mod;
-  let mod_impls: Vector IrImpl = (*mod_ref).mod_impls;
+  let mod_ref: &IrTypedModule = p.mod;
+  let mod_impls: Vector IrImpl = mod_ref.mod_impls;
   let dot_h: String = String::from_view ".h";
   p.write "\n";
   let n: i64 = mod_impls.size ();
@@ -685,16 +685,16 @@ pub fn print_decls(p: &CppPrinter, decls: &Vector IrDecl) -> () {
 }
 
 pub fn print_module_content(p: &CppPrinter) -> () {
-  let mod_ref: &IrTypedModule = (*p).mod;
+  let mod_ref: &IrTypedModule = p.mod;
   print_module_top p;
   print_impls p;
   print_imports p;
 
-  let decls: Vector IrDecl = (*mod_ref).decls;
+  let decls: Vector IrDecl = mod_ref.decls;
   print_decls (p, &decls);
 
-  let m: PrinterMode = (*p).mode;
-  let fns: Vector IrFunction = (*mod_ref).functions;
+  let m: PrinterMode = p.mode;
+  let fns: Vector IrFunction = mod_ref.functions;
   let fn_len: i64 = fns.size ();
 
   if is_mode_public (&m) || is_mode_private (&m) {
@@ -731,7 +731,7 @@ pub fn print_module_content(p: &CppPrinter) -> () {
     return ();
   }
 
-  let tis: Vector IrTraitImpl = (*mod_ref).trait_impls;
+  let tis: Vector IrTraitImpl = mod_ref.trait_impls;
   let tin: i64 = tis.size ();
   let ti: i64 = 0;
   for ti < tin {

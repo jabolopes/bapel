@@ -70,7 +70,7 @@ fn map_type_for_anonym(
   anonymous_types: &Map String AnonymousType,
   mu_subst: &Map String IrType
 ) -> IrType {
-  match (*typ).data {
+  match typ.data {
     app_t a => IrType::new_app (
       record_anonymous_types (a.fun.get (), export_flag, anonymous_types, mu_subst),
       record_anonymous_types (a.arg.get (), export_flag, anonymous_types, mu_subst)
@@ -184,7 +184,7 @@ pub fn record_anonymous_types_in_alias(
   d: &IrDecl,
   anonymous_types: &Map String AnonymousType
 ) -> IrDecl {
-  match (*d).data {
+  match d.data {
     alias_decl ad => {
       let lambda_vars: Vector String = Vector::mk [String] ();
       let lambda_kinds: Vector IrKind = Vector::mk [IrKind] ();
@@ -237,7 +237,7 @@ pub fn record_anonymous_types_in_alias(
           let fi: i64 = 0;
           for fi < fn_len {
             let f: NamedType IrType = fields.get fi;
-            let mapped_ft: IrType = record_anonymous_types (f.typ.get (), (*d).export_flag, anonymous_types, &mu_subst);
+            let mapped_ft: IrType = record_anonymous_types (f.typ.get (), d.export_flag, anonymous_types, &mu_subst);
             new_fields.push_back (struct {
               id = f.id,
               typ = SharedPtr::make_shared [IrType] mapped_ft
@@ -247,7 +247,7 @@ pub fn record_anonymous_types_in_alias(
           cur <- IrType::new_struct new_fields;
         },
         _ => {
-          cur <- record_anonymous_types (&cur, (*d).export_flag, anonymous_types, &mu_subst);
+          cur <- record_anonymous_types (&cur, d.export_flag, anonymous_types, &mu_subst);
         }
       }
 
@@ -261,11 +261,11 @@ pub fn record_anonymous_types_in_alias(
         cur <- IrType::new_lambda (lv, lk, cur);
         ri <- ri - 1;
       }
-      let updated: IrDecl = IrDecl::new_alias (ad.id, ad.kind, cur, (*d).export_flag);
+      let updated: IrDecl = IrDecl::new_alias (ad.id, ad.kind, cur, d.export_flag);
       struct {
         data = updated.data,
-        export_flag = (*d).export_flag,
-        pos = (*d).pos
+        export_flag = d.export_flag,
+        pos = d.pos
       }
     },
     _ => *d
@@ -437,12 +437,12 @@ fn rewrite_decl_for_anonym(
   anonymous_types: &Map String AnonymousType,
   empty_mu: &Map String IrType
 ) -> IrDecl {
-  match (*d).data {
+  match d.data {
     term_decl td => IrDecl::new_term (
       td.id,
-      record_anonymous_types (&(td.typ), (*d).export_flag, anonymous_types, empty_mu),
-      (*d).export_flag,
-      (*d).pos
+      record_anonymous_types (&(td.typ), d.export_flag, anonymous_types, empty_mu),
+      d.export_flag,
+      d.pos
     ),
     alias_decl _ => record_anonymous_types_in_alias (d, anonymous_types),
     trait_decl td => {
@@ -460,11 +460,11 @@ fn rewrite_decl_for_anonym(
           let a: FunctionArg = m_args.get ai;
           new_args.push_back (struct {
             id = a.id,
-            typ = record_anonymous_types (&(a.typ), (*d).export_flag, anonymous_types, empty_mu)
+            typ = record_anonymous_types (&(a.typ), d.export_flag, anonymous_types, empty_mu)
           });
           ai <- ai + 1;
         }
-        let new_ret: IrType = record_anonymous_types (&(m.ret_type), (*d).export_flag, anonymous_types, empty_mu);
+        let new_ret: IrType = record_anonymous_types (&(m.ret_type), d.export_flag, anonymous_types, empty_mu);
         new_methods.push_back (struct {
           id = m.id,
           type_params = m.type_params,
@@ -473,7 +473,7 @@ fn rewrite_decl_for_anonym(
         });
         mi <- mi + 1;
       }
-      IrDecl::new_trait (td.id, td.type_params, new_methods, (*d).export_flag, (*d).pos)
+      IrDecl::new_trait (td.id, td.type_params, new_methods, d.export_flag, d.pos)
     },
     _ => *d
   }
@@ -484,7 +484,7 @@ pub fn record_anonymous_types_from_module(mod_in: &IrTypedModule) -> IrTypedModu
   let empty_mu: Map String IrType = Map::mk [String, IrType] ();
 
   let new_decls: Vector IrDecl = Vector::mk [IrDecl] ();
-  let mod_decls: Vector IrDecl = (*mod_in).decls;
+  let mod_decls: Vector IrDecl = mod_in.decls;
   let dn: i64 = mod_decls.size ();
   let di: i64 = 0;
   for di < dn {
@@ -494,7 +494,7 @@ pub fn record_anonymous_types_from_module(mod_in: &IrTypedModule) -> IrTypedModu
   }
 
   let new_functions: Vector IrFunction = Vector::mk [IrFunction] ();
-  let mod_functions: Vector IrFunction = (*mod_in).functions;
+  let mod_functions: Vector IrFunction = mod_in.functions;
   let fn_len: i64 = mod_functions.size ();
   let fi: i64 = 0;
   for fi < fn_len {
@@ -525,7 +525,7 @@ pub fn record_anonymous_types_from_module(mod_in: &IrTypedModule) -> IrTypedModu
   }
 
   let new_trait_impls: Vector IrTraitImpl = Vector::mk [IrTraitImpl] ();
-  let mod_trait_impls: Vector IrTraitImpl = (*mod_in).trait_impls;
+  let mod_trait_impls: Vector IrTraitImpl = mod_in.trait_impls;
   let tin: i64 = mod_trait_impls.size ();
   let tii: i64 = 0;
   for tii < tin {
@@ -586,12 +586,12 @@ pub fn record_anonymous_types_from_module(mod_in: &IrTypedModule) -> IrTypedModu
 
   let sorted_decls: Vector IrDecl = topo_sort_decls (&new_decls);
   struct {
-    module_id = (*mod_in).module_id,
-    mod_imports = (*mod_in).mod_imports,
-    mod_impls = (*mod_in).mod_impls,
-    mod_flags = (*mod_in).mod_flags,
-    import_decls = (*mod_in).import_decls,
-    ffi_decls = (*mod_in).ffi_decls,
+    module_id = mod_in.module_id,
+    mod_imports = mod_in.mod_imports,
+    mod_impls = mod_in.mod_impls,
+    mod_flags = mod_in.mod_flags,
+    import_decls = mod_in.import_decls,
+    ffi_decls = mod_in.ffi_decls,
     decls = sorted_decls,
     trait_impls = new_trait_impls,
     functions = new_functions

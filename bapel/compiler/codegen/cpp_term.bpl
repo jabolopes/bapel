@@ -7,9 +7,9 @@ imports {
 }
 
 fn emit_last_term_prefix(p: &CppPrinter) -> bool {
-  let was_last: bool = (*p).last_term;
+  let was_last: bool = p.last_term;
   if was_last {
-    let dest: String = (*p).var_destination;
+    let dest: String = p.var_destination;
     if dest.empty () {
       p.write "return ";
     } else {
@@ -29,7 +29,7 @@ fn restore_last_term(p: &CppPrinter, was_last: bool) -> () {
 }
 
 fn print_types_bind(p: &CppPrinter, types: &Vector IrType) -> () {
-  let old_pos: Position = (*p).position;
+  let old_pos: Position = p.position;
   Ptr::set (p, set (*p) { position = variant { Position bind_position = () } });
   let n: i64 = types.size ();
   let i: i64 = 0;
@@ -43,15 +43,15 @@ fn print_types_bind(p: &CppPrinter, types: &Vector IrType) -> () {
 }
 
 fn callee_expects_single_param(id: &IrTerm) -> bool {
-  if !((*id).typ.has_value ()) {
+  if !(id.typ.has_value ()) {
     return false;
   }
-  let t: IrType = (*id).typ.get_value ();
+  let t: IrType = id.typ.get_value ();
   let body: IrType = t.forall_body ();
   match body.data {
     fun_t fn_t => {
       let arg_t: &IrType = fn_t.arg.get ();
-      match (*arg_t).data {
+      match arg_t.data {
         tuple_t _ => false,
         _ => true
       }
@@ -61,7 +61,7 @@ fn callee_expects_single_param(id: &IrTerm) -> bool {
 }
 
 fn print_arg_terms_for_callee(p: &CppPrinter, id: &IrTerm, arg: &IrTerm) -> () {
-  match (*arg).data {
+  match arg.data {
     tuple_t elems => {
       if callee_expects_single_param id {
         if elems.size () == 0 {
@@ -86,7 +86,7 @@ fn print_arg_terms_for_callee(p: &CppPrinter, id: &IrTerm, arg: &IrTerm) -> () {
 }
 
 fn print_arg_terms(p: &CppPrinter, arg: &IrTerm) -> () {
-  match (*arg).data {
+  match arg.data {
     tuple_t elems => {
       let n: i64 = elems.size ();
       let i: i64 = 0;
@@ -103,7 +103,7 @@ fn print_arg_terms(p: &CppPrinter, arg: &IrTerm) -> () {
 }
 
 fn decl_arity(d: &IrDecl) -> i64 {
-  match (*d).data {
+  match d.data {
     name_decl nd => count_type_vars (&(nd.kind)),
     alias_decl ad => ad.typ.count_alias_type_vars (),
     _ => 0
@@ -111,7 +111,7 @@ fn decl_arity(d: &IrDecl) -> i64 {
 }
 
 fn is_type_abs_term(t: &IrTerm) -> bool {
-  match (*t).data {
+  match t.data {
     type_abs _ => true,
     _ => false
   }
@@ -154,7 +154,7 @@ pub fn print_app_term_term(p: &CppPrinter, term: &IrTerm) -> () {
               let cond: IrTerm = elems.get 0;
               let then_term: IrTerm = elems.get 1;
               p.write "if (";
-              let old_last: bool = (*p).last_term;
+              let old_last: bool = p.last_term;
               Ptr::set (p, set (*p) { last_term = false });
               print_term (p, &cond);
               Ptr::set (p, set (*p) { last_term = old_last });
@@ -174,7 +174,7 @@ pub fn print_app_term_term(p: &CppPrinter, term: &IrTerm) -> () {
               let then_term: IrTerm = elems.get 1;
               let else_term: IrTerm = elems.get 2;
               p.write "if (";
-              let old_last: bool = (*p).last_term;
+              let old_last: bool = p.last_term;
               Ptr::set (p, set (*p) { last_term = false });
               print_term (p, &cond);
               Ptr::set (p, set (*p) { last_term = old_last });
@@ -194,8 +194,8 @@ pub fn print_app_term_term(p: &CppPrinter, term: &IrTerm) -> () {
                 },
                 _ => false
               };
-              let dest_s: String = (*p).var_destination;
-              let is_value_if: bool = (*p).last_term || !(dest_s.empty ());
+              let dest_s: String = p.var_destination;
+              let is_value_if: bool = p.last_term || !(dest_s.empty ());
               if !is_empty_else || is_value_if {
                 p.write " else ";
                 print_term (p, &else_term);
@@ -325,13 +325,13 @@ pub fn print_app_term_term(p: &CppPrinter, term: &IrTerm) -> () {
 }
 
 pub fn print_let_term(p: &CppPrinter, term: &IrTerm) -> () {
-  match (*term).data {
+  match term.data {
     let_t c => {
       let val_term: &IrTerm = c.value.get ();
       if c.var.view () == "_" {
         if is_cpp_statement val_term {
-          let old_dest: String = (*p).var_destination;
-          let old_last: bool = (*p).last_term;
+          let old_dest: String = p.var_destination;
+          let old_last: bool = p.last_term;
           Ptr::set (p, set (*p) { var_destination = String::from_view "", last_term = false });
           print_term (p, val_term);
           Ptr::set (p, set (*p) { var_destination = old_dest, last_term = old_last });
@@ -343,8 +343,8 @@ pub fn print_let_term(p: &CppPrinter, term: &IrTerm) -> () {
         return ();
       }
       let auto_flag: bool = is_type_abs_term val_term;
-      let old_auto: bool = (*p).auto_type;
-      let old_pos: Position = (*p).position;
+      let old_auto: bool = p.auto_type;
+      let old_pos: Position = p.position;
       Ptr::set (p, set (*p) { auto_type = auto_flag, position = variant { Position bind_position = () } });
       if c.var_type.has_value () {
         let vt: IrType = c.var_type.get_value ();
@@ -355,8 +355,8 @@ pub fn print_let_term(p: &CppPrinter, term: &IrTerm) -> () {
       Ptr::set (p, set (*p) { auto_type = old_auto, position = old_pos });
 
       if is_cpp_statement val_term {
-        let old_dest: String = (*p).var_destination;
-        let old_last: bool = (*p).last_term;
+        let old_dest: String = p.var_destination;
+        let old_last: bool = p.last_term;
         Ptr::set (p, set (*p) { var_destination = c.var, last_term = true });
         p.write ";\n";
         print_term (p, val_term);
@@ -371,7 +371,7 @@ pub fn print_let_term(p: &CppPrinter, term: &IrTerm) -> () {
 }
 
 fn is_pure_lvalue_path(term: &IrTerm) -> bool {
-  match (*term).data {
+  match term.data {
     var_t _ => true,
     projection pr => is_pure_lvalue_path (pr.term.get ()),
     app_term _ => {
@@ -393,7 +393,7 @@ fn is_pure_lvalue_path(term: &IrTerm) -> bool {
 }
 
 pub fn print_match_term(p: &CppPrinter, term: &IrTerm) -> () {
-  match (*term).data {
+  match term.data {
     match_t c => {
       let by_ref: bool = is_pure_lvalue_path (c.term.get ());
       let variant_id: String = p.gen_id ();
@@ -404,7 +404,7 @@ pub fn print_match_term(p: &CppPrinter, term: &IrTerm) -> () {
       }
       p.write_str (&variant_id);
       p.write " = ";
-      let old_last: bool = (*p).last_term;
+      let old_last: bool = p.last_term;
       Ptr::set (p, set (*p) { last_term = false });
       print_term (p, c.term.get ());
       Ptr::set (p, set (*p) { last_term = old_last });
@@ -412,8 +412,8 @@ pub fn print_match_term(p: &CppPrinter, term: &IrTerm) -> () {
       p.write_str (&variant_id);
       p.write ".index()) {\n";
 
-      let dest_s: String = (*p).var_destination;
-      let is_returning: bool = (*p).last_term && dest_s.empty ();
+      let dest_s: String = p.var_destination;
+      let is_returning: bool = p.last_term && dest_s.empty ();
       let non_returning: bool = !is_returning;
       let arms: Vector (MatchArm IrTerm) = c.arms;
       let n: i64 = arms.size ();
@@ -504,12 +504,12 @@ fn find_tag_index(tags: &Vector (NamedType IrType), label: &String) -> i64 {
 }
 
 pub fn print_projection_term(p: &CppPrinter, term: &IrTerm) -> () {
-  match (*term).data {
+  match term.data {
     projection c => {
       let obj_type: IrType = if c.reduced_type.has_value () {
         c.reduced_type.get_value ()
-      } else if (*term).typ.has_value () {
-        (*term).typ.get_value ()
+      } else if term.typ.has_value () {
+        term.typ.get_value ()
       } else {
         IrType::new_name (String::from_view "")
       };
@@ -572,12 +572,12 @@ pub fn print_projection_term(p: &CppPrinter, term: &IrTerm) -> () {
 }
 
 pub fn print_set_term(p: &CppPrinter, term: &IrTerm) -> () {
-  match (*term).data {
+  match term.data {
     set_t c => {
       let obj_type: IrType = if c.reduced_type.has_value () {
         c.reduced_type.get_value ()
-      } else if (*term).typ.has_value () {
-        (*term).typ.get_value ()
+      } else if term.typ.has_value () {
+        term.typ.get_value ()
       } else {
         IrType::new_name (String::from_view "")
       };
@@ -698,14 +698,14 @@ pub fn print_lambda_term(p: &CppPrinter, term: &IrTerm) -> () {
   }
   p.write ")";
 
-  let old_last: bool = (*p).last_term;
+  let old_last: bool = p.last_term;
   Ptr::set (p, set (*p) { last_term = true });
   print_term (p, &body);
   Ptr::set (p, set (*p) { last_term = old_last });
 }
 
 pub fn print_term(p: &CppPrinter, term: &IrTerm) -> () {
-  match (*term).data {
+  match term.data {
     app_type _ => {
       let was_last: bool = emit_last_term_prefix p;
       print_app_type_term (p, term);
@@ -722,7 +722,7 @@ pub fn print_term(p: &CppPrinter, term: &IrTerm) -> () {
     },
     assign a => {
       let was_last: bool = emit_last_term_prefix p;
-      let old_pos: Position = (*p).position;
+      let old_pos: Position = p.position;
       Ptr::set (p, set (*p) { position = variant { Position bind_position = () } });
       print_term (p, a.ret.get ());
       Ptr::set (p, set (*p) { position = old_pos });
@@ -740,7 +740,7 @@ pub fn print_term(p: &CppPrinter, term: &IrTerm) -> () {
           print_term (p, &t);
           p.write ";}\n";
         } else {
-          let old_last: bool = (*p).last_term;
+          let old_last: bool = p.last_term;
           Ptr::set (p, set (*p) { last_term = false });
           print_term (p, &t);
           p.write ";\n";
@@ -787,7 +787,7 @@ pub fn print_term(p: &CppPrinter, term: &IrTerm) -> () {
         p.write ">, ";
       }
       let val_term: &IrTerm = inj.value.get ();
-      match (*val_term).data {
+      match val_term.data {
         struct_t _ => {
           let tag_type: IrType = IrType::new_name (String::from_view "");
           let found_tag_type: bool = false;
@@ -836,12 +836,12 @@ pub fn print_term(p: &CppPrinter, term: &IrTerm) -> () {
               }
             }
           }
-          let old_pos: Position = (*p).position;
+          let old_pos: Position = p.position;
           Ptr::set (p, set (*p) { position = variant { Position bind_position = () } });
           if found_tag_type {
             print_type (p, &tag_type);
-          } else if (*val_term).typ.has_value () {
-            let vt: IrType = (*val_term).typ.get_value ();
+          } else if val_term.typ.has_value () {
+            let vt: IrType = val_term.typ.get_value ();
             print_type (p, &vt);
           }
           Ptr::set (p, set (*p) { position = old_pos });
@@ -854,7 +854,7 @@ pub fn print_term(p: &CppPrinter, term: &IrTerm) -> () {
     },
     lambda _ => {
       let was_last: bool = emit_last_term_prefix p;
-      let old_last: bool = (*p).last_term;
+      let old_last: bool = p.last_term;
       Ptr::set (p, set (*p) { last_term = false });
       print_lambda_term (p, term);
       Ptr::set (p, set (*p) { last_term = old_last });
@@ -862,14 +862,14 @@ pub fn print_term(p: &CppPrinter, term: &IrTerm) -> () {
     },
     type_abs _ => {
       let was_last: bool = emit_last_term_prefix p;
-      let old_last: bool = (*p).last_term;
+      let old_last: bool = p.last_term;
       Ptr::set (p, set (*p) { last_term = false });
       print_lambda_term (p, term);
       Ptr::set (p, set (*p) { last_term = old_last });
       restore_last_term (p, was_last);
     },
     let_t _ => {
-      let old_last: bool = (*p).last_term;
+      let old_last: bool = p.last_term;
       Ptr::set (p, set (*p) { last_term = false });
       print_let_term (p, term);
       Ptr::set (p, set (*p) { last_term = old_last });
@@ -883,7 +883,7 @@ pub fn print_term(p: &CppPrinter, term: &IrTerm) -> () {
       restore_last_term (p, was_last);
     },
     return_t r => {
-      let old_last: bool = (*p).last_term;
+      let old_last: bool = p.last_term;
       Ptr::set (p, set (*p) { last_term = false });
       p.write "return ";
       print_term (p, r.get ());
@@ -891,7 +891,7 @@ pub fn print_term(p: &CppPrinter, term: &IrTerm) -> () {
       Ptr::set (p, set (*p) { last_term = old_last });
     },
     loop_t body => {
-      let old_last: bool = (*p).last_term;
+      let old_last: bool = p.last_term;
       Ptr::set (p, set (*p) { last_term = false });
       p.write "while (true) ";
       print_term (p, body.get ());
@@ -907,7 +907,7 @@ pub fn print_term(p: &CppPrinter, term: &IrTerm) -> () {
     tuple_t elems => {
       let was_last: bool = emit_last_term_prefix p;
       let n: i64 = elems.size ();
-      match (*p).position {
+      match p.position {
         bind_position _ => p.write "std::tie(",
         type_position _ => {
           if n == 0 {

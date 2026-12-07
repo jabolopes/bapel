@@ -7,7 +7,7 @@ imports {
 }
 
 pub fn reduce_whnf(ctx: &Context, typ: &IrType) -> IrType {
-  match (*typ).data {
+  match typ.data {
     app_t a => {
       let fun: IrType = reduce_whnf (ctx, a.fun.get ());
       match fun.data {
@@ -31,10 +31,10 @@ pub fn reduce_whnf(ctx: &Context, typ: &IrType) -> IrType {
 }
 
 pub fn unfold_mu_type(typ: &IrType) -> IrType {
-  match (*typ).data {
+  match typ.data {
     mu_t m => {
       let unfolded: IrType = IrType::substitute_var (m.body.get (), &(m.var), typ);
-      set unfolded { pos = (*typ).pos }
+      set unfolded { pos = typ.pos }
     },
     _ => *typ
   }
@@ -45,7 +45,7 @@ fn predicate_impl(
   typ: &IrType,
   tvars: &Vector (TypeParam IrType)
 ) -> (IrType, Context) {
-  match (*typ).data {
+  match typ.data {
     forall_t _ => {
       let res: (Context, TypeParam IrType, IrType) = ctx.add_fresh_type typ;
       let new_ctx: Context = res.0;
@@ -133,7 +133,7 @@ fn predicate_impl(
 pub fn predicate_type(ctx: &Context, typ: &IrType) -> IrType {
   let tvars: Vector (TypeParam IrType) = Vector::mk [TypeParam IrType] ();
   let res: (IrType, Context) = predicate_impl (ctx, typ, &tvars);
-  let out: IrType = set res.0 { pos = (*typ).pos };
+  let out: IrType = set res.0 { pos = typ.pos };
   let n: i64 = tvars.size ();
   let i: i64 = n - 1;
   for i >= 0 {

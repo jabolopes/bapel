@@ -13,7 +13,7 @@ pub type AnonymousType = struct {
 
 pub fn to_header_path(module_id: &ModuleID) -> String {
   let out: String = String::from_view "";
-  let s: &String = &((*module_id).name);
+  let s: &String = &(module_id.name);
   let n: i64 = s.size ();
   let i: i64 = 0;
   for i < n {
@@ -87,7 +87,7 @@ pub fn is_operator(id: &String) -> bool {
 }
 
 pub fn is_cpp_statement(term: &IrTerm) -> bool {
-  match (*term).data {
+  match term.data {
     assign _ => true,
     block _ => true,
     let_t _ => true,
@@ -98,7 +98,7 @@ pub fn is_cpp_statement(term: &IrTerm) -> bool {
     continue_t _ => true,
     app_term at => {
       let fun_term: &IrTerm = at.fun.get ();
-      match (*fun_term).data {
+      match fun_term.data {
         var_t v => {
           let sv: StringView = v.view ();
           if sv == "ifthen" { return true; }
@@ -107,7 +107,7 @@ pub fn is_cpp_statement(term: &IrTerm) -> bool {
         },
         app_type ap => {
           let inner: &IrTerm = ap.fun.get ();
-          match (*inner).data {
+          match inner.data {
             var_t v => {
               let sv: StringView = v.view ();
               if sv == "ifthen" { return true; }
