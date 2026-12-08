@@ -17,6 +17,9 @@ importDecls {
   /* bapel.region:1 */ pub GlobalPtr::get: forall ['a] GlobalPtr 'a -> 'a
   /* bapel.region:1 */ pub GlobalPtr::is_set: forall ['a] GlobalPtr 'a -> bool
   /* bapel.region:1 */ pub GlobalPtr::unset: forall ['a] () -> GlobalPtr 'a
+  /* bapel.region:1 */ pub RegionHandle::alloc: forall ['r, 'a] (RegionHandle 'r, 'a) -> RegionMutPtr 'r 'a
+  /* bapel.region:1 */ pub RegionHandle::defer: forall ['r] (RegionHandle 'r, () -> ()) -> bool
+  /* bapel.region:1 */ pub RegionHandle::is_oom: forall ['r] RegionHandle 'r -> bool
   /* bapel.region:1 */ pub RegionMutPtr::as_ptr: forall ['r, 'a] RegionMutPtr 'r 'a -> RegionPtr 'r 'a
   /* bapel.region:1 */ pub RegionMutPtr::get: forall ['r, 'a] RegionMutPtr 'r 'a -> 'a
   /* bapel.region:1 */ pub RegionMutPtr::is_set: forall ['r, 'a] RegionMutPtr 'r 'a -> bool

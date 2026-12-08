@@ -22,6 +22,12 @@ scope ['r: Region] {
   }
 }
 
+scope ['r: Region](reg: RegionHandle 'r) {
+  fn makeNode(v: i64) -> 'r.MutPtr Node {
+    reg.alloc (struct { val = v })
+  }
+}
+
 scope ['r: Region](offset: i64) {
   fn readWithOffset(p: 'r.Ptr Node) -> i64 {
     if !(p.is_set ()) {
@@ -33,7 +39,7 @@ scope ['r: Region](offset: i64) {
 
 fn testRegionScope() -> i64 {
   region rpc : Global {
-    let a: rpc.MutPtr Node = rpc.alloc (struct { val = 10 });
+    let a: rpc.MutPtr Node = makeNode [rpc] (rpc, 10);
     let b: rpc.MutPtr Node = rpc.alloc (struct { val = 20 });
     let s: i64 = sumTwo [rpc] (a, b);
     let w: i64 = readWithOffset [rpc] (5, a);

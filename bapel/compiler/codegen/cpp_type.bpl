@@ -188,6 +188,10 @@ pub fn print_type(p: &CppPrinter, typ: &IrType) -> () {
       let fun: IrType = typ.app_fun ();
       let args: Vector IrType = typ.app_args ();
       let fun_bn: String = fun.base_name ();
+      if fun_bn.view () == "RegionHandle" && args.size () == 1 {
+        p.write "bapel::Region*";
+        return ();
+      }
       if (fun_bn.view () == "RegionPtr" || fun_bn.view () == "RegionMutPtr") && args.size () == 2 {
         let elem: IrType = args.get 1;
         let old_pos: Position = p.position;

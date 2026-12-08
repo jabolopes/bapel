@@ -395,3 +395,20 @@ inline std::monostate set(A* p, A val) {
 template <typename A>
 inline const A* as_ptr(A* p) { return p; }
 }  // namespace RegionMutPtr
+
+// @bpl: pub RegionHandle::alloc: forall ['r: Region, 'a] (RegionHandle 'r, 'a) -> 'r.MutPtr 'a
+// @bpl: pub RegionHandle::is_oom: forall ['r: Region] RegionHandle 'r -> bool
+// @bpl: pub RegionHandle::defer: forall ['r: Region] (RegionHandle 'r, () -> ()) -> bool
+namespace RegionHandle {
+template <typename A>
+inline A* alloc(bapel::Region* r, A val) {
+  return r->try_alloc<A>(std::move(val));
+}
+inline bool is_oom(bapel::Region* r) {
+  return r->is_oom();
+}
+template <typename F>
+inline bool defer(bapel::Region* r, F&& fn) {
+  return r->defer(std::forward<F>(fn));
+}
+}  // namespace RegionHandle

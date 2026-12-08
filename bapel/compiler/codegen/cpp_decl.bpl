@@ -684,6 +684,19 @@ pub fn print_decls(p: &CppPrinter, decls: &Vector IrDecl) -> () {
   ()
 }
 
+fn has_non_region_type_params(tps: &Vector (TypeParam IrType)) -> bool {
+  let n: i64 = tps.size ();
+  let i: i64 = 0;
+  for i < n {
+    let tp: TypeParam IrType = tps.get i;
+    if !(tp.kind.is_region_kind ()) {
+      return true;
+    }
+    i <- i + 1;
+  }
+  false
+}
+
 pub fn print_module_content(p: &CppPrinter) -> () {
   let mod_ref: &IrTypedModule = p.mod;
   print_module_top p;
@@ -712,7 +725,7 @@ pub fn print_module_content(p: &CppPrinter) -> () {
       let f: IrFunction = fns.get j;
       let is_pub: bool = f.export_flag;
       let f_tps: Vector (TypeParam IrType) = f.type_params;
-      let is_template: bool = f_tps.size () > 0;
+      let is_template: bool = has_non_region_type_params (&f_tps);
       if is_template && ((is_mode_public (&m) && is_pub) || (is_mode_private (&m) && !is_pub)) {
         print_function_full (p, &f);
       }
@@ -723,7 +736,7 @@ pub fn print_module_content(p: &CppPrinter) -> () {
     for i < fn_len {
       let f: IrFunction = fns.get i;
       let f_tps: Vector (TypeParam IrType) = f.type_params;
-      if f_tps.size () == 0 {
+      if !has_non_region_type_params (&f_tps) {
         print_function_full (p, &f);
       }
       i <- i + 1;

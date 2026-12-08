@@ -541,6 +541,11 @@ fn typecheck_term_impl(
         return Result::err [Context, String] msg;
       }
       let reg_ctx: Context = ctx.add_bind_unchecked (Binding::new_region (r.name, r.parent));
+      let handle_ty: IrType = IrType::new_app (
+        IrType::new_name (String::from_view "RegionHandle"),
+        IrType::new_name r.name
+      );
+      reg_ctx <- reg_ctx.add_bind_unchecked (Binding::new_term_def (r.name, handle_ty));
       let body_ptr: &IrTerm = r.body.get ();
       typecheck_term_res (&reg_ctx, expect_returns, body_ptr)?;
       // Escape check: body's result type must be well-formed in the OUTER ctx (cannot mention r.name).
@@ -587,10 +592,6 @@ fn typecheck_term_impl(
       Result::ok [Context, String] (*ctx)
     },
     var_t id => {
-      let idv: StringView = id.view ();
-      if idv.starts_with "__region_alloc_" || idv.starts_with "__region_is_oom_" || idv.starts_with "__region_defer_" {
-        return Result::ok [Context, String] (*ctx);
-      }
       let opt_t: Optional IrType = ctx.lookup_term (&id);
       if opt_t.has_value () {
         if term.typ.has_value () {

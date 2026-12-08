@@ -217,7 +217,7 @@ Global (Dynamic)                          // Entire `bpl` process
 
 ---
 
-## 7. Technical Debt (Resolve Before Merging / Marking Complete)
+## 7. Technical Debt (Resolved)
 
-1. **Eliminate synthetic `__region_alloc_<r>` / `__region_is_oom_<r>` / `__region_defer_<r>` names:** Currently `inferencer.bpl` encodes the region name in a magic `var_t` string prefix, which `typecheck.bpl` and `cpp_term.bpl` special-case via `starts_with`. Replace with either first-class region handle FFI calls (`Region::alloc [r, T] (r, val)`) or a dedicated `region_op_t` IR node.
-2. **Region-only polymorphic functions in headers:** Functions whose *only* type parameters are `Region`-kinded (e.g. `fn readNode ['r: Region](p: 'r.Ptr Node) -> i64`) have their template parameters erased in C++20, so `cpp_decl.bpl` should emit their definitions in `.cc` (or mark them `inline`) rather than placing non-template definitions in `_private.h`.
+1. ~~**Eliminate synthetic `__region_alloc_<r>` / `__region_is_oom_<r>` / `__region_defer_<r>` names:**~~ Resolved — replaced with first-class `RegionHandle 'r` (`bapel::Region*`) and ordinary FFI methods `RegionHandle::alloc`, `RegionHandle::is_oom`, `RegionHandle::defer`; `region r : p { ... }` binds both region `r` and term `r: RegionHandle r`.
+2. ~~**Region-only polymorphic functions in headers:**~~ Resolved — `cpp_decl.bpl` now checks `has_non_region_type_params`, emitting prototypes in `.h`/`_private.h` and definitions in `.cc` for region-only polymorphic functions.
