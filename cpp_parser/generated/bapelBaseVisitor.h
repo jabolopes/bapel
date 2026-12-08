@@ -71,6 +71,10 @@ public:
     return visitChildren(ctx);
   }
 
+  virtual antlrcpp::Any visitScopeBlock(bapelParser::ScopeBlockContext *ctx) override {
+    return visitChildren(ctx);
+  }
+
   virtual antlrcpp::Any visitTraitDecl(bapelParser::TraitDeclContext *ctx) override {
     return visitChildren(ctx);
   }

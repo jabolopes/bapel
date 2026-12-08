@@ -30,7 +30,10 @@ source: declNoExport
       | traitDecl
       | PUB traitDecl
       | implBlock
+      | scopeBlock
       ;
+
+scopeBlock: SCOPE typeAbstraction functionArgs? LBRACE source* RBRACE;
 
 traitDecl: TRAIT id typeAbstraction? LBRACE traitMethod* RBRACE;
 traitMethod: FN id functionArgs ARROW type_;
@@ -296,6 +299,7 @@ STRUCT: 'struct';
 VARIANT: 'variant';
 MATCH: 'match';
 REGION: 'region';
+SCOPE: 'scope';
 LET: 'let';
 RETURN: 'return';
 IF: 'if';

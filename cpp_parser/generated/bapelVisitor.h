@@ -47,6 +47,8 @@ public:
 
     virtual antlrcpp::Any visitSource(bapelParser::SourceContext *context) = 0;
 
+    virtual antlrcpp::Any visitScopeBlock(bapelParser::ScopeBlockContext *context) = 0;
+
     virtual antlrcpp::Any visitTraitDecl(bapelParser::TraitDeclContext *context) = 0;
 
     virtual antlrcpp::Any visitTraitMethod(bapelParser::TraitMethodContext *context) = 0;

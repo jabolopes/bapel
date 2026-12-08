@@ -269,11 +269,51 @@ public:
     return ir::new_filename(text, pos_from_context(filename_, ctx));
   }
 
+  void collect_sources(const std::vector<bapelParser::SourceContext*>& src_ctxs,
+                       std::vector<Source>& out) {
+    for (auto* src : src_ctxs) {
+      if (src->scopeBlock()) {
+        auto* sb = src->scopeBlock();
+        std::vector<ir::TypeParam> scope_tvars = sb->typeAbstraction()->accept(this).as<std::vector<ir::TypeParam>>();
+        std::vector<ir::FunctionArg> scope_args;
+        if (sb->functionArgs()) {
+          scope_args = sb->functionArgs()->accept(this).as<std::vector<ir::FunctionArg>>();
+        }
+        std::vector<Source> inner;
+        collect_sources(sb->source(), inner);
+        for (auto& item : inner) {
+          if (item.case_val == SourceCase::FunctionSource && item.function_data) {
+            std::vector<ir::TypeParam> tps = scope_tvars;
+            tps.insert(tps.end(), item.function_data->type_params.begin(), item.function_data->type_params.end());
+            item.function_data->type_params = std::move(tps);
+            if (!scope_args.empty()) {
+              std::vector<ir::FunctionArg> args = scope_args;
+              args.insert(args.end(), item.function_data->args.begin(), item.function_data->args.end());
+              item.function_data->args = std::move(args);
+            }
+          } else if (item.case_val == SourceCase::ImplSource && item.impl_data) {
+            std::vector<ir::TypeParam> tps = scope_tvars;
+            tps.insert(tps.end(), item.impl_data->type_params.begin(), item.impl_data->type_params.end());
+            item.impl_data->type_params = std::move(tps);
+            if (!scope_args.empty()) {
+              for (auto& m : item.impl_data->methods) {
+                std::vector<ir::FunctionArg> args = scope_args;
+                args.insert(args.end(), m.args.begin(), m.args.end());
+                m.args = std::move(args);
+              }
+            }
+          }
+          out.push_back(std::move(item));
+        }
+      } else {
+        out.push_back(src->accept(this).as<Source>());
+      }
+    }
+  }
+
   antlrcpp::Any visitSources(bapelParser::SourcesContext *ctx) override {
     std::vector<Source> sources;
-    for (auto* src : ctx->source()) {
-      sources.push_back(src->accept(this).as<Source>());
-    }
+    collect_sources(ctx->source(), sources);
     return sources;
   }
 

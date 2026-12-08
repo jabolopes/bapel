@@ -15,44 +15,44 @@ public:
     WORKSPACE = 1, PACKAGES = 2, PREFIX = 3, MODULE = 4, IMPLEMENTS = 5, 
     IMPORTS = 6, IMPLS = 7, FLAGS = 8, IN = 9, PUB = 10, DECL = 11, FN = 12, 
     TYPE = 13, FORALL = 14, STRUCT = 15, VARIANT = 16, MATCH = 17, REGION = 18, 
-    LET = 19, RETURN = 20, IF = 21, ELSE = 22, FOR = 23, BREAK = 24, CONTINUE = 25, 
-    TRAIT = 26, IMPL = 27, DOUBLE_COLON = 28, ARROW = 29, FAT_ARROW = 30, 
-    LARROW = 31, OR = 32, AND = 33, NE = 34, EQ = 35, GE = 36, LE = 37, 
-    GT = 38, LT = 39, PLUS = 40, MINUS = 41, MUL = 42, DIV = 43, NOT = 44, 
-    AMP = 45, DOT = 46, ASSIGN = 47, COMMA = 48, SEMI = 49, COLON = 50, 
-    LBRACE = 51, RBRACE = 52, LPAREN = 53, RPAREN = 54, LBRACKET = 55, RBRACKET = 56, 
-    SINGLE_QUOTE = 57, QUESTION = 58, IDENTIFIER = 59, INT_LITERAL = 60, 
-    FLOAT_LITERAL = 61, RUNE_LITERAL = 62, STRING_LITERAL = 63, RAW_STRING_LITERAL = 64, 
-    UNTERMINATED_RUNE_LITERAL = 65, UNTERMINATED_STRING_LITERAL = 66, UNTERMINATED_RAW_STRING_LITERAL = 67, 
-    UNTERMINATED_BLOCK_COMMENT = 68, WS = 69, LINE_COMMENT = 70, BLOCK_COMMENT = 71
+    SCOPE = 19, LET = 20, RETURN = 21, IF = 22, ELSE = 23, FOR = 24, BREAK = 25, 
+    CONTINUE = 26, TRAIT = 27, IMPL = 28, DOUBLE_COLON = 29, ARROW = 30, 
+    FAT_ARROW = 31, LARROW = 32, OR = 33, AND = 34, NE = 35, EQ = 36, GE = 37, 
+    LE = 38, GT = 39, LT = 40, PLUS = 41, MINUS = 42, MUL = 43, DIV = 44, 
+    NOT = 45, AMP = 46, DOT = 47, ASSIGN = 48, COMMA = 49, SEMI = 50, COLON = 51, 
+    LBRACE = 52, RBRACE = 53, LPAREN = 54, RPAREN = 55, LBRACKET = 56, RBRACKET = 57, 
+    SINGLE_QUOTE = 58, QUESTION = 59, IDENTIFIER = 60, INT_LITERAL = 61, 
+    FLOAT_LITERAL = 62, RUNE_LITERAL = 63, STRING_LITERAL = 64, RAW_STRING_LITERAL = 65, 
+    UNTERMINATED_RUNE_LITERAL = 66, UNTERMINATED_STRING_LITERAL = 67, UNTERMINATED_RAW_STRING_LITERAL = 68, 
+    UNTERMINATED_BLOCK_COMMENT = 69, WS = 70, LINE_COMMENT = 71, BLOCK_COMMENT = 72
   };
 
   enum {
     RuleSourceFile = 0, RuleModuleHeader = 1, RuleImplementsHeader = 2, 
     RuleWorkspace = 3, RulePackagesSection = 4, RulePackageRule = 5, RuleImportsSection = 6, 
     RuleImplsSection = 7, RuleFlagsSection = 8, RuleModuleID = 9, RuleFilename = 10, 
-    RuleSources = 11, RuleSource = 12, RuleTraitDecl = 13, RuleTraitMethod = 14, 
-    RuleImplBlock = 15, RuleDeclNoExport = 16, RuleFunctionNoExport = 17, 
-    RuleFunctionArgs = 18, RuleArg = 19, RuleDecl = 20, RuleUnexportedDecl = 21, 
-    RuleDeclNoTerm = 22, RuleTermDecl = 23, RuleTypeDecl = 24, RuleTypeAbstraction = 25, 
-    RuleBoundedTvar = 26, RuleTvar = 27, RuleTraitBound = 28, RuleType_ = 29, 
-    RuleForallType = 30, RuleFunctionType = 31, RulePtrType = 32, RuleAppType = 33, 
-    RulePrimaryType = 34, RuleRegionPtrType = 35, RuleArrayType = 36, RuleStructType = 37, 
-    RuleFields = 38, RuleField = 39, RuleTupleType = 40, RuleTupleTypeArgs = 41, 
-    RuleVariantType = 42, RuleTags = 43, RuleTag = 44, RuleExpression = 45, 
-    RuleExpressionWithoutBlock = 46, RuleExpressionWithBlock = 47, RuleAssignLhs = 48, 
-    RuleAssignTerm = 49, RuleReturnTerm = 50, RuleBreakTerm = 51, RuleContinueTerm = 52, 
-    RuleIfTerm = 53, RuleForTerm = 54, RuleLambdaTerm = 55, RuleMatchTerm = 56, 
-    RuleMatchArms = 57, RuleMatchArm = 58, RuleRegionTerm = 59, RuleBlockExpr = 60, 
-    RuleBlockStatements = 61, RuleStatements = 62, RuleStatement = 63, RuleLetStatement = 64, 
-    RuleExpressionStatement = 65, RuleOperatorExpr = 66, RuleLogicalOrExpr = 67, 
-    RuleLogicalAndExpr = 68, RuleEqualityExpr = 69, RuleComparisonExpr = 70, 
-    RuleAdditiveExpr = 71, RuleMultiplicativeExpr = 72, RuleUnaryExpr = 73, 
-    RuleApplicativeExpr = 74, RuleTypeApplicativeExpr = 75, RuleTypeApplicativeArgs = 76, 
-    RuleBasePrimaryExpr = 77, RulePrimaryExpr = 78, RuleProjectionExpr = 79, 
-    RuleDerefExpr = 80, RuleInjectionExpr = 81, RuleStructExpr = 82, RuleLabelValues = 83, 
-    RuleLabelValue = 84, RuleTupleExpr = 85, RuleTupleExprArgs = 86, RuleVarExpr = 87, 
-    RuleId = 88, RuleIdTokens = 89
+    RuleSources = 11, RuleSource = 12, RuleScopeBlock = 13, RuleTraitDecl = 14, 
+    RuleTraitMethod = 15, RuleImplBlock = 16, RuleDeclNoExport = 17, RuleFunctionNoExport = 18, 
+    RuleFunctionArgs = 19, RuleArg = 20, RuleDecl = 21, RuleUnexportedDecl = 22, 
+    RuleDeclNoTerm = 23, RuleTermDecl = 24, RuleTypeDecl = 25, RuleTypeAbstraction = 26, 
+    RuleBoundedTvar = 27, RuleTvar = 28, RuleTraitBound = 29, RuleType_ = 30, 
+    RuleForallType = 31, RuleFunctionType = 32, RulePtrType = 33, RuleAppType = 34, 
+    RulePrimaryType = 35, RuleRegionPtrType = 36, RuleArrayType = 37, RuleStructType = 38, 
+    RuleFields = 39, RuleField = 40, RuleTupleType = 41, RuleTupleTypeArgs = 42, 
+    RuleVariantType = 43, RuleTags = 44, RuleTag = 45, RuleExpression = 46, 
+    RuleExpressionWithoutBlock = 47, RuleExpressionWithBlock = 48, RuleAssignLhs = 49, 
+    RuleAssignTerm = 50, RuleReturnTerm = 51, RuleBreakTerm = 52, RuleContinueTerm = 53, 
+    RuleIfTerm = 54, RuleForTerm = 55, RuleLambdaTerm = 56, RuleMatchTerm = 57, 
+    RuleMatchArms = 58, RuleMatchArm = 59, RuleRegionTerm = 60, RuleBlockExpr = 61, 
+    RuleBlockStatements = 62, RuleStatements = 63, RuleStatement = 64, RuleLetStatement = 65, 
+    RuleExpressionStatement = 66, RuleOperatorExpr = 67, RuleLogicalOrExpr = 68, 
+    RuleLogicalAndExpr = 69, RuleEqualityExpr = 70, RuleComparisonExpr = 71, 
+    RuleAdditiveExpr = 72, RuleMultiplicativeExpr = 73, RuleUnaryExpr = 74, 
+    RuleApplicativeExpr = 75, RuleTypeApplicativeExpr = 76, RuleTypeApplicativeArgs = 77, 
+    RuleBasePrimaryExpr = 78, RulePrimaryExpr = 79, RuleProjectionExpr = 80, 
+    RuleDerefExpr = 81, RuleInjectionExpr = 82, RuleStructExpr = 83, RuleLabelValues = 84, 
+    RuleLabelValue = 85, RuleTupleExpr = 86, RuleTupleExprArgs = 87, RuleVarExpr = 88, 
+    RuleId = 89, RuleIdTokens = 90
   };
 
   explicit bapelParser(antlr4::TokenStream *input);
@@ -78,6 +78,7 @@ public:
   class FilenameContext;
   class SourcesContext;
   class SourceContext;
+  class ScopeBlockContext;
   class TraitDeclContext;
   class TraitMethodContext;
   class ImplBlockContext;
@@ -382,6 +383,7 @@ public:
     antlr4::tree::TerminalNode *PUB();
     TraitDeclContext *traitDecl();
     ImplBlockContext *implBlock();
+    ScopeBlockContext *scopeBlock();
 
 
     virtual antlrcpp::Any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
@@ -389,6 +391,25 @@ public:
   };
 
   SourceContext* source();
+
+  class  ScopeBlockContext : public antlr4::ParserRuleContext {
+  public:
+    ScopeBlockContext(antlr4::ParserRuleContext *parent, size_t invokingState);
+    virtual size_t getRuleIndex() const override;
+    antlr4::tree::TerminalNode *SCOPE();
+    TypeAbstractionContext *typeAbstraction();
+    antlr4::tree::TerminalNode *LBRACE();
+    antlr4::tree::TerminalNode *RBRACE();
+    FunctionArgsContext *functionArgs();
+    std::vector<SourceContext *> source();
+    SourceContext* source(size_t i);
+
+
+    virtual antlrcpp::Any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
+   
+  };
+
+  ScopeBlockContext* scopeBlock();
 
   class  TraitDeclContext : public antlr4::ParserRuleContext {
   public:

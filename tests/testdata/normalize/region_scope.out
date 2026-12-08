@@ -1,0 +1,135 @@
+module region_scope
+
+imports {
+  bapel.core "bapel/core.bpl"
+  bapel.region "bapel/region.bpl"
+}
+
+importDecls {
+  /* bapel.region:1 */ pub type GlobalMutPtr :: ∗ -> ∗
+  /* bapel.region:1 */ pub type GlobalPtr :: ∗ -> ∗
+  /* bapel.core:1 */ pub type Ptr :: ∗ -> ∗
+  /* bapel.core:1 */ pub type core::AbsPoint
+  /* bapel.core:1 */ pub type core::Point = struct{x: i32, y: i32}
+  /* bapel.core:55-73 */ pub type ErrorCode = variant{ok (), cancelled (), unknown (), invalid_argument (), deadline_exceeded (), not_found (), already_exists (), permission_denied (), resource_exhausted (), failed_precondition (), aborted (), out_of_range (), unimplemented (), internal (), unavailable (), data_loss (), unauthenticated ()}
+  /* bapel.core:11-14 */ pub type Result :: ∗ -> ∗ -> ∗ = fun (t) (fun (e) (variant{ok 't, err 'e}))
+  /* bapel.core:99-101 */ pub trait Error {
+  fn error_code(self: Ptr 'Self) -> ErrorCode
+}
+  /* bapel.region:1 */ pub Global::alloc: forall ['a] 'a -> GlobalMutPtr 'a
+  /* bapel.region:1 */ pub Global::is_oom: () -> bool
+  /* bapel.region:1 */ pub GlobalMutPtr::as_ptr: forall ['a] GlobalMutPtr 'a -> GlobalPtr 'a
+  /* bapel.region:1 */ pub GlobalMutPtr::get: forall ['a] GlobalMutPtr 'a -> 'a
+  /* bapel.region:1 */ pub GlobalMutPtr::is_set: forall ['a] GlobalMutPtr 'a -> bool
+  /* bapel.region:1 */ pub GlobalMutPtr::set: forall ['a] (GlobalMutPtr 'a, 'a) -> ()
+  /* bapel.region:1 */ pub GlobalMutPtr::unset: forall ['a] () -> GlobalMutPtr 'a
+  /* bapel.region:1 */ pub GlobalPtr::get: forall ['a] GlobalPtr 'a -> 'a
+  /* bapel.region:1 */ pub GlobalPtr::is_set: forall ['a] GlobalPtr 'a -> bool
+  /* bapel.region:1 */ pub GlobalPtr::unset: forall ['a] () -> GlobalPtr 'a
+  /* bapel.core:1 */ pub Ptr::get: forall ['a] Ptr 'a -> 'a
+  /* bapel.core:1 */ pub Ptr::mk: forall ['a] 'a -> Ptr 'a
+  /* bapel.core:1 */ pub Ptr::set: forall ['a] (Ptr 'a, 'a) -> ()
+  /* bapel.region:1 */ pub RegionMutPtr::as_ptr: forall ['r, 'a] RegionMutPtr 'r 'a -> RegionPtr 'r 'a
+  /* bapel.region:1 */ pub RegionMutPtr::get: forall ['r, 'a] RegionMutPtr 'r 'a -> 'a
+  /* bapel.region:1 */ pub RegionMutPtr::is_set: forall ['r, 'a] RegionMutPtr 'r 'a -> bool
+  /* bapel.region:1 */ pub RegionMutPtr::set: forall ['r, 'a] (RegionMutPtr 'r 'a, 'a) -> ()
+  /* bapel.region:1 */ pub RegionMutPtr::unset: forall ['r, 'a] () -> RegionMutPtr 'r 'a
+  /* bapel.region:1 */ pub RegionPtr::get: forall ['r, 'a] RegionPtr 'r 'a -> 'a
+  /* bapel.region:1 */ pub RegionPtr::is_set: forall ['r, 'a] RegionPtr 'r 'a -> bool
+  /* bapel.region:1 */ pub RegionPtr::unset: forall ['r, 'a] () -> RegionPtr 'r 'a
+  /* bapel.core:1 */ pub arr::get: forall ['a] (['a, 10], i64) -> 'a
+  /* bapel.core:1 */ pub arr::mk: forall ['a] () -> ['a, 10]
+  /* bapel.core:1 */ pub arr::set: forall ['a] (['a, 10], i64, 'a) -> ()
+  /* bapel.core:1 */ pub core::abs: forall ['a] 'a -> 'a
+  /* bapel.core:1 */ pub core::absPointX: core::AbsPoint -> i32
+  /* bapel.core:1 */ pub core::eprint: forall ['a] 'a -> ()
+  /* bapel.core:1 */ pub core::i16_to_i32: i16 -> i32
+  /* bapel.core:1 */ pub core::i16_to_i64: i16 -> i64
+  /* bapel.core:1 */ pub core::i32_to_i64: i32 -> i64
+  /* bapel.core:1 */ pub core::i64_to_i32: i64 -> i32
+  /* bapel.core:1 */ pub core::i8_to_i32: i8 -> i32
+  /* bapel.core:1 */ pub core::i8_to_i64: i8 -> i64
+  /* bapel.core:1 */ pub core::mkAbsPoint: () -> core::AbsPoint
+  /* bapel.core:1 */ pub core::noopAbsPoint: core::AbsPoint -> ()
+  /* bapel.core:1 */ pub core::noopPoint: core::Point -> ()
+  /* bapel.core:1 */ pub core::print: forall ['a] 'a -> ()
+  /* bapel.core:1 */ pub core::squareRoot: f32 -> f32
+  /* bapel.core:1 */ pub core::time: () -> (i64, i64)
+  /* bapel.core:103-110 */ impl ['t, 'e] Error for Result 't 'e {
+  fn error_code(self: Ptr (Result 't 'e)) -> ErrorCode
+}
+  /* bapel.core:55-73 */ pub impl ErrorCode {
+  fn to_i32(self: Ptr ErrorCode) -> i32
+  fn ok() -> ErrorCode
+  fn cancelled() -> ErrorCode
+  fn unknown() -> ErrorCode
+  fn invalid_argument() -> ErrorCode
+  fn deadline_exceeded() -> ErrorCode
+  fn not_found() -> ErrorCode
+  fn already_exists() -> ErrorCode
+  fn permission_denied() -> ErrorCode
+  fn resource_exhausted() -> ErrorCode
+  fn failed_precondition() -> ErrorCode
+  fn aborted() -> ErrorCode
+  fn out_of_range() -> ErrorCode
+  fn unimplemented() -> ErrorCode
+  fn internal() -> ErrorCode
+  fn unavailable() -> ErrorCode
+  fn data_loss() -> ErrorCode
+  fn unauthenticated() -> ErrorCode
+}
+  /* bapel.core:11-14 */ pub impl ['t, 'e] Result 't 'e {
+  fn is_ok(self: Ptr (Result 't 'e)) -> bool
+  fn is_err(self: Ptr (Result 't 'e)) -> bool
+  fn unwrap_or(self: Ptr (Result 't 'e), default_val: 't) -> 't
+  fn map ['u](self: Ptr (Result 't 'e), func: 't -> 'u) -> Result 'u 'e
+  fn map_err ['f](self: Ptr (Result 't 'e), func: 'e -> 'f) -> Result 't 'f
+  fn and_then ['u](self: Ptr (Result 't 'e), func: 't -> Result 'u 'e) -> Result 'u 'e
+  fn ok(val: 't) -> Result 't 'e
+  fn err(val: 'e) -> Result 't 'e
+}
+}
+
+file "tests/testdata/in/region_scope.in" (base) {
+  imports {
+    /* tests/testdata/in/region_scope.in:4 */bapel.core
+    /* tests/testdata/in/region_scope.in:5 */bapel.region
+  }
+  decls {
+    /* tests/testdata/in/region_scope.in:8-10 */ pub type Node = struct{val: i64}
+    /* tests/testdata/in/region_scope.in:13-18 */ readNode: forall ['r] RegionPtr 'r Node -> i64
+    /* tests/testdata/in/region_scope.in:26-31 */ readWithOffset: forall ['r] (i64, RegionPtr 'r Node) -> i64
+    /* tests/testdata/in/region_scope.in:20-22 */ sumTwo: forall ['r] (RegionPtr 'r Node, RegionPtr 'r Node) -> i64
+    /* tests/testdata/in/region_scope.in:34-42 */ testRegionScope: () -> i64
+  }
+  functions {
+    /* tests/testdata/in/region_scope.in:13-18 */fn readNode['r Region](p: RegionPtr 'r Node) -> i64 {
+  ifelse (! (p.is_set ()), {
+    return 0
+  }, {
+    ()
+  })
+  p.val
+}
+    /* tests/testdata/in/region_scope.in:20-22 */fn sumTwo['r Region](a: RegionPtr 'r Node, b: RegionPtr 'r Node) -> i64 {
+  + (readNode ['r] a, readNode ['r] b)
+}
+    /* tests/testdata/in/region_scope.in:26-31 */fn readWithOffset['r Region](offset: i64, p: RegionPtr 'r Node) -> i64 {
+  ifelse (! (p.is_set ()), {
+    return 0
+  }, {
+    ()
+  })
+  + (p.val, offset)
+}
+    /* tests/testdata/in/region_scope.in:34-42 */fn testRegionScope() -> i64 {
+  region rpc : Global {
+    let a: RegionMutPtr rpc Node = rpc.alloc struct{val = 10}
+    let b: RegionMutPtr rpc Node = rpc.alloc struct{val = 20}
+    let s: i64 = sumTwo [rpc] (a, b)
+    let w: i64 = readWithOffset [rpc] (5, a)
+    + (s, w)
+  }
+}
+  }
+}
