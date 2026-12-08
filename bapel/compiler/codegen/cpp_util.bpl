@@ -94,6 +94,7 @@ pub fn is_cpp_statement(term: &IrTerm) -> bool {
     match_t _ => true,
     return_t _ => true,
     loop_t _ => true,
+    region_t _ => true,
     break_t _ => true,
     continue_t _ => true,
     app_term at => {

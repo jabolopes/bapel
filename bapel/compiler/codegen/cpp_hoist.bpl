@@ -246,6 +246,10 @@ fn hoist_stmt(term: &IrTerm, counter: &i64) -> IrTerm {
       let b: IrTerm = if body.is_null () { IrTerm::new_unit () } else { hoist_stmt (body.get (), counter) };
       IrTerm::new_loop (b, term.typ, term.pos)
     },
+    region_t r => {
+      let b: IrTerm = if r.body.is_null () { IrTerm::new_unit () } else { hoist_stmt (r.body.get (), counter) };
+      IrTerm::new_region (r.name, r.parent, b, term.typ, term.pos)
+    },
     lambda l => {
       let b: IrTerm = if l.body.is_null () { IrTerm::new_unit () } else { hoist_stmt (l.body.get (), counter) };
       IrTerm::new_lambda (l.arg, b, term.typ, term.pos)

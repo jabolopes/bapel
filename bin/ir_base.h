@@ -90,6 +90,10 @@ inline IrKind new_type_kind() {
   return IrKind::mk_type_kind();
 }
 
+inline IrKind new_region_kind() {
+  return IrKind::mk_region_kind();
+}
+
 inline IrKind new_arrow_kind(IrKind left, IrKind right) {
   return IrKind::mk_arrow_kind({
       std::make_shared<IrKind>(std::move(left)),

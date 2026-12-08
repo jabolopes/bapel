@@ -850,6 +850,9 @@ pub fn print_term(p: &CppPrinter, term: &IrTerm) -> () {
       print_term (p, body.get ());
       p.last_term <- old_last;
     },
+    region_t r => {
+      print_term (p, r.body.get ());
+    },
     break_t _ => {
       p.write "break;";
     },

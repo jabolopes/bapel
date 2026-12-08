@@ -7,6 +7,7 @@ imports {
 
 pub type IrKind = variant {
   type_kind (),
+  region_kind (),
   arrow_kind struct {
     left: SharedPtr IrKind,
     right: SharedPtr IrKind
@@ -16,6 +17,10 @@ pub type IrKind = variant {
 impl IrKind {
   fn new_type() -> IrKind {
     variant { IrKind type_kind = () }
+  }
+
+  fn new_region() -> IrKind {
+    variant { IrKind region_kind = () }
   }
 
   fn new_arrow(l: IrKind, r: IrKind) -> IrKind {
@@ -34,6 +39,13 @@ impl IrKind {
     }
   }
 
+  fn is_region_kind(k: &Self) -> bool {
+    match *k {
+      region_kind _ => true,
+      _ => false
+    }
+  }
+
   fn is_arrow_kind(k: &Self) -> bool {
     match *k {
       arrow_kind a => true,
@@ -48,6 +60,7 @@ impl IrKind {
   fn to_string(k: &Self) -> String {
     match *k {
       type_kind u => String::from_view "*",
+      region_kind _ => String::from_view "Region",
       arrow_kind a => {
         let s: String = String::from_view "";
         if (a.left.get()).is_arrow_kind() {
@@ -70,6 +83,7 @@ impl IrKind {
   fn to_bpl_string(k: &Self) -> String {
     match *k {
       type_kind _ => String::from_view "∗",
+      region_kind _ => String::from_view "Region",
       arrow_kind a => {
         let s: String = String::from_view "";
         if (a.left.get()).is_arrow_kind() {
@@ -94,6 +108,10 @@ pub fn ir_kind_equals(a: &IrKind, b: &IrKind) -> bool {
   match *a {
     type_kind u => match *b {
       type_kind v => true,
+      _ => false
+    },
+    region_kind _ => match *b {
+      region_kind _ => true,
       _ => false
     },
     arrow_kind ka => match *b {

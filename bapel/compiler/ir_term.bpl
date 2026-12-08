@@ -61,6 +61,11 @@ pub type IrTermData ['e] = variant {
   break_t (),
   continue_t (),
   try_t SharedPtr 'e,
+  region_t struct {
+    name: String,
+    parent: String,
+    body: SharedPtr 'e
+  },
   struct_t Vector (LabelValue 'e),
   tuple_t Vector 'e,
   type_abs struct {
@@ -470,6 +475,16 @@ impl IrTerm {
         out.append (es.view ());
         out.append ")?";
         out
+      },
+      region_t r => {
+        let out: String = String::from_view "region ";
+        out.append (r.name.view ());
+        out.append " : ";
+        out.append (r.parent.view ());
+        out.append " ";
+        let bs: String = IrTerm::to_string (r.body.get ());
+        out.append (bs.view ());
+        out
       }
     };
     if self.typ.has_value () {
@@ -489,6 +504,20 @@ impl IrTerm {
     struct {
       data = variant {
         (IrTermData IrTerm) loop_t = SharedPtr::make_shared [IrTerm] body
+      },
+      typ = typ,
+      pos = pos
+    }
+  }
+
+  fn new_region(name: String, parent: String, body: IrTerm, typ: Optional IrType, pos: Pos) -> IrTerm {
+    struct {
+      data = variant {
+        (IrTermData IrTerm) region_t = struct {
+          name = name,
+          parent = parent,
+          body = SharedPtr::make_shared [IrTerm] body
+        }
       },
       typ = typ,
       pos = pos
@@ -757,6 +786,18 @@ impl IrTerm {
         out.append ")?";
         out
       },
+      region_t r => {
+        let out: String = String::from_view "region ";
+        out.append (r.name.view ());
+        out.append " : ";
+        out.append (r.parent.view ());
+        out.append " ";
+        if !(r.body.is_null ()) {
+          let bs: String = IrTerm::to_bpl_string (r.body.get ());
+          out.append (bs.view ());
+        }
+        out
+      },
       struct_t vals => {
         let out: String = String::from_view "struct{";
         let n: i64 = vals.size ();
@@ -962,6 +1003,13 @@ pub fn ir_substitute_type_in_term(term: &IrTerm, source: &IrType, target: &IrTyp
     },
     loop_t b => variant {
       (IrTermData IrTerm) loop_t = sub_term_ptr (&b, source, target)
+    },
+    region_t r => variant {
+      (IrTermData IrTerm) region_t = struct {
+        name = r.name,
+        parent = r.parent,
+        body = sub_term_ptr (&r.body, source, target)
+      }
     },
     struct_t vals => {
       let new_vals: Vector (LabelValue IrTerm) = Vector::mk [LabelValue IrTerm] ();

@@ -533,6 +533,10 @@ fn typecheck_term_impl(
       typecheck_term_res (ctx, expect_returns, body.get ())?;
       Result::ok [Context, String] (*ctx)
     },
+    region_t r => {
+      typecheck_term_res (ctx, expect_returns, r.body.get ())?;
+      Result::ok [Context, String] (*ctx)
+    },
     break_t _ => Result::ok [Context, String] (*ctx),
     continue_t _ => Result::ok [Context, String] (*ctx),
     struct_t values => {

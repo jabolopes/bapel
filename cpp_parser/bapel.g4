@@ -19,7 +19,7 @@ importsSection: IMPORTS LBRACE moduleID+ RBRACE;
 implsSection: IMPLS LBRACE filename+ RBRACE;
 flagsSection: FLAGS LBRACE filename+ RBRACE;
 
-moduleID: IDENTIFIER (DOT IDENTIFIER)*;
+moduleID: (IDENTIFIER | REGION) (DOT (IDENTIFIER | REGION))*;
 filename: STRING_LITERAL;
 
 // Source
@@ -96,10 +96,13 @@ primaryType: arrayType
            | structType
            | tupleType
            | variantType
+           | regionPtrType
            | SINGLE_QUOTE IDENTIFIER
            | id
            | LPAREN type_ RPAREN
            ;
+
+regionPtrType: (SINGLE_QUOTE IDENTIFIER | IDENTIFIER) DOT IDENTIFIER;
 
 arrayType: LBRACKET type_ COMMA INT_LITERAL RBRACKET
          | LBRACKET type_ RBRACKET
@@ -136,6 +139,7 @@ expressionWithBlock: blockExpr
                    | forTerm
                    | lambdaTerm
                    | matchTerm
+                   | regionTerm
                    ;
 
 assignLhs: id (DOT (IDENTIFIER | INT_LITERAL))*
@@ -163,6 +167,8 @@ matchArms: matchArm (COMMA matchArm)*;
 matchArm: id IDENTIFIER FAT_ARROW expression
         | IDENTIFIER FAT_ARROW expression
         ;
+
+regionTerm: REGION IDENTIFIER COLON IDENTIFIER blockExpr;
 
 blockExpr: LBRACE blockStatements RBRACE;
 blockStatements: statements expressionWithoutBlock?
@@ -289,6 +295,7 @@ FORALL: 'forall';
 STRUCT: 'struct';
 VARIANT: 'variant';
 MATCH: 'match';
+REGION: 'region';
 LET: 'let';
 RETURN: 'return';
 IF: 'if';

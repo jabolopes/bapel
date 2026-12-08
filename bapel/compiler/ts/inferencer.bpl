@@ -792,6 +792,17 @@ fn infer_term_impl(
       let out: IrTerm = IrTerm::new_loop (rb.0, Optional::make_optional [IrType] unit_t, pos);
       infer_ok (out, *ctx)
     },
+    region_t r => {
+      let rb: (IrTerm, Context) = infer_term_res (ctx, state, expect_returns, r.body.get (), false, expect_type)?;
+      let out_typ: Optional IrType = rb.0.typ;
+      if out_typ.has_value () {
+        let bt: IrType = out_typ.get_value ();
+        unify (ctx, state, evar, &bt);
+        ()
+      }
+      let out: IrTerm = IrTerm::new_region (r.name, r.parent, rb.0, out_typ, pos);
+      infer_ok (out, *ctx)
+    },
     break_t _ => {
       let unit_t: IrType = IrType::new_unit ();
       unify (ctx, state, evar, &unit_t);

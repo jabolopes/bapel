@@ -250,10 +250,13 @@ public:
 
   antlrcpp::Any visitModuleID(bapelParser::ModuleIDContext *ctx) override {
     std::string name;
-    auto identifiers = ctx->IDENTIFIER();
-    for (size_t i = 0; i < identifiers.size(); ++i) {
-      if (i > 0) name += ir::ModuleIDSeparator;
-      name += identifiers[i]->getText();
+    bool first = true;
+    for (auto* child : ctx->children) {
+      std::string text = child->getText();
+      if (text == ".") continue;
+      if (!first) name += ir::ModuleIDSeparator;
+      first = false;
+      name += text;
     }
     return ir::new_module_id(name, pos_from_context(filename_, ctx));
   }
@@ -412,7 +415,14 @@ public:
   antlrcpp::Any visitBoundedTvar(bapelParser::BoundedTvarContext *ctx) override {
     ir::TypeParam tvar = ctx->tvar()->accept(this).as<ir::TypeParam>();
     if (ctx->traitBound()) {
-      tvar.bounds = ctx->traitBound()->accept(this).as<std::vector<ir::IrType>>();
+      auto raw_bounds = ctx->traitBound()->accept(this).as<std::vector<ir::IrType>>();
+      for (auto& b : raw_bounds) {
+        if (ir::type_to_string(b) == "Region") {
+          tvar.kind = ir::new_region_kind();
+        } else {
+          tvar.bounds.push_back(std::move(b));
+        }
+      }
     }
     return tvar;
   }
@@ -488,6 +498,7 @@ public:
     if (ctx->structType()) return ctx->structType()->accept(this);
     if (ctx->tupleType()) return ctx->tupleType()->accept(this);
     if (ctx->variantType()) return ctx->variantType()->accept(this);
+    if (ctx->regionPtrType()) return ctx->regionPtrType()->accept(this);
     if (ctx->SINGLE_QUOTE()) {
       antlr4::Token* id_token = ctx->IDENTIFIER()->getSymbol();
       ID id = new_id(id_token->getText(), pos_from_token(filename_, id_token));
@@ -502,6 +513,21 @@ public:
       return typ;
     }
     return ctx->type_()->accept(this);
+  }
+
+  antlrcpp::Any visitRegionPtrType(bapelParser::RegionPtrTypeContext *ctx) override {
+    Pos pos = pos_from_context(filename_, ctx);
+    auto ids = ctx->IDENTIFIER();
+    std::string reg_name = ids[0]->getText();
+    std::string ptr_kind = ids[1]->getText();
+    ir::IrType reg_type = ctx->SINGLE_QUOTE() ? ir::new_var_type(reg_name) : ir::new_name_type(reg_name);
+    reg_type.pos = pos;
+    std::string ctor_name = (ptr_kind == "MutPtr") ? "RegionMutPtr" : "RegionPtr";
+    ir::IrType ctor_type = ir::new_name_type(ctor_name);
+    ctor_type.pos = pos;
+    ir::IrType res = ir::new_app_type(std::move(ctor_type), std::move(reg_type));
+    res.pos = pos;
+    return res;
   }
 
   antlrcpp::Any visitArrayType(bapelParser::ArrayTypeContext *ctx) override {
@@ -604,7 +630,8 @@ public:
     if (ctx->ifTerm()) return ctx->ifTerm()->accept(this);
     if (ctx->forTerm()) return ctx->forTerm()->accept(this);
     if (ctx->lambdaTerm()) return ctx->lambdaTerm()->accept(this);
-    return ctx->matchTerm()->accept(this);
+    if (ctx->matchTerm()) return ctx->matchTerm()->accept(this);
+    return ctx->regionTerm()->accept(this);
   }
 
   antlrcpp::Any visitAssignLhs(bapelParser::AssignLhsContext *ctx) override {
@@ -724,6 +751,14 @@ public:
     }
     arm.body = std::make_shared<Expr>(std::move(body));
     return arm;
+  }
+
+  antlrcpp::Any visitRegionTerm(bapelParser::RegionTermContext *ctx) override {
+    auto ids = ctx->IDENTIFIER();
+    std::string name = ids[0]->getText();
+    std::string parent = ids[1]->getText();
+    Expr body = ctx->blockExpr()->accept(this).as<Expr>();
+    return new_region_expr(pos_from_context(filename_, ctx), std::move(name), std::move(parent), std::move(body));
   }
 
   antlrcpp::Any visitBlockExpr(bapelParser::BlockExprContext *ctx) override {

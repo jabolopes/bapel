@@ -163,6 +163,10 @@ public:
     return visitChildren(ctx);
   }
 
+  virtual antlrcpp::Any visitRegionPtrType(bapelParser::RegionPtrTypeContext *ctx) override {
+    return visitChildren(ctx);
+  }
+
   virtual antlrcpp::Any visitArrayType(bapelParser::ArrayTypeContext *ctx) override {
     return visitChildren(ctx);
   }
@@ -252,6 +256,10 @@ public:
   }
 
   virtual antlrcpp::Any visitMatchArm(bapelParser::MatchArmContext *ctx) override {
+    return visitChildren(ctx);
+  }
+
+  virtual antlrcpp::Any visitRegionTerm(bapelParser::RegionTermContext *ctx) override {
     return visitChildren(ctx);
   }
 

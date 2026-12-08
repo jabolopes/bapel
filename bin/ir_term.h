@@ -108,4 +108,8 @@ inline IrTerm new_try_term(IrTerm expr) {
   return ::inherents::IrTerm::new_try(std::move(expr), std::nullopt, Pos{});
 }
 
+inline IrTerm new_region_term(std::string name, std::string parent, IrTerm body) {
+  return ::inherents::IrTerm::new_region(std::move(name), std::move(parent), std::move(body), std::nullopt, Pos{});
+}
+
 } // namespace ir

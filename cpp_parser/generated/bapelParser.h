@@ -14,17 +14,17 @@ public:
   enum {
     WORKSPACE = 1, PACKAGES = 2, PREFIX = 3, MODULE = 4, IMPLEMENTS = 5, 
     IMPORTS = 6, IMPLS = 7, FLAGS = 8, IN = 9, PUB = 10, DECL = 11, FN = 12, 
-    TYPE = 13, FORALL = 14, STRUCT = 15, VARIANT = 16, MATCH = 17, LET = 18, 
-    RETURN = 19, IF = 20, ELSE = 21, FOR = 22, BREAK = 23, CONTINUE = 24, 
-    TRAIT = 25, IMPL = 26, DOUBLE_COLON = 27, ARROW = 28, FAT_ARROW = 29, 
-    LARROW = 30, OR = 31, AND = 32, NE = 33, EQ = 34, GE = 35, LE = 36, 
-    GT = 37, LT = 38, PLUS = 39, MINUS = 40, MUL = 41, DIV = 42, NOT = 43, 
-    AMP = 44, DOT = 45, ASSIGN = 46, COMMA = 47, SEMI = 48, COLON = 49, 
-    LBRACE = 50, RBRACE = 51, LPAREN = 52, RPAREN = 53, LBRACKET = 54, RBRACKET = 55, 
-    SINGLE_QUOTE = 56, QUESTION = 57, IDENTIFIER = 58, INT_LITERAL = 59, 
-    FLOAT_LITERAL = 60, RUNE_LITERAL = 61, STRING_LITERAL = 62, RAW_STRING_LITERAL = 63, 
-    UNTERMINATED_RUNE_LITERAL = 64, UNTERMINATED_STRING_LITERAL = 65, UNTERMINATED_RAW_STRING_LITERAL = 66, 
-    UNTERMINATED_BLOCK_COMMENT = 67, WS = 68, LINE_COMMENT = 69, BLOCK_COMMENT = 70
+    TYPE = 13, FORALL = 14, STRUCT = 15, VARIANT = 16, MATCH = 17, REGION = 18, 
+    LET = 19, RETURN = 20, IF = 21, ELSE = 22, FOR = 23, BREAK = 24, CONTINUE = 25, 
+    TRAIT = 26, IMPL = 27, DOUBLE_COLON = 28, ARROW = 29, FAT_ARROW = 30, 
+    LARROW = 31, OR = 32, AND = 33, NE = 34, EQ = 35, GE = 36, LE = 37, 
+    GT = 38, LT = 39, PLUS = 40, MINUS = 41, MUL = 42, DIV = 43, NOT = 44, 
+    AMP = 45, DOT = 46, ASSIGN = 47, COMMA = 48, SEMI = 49, COLON = 50, 
+    LBRACE = 51, RBRACE = 52, LPAREN = 53, RPAREN = 54, LBRACKET = 55, RBRACKET = 56, 
+    SINGLE_QUOTE = 57, QUESTION = 58, IDENTIFIER = 59, INT_LITERAL = 60, 
+    FLOAT_LITERAL = 61, RUNE_LITERAL = 62, STRING_LITERAL = 63, RAW_STRING_LITERAL = 64, 
+    UNTERMINATED_RUNE_LITERAL = 65, UNTERMINATED_STRING_LITERAL = 66, UNTERMINATED_RAW_STRING_LITERAL = 67, 
+    UNTERMINATED_BLOCK_COMMENT = 68, WS = 69, LINE_COMMENT = 70, BLOCK_COMMENT = 71
   };
 
   enum {
@@ -37,21 +37,22 @@ public:
     RuleDeclNoTerm = 22, RuleTermDecl = 23, RuleTypeDecl = 24, RuleTypeAbstraction = 25, 
     RuleBoundedTvar = 26, RuleTvar = 27, RuleTraitBound = 28, RuleType_ = 29, 
     RuleForallType = 30, RuleFunctionType = 31, RulePtrType = 32, RuleAppType = 33, 
-    RulePrimaryType = 34, RuleArrayType = 35, RuleStructType = 36, RuleFields = 37, 
-    RuleField = 38, RuleTupleType = 39, RuleTupleTypeArgs = 40, RuleVariantType = 41, 
-    RuleTags = 42, RuleTag = 43, RuleExpression = 44, RuleExpressionWithoutBlock = 45, 
-    RuleExpressionWithBlock = 46, RuleAssignLhs = 47, RuleAssignTerm = 48, 
-    RuleReturnTerm = 49, RuleBreakTerm = 50, RuleContinueTerm = 51, RuleIfTerm = 52, 
-    RuleForTerm = 53, RuleLambdaTerm = 54, RuleMatchTerm = 55, RuleMatchArms = 56, 
-    RuleMatchArm = 57, RuleBlockExpr = 58, RuleBlockStatements = 59, RuleStatements = 60, 
-    RuleStatement = 61, RuleLetStatement = 62, RuleExpressionStatement = 63, 
-    RuleOperatorExpr = 64, RuleLogicalOrExpr = 65, RuleLogicalAndExpr = 66, 
-    RuleEqualityExpr = 67, RuleComparisonExpr = 68, RuleAdditiveExpr = 69, 
-    RuleMultiplicativeExpr = 70, RuleUnaryExpr = 71, RuleApplicativeExpr = 72, 
-    RuleTypeApplicativeExpr = 73, RuleTypeApplicativeArgs = 74, RuleBasePrimaryExpr = 75, 
-    RulePrimaryExpr = 76, RuleProjectionExpr = 77, RuleDerefExpr = 78, RuleInjectionExpr = 79, 
-    RuleStructExpr = 80, RuleLabelValues = 81, RuleLabelValue = 82, RuleTupleExpr = 83, 
-    RuleTupleExprArgs = 84, RuleVarExpr = 85, RuleId = 86, RuleIdTokens = 87
+    RulePrimaryType = 34, RuleRegionPtrType = 35, RuleArrayType = 36, RuleStructType = 37, 
+    RuleFields = 38, RuleField = 39, RuleTupleType = 40, RuleTupleTypeArgs = 41, 
+    RuleVariantType = 42, RuleTags = 43, RuleTag = 44, RuleExpression = 45, 
+    RuleExpressionWithoutBlock = 46, RuleExpressionWithBlock = 47, RuleAssignLhs = 48, 
+    RuleAssignTerm = 49, RuleReturnTerm = 50, RuleBreakTerm = 51, RuleContinueTerm = 52, 
+    RuleIfTerm = 53, RuleForTerm = 54, RuleLambdaTerm = 55, RuleMatchTerm = 56, 
+    RuleMatchArms = 57, RuleMatchArm = 58, RuleRegionTerm = 59, RuleBlockExpr = 60, 
+    RuleBlockStatements = 61, RuleStatements = 62, RuleStatement = 63, RuleLetStatement = 64, 
+    RuleExpressionStatement = 65, RuleOperatorExpr = 66, RuleLogicalOrExpr = 67, 
+    RuleLogicalAndExpr = 68, RuleEqualityExpr = 69, RuleComparisonExpr = 70, 
+    RuleAdditiveExpr = 71, RuleMultiplicativeExpr = 72, RuleUnaryExpr = 73, 
+    RuleApplicativeExpr = 74, RuleTypeApplicativeExpr = 75, RuleTypeApplicativeArgs = 76, 
+    RuleBasePrimaryExpr = 77, RulePrimaryExpr = 78, RuleProjectionExpr = 79, 
+    RuleDerefExpr = 80, RuleInjectionExpr = 81, RuleStructExpr = 82, RuleLabelValues = 83, 
+    RuleLabelValue = 84, RuleTupleExpr = 85, RuleTupleExprArgs = 86, RuleVarExpr = 87, 
+    RuleId = 88, RuleIdTokens = 89
   };
 
   explicit bapelParser(antlr4::TokenStream *input);
@@ -99,6 +100,7 @@ public:
   class PtrTypeContext;
   class AppTypeContext;
   class PrimaryTypeContext;
+  class RegionPtrTypeContext;
   class ArrayTypeContext;
   class StructTypeContext;
   class FieldsContext;
@@ -122,6 +124,7 @@ public:
   class MatchTermContext;
   class MatchArmsContext;
   class MatchArmContext;
+  class RegionTermContext;
   class BlockExprContext;
   class BlockStatementsContext;
   class StatementsContext;
@@ -331,6 +334,8 @@ public:
     virtual size_t getRuleIndex() const override;
     std::vector<antlr4::tree::TerminalNode *> IDENTIFIER();
     antlr4::tree::TerminalNode* IDENTIFIER(size_t i);
+    std::vector<antlr4::tree::TerminalNode *> REGION();
+    antlr4::tree::TerminalNode* REGION(size_t i);
     std::vector<antlr4::tree::TerminalNode *> DOT();
     antlr4::tree::TerminalNode* DOT(size_t i);
 
@@ -753,6 +758,7 @@ public:
     StructTypeContext *structType();
     TupleTypeContext *tupleType();
     VariantTypeContext *variantType();
+    RegionPtrTypeContext *regionPtrType();
     antlr4::tree::TerminalNode *SINGLE_QUOTE();
     antlr4::tree::TerminalNode *IDENTIFIER();
     IdContext *id();
@@ -766,6 +772,22 @@ public:
   };
 
   PrimaryTypeContext* primaryType();
+
+  class  RegionPtrTypeContext : public antlr4::ParserRuleContext {
+  public:
+    RegionPtrTypeContext(antlr4::ParserRuleContext *parent, size_t invokingState);
+    virtual size_t getRuleIndex() const override;
+    antlr4::tree::TerminalNode *DOT();
+    std::vector<antlr4::tree::TerminalNode *> IDENTIFIER();
+    antlr4::tree::TerminalNode* IDENTIFIER(size_t i);
+    antlr4::tree::TerminalNode *SINGLE_QUOTE();
+
+
+    virtual antlrcpp::Any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
+   
+  };
+
+  RegionPtrTypeContext* regionPtrType();
 
   class  ArrayTypeContext : public antlr4::ParserRuleContext {
   public:
@@ -951,6 +973,7 @@ public:
     ForTermContext *forTerm();
     LambdaTermContext *lambdaTerm();
     MatchTermContext *matchTerm();
+    RegionTermContext *regionTerm();
 
 
     virtual antlrcpp::Any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
@@ -1136,6 +1159,23 @@ public:
   };
 
   MatchArmContext* matchArm();
+
+  class  RegionTermContext : public antlr4::ParserRuleContext {
+  public:
+    RegionTermContext(antlr4::ParserRuleContext *parent, size_t invokingState);
+    virtual size_t getRuleIndex() const override;
+    antlr4::tree::TerminalNode *REGION();
+    std::vector<antlr4::tree::TerminalNode *> IDENTIFIER();
+    antlr4::tree::TerminalNode* IDENTIFIER(size_t i);
+    antlr4::tree::TerminalNode *COLON();
+    BlockExprContext *blockExpr();
+
+
+    virtual antlrcpp::Any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
+   
+  };
+
+  RegionTermContext* regionTerm();
 
   class  BlockExprContext : public antlr4::ParserRuleContext {
   public:

@@ -111,6 +111,13 @@ inline ir::IrTerm desugar_expr(const Expr& expr) {
       }
       break;
 
+    case ExprCase::RegionExpr:
+      if (expr.region_data) {
+        ir::IrTerm body = expr.region_data->body ? desugar_expr(*expr.region_data->body) : ir::IrTerm{};
+        res = ir::new_region_term(expr.region_data->name, expr.region_data->parent, std::move(body));
+      }
+      break;
+
     case ExprCase::InjectionExpr:
       if (expr.injection_data) {
         ir::IrTerm val = expr.injection_data->expr ? desugar_expr(*expr.injection_data->expr) : ir::IrTerm{};

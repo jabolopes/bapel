@@ -93,6 +93,8 @@ public:
 
     virtual antlrcpp::Any visitPrimaryType(bapelParser::PrimaryTypeContext *context) = 0;
 
+    virtual antlrcpp::Any visitRegionPtrType(bapelParser::RegionPtrTypeContext *context) = 0;
+
     virtual antlrcpp::Any visitArrayType(bapelParser::ArrayTypeContext *context) = 0;
 
     virtual antlrcpp::Any visitStructType(bapelParser::StructTypeContext *context) = 0;
@@ -138,6 +140,8 @@ public:
     virtual antlrcpp::Any visitMatchArms(bapelParser::MatchArmsContext *context) = 0;
 
     virtual antlrcpp::Any visitMatchArm(bapelParser::MatchArmContext *context) = 0;
+
+    virtual antlrcpp::Any visitRegionTerm(bapelParser::RegionTermContext *context) = 0;
 
     virtual antlrcpp::Any visitBlockExpr(bapelParser::BlockExprContext *context) = 0;
 

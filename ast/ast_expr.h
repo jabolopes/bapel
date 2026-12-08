@@ -30,6 +30,7 @@ enum class ExprCase {
   BreakExpr = 17,
   ContinueExpr = 18,
   TryExpr = 19,
+  RegionExpr = 20,
 };
 
 struct Expr;
@@ -109,6 +110,12 @@ struct TryData {
   std::shared_ptr<Expr> expr;
 };
 
+struct RegionData {
+  std::string name;
+  std::string parent;
+  std::shared_ptr<Expr> body;
+};
+
 struct StructData {
   std::vector<LabelValue> values;
 };
@@ -152,6 +159,7 @@ struct Expr {
   std::shared_ptr<VarData> var_data;
   std::shared_ptr<ForData> for_data;
   std::shared_ptr<TryData> try_data;
+  std::shared_ptr<RegionData> region_data;
 
   bool is(ExprCase c) const { return case_val == c; }
 
@@ -306,6 +314,12 @@ struct Expr {
           ss << for_data->condition->to_string(with_pos) << " ";
         }
         ss << (for_data->body ? for_data->body->to_string(with_pos) : "");
+        break;
+      }
+      case ExprCase::RegionExpr: {
+        if (!region_data) return "";
+        ss << "region " << region_data->name << " : " << region_data->parent << " "
+           << (region_data->body ? region_data->body->to_string(with_pos) : "");
         break;
       }
     }
@@ -523,6 +537,18 @@ inline Expr new_try_expr(Pos pos, Expr expr) {
   e.case_val = ExprCase::TryExpr;
   e.pos = pos;
   e.try_data = std::make_shared<TryData>(TryData{std::make_shared<Expr>(std::move(expr))});
+  return e;
+}
+
+inline Expr new_region_expr(Pos pos, std::string name, std::string parent, Expr body) {
+  Expr e;
+  e.case_val = ExprCase::RegionExpr;
+  e.pos = pos;
+  e.region_data = std::make_shared<RegionData>(RegionData{
+      std::move(name),
+      std::move(parent),
+      std::make_shared<Expr>(std::move(body)),
+  });
   return e;
 }
 

@@ -882,7 +882,8 @@ pub fn equals_named_type_vec(a: &Vector (NamedType IrType), b: &Vector (NamedTyp
 pub fn count_type_vars(kind: &IrKind) -> i64 {
   match *kind {
     arrow_kind ak => 1 + count_type_vars (ak.right.get ()),
-    type_kind _ => 0
+    type_kind _ => 0,
+    region_kind _ => 0
   }
 }
 
