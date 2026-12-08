@@ -48,21 +48,41 @@ fn is_mode_source(mode: &PrinterMode) -> bool {
   }
 }
 
+fn non_region_lambda_vars(typ: &IrType) -> Vector String {
+  let out: Vector String = Vector::mk [String] ();
+  let cur: IrType = *typ;
+  let running: bool = true;
+  for running {
+    match cur.data {
+      lambda_t l => {
+        if !(l.kind.is_region_kind ()) {
+          out.push_back l.var;
+        }
+        cur <- *(l.body.get ());
+      },
+      _ => { running <- false; }
+    }
+  }
+  out
+}
+
 pub fn print_alias_decl(p: &CppPrinter, id: &String, typ: &IrType, tvars: &Vector String) -> () {
   match typ.data {
     lambda_t _ => {
-      let lvars: Vector String = typ.lambda_vars ();
-      p.write "template <";
+      let lvars: Vector String = non_region_lambda_vars typ;
       let n: i64 = lvars.size ();
-      let i: i64 = 0;
-      for i < n {
-        if i > 0 { p.write ", "; }
-        p.write "typename ";
-        let tv: String = lvars.get i;
-        p.write_str (&tv);
-        i <- i + 1;
+      if n > 0 {
+        p.write "template <";
+        let i: i64 = 0;
+        for i < n {
+          if i > 0 { p.write ", "; }
+          p.write "typename ";
+          let tv: String = lvars.get i;
+          p.write_str (&tv);
+          i <- i + 1;
+        }
+        p.write "> ";
       }
-      p.write "> ";
       let body: IrType = typ.lambda_body ();
       print_alias_decl (p, id, &body, &lvars);
     },
@@ -199,18 +219,21 @@ pub fn print_decl(p: &CppPrinter, d: &IrDecl) -> () {
       let base_id: String = ns_res.1;
       match ad.typ.data {
         lambda_t _ => {
-          let tvars: Vector String = ad.typ.lambda_vars ();
-          p.write "template <";
+          let tvars: Vector String = non_region_lambda_vars (&(ad.typ));
           let n: i64 = tvars.size ();
-          let i: i64 = 0;
-          for i < n {
-            if i > 0 { p.write ", "; }
-            p.write "typename ";
-            let tv: String = tvars.get i;
-            p.write_str (&tv);
-            i <- i + 1;
+          if n > 0 {
+            p.write "template <";
+            let i: i64 = 0;
+            for i < n {
+              if i > 0 { p.write ", "; }
+              p.write "typename ";
+              let tv: String = tvars.get i;
+              p.write_str (&tv);
+              i <- i + 1;
+            }
+            p.write "> ";
           }
-          p.write "> struct ";
+          p.write "struct ";
           p.write_str (&base_id);
         },
         _ => {
@@ -514,7 +537,17 @@ pub fn print_trait_impl(p: &CppPrinter, ti: &IrTraitImpl) -> () {
   if is_mode_public (&m) && !exported { return (); }
   if is_mode_private (&m) && exported { return (); }
 
-  let tps: Vector (TypeParam IrType) = ti.type_params;
+  let tps_raw: Vector (TypeParam IrType) = ti.type_params;
+  let tps: Vector (TypeParam IrType) = Vector::mk [TypeParam IrType] ();
+  let raw_n: i64 = tps_raw.size ();
+  let ri: i64 = 0;
+  for ri < raw_n {
+    let tp: TypeParam IrType = tps_raw.get ri;
+    if !(tp.kind.is_region_kind ()) {
+      tps.push_back tp;
+    }
+    ri <- ri + 1;
+  }
   let tn: i64 = tps.size ();
   let methods: Vector IrFunction = ti.methods;
 

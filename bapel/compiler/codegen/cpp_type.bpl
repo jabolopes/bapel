@@ -177,6 +177,65 @@ fn try_print_generic_struct_in_list(
   matched
 }
 
+fn filter_non_region_type_app_args(
+  p: &CppPrinter,
+  fun_bn: &String,
+  args: &Vector IrType
+) -> Vector IrType {
+  let n: i64 = args.size ();
+  if fun_bn.empty () || n == 0 {
+    return *args;
+  }
+  let opt_d: Optional IrDecl = p.find_decl fun_bn;
+  if !(opt_d.has_value ()) {
+    return *args;
+  }
+  let d: IrDecl = opt_d.get_value ();
+  let out: Vector IrType = Vector::mk [IrType] ();
+  match d.data {
+    alias_decl ad => {
+      let cur: IrType = ad.typ;
+      let i: i64 = 0;
+      for i < n {
+        let is_reg: bool = match cur.data {
+          lambda_t l => {
+            let r: bool = l.kind.is_region_kind ();
+            cur <- *(l.body.get ());
+            r
+          },
+          _ => false
+        };
+        if !is_reg {
+          out.push_back (args.get i);
+        }
+        i <- i + 1;
+      }
+      return out;
+    },
+    name_decl nd => {
+      let cur_k: IrKind = nd.kind;
+      let i: i64 = 0;
+      for i < n {
+        let is_reg: bool = match cur_k {
+          arrow_kind ak => {
+            let lk: &IrKind = ak.left.get ();
+            let r: bool = lk.is_region_kind ();
+            cur_k <- *(ak.right.get ());
+            r
+          },
+          _ => false
+        };
+        if !is_reg {
+          out.push_back (args.get i);
+        }
+        i <- i + 1;
+      }
+      return out;
+    },
+    _ => *args
+  }
+}
+
 pub fn print_type(p: &CppPrinter, typ: &IrType) -> () {
   if p.auto_type {
     p.write "auto";
@@ -205,19 +264,22 @@ pub fn print_type(p: &CppPrinter, typ: &IrType) -> () {
         return ();
       }
       print_type (p, &fun);
-      let old_pos: Position = p.position;
-      p.position <- variant { Position bind_position = () };
-      p.write "<";
-      let n: i64 = args.size ();
-      let i: i64 = 0;
-      for i < n {
-        if i > 0 { p.write ", "; }
-        let a: IrType = args.get i;
-        print_type (p, &a);
-        i <- i + 1;
+      let filtered: Vector IrType = filter_non_region_type_app_args (p, &fun_bn, &args);
+      let n: i64 = filtered.size ();
+      if n > 0 {
+        let old_pos: Position = p.position;
+        p.position <- variant { Position bind_position = () };
+        p.write "<";
+        let i: i64 = 0;
+        for i < n {
+          if i > 0 { p.write ", "; }
+          let a: IrType = filtered.get i;
+          print_type (p, &a);
+          i <- i + 1;
+        }
+        p.write ">";
+        p.position <- old_pos;
       }
-      p.write ">";
-      p.position <- old_pos;
     },
     array_t arr => {
       p.write "std::array<";
