@@ -17,6 +17,14 @@ importDecls {
   /* bapel.region:1 */ pub GlobalPtr::get: forall ['a] GlobalPtr 'a -> 'a
   /* bapel.region:1 */ pub GlobalPtr::is_set: forall ['a] GlobalPtr 'a -> bool
   /* bapel.region:1 */ pub GlobalPtr::unset: forall ['a] () -> GlobalPtr 'a
+  /* bapel.region:1 */ pub RegionMutPtr::as_ptr: forall ['r, 'a] RegionMutPtr 'r 'a -> RegionPtr 'r 'a
+  /* bapel.region:1 */ pub RegionMutPtr::get: forall ['r, 'a] RegionMutPtr 'r 'a -> 'a
+  /* bapel.region:1 */ pub RegionMutPtr::is_set: forall ['r, 'a] RegionMutPtr 'r 'a -> bool
+  /* bapel.region:1 */ pub RegionMutPtr::set: forall ['r, 'a] (RegionMutPtr 'r 'a, 'a) -> ()
+  /* bapel.region:1 */ pub RegionMutPtr::unset: forall ['r, 'a] () -> RegionMutPtr 'r 'a
+  /* bapel.region:1 */ pub RegionPtr::get: forall ['r, 'a] RegionPtr 'r 'a -> 'a
+  /* bapel.region:1 */ pub RegionPtr::is_set: forall ['r, 'a] RegionPtr 'r 'a -> bool
+  /* bapel.region:1 */ pub RegionPtr::unset: forall ['r, 'a] () -> RegionPtr 'r 'a
 }
 
 decls {
@@ -25,6 +33,7 @@ decls {
   /* tests/testdata/in/region_lattice.in:11-13 */ acceptGlobal: RegionPtr Global Node -> ()
   /* tests/testdata/in/region_lattice.in:19-37 */ testCovariantPtr: (RegionPtr Static Node, RegionPtr Global Node, RegionMutPtr Global Node) -> ()
   /* tests/testdata/in/region_lattice.in:39-43 */ testNonEscapingReturn: RegionPtr Global Node -> RegionPtr Global Node
+  /* tests/testdata/in/region_lattice.in:45-53 */ testRegionPtrOps: forall ['r] (RegionPtr 'r Node, RegionMutPtr 'r Node) -> i64
 }
 
 functions {
@@ -55,4 +64,17 @@ functions {
     gp:(RegionPtr Global Node)
   }:(RegionPtr Global Node):(RegionPtr Global Node)
 }:(RegionPtr Global Node)
+  /* tests/testdata/in/region_lattice.in:45-53 */fn testRegionPtrOps['r Region](rp: RegionPtr 'r Node, rmp: RegionMutPtr 'r Node) -> i64 {
+  ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [()]):((bool, (), ()) -> ()) ((!:(bool -> bool) ((((RegionPtr::is_set:(forall ['a, 'b] RegionPtr 'a 'b -> bool) ['r]):(forall ['a] RegionPtr 'r 'a -> bool) [Node]):(RegionPtr 'r Node -> bool) rp:(RegionPtr 'r Node)):bool)):bool, {
+    (return (0:(forall ['a] 'a) [i64]):i64):()
+  }:(), {
+    ():()
+  }:()):(bool, (), ())):()
+  ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [()]):((bool, (), ()) -> ()) ((((RegionMutPtr::is_set:(forall ['a, 'b] RegionMutPtr 'a 'b -> bool) ['r]):(forall ['a] RegionMutPtr 'r 'a -> bool) [Node]):(RegionMutPtr 'r Node -> bool) rmp:(RegionMutPtr 'r Node)):bool, {
+    (((((RegionMutPtr::get:(forall ['r, 'a] RegionMutPtr 'r 'a -> 'a) ['r]):(forall ['a] RegionMutPtr 'r 'a -> 'a) [Node]):(RegionMutPtr 'r Node -> Node) rmp:(RegionMutPtr 'r Node)):Node.val):i64 <- (99:(forall ['a] 'a) [i64]):i64):()
+  }:(), {
+    ():()
+  }:()):(bool, (), ())):()
+  ((((RegionPtr::get:(forall ['r, 'a] RegionPtr 'r 'a -> 'a) ['r]):(forall ['a] RegionPtr 'r 'a -> 'a) [Node]):(RegionPtr 'r Node -> Node) rp:(RegionPtr 'r Node)):Node.val):i64
+}:i64
 }

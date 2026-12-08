@@ -29,6 +29,14 @@ importDecls {
   /* bapel.core:1 */ pub Ptr::get: forall ['a] Ptr 'a -> 'a
   /* bapel.core:1 */ pub Ptr::mk: forall ['a] 'a -> Ptr 'a
   /* bapel.core:1 */ pub Ptr::set: forall ['a] (Ptr 'a, 'a) -> ()
+  /* bapel.region:1 */ pub RegionMutPtr::as_ptr: forall ['r, 'a] RegionMutPtr 'r 'a -> RegionPtr 'r 'a
+  /* bapel.region:1 */ pub RegionMutPtr::get: forall ['r, 'a] RegionMutPtr 'r 'a -> 'a
+  /* bapel.region:1 */ pub RegionMutPtr::is_set: forall ['r, 'a] RegionMutPtr 'r 'a -> bool
+  /* bapel.region:1 */ pub RegionMutPtr::set: forall ['r, 'a] (RegionMutPtr 'r 'a, 'a) -> ()
+  /* bapel.region:1 */ pub RegionMutPtr::unset: forall ['r, 'a] () -> RegionMutPtr 'r 'a
+  /* bapel.region:1 */ pub RegionPtr::get: forall ['r, 'a] RegionPtr 'r 'a -> 'a
+  /* bapel.region:1 */ pub RegionPtr::is_set: forall ['r, 'a] RegionPtr 'r 'a -> bool
+  /* bapel.region:1 */ pub RegionPtr::unset: forall ['r, 'a] () -> RegionPtr 'r 'a
   /* bapel.core:1 */ pub arr::get: forall ['a] (['a, 10], i64) -> 'a
   /* bapel.core:1 */ pub arr::mk: forall ['a] () -> ['a, 10]
   /* bapel.core:1 */ pub arr::set: forall ['a] (['a, 10], i64, 'a) -> ()

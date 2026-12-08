@@ -355,3 +355,36 @@ struct GlobalMutPtr {
   static inline ::GlobalPtr<A> as_ptr(::GlobalMutPtr<A> p) { return p; }
 };
 }  // namespace inherents
+
+// @bpl: pub RegionPtr::unset: forall ['r: Region, 'a] () -> 'r.Ptr 'a
+// @bpl: pub RegionPtr::is_set: forall ['r: Region, 'a] 'r.Ptr 'a -> bool
+// @bpl: pub RegionPtr::get: forall ['r: Region, 'a] 'r.Ptr 'a -> 'a
+namespace RegionPtr {
+template <typename A>
+inline const A* unset() { return nullptr; }
+template <typename A>
+inline bool is_set(const A* p) { return p != nullptr; }
+template <typename A>
+inline const A& get(const A* p) { return *p; }
+}  // namespace RegionPtr
+
+// @bpl: pub RegionMutPtr::unset: forall ['r: Region, 'a] () -> 'r.MutPtr 'a
+// @bpl: pub RegionMutPtr::is_set: forall ['r: Region, 'a] 'r.MutPtr 'a -> bool
+// @bpl: pub RegionMutPtr::get: forall ['r: Region, 'a] 'r.MutPtr 'a -> 'a
+// @bpl: pub RegionMutPtr::set: forall ['r: Region, 'a] ('r.MutPtr 'a, 'a) -> ()
+// @bpl: pub RegionMutPtr::as_ptr: forall ['r: Region, 'a] 'r.MutPtr 'a -> 'r.Ptr 'a
+namespace RegionMutPtr {
+template <typename A>
+inline A* unset() { return nullptr; }
+template <typename A>
+inline bool is_set(A* p) { return p != nullptr; }
+template <typename A>
+inline A& get(A* p) { return *p; }
+template <typename A>
+inline std::monostate set(A* p, A val) {
+  *p = std::move(val);
+  return std::monostate();
+}
+template <typename A>
+inline const A* as_ptr(A* p) { return p; }
+}  // namespace RegionMutPtr

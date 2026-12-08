@@ -37,3 +37,17 @@ in "tests/testdata/in/region_lattice.in" in lines 39-43 fn testNonEscapingReturn
   gp
 }
 }
+
+in "tests/testdata/in/region_lattice.in" in lines 45-53 fn testRegionPtrOps ['r](rp: RegionPtr 'r Node, rmp: RegionMutPtr 'r Node) -> i64 {
+  ifelse (! (rp.is_set ()), {
+  return 0
+}, {
+  ()
+})
+  ifelse (rmp.is_set (), {
+  rmp.val <- 99
+}, {
+  ()
+})
+  rp.val
+}

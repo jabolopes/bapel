@@ -17,6 +17,14 @@ importDecls {
   /* bapel.region:1 */ pub GlobalPtr::get: forall ['a] GlobalPtr 'a -> 'a
   /* bapel.region:1 */ pub GlobalPtr::is_set: forall ['a] GlobalPtr 'a -> bool
   /* bapel.region:1 */ pub GlobalPtr::unset: forall ['a] () -> GlobalPtr 'a
+  /* bapel.region:1 */ pub RegionMutPtr::as_ptr: forall ['r, 'a] RegionMutPtr 'r 'a -> RegionPtr 'r 'a
+  /* bapel.region:1 */ pub RegionMutPtr::get: forall ['r, 'a] RegionMutPtr 'r 'a -> 'a
+  /* bapel.region:1 */ pub RegionMutPtr::is_set: forall ['r, 'a] RegionMutPtr 'r 'a -> bool
+  /* bapel.region:1 */ pub RegionMutPtr::set: forall ['r, 'a] (RegionMutPtr 'r 'a, 'a) -> ()
+  /* bapel.region:1 */ pub RegionMutPtr::unset: forall ['r, 'a] () -> RegionMutPtr 'r 'a
+  /* bapel.region:1 */ pub RegionPtr::get: forall ['r, 'a] RegionPtr 'r 'a -> 'a
+  /* bapel.region:1 */ pub RegionPtr::is_set: forall ['r, 'a] RegionPtr 'r 'a -> bool
+  /* bapel.region:1 */ pub RegionPtr::unset: forall ['r, 'a] () -> RegionPtr 'r 'a
 }
 
 file "tests/testdata/in/region_lattice.in" (base) {
@@ -29,6 +37,7 @@ file "tests/testdata/in/region_lattice.in" (base) {
     /* tests/testdata/in/region_lattice.in:11-13 */ acceptGlobal: RegionPtr Global Node -> ()
     /* tests/testdata/in/region_lattice.in:19-37 */ testCovariantPtr: (RegionPtr Static Node, RegionPtr Global Node, RegionMutPtr Global Node) -> ()
     /* tests/testdata/in/region_lattice.in:39-43 */ testNonEscapingReturn: RegionPtr Global Node -> RegionPtr Global Node
+    /* tests/testdata/in/region_lattice.in:45-53 */ testRegionPtrOps: forall ['r] (RegionPtr 'r Node, RegionMutPtr 'r Node) -> i64
   }
   functions {
     /* tests/testdata/in/region_lattice.in:11-13 */fn acceptGlobal(p: RegionPtr Global Node) -> () {
@@ -57,6 +66,19 @@ file "tests/testdata/in/region_lattice.in" (base) {
   region rpc : Global {
     gp
   }
+}
+    /* tests/testdata/in/region_lattice.in:45-53 */fn testRegionPtrOps['r Region](rp: RegionPtr 'r Node, rmp: RegionMutPtr 'r Node) -> i64 {
+  ifelse (! (rp.is_set ()), {
+    return 0
+  }, {
+    ()
+  })
+  ifelse (rmp.is_set (), {
+    rmp.val <- 99
+  }, {
+    ()
+  })
+  rp.val
 }
   }
 }

@@ -123,6 +123,62 @@ fn wrap_ptr_get(cur_term: IrTerm, inner: IrType, pos: Pos) -> IrTerm {
   IrTerm::new_app_term (app_ty_term, cur_term, Optional::make_optional [IrType] inner, pos)
 }
 
+fn unwrap_region_ptr_inner(t: &IrType) -> (i64, IrType, IrType) {
+  let unit_t: IrType = IrType::new_unit ();
+  match t.data {
+    app_t outer => {
+      let inner_fun: &IrType = outer.fun.get ();
+      let elem: IrType = *(outer.arg.get ());
+      match inner_fun.data {
+        app_t inner_app => {
+          let ctor: &IrType = inner_app.fun.get ();
+          let reg: IrType = *(inner_app.arg.get ());
+          let bn: String = ctor.base_name ();
+          if bn.view () == "RegionPtr" { return (1, reg, elem); }
+          if bn.view () == "RegionMutPtr" { return (2, reg, elem); }
+          (0, unit_t, unit_t)
+        },
+        _ => (0, unit_t, unit_t)
+      }
+    },
+    _ => (0, unit_t, unit_t)
+  }
+}
+
+fn wrap_region_ptr_get(cur_term: IrTerm, kind_id: i64, reg: IrType, inner: IrType, pos: Pos) -> IrTerm {
+  let ctor_name: String = if kind_id == 1 { String::from_view "RegionPtr" } else { String::from_view "RegionMutPtr" };
+  let fn_name: String = if kind_id == 1 { String::from_view "RegionPtr::get" } else { String::from_view "RegionMutPtr::get" };
+  let r_var: IrType = IrType::new_var (String::from_view "r");
+  let a_var: IrType = IrType::new_var (String::from_view "a");
+  let rptr_ra: IrType = IrType::new_app (IrType::new_app (IrType::new_name ctor_name, r_var), a_var);
+  let tp_r: TypeParam IrType = struct {
+    var = String::from_view "r",
+    kind = IrKind::new_region (),
+    bounds = Vector::mk [IrType] ()
+  };
+  let tp_a: TypeParam IrType = struct {
+    var = String::from_view "a",
+    kind = IrKind::new_type (),
+    bounds = Vector::mk [IrType] ()
+  };
+  let fn_ty: IrType = IrType::new_forall (
+    tp_r,
+    IrType::new_forall (tp_a, IrType::new_fun (rptr_ra, IrType::new_var (String::from_view "a")))
+  );
+  let rptr_reg_a: IrType = IrType::new_app (IrType::new_app (IrType::new_name ctor_name, reg), IrType::new_var (String::from_view "a"));
+  let inst1_ty: IrType = IrType::new_forall (tp_a, IrType::new_fun (rptr_reg_a, IrType::new_var (String::from_view "a")));
+  let rptr_reg_inner: IrType = IrType::new_app (IrType::new_app (IrType::new_name ctor_name, reg), inner);
+  let inst2_ty: IrType = IrType::new_fun (rptr_reg_inner, inner);
+  let var_term: IrTerm = struct {
+    data = variant { (IrTermData IrTerm) var_t = fn_name },
+    typ = Optional::make_optional [IrType] fn_ty,
+    pos = pos
+  };
+  let app1: IrTerm = IrTerm::new_app_type (var_term, reg, Optional::make_optional [IrType] inst1_ty, pos);
+  let app2: IrTerm = IrTerm::new_app_type (app1, inner, Optional::make_optional [IrType] inst2_ty, pos);
+  IrTerm::new_app_term (app2, cur_term, Optional::make_optional [IrType] inner, pos)
+}
+
 fn strip_forall(typ: &IrType) -> IrType {
   let cur: IrType = *typ;
   let looping: bool = true;
@@ -695,11 +751,18 @@ fn infer_term_impl(
       let deref_type: IrType = obj_type;
       for {
         let opt_inner: Optional IrType = unwrap_ptr_inner (&deref_type);
-        if !(opt_inner.has_value ()) { break; }
-        let inner: IrType = opt_inner.get_value ();
-        cur_term <- wrap_ptr_get (cur_term, inner, pos);
-        cur_raw <- state.solve_type (&inner);
-        deref_type <- reduce_and_predicate_type (ctx, &cur_raw);
+        if opt_inner.has_value () {
+          let inner: IrType = opt_inner.get_value ();
+          cur_term <- wrap_ptr_get (cur_term, inner, pos);
+          cur_raw <- state.solve_type (&inner);
+          deref_type <- reduce_and_predicate_type (ctx, &cur_raw);
+        } else {
+          let r_inner: (i64, IrType, IrType) = unwrap_region_ptr_inner (&deref_type);
+          if r_inner.0 == 0 { break; }
+          cur_term <- wrap_region_ptr_get (cur_term, r_inner.0, r_inner.1, r_inner.2, pos);
+          cur_raw <- state.solve_type (&(r_inner.2));
+          deref_type <- reduce_and_predicate_type (ctx, &cur_raw);
+        }
       }
       let opt_red: Optional IrType = Optional::make_optional [IrType] deref_type;
 

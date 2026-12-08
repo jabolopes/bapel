@@ -41,3 +41,13 @@ fn testNonEscapingReturn(gp: Global.Ptr Node) -> Global.Ptr Node {
     gp
   }
 }
+
+fn testRegionPtrOps ['r: Region](rp: 'r.Ptr Node, rmp: 'r.MutPtr Node) -> i64 {
+  if !(rp.is_set ()) {
+    return 0;
+  }
+  if rmp.is_set () {
+    rmp.val <- 99;
+  }
+  rp.val
+}
