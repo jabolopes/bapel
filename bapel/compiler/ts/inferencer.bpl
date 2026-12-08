@@ -298,6 +298,97 @@ fn infer_term_impl(
       if is_proj {
         match fun_ptr.data {
           projection proj => {
+            // Check for region operations: r.alloc val, r.is_oom (), r.defer fn
+            let proj_term_ptr: &IrTerm = proj.term.get ();
+            let reg_var_name: String = match proj_term_ptr.data {
+              var_t vn => vn,
+              _ => String::from_view ""
+            };
+            if !(reg_var_name.empty ()) && ctx.is_region_in_scope (&reg_var_name) {
+              let lv: StringView = proj.label.view ();
+              if lv == "alloc" {
+                let elem_expect: Optional IrType = none_t;
+                if expect_type.has_value () {
+                  let et: IrType = expect_type.get_value ();
+                  let r_exp: (i64, IrType, IrType) = unwrap_region_ptr_inner (&et);
+                  if r_exp.0 != 0 {
+                    elem_expect <- Optional::make_optional [IrType] r_exp.2;
+                  }
+                }
+                let ra: (IrTerm, Context) = infer_term_res (
+                  ctx, state, expect_returns, c.arg.get (), false, &elem_expect
+                )?;
+                let val_term: IrTerm = ra.0;
+                let val_ty: IrType = if val_term.typ.has_value () { val_term.typ.get_value () } else { IrType::new_unit () };
+                let reg_ty: IrType = IrType::new_name reg_var_name;
+                let out_ty: IrType = IrType::new_app (
+                  IrType::new_app (IrType::new_name (String::from_view "RegionMutPtr"), reg_ty),
+                  val_ty
+                );
+                unify (ctx, state, evar, &out_ty);
+                let fn_name: String = String::from_view "__region_alloc_";
+                fn_name.append (reg_var_name.view ());
+                let tp_a: TypeParam IrType = struct {
+                  var = String::from_view "a",
+                  kind = IrKind::new_type (),
+                  bounds = Vector::mk [IrType] ()
+                };
+                let a_var: IrType = IrType::new_var (String::from_view "a");
+                let rmut_a: IrType = IrType::new_app (
+                  IrType::new_app (IrType::new_name (String::from_view "RegionMutPtr"), IrType::new_name reg_var_name),
+                  a_var
+                );
+                let poly_ty: IrType = IrType::new_forall (tp_a, IrType::new_fun (IrType::new_var (String::from_view "a"), rmut_a));
+                let inst_ty: IrType = IrType::new_fun (val_ty, out_ty);
+                let var_t_node: IrTerm = struct {
+                  data = variant { (IrTermData IrTerm) var_t = fn_name },
+                  typ = Optional::make_optional [IrType] poly_ty,
+                  pos = pos
+                };
+                let app_ty_node: IrTerm = IrTerm::new_app_type (var_t_node, val_ty, Optional::make_optional [IrType] inst_ty, pos);
+                let out: IrTerm = IrTerm::new_app_term (app_ty_node, val_term, Optional::make_optional [IrType] out_ty, pos);
+                return infer_ok (out, *ctx);
+              }
+              if lv == "is_oom" {
+                let unit_t: IrType = IrType::new_unit ();
+                let opt_unit: Optional IrType = Optional::make_optional [IrType] unit_t;
+                let ra: (IrTerm, Context) = infer_term_res (
+                  ctx, state, expect_returns, c.arg.get (), false, &opt_unit
+                )?;
+                let bool_t: IrType = IrType::new_name (String::from_view "bool");
+                unify (ctx, state, evar, &bool_t);
+                let fn_name: String = String::from_view "__region_is_oom_";
+                fn_name.append (reg_var_name.view ());
+                let fn_ty: IrType = IrType::new_fun (unit_t, bool_t);
+                let var_t_node: IrTerm = struct {
+                  data = variant { (IrTermData IrTerm) var_t = fn_name },
+                  typ = Optional::make_optional [IrType] fn_ty,
+                  pos = pos
+                };
+                let out: IrTerm = IrTerm::new_app_term (var_t_node, ra.0, Optional::make_optional [IrType] bool_t, pos);
+                return infer_ok (out, *ctx);
+              }
+              if lv == "defer" {
+                let unit_t: IrType = IrType::new_unit ();
+                let cb_ty: IrType = IrType::new_fun (unit_t, unit_t);
+                let opt_cb: Optional IrType = Optional::make_optional [IrType] cb_ty;
+                let ra: (IrTerm, Context) = infer_term_res (
+                  ctx, state, expect_returns, c.arg.get (), false, &opt_cb
+                )?;
+                let bool_t: IrType = IrType::new_name (String::from_view "bool");
+                unify (ctx, state, evar, &bool_t);
+                let fn_name: String = String::from_view "__region_defer_";
+                fn_name.append (reg_var_name.view ());
+                let fn_ty: IrType = IrType::new_fun (cb_ty, bool_t);
+                let var_t_node: IrTerm = struct {
+                  data = variant { (IrTermData IrTerm) var_t = fn_name },
+                  typ = Optional::make_optional [IrType] fn_ty,
+                  pos = pos
+                };
+                let out: IrTerm = IrTerm::new_app_term (var_t_node, ra.0, Optional::make_optional [IrType] bool_t, pos);
+                return infer_ok (out, *ctx);
+              }
+            }
             let rp: (IrTerm, Context) = infer_term_res (
               ctx, state, expect_returns, proj.term.get (), false, &none_t
             )?;

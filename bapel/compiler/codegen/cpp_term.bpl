@@ -175,6 +175,51 @@ pub fn print_app_term_term(p: &CppPrinter, term: &IrTerm) -> () {
   match id.data {
     var_t vname => {
       let vv: StringView = vname.view ();
+      if vv.starts_with "__region_alloc_" {
+        let rname: StringView = vv.substr (15, vv.size () - 15);
+        if rname == "Global" {
+          p.write "bapel::global_region().try_alloc<";
+        } else {
+          p.write "__reg_";
+          p.write rname;
+          p.write ".try_alloc<";
+        }
+        print_types_bind (p, &types);
+        p.write ">(";
+        let old_last: bool = p.last_term;
+        p.last_term <- false;
+        print_term (p, &arg);
+        p.last_term <- old_last;
+        p.write ")";
+        return ();
+      }
+      if vv.starts_with "__region_is_oom_" {
+        let rname: StringView = vv.substr (16, vv.size () - 16);
+        if rname == "Global" {
+          p.write "bapel::global_region().is_oom()";
+        } else {
+          p.write "__reg_";
+          p.write rname;
+          p.write ".is_oom()";
+        }
+        return ();
+      }
+      if vv.starts_with "__region_defer_" {
+        let rname: StringView = vv.substr (15, vv.size () - 15);
+        if rname == "Global" {
+          p.write "bapel::global_region().defer(";
+        } else {
+          p.write "__reg_";
+          p.write rname;
+          p.write ".defer(";
+        }
+        let old_last: bool = p.last_term;
+        p.last_term <- false;
+        print_term (p, &arg);
+        p.last_term <- old_last;
+        p.write ")";
+        return ();
+      }
       if vv == "ifthen" {
         match arg.data {
           tuple_t elems => {

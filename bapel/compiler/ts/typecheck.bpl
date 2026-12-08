@@ -587,6 +587,10 @@ fn typecheck_term_impl(
       Result::ok [Context, String] (*ctx)
     },
     var_t id => {
+      let idv: StringView = id.view ();
+      if idv.starts_with "__region_alloc_" || idv.starts_with "__region_is_oom_" || idv.starts_with "__region_defer_" {
+        return Result::ok [Context, String] (*ctx);
+      }
       let opt_t: Optional IrType = ctx.lookup_term (&id);
       if opt_t.has_value () {
         if term.typ.has_value () {

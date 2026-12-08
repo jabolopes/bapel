@@ -212,3 +212,10 @@ Global (Dynamic)                        // Entire `bpl` process
    * Once all compiler `.bpl` files use `r.Ptr<T>` / `r.MutPtr<T>`, run `make bootstrap` and verify zero `SharedPtr` usage remains in `bapel/compiler/`.
 5. **Migrate Compiler Collections & Bindings:**
    * Replace `bapel.stl` containers (`Vector`, `String`, `UnorderedMap`) in `bapel/compiler/` with region-native `Vec 'r 't`, `String 'r`, `StringBuilder 'r`, `Map 'r 'k 'v` (explicit `.clone_into r`, no implicit deep-copy constructors), and adopt `let` / `let&` / `let!` so place reads and in-place mutations are zero-copy by default.
+
+---
+
+## 7. Technical Debt (Resolve Before Merging / Marking Complete)
+
+1. **Eliminate synthetic `__region_alloc_<r>` / `__region_is_oom_<r>` / `__region_defer_<r>` names:** Currently `inferencer.bpl` encodes the region name in a magic `var_t` string prefix, which `typecheck.bpl` and `cpp_term.bpl` special-case via `starts_with`. Replace with either first-class region handle FFI calls (`Region::alloc [r, T] (r, val)`) or a dedicated `region_op_t` IR node.
+2. **Region-only polymorphic functions in headers:** Functions whose *only* type parameters are `Region`-kinded (e.g. `fn readNode ['r: Region](p: 'r.Ptr Node) -> i64`) have their template parameters erased in C++20, so `cpp_decl.bpl` should emit their definitions in `.cc` (or mark them `inline`) rather than placing non-template definitions in `_private.h`.

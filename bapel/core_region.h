@@ -85,6 +85,13 @@ struct Region {
     }
   }
 
+  template <typename T>
+  T* try_alloc(T val) {
+    void* mem = try_alloc_raw(sizeof(T), alignof(T));
+    if (!mem) return nullptr;
+    return new (mem) T(std::move(val));
+  }
+
   template <typename T, typename... Args>
   T* try_alloc(Args&&... args) {
     void* mem = try_alloc_raw(sizeof(T), alignof(T));
