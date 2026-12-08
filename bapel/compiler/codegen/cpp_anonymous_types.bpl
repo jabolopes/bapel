@@ -7,6 +7,61 @@ imports {
   bapel.compiler.ir
 }
 
+fn collect_region_vars(typ: &IrType, out: &Set String) -> () {
+  match typ.data {
+    app_t a => {
+      let fun: IrType = typ.app_fun ();
+      let args: Vector IrType = typ.app_args ();
+      let bn: String = fun.base_name ();
+      if (bn.view () == "RegionPtr" || bn.view () == "RegionMutPtr" || bn.view () == "RegionHandle") && args.size () >= 1 {
+        let r0: IrType = args.get 0;
+        match r0.data {
+          var_t rv => { out.insert rv; () },
+          _ => ()
+        }
+      }
+      collect_region_vars (a.fun.as_raw (), out);
+      collect_region_vars (a.arg.as_raw (), out);
+    },
+    array_t arr => collect_region_vars (arr.elem.as_raw (), out),
+    fun_t f => {
+      collect_region_vars (f.arg.as_raw (), out);
+      collect_region_vars (f.ret.as_raw (), out);
+    },
+    forall_t fa => collect_region_vars (fa.body.as_raw (), out),
+    lambda_t l => collect_region_vars (l.body.as_raw (), out),
+    mu_t m => collect_region_vars (m.body.as_raw (), out),
+    struct_t fields => {
+      let n: i64 = fields.size ();
+      let i: i64 = 0;
+      for i < n {
+        let f: NamedType IrType = fields.get i;
+        collect_region_vars (f.typ.as_raw (), out);
+        i <- i + 1;
+      }
+    },
+    tuple_t elems => {
+      let n: i64 = elems.size ();
+      let i: i64 = 0;
+      for i < n {
+        let e: IrType = elems.get i;
+        collect_region_vars (&e, out);
+        i <- i + 1;
+      }
+    },
+    variant_t tags => {
+      let n: i64 = tags.size ();
+      let i: i64 = 0;
+      for i < n {
+        let tag: NamedType IrType = tags.get i;
+        collect_region_vars (tag.typ.as_raw (), out);
+        i <- i + 1;
+      }
+    },
+    _ => ()
+  }
+}
+
 pub fn gen_name_type(
   typ: IrType,
   export_flag: bool,
@@ -16,6 +71,8 @@ pub fn gen_name_type(
   let free_set: Set String = Set::mk [String] ();
   typ.collect_free_vars (&bound, &free_set);
   let free_vars: Vector String = free_set.values ();
+  let reg_vars: Set String = Set::mk [String] ();
+  collect_region_vars (&typ, &reg_vars);
 
   let decl_type: IrType = typ;
   let decl_kind: IrKind = IrKind::new_type ();
@@ -23,8 +80,9 @@ pub fn gen_name_type(
   let i: i64 = n - 1;
   for i >= 0 {
     let fv: String = free_vars.get i;
-    decl_type <- IrType::new_lambda (fv, IrKind::new_type (), decl_type);
-    decl_kind <- IrKind::new_arrow (IrKind::new_type (), decl_kind);
+    let fk: IrKind = if reg_vars.contains (&fv) { IrKind::new_region () } else { IrKind::new_type () };
+    decl_type <- IrType::new_lambda (fv, fk, decl_type);
+    decl_kind <- IrKind::new_arrow (fk, decl_kind);
     i <- i - 1;
   }
 
