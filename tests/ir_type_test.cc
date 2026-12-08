@@ -47,16 +47,16 @@ TEST(IrTypeTest, Formatting) {
   // Struct types
   {
     std::vector<ir::StructField> fields = {
-        {"x", std::make_shared<ir::IrType>(ir::new_name_type("i32"))},
-        {"y", std::make_shared<ir::IrType>(ir::new_name_type("i32"))}};
+        {"x", Global::alloc<ir::IrType>(ir::new_name_type("i32"))},
+        {"y", Global::alloc<ir::IrType>(ir::new_name_type("i32"))}};
     EXPECT_EQ(ir::type_to_string(ir::new_struct_type(std::move(fields))), "struct{x: i32, y: i32}");
   }
 
   // Variant types
   {
     std::vector<ir::VariantTag> tags = {
-        {"none", std::make_shared<ir::IrType>(ir::new_tuple_type({}))},
-        {"some", std::make_shared<ir::IrType>(ir::new_name_type("i64"))}};
+        {"none", Global::alloc<ir::IrType>(ir::new_tuple_type({}))},
+        {"some", Global::alloc<ir::IrType>(ir::new_name_type("i64"))}};
     EXPECT_EQ(ir::type_to_string(ir::new_variant_type(std::move(tags))), "variant{none (), some i64}");
   }
 

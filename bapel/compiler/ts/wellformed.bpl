@@ -2,6 +2,7 @@ implements bapel.compiler.ts
 
 imports {
   bapel.core
+  bapel.region
   bapel.stl
   bapel.compiler.ir
 }
@@ -29,10 +30,10 @@ scope ['r: Region] {
 fn is_wellformed_type_res(ctx: &Context 'r, t: &IrType) -> Result () String {
   match t.data {
     app_t a => {
-      is_wellformed_type_res (ctx, a.fun.get ())?;
-      is_wellformed_type_res (ctx, a.arg.get ())
+      is_wellformed_type_res (ctx, a.fun.as_raw ())?;
+      is_wellformed_type_res (ctx, a.arg.as_raw ())
     },
-    array_t arr => is_wellformed_type_res (ctx, arr.elem.get ()),
+    array_t arr => is_wellformed_type_res (ctx, arr.elem.as_raw ()),
     exist_var_t _ => Result::ok [(), String] (),
     forall_t _ => {
       let res: (Context 'r, TypeParam IrType, IrType) = ctx.add_fresh_type t;
@@ -41,8 +42,8 @@ fn is_wellformed_type_res(ctx: &Context 'r, t: &IrType) -> Result () String {
       is_wellformed_type_res (&new_ctx, &body)
     },
     fun_t f => {
-      is_wellformed_type_res (ctx, f.arg.get ())?;
-      is_wellformed_type_res (ctx, f.ret.get ())
+      is_wellformed_type_res (ctx, f.arg.as_raw ())?;
+      is_wellformed_type_res (ctx, f.ret.as_raw ())
     },
     lambda_t _ => {
       let res: (Context 'r, TypeParam IrType, IrType) = ctx.add_fresh_type t;
@@ -54,7 +55,7 @@ fn is_wellformed_type_res(ctx: &Context 'r, t: &IrType) -> Result () String {
       if !(m.kind.is_type_kind ()) {
         return Result::err [(), String] (String::from_view "recursive mu type must have kind *");
       }
-      let body_ptr: &IrType = m.body.get ();
+      let body_ptr: &IrType = m.body.as_raw ();
       match body_ptr.data {
         var_t v => {
           if v == m.var {
@@ -99,7 +100,7 @@ fn is_wellformed_type_res(ctx: &Context 'r, t: &IrType) -> Result () String {
       let j: i64 = 0;
       for j < n {
         let f: NamedType IrType = fields.get j;
-        is_wellformed_type_res (ctx, f.typ.get ())?;
+        is_wellformed_type_res (ctx, f.typ.as_raw ())?;
         j <- j + 1;
       }
       Result::ok [(), String] ()
@@ -133,7 +134,7 @@ fn is_wellformed_type_res(ctx: &Context 'r, t: &IrType) -> Result () String {
       let j: i64 = 0;
       for j < n {
         let tag: NamedType IrType = tags.get j;
-        is_wellformed_type_res (ctx, tag.typ.get ())?;
+        is_wellformed_type_res (ctx, tag.typ.as_raw ())?;
         j <- j + 1;
       }
       Result::ok [(), String] ()

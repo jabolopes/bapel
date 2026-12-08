@@ -2,6 +2,7 @@ implements bapel.compiler.comp
 
 imports {
   bapel.core
+  bapel.region
   bapel.stl
   bapel.compiler.ir
 }
@@ -149,7 +150,7 @@ pub fn comp_synthesize_variant_constructors(
           match curr.data {
             lambda_t lt => {
               tps.push_back (struct { var = lt.var, kind = lt.kind, bounds = Vector::mk [IrType] () });
-              curr <- *(lt.body.get ());
+              curr <- *(lt.body.as_raw ());
             },
             _ => {
               peeling <- false;
@@ -190,7 +191,7 @@ pub fn comp_synthesize_variant_constructors(
             let tag_i: i64 = 0;
             for tag_i < tag_n {
               let tag: NamedType IrType = tags.get tag_i;
-              let tag_typ: IrType = *(tag.typ.get ());
+              let tag_typ: IrType = *(tag.typ.as_raw ());
               if !is_anon_struct_type (&tag_typ) && !has_method_name (&new_methods, &tag.id) {
                 let args: Vector FunctionArg = Vector::mk [FunctionArg] ();
                 let val_term: IrTerm = match tag_typ.data {
@@ -284,7 +285,7 @@ pub fn comp_synthesize_query_variant_constructors(decls: &Vector IrDecl) -> Vect
             match curr.data {
               lambda_t lt => {
                 tps.push_back (struct { var = lt.var, kind = lt.kind, bounds = Vector::mk [IrType] () });
-                curr <- *(lt.body.get ());
+                curr <- *(lt.body.as_raw ());
               },
               _ => {
                 peeling <- false;
@@ -332,7 +333,7 @@ pub fn comp_synthesize_query_variant_constructors(decls: &Vector IrDecl) -> Vect
               let tag_i: i64 = 0;
               for tag_i < tag_n {
                 let tag: NamedType IrType = tags.get tag_i;
-                let tag_typ: IrType = *(tag.typ.get ());
+                let tag_typ: IrType = *(tag.typ.as_raw ());
                 if !is_anon_struct_type (&tag_typ) && !has_sig_name (&new_sigs, &tag.id) {
                   let args: Vector FunctionArg = Vector::mk [FunctionArg] ();
                   match tag_typ.data {

@@ -12,9 +12,9 @@ scope ['r: Region] {
 pub fn infer_kind(ctx: &Context 'r, typ: &IrType) -> (Optional IrKind, String) {
   match typ.data {
     app_t a => {
-      let f_res: (Optional IrKind, String) = infer_kind (ctx, a.fun.get ());
+      let f_res: (Optional IrKind, String) = infer_kind (ctx, a.fun.as_raw ());
       if !(f_res.0.has_value ()) { return f_res; }
-      let a_res: (Optional IrKind, String) = infer_kind (ctx, a.arg.get ());
+      let a_res: (Optional IrKind, String) = infer_kind (ctx, a.arg.as_raw ());
       if !(a_res.0.has_value ()) { return a_res; }
       let fk: IrKind = f_res.0.get_value ();
       let ak: IrKind = a_res.0.get_value ();

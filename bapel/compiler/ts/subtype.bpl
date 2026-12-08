@@ -2,6 +2,7 @@ implements bapel.compiler.ts
 
 imports {
   bapel.core
+  bapel.region
   bapel.stl
   bapel.compiler.ir
 }
@@ -113,12 +114,12 @@ fn extract_region_ptr(t: &IrType) -> (i64, String, IrType) {
   let unit_t: IrType = IrType::new_unit ();
   match t.data {
     app_t outer => {
-      let inner: &IrType = outer.fun.get ();
-      let elem: IrType = *(outer.arg.get ());
+      let inner: &IrType = outer.fun.as_raw ();
+      let elem: IrType = *(outer.arg.as_raw ());
       match inner.data {
         app_t inner_app => {
-          let ctor: &IrType = inner_app.fun.get ();
-          let reg: &IrType = inner_app.arg.get ();
+          let ctor: &IrType = inner_app.fun.as_raw ();
+          let reg: &IrType = inner_app.arg.as_raw ();
           let kind_id: i64 = match ctor.data {
             name_t cn => {
               if cn.view () == "RegionPtr" { 1 }
@@ -175,7 +176,7 @@ fn subtype_check_impl(
           let tvar: TypeParam IrType = res.1;
           let right_body: IrType = res.2;
           let fresh_v: IrType = IrType::new_var tvar.var;
-          let left_body: IrType = IrType::substitute_var (lm.body.get (), &(lm.var), &fresh_v);
+          let left_body: IrType = IrType::substitute_var (lm.body.as_raw (), &(lm.var), &fresh_v);
           let r: Result () String = subtype_check_impl (&new_ctx, &left_body, &right_body, assumed);
           assumed.pop_back ();
           return r;
@@ -240,7 +241,7 @@ fn subtype_check_impl(
   match left.data {
     app_t la => match right.data {
       app_t ra => {
-        match subtype_check_impl (ctx, la.fun.get (), ra.fun.get (), assumed) {
+        match subtype_check_impl (ctx, la.fun.as_raw (), ra.fun.as_raw (), assumed) {
           ok _ => (),
           err e1s => {
             let err: String = String::from_view "mismatch in function types: ";
@@ -248,7 +249,7 @@ fn subtype_check_impl(
             return Result::err [(), String] err;
           }
         }
-        match subtype_check_impl (ctx, la.arg.get (), ra.arg.get (), assumed) {
+        match subtype_check_impl (ctx, la.arg.as_raw (), ra.arg.as_raw (), assumed) {
           ok _ => (),
           err e2s => {
             let err: String = String::from_view "mismatch in argument types: ";
@@ -262,7 +263,7 @@ fn subtype_check_impl(
     },
     array_t la => match right.data {
       array_t ra => {
-        match subtype_check_impl (ctx, la.elem.get (), ra.elem.get (), assumed) {
+        match subtype_check_impl (ctx, la.elem.as_raw (), ra.elem.as_raw (), assumed) {
           ok _ => (),
           err e1s => {
             let err: String = String::from_view "mismatch in array element types: ";
@@ -317,7 +318,7 @@ fn subtype_check_impl(
           return Result::err [(), String] (String::from_view "bounds mismatch: right bounds do not satisfy left bounds");
         }
 
-        let left_body: IrType = IrType::substitute_var (lf.body.get (), &(lf.param.var), &fresh_v);
+        let left_body: IrType = IrType::substitute_var (lf.body.as_raw (), &(lf.param.var), &fresh_v);
         return subtype_check_impl (&new_ctx, &left_body, &right_body, assumed);
       },
       _ => ()
@@ -329,15 +330,15 @@ fn subtype_check_impl(
         let tvar: TypeParam IrType = res.1;
         let right_body: IrType = res.2;
         let fresh_v: IrType = IrType::new_var tvar.var;
-        let left_body: IrType = IrType::substitute_var (ll.body.get (), &(ll.var), &fresh_v);
+        let left_body: IrType = IrType::substitute_var (ll.body.as_raw (), &(ll.var), &fresh_v);
         return subtype_check_impl (&new_ctx, &left_body, &right_body, assumed);
       },
       _ => ()
     },
     fun_t lf => match right.data {
       fun_t rf => {
-        subtype_check_impl (ctx, rf.arg.get (), lf.arg.get (), assumed)?;
-        return subtype_check_impl (ctx, lf.ret.get (), rf.ret.get (), assumed);
+        subtype_check_impl (ctx, rf.arg.as_raw (), lf.arg.as_raw (), assumed)?;
+        return subtype_check_impl (ctx, lf.ret.as_raw (), rf.ret.as_raw (), assumed);
       },
       _ => ()
     },
@@ -365,7 +366,7 @@ fn subtype_check_impl(
             msg.append (b.id.view ());
             return Result::err [(), String] msg;
           }
-          subtype_check_impl (ctx, a.typ.get (), b.typ.get (), assumed)?;
+          subtype_check_impl (ctx, a.typ.as_raw (), b.typ.as_raw (), assumed)?;
           i <- i + 1;
         }
         return Result::ok [(), String] ();
@@ -420,7 +421,7 @@ fn subtype_check_impl(
             msg.append (b.id.view ());
             return Result::err [(), String] msg;
           }
-          subtype_check_impl (ctx, a.typ.get (), b.typ.get (), assumed)?;
+          subtype_check_impl (ctx, a.typ.as_raw (), b.typ.as_raw (), assumed)?;
           i <- i + 1;
         }
         return Result::ok [(), String] ();

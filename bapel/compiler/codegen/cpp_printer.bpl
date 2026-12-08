@@ -2,6 +2,7 @@ implements bapel.compiler.codegen.cpp
 
 imports {
   bapel.core
+  bapel.region
   bapel.stl
   bapel.compiler.ir
 }
@@ -37,7 +38,7 @@ pub fn canonical_mu_hash(typ: &IrType) -> String {
     mu_t m => {
       let mu_name: String = String::from_view "__mu";
       let target: IrType = IrType::new_var mu_name;
-      let norm_body: IrType = (m.body.get ()).substitute_var (&(m.var), &target);
+      let norm_body: IrType = (m.body.as_raw ()).substitute_var (&(m.var), &target);
       let norm: IrType = IrType::new_mu (mu_name, m.kind, norm_body);
       hash_type (&norm)
     },
@@ -112,7 +113,7 @@ pub fn match_mu_shape_in_list(list: &Vector IrDecl, tbody: &IrType) -> Optional 
       alias_decl ad => {
         match ad.typ.data {
           mu_t dm => {
-            let dbody: &IrType = dm.body.get ();
+            let dbody: &IrType = dm.body.as_raw ();
             match tbody.data {
               struct_t tfields => {
                 match dbody.data {
@@ -233,16 +234,16 @@ impl CppPrinter {
         *typ
       },
       app_t a => IrType::new_app (
-        CppPrinter::normalize_mu_refs (self, a.fun.get ()),
-        CppPrinter::normalize_mu_refs (self, a.arg.get ())
+        CppPrinter::normalize_mu_refs (self, a.fun.as_raw ()),
+        CppPrinter::normalize_mu_refs (self, a.arg.as_raw ())
       ),
       array_t arr => IrType::new_array (
-        CppPrinter::normalize_mu_refs (self, arr.elem.get ()),
+        CppPrinter::normalize_mu_refs (self, arr.elem.as_raw ()),
         arr.size
       ),
       fun_t fn_t => IrType::new_fun (
-        CppPrinter::normalize_mu_refs (self, fn_t.arg.get ()),
-        CppPrinter::normalize_mu_refs (self, fn_t.ret.get ())
+        CppPrinter::normalize_mu_refs (self, fn_t.arg.as_raw ()),
+        CppPrinter::normalize_mu_refs (self, fn_t.ret.as_raw ())
       ),
       struct_t fields => {
         let new_fields: Vector (NamedType IrType) = Vector::mk [NamedType IrType] ();
@@ -252,7 +253,7 @@ impl CppPrinter {
           let f: NamedType IrType = fields.get i;
           new_fields.push_back (struct {
             id = f.id,
-            typ = SharedPtr::make_shared [IrType] (CppPrinter::normalize_mu_refs (self, f.typ.get ()))
+            typ = Global::alloc [IrType] (CppPrinter::normalize_mu_refs (self, f.typ.as_raw ()))
           });
           i <- i + 1;
         }
@@ -277,7 +278,7 @@ impl CppPrinter {
           let tag: NamedType IrType = tags.get i;
           new_tags.push_back (struct {
             id = tag.id,
-            typ = SharedPtr::make_shared [IrType] (CppPrinter::normalize_mu_refs (self, tag.typ.get ()))
+            typ = Global::alloc [IrType] (CppPrinter::normalize_mu_refs (self, tag.typ.as_raw ()))
           });
           i <- i + 1;
         }
@@ -328,7 +329,7 @@ impl CppPrinter {
 
     match typ.data {
       mu_t tm => {
-        let tbody: &IrType = tm.body.get ();
+        let tbody: &IrType = tm.body.as_raw ();
         let m1: Optional IrDecl = match_mu_shape_in_list (&(m.decls), tbody);
         if m1.has_value () { return m1; }
         let m2: Optional IrDecl = match_mu_shape_in_list (&(m.import_decls), tbody);

@@ -29,8 +29,8 @@ pub fn match_type(
     app_t pa => {
       match target.data {
         app_t ta =>
-          match_type (pa.fun.get (), ta.fun.get (), vars, subs) &&
-          match_type (pa.arg.get (), ta.arg.get (), vars, subs),
+          match_type (pa.fun.as_raw (), ta.fun.as_raw (), vars, subs) &&
+          match_type (pa.arg.as_raw (), ta.arg.as_raw (), vars, subs),
         _ => false
       }
     },
@@ -38,15 +38,15 @@ pub fn match_type(
       match target.data {
         array_t ta =>
           pa.size == ta.size &&
-          match_type (pa.elem.get (), ta.elem.get (), vars, subs),
+          match_type (pa.elem.as_raw (), ta.elem.as_raw (), vars, subs),
         _ => false
       }
     },
     fun_t pf => {
       match target.data {
         fun_t tf =>
-          match_type (pf.arg.get (), tf.arg.get (), vars, subs) &&
-          match_type (pf.ret.get (), tf.ret.get (), vars, subs),
+          match_type (pf.arg.as_raw (), tf.arg.as_raw (), vars, subs) &&
+          match_type (pf.ret.as_raw (), tf.ret.as_raw (), vars, subs),
         _ => false
       }
     },
@@ -61,7 +61,7 @@ pub fn match_type(
           for i < np && ok {
             let pf: NamedType IrType = pfields.get i;
             let tf: NamedType IrType = tfields.get i;
-            if pf.id != tf.id || !match_type (pf.typ.get (), tf.typ.get (), vars, subs) {
+            if pf.id != tf.id || !match_type (pf.typ.as_raw (), tf.typ.as_raw (), vars, subs) {
               ok <- false;
             }
             i <- i + 1;
@@ -103,7 +103,7 @@ pub fn match_type(
           for i < np && ok {
             let pt: NamedType IrType = ptags.get i;
             let tt: NamedType IrType = ttags.get i;
-            if pt.id != tt.id || !match_type (pt.typ.get (), tt.typ.get (), vars, subs) {
+            if pt.id != tt.id || !match_type (pt.typ.as_raw (), tt.typ.as_raw (), vars, subs) {
               ok <- false;
             }
             i <- i + 1;
@@ -201,7 +201,7 @@ fn filter_non_region_type_app_args(
         let is_reg: bool = match cur.data {
           lambda_t l => {
             let r: bool = l.kind.is_region_kind ();
-            cur <- *(l.body.get ());
+            cur <- *(l.body.as_raw ());
             r
           },
           _ => false
@@ -284,7 +284,7 @@ pub fn print_type(p: &CppPrinter, typ: &IrType) -> () {
     },
     array_t arr => {
       p.write "std::array<";
-      print_type (p, arr.elem.get ());
+      print_type (p, arr.elem.as_raw ());
       p.write ", ";
       let sz: String = i64_to_string arr.size;
       p.write_str (&sz);
@@ -303,7 +303,7 @@ pub fn print_type(p: &CppPrinter, typ: &IrType) -> () {
             if !(fa.param.kind.is_region_kind ()) {
               non_reg_vars.push_back fa.param.var;
             }
-            cur <- *(fa.body.get ());
+            cur <- *(fa.body.as_raw ());
           },
           _ => { break; }
         }
@@ -327,10 +327,10 @@ pub fn print_type(p: &CppPrinter, typ: &IrType) -> () {
       p.write "std::function<";
       let old_pos: Position = p.position;
       p.position <- variant { Position bind_position = () };
-      print_type (p, fn_t.ret.get ());
+      print_type (p, fn_t.ret.as_raw ());
       p.position <- old_pos;
       p.write "(";
-      print_type (p, fn_t.arg.get ());
+      print_type (p, fn_t.arg.as_raw ());
       p.write ")>";
     },
     name_t n => {
@@ -391,7 +391,7 @@ pub fn print_type(p: &CppPrinter, typ: &IrType) -> () {
       for fi < fn_len {
         if fi > 0 { p.write " "; }
         let f: NamedType IrType = fields.get fi;
-        print_type (p, f.typ.get ());
+        print_type (p, f.typ.as_raw ());
         p.write " ";
         p.write_str (&(f.id));
         p.write ";";
@@ -453,7 +453,7 @@ pub fn print_type(p: &CppPrinter, typ: &IrType) -> () {
         let tag: NamedType IrType = tags.get ti;
         let old_pos: Position = p.position;
         p.position <- variant { Position bind_position = () };
-        print_type (p, tag.typ.get ());
+        print_type (p, tag.typ.as_raw ());
         p.position <- old_pos;
         p.write "/* ";
         let cid: String = p.to_id (&(tag.id));
@@ -474,7 +474,7 @@ pub fn print_type(p: &CppPrinter, typ: &IrType) -> () {
         p.write_str (&cid);
         return ();
       }
-      print_type (p, m.body.get ());
+      print_type (p, m.body.as_raw ());
     },
     var_t v => {
       let self_names: Map String String = p.mu_self_names;

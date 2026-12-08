@@ -2,6 +2,7 @@ implements bapel.compiler.codegen.cpp
 
 imports {
   bapel.core
+  bapel.region
   bapel.stl
   bapel.compiler.ir
 }
@@ -72,16 +73,16 @@ fn map_type_for_anonym(
 ) -> IrType {
   match typ.data {
     app_t a => IrType::new_app (
-      record_anonymous_types (a.fun.get (), export_flag, anonymous_types, mu_subst),
-      record_anonymous_types (a.arg.get (), export_flag, anonymous_types, mu_subst)
+      record_anonymous_types (a.fun.as_raw (), export_flag, anonymous_types, mu_subst),
+      record_anonymous_types (a.arg.as_raw (), export_flag, anonymous_types, mu_subst)
     ),
     array_t arr => IrType::new_array (
-      record_anonymous_types (arr.elem.get (), export_flag, anonymous_types, mu_subst),
+      record_anonymous_types (arr.elem.as_raw (), export_flag, anonymous_types, mu_subst),
       arr.size
     ),
     fun_t fn_t => IrType::new_fun (
-      record_anonymous_types (fn_t.arg.get (), export_flag, anonymous_types, mu_subst),
-      record_anonymous_types (fn_t.ret.get (), export_flag, anonymous_types, mu_subst)
+      record_anonymous_types (fn_t.arg.as_raw (), export_flag, anonymous_types, mu_subst),
+      record_anonymous_types (fn_t.ret.as_raw (), export_flag, anonymous_types, mu_subst)
     ),
     forall_t fa => {
       let new_bounds: Vector IrType = Vector::mk [IrType] ();
@@ -97,17 +98,17 @@ fn map_type_for_anonym(
         kind = fa.param.kind,
         bounds = new_bounds
       };
-      IrType::new_forall (new_param, record_anonymous_types (fa.body.get (), export_flag, anonymous_types, mu_subst))
+      IrType::new_forall (new_param, record_anonymous_types (fa.body.as_raw (), export_flag, anonymous_types, mu_subst))
     },
     lambda_t l => IrType::new_lambda (
       l.var,
       l.kind,
-      record_anonymous_types (l.body.get (), export_flag, anonymous_types, mu_subst)
+      record_anonymous_types (l.body.as_raw (), export_flag, anonymous_types, mu_subst)
     ),
     mu_t m => IrType::new_mu (
       m.var,
       m.kind,
-      record_anonymous_types (m.body.get (), export_flag, anonymous_types, mu_subst)
+      record_anonymous_types (m.body.as_raw (), export_flag, anonymous_types, mu_subst)
     ),
     struct_t fields => {
       let new_fields: Vector (NamedType IrType) = Vector::mk [NamedType IrType] ();
@@ -117,7 +118,7 @@ fn map_type_for_anonym(
         let f: NamedType IrType = fields.get i;
         new_fields.push_back (struct {
           id = f.id,
-          typ = SharedPtr::make_shared [IrType] (record_anonymous_types (f.typ.get (), export_flag, anonymous_types, mu_subst))
+          typ = Global::alloc [IrType] (record_anonymous_types (f.typ.as_raw (), export_flag, anonymous_types, mu_subst))
         });
         i <- i + 1;
       }
@@ -142,7 +143,7 @@ fn map_type_for_anonym(
         let tag: NamedType IrType = tags.get i;
         new_tags.push_back (struct {
           id = tag.id,
-          typ = SharedPtr::make_shared [IrType] (record_anonymous_types (tag.typ.get (), export_flag, anonymous_types, mu_subst))
+          typ = Global::alloc [IrType] (record_anonymous_types (tag.typ.as_raw (), export_flag, anonymous_types, mu_subst))
         });
         i <- i + 1;
       }
@@ -195,7 +196,7 @@ pub fn record_anonymous_types_in_alias(
           lambda_t l => {
             lambda_vars.push_back l.var;
             lambda_kinds.push_back l.kind;
-            cur <- *(l.body.get ());
+            cur <- *(l.body.as_raw ());
           },
           _ => {
             peeling <- false;
@@ -222,7 +223,7 @@ pub fn record_anonymous_types_in_alias(
           mu_var <- m.var;
           mu_kind <- m.kind;
           mu_subst.insert (m.var, self_type);
-          cur <- *(m.body.get ());
+          cur <- *(m.body.as_raw ());
         },
         _ => ()
       }
@@ -234,10 +235,10 @@ pub fn record_anonymous_types_in_alias(
           let fi: i64 = 0;
           for fi < fn_len {
             let f: NamedType IrType = fields.get fi;
-            let mapped_ft: IrType = record_anonymous_types (f.typ.get (), d.export_flag, anonymous_types, &mu_subst);
+            let mapped_ft: IrType = record_anonymous_types (f.typ.as_raw (), d.export_flag, anonymous_types, &mu_subst);
             new_fields.push_back (struct {
               id = f.id,
-              typ = SharedPtr::make_shared [IrType] mapped_ft
+              typ = Global::alloc [IrType] mapped_ft
             });
             fi <- fi + 1;
           }

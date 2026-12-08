@@ -2,6 +2,7 @@ implements bapel.compiler.codegen.cpp
 
 imports {
   bapel.core
+  bapel.region
   bapel.stl
   bapel.compiler.ir
 }
@@ -50,7 +51,7 @@ fn callee_expects_single_param(id: &IrTerm) -> bool {
   let body: IrType = t.forall_body ();
   match body.data {
     fun_t fn_t => {
-      let arg_t: &IrType = fn_t.arg.get ();
+      let arg_t: &IrType = fn_t.arg.as_raw ();
       match arg_t.data {
         tuple_t _ => false,
         _ => true
@@ -129,7 +130,7 @@ fn filter_non_region_type_args(fun_term: &IrTerm, types: &Vector IrType) -> Vect
     let is_reg: bool = match cur.data {
       forall_t fa => {
         let r: bool = fa.param.kind.is_region_kind ();
-        cur <- *(fa.body.get ());
+        cur <- *(fa.body.as_raw ());
         r
       },
       _ => false
@@ -563,7 +564,7 @@ pub fn print_projection_term(p: &CppPrinter, term: &IrTerm) -> () {
       };
       match obj_type.data {
         mu_t m => {
-          obj_type <- *(m.body.get ());
+          obj_type <- *(m.body.as_raw ());
         },
         _ => ()
       }
@@ -785,7 +786,7 @@ pub fn print_term(p: &CppPrinter, term: &IrTerm) -> () {
                     let vbody: IrType = ad.typ.lambda_body ();
                     match vbody.data {
                       mu_t m => {
-                        vbody <- *(m.body.get ());
+                        vbody <- *(m.body.as_raw ());
                       },
                       _ => ()
                     }
@@ -794,7 +795,7 @@ pub fn print_term(p: &CppPrinter, term: &IrTerm) -> () {
                         let idx: i64 = inj.tag_index.get_value ();
                         if idx >= 0 && idx < tags.size () {
                           let tag: NamedType IrType = tags.get idx;
-                          tag_type <- *(tag.typ.get ());
+                          tag_type <- *(tag.typ.as_raw ());
                           let vargs: Vector IrType = inj.variant_type.app_args ();
                           let pn: i64 = vparams.size ();
                           let an: i64 = vargs.size ();

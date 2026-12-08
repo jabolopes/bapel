@@ -2,6 +2,7 @@ implements bapel.compiler.comp
 
 imports {
   bapel.core
+  bapel.region
   bapel.stl
   bapel.compiler.ir
 }
@@ -89,21 +90,21 @@ fn rewrite_type_self_rec(
         }
         return Result::err [IrType, String] (non_regular_err (pos, alias_id));
       }
-      let r1: IrType = rewrite_type_self_rec (a.fun.get (), alias_id, params, self_var, pos)?;
-      let r2: IrType = rewrite_type_self_rec (a.arg.get (), alias_id, params, self_var, pos)?;
+      let r1: IrType = rewrite_type_self_rec (a.fun.as_raw (), alias_id, params, self_var, pos)?;
+      let r2: IrType = rewrite_type_self_rec (a.arg.as_raw (), alias_id, params, self_var, pos)?;
       let res: IrType = IrType::new_app (r1, r2);
       res.pos <- typ.pos;
       Result::ok [IrType, String] res
     },
     array_t arr => {
-      let r: IrType = rewrite_type_self_rec (arr.elem.get (), alias_id, params, self_var, pos)?;
+      let r: IrType = rewrite_type_self_rec (arr.elem.as_raw (), alias_id, params, self_var, pos)?;
       let res: IrType = IrType::new_array (r, arr.size);
       res.pos <- typ.pos;
       Result::ok [IrType, String] res
     },
     fun_t f => {
-      let r1: IrType = rewrite_type_self_rec (f.arg.get (), alias_id, params, self_var, pos)?;
-      let r2: IrType = rewrite_type_self_rec (f.ret.get (), alias_id, params, self_var, pos)?;
+      let r1: IrType = rewrite_type_self_rec (f.arg.as_raw (), alias_id, params, self_var, pos)?;
+      let r2: IrType = rewrite_type_self_rec (f.ret.as_raw (), alias_id, params, self_var, pos)?;
       let res: IrType = IrType::new_fun (r1, r2);
       res.pos <- typ.pos;
       Result::ok [IrType, String] res
@@ -117,7 +118,7 @@ fn rewrite_type_self_rec(
         new_bounds.push_back (rewrite_type_self_rec (&b, alias_id, params, self_var, pos)?);
         bi <- bi + 1;
       }
-      let rbody: IrType = rewrite_type_self_rec (fa.body.get (), alias_id, params, self_var, pos)?;
+      let rbody: IrType = rewrite_type_self_rec (fa.body.as_raw (), alias_id, params, self_var, pos)?;
       let np: TypeParam IrType = struct {
         var = fa.param.var,
         kind = fa.param.kind,
@@ -128,13 +129,13 @@ fn rewrite_type_self_rec(
       Result::ok [IrType, String] res
     },
     lambda_t l => {
-      let r: IrType = rewrite_type_self_rec (l.body.get (), alias_id, params, self_var, pos)?;
+      let r: IrType = rewrite_type_self_rec (l.body.as_raw (), alias_id, params, self_var, pos)?;
       let res: IrType = IrType::new_lambda (l.var, l.kind, r);
       res.pos <- typ.pos;
       Result::ok [IrType, String] res
     },
     mu_t m => {
-      let r: IrType = rewrite_type_self_rec (m.body.get (), alias_id, params, self_var, pos)?;
+      let r: IrType = rewrite_type_self_rec (m.body.as_raw (), alias_id, params, self_var, pos)?;
       let res: IrType = IrType::new_mu (m.var, m.kind, r);
       res.pos <- typ.pos;
       Result::ok [IrType, String] res
@@ -145,8 +146,8 @@ fn rewrite_type_self_rec(
       let i: i64 = 0;
       for i < n {
         let f: NamedType IrType = fields.get i;
-        let rf: IrType = rewrite_type_self_rec (f.typ.get (), alias_id, params, self_var, pos)?;
-        new_fields.push_back (struct { id = f.id, typ = SharedPtr::make_shared [IrType] rf });
+        let rf: IrType = rewrite_type_self_rec (f.typ.as_raw (), alias_id, params, self_var, pos)?;
+        new_fields.push_back (struct { id = f.id, typ = Global::alloc [IrType] rf });
         i <- i + 1;
       }
       let res: IrType = IrType::new_struct new_fields;
@@ -172,8 +173,8 @@ fn rewrite_type_self_rec(
       let i: i64 = 0;
       for i < n {
         let tag: NamedType IrType = tags.get i;
-        let rt: IrType = rewrite_type_self_rec (tag.typ.get (), alias_id, params, self_var, pos)?;
-        new_tags.push_back (struct { id = tag.id, typ = SharedPtr::make_shared [IrType] rt });
+        let rt: IrType = rewrite_type_self_rec (tag.typ.as_raw (), alias_id, params, self_var, pos)?;
+        new_tags.push_back (struct { id = tag.id, typ = Global::alloc [IrType] rt });
         i <- i + 1;
       }
       let res: IrType = IrType::new_variant new_tags;
@@ -194,7 +195,7 @@ fn rewrite_single_decl(d: &IrDecl) -> Result IrDecl String {
         match cur.data {
           lambda_t l => {
             params.push_back (struct { name = l.var, kind = l.kind });
-            cur <- *(l.body.get ());
+            cur <- *(l.body.as_raw ());
           },
           _ => {
             peeling <- false;

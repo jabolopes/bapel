@@ -19,6 +19,7 @@ importDecls {
   /* bapel.region:1 */ pub Global::alloc: forall ['a] 'a -> GlobalMutPtr 'a
   /* bapel.region:1 */ pub Global::is_oom: () -> bool
   /* bapel.region:1 */ pub GlobalMutPtr::as_ptr: forall ['a] GlobalMutPtr 'a -> GlobalPtr 'a
+  /* bapel.region:1 */ pub GlobalMutPtr::as_raw: forall ['a] GlobalMutPtr 'a -> Ptr 'a
   /* bapel.region:1 */ pub GlobalMutPtr::get: forall ['a] GlobalMutPtr 'a -> 'a
   /* bapel.region:1 */ pub GlobalMutPtr::is_set: forall ['a] GlobalMutPtr 'a -> bool
   /* bapel.region:1 */ pub GlobalMutPtr::set: forall ['a] (GlobalMutPtr 'a, 'a) -> ()

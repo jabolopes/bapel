@@ -2,6 +2,7 @@ implements bapel.compiler.ts
 
 imports {
   bapel.core
+  bapel.region
   bapel.stl
   bapel.compiler.ir
 }
@@ -11,13 +12,13 @@ scope ['r: Region] {
 pub fn reduce_whnf(ctx: &Context 'r, typ: &IrType) -> IrType {
   match typ.data {
     app_t a => {
-      let fun: IrType = reduce_whnf (ctx, a.fun.get ());
+      let fun: IrType = reduce_whnf (ctx, a.fun.as_raw ());
       match fun.data {
         lambda_t l => {
-          let sub: IrType = IrType::substitute_var (l.body.get (), &(l.var), a.arg.get ());
+          let sub: IrType = IrType::substitute_var (l.body.as_raw (), &(l.var), a.arg.as_raw ());
           reduce_whnf (ctx, &sub)
         },
-        _ => IrType::new_app (fun, *(a.arg.get ()))
+        _ => IrType::new_app (fun, *(a.arg.as_raw ()))
       }
     },
     name_t name => {
@@ -37,7 +38,7 @@ pub fn reduce_whnf(ctx: &Context 'r, typ: &IrType) -> IrType {
 pub fn unfold_mu_type(typ: &IrType) -> IrType {
   match typ.data {
     mu_t m => {
-      let unfolded: IrType = IrType::substitute_var (m.body.get (), &(m.var), typ);
+      let unfolded: IrType = IrType::substitute_var (m.body.as_raw (), &(m.var), typ);
       unfolded.pos <- typ.pos;
       unfolded
     },
@@ -75,19 +76,19 @@ fn predicate_impl(
       (IrType::new_mu (tp.var, tp.kind, pr.0), *ctx)
     },
     app_t a => {
-      let r1: (IrType, Context 'r) = predicate_impl (ctx, a.fun.get (), tvars);
+      let r1: (IrType, Context 'r) = predicate_impl (ctx, a.fun.as_raw (), tvars);
       let c1: Context 'r = r1.1;
-      let r2: (IrType, Context 'r) = predicate_impl (&c1, a.arg.get (), tvars);
+      let r2: (IrType, Context 'r) = predicate_impl (&c1, a.arg.as_raw (), tvars);
       (IrType::new_app (r1.0, r2.0), r2.1)
     },
     array_t arr => {
-      let r: (IrType, Context 'r) = predicate_impl (ctx, arr.elem.get (), tvars);
+      let r: (IrType, Context 'r) = predicate_impl (ctx, arr.elem.as_raw (), tvars);
       (IrType::new_array (r.0, arr.size), r.1)
     },
     fun_t f => {
-      let r1: (IrType, Context 'r) = predicate_impl (ctx, f.arg.get (), tvars);
+      let r1: (IrType, Context 'r) = predicate_impl (ctx, f.arg.as_raw (), tvars);
       let c1: Context 'r = r1.1;
-      let r2: (IrType, Context 'r) = predicate_impl (&c1, f.ret.get (), tvars);
+      let r2: (IrType, Context 'r) = predicate_impl (&c1, f.ret.as_raw (), tvars);
       (IrType::new_fun (r1.0, r2.0), r2.1)
     },
     struct_t fields => {
@@ -97,9 +98,9 @@ fn predicate_impl(
       let i: i64 = 0;
       for i < n {
         let f: NamedType IrType = fields.get i;
-        let r: (IrType, Context 'r) = predicate_impl (&cur_ctx, f.typ.get (), tvars);
+        let r: (IrType, Context 'r) = predicate_impl (&cur_ctx, f.typ.as_raw (), tvars);
         cur_ctx <- r.1;
-        nf.push_back (struct { id = f.id, typ = SharedPtr::make_shared [IrType] r.0 });
+        nf.push_back (struct { id = f.id, typ = Global::alloc [IrType] r.0 });
         i <- i + 1;
       }
       (IrType::new_struct nf, cur_ctx)
@@ -125,9 +126,9 @@ fn predicate_impl(
       let i: i64 = 0;
       for i < n {
         let tag: NamedType IrType = tags.get i;
-        let r: (IrType, Context 'r) = predicate_impl (&cur_ctx, tag.typ.get (), tvars);
+        let r: (IrType, Context 'r) = predicate_impl (&cur_ctx, tag.typ.as_raw (), tvars);
         cur_ctx <- r.1;
-        nt.push_back (struct { id = tag.id, typ = SharedPtr::make_shared [IrType] r.0 });
+        nt.push_back (struct { id = tag.id, typ = Global::alloc [IrType] r.0 });
         i <- i + 1;
       }
       (IrType::new_variant nt, cur_ctx)

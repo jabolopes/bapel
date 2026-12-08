@@ -319,7 +319,12 @@ namespace Global {
 
 template <typename A>
 inline ::GlobalMutPtr<A> alloc(A val) {
-  return bapel::global_ctx().region->try_alloc<A>(std::move(val));
+  bapel::Region* r = bapel::global_ctx().region;
+  A* p = r->try_alloc<A>(std::move(val));
+  if constexpr (!std::is_trivially_destructible_v<A>) {
+    if (p) r->own(p);
+  }
+  return p;
 }
 
 inline bool is_oom() {
@@ -347,6 +352,7 @@ struct GlobalPtr {
 // @bpl: pub GlobalMutPtr::get: forall ['a] GlobalMutPtr 'a -> 'a
 // @bpl: pub GlobalMutPtr::set: forall ['a] (GlobalMutPtr 'a, 'a) -> ()
 // @bpl: pub GlobalMutPtr::as_ptr: forall ['a] GlobalMutPtr 'a -> GlobalPtr 'a
+// @bpl: pub GlobalMutPtr::as_raw: forall ['a] GlobalMutPtr 'a -> Ptr 'a
 namespace inherents {
 template <typename A>
 struct GlobalMutPtr {
@@ -360,6 +366,7 @@ struct GlobalMutPtr {
     return std::monostate();
   }
   static inline ::GlobalPtr<A> as_ptr(::GlobalMutPtr<A> p) { return p; }
+  static inline A* as_raw(::GlobalMutPtr<A> p) { return p; }
 };
 }  // namespace inherents
 

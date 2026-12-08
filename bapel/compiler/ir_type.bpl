@@ -14,36 +14,36 @@ pub type TypeParam ['t] = struct {
 
 pub type NamedType ['t] = struct {
   id: String,
-  typ: SharedPtr 't
+  typ: GlobalMutPtr 't
 }
 
 pub type IrTypeData ['t] = variant {
   app_t struct {
-    fun: SharedPtr 't,
-    arg: SharedPtr 't
+    fun: GlobalMutPtr 't,
+    arg: GlobalMutPtr 't
   },
   array_t struct {
-    elem: SharedPtr 't,
+    elem: GlobalMutPtr 't,
     size: i64
   },
   exist_var_t i64,
   forall_t struct {
     param: TypeParam 't,
-    body: SharedPtr 't
+    body: GlobalMutPtr 't
   },
   fun_t struct {
-    arg: SharedPtr 't,
-    ret: SharedPtr 't
+    arg: GlobalMutPtr 't,
+    ret: GlobalMutPtr 't
   },
   lambda_t struct {
     var: String,
     kind: IrKind,
-    body: SharedPtr 't
+    body: GlobalMutPtr 't
   },
   mu_t struct {
     var: String,
     kind: IrKind,
-    body: SharedPtr 't
+    body: GlobalMutPtr 't
   },
   name_t String,
   struct_t Vector (NamedType 't),
@@ -83,8 +83,8 @@ impl IrType {
     IrType::mk (
       variant {
         (IrTypeData IrType) app_t = struct {
-          fun = SharedPtr::make_shared [IrType] fun,
-          arg = SharedPtr::make_shared [IrType] arg
+          fun = Global::alloc [IrType] fun,
+          arg = Global::alloc [IrType] arg
         }
       },
       Pos::empty ()
@@ -95,8 +95,8 @@ impl IrType {
     IrType::mk (
       variant {
         (IrTypeData IrType) fun_t = struct {
-          arg = SharedPtr::make_shared [IrType] arg,
-          ret = SharedPtr::make_shared [IrType] ret
+          arg = Global::alloc [IrType] arg,
+          ret = Global::alloc [IrType] ret
         }
       },
       Pos::empty ()
@@ -125,7 +125,7 @@ impl IrType {
         (IrTypeData IrType) lambda_t = struct {
           var = var,
           kind = kind,
-          body = SharedPtr::make_shared [IrType] body
+          body = Global::alloc [IrType] body
         }
       },
       Pos::empty ()
@@ -138,7 +138,7 @@ impl IrType {
         (IrTypeData IrType) mu_t = struct {
           var = var,
           kind = kind,
-          body = SharedPtr::make_shared [IrType] body
+          body = Global::alloc [IrType] body
         }
       },
       Pos::empty ()
@@ -150,7 +150,7 @@ impl IrType {
       variant {
         (IrTypeData IrType) forall_t = struct {
           param = param,
-          body = SharedPtr::make_shared [IrType] body
+          body = Global::alloc [IrType] body
         }
       },
       Pos::empty ()
@@ -161,7 +161,7 @@ impl IrType {
     IrType::mk (
       variant {
         (IrTypeData IrType) array_t = struct {
-          elem = SharedPtr::make_shared [IrType] elem,
+          elem = Global::alloc [IrType] elem,
           size = size
         }
       },
@@ -171,7 +171,7 @@ impl IrType {
 
   fn app_fun(self: &Self) -> IrType {
     match self.data {
-      app_t a => IrType::app_fun (a.fun.get ()),
+      app_t a => IrType::app_fun (a.fun.as_raw ()),
       _ => *self
     }
   }
@@ -179,8 +179,8 @@ impl IrType {
   fn app_args(self: &Self) -> Vector IrType {
     match self.data {
       app_t a => {
-        let args: Vector IrType = IrType::app_args (a.fun.get ());
-        args.push_back (*(a.arg.get ()));
+        let args: Vector IrType = IrType::app_args (a.fun.as_raw ());
+        args.push_back (*(a.arg.as_raw ()));
         args
       },
       _ => Vector::mk [IrType] ()
@@ -206,7 +206,7 @@ impl IrType {
       match cur.data {
         forall_t fa => {
           out.push_back fa.param.var;
-          let next: IrType = *(fa.body.get ());
+          let next: IrType = *(fa.body.as_raw ());
           cur <- next;
         },
         _ => {
@@ -225,7 +225,7 @@ impl IrType {
       match cur.data {
         forall_t fa => {
           out.push_back fa.param;
-          let next: IrType = *(fa.body.get ());
+          let next: IrType = *(fa.body.as_raw ());
           cur <- next;
         },
         _ => {
@@ -238,7 +238,7 @@ impl IrType {
 
   fn forall_body(self: &Self) -> IrType {
     match self.data {
-      forall_t fa => IrType::forall_body (fa.body.get ()),
+      forall_t fa => IrType::forall_body (fa.body.as_raw ()),
       _ => *self
     }
   }
@@ -251,7 +251,7 @@ impl IrType {
       match cur.data {
         lambda_t l => {
           out.push_back l.var;
-          let next: IrType = *(l.body.get ());
+          let next: IrType = *(l.body.as_raw ());
           cur <- next;
         },
         _ => {
@@ -264,21 +264,21 @@ impl IrType {
 
   fn lambda_body(self: &Self) -> IrType {
     match self.data {
-      lambda_t l => IrType::lambda_body (l.body.get ()),
+      lambda_t l => IrType::lambda_body (l.body.as_raw ()),
       _ => *self
     }
   }
 
   fn count_alias_type_vars(self: &Self) -> i64 {
     match self.data {
-      lambda_t l => 1 + IrType::count_alias_type_vars (l.body.get ()),
+      lambda_t l => 1 + IrType::count_alias_type_vars (l.body.as_raw ()),
       _ => 0
     }
   }
 
   fn is_mu_alias(self: &Self) -> bool {
     match self.data {
-      lambda_t l => IrType::is_mu_alias (l.body.get ()),
+      lambda_t l => IrType::is_mu_alias (l.body.as_raw ()),
       mu_t _ => true,
       _ => false
     }
@@ -294,15 +294,15 @@ impl IrType {
         ()
       },
       app_t a => {
-        IrType::collect_free_vars (a.fun.get (), bound, out);
-        IrType::collect_free_vars (a.arg.get (), bound, out);
+        IrType::collect_free_vars (a.fun.as_raw (), bound, out);
+        IrType::collect_free_vars (a.arg.as_raw (), bound, out);
       },
       array_t arr => {
-        IrType::collect_free_vars (arr.elem.get (), bound, out);
+        IrType::collect_free_vars (arr.elem.as_raw (), bound, out);
       },
       fun_t fn_t => {
-        IrType::collect_free_vars (fn_t.arg.get (), bound, out);
-        IrType::collect_free_vars (fn_t.ret.get (), bound, out);
+        IrType::collect_free_vars (fn_t.arg.as_raw (), bound, out);
+        IrType::collect_free_vars (fn_t.ret.as_raw (), bound, out);
       },
       forall_t fa => {
         let next_bound: Vector String = *bound;
@@ -314,24 +314,24 @@ impl IrType {
           IrType::collect_free_vars (&b, &next_bound, out);
           bi <- bi + 1;
         }
-        IrType::collect_free_vars (fa.body.get (), &next_bound, out);
+        IrType::collect_free_vars (fa.body.as_raw (), &next_bound, out);
       },
       lambda_t l => {
         let next_bound: Vector String = *bound;
         next_bound.push_back l.var;
-        IrType::collect_free_vars (l.body.get (), &next_bound, out);
+        IrType::collect_free_vars (l.body.as_raw (), &next_bound, out);
       },
       mu_t m => {
         let next_bound: Vector String = *bound;
         next_bound.push_back m.var;
-        IrType::collect_free_vars (m.body.get (), &next_bound, out);
+        IrType::collect_free_vars (m.body.as_raw (), &next_bound, out);
       },
       struct_t fields => {
         let n: i64 = fields.size ();
         let i: i64 = 0;
         for i < n {
           let f: NamedType IrType = fields.get i;
-          IrType::collect_free_vars (f.typ.get (), bound, out);
+          IrType::collect_free_vars (f.typ.as_raw (), bound, out);
           i <- i + 1;
         }
       },
@@ -349,7 +349,7 @@ impl IrType {
         let i: i64 = 0;
         for i < n {
           let tag: NamedType IrType = tags.get i;
-          IrType::collect_free_vars (tag.typ.get (), bound, out);
+          IrType::collect_free_vars (tag.typ.as_raw (), bound, out);
           i <- i + 1;
         }
       },
@@ -367,16 +367,16 @@ impl IrType {
         *self
       },
       app_t a => IrType::new_app (
-        IrType::substitute_var (a.fun.get (), var_name, target),
-        IrType::substitute_var (a.arg.get (), var_name, target)
+        IrType::substitute_var (a.fun.as_raw (), var_name, target),
+        IrType::substitute_var (a.arg.as_raw (), var_name, target)
       ),
       array_t arr => IrType::new_array (
-        IrType::substitute_var (arr.elem.get (), var_name, target),
+        IrType::substitute_var (arr.elem.as_raw (), var_name, target),
         arr.size
       ),
       fun_t fn_t => IrType::new_fun (
-        IrType::substitute_var (fn_t.arg.get (), var_name, target),
-        IrType::substitute_var (fn_t.ret.get (), var_name, target)
+        IrType::substitute_var (fn_t.arg.as_raw (), var_name, target),
+        IrType::substitute_var (fn_t.ret.as_raw (), var_name, target)
       ),
       forall_t fa => {
         if fa.param.var == *var_name {
@@ -388,7 +388,7 @@ impl IrType {
         };
         let p_var: String = fa.param.var;
         let p_bounds: Vector IrType = fa.param.bounds;
-        let body_t: IrType = *(fa.body.get ());
+        let body_t: IrType = *(fa.body.as_raw ());
         if target_captures {
           let renamed: String = String::from_view (p_var.view ());
           renamed.append "_";
@@ -424,13 +424,13 @@ impl IrType {
         if l.var == *var_name {
           return *self;
         }
-        IrType::new_lambda (l.var, l.kind, IrType::substitute_var (l.body.get (), var_name, target))
+        IrType::new_lambda (l.var, l.kind, IrType::substitute_var (l.body.as_raw (), var_name, target))
       },
       mu_t m => {
         if m.var == *var_name {
           return *self;
         }
-        IrType::new_mu (m.var, m.kind, IrType::substitute_var (m.body.get (), var_name, target))
+        IrType::new_mu (m.var, m.kind, IrType::substitute_var (m.body.as_raw (), var_name, target))
       },
       struct_t fields => {
         let new_fields: Vector (NamedType IrType) = Vector::mk [NamedType IrType] ();
@@ -440,7 +440,7 @@ impl IrType {
           let f: NamedType IrType = fields.get i;
           new_fields.push_back (struct {
             id = f.id,
-            typ = SharedPtr::make_shared [IrType] (IrType::substitute_var (f.typ.get (), var_name, target))
+            typ = Global::alloc [IrType] (IrType::substitute_var (f.typ.as_raw (), var_name, target))
           });
           i <- i + 1;
         }
@@ -465,7 +465,7 @@ impl IrType {
           let tag: NamedType IrType = tags.get i;
           new_tags.push_back (struct {
             id = tag.id,
-            typ = SharedPtr::make_shared [IrType] (IrType::substitute_var (tag.typ.get (), var_name, target))
+            typ = Global::alloc [IrType] (IrType::substitute_var (tag.typ.as_raw (), var_name, target))
           });
           i <- i + 1;
         }
@@ -482,22 +482,22 @@ impl IrType {
         ()
       },
       app_t a => {
-        IrType::get_free_names (a.fun.get (), out);
-        IrType::get_free_names (a.arg.get (), out);
+        IrType::get_free_names (a.fun.as_raw (), out);
+        IrType::get_free_names (a.arg.as_raw (), out);
       },
       array_t arr => {
-        IrType::get_free_names (arr.elem.get (), out);
+        IrType::get_free_names (arr.elem.as_raw (), out);
       },
       fun_t fn_t => {
-        IrType::get_free_names (fn_t.arg.get (), out);
-        IrType::get_free_names (fn_t.ret.get (), out);
+        IrType::get_free_names (fn_t.arg.as_raw (), out);
+        IrType::get_free_names (fn_t.ret.as_raw (), out);
       },
       struct_t fields => {
         let n: i64 = fields.size ();
         let i: i64 = 0;
         for i < n {
           let f: NamedType IrType = fields.get i;
-          IrType::get_free_names (f.typ.get (), out);
+          IrType::get_free_names (f.typ.as_raw (), out);
           i <- i + 1;
         }
       },
@@ -515,15 +515,15 @@ impl IrType {
         let i: i64 = 0;
         for i < n {
           let tag: NamedType IrType = tags.get i;
-          IrType::get_free_names (tag.typ.get (), out);
+          IrType::get_free_names (tag.typ.as_raw (), out);
           i <- i + 1;
         }
       },
       lambda_t l => {
-        IrType::get_free_names (l.body.get (), out);
+        IrType::get_free_names (l.body.as_raw (), out);
       },
       mu_t m => {
-        IrType::get_free_names (m.body.get (), out);
+        IrType::get_free_names (m.body.as_raw (), out);
       },
       _ => ()
     }
@@ -543,14 +543,14 @@ pub fn ir_type_equals(a: &IrType, b: &IrType) -> bool {
   match a.data {
     app_t aa => match b.data {
       app_t bb =>
-        ir_type_equals (aa.fun.get(), bb.fun.get()) &&
-        ir_type_equals (aa.arg.get(), bb.arg.get()),
+        ir_type_equals (aa.fun.as_raw (), bb.fun.as_raw ()) &&
+        ir_type_equals (aa.arg.as_raw (), bb.arg.as_raw ()),
       _ => false
     },
     array_t aa => match b.data {
       array_t bb =>
         aa.size == bb.size &&
-        ir_type_equals (aa.elem.get(), bb.elem.get()),
+        ir_type_equals (aa.elem.as_raw (), bb.elem.as_raw ()),
       _ => false
     },
     exist_var_t ea => match b.data {
@@ -562,27 +562,27 @@ pub fn ir_type_equals(a: &IrType, b: &IrType) -> bool {
         fa.param.var == fb.param.var &&
         ir_kind_equals (&fa.param.kind, &fb.param.kind) &&
         equals_type_vec (&fa.param.bounds, &fb.param.bounds) &&
-        ir_type_equals (fa.body.get(), fb.body.get()),
+        ir_type_equals (fa.body.as_raw (), fb.body.as_raw ()),
       _ => false
     },
     fun_t fa => match b.data {
       fun_t fb =>
-        ir_type_equals (fa.arg.get(), fb.arg.get()) &&
-        ir_type_equals (fa.ret.get(), fb.ret.get()),
+        ir_type_equals (fa.arg.as_raw (), fb.arg.as_raw ()) &&
+        ir_type_equals (fa.ret.as_raw (), fb.ret.as_raw ()),
       _ => false
     },
     lambda_t la => match b.data {
       lambda_t lb =>
         la.var == lb.var &&
         ir_kind_equals (&la.kind, &lb.kind) &&
-        ir_type_equals (la.body.get(), lb.body.get()),
+        ir_type_equals (la.body.as_raw (), lb.body.as_raw ()),
       _ => false
     },
     mu_t ma => match b.data {
       mu_t mb =>
         ma.var == mb.var &&
         ir_kind_equals (&ma.kind, &mb.kind) &&
-        ir_type_equals (ma.body.get(), mb.body.get()),
+        ir_type_equals (ma.body.as_raw (), mb.body.as_raw ()),
       _ => false
     },
     name_t na => match b.data {
@@ -630,10 +630,10 @@ fn fun_arg_needs_parens(t: &IrType) -> bool {
 pub fn ir_struct_field_to_string(f: &NamedType IrType) -> String {
   let s: String = f.id;
   s.append ": ";
-  if f.typ.is_null () {
+  if !(f.typ.is_set ()) {
     s.append "()";
   } else {
-    let ts: String = ir_type_to_string (f.typ.get ());
+    let ts: String = ir_type_to_string (f.typ.as_raw ());
     s.append (ts.view ());
   }
   s
@@ -642,10 +642,10 @@ pub fn ir_struct_field_to_string(f: &NamedType IrType) -> String {
 pub fn ir_variant_tag_to_string(t: &NamedType IrType) -> String {
   let s: String = t.id;
   s.append " ";
-  if t.typ.is_null () {
+  if !(t.typ.is_set ()) {
     s.append "()";
   } else {
-    let ts: String = ir_type_to_string (t.typ.get ());
+    let ts: String = ir_type_to_string (t.typ.as_raw ());
     s.append (ts.view ());
   }
   s
@@ -682,14 +682,14 @@ pub fn ir_type_param_to_string(tp: &TypeParam IrType) -> String {
 pub fn ir_type_to_string(t: &IrType) -> String {
   match t.data {
     app_t a => {
-      let s: String = if a.fun.is_null () {
+      let s: String = if !(a.fun.is_set ()) {
         String::from_view ""
       } else {
-        ir_type_to_string (a.fun.get ())
+        ir_type_to_string (a.fun.as_raw ())
       };
       s.append " ";
-      if !(a.arg.is_null ()) {
-        let arg_ptr: &IrType = a.arg.get ();
+      if a.arg.is_set () {
+        let arg_ptr: &IrType = a.arg.as_raw ();
         let needs_parens: bool = arg_needs_parens arg_ptr;
         if needs_parens {
           s.append "(";
@@ -704,8 +704,8 @@ pub fn ir_type_to_string(t: &IrType) -> String {
     },
     array_t a => {
       let s: String = String::from_view "[";
-      if !(a.elem.is_null ()) {
-        let es: String = ir_type_to_string (a.elem.get());
+      if a.elem.is_set () {
+        let es: String = ir_type_to_string (a.elem.as_raw ());
         s.append (es.view ());
       }
       s.append ", ";
@@ -742,8 +742,8 @@ pub fn ir_type_to_string(t: &IrType) -> String {
     },
     fun_t f => {
       let s: String = String::from_view "";
-      if !(f.arg.is_null ()) {
-        let arg_ptr: &IrType = f.arg.get ();
+      if f.arg.is_set () {
+        let arg_ptr: &IrType = f.arg.as_raw ();
         let needs_parens: bool = fun_arg_needs_parens arg_ptr;
         if needs_parens {
           s.append "(";
@@ -755,8 +755,8 @@ pub fn ir_type_to_string(t: &IrType) -> String {
         }
       }
       s.append " -> ";
-      if !(f.ret.is_null ()) {
-        let rs: String = ir_type_to_string (f.ret.get());
+      if f.ret.is_set () {
+        let rs: String = ir_type_to_string (f.ret.as_raw ());
         s.append (rs.view ());
       }
       s
@@ -765,8 +765,8 @@ pub fn ir_type_to_string(t: &IrType) -> String {
       let s: String = String::from_view "fun (";
       s.append (l.var.view ());
       s.append ") (";
-      if !(l.body.is_null ()) {
-        let bs: String = ir_type_to_string (l.body.get());
+      if l.body.is_set () {
+        let bs: String = ir_type_to_string (l.body.as_raw ());
         s.append (bs.view ());
       }
       s.append ")";
@@ -776,8 +776,8 @@ pub fn ir_type_to_string(t: &IrType) -> String {
       let s: String = String::from_view "mu '";
       s.append (m.var.view ());
       s.append ". ";
-      if !(m.body.is_null ()) {
-        let bs: String = ir_type_to_string (m.body.get());
+      if m.body.is_set () {
+        let bs: String = ir_type_to_string (m.body.as_raw ());
         s.append (bs.view ());
       }
       s
@@ -872,7 +872,7 @@ pub fn equals_named_type_vec(a: &Vector (NamedType IrType), b: &Vector (NamedTyp
   for i < n && ok {
     let fa: NamedType IrType = a.get i;
     let fb: NamedType IrType = b.get i;
-    if fa.id != fb.id || !(ir_type_equals (fa.typ.get(), fb.typ.get())) {
+    if fa.id != fb.id || !(ir_type_equals (fa.typ.as_raw (), fb.typ.as_raw ())) {
       ok <- false;
     }
     i <- i + 1;
@@ -914,12 +914,12 @@ fn collect_free_type_vars(t: &IrType, bound: &Set String, out: &Set String) -> (
       }
     },
     app_t a => {
-      collect_free_type_vars (a.fun.get (), bound, out);
-      collect_free_type_vars (a.arg.get (), bound, out);
+      collect_free_type_vars (a.fun.as_raw (), bound, out);
+      collect_free_type_vars (a.arg.as_raw (), bound, out);
     },
     fun_t f => {
-      collect_free_type_vars (f.arg.get (), bound, out);
-      collect_free_type_vars (f.ret.get (), bound, out);
+      collect_free_type_vars (f.arg.as_raw (), bound, out);
+      collect_free_type_vars (f.ret.as_raw (), bound, out);
     },
     forall_t fa => {
       let bn: i64 = fa.param.bounds.size ();
@@ -931,24 +931,24 @@ fn collect_free_type_vars(t: &IrType, bound: &Set String, out: &Set String) -> (
       }
       let next_bound: Set String = *bound;
       next_bound.insert fa.param.var;
-      collect_free_type_vars (fa.body.get (), &next_bound, out);
+      collect_free_type_vars (fa.body.as_raw (), &next_bound, out);
     },
     lambda_t l => {
       let next_bound: Set String = *bound;
       next_bound.insert l.var;
-      collect_free_type_vars (l.body.get (), &next_bound, out);
+      collect_free_type_vars (l.body.as_raw (), &next_bound, out);
     },
     mu_t m => {
       let next_bound: Set String = *bound;
       next_bound.insert m.var;
-      collect_free_type_vars (m.body.get (), &next_bound, out);
+      collect_free_type_vars (m.body.as_raw (), &next_bound, out);
     },
     struct_t fields => {
       let n: i64 = fields.size ();
       let i: i64 = 0;
       for i < n {
         let f: NamedType IrType = fields.get i;
-        collect_free_type_vars (f.typ.get (), bound, out);
+        collect_free_type_vars (f.typ.as_raw (), bound, out);
         i <- i + 1;
       }
     },
@@ -966,11 +966,11 @@ fn collect_free_type_vars(t: &IrType, bound: &Set String, out: &Set String) -> (
       let i: i64 = 0;
       for i < n {
         let tag: NamedType IrType = tags.get i;
-        collect_free_type_vars (tag.typ.get (), bound, out);
+        collect_free_type_vars (tag.typ.as_raw (), bound, out);
         i <- i + 1;
       }
     },
-    array_t arr => { collect_free_type_vars (arr.elem.get (), bound, out); },
+    array_t arr => { collect_free_type_vars (arr.elem.as_raw (), bound, out); },
     _ => ()
   }
 }
@@ -1029,7 +1029,7 @@ pub fn ir_substitute_type(t: &IrType, source: &IrType, target: &IrType) -> IrTyp
           bi <- bi + 1;
         }
         let tp: TypeParam IrType = struct { var = v, kind = fa.param.kind, bounds = new_bounds };
-        return IrType::new_forall (tp, *(fa.body.get ()));
+        return IrType::new_forall (tp, *(fa.body.as_raw ()));
       }
       let target_free: Set String = Set::mk [String] ();
       let empty_b: Set String = Set::mk [String] ();
@@ -1047,7 +1047,7 @@ pub fn ir_substitute_type(t: &IrType, source: &IrType, target: &IrType) -> IrTyp
           final_bounds.push_back (ir_substitute_type (&rb, source, target));
           bi <- bi + 1;
         }
-        let renamed_body: IrType = ir_substitute_type (fa.body.get (), &v_type, &f_type);
+        let renamed_body: IrType = ir_substitute_type (fa.body.as_raw (), &v_type, &f_type);
         let tp: TypeParam IrType = struct { var = fresh, kind = fa.param.kind, bounds = final_bounds };
         return IrType::new_forall (tp, ir_substitute_type (&renamed_body, source, target));
       }
@@ -1060,7 +1060,7 @@ pub fn ir_substitute_type(t: &IrType, source: &IrType, target: &IrType) -> IrTyp
         bi <- bi + 1;
       }
       let tp: TypeParam IrType = struct { var = v, kind = fa.param.kind, bounds = new_bounds };
-      IrType::new_forall (tp, ir_substitute_type (fa.body.get (), source, target))
+      IrType::new_forall (tp, ir_substitute_type (fa.body.as_raw (), source, target))
     },
     lambda_t l => {
       let v: String = l.var;
@@ -1076,10 +1076,10 @@ pub fn ir_substitute_type(t: &IrType, source: &IrType, target: &IrType) -> IrTyp
         let fresh: String = pick_fresh_binder (t, &v, source, &target_free);
         let v_type: IrType = IrType::new_var v;
         let f_type: IrType = IrType::new_var fresh;
-        let renamed_body: IrType = ir_substitute_type (l.body.get (), &v_type, &f_type);
+        let renamed_body: IrType = ir_substitute_type (l.body.as_raw (), &v_type, &f_type);
         return IrType::new_lambda (fresh, l.kind, ir_substitute_type (&renamed_body, source, target));
       }
-      IrType::new_lambda (v, l.kind, ir_substitute_type (l.body.get (), source, target))
+      IrType::new_lambda (v, l.kind, ir_substitute_type (l.body.as_raw (), source, target))
     },
     mu_t m => {
       let v: String = m.var;
@@ -1095,21 +1095,21 @@ pub fn ir_substitute_type(t: &IrType, source: &IrType, target: &IrType) -> IrTyp
         let fresh: String = pick_fresh_binder (t, &v, source, &target_free);
         let v_type: IrType = IrType::new_var v;
         let f_type: IrType = IrType::new_var fresh;
-        let renamed_body: IrType = ir_substitute_type (m.body.get (), &v_type, &f_type);
+        let renamed_body: IrType = ir_substitute_type (m.body.as_raw (), &v_type, &f_type);
         return IrType::new_mu (fresh, m.kind, ir_substitute_type (&renamed_body, source, target));
       }
-      IrType::new_mu (v, m.kind, ir_substitute_type (m.body.get (), source, target))
+      IrType::new_mu (v, m.kind, ir_substitute_type (m.body.as_raw (), source, target))
     },
     app_t a => IrType::new_app (
-      ir_substitute_type (a.fun.get (), source, target),
-      ir_substitute_type (a.arg.get (), source, target)
+      ir_substitute_type (a.fun.as_raw (), source, target),
+      ir_substitute_type (a.arg.as_raw (), source, target)
     ),
     fun_t f => IrType::new_fun (
-      ir_substitute_type (f.arg.get (), source, target),
-      ir_substitute_type (f.ret.get (), source, target)
+      ir_substitute_type (f.arg.as_raw (), source, target),
+      ir_substitute_type (f.ret.as_raw (), source, target)
     ),
     array_t arr => IrType::new_array (
-      ir_substitute_type (arr.elem.get (), source, target),
+      ir_substitute_type (arr.elem.as_raw (), source, target),
       arr.size
     ),
     struct_t fields => {
@@ -1120,7 +1120,7 @@ pub fn ir_substitute_type(t: &IrType, source: &IrType, target: &IrType) -> IrTyp
         let f: NamedType IrType = fields.get i;
         out.push_back (struct {
           id = f.id,
-          typ = SharedPtr::make_shared [IrType] (ir_substitute_type (f.typ.get (), source, target))
+          typ = Global::alloc [IrType] (ir_substitute_type (f.typ.as_raw (), source, target))
         });
         i <- i + 1;
       }
@@ -1145,7 +1145,7 @@ pub fn ir_substitute_type(t: &IrType, source: &IrType, target: &IrType) -> IrTyp
         let tag: NamedType IrType = tags.get i;
         out.push_back (struct {
           id = tag.id,
-          typ = SharedPtr::make_shared [IrType] (ir_substitute_type (tag.typ.get (), source, target))
+          typ = Global::alloc [IrType] (ir_substitute_type (tag.typ.as_raw (), source, target))
         });
         i <- i + 1;
       }
@@ -1156,7 +1156,7 @@ pub fn ir_substitute_type(t: &IrType, source: &IrType, target: &IrType) -> IrTyp
 }
 
 pub fn ir_named_type_equals(a: &NamedType IrType, b: &NamedType IrType) -> bool {
-  a.id == b.id && ir_type_equals (a.typ.get (), b.typ.get ())
+  a.id == b.id && ir_type_equals (a.typ.as_raw (), b.typ.as_raw ())
 }
 
 pub fn ir_type_param_equals(a: &TypeParam IrType, b: &TypeParam IrType) -> bool {

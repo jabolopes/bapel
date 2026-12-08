@@ -38,16 +38,16 @@ pub fn ts_match_type(
         if !ir_kind_equals (&(pm.kind), &(tm.kind)) { return false; }
         let mu_name: String = String::from_view "__mu";
         let mu_var: IrType = IrType::new_var mu_name;
-        let p_body: IrType = IrType::substitute_var (pm.body.get (), &(pm.var), &mu_var);
-        let t_body: IrType = IrType::substitute_var (tm.body.get (), &(tm.var), &mu_var);
+        let p_body: IrType = IrType::substitute_var (pm.body.as_raw (), &(pm.var), &mu_var);
+        let t_body: IrType = IrType::substitute_var (tm.body.as_raw (), &(tm.var), &mu_var);
         ts_match_type (&p_body, &t_body, vars, subs)
       },
       _ => false
     },
     app_t pa => match target.data {
       app_t ta => {
-        if !ts_match_type (pa.fun.get (), ta.fun.get (), vars, subs) { return false; }
-        ts_match_type (pa.arg.get (), ta.arg.get (), vars, subs)
+        if !ts_match_type (pa.fun.as_raw (), ta.fun.as_raw (), vars, subs) { return false; }
+        ts_match_type (pa.arg.as_raw (), ta.arg.as_raw (), vars, subs)
       },
       _ => false
     },
@@ -78,7 +78,7 @@ pub fn ts_match_type(
         for i < n && ok {
           let a: NamedType IrType = pf.get i;
           let b: NamedType IrType = tf.get i;
-          if a.id != b.id || !ts_match_type (a.typ.get (), b.typ.get (), vars, subs) {
+          if a.id != b.id || !ts_match_type (a.typ.as_raw (), b.typ.as_raw (), vars, subs) {
             ok <- false;
           }
           i <- i + 1;
@@ -89,8 +89,8 @@ pub fn ts_match_type(
     },
     fun_t pf => match target.data {
       fun_t tf => {
-        if !ts_match_type (pf.arg.get (), tf.arg.get (), vars, subs) { return false; }
-        ts_match_type (pf.ret.get (), tf.ret.get (), vars, subs)
+        if !ts_match_type (pf.arg.as_raw (), tf.arg.as_raw (), vars, subs) { return false; }
+        ts_match_type (pf.ret.as_raw (), tf.ret.as_raw (), vars, subs)
       },
       _ => false
     },
@@ -477,7 +477,7 @@ impl ['r: Region] Context 'r {
           kind = fa.param.kind,
           bounds = new_bounds
         };
-        let body: IrType = IrType::substitute_var (fa.body.get (), &(fa.param.var), &fresh_var);
+        let body: IrType = IrType::substitute_var (fa.body.as_raw (), &(fa.param.var), &fresh_var);
         let next_ctx: Context 'r = self.add_bind_unchecked (Binding::new_type_param (tp.var, tp.kind, tp.bounds));
         let next_ctx2: Context 'r = next_ctx;
         next_ctx2.tvar_gen <- gen + 1;
@@ -506,7 +506,7 @@ impl ['r: Region] Context 'r {
           kind = fa.param.kind,
           bounds = new_bounds
         };
-        let body: IrType = IrType::substitute_var (fa.body.get (), &(fa.param.var), &fresh_var);
+        let body: IrType = IrType::substitute_var (fa.body.as_raw (), &(fa.param.var), &fresh_var);
         let next_ctx: Context 'r = self.add_bind_unchecked (Binding::new_type_param (tp.var, tp.kind, tp.bounds));
         let next_ctx2: Context 'r = next_ctx;
         next_ctx2.tvar_gen <- fres.1;
@@ -521,7 +521,7 @@ impl ['r: Region] Context 'r {
           kind = l.kind,
           bounds = Vector::mk [IrType] ()
         };
-        let body: IrType = IrType::substitute_var (l.body.get (), &(l.var), &fresh_var);
+        let body: IrType = IrType::substitute_var (l.body.as_raw (), &(l.var), &fresh_var);
         let next_ctx: Context 'r = self.add_bind_unchecked (Binding::new_type_param (tp.var, tp.kind, tp.bounds));
         let next_ctx2: Context 'r = next_ctx;
         next_ctx2.tvar_gen <- fres.1;
@@ -536,7 +536,7 @@ impl ['r: Region] Context 'r {
           kind = m.kind,
           bounds = Vector::mk [IrType] ()
         };
-        let body: IrType = IrType::substitute_var (m.body.get (), &(m.var), &fresh_var);
+        let body: IrType = IrType::substitute_var (m.body.as_raw (), &(m.var), &fresh_var);
         let next_ctx: Context 'r = self.add_bind_unchecked (Binding::new_type_param (tp.var, tp.kind, tp.bounds));
         let next_ctx2: Context 'r = next_ctx;
         next_ctx2.tvar_gen <- fres.1;
@@ -562,7 +562,7 @@ impl ['r: Region] Context 'r {
         app_t a => {
           let bn: String = value_type.base_name ();
           if bn.view () == "Ptr" {
-            value_type <- *(a.arg.get ());
+            value_type <- *(a.arg.as_raw ());
             true
           } else {
             false

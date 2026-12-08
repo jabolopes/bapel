@@ -2,6 +2,7 @@ implements bapel.compiler.comp
 
 imports {
   bapel.core
+  bapel.region
   bapel.stl
   bapel.compiler.ir
   bapel.compiler.ts
@@ -73,22 +74,22 @@ fn collect_name_types(t: &IrType, out: &Map String bool) -> () {
   match t.data {
     name_t name => { out.insert (name, true); },
     app_t a => {
-      collect_name_types (a.fun.get (), out);
-      collect_name_types (a.arg.get (), out);
+      collect_name_types (a.fun.as_raw (), out);
+      collect_name_types (a.arg.as_raw (), out);
     },
     fun_t f => {
-      collect_name_types (f.arg.get (), out);
-      collect_name_types (f.ret.get (), out);
+      collect_name_types (f.arg.as_raw (), out);
+      collect_name_types (f.ret.as_raw (), out);
     },
-    forall_t fa => { collect_name_types (fa.body.get (), out); },
-    lambda_t l => { collect_name_types (l.body.get (), out); },
-    mu_t m => { collect_name_types (m.body.get (), out); },
+    forall_t fa => { collect_name_types (fa.body.as_raw (), out); },
+    lambda_t l => { collect_name_types (l.body.as_raw (), out); },
+    mu_t m => { collect_name_types (m.body.as_raw (), out); },
     struct_t fields => {
       let n: i64 = fields.size ();
       let i: i64 = 0;
       for i < n {
         let f: NamedType IrType = fields.get i;
-        collect_name_types (f.typ.get (), out);
+        collect_name_types (f.typ.as_raw (), out);
         i <- i + 1;
       }
     },
@@ -106,11 +107,11 @@ fn collect_name_types(t: &IrType, out: &Map String bool) -> () {
       let i: i64 = 0;
       for i < n {
         let tag: NamedType IrType = tags.get i;
-        collect_name_types (tag.typ.get (), out);
+        collect_name_types (tag.typ.as_raw (), out);
         i <- i + 1;
       }
     },
-    array_t arr => { collect_name_types (arr.elem.get (), out); },
+    array_t arr => { collect_name_types (arr.elem.as_raw (), out); },
     _ => ()
   }
 }

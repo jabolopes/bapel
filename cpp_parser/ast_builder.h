@@ -605,7 +605,7 @@ public:
   antlrcpp::Any visitField(bapelParser::FieldContext *ctx) override {
     ID id = ctx->id()->accept(this).as<ID>();
     ir::IrType typ = ctx->type_()->accept(this).as<ir::IrType>();
-    return ir::StructField{std::move(id.value), std::make_shared<ir::IrType>(std::move(typ))};
+    return ir::StructField{std::move(id.value), Global::alloc<ir::IrType>(std::move(typ))};
   }
 
   antlrcpp::Any visitTupleType(bapelParser::TupleTypeContext *ctx) override {
@@ -647,7 +647,7 @@ public:
   antlrcpp::Any visitTag(bapelParser::TagContext *ctx) override {
     ID id = ctx->id()->accept(this).as<ID>();
     ir::IrType typ = ctx->type_()->accept(this).as<ir::IrType>();
-    return ir::VariantTag{std::move(id.value), std::make_shared<ir::IrType>(std::move(typ))};
+    return ir::VariantTag{std::move(id.value), Global::alloc<ir::IrType>(std::move(typ))};
   }
 
   antlrcpp::Any visitExpression(bapelParser::ExpressionContext *ctx) override {

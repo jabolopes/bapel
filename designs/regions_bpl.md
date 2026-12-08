@@ -217,7 +217,8 @@ Global (Dynamic)                          // Entire `bpl` process
 
 ---
 
-## 7. Technical Debt (Resolved)
+## 7. Technical Debt
 
 1. ~~**Eliminate synthetic `__region_alloc_<r>` / `__region_is_oom_<r>` / `__region_defer_<r>` names:**~~ Resolved — replaced with first-class `RegionHandle 'r` (`bapel::Region*`) and ordinary FFI methods `RegionHandle::alloc`, `RegionHandle::is_oom`, `RegionHandle::defer`; `region r : p { ... }` binds both region `r` and term `r: RegionHandle r`.
 2. ~~**Region-only polymorphic functions in headers:**~~ Resolved — `cpp_decl.bpl` now checks `has_non_region_type_params`, emitting prototypes in `.h`/`_private.h` and definitions in `.cc` for region-only polymorphic functions.
+3. **Move IR nodes from `GlobalPtr` to `Module : Session` (`'m.Ptr`):** `IrKind`, `IrType`, `IrTerm`, `IrDecl` are migrated off `SharedPtr` via `GlobalPtr` first as an incremental step; once all IR nodes are off `SharedPtr`, parameterize them over `'m: Region` (`Module : Session`) so per-module IR is bulk-freed on module exit.

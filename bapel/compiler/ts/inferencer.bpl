@@ -2,6 +2,7 @@ implements bapel.compiler.ts
 
 imports {
   bapel.core
+  bapel.region
   bapel.stl
   bapel.compiler.ir
 }
@@ -13,7 +14,7 @@ fn find_struct_field_by_label(fields: &Vector (NamedType IrType), label: &String
   for i < n {
     let f: NamedType IrType = fields.get i;
     if f.id == *label {
-      return Optional::make_optional (*(f.typ.get ()));
+      return Optional::make_optional (*(f.typ.as_raw ()));
     }
     i <- i + 1;
   }
@@ -22,7 +23,7 @@ fn find_struct_field_by_label(fields: &Vector (NamedType IrType), label: &String
     let idx: i64 = opt_idx.get_value ();
     if idx >= 0 && idx < n {
       let f: NamedType IrType = fields.get idx;
-      return Optional::make_optional (*(f.typ.get ()));
+      return Optional::make_optional (*(f.typ.as_raw ()));
     }
   }
   Optional::none ()
@@ -45,7 +46,7 @@ fn find_variant_tag_by_label(tags: &Vector (NamedType IrType), label: &String) -
   for i < n {
     let t: NamedType IrType = tags.get i;
     if t.id == *label {
-      return Optional::make_optional (*(t.typ.get ()));
+      return Optional::make_optional (*(t.typ.as_raw ()));
     }
     i <- i + 1;
   }
@@ -54,7 +55,7 @@ fn find_variant_tag_by_label(tags: &Vector (NamedType IrType), label: &String) -
     let idx: i64 = opt_idx.get_value ();
     if idx >= 0 && idx < n {
       let t: NamedType IrType = tags.get idx;
-      return Optional::make_optional (*(t.typ.get ()));
+      return Optional::make_optional (*(t.typ.as_raw ()));
     }
   }
   Optional::none ()
@@ -93,7 +94,7 @@ fn unwrap_ptr_inner(t: &IrType) -> Optional IrType {
     app_t a => {
       let bn: String = t.base_name ();
       if bn.view () == "Ptr" {
-        return Optional::make_optional [IrType] (*(a.arg.get ()));
+        return Optional::make_optional [IrType] (*(a.arg.as_raw ()));
       }
       Optional::none [IrType] ()
     },
@@ -128,12 +129,12 @@ fn unwrap_region_ptr_inner(t: &IrType) -> (i64, IrType, IrType) {
   let unit_t: IrType = IrType::new_unit ();
   match t.data {
     app_t outer => {
-      let inner_fun: &IrType = outer.fun.get ();
-      let elem: IrType = *(outer.arg.get ());
+      let inner_fun: &IrType = outer.fun.as_raw ();
+      let elem: IrType = *(outer.arg.as_raw ());
       match inner_fun.data {
         app_t inner_app => {
-          let ctor: &IrType = inner_app.fun.get ();
-          let reg: IrType = *(inner_app.arg.get ());
+          let ctor: &IrType = inner_app.fun.as_raw ();
+          let reg: IrType = *(inner_app.arg.as_raw ());
           let bn: String = ctor.base_name ();
           if bn.view () == "RegionPtr" { return (1, reg, elem); }
           if bn.view () == "RegionMutPtr" { return (2, reg, elem); }
@@ -186,7 +187,7 @@ fn strip_forall(typ: &IrType) -> IrType {
   for looping {
     match cur.data {
       forall_t fa => {
-        cur <- *(fa.body.get ());
+        cur <- *(fa.body.as_raw ());
       },
       _ => {
         looping <- false;
@@ -316,7 +317,7 @@ fn infer_term_impl(
                   let ft: IrType = strip_forall (&method_type);
                   match ft.data {
                     fun_t fun_data => {
-                      let farg: &IrType = fun_data.arg.get ();
+                      let farg: &IrType = fun_data.arg.as_raw ();
                       let is_multi_arg: bool = false;
                       let expected_receiver: IrType = *farg;
                       match farg.data {
@@ -391,8 +392,8 @@ fn infer_term_impl(
       let ftyp: IrType = fun_term.typ.get_value ();
       match ftyp.data {
         fun_t f => {
-          let arg_type: IrType = *(f.arg.get ());
-          let ret_type: IrType = *(f.ret.get ());
+          let arg_type: IrType = *(f.arg.as_raw ());
+          let ret_type: IrType = *(f.ret.as_raw ());
           unify (ctx, state, evar, &ret_type);
           let opt_arg_t: Optional IrType = Optional::make_optional [IrType] (state.solve_type (&arg_type));
           let ra: (IrTerm, Context 'r) = infer_term_res (ctx, state, expect_returns, c.arg.get (), false, &opt_arg_t)?;
@@ -430,7 +431,7 @@ fn infer_term_impl(
       let ftyp: IrType = fun_term.typ.get_value ();
       match ftyp.data {
         forall_t fa => {
-          let typ: IrType = IrType::substitute_var (fa.body.get (), &(fa.param.var), &(c.arg));
+          let typ: IrType = IrType::substitute_var (fa.body.as_raw (), &(fa.param.var), &(c.arg));
           unify (ctx, state, evar, &typ);
           let out: IrTerm = IrTerm::new_app_type (fun_term, c.arg, Optional::make_optional [IrType] typ, pos);
           return infer_ok (out, *ctx);
@@ -518,7 +519,7 @@ fn infer_term_impl(
             let tag: NamedType IrType = tags.get ti;
             if tag.id == c.tag {
               found_idx <- ti;
-              tag_type <- *(tag.typ.get ());
+              tag_type <- *(tag.typ.as_raw ());
             }
             ti <- ti + 1;
           }
@@ -563,7 +564,7 @@ fn infer_term_impl(
         let et: IrType = expect_type.get_value ();
         match et.data {
           fun_t ft => {
-            expect_body <- *(ft.ret.get ());
+            expect_body <- *(ft.ret.as_raw ());
             has_fun_expect <- true;
           },
           _ => ()
@@ -669,7 +670,7 @@ fn infer_term_impl(
                 let tag: NamedType IrType = tags.get ti;
                 if tag.id == arm.tag {
                   found_idx <- ti;
-                  tag_type <- *(tag.typ.get ());
+                  tag_type <- *(tag.typ.as_raw ());
                 }
                 ti <- ti + 1;
               }
@@ -807,7 +808,7 @@ fn infer_term_impl(
         let ft: IrType = strip_forall (&method_type);
         match ft.data {
           fun_t fun_data => {
-            let farg: &IrType = fun_data.arg.get ();
+            let farg: &IrType = fun_data.arg.as_raw ();
             let is_multi: bool = match farg.data {
               tuple_t elems => elems.size () > 0,
               _ => false
@@ -1006,7 +1007,7 @@ fn infer_term_impl(
         let vt: IrTerm = rv.0;
         new_vals.push_back (struct { label = lv.label, value = SharedPtr::make_shared [IrTerm] vt });
         let ftyp: IrType = if vt.typ.has_value () { vt.typ.get_value () } else { IrType::new_unit () };
-        result_fields.push_back (struct { id = lv.label, typ = SharedPtr::make_shared [IrType] ftyp });
+        result_fields.push_back (struct { id = lv.label, typ = Global::alloc [IrType] ftyp });
         i <- i + 1;
       }
       let final_t: IrType = if struct_type.has_value () {

@@ -2,6 +2,7 @@ implements bapel.compiler.ts
 
 imports {
   bapel.core
+  bapel.region
   bapel.stl
   bapel.compiler.ir
 }
@@ -103,30 +104,30 @@ impl UnificationState {
         *typ
       },
       app_t a => IrType::new_app (
-        self.solve_type (a.fun.get ()),
-        self.solve_type (a.arg.get ())
+        self.solve_type (a.fun.as_raw ()),
+        self.solve_type (a.arg.as_raw ())
       ),
       array_t arr => IrType::new_array (
-        self.solve_type (arr.elem.get ()),
+        self.solve_type (arr.elem.as_raw ()),
         arr.size
       ),
       fun_t f => IrType::new_fun (
-        self.solve_type (f.arg.get ()),
-        self.solve_type (f.ret.get ())
+        self.solve_type (f.arg.as_raw ()),
+        self.solve_type (f.ret.as_raw ())
       ),
       forall_t fa => IrType::new_forall (
         fa.param,
-        self.solve_type (fa.body.get ())
+        self.solve_type (fa.body.as_raw ())
       ),
       lambda_t l => IrType::new_lambda (
         l.var,
         l.kind,
-        self.solve_type (l.body.get ())
+        self.solve_type (l.body.as_raw ())
       ),
       mu_t m => IrType::new_mu (
         m.var,
         m.kind,
-        self.solve_type (m.body.get ())
+        self.solve_type (m.body.as_raw ())
       ),
       struct_t fields => {
         let nf: Vector (NamedType IrType) = Vector::mk [NamedType IrType] ();
@@ -134,7 +135,7 @@ impl UnificationState {
         let i: i64 = 0;
         for i < n {
           let f: NamedType IrType = fields.get i;
-          nf.push_back (struct { id = f.id, typ = SharedPtr::make_shared [IrType] (self.solve_type (f.typ.get ())) });
+          nf.push_back (struct { id = f.id, typ = Global::alloc [IrType] (self.solve_type (f.typ.as_raw ())) });
           i <- i + 1;
         }
         IrType::new_struct nf
@@ -156,7 +157,7 @@ impl UnificationState {
         let i: i64 = 0;
         for i < n {
           let tag: NamedType IrType = tags.get i;
-          nt.push_back (struct { id = tag.id, typ = SharedPtr::make_shared [IrType] (self.solve_type (tag.typ.get ())) });
+          nt.push_back (struct { id = tag.id, typ = Global::alloc [IrType] (self.solve_type (tag.typ.as_raw ())) });
           i <- i + 1;
         }
         IrType::new_variant nt
@@ -224,7 +225,7 @@ fn unify_impl(
   match left.data {
     forall_t lf => {
       let evar: IrType = state.new_evar ();
-      let new_body: IrType = IrType::substitute_var (lf.body.get (), &(lf.param.var), &evar);
+      let new_body: IrType = IrType::substitute_var (lf.body.as_raw (), &(lf.param.var), &evar);
       return unify_impl (ctx, state, &new_body, right, assumed);
       ()
     },
@@ -240,7 +241,7 @@ fn unify_impl(
         let tp: TypeParam IrType = res.1;
         let body: IrType = res.2;
         let fresh_v: IrType = IrType::new_var tp.var;
-        let right_body: IrType = IrType::substitute_var (rm.body.get (), &(rm.var), &fresh_v);
+        let right_body: IrType = IrType::substitute_var (rm.body.as_raw (), &(rm.var), &fresh_v);
         let r: Result () String = unify_impl (&new_ctx, state, &body, &right_body, assumed);
         assumed.pop_back ();
         return r;
@@ -295,7 +296,7 @@ fn unify_impl(
   match left.data {
     app_t la => match right.data {
       app_t ra => {
-        match unify_impl (ctx, state, la.fun.get (), ra.fun.get (), assumed) {
+        match unify_impl (ctx, state, la.fun.as_raw (), ra.fun.as_raw (), assumed) {
           ok _ => (),
           err e1s => {
             let err: String = String::from_view "mismatch in function types: ";
@@ -303,7 +304,7 @@ fn unify_impl(
             return Result::err [(), String] err;
           }
         }
-        match unify_impl (ctx, state, la.arg.get (), ra.arg.get (), assumed) {
+        match unify_impl (ctx, state, la.arg.as_raw (), ra.arg.as_raw (), assumed) {
           ok _ => (),
           err e2s => {
             let err: String = String::from_view "mismatch in argument types: ";
@@ -318,7 +319,7 @@ fn unify_impl(
     },
     array_t la => match right.data {
       array_t ra => {
-        match unify_impl (ctx, state, la.elem.get (), ra.elem.get (), assumed) {
+        match unify_impl (ctx, state, la.elem.as_raw (), ra.elem.as_raw (), assumed) {
           ok _ => (),
           err e1s => {
             let err: String = String::from_view "mismatch in array element types: ";
@@ -348,7 +349,7 @@ fn unify_impl(
         let tp: TypeParam IrType = res.1;
         let body: IrType = res.2;
         let fresh_v: IrType = IrType::new_var tp.var;
-        let right_body: IrType = IrType::substitute_var (rl.body.get (), &(rl.var), &fresh_v);
+        let right_body: IrType = IrType::substitute_var (rl.body.as_raw (), &(rl.var), &fresh_v);
         return unify_impl (&new_ctx, state, &body, &right_body, assumed);
         ()
       },
@@ -356,8 +357,8 @@ fn unify_impl(
     },
     fun_t lf => match right.data {
       fun_t rf => {
-        unify_impl (ctx, state, lf.arg.get (), rf.arg.get (), assumed)?;
-        return unify_impl (ctx, state, lf.ret.get (), rf.ret.get (), assumed);
+        unify_impl (ctx, state, lf.arg.as_raw (), rf.arg.as_raw (), assumed)?;
+        return unify_impl (ctx, state, lf.ret.as_raw (), rf.ret.as_raw (), assumed);
         ()
       },
       _ => ()
@@ -370,7 +371,7 @@ fn unify_impl(
           for i < n {
             let a: NamedType IrType = lf.get i;
             let b: NamedType IrType = rf.get i;
-            unify_impl (ctx, state, a.typ.get (), b.typ.get (), assumed)?;
+            unify_impl (ctx, state, a.typ.as_raw (), b.typ.as_raw (), assumed)?;
             i <- i + 1;
           }
           return Result::ok [(), String] ();
@@ -402,7 +403,7 @@ fn unify_impl(
           for i < n {
             let a: NamedType IrType = lt.get i;
             let b: NamedType IrType = rt.get i;
-            unify_impl (ctx, state, a.typ.get (), b.typ.get (), assumed)?;
+            unify_impl (ctx, state, a.typ.as_raw (), b.typ.as_raw (), assumed)?;
             i <- i + 1;
           }
           return Result::ok [(), String] ();

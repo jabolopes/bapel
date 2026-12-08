@@ -2,6 +2,7 @@ implements bapel.compiler.codegen.cpp
 
 imports {
   bapel.core
+  bapel.region
   bapel.stl
   bapel.compiler.ir
 }
@@ -58,7 +59,7 @@ fn non_region_lambda_vars(typ: &IrType) -> Vector String {
         if !(l.kind.is_region_kind ()) {
           out.push_back l.var;
         }
-        cur <- *(l.body.get ());
+        cur <- *(l.body.as_raw ());
       },
       _ => { running <- false; }
     }
@@ -106,7 +107,7 @@ pub fn print_alias_decl(p: &CppPrinter, id: &String, typ: &IrType, tvars: &Vecto
       let prev: Optional String = cur_map.get (&(m.var));
       cur_map.insert (m.var, self_name);
       p.mu_self_names <- cur_map;
-      print_alias_decl (p, id, m.body.get (), tvars);
+      print_alias_decl (p, id, m.body.as_raw (), tvars);
       let restore_map: Map String String = p.mu_self_names;
       if prev.has_value () {
         restore_map.insert (m.var, prev.get_value ());
@@ -130,7 +131,7 @@ pub fn print_alias_decl(p: &CppPrinter, id: &String, typ: &IrType, tvars: &Vecto
       let i: i64 = 0;
       for i < n {
         let f: NamedType IrType = fields.get i;
-        print_type (p, f.typ.get ());
+        print_type (p, f.typ.as_raw ());
         p.write " ";
         p.write_str (&(f.id));
         p.write ";\n";
@@ -167,7 +168,7 @@ pub fn print_alias_decl(p: &CppPrinter, id: &String, typ: &IrType, tvars: &Vecto
         p.write ", (";
         let old_pos: Position = p.position;
         p.position <- variant { Position bind_position = () };
-        print_type (p, tag.typ.get ());
+        print_type (p, tag.typ.as_raw ());
         p.position <- old_pos;
         p.write "))";
         i <- i + 1;
@@ -262,12 +263,12 @@ pub fn print_decl(p: &CppPrinter, d: &IrDecl) -> () {
           let base_id: String = ns_res.1;
           let old_pos: Position = p.position;
           p.position <- variant { Position bind_position = () };
-          print_type (p, fn_t.ret.get ());
+          print_type (p, fn_t.ret.as_raw ());
           p.position <- old_pos;
           p.write " ";
           p.write_str (&base_id);
           p.write "(";
-          print_type (p, fn_t.arg.get ());
+          print_type (p, fn_t.arg.as_raw ());
           p.write ");";
           close_namespace (p, ns_res.0);
         },

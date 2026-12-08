@@ -2,6 +2,7 @@ implements bapel.compiler.ts
 
 imports {
   bapel.core
+  bapel.region
   bapel.stl
   bapel.compiler.ir
 }
@@ -131,11 +132,11 @@ fn typecheck_term_impl(
           let arg_ptr: &IrTerm = c.arg.get ();
           if arg_ptr.typ.has_value () {
             let at: IrType = arg_ptr.typ.get_value ();
-            subtype_res (ctx, &at, fun_type.arg.get ())?;
+            subtype_res (ctx, &at, fun_type.arg.as_raw ())?;
           }
           if term.typ.has_value () {
             let tt: IrType = term.typ.get_value ();
-            subtype_res (ctx, fun_type.ret.get (), &tt)?;
+            subtype_res (ctx, fun_type.ret.as_raw (), &tt)?;
           }
           Result::ok [Context 'r, String] (*ctx)
         },
@@ -185,7 +186,7 @@ fn typecheck_term_impl(
             }
           }
 
-          let typ: IrType = IrType::substitute_var (forall_type.body.get (), &(forall_type.param.var), &(c.arg));
+          let typ: IrType = IrType::substitute_var (forall_type.body.as_raw (), &(forall_type.param.var), &(c.arg));
           if term.typ.has_value () {
             let tt: IrType = term.typ.get_value ();
             subtype_res (ctx, &typ, &tt)?;
@@ -274,7 +275,7 @@ fn typecheck_term_impl(
           for i < n && !found {
             let tag: NamedType IrType = tags.get i;
             if tag.id == c.tag {
-              tag_type <- *(tag.typ.get ());
+              tag_type <- *(tag.typ.as_raw ());
               found <- true;
             }
             i <- i + 1;
@@ -319,7 +320,7 @@ fn typecheck_term_impl(
       if term.typ.has_value () {
         let tt: IrType = term.typ.get_value ();
         match tt.data {
-          fun_t ft => { lambda_ret <- *(ft.ret.get ()); () },
+          fun_t ft => { lambda_ret <- *(ft.ret.as_raw ()); () },
           _ => {
             if body_ptr.typ.has_value () {
               lambda_ret <- body_ptr.typ.get_value ();
@@ -472,7 +473,7 @@ fn typecheck_term_impl(
               }
               seen.insert idx;
               remaining <- remaining - 1;
-              arm_ctx <- arm_ctx.add_bind_unchecked (Binding::new_term_def (arm.arg, *(tag.typ.get ())));
+              arm_ctx <- arm_ctx.add_bind_unchecked (Binding::new_term_def (arm.arg, *(tag.typ.as_raw ())));
             }
 
             let ab_ptr: &IrTerm = arm.body.get ();
