@@ -106,12 +106,12 @@ pub type ContextNode ['r: Region] = struct {
 pub type Context ['r: Region] = struct {
   reg: RegionHandle 'r,
   head: 'r.Ptr (ContextNode 'r),
-  aliases: SharedPtr (UnorderedMap String AliasBindData),
-  consts: SharedPtr (UnorderedMap String ConstBindData),
-  traits: SharedPtr (UnorderedMap String TraitBindData),
-  global_terms: SharedPtr (UnorderedMap String IrType),
-  trait_impls: SharedPtr (Vector TraitImplBindData),
-  mu_aliases: SharedPtr (Vector AliasBindData),
+  aliases: 'r.MutPtr (UnorderedMap String AliasBindData),
+  consts: 'r.MutPtr (UnorderedMap String ConstBindData),
+  traits: 'r.MutPtr (UnorderedMap String TraitBindData),
+  global_terms: 'r.MutPtr (UnorderedMap String IrType),
+  trait_impls: 'r.MutPtr (Vector TraitImplBindData),
+  mu_aliases: 'r.MutPtr (Vector AliasBindData),
   size_val: i64,
   tvar_gen: i64
 }
@@ -121,12 +121,12 @@ impl ['r: Region] Context 'r {
     struct {
       reg = reg,
       head = RegionPtr::unset ['r, ContextNode 'r] (),
-      aliases = SharedPtr::make_shared [UnorderedMap String AliasBindData] (UnorderedMap::mk [String, AliasBindData] ()),
-      consts = SharedPtr::make_shared [UnorderedMap String ConstBindData] (UnorderedMap::mk [String, ConstBindData] ()),
-      traits = SharedPtr::make_shared [UnorderedMap String TraitBindData] (UnorderedMap::mk [String, TraitBindData] ()),
-      global_terms = SharedPtr::make_shared [UnorderedMap String IrType] (UnorderedMap::mk [String, IrType] ()),
-      trait_impls = SharedPtr::make_shared [Vector TraitImplBindData] (Vector::mk [TraitImplBindData] ()),
-      mu_aliases = SharedPtr::make_shared [Vector AliasBindData] (Vector::mk [AliasBindData] ()),
+      aliases = reg.alloc (UnorderedMap::mk [String, AliasBindData] ()),
+      consts = reg.alloc (UnorderedMap::mk [String, ConstBindData] ()),
+      traits = reg.alloc (UnorderedMap::mk [String, TraitBindData] ()),
+      global_terms = reg.alloc (UnorderedMap::mk [String, IrType] ()),
+      trait_impls = reg.alloc (Vector::mk [TraitImplBindData] ()),
+      mu_aliases = reg.alloc (Vector::mk [AliasBindData] ()),
       size_val = 0,
       tvar_gen = 0
     }
@@ -143,11 +143,11 @@ impl ['r: Region] Context 'r {
   fn add_bind_unchecked(self: &Self, b: Binding) -> Context 'r {
     match b {
       alias_bind ad => {
-        let m: &UnorderedMap String AliasBindData = self.aliases.get ();
+        let m: &UnorderedMap String AliasBindData = self.aliases.as_raw ();
         m.insert (ad.name, ad);
         match ad.typ.data {
           mu_t _ => {
-            let mu_v: &Vector AliasBindData = self.mu_aliases.get ();
+            let mu_v: &Vector AliasBindData = self.mu_aliases.as_raw ();
             mu_v.push_back ad;
             ()
           },
@@ -158,28 +158,28 @@ impl ['r: Region] Context 'r {
         return out;
       },
       const_bind cd => {
-        let m: &UnorderedMap String ConstBindData = self.consts.get ();
+        let m: &UnorderedMap String ConstBindData = self.consts.as_raw ();
         m.insert (cd.name, cd);
         let out: Context 'r = *self;
         out.size_val <- self.size_val + 1;
         return out;
       },
       trait_bind td => {
-        let m: &UnorderedMap String TraitBindData = self.traits.get ();
+        let m: &UnorderedMap String TraitBindData = self.traits.as_raw ();
         m.insert (td.name, td);
         let out: Context 'r = *self;
         out.size_val <- self.size_val + 1;
         return out;
       },
       term_decl_bind td => {
-        let m: &UnorderedMap String IrType = self.global_terms.get ();
+        let m: &UnorderedMap String IrType = self.global_terms.as_raw ();
         m.insert (td.name, td.typ);
         let out: Context 'r = *self;
         out.size_val <- self.size_val + 1;
         return out;
       },
       trait_impl_bind ti => {
-        let v: &Vector TraitImplBindData = self.trait_impls.get ();
+        let v: &Vector TraitImplBindData = self.trait_impls.as_raw ();
         v.push_back ti;
         let out: Context 'r = *self;
         out.size_val <- self.size_val + 1;
@@ -199,12 +199,12 @@ impl ['r: Region] Context 'r {
   }
 
   fn lookup_alias(self: &Self, name: &String) -> Optional AliasBindData {
-    let m: &UnorderedMap String AliasBindData = self.aliases.get ();
+    let m: &UnorderedMap String AliasBindData = self.aliases.as_raw ();
     m.get name
   }
 
   fn contains_alias(self: &Self, name: &String) -> bool {
-    let m: &UnorderedMap String AliasBindData = self.aliases.get ();
+    let m: &UnorderedMap String AliasBindData = self.aliases.as_raw ();
     m.contains name
   }
 
@@ -264,24 +264,24 @@ impl ['r: Region] Context 'r {
       let cbd: ConstBindData = struct { name = *name, kind = IrKind::new_region () };
       return Optional::make_optional [ConstBindData] cbd;
     }
-    let m: &UnorderedMap String ConstBindData = self.consts.get ();
+    let m: &UnorderedMap String ConstBindData = self.consts.as_raw ();
     m.get name
   }
 
   fn contains_const(self: &Self, name: &String) -> bool {
     let opt_rp: Optional String = self.lookup_region_parent name;
     if opt_rp.has_value () { return true; }
-    let m: &UnorderedMap String ConstBindData = self.consts.get ();
+    let m: &UnorderedMap String ConstBindData = self.consts.as_raw ();
     m.contains name
   }
 
   fn lookup_trait(self: &Self, name: &String) -> Optional TraitBindData {
-    let m: &UnorderedMap String TraitBindData = self.traits.get ();
+    let m: &UnorderedMap String TraitBindData = self.traits.as_raw ();
     m.get name
   }
 
   fn contains_trait(self: &Self, name: &String) -> bool {
-    let m: &UnorderedMap String TraitBindData = self.traits.get ();
+    let m: &UnorderedMap String TraitBindData = self.traits.as_raw ();
     m.contains name
   }
 
@@ -338,12 +338,12 @@ impl ['r: Region] Context 'r {
       }
       cur <- cur.next;
     }
-    let m: &UnorderedMap String IrType = self.global_terms.get ();
+    let m: &UnorderedMap String IrType = self.global_terms.as_raw ();
     m.get name
   }
 
   fn contains_term_decl_in_scope(self: &Self, name: &String) -> bool {
-    let m: &UnorderedMap String IrType = self.global_terms.get ();
+    let m: &UnorderedMap String IrType = self.global_terms.as_raw ();
     m.contains name
   }
 
@@ -385,7 +385,7 @@ impl ['r: Region] Context 'r {
   }
 
   fn lookup_trait_impl(self: &Self, trait_type: &IrType, type_name: &IrType) -> Optional TraitImplBindData {
-    let v: &Vector TraitImplBindData = self.trait_impls.get ();
+    let v: &Vector TraitImplBindData = self.trait_impls.as_raw ();
     let idx: i64 = v.size () - 1;
     for idx >= 0 {
       let ti: TraitImplBindData = v.get idx;
@@ -623,7 +623,7 @@ impl ['r: Region] Context 'r {
       _ => ()
     }
 
-    let v: &Vector TraitImplBindData = self.trait_impls.get ();
+    let v: &Vector TraitImplBindData = self.trait_impls.as_raw ();
     let idx: i64 = v.size () - 1;
     for idx >= 0 {
       let ti: TraitImplBindData = v.get idx;

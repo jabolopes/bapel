@@ -11,7 +11,7 @@ scope ['r: Region] {
 pub fn lookup_mu_alias_name(ctx: &Context 'r, mu_type: &IrType) -> Optional String {
   match mu_type.data {
     mu_t _ => {
-      let mu_v: &Vector AliasBindData = ctx.mu_aliases.get ();
+      let mu_v: &Vector AliasBindData = ctx.mu_aliases.as_raw ();
       let empty_vars: Set String = Set::mk [String] ();
       let idx: i64 = mu_v.size () - 1;
       for idx >= 0 {
