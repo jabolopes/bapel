@@ -1,0 +1,16 @@
+module bad_region_mutptr_covariant
+
+file "tests/testdata/in/bad_region_mutptr_covariant.in" (base) {
+  decls {
+    /* tests/testdata/in/bad_region_mutptr_covariant.in:4-6 */ pub type Node = struct{val: i64}
+    /* tests/testdata/in/bad_region_mutptr_covariant.in:8-13 */ f: RegionMutPtr Global Node -> ()
+  }
+  functions {
+    /* tests/testdata/in/bad_region_mutptr_covariant.in:8-13 */fn f(gmp: RegionMutPtr Global Node) -> () {
+  region rpc : Global {
+    let rmp: RegionMutPtr rpc Node = gmp
+    ()
+  }
+}
+  }
+}

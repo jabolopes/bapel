@@ -1,0 +1,16 @@
+module bad_region_escape
+
+file "tests/testdata/in/bad_region_escape.in" (base) {
+  decls {
+    /* tests/testdata/in/bad_region_escape.in:4-6 */ pub type Node = struct{val: i64}
+    /* tests/testdata/in/bad_region_escape.in:8-13 */ leak: RegionPtr Global Node -> RegionPtr Global Node
+  }
+  functions {
+    /* tests/testdata/in/bad_region_escape.in:8-13 */fn leak(gp: RegionPtr Global Node) -> RegionPtr Global Node {
+  region rpc : Global {
+    let rp: RegionPtr rpc Node = gp
+    rp
+  }
+}
+  }
+}

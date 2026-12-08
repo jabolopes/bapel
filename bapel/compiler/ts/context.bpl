@@ -204,12 +204,70 @@ impl Context {
     m.contains name
   }
 
+  fn lookup_region_parent(self: &Self, name: &String) -> Optional String {
+    let cur: SharedPtr ContextNode = self.head;
+    for !(cur.is_null ()) {
+      let node: &ContextNode = cur.get ();
+      match node.bind {
+        region_bind rb => {
+          if rb.name == *name {
+            return Optional::make_optional [String] rb.parent;
+          }
+        },
+        _ => ()
+      }
+      cur <- node.next;
+    }
+    if name.view () == "Global" {
+      return Optional::make_optional [String] (String::from_view "Static");
+    }
+    Optional::none [String] ()
+  }
+
+  fn is_region_in_scope(self: &Self, name: &String) -> bool {
+    if name.view () == "Static" || name.view () == "Global" {
+      return true;
+    }
+    let opt_p: Optional String = self.lookup_region_parent name;
+    if opt_p.has_value () { return true; }
+    let opt_tp: Optional TypeParamBindData = self.lookup_type_param name;
+    if opt_tp.has_value () {
+      let tp: TypeParamBindData = opt_tp.get_value ();
+      return tp.kind.is_region_kind ();
+    }
+    false
+  }
+
+  fn region_outlives(self: &Self, a: &String, b: &String) -> bool {
+    if *a == *b || a.view () == "Static" {
+      return true;
+    }
+    let cur: String = *b;
+    let steps: i64 = 0;
+    for steps < 64 {
+      let opt_p: Optional String = self.lookup_region_parent (&cur);
+      if !(opt_p.has_value ()) { return false; }
+      let parent: String = opt_p.get_value ();
+      if parent == *a { return true; }
+      cur <- parent;
+      steps <- steps + 1;
+    }
+    false
+  }
+
   fn lookup_const(self: &Self, name: &String) -> Optional ConstBindData {
+    let opt_rp: Optional String = self.lookup_region_parent name;
+    if opt_rp.has_value () {
+      let cbd: ConstBindData = struct { name = *name, kind = IrKind::new_region () };
+      return Optional::make_optional [ConstBindData] cbd;
+    }
     let m: &UnorderedMap String ConstBindData = self.consts.get ();
     m.get name
   }
 
   fn contains_const(self: &Self, name: &String) -> bool {
+    let opt_rp: Optional String = self.lookup_region_parent name;
+    if opt_rp.has_value () { return true; }
     let m: &UnorderedMap String ConstBindData = self.consts.get ();
     m.contains name
   }

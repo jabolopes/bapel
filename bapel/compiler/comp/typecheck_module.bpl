@@ -77,6 +77,14 @@ pub fn new_default_context() -> Context {
     IrType::new_forall (tp_a, IrType::new_fun (IrType::new_tuple ifelse_args, a_var))
   ));
 
+  // Built-in region types: Static, Global :: Region; RegionPtr, RegionMutPtr :: Region -> * -> *
+  let rk: IrKind = IrKind::new_region ();
+  let rptr_k: IrKind = IrKind::new_arrow (rk, IrKind::new_arrow (k, k));
+  ctx <- ctx.add_bind_unchecked (Binding::new_const (String::from_view "Static", rk));
+  ctx <- ctx.add_bind_unchecked (Binding::new_const (String::from_view "Global", rk));
+  ctx <- ctx.add_bind_unchecked (Binding::new_const (String::from_view "RegionPtr", rptr_k));
+  ctx <- ctx.add_bind_unchecked (Binding::new_const (String::from_view "RegionMutPtr", rptr_k));
+
   ctx
 }
 

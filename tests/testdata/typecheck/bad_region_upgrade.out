@@ -1,0 +1,4 @@
+in "tests/testdata/in/bad_region_upgrade.in" in lines 8-11:
+in "tests/testdata/in/bad_region_upgrade.in" in line 9:
+cannot convert read-only region pointer to mutable region pointer
+  subtyping RegionPtr Global Node and RegionMutPtr Global Node

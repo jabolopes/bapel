@@ -1,0 +1,14 @@
+module bad_region_upgrade
+
+file "tests/testdata/in/bad_region_upgrade.in" (base) {
+  decls {
+    /* tests/testdata/in/bad_region_upgrade.in:4-6 */ pub type Node = struct{val: i64}
+    /* tests/testdata/in/bad_region_upgrade.in:8-11 */ f: RegionPtr Global Node -> ()
+  }
+  functions {
+    /* tests/testdata/in/bad_region_upgrade.in:8-11 */fn f(gp: RegionPtr Global Node) -> () {
+  let gmp: RegionMutPtr Global Node = gp
+  ()
+}
+  }
+}

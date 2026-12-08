@@ -104,6 +104,41 @@ fn is_assumed(assumed: &Vector TypePair, left: &IrType, right: &IrType) -> bool 
   found
 }
 
+fn extract_region_ptr(t: &IrType) -> (i64, String, IrType) {
+  let empty: String = String::from_view "";
+  let unit_t: IrType = IrType::new_unit ();
+  match t.data {
+    app_t outer => {
+      let inner: &IrType = outer.fun.get ();
+      let elem: IrType = *(outer.arg.get ());
+      match inner.data {
+        app_t inner_app => {
+          let ctor: &IrType = inner_app.fun.get ();
+          let reg: &IrType = inner_app.arg.get ();
+          let kind_id: i64 = match ctor.data {
+            name_t cn => {
+              if cn.view () == "RegionPtr" { 1 }
+              else if cn.view () == "RegionMutPtr" { 2 }
+              else { 0 }
+            },
+            _ => 0
+          };
+          if kind_id == 0 { return (0, empty, unit_t); }
+          let reg_name: String = match reg.data {
+            name_t rn => rn,
+            var_t rv => rv,
+            _ => empty
+          };
+          if reg_name.empty () { return (0, empty, unit_t); }
+          (kind_id, reg_name, elem)
+        },
+        _ => (0, empty, unit_t)
+      }
+    },
+    _ => (0, empty, unit_t)
+  }
+}
+
 fn subtype_check_impl(
   ctx: &Context,
   left_in: &IrType,
@@ -161,6 +196,40 @@ fn subtype_check_impl(
       return r;
     },
     _ => ()
+  }
+
+  // Region pointer subtyping (left <: right, i.e., left is actual/subtype, right is expected/supertype):
+  // - RegionPtr r T is covariant in r (outlives) and T
+  // - RegionMutPtr r T downgrades to RegionPtr r T (covariant in r and T)
+  // - RegionMutPtr r T is invariant in r and T
+  let lp: (i64, String, IrType) = extract_region_ptr (&left);
+  let rp: (i64, String, IrType) = extract_region_ptr (&right);
+  if lp.0 != 0 && rp.0 != 0 {
+    if rp.0 == 1 {
+      // Expected RegionPtr; actual (left) is RegionPtr or RegionMutPtr.
+      if !(ctx.region_outlives (&(lp.1), &(rp.1))) {
+        let msg: String = String::from_view "region ";
+        msg.append (lp.1.view ());
+        msg.append " does not outlive region ";
+        msg.append (rp.1.view ());
+        return Result::err [(), String] msg;
+      }
+      return subtype_check_impl (ctx, &(lp.2), &(rp.2), assumed);
+    } else {
+      // Expected RegionMutPtr; actual (left) must also be RegionMutPtr with the exact same region.
+      if lp.0 != 2 {
+        return Result::err [(), String] (String::from_view "cannot convert read-only region pointer to mutable region pointer");
+      }
+      if lp.1 != rp.1 {
+        let msg: String = String::from_view "mutable region pointer is invariant: expected region ";
+        msg.append (rp.1.view ());
+        msg.append ", got ";
+        msg.append (lp.1.view ());
+        return Result::err [(), String] msg;
+      }
+      subtype_check_impl (ctx, &(lp.2), &(rp.2), assumed)?;
+      return subtype_check_impl (ctx, &(rp.2), &(lp.2), assumed);
+    }
   }
 
   match left.data {

@@ -793,7 +793,14 @@ fn infer_term_impl(
       infer_ok (out, *ctx)
     },
     region_t r => {
-      let rb: (IrTerm, Context) = infer_term_res (ctx, state, expect_returns, r.body.get (), false, expect_type)?;
+      if !(ctx.is_region_in_scope (&(r.parent))) {
+        let msg: String = String::from_view "unknown parent region \"";
+        msg.append (r.parent.view ());
+        msg.append "\"";
+        return infer_err msg;
+      }
+      let reg_ctx: Context = ctx.add_bind_unchecked (Binding::new_region (r.name, r.parent));
+      let rb: (IrTerm, Context) = infer_term_res (&reg_ctx, state, expect_returns, r.body.get (), false, expect_type)?;
       let out_typ: Optional IrType = rb.0.typ;
       if out_typ.has_value () {
         let bt: IrType = out_typ.get_value ();

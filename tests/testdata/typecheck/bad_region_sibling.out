@@ -1,0 +1,8 @@
+in "tests/testdata/in/bad_region_sibling.in" in lines 8-16:
+in "tests/testdata/in/bad_region_sibling.in" in lines 9-15:
+in "tests/testdata/in/bad_region_sibling.in" in lines 9-15:
+in "tests/testdata/in/bad_region_sibling.in" in lines 11-14:
+in "tests/testdata/in/bad_region_sibling.in" in lines 11-14:
+in "tests/testdata/in/bad_region_sibling.in" in line 12:
+region r1 does not outlive region r2
+  subtyping RegionPtr r1 Node and RegionPtr r2 Node

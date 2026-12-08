@@ -534,7 +534,20 @@ fn typecheck_term_impl(
       Result::ok [Context, String] (*ctx)
     },
     region_t r => {
-      typecheck_term_res (ctx, expect_returns, r.body.get ())?;
+      if !(ctx.is_region_in_scope (&(r.parent))) {
+        let msg: String = String::from_view "unknown parent region \"";
+        msg.append (r.parent.view ());
+        msg.append "\"";
+        return Result::err [Context, String] msg;
+      }
+      let reg_ctx: Context = ctx.add_bind_unchecked (Binding::new_region (r.name, r.parent));
+      let body_ptr: &IrTerm = r.body.get ();
+      typecheck_term_res (&reg_ctx, expect_returns, body_ptr)?;
+      // Escape check: body's result type must be well-formed in the OUTER ctx (cannot mention r.name).
+      if body_ptr.typ.has_value () {
+        let bt: IrType = body_ptr.typ.get_value ();
+        is_wellformed_type_res (ctx, &bt)?;
+      }
       Result::ok [Context, String] (*ctx)
     },
     break_t _ => Result::ok [Context, String] (*ctx),

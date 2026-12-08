@@ -1,0 +1,40 @@
+module region_lattice
+
+file "tests/testdata/in/region_lattice.in" (base) {
+  decls {
+    /* tests/testdata/in/region_lattice.in:4-6 */ pub type Node = struct{val: i64}
+    /* tests/testdata/in/region_lattice.in:12-14 */ acceptAny: forall ['r] RegionPtr 'r Node -> ()
+    /* tests/testdata/in/region_lattice.in:8-10 */ acceptGlobal: RegionPtr Global Node -> ()
+    /* tests/testdata/in/region_lattice.in:16-34 */ testCovariantPtr: (RegionPtr Static Node, RegionPtr Global Node, RegionMutPtr Global Node) -> ()
+    /* tests/testdata/in/region_lattice.in:36-40 */ testNonEscapingReturn: RegionPtr Global Node -> RegionPtr Global Node
+  }
+  functions {
+    /* tests/testdata/in/region_lattice.in:8-10 */fn acceptGlobal(p: RegionPtr Global Node) -> () {
+  ()
+}
+    /* tests/testdata/in/region_lattice.in:12-14 */fn acceptAny['r Region](p: RegionPtr 'r Node) -> () {
+  ()
+}
+    /* tests/testdata/in/region_lattice.in:16-34 */fn testCovariantPtr(sp: RegionPtr Static Node, gp: RegionPtr Global Node, gmp: RegionMutPtr Global Node) -> () {
+  acceptGlobal sp
+  acceptGlobal gmp
+  region rpc : Global {
+    let p1: RegionPtr rpc Node = sp
+    let p2: RegionPtr rpc Node = gp
+    let p3: RegionPtr rpc Node = gmp
+    acceptAny [rpc] p1
+    acceptAny [rpc] p2
+    acceptAny [rpc] p3
+    region child : rpc {
+      let p4: RegionPtr child Node = p1
+      acceptAny [child] p4
+    }
+  }
+}
+    /* tests/testdata/in/region_lattice.in:36-40 */fn testNonEscapingReturn(gp: RegionPtr Global Node) -> RegionPtr Global Node {
+  region rpc : Global {
+    gp
+  }
+}
+  }
+}

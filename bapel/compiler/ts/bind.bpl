@@ -49,9 +49,15 @@ pub type TraitImplBindData = struct {
   methods: Vector IrFunction
 }
 
+pub type RegionBindData = struct {
+  name: String,
+  parent: String
+}
+
 pub type Binding = variant {
   alias_bind AliasBindData,
   const_bind ConstBindData,
+  region_bind RegionBindData,
   scope_bind ScopeBindData,
   term_decl_bind TermDeclBindData,
   term_def_bind TermDefBindData,
@@ -67,6 +73,10 @@ impl Binding {
 
   fn new_const(name: String, kind: IrKind) -> Binding {
     variant { Binding const_bind = struct { name = name, kind = kind } }
+  }
+
+  fn new_region(name: String, parent: String) -> Binding {
+    variant { Binding region_bind = struct { name = name, parent = parent } }
   }
 
   fn new_scope(level: i64) -> Binding {

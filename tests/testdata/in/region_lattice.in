@@ -1,0 +1,40 @@
+// @skip-stage: cpp_codegen, cpp_compile
+module region_lattice
+
+pub type Node = struct {
+  val: i64
+}
+
+fn acceptGlobal(p: Global.Ptr Node) -> () {
+  ()
+}
+
+fn acceptAny ['r: Region](p: 'r.Ptr Node) -> () {
+  ()
+}
+
+fn testCovariantPtr(sp: Static.Ptr Node, gp: Global.Ptr Node, gmp: Global.MutPtr Node) -> () {
+  // Static <: Global
+  acceptGlobal sp;
+  // Global.MutPtr <: Global.Ptr (downgrade)
+  acceptGlobal gmp;
+  // Static.Ptr <: rpc.Ptr and Global.Ptr <: rpc.Ptr
+  region rpc : Global {
+    let p1: rpc.Ptr Node = sp;
+    let p2: rpc.Ptr Node = gp;
+    let p3: rpc.Ptr Node = gmp;
+    acceptAny [rpc] p1;
+    acceptAny [rpc] p2;
+    acceptAny [rpc] p3;
+    region child : rpc {
+      let p4: child.Ptr Node = p1;
+      acceptAny [child] p4;
+    };
+  };
+}
+
+fn testNonEscapingReturn(gp: Global.Ptr Node) -> Global.Ptr Node {
+  region rpc : Global {
+    gp
+  }
+}
