@@ -65,13 +65,14 @@ fn collect_region_vars(typ: &IrType, out: &Set String) -> () {
 pub fn gen_name_type(
   typ: IrType,
   export_flag: bool,
-  anonymous_types: &Map String AnonymousType
+  anonymous_types: &Map String AnonymousType,
+  outer_reg_vars: &Set String
 ) -> IrType {
   let bound: Vector String = Vector::mk [String] ();
   let free_set: Set String = Set::mk [String] ();
   typ.collect_free_vars (&bound, &free_set);
   let free_vars: Vector String = free_set.values ();
-  let reg_vars: Set String = Set::mk [String] ();
+  let reg_vars: Set String = *outer_reg_vars;
   collect_region_vars (&typ, &reg_vars);
 
   let decl_type: IrType = typ;
@@ -127,20 +128,21 @@ fn map_type_for_anonym(
   typ: &IrType,
   export_flag: bool,
   anonymous_types: &Map String AnonymousType,
-  mu_subst: &Map String IrType
+  mu_subst: &Map String IrType,
+  reg_vars: &Set String
 ) -> IrType {
   match typ.data {
     app_t a => IrType::new_app (
-      record_anonymous_types (a.fun.as_raw (), export_flag, anonymous_types, mu_subst),
-      record_anonymous_types (a.arg.as_raw (), export_flag, anonymous_types, mu_subst)
+      record_anonymous_types (a.fun.as_raw (), export_flag, anonymous_types, mu_subst, reg_vars),
+      record_anonymous_types (a.arg.as_raw (), export_flag, anonymous_types, mu_subst, reg_vars)
     ),
     array_t arr => IrType::new_array (
-      record_anonymous_types (arr.elem.as_raw (), export_flag, anonymous_types, mu_subst),
+      record_anonymous_types (arr.elem.as_raw (), export_flag, anonymous_types, mu_subst, reg_vars),
       arr.size
     ),
     fun_t fn_t => IrType::new_fun (
-      record_anonymous_types (fn_t.arg.as_raw (), export_flag, anonymous_types, mu_subst),
-      record_anonymous_types (fn_t.ret.as_raw (), export_flag, anonymous_types, mu_subst)
+      record_anonymous_types (fn_t.arg.as_raw (), export_flag, anonymous_types, mu_subst, reg_vars),
+      record_anonymous_types (fn_t.ret.as_raw (), export_flag, anonymous_types, mu_subst, reg_vars)
     ),
     forall_t fa => {
       let new_bounds: Vector IrType = Vector::mk [IrType] ();
@@ -148,7 +150,7 @@ fn map_type_for_anonym(
       let bi: i64 = 0;
       for bi < bn {
         let b: IrType = fa.param.bounds.get bi;
-        new_bounds.push_back (record_anonymous_types (&b, export_flag, anonymous_types, mu_subst));
+        new_bounds.push_back (record_anonymous_types (&b, export_flag, anonymous_types, mu_subst, reg_vars));
         bi <- bi + 1;
       }
       let new_param: TypeParam IrType = struct {
@@ -156,17 +158,17 @@ fn map_type_for_anonym(
         kind = fa.param.kind,
         bounds = new_bounds
       };
-      IrType::new_forall (new_param, record_anonymous_types (fa.body.as_raw (), export_flag, anonymous_types, mu_subst))
+      IrType::new_forall (new_param, record_anonymous_types (fa.body.as_raw (), export_flag, anonymous_types, mu_subst, reg_vars))
     },
     lambda_t l => IrType::new_lambda (
       l.var,
       l.kind,
-      record_anonymous_types (l.body.as_raw (), export_flag, anonymous_types, mu_subst)
+      record_anonymous_types (l.body.as_raw (), export_flag, anonymous_types, mu_subst, reg_vars)
     ),
     mu_t m => IrType::new_mu (
       m.var,
       m.kind,
-      record_anonymous_types (m.body.as_raw (), export_flag, anonymous_types, mu_subst)
+      record_anonymous_types (m.body.as_raw (), export_flag, anonymous_types, mu_subst, reg_vars)
     ),
     struct_t fields => {
       let new_fields: Vector (NamedType IrType) = Vector::mk [NamedType IrType] ();
@@ -176,7 +178,7 @@ fn map_type_for_anonym(
         let f: NamedType IrType = fields.get i;
         new_fields.push_back (struct {
           id = f.id,
-          typ = Global::alloc [IrType] (record_anonymous_types (f.typ.as_raw (), export_flag, anonymous_types, mu_subst))
+          typ = Global::alloc [IrType] (record_anonymous_types (f.typ.as_raw (), export_flag, anonymous_types, mu_subst, reg_vars))
         });
         i <- i + 1;
       }
@@ -188,7 +190,7 @@ fn map_type_for_anonym(
       let i: i64 = 0;
       for i < n {
         let e: IrType = elems.get i;
-        new_elems.push_back (record_anonymous_types (&e, export_flag, anonymous_types, mu_subst));
+        new_elems.push_back (record_anonymous_types (&e, export_flag, anonymous_types, mu_subst, reg_vars));
         i <- i + 1;
       }
       IrType::new_tuple new_elems
@@ -201,7 +203,7 @@ fn map_type_for_anonym(
         let tag: NamedType IrType = tags.get i;
         new_tags.push_back (struct {
           id = tag.id,
-          typ = Global::alloc [IrType] (record_anonymous_types (tag.typ.as_raw (), export_flag, anonymous_types, mu_subst))
+          typ = Global::alloc [IrType] (record_anonymous_types (tag.typ.as_raw (), export_flag, anonymous_types, mu_subst, reg_vars))
         });
         i <- i + 1;
       }
@@ -215,9 +217,10 @@ pub fn record_anonymous_types(
   typ: &IrType,
   export_flag: bool,
   anonymous_types: &Map String AnonymousType,
-  mu_subst: &Map String IrType
+  mu_subst: &Map String IrType,
+  reg_vars: &Set String
 ) -> IrType {
-  let mapped: IrType = map_type_for_anonym (typ, export_flag, anonymous_types, mu_subst);
+  let mapped: IrType = map_type_for_anonym (typ, export_flag, anonymous_types, mu_subst, reg_vars);
 
   match mapped.data {
     struct_t _ => {
@@ -233,7 +236,7 @@ pub fn record_anonymous_types(
         }
         ki <- ki + 1;
       }
-      gen_name_type (mapped, export_flag, anonymous_types)
+      gen_name_type (mapped, export_flag, anonymous_types, reg_vars)
     },
     _ => mapped
   }
@@ -271,6 +274,16 @@ pub fn record_anonymous_types_in_alias(
         li <- li + 1;
       }
 
+      let reg_vars: Set String = Set::mk [String] ();
+      let rli: i64 = 0;
+      for rli < ln {
+        let lk: IrKind = lambda_kinds.get rli;
+        if lk.is_region_kind () {
+          reg_vars.insert (lambda_vars.get rli);
+          ()
+        }
+        rli <- rli + 1;
+      }
       let mu_subst: Map String IrType = Map::mk [String, IrType] ();
       let has_mu: bool = false;
       let mu_var: String = String::from_view "";
@@ -293,7 +306,7 @@ pub fn record_anonymous_types_in_alias(
           let fi: i64 = 0;
           for fi < fn_len {
             let f: NamedType IrType = fields.get fi;
-            let mapped_ft: IrType = record_anonymous_types (f.typ.as_raw (), d.export_flag, anonymous_types, &mu_subst);
+            let mapped_ft: IrType = record_anonymous_types (f.typ.as_raw (), d.export_flag, anonymous_types, &mu_subst, &reg_vars);
             new_fields.push_back (struct {
               id = f.id,
               typ = Global::alloc [IrType] mapped_ft
@@ -303,7 +316,7 @@ pub fn record_anonymous_types_in_alias(
           cur <- IrType::new_struct new_fields;
         },
         _ => {
-          cur <- record_anonymous_types (&cur, d.export_flag, anonymous_types, &mu_subst);
+          cur <- record_anonymous_types (&cur, d.export_flag, anonymous_types, &mu_subst, &reg_vars);
         }
       }
 
@@ -496,7 +509,7 @@ fn rewrite_decl_for_anonym(
   match d.data {
     term_decl td => IrDecl::new_term (
       td.id,
-      record_anonymous_types (&(td.typ), d.export_flag, anonymous_types, empty_mu),
+      record_anonymous_types (&(td.typ), d.export_flag, anonymous_types, empty_mu, &(Set::mk [String] ())),
       d.export_flag,
       d.pos
     ),
@@ -516,11 +529,11 @@ fn rewrite_decl_for_anonym(
           let a: FunctionArg = m_args.get ai;
           new_args.push_back (struct {
             id = a.id,
-            typ = record_anonymous_types (&(a.typ), d.export_flag, anonymous_types, empty_mu)
+            typ = record_anonymous_types (&(a.typ), d.export_flag, anonymous_types, empty_mu, &(Set::mk [String] ()))
           });
           ai <- ai + 1;
         }
-        let new_ret: IrType = record_anonymous_types (&(m.ret_type), d.export_flag, anonymous_types, empty_mu);
+        let new_ret: IrType = record_anonymous_types (&(m.ret_type), d.export_flag, anonymous_types, empty_mu, &(Set::mk [String] ()));
         new_methods.push_back (struct {
           id = m.id,
           type_params = m.type_params,
@@ -563,11 +576,11 @@ pub fn record_anonymous_types_from_module(mod_in: &IrTypedModule) -> IrTypedModu
       let a: FunctionArg = f_args.get ai;
       new_args.push_back (struct {
         id = a.id,
-        typ = record_anonymous_types (&(a.typ), f.export_flag, &anonymous_types, &empty_mu)
+        typ = record_anonymous_types (&(a.typ), f.export_flag, &anonymous_types, &empty_mu, &(Set::mk [String] ()))
       });
       ai <- ai + 1;
     }
-    let new_ret: IrType = record_anonymous_types (&(f.ret_type), f.export_flag, &anonymous_types, &empty_mu);
+    let new_ret: IrType = record_anonymous_types (&(f.ret_type), f.export_flag, &anonymous_types, &empty_mu, &(Set::mk [String] ()));
     new_functions.push_back (struct {
       id = f.id,
       type_params = f.type_params,
@@ -600,11 +613,11 @@ pub fn record_anonymous_types_from_module(mod_in: &IrTypedModule) -> IrTypedModu
         let a: FunctionArg = m_args.get ai;
         new_args.push_back (struct {
           id = a.id,
-          typ = record_anonymous_types (&(a.typ), m.export_flag, &anonymous_types, &empty_mu)
+          typ = record_anonymous_types (&(a.typ), m.export_flag, &anonymous_types, &empty_mu, &(Set::mk [String] ()))
         });
         ai <- ai + 1;
       }
-      let new_ret: IrType = record_anonymous_types (&(m.ret_type), m.export_flag, &anonymous_types, &empty_mu);
+      let new_ret: IrType = record_anonymous_types (&(m.ret_type), m.export_flag, &anonymous_types, &empty_mu, &(Set::mk [String] ()));
       new_methods.push_back (struct {
         id = m.id,
         type_params = m.type_params,
