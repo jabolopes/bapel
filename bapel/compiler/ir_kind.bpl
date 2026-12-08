@@ -2,6 +2,7 @@ implements bapel.compiler.ir
 
 imports {
   bapel.core
+  bapel.region
   bapel.stl
 }
 
@@ -9,8 +10,8 @@ pub type IrKind = variant {
   type_kind (),
   region_kind (),
   arrow_kind struct {
-    left: SharedPtr IrKind,
-    right: SharedPtr IrKind
+    left: GlobalPtr IrKind,
+    right: GlobalPtr IrKind
   }
 }
 
@@ -24,10 +25,12 @@ impl IrKind {
   }
 
   fn new_arrow(l: IrKind, r: IrKind) -> IrKind {
+    let lp: GlobalMutPtr IrKind = Global::alloc [IrKind] l;
+    let rp: GlobalMutPtr IrKind = Global::alloc [IrKind] r;
     variant {
       IrKind arrow_kind = struct {
-        left = SharedPtr::make_shared [IrKind] l,
-        right = SharedPtr::make_shared [IrKind] r
+        left = lp.as_ptr (),
+        right = rp.as_ptr ()
       }
     }
   }
@@ -63,18 +66,20 @@ impl IrKind {
       region_kind _ => String::from_view "Region",
       arrow_kind a => {
         let s: String = String::from_view "";
-        if (a.left.get()).is_arrow_kind() {
+        let lk: IrKind = a.left.get ();
+        let rk: IrKind = a.right.get ();
+        if lk.is_arrow_kind () {
           s.append "(";
-          let ls: String = (a.left.get()).to_string();
-          s.append (ls.view());
+          let ls: String = lk.to_string ();
+          s.append (ls.view ());
           s.append ")";
         } else {
-          let ls: String = (a.left.get()).to_string();
-          s.append (ls.view());
+          let ls: String = lk.to_string ();
+          s.append (ls.view ());
         }
         s.append " -> ";
-        let rs: String = (a.right.get()).to_string();
-        s.append (rs.view());
+        let rs: String = rk.to_string ();
+        s.append (rs.view ());
         s
       }
     }
@@ -86,18 +91,20 @@ impl IrKind {
       region_kind _ => String::from_view "Region",
       arrow_kind a => {
         let s: String = String::from_view "";
-        if (a.left.get()).is_arrow_kind() {
+        let lk: IrKind = a.left.get ();
+        let rk: IrKind = a.right.get ();
+        if lk.is_arrow_kind () {
           s.append "(";
-          let ls: String = (a.left.get()).to_bpl_string();
-          s.append (ls.view());
+          let ls: String = lk.to_bpl_string ();
+          s.append (ls.view ());
           s.append ")";
         } else {
-          let ls: String = (a.left.get()).to_bpl_string();
-          s.append (ls.view());
+          let ls: String = lk.to_bpl_string ();
+          s.append (ls.view ());
         }
         s.append " -> ";
-        let rs: String = (a.right.get()).to_bpl_string();
-        s.append (rs.view());
+        let rs: String = rk.to_bpl_string ();
+        s.append (rs.view ());
         s
       }
     }
@@ -115,9 +122,13 @@ pub fn ir_kind_equals(a: &IrKind, b: &IrKind) -> bool {
       _ => false
     },
     arrow_kind ka => match *b {
-      arrow_kind kb =>
-        ir_kind_equals (ka.left.get(), kb.left.get()) &&
-        ir_kind_equals (ka.right.get(), kb.right.get()),
+      arrow_kind kb => {
+        let kal: IrKind = ka.left.get ();
+        let kbl: IrKind = kb.left.get ();
+        let kar: IrKind = ka.right.get ();
+        let kbr: IrKind = kb.right.get ();
+        ir_kind_equals (&kal, &kbl) && ir_kind_equals (&kar, &kbr)
+      },
       _ => false
     }
   }

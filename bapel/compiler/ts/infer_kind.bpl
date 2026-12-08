@@ -2,6 +2,7 @@ implements bapel.compiler.ts
 
 imports {
   bapel.core
+  bapel.region
   bapel.stl
   bapel.compiler.ir
 }
@@ -19,17 +20,18 @@ pub fn infer_kind(ctx: &Context 'r, typ: &IrType) -> (Optional IrKind, String) {
       let ak: IrKind = a_res.0.get_value ();
       match fk {
         arrow_kind arr => {
-          if !ir_kind_equals (arr.left.get (), &ak) {
+          let lk: IrKind = arr.left.get ();
+          if !ir_kind_equals (&lk, &ak) {
             let err: String = String::from_view "expected argument in type application (";
             let aks: String = ak.to_string ();
             err.append (aks.view ());
             err.append ") to match function argument (";
-            let lks: String = IrKind::to_string (arr.left.get ());
+            let lks: String = lk.to_string ();
             err.append (lks.view ());
             err.append ")";
             return (Optional::none [IrKind] (), err);
           }
-          (Optional::make_optional [IrKind] (*(arr.right.get ())), String::from_view "")
+          (Optional::make_optional [IrKind] (arr.right.get ()), String::from_view "")
         },
         _ => (
           Optional::none [IrKind] (),

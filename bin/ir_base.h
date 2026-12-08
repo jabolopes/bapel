@@ -95,10 +95,7 @@ inline IrKind new_region_kind() {
 }
 
 inline IrKind new_arrow_kind(IrKind left, IrKind right) {
-  return IrKind::mk_arrow_kind({
-      std::make_shared<IrKind>(std::move(left)),
-      std::make_shared<IrKind>(std::move(right)),
-  });
+  return ::inherents::IrKind::new_arrow(std::move(left), std::move(right));
 }
 
 inline bool equals_kind(const IrKind& k1, const IrKind& k2) {

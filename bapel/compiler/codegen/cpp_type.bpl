@@ -2,6 +2,7 @@ implements bapel.compiler.codegen.cpp
 
 imports {
   bapel.core
+  bapel.region
   bapel.stl
   bapel.compiler.ir
 }
@@ -218,9 +219,9 @@ fn filter_non_region_type_app_args(
       for i < n {
         let is_reg: bool = match cur_k {
           arrow_kind ak => {
-            let lk: &IrKind = ak.left.get ();
+            let lk: IrKind = ak.left.get ();
             let r: bool = lk.is_region_kind ();
-            cur_k <- *(ak.right.get ());
+            cur_k <- ak.right.get ();
             r
           },
           _ => false

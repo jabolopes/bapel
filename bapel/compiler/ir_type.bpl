@@ -2,6 +2,7 @@ implements bapel.compiler.ir
 
 imports {
   bapel.core
+  bapel.region
   bapel.stl
 }
 
@@ -881,7 +882,10 @@ pub fn equals_named_type_vec(a: &Vector (NamedType IrType), b: &Vector (NamedTyp
 
 pub fn count_type_vars(kind: &IrKind) -> i64 {
   match *kind {
-    arrow_kind ak => 1 + count_type_vars (ak.right.get ()),
+    arrow_kind ak => {
+      let rk: IrKind = ak.right.get ();
+      1 + count_type_vars (&rk)
+    },
     type_kind _ => 0,
     region_kind _ => 0
   }
