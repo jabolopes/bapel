@@ -1,16 +1,21 @@
-module /* tests/testdata/in/region_lattice.in:2 */region_lattice
+module /* tests/testdata/in/region_lattice.in:1 */region_lattice
 
-/* tests/testdata/in/region_lattice.in:4-6 */ pub type Node = struct{val: i64}
+in "tests/testdata/in/region_lattice.in" in lines 3-5
+imports {
+  /* tests/testdata/in/region_lattice.in:4 */bapel.region
+}
 
-in "tests/testdata/in/region_lattice.in" in lines 8-10 fn acceptGlobal(p: RegionPtr Global Node) -> () {
+/* tests/testdata/in/region_lattice.in:7-9 */ pub type Node = struct{val: i64}
+
+in "tests/testdata/in/region_lattice.in" in lines 11-13 fn acceptGlobal(p: RegionPtr Global Node) -> () {
   ()
 }
 
-in "tests/testdata/in/region_lattice.in" in lines 12-14 fn acceptAny ['r](p: RegionPtr 'r Node) -> () {
+in "tests/testdata/in/region_lattice.in" in lines 15-17 fn acceptAny ['r](p: RegionPtr 'r Node) -> () {
   ()
 }
 
-in "tests/testdata/in/region_lattice.in" in lines 16-34 fn testCovariantPtr(sp: RegionPtr Static Node, gp: RegionPtr Global Node, gmp: RegionMutPtr Global Node) -> () {
+in "tests/testdata/in/region_lattice.in" in lines 19-37 fn testCovariantPtr(sp: RegionPtr Static Node, gp: RegionPtr Global Node, gmp: RegionMutPtr Global Node) -> () {
   acceptGlobal sp
   acceptGlobal gmp
   region rpc : Global {
@@ -27,7 +32,7 @@ in "tests/testdata/in/region_lattice.in" in lines 16-34 fn testCovariantPtr(sp: 
 }
 }
 
-in "tests/testdata/in/region_lattice.in" in lines 36-40 fn testNonEscapingReturn(gp: RegionPtr Global Node) -> RegionPtr Global Node {
+in "tests/testdata/in/region_lattice.in" in lines 39-43 fn testNonEscapingReturn(gp: RegionPtr Global Node) -> RegionPtr Global Node {
   region rpc : Global {
   gp
 }

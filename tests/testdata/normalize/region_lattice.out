@@ -1,21 +1,43 @@
 module region_lattice
 
+imports {
+  bapel.region "bapel/region.bpl"
+}
+
+importDecls {
+  /* bapel.region:1 */ pub type GlobalMutPtr :: ∗ -> ∗
+  /* bapel.region:1 */ pub type GlobalPtr :: ∗ -> ∗
+  /* bapel.region:1 */ pub Global::alloc: forall ['a] 'a -> GlobalMutPtr 'a
+  /* bapel.region:1 */ pub Global::is_oom: () -> bool
+  /* bapel.region:1 */ pub GlobalMutPtr::as_ptr: forall ['a] GlobalMutPtr 'a -> GlobalPtr 'a
+  /* bapel.region:1 */ pub GlobalMutPtr::get: forall ['a] GlobalMutPtr 'a -> 'a
+  /* bapel.region:1 */ pub GlobalMutPtr::is_set: forall ['a] GlobalMutPtr 'a -> bool
+  /* bapel.region:1 */ pub GlobalMutPtr::set: forall ['a] (GlobalMutPtr 'a, 'a) -> ()
+  /* bapel.region:1 */ pub GlobalMutPtr::unset: forall ['a] () -> GlobalMutPtr 'a
+  /* bapel.region:1 */ pub GlobalPtr::get: forall ['a] GlobalPtr 'a -> 'a
+  /* bapel.region:1 */ pub GlobalPtr::is_set: forall ['a] GlobalPtr 'a -> bool
+  /* bapel.region:1 */ pub GlobalPtr::unset: forall ['a] () -> GlobalPtr 'a
+}
+
 file "tests/testdata/in/region_lattice.in" (base) {
+  imports {
+    /* tests/testdata/in/region_lattice.in:4 */bapel.region
+  }
   decls {
-    /* tests/testdata/in/region_lattice.in:4-6 */ pub type Node = struct{val: i64}
-    /* tests/testdata/in/region_lattice.in:12-14 */ acceptAny: forall ['r] RegionPtr 'r Node -> ()
-    /* tests/testdata/in/region_lattice.in:8-10 */ acceptGlobal: RegionPtr Global Node -> ()
-    /* tests/testdata/in/region_lattice.in:16-34 */ testCovariantPtr: (RegionPtr Static Node, RegionPtr Global Node, RegionMutPtr Global Node) -> ()
-    /* tests/testdata/in/region_lattice.in:36-40 */ testNonEscapingReturn: RegionPtr Global Node -> RegionPtr Global Node
+    /* tests/testdata/in/region_lattice.in:7-9 */ pub type Node = struct{val: i64}
+    /* tests/testdata/in/region_lattice.in:15-17 */ acceptAny: forall ['r] RegionPtr 'r Node -> ()
+    /* tests/testdata/in/region_lattice.in:11-13 */ acceptGlobal: RegionPtr Global Node -> ()
+    /* tests/testdata/in/region_lattice.in:19-37 */ testCovariantPtr: (RegionPtr Static Node, RegionPtr Global Node, RegionMutPtr Global Node) -> ()
+    /* tests/testdata/in/region_lattice.in:39-43 */ testNonEscapingReturn: RegionPtr Global Node -> RegionPtr Global Node
   }
   functions {
-    /* tests/testdata/in/region_lattice.in:8-10 */fn acceptGlobal(p: RegionPtr Global Node) -> () {
+    /* tests/testdata/in/region_lattice.in:11-13 */fn acceptGlobal(p: RegionPtr Global Node) -> () {
   ()
 }
-    /* tests/testdata/in/region_lattice.in:12-14 */fn acceptAny['r Region](p: RegionPtr 'r Node) -> () {
+    /* tests/testdata/in/region_lattice.in:15-17 */fn acceptAny['r Region](p: RegionPtr 'r Node) -> () {
   ()
 }
-    /* tests/testdata/in/region_lattice.in:16-34 */fn testCovariantPtr(sp: RegionPtr Static Node, gp: RegionPtr Global Node, gmp: RegionMutPtr Global Node) -> () {
+    /* tests/testdata/in/region_lattice.in:19-37 */fn testCovariantPtr(sp: RegionPtr Static Node, gp: RegionPtr Global Node, gmp: RegionMutPtr Global Node) -> () {
   acceptGlobal sp
   acceptGlobal gmp
   region rpc : Global {
@@ -31,7 +53,7 @@ file "tests/testdata/in/region_lattice.in" (base) {
     }
   }
 }
-    /* tests/testdata/in/region_lattice.in:36-40 */fn testNonEscapingReturn(gp: RegionPtr Global Node) -> RegionPtr Global Node {
+    /* tests/testdata/in/region_lattice.in:39-43 */fn testNonEscapingReturn(gp: RegionPtr Global Node) -> RegionPtr Global Node {
   region rpc : Global {
     gp
   }

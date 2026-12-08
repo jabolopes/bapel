@@ -1,5 +1,8 @@
-// @skip-stage: cpp_codegen, cpp_compile
 module region_lattice
+
+imports {
+  bapel.region
+}
 
 pub type Node = struct {
   val: i64

@@ -186,8 +186,21 @@ pub fn print_type(p: &CppPrinter, typ: &IrType) -> () {
   match typ.data {
     app_t _ => {
       let fun: IrType = typ.app_fun ();
-      print_type (p, &fun);
       let args: Vector IrType = typ.app_args ();
+      let fun_bn: String = fun.base_name ();
+      if (fun_bn.view () == "RegionPtr" || fun_bn.view () == "RegionMutPtr") && args.size () == 2 {
+        let elem: IrType = args.get 1;
+        let old_pos: Position = p.position;
+        p.position <- variant { Position bind_position = () };
+        if fun_bn.view () == "RegionPtr" {
+          p.write "const ";
+        }
+        print_type (p, &elem);
+        p.write "*";
+        p.position <- old_pos;
+        return ();
+      }
+      print_type (p, &fun);
       let old_pos: Position = p.position;
       p.position <- variant { Position bind_position = () };
       p.write "<";
@@ -215,20 +228,33 @@ pub fn print_type(p: &CppPrinter, typ: &IrType) -> () {
       p.write_str (&s);
     },
     forall_t _ => {
-      let tvars: Vector String = typ.forall_vars ();
-      p.write "template <";
-      let n: i64 = tvars.size ();
-      let i: i64 = 0;
-      for i < n {
-        if i > 0 { p.write ", "; }
-        p.write "typename ";
-        let tv: String = tvars.get i;
-        p.write_str (&tv);
-        i <- i + 1;
+      let non_reg_vars: Vector String = Vector::mk [String] ();
+      let cur: IrType = *typ;
+      for {
+        match cur.data {
+          forall_t fa => {
+            if !(fa.param.kind.is_region_kind ()) {
+              non_reg_vars.push_back fa.param.var;
+            }
+            cur <- *(fa.body.get ());
+          },
+          _ => { break; }
+        }
       }
-      p.write "> ";
-      let body: IrType = typ.forall_body ();
-      print_type (p, &body);
+      let n: i64 = non_reg_vars.size ();
+      if n > 0 {
+        p.write "template <";
+        let i: i64 = 0;
+        for i < n {
+          if i > 0 { p.write ", "; }
+          p.write "typename ";
+          let tv: String = non_reg_vars.get i;
+          p.write_str (&tv);
+          i <- i + 1;
+        }
+        p.write "> ";
+      }
+      print_type (p, &cur);
     },
     fun_t fn_t => {
       p.write "std::function<";
@@ -428,13 +454,23 @@ pub fn print_template_params(
   tvars: &Vector (TypeParam IrType),
   is_definition: bool
 ) -> () {
-  let n: i64 = tvars.size ();
+  let non_reg: Vector (TypeParam IrType) = Vector::mk [TypeParam IrType] ();
+  let raw_n: i64 = tvars.size ();
+  let ri: i64 = 0;
+  for ri < raw_n {
+    let tp: TypeParam IrType = tvars.get ri;
+    if !(tp.kind.is_region_kind ()) {
+      non_reg.push_back tp;
+    }
+    ri <- ri + 1;
+  }
+  let n: i64 = non_reg.size ();
   if n == 0 { return (); }
   p.write "template <";
   let i: i64 = 0;
   for i < n {
     if i > 0 { p.write ", "; }
-    let tp: TypeParam IrType = tvars.get i;
+    let tp: TypeParam IrType = non_reg.get i;
     p.write "typename ";
     p.write_str (&(tp.var));
     i <- i + 1;
@@ -443,7 +479,7 @@ pub fn print_template_params(
   let constraints: Vector String = Vector::mk [String] ();
   let j: i64 = 0;
   for j < n {
-    let tp: TypeParam IrType = tvars.get j;
+    let tp: TypeParam IrType = non_reg.get j;
     let bounds: Vector IrType = tp.bounds;
     let bn: i64 = bounds.size ();
     let bi: i64 = 0;

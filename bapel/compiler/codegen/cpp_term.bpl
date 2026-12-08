@@ -117,6 +117,31 @@ fn is_type_abs_term(t: &IrTerm) -> bool {
   }
 }
 
+fn filter_non_region_type_args(fun_term: &IrTerm, types: &Vector IrType) -> Vector IrType {
+  let out: Vector IrType = Vector::mk [IrType] ();
+  let n: i64 = types.size ();
+  if !(fun_term.typ.has_value ()) {
+    return *types;
+  }
+  let cur: IrType = fun_term.typ.get_value ();
+  let i: i64 = 0;
+  for i < n {
+    let is_reg: bool = match cur.data {
+      forall_t fa => {
+        let r: bool = fa.param.kind.is_region_kind ();
+        cur <- *(fa.body.get ());
+        r
+      },
+      _ => false
+    };
+    if !is_reg {
+      out.push_back (types.get i);
+    }
+    i <- i + 1;
+  }
+  out
+}
+
 pub fn print_app_type_term(p: &CppPrinter, term: &IrTerm) -> () {
   let app_res: (IrTerm, Vector IrType) = term.app_types ();
   let arg: IrTerm = app_res.0;
@@ -133,15 +158,18 @@ pub fn print_app_type_term(p: &CppPrinter, term: &IrTerm) -> () {
     _ => ()
   }
   print_term (p, &arg);
-  p.write "<";
-  print_types_bind (p, &types);
-  p.write ">";
+  let filtered: Vector IrType = filter_non_region_type_args (&arg, &types);
+  if filtered.size () > 0 {
+    p.write "<";
+    print_types_bind (p, &filtered);
+    p.write ">";
+  }
 }
 
 pub fn print_app_term_term(p: &CppPrinter, term: &IrTerm) -> () {
   let app_res: (IrTerm, Vector IrType, IrTerm) = term.app_args ();
   let id: IrTerm = app_res.0;
-  let types: Vector IrType = app_res.1;
+  let types: Vector IrType = filter_non_region_type_args (&id, &(app_res.1));
   let arg: IrTerm = app_res.2;
 
   match id.data {
@@ -851,7 +879,23 @@ pub fn print_term(p: &CppPrinter, term: &IrTerm) -> () {
       p.last_term <- old_last;
     },
     region_t r => {
+      p.write "{\nstd::pmr::monotonic_buffer_resource __arena_";
+      p.write_str (&(r.name));
+      p.write "(";
+      if r.parent.view () == "Global" {
+        p.write "bapel::global_region().alloc";
+      } else {
+        p.write "__reg_";
+        p.write_str (&(r.parent));
+        p.write ".alloc";
+      }
+      p.write ");\nbapel::Region __reg_";
+      p.write_str (&(r.name));
+      p.write "(&__arena_";
+      p.write_str (&(r.name));
+      p.write ");\n";
       print_term (p, r.body.get ());
+      p.write "\n}";
     },
     break_t _ => {
       p.write "break;";
