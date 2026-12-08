@@ -2,6 +2,7 @@ implements bapel.compiler.ts
 
 imports {
   bapel.core
+  bapel.region
   bapel.stl
   bapel.compiler.ir
 }
@@ -97,13 +98,14 @@ pub fn ts_match_type(
   }
 }
 
-pub type ContextNode = struct {
+pub type ContextNode ['r: Region] = struct {
   bind: Binding,
-  next: SharedPtr ContextNode
+  next: 'r.Ptr (ContextNode 'r)
 }
 
-pub type Context = struct {
-  head: SharedPtr ContextNode,
+pub type Context ['r: Region] = struct {
+  reg: RegionHandle 'r,
+  head: 'r.Ptr (ContextNode 'r),
   aliases: SharedPtr (UnorderedMap String AliasBindData),
   consts: SharedPtr (UnorderedMap String ConstBindData),
   traits: SharedPtr (UnorderedMap String TraitBindData),
@@ -114,10 +116,11 @@ pub type Context = struct {
   tvar_gen: i64
 }
 
-impl Context {
-  fn empty() -> Context {
+impl ['r: Region] Context 'r {
+  fn empty(reg: RegionHandle 'r) -> Context 'r {
     struct {
-      head = SharedPtr::null [ContextNode] (),
+      reg = reg,
+      head = RegionPtr::unset ['r, ContextNode 'r] (),
       aliases = SharedPtr::make_shared [UnorderedMap String AliasBindData] (UnorderedMap::mk [String, AliasBindData] ()),
       consts = SharedPtr::make_shared [UnorderedMap String ConstBindData] (UnorderedMap::mk [String, ConstBindData] ()),
       traits = SharedPtr::make_shared [UnorderedMap String TraitBindData] (UnorderedMap::mk [String, TraitBindData] ()),
@@ -137,7 +140,7 @@ impl Context {
     self.size_val
   }
 
-  fn add_bind_unchecked(self: &Self, b: Binding) -> Context {
+  fn add_bind_unchecked(self: &Self, b: Binding) -> Context 'r {
     match b {
       alias_bind ad => {
         let m: &UnorderedMap String AliasBindData = self.aliases.get ();
@@ -150,46 +153,47 @@ impl Context {
           },
           _ => ()
         }
-        let out: Context = *self;
+        let out: Context 'r = *self;
         out.size_val <- self.size_val + 1;
         return out;
       },
       const_bind cd => {
         let m: &UnorderedMap String ConstBindData = self.consts.get ();
         m.insert (cd.name, cd);
-        let out: Context = *self;
+        let out: Context 'r = *self;
         out.size_val <- self.size_val + 1;
         return out;
       },
       trait_bind td => {
         let m: &UnorderedMap String TraitBindData = self.traits.get ();
         m.insert (td.name, td);
-        let out: Context = *self;
+        let out: Context 'r = *self;
         out.size_val <- self.size_val + 1;
         return out;
       },
       term_decl_bind td => {
         let m: &UnorderedMap String IrType = self.global_terms.get ();
         m.insert (td.name, td.typ);
-        let out: Context = *self;
+        let out: Context 'r = *self;
         out.size_val <- self.size_val + 1;
         return out;
       },
       trait_impl_bind ti => {
         let v: &Vector TraitImplBindData = self.trait_impls.get ();
         v.push_back ti;
-        let out: Context = *self;
+        let out: Context 'r = *self;
         out.size_val <- self.size_val + 1;
         return out;
       },
       _ => ()
     }
-    let node: ContextNode = struct {
+    let node: ContextNode 'r = struct {
       bind = b,
       next = self.head
     };
-    let out: Context = *self;
-    out.head <- SharedPtr::make_shared [ContextNode] node;
+    let out: Context 'r = *self;
+    let ptr: 'r.MutPtr (ContextNode 'r) = self.reg.alloc node;
+    out.head <- ptr.as_ptr ();
     out.size_val <- self.size_val + 1;
     out
   }
@@ -205,10 +209,9 @@ impl Context {
   }
 
   fn lookup_region_parent(self: &Self, name: &String) -> Optional String {
-    let cur: SharedPtr ContextNode = self.head;
-    for !(cur.is_null ()) {
-      let node: &ContextNode = cur.get ();
-      match node.bind {
+    let cur: 'r.Ptr (ContextNode 'r) = self.head;
+    for cur.is_set () {
+      match cur.bind {
         region_bind rb => {
           if rb.name == *name {
             return Optional::make_optional [String] rb.parent;
@@ -216,7 +219,7 @@ impl Context {
         },
         _ => ()
       }
-      cur <- node.next;
+      cur <- cur.next;
     }
     if name.view () == "Global" {
       return Optional::make_optional [String] (String::from_view "Static");
@@ -284,10 +287,9 @@ impl Context {
 
   fn lookup_type_param(self: &Self, tvar: &String) -> Optional TypeParamBindData {
     let res: Optional TypeParamBindData = Optional::none [TypeParamBindData] ();
-    let cur: SharedPtr ContextNode = self.head;
-    for !(cur.is_null ()) && !(res.has_value ()) {
-      let node: &ContextNode = cur.get ();
-      match node.bind {
+    let cur: 'r.Ptr (ContextNode 'r) = self.head;
+    for cur.is_set () && !(res.has_value ()) {
+      match cur.bind {
         type_param_bind tp => {
           if tp.name == *tvar {
             res <- Optional::make_optional [TypeParamBindData] tp;
@@ -295,7 +297,7 @@ impl Context {
         },
         _ => ()
       }
-      cur <- node.next;
+      cur <- cur.next;
     }
     res
   }
@@ -308,10 +310,9 @@ impl Context {
   fn contains_type_param_in_scope(self: &Self, tvar: &String) -> bool {
     let found: bool = false;
     let done: bool = false;
-    let cur: SharedPtr ContextNode = self.head;
-    for !(cur.is_null ()) && !done {
-      let node: &ContextNode = cur.get ();
-      match node.bind {
+    let cur: 'r.Ptr (ContextNode 'r) = self.head;
+    for cur.is_set () && !done {
+      match cur.bind {
         scope_bind _ => { done <- true; () },
         type_param_bind tp => {
           if tp.name == *tvar {
@@ -321,22 +322,21 @@ impl Context {
         },
         _ => ()
       }
-      cur <- node.next;
+      cur <- cur.next;
     }
     found
   }
 
   fn lookup_term(self: &Self, name: &String) -> Optional IrType {
-    let cur: SharedPtr ContextNode = self.head;
-    for !(cur.is_null ()) {
-      let node: &ContextNode = cur.get ();
-      match node.bind {
+    let cur: 'r.Ptr (ContextNode 'r) = self.head;
+    for cur.is_set () {
+      match cur.bind {
         term_def_bind td => {
           if td.name == *name { return Optional::make_optional [IrType] td.typ; }
         },
         _ => ()
       }
-      cur <- node.next;
+      cur <- cur.next;
     }
     let m: &UnorderedMap String IrType = self.global_terms.get ();
     m.get name
@@ -350,10 +350,9 @@ impl Context {
   fn contains_term_def_in_scope(self: &Self, name: &String) -> bool {
     let found: bool = false;
     let done: bool = false;
-    let cur: SharedPtr ContextNode = self.head;
-    for !(cur.is_null ()) && !done {
-      let node: &ContextNode = cur.get ();
-      match node.bind {
+    let cur: 'r.Ptr (ContextNode 'r) = self.head;
+    for cur.is_set () && !done {
+      match cur.bind {
         scope_bind _ => { done <- true; () },
         term_def_bind td => {
           if td.name == *name {
@@ -363,7 +362,7 @@ impl Context {
         },
         _ => ()
       }
-      cur <- node.next;
+      cur <- cur.next;
     }
     found
   }
@@ -371,17 +370,16 @@ impl Context {
   fn lookup_scope_level(self: &Self) -> i64 {
     let lvl: i64 = 0;
     let done: bool = false;
-    let cur: SharedPtr ContextNode = self.head;
-    for !(cur.is_null ()) && !done {
-      let node: &ContextNode = cur.get ();
-      match node.bind {
+    let cur: 'r.Ptr (ContextNode 'r) = self.head;
+    for cur.is_set () && !done {
+      match cur.bind {
         scope_bind s => {
           lvl <- s.level;
           done <- true;
         },
         _ => ()
       }
-      cur <- node.next;
+      cur <- cur.next;
     }
     lvl
   }
@@ -409,17 +407,17 @@ impl Context {
     Optional::none [TraitImplBindData] ()
   }
 
-  fn enter_scope(self: &Self) -> Context {
+  fn enter_scope(self: &Self) -> Context 'r {
     let lvl: i64 = self.lookup_scope_level ();
     self.add_bind_unchecked (Binding::new_scope (lvl + 1))
   }
 
-  fn add_tvar(self: &Self, name: String) -> Context {
+  fn add_tvar(self: &Self, name: String) -> Context 'r {
     self.add_bind_unchecked (Binding::new_tvar name)
   }
 
-  fn enter_function(self: &Self, type_params: &Vector (TypeParam IrType), args: &Vector FunctionArg) -> Context {
-    let c: Context = self.enter_scope ();
+  fn enter_function(self: &Self, type_params: &Vector (TypeParam IrType), args: &Vector FunctionArg) -> Context 'r {
+    let c: Context 'r = self.enter_scope ();
     let tn: i64 = type_params.size ();
     let ti: i64 = 0;
     for ti < tn {
@@ -458,7 +456,7 @@ impl Context {
     (name, gen + 1)
   }
 
-  fn add_fresh_forall_unique(self: &Self, typ: &IrType) -> (Context, TypeParam IrType, IrType) {
+  fn add_fresh_forall_unique(self: &Self, typ: &IrType) -> (Context 'r, TypeParam IrType, IrType) {
     match typ.data {
       forall_t fa => {
         let gen: i64 = self.tvar_gen;
@@ -480,8 +478,8 @@ impl Context {
           bounds = new_bounds
         };
         let body: IrType = IrType::substitute_var (fa.body.get (), &(fa.param.var), &fresh_var);
-        let next_ctx: Context = self.add_bind_unchecked (Binding::new_type_param (tp.var, tp.kind, tp.bounds));
-        let next_ctx2: Context = next_ctx;
+        let next_ctx: Context 'r = self.add_bind_unchecked (Binding::new_type_param (tp.var, tp.kind, tp.bounds));
+        let next_ctx2: Context 'r = next_ctx;
         next_ctx2.tvar_gen <- gen + 1;
         (next_ctx2, tp, body)
       },
@@ -489,7 +487,7 @@ impl Context {
     }
   }
 
-  fn add_fresh_type(self: &Self, typ: &IrType) -> (Context, TypeParam IrType, IrType) {
+  fn add_fresh_type(self: &Self, typ: &IrType) -> (Context 'r, TypeParam IrType, IrType) {
     match typ.data {
       forall_t fa => {
         let fres: (String, i64) = self.gen_fresh_var_name ();
@@ -509,8 +507,8 @@ impl Context {
           bounds = new_bounds
         };
         let body: IrType = IrType::substitute_var (fa.body.get (), &(fa.param.var), &fresh_var);
-        let next_ctx: Context = self.add_bind_unchecked (Binding::new_type_param (tp.var, tp.kind, tp.bounds));
-        let next_ctx2: Context = next_ctx;
+        let next_ctx: Context 'r = self.add_bind_unchecked (Binding::new_type_param (tp.var, tp.kind, tp.bounds));
+        let next_ctx2: Context 'r = next_ctx;
         next_ctx2.tvar_gen <- fres.1;
         (next_ctx2, tp, body)
       },
@@ -524,8 +522,8 @@ impl Context {
           bounds = Vector::mk [IrType] ()
         };
         let body: IrType = IrType::substitute_var (l.body.get (), &(l.var), &fresh_var);
-        let next_ctx: Context = self.add_bind_unchecked (Binding::new_type_param (tp.var, tp.kind, tp.bounds));
-        let next_ctx2: Context = next_ctx;
+        let next_ctx: Context 'r = self.add_bind_unchecked (Binding::new_type_param (tp.var, tp.kind, tp.bounds));
+        let next_ctx2: Context 'r = next_ctx;
         next_ctx2.tvar_gen <- fres.1;
         (next_ctx2, tp, body)
       },
@@ -539,8 +537,8 @@ impl Context {
           bounds = Vector::mk [IrType] ()
         };
         let body: IrType = IrType::substitute_var (m.body.get (), &(m.var), &fresh_var);
-        let next_ctx: Context = self.add_bind_unchecked (Binding::new_type_param (tp.var, tp.kind, tp.bounds));
-        let next_ctx2: Context = next_ctx;
+        let next_ctx: Context 'r = self.add_bind_unchecked (Binding::new_type_param (tp.var, tp.kind, tp.bounds));
+        let next_ctx2: Context 'r = next_ctx;
         next_ctx2.tvar_gen <- fres.1;
         (next_ctx2, tp, body)
       },
@@ -655,13 +653,13 @@ impl Context {
     (false, String::from_view "", empty_t)
   }
 
-  fn add_symbol(self: &Self, d: &IrDecl) -> (Optional String, Context) {
+  fn add_symbol(self: &Self, d: &IrDecl) -> (Optional String, Context 'r) {
     match d.data {
       term_decl td => (Optional::none [String] (), self.add_bind_unchecked (Binding::new_term_decl (td.id, td.typ))),
       alias_decl ad => (Optional::none [String] (), self.add_bind_unchecked (Binding::new_alias (ad.id, ad.typ))),
       name_decl nd => (Optional::none [String] (), self.add_bind_unchecked (Binding::new_const (nd.id, nd.kind))),
       trait_decl td => {
-        let c: Context = self.add_bind_unchecked (Binding::new_trait (td.id, td.type_params, td.methods));
+        let c: Context 'r = self.add_bind_unchecked (Binding::new_trait (td.id, td.type_params, td.methods));
         let mn: i64 = td.methods.size ();
         let mi: i64 = 0;
         for mi < mn {
@@ -709,7 +707,7 @@ impl Context {
             err.append (ts.view ());
             return (Optional::make_optional [String] err, *self);
           }
-          let c: Context = *self;
+          let c: Context 'r = *self;
           let mn: i64 = im.methods.size ();
           let mi: i64 = 0;
           for mi < mn {

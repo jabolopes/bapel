@@ -2,6 +2,7 @@ implements bapel.compiler.comp
 
 imports {
   bapel.core
+  bapel.region
   bapel.stl
   bapel.compiler.ir
   bapel.compiler.ts
@@ -19,8 +20,9 @@ type SymbolStatus = struct {
   defined: bool
 }
 
-pub fn new_default_context() -> Context {
-  let ctx: Context = Context::empty ();
+scope ['r: Region] {
+pub fn new_default_context(reg: RegionHandle 'r) -> Context 'r {
+  let ctx: Context 'r = Context::empty ['r] reg;
   let k: IrKind = IrKind::new_type ();
 
   ctx <- ctx.add_bind_unchecked (Binding::new_const (String::from_view "bool", k));
@@ -91,32 +93,32 @@ pub fn new_default_context() -> Context {
 }
 
 fn check_function_in_ctx(
-  ctx: &Context,
+  ctx: &Context 'r,
   options: &TypecheckOptions,
   fn_val: &IrFunction
-) -> Result (IrFunction, Context) String {
-  let ri: (Optional String, IrFunction, Context) = infer_function (ctx, fn_val);
+) -> Result (IrFunction, Context 'r) String {
+  let ri: (Optional String, IrFunction, Context 'r) = infer_function (ctx, fn_val);
   if ri.0.has_value () {
     let e: String = fn_val.pos.to_string ();
     e.append ":\n";
     let msg: String = ri.0.get_value ();
     e.append (msg.view ());
-    return Result::err [(IrFunction, Context), String] e;
+    return Result::err [(IrFunction, Context 'r), String] e;
   }
   if options.skip_term_typechecker {
-    let pair: (IrFunction, Context) = (ri.1, ri.2);
-    return Result::ok [(IrFunction, Context), String] pair;
+    let pair: (IrFunction, Context 'r) = (ri.1, ri.2);
+    return Result::ok [(IrFunction, Context 'r), String] pair;
   }
-  let rt: (Optional String, Context) = typecheck_function (ctx, &(ri.1));
+  let rt: (Optional String, Context 'r) = typecheck_function (ctx, &(ri.1));
   if rt.0.has_value () {
-    return Result::err [(IrFunction, Context), String] (rt.0.get_value ());
+    return Result::err [(IrFunction, Context 'r), String] (rt.0.get_value ());
   }
-  let pair: (IrFunction, Context) = (ri.1, rt.1);
-  Result::ok [(IrFunction, Context), String] pair
+  let pair: (IrFunction, Context 'r) = (ri.1, rt.1);
+  Result::ok [(IrFunction, Context 'r), String] pair
 }
 
 fn check_trait_impl_in_ctx(
-  ctx: &Context,
+  ctx: &Context 'r,
   options: &TypecheckOptions,
   local_types: &Map String bool,
   ti: &IrTraitImpl
@@ -138,7 +140,7 @@ fn check_trait_impl_in_ctx(
     return Result::err [IrTraitImpl, String] err;
   }
 
-  let method_ctx: Context = *ctx;
+  let method_ctx: Context 'r = *ctx;
   let ntp: i64 = ti.type_params.size ();
   let tpi: i64 = 0;
   for tpi < ntp {
@@ -158,7 +160,7 @@ fn check_trait_impl_in_ctx(
     let mi: i64 = 0;
     for mi < mn {
       let m: IrFunction = ti.methods.get mi;
-      let r: (IrFunction, Context) = check_function_in_ctx (&method_ctx, options, &m)?;
+      let r: (IrFunction, Context 'r) = check_function_in_ctx (&method_ctx, options, &m)?;
       new_methods.push_back r.0;
       mi <- mi + 1;
     }
@@ -260,7 +262,7 @@ fn check_trait_impl_in_ctx(
       e.append (es1.view ());
       return Result::err [IrTraitImpl, String] e;
     }
-    let r: (IrFunction, Context) = check_function_in_ctx (&method_ctx, options, &impl_m)?;
+    let r: (IrFunction, Context 'r) = check_function_in_ctx (&method_ctx, options, &impl_m)?;
     new_methods.set_at (idx, r.0);
     tmi <- tmi + 1;
   }
@@ -268,6 +270,7 @@ fn check_trait_impl_in_ctx(
   let out_ti: IrTraitImpl = *ti;
   out_ti.methods <- new_methods;
   Result::ok [IrTraitImpl, String] out_ti
+}
 }
 
 pub fn typecheck_module(
@@ -286,10 +289,11 @@ pub fn typecheck_module(
     functions = Vector::mk [IrFunction] ()
   };
 
-  let base_ctx: Context = if options.skip_default_context {
-    Context::empty ()
+  region tc : Global {
+  let base_ctx: Context tc = if options.skip_default_context {
+    Context::empty [tc] tc
   } else {
-    new_default_context ()
+    new_default_context [tc] tc
   };
 
   // Step 1: Index cached imports by ModuleID.
@@ -375,7 +379,7 @@ pub fn typecheck_module(
   let sorted_decls: Vector IrDecl = sort_res.1;
 
   // Step 3: Build per-file checking contexts.
-  let file_ctxs: Vector Context = Vector::mk [Context] ();
+  let file_ctxs: Vector (Context tc) = Vector::mk [Context tc] ();
   let ci: i64 = 0;
   for ci < nfiles && !(err.has_value ()) {
     let f: IrFile = mod.files.get ci;
@@ -384,9 +388,9 @@ pub fn typecheck_module(
       _ => false
     };
     if is_ffi {
-      file_ctxs.push_back (Context::empty ());
+      file_ctxs.push_back (Context::empty [tc] tc);
     } else {
-      let ctx: Context = base_ctx;
+      let ctx: Context tc = base_ctx;
       // Reachable imports DFS
       let order: Vector String = Vector::mk [String] ();
       let visited: Map String bool = Map::mk [String, bool] ();
@@ -448,7 +452,7 @@ pub fn typecheck_module(
         let fidi: i64 = 0;
         for fidi < fidn && !(err.has_value ()) {
           let d: IrDecl = fid.get fidi;
-          let ar: (Optional String, Context) = ctx.add_symbol (&d);
+          let ar: (Optional String, Context tc) = ctx.add_symbol (&d);
           if ar.0.has_value () { err <- ar.0; () } else { ctx <- ar.1; () }
           fidi <- fidi + 1;
         }
@@ -458,7 +462,7 @@ pub fn typecheck_module(
           let sdi: i64 = 0;
           for sdi < sdn && !(err.has_value ()) {
             let d: IrDecl = sorted_decls.get sdi;
-            let ar: (Optional String, Context) = ctx.add_symbol (&d);
+            let ar: (Optional String, Context tc) = ctx.add_symbol (&d);
             if ar.0.has_value () { err <- ar.0; () } else { ctx <- ar.1; () }
             sdi <- sdi + 1;
           }
@@ -477,7 +481,7 @@ pub fn typecheck_module(
               for tii < tin && !(err.has_value ()) {
                 let ti: IrTraitImpl = ofile.trait_impls.get tii;
                 let td: IrDecl = ti.to_decl ();
-                let ar: (Optional String, Context) = ctx.add_symbol (&td);
+                let ar: (Optional String, Context tc) = ctx.add_symbol (&td);
                 if ar.0.has_value () { err <- ar.0; () } else { ctx <- ar.1; () }
                 tii <- tii + 1;
               }
@@ -538,7 +542,7 @@ pub fn typecheck_module(
         di <- di + 1;
       }
 
-      let ctx: Context = file_ctxs.get bi;
+      let ctx: Context tc = file_ctxs.get bi;
       let fnn: i64 = f.functions.size ();
       let fni: i64 = 0;
       for fni < fnn && !(err.has_value ()) {
@@ -567,7 +571,7 @@ pub fn typecheck_module(
         } else {
           let st: SymbolStatus = struct { sym_decl = d, declared = was_declared, defined = true };
           symbols.insert (id, st);
-          let r: Result (IrFunction, Context) String = check_function_in_ctx (&ctx, &options, &fn_val);
+          let r: Result (IrFunction, Context tc) String = check_function_in_ctx (&ctx, &options, &fn_val);
           match r {
             ok pair => {
               ctx <- pair.1;
@@ -648,4 +652,5 @@ pub fn typecheck_module(
     functions = out_functions
   };
   (Optional::none [String] (), typed)
+  }
 }

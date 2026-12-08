@@ -6,6 +6,7 @@ imports {
   bapel.compiler.ir
 }
 
+
 fn find_tag_idx(vt: &IrType, tag_name: &String) -> Optional i64 {
   match vt.data {
     variant_t tags => {
@@ -25,7 +26,8 @@ fn find_tag_idx(vt: &IrType, tag_name: &String) -> Optional i64 {
   }
 }
 
-pub fn solve_term(ctx: &Context, state: &UnificationState, term: &IrTerm) -> IrTerm {
+scope ['r: Region] {
+pub fn solve_term(ctx: &Context 'r, state: &UnificationState, term: &IrTerm) -> IrTerm {
   let new_typ: Optional IrType = if term.typ.has_value () {
     let t: IrType = term.typ.get_value ();
     Optional::make_optional [IrType] (state.solve_type (&t))
@@ -170,4 +172,5 @@ pub fn solve_term(ctx: &Context, state: &UnificationState, term: &IrTerm) -> IrT
       out
     }
   }
+}
 }

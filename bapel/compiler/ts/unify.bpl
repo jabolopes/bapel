@@ -6,6 +6,7 @@ imports {
   bapel.compiler.ir
 }
 
+
 fn same_named_ids(a: &Vector (NamedType IrType), b: &Vector (NamedType IrType)) -> bool {
   let n: i64 = a.size ();
   if n != b.size () { return false; }
@@ -165,8 +166,9 @@ impl UnificationState {
   }
 }
 
+scope ['r: Region] {
 fn unify_impl(
-  ctx: &Context,
+  ctx: &Context 'r,
   state: &UnificationState,
   left: &IrType,
   right: &IrType,
@@ -210,8 +212,8 @@ fn unify_impl(
 
   match right.data {
     forall_t _ => {
-      let res: (Context, TypeParam IrType, IrType) = ctx.add_fresh_type right;
-      let new_ctx: Context = res.0;
+      let res: (Context 'r, TypeParam IrType, IrType) = ctx.add_fresh_type right;
+      let new_ctx: Context 'r = res.0;
       let body: IrType = res.2;
       return unify_impl (&new_ctx, state, left, &body, assumed);
       ()
@@ -233,8 +235,8 @@ fn unify_impl(
     mu_t _ => match right.data {
       mu_t rm => {
         assumed.push_back (struct { left = *left, right = *right });
-        let res: (Context, TypeParam IrType, IrType) = ctx.add_fresh_type left;
-        let new_ctx: Context = res.0;
+        let res: (Context 'r, TypeParam IrType, IrType) = ctx.add_fresh_type left;
+        let new_ctx: Context 'r = res.0;
         let tp: TypeParam IrType = res.1;
         let body: IrType = res.2;
         let fresh_v: IrType = IrType::new_var tp.var;
@@ -341,8 +343,8 @@ fn unify_impl(
     },
     lambda_t _ => match right.data {
       lambda_t rl => {
-        let res: (Context, TypeParam IrType, IrType) = ctx.add_fresh_type left;
-        let new_ctx: Context = res.0;
+        let res: (Context 'r, TypeParam IrType, IrType) = ctx.add_fresh_type left;
+        let new_ctx: Context 'r = res.0;
         let tp: TypeParam IrType = res.1;
         let body: IrType = res.2;
         let fresh_v: IrType = IrType::new_var tp.var;
@@ -434,7 +436,7 @@ fn unify_impl(
   Result::err [(), String] err
 }
 
-pub fn unify(ctx: &Context, state: &UnificationState, left: &IrType, right: &IrType) -> Result () String {
+pub fn unify(ctx: &Context 'r, state: &UnificationState, left: &IrType, right: &IrType) -> Result () String {
   is_wellformed_type_res (ctx, left)?;
   is_wellformed_type_res (ctx, right)?;
   let assumed: Vector TypePair = Vector::mk ();
@@ -450,4 +452,5 @@ pub fn unify(ctx: &Context, state: &UnificationState, left: &IrType, right: &IrT
       Result::err msg
     }
   }
+}
 }

@@ -1,4 +1,5 @@
 
+#include "bapel/core.h"
 #include "bapel/region.h"
 #include "region_lattice_private.h"
 

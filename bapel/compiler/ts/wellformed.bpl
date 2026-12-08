@@ -6,6 +6,7 @@ imports {
   bapel.compiler.ir
 }
 
+
 fn has_duplicate_strings(ids: &Vector String) -> bool {
   let seen: Set String = Set::mk [String] ();
   let n: i64 = ids.size ();
@@ -24,7 +25,8 @@ fn has_duplicate_strings(ids: &Vector String) -> bool {
   dup
 }
 
-fn is_wellformed_type_res(ctx: &Context, t: &IrType) -> Result () String {
+scope ['r: Region] {
+fn is_wellformed_type_res(ctx: &Context 'r, t: &IrType) -> Result () String {
   match t.data {
     app_t a => {
       is_wellformed_type_res (ctx, a.fun.get ())?;
@@ -33,8 +35,8 @@ fn is_wellformed_type_res(ctx: &Context, t: &IrType) -> Result () String {
     array_t arr => is_wellformed_type_res (ctx, arr.elem.get ()),
     exist_var_t _ => Result::ok [(), String] (),
     forall_t _ => {
-      let res: (Context, TypeParam IrType, IrType) = ctx.add_fresh_type t;
-      let new_ctx: Context = res.0;
+      let res: (Context 'r, TypeParam IrType, IrType) = ctx.add_fresh_type t;
+      let new_ctx: Context 'r = res.0;
       let body: IrType = res.2;
       is_wellformed_type_res (&new_ctx, &body)
     },
@@ -43,8 +45,8 @@ fn is_wellformed_type_res(ctx: &Context, t: &IrType) -> Result () String {
       is_wellformed_type_res (ctx, f.ret.get ())
     },
     lambda_t _ => {
-      let res: (Context, TypeParam IrType, IrType) = ctx.add_fresh_type t;
-      let new_ctx: Context = res.0;
+      let res: (Context 'r, TypeParam IrType, IrType) = ctx.add_fresh_type t;
+      let new_ctx: Context 'r = res.0;
       let body: IrType = res.2;
       is_wellformed_type_res (&new_ctx, &body)
     },
@@ -64,8 +66,8 @@ fn is_wellformed_type_res(ctx: &Context, t: &IrType) -> Result () String {
         },
         _ => ()
       }
-      let res: (Context, TypeParam IrType, IrType) = ctx.add_fresh_type t;
-      let new_ctx: Context = res.0;
+      let res: (Context 'r, TypeParam IrType, IrType) = ctx.add_fresh_type t;
+      let new_ctx: Context 'r = res.0;
       let body: IrType = res.2;
       is_wellformed_type_res (&new_ctx, &body)
     },
@@ -149,14 +151,14 @@ fn is_wellformed_type_res(ctx: &Context, t: &IrType) -> Result () String {
   }
 }
 
-pub fn is_wellformed_type(ctx: &Context, t: &IrType) -> Optional String {
+pub fn is_wellformed_type(ctx: &Context 'r, t: &IrType) -> Optional String {
   match is_wellformed_type_res (ctx, t) {
     ok _ => Optional::none [String] (),
     err msg => Optional::make_optional [String] msg
   }
 }
 
-fn is_wellformed_decl_res(ctx: &Context, d: &IrDecl) -> Result () String {
+fn is_wellformed_decl_res(ctx: &Context 'r, d: &IrDecl) -> Result () String {
   match d.data {
     alias_decl ad => is_wellformed_type_res (ctx, &(ad.typ)),
     name_decl _ => Result::ok [(), String] (),
@@ -190,7 +192,7 @@ fn is_wellformed_decl_res(ctx: &Context, d: &IrDecl) -> Result () String {
         err.append "\" contains duplicate methods";
         return Result::err [(), String] err;
       }
-      let trait_ctx: Context = ctx.enter_scope ();
+      let trait_ctx: Context 'r = ctx.enter_scope ();
       trait_ctx <- trait_ctx.add_tvar (String::from_view "Self");
       let ti2: i64 = 0;
       for ti2 < tn {
@@ -217,9 +219,10 @@ fn is_wellformed_decl_res(ctx: &Context, d: &IrDecl) -> Result () String {
   }
 }
 
-pub fn is_wellformed_decl(ctx: &Context, d: &IrDecl) -> Optional String {
+pub fn is_wellformed_decl(ctx: &Context 'r, d: &IrDecl) -> Optional String {
   match is_wellformed_decl_res (ctx, d) {
     ok _ => Optional::none [String] (),
     err msg => Optional::make_optional [String] msg
   }
+}
 }

@@ -6,7 +6,9 @@ imports {
   bapel.compiler.ir
 }
 
-pub fn lookup_mu_alias_name(ctx: &Context, mu_type: &IrType) -> Optional String {
+
+scope ['r: Region] {
+pub fn lookup_mu_alias_name(ctx: &Context 'r, mu_type: &IrType) -> Optional String {
   match mu_type.data {
     mu_t _ => {
       let mu_v: &Vector AliasBindData = ctx.mu_aliases.get ();
@@ -26,7 +28,7 @@ pub fn lookup_mu_alias_name(ctx: &Context, mu_type: &IrType) -> Optional String 
   }
 }
 
-pub fn satisfies_bound(ctx: &Context, self_type: &IrType, bound: &IrType) -> Optional String {
+pub fn satisfies_bound(ctx: &Context 'r, self_type: &IrType, bound: &IrType) -> Optional String {
   match self_type.data {
     var_t v => {
       let opt_tp: Optional TypeParamBindData = ctx.lookup_type_param (&v);
@@ -73,7 +75,7 @@ pub fn satisfies_bound(ctx: &Context, self_type: &IrType, bound: &IrType) -> Opt
   Optional::make_optional [String] err
 }
 
-pub fn satisfies_bounds(ctx: &Context, self_type: &IrType, bounds: &Vector IrType) -> Optional String {
+pub fn satisfies_bounds(ctx: &Context 'r, self_type: &IrType, bounds: &Vector IrType) -> Optional String {
   let n: i64 = bounds.size ();
   let i: i64 = 0;
   let err: Optional String = Optional::none [String] ();
@@ -83,6 +85,8 @@ pub fn satisfies_bounds(ctx: &Context, self_type: &IrType, bounds: &Vector IrTyp
     i <- i + 1;
   }
   err
+}
+
 }
 
 type TypePair = struct {
@@ -139,8 +143,9 @@ fn extract_region_ptr(t: &IrType) -> (i64, String, IrType) {
   }
 }
 
+scope ['r: Region] {
 fn subtype_check_impl(
-  ctx: &Context,
+  ctx: &Context 'r,
   left_in: &IrType,
   right_in: &IrType,
   assumed: &Vector TypePair
@@ -165,8 +170,8 @@ fn subtype_check_impl(
       match right.data {
         mu_t _ => {
           assumed.push_back (struct { left = left, right = right });
-          let res: (Context, TypeParam IrType, IrType) = ctx.add_fresh_type (&right);
-          let new_ctx: Context = res.0;
+          let res: (Context 'r, TypeParam IrType, IrType) = ctx.add_fresh_type (&right);
+          let new_ctx: Context 'r = res.0;
           let tvar: TypeParam IrType = res.1;
           let right_body: IrType = res.2;
           let fresh_v: IrType = IrType::new_var tvar.var;
@@ -281,8 +286,8 @@ fn subtype_check_impl(
     },
     forall_t lf => match right.data {
       forall_t _ => {
-        let res: (Context, TypeParam IrType, IrType) = ctx.add_fresh_forall_unique (&right);
-        let new_ctx: Context = res.0;
+        let res: (Context 'r, TypeParam IrType, IrType) = ctx.add_fresh_forall_unique (&right);
+        let new_ctx: Context 'r = res.0;
         let tvar: TypeParam IrType = res.1;
         let right_body: IrType = res.2;
         let fresh_v: IrType = IrType::new_var tvar.var;
@@ -319,8 +324,8 @@ fn subtype_check_impl(
     },
     lambda_t ll => match right.data {
       lambda_t _ => {
-        let res: (Context, TypeParam IrType, IrType) = ctx.add_fresh_type (&right);
-        let new_ctx: Context = res.0;
+        let res: (Context 'r, TypeParam IrType, IrType) = ctx.add_fresh_type (&right);
+        let new_ctx: Context 'r = res.0;
         let tvar: TypeParam IrType = res.1;
         let right_body: IrType = res.2;
         let fresh_v: IrType = IrType::new_var tvar.var;
@@ -448,7 +453,7 @@ fn subtype_check_impl(
   Result::err [(), String] err
 }
 
-fn subtype_res(ctx: &Context, left: &IrType, right: &IrType) -> Result () String {
+fn subtype_res(ctx: &Context 'r, left: &IrType, right: &IrType) -> Result () String {
   let e1: Optional String = is_wellformed_type (ctx, left);
   if e1.has_value () { return Result::err [(), String] (e1.get_value ()); }
   let e2: Optional String = is_wellformed_type (ctx, right);
@@ -468,9 +473,10 @@ fn subtype_res(ctx: &Context, left: &IrType, right: &IrType) -> Result () String
   }
 }
 
-pub fn subtype(ctx: &Context, left: &IrType, right: &IrType) -> Optional String {
+pub fn subtype(ctx: &Context 'r, left: &IrType, right: &IrType) -> Optional String {
   match subtype_res (ctx, left, right) {
     ok _ => Optional::none [String] (),
     err msg => Optional::make_optional [String] msg
   }
+}
 }

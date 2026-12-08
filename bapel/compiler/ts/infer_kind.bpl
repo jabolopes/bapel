@@ -6,7 +6,9 @@ imports {
   bapel.compiler.ir
 }
 
-pub fn infer_kind(ctx: &Context, typ: &IrType) -> (Optional IrKind, String) {
+
+scope ['r: Region] {
+pub fn infer_kind(ctx: &Context 'r, typ: &IrType) -> (Optional IrKind, String) {
   match typ.data {
     app_t a => {
       let f_res: (Optional IrKind, String) = infer_kind (ctx, a.fun.get ());
@@ -38,8 +40,8 @@ pub fn infer_kind(ctx: &Context, typ: &IrType) -> (Optional IrKind, String) {
     array_t _ => (Optional::make_optional [IrKind] (IrKind::new_type ()), String::from_view ""),
     exist_var_t _ => (Optional::make_optional [IrKind] (IrKind::new_type ()), String::from_view ""),
     forall_t _ => {
-      let res: (Context, TypeParam IrType, IrType) = ctx.add_fresh_type typ;
-      let new_ctx: Context = res.0;
+      let res: (Context 'r, TypeParam IrType, IrType) = ctx.add_fresh_type typ;
+      let new_ctx: Context 'r = res.0;
       let body: IrType = res.2;
       let b_res: (Optional IrKind, String) = infer_kind (&new_ctx, &body);
       if !(b_res.0.has_value ()) { return b_res; }
@@ -57,8 +59,8 @@ pub fn infer_kind(ctx: &Context, typ: &IrType) -> (Optional IrKind, String) {
     },
     fun_t _ => (Optional::make_optional [IrKind] (IrKind::new_type ()), String::from_view ""),
     lambda_t l => {
-      let res: (Context, TypeParam IrType, IrType) = ctx.add_fresh_type typ;
-      let new_ctx: Context = res.0;
+      let res: (Context 'r, TypeParam IrType, IrType) = ctx.add_fresh_type typ;
+      let new_ctx: Context 'r = res.0;
       let body: IrType = res.2;
       let b_res: (Optional IrKind, String) = infer_kind (&new_ctx, &body);
       if !(b_res.0.has_value ()) { return b_res; }
@@ -69,8 +71,8 @@ pub fn infer_kind(ctx: &Context, typ: &IrType) -> (Optional IrKind, String) {
       if !(m.kind.is_type_kind ()) {
         return (Optional::none [IrKind] (), String::from_view "recursive mu type must have kind *");
       }
-      let res: (Context, TypeParam IrType, IrType) = ctx.add_fresh_type typ;
-      let new_ctx: Context = res.0;
+      let res: (Context 'r, TypeParam IrType, IrType) = ctx.add_fresh_type typ;
+      let new_ctx: Context 'r = res.0;
       let body: IrType = res.2;
       let b_res: (Optional IrKind, String) = infer_kind (&new_ctx, &body);
       if !(b_res.0.has_value ()) { return b_res; }
@@ -117,4 +119,5 @@ pub fn infer_kind(ctx: &Context, typ: &IrType) -> (Optional IrKind, String) {
       (Optional::none [IrKind] (), err)
     }
   }
+}
 }
