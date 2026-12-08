@@ -181,19 +181,21 @@ Start with a single built-in **`Global`** region and a single global **`Context`
 
 ## 6. Rewriting the Bapel Compiler to Use Regions
 
-Based on `bin/main.bpl` and `comp/session.h`, the Bapel compiler has a 4-region hierarchy:
+Based on `bin/main.bpl` and `comp/session.h`, the Bapel compiler has a 5-region hierarchy:
 
 ```text
-Global (Dynamic)                        // Entire `bpl` process
-  └── Module : Global (Arena)           // Per-module IR (`ir_*.bpl`)
-        ├── Typecheck : Module (Arena)  // Per-module/per-fn typechecking (`ts/`)
-        └── Codegen : Module (Arena)    // Per-module C++20 codegen (`codegen/`)
+Global (Dynamic)                          // Entire `bpl` process
+  └── Session : Global (Arena)            // Single compiler invocation / test run
+        └── Module : Session (Arena)      // Per-module IR (`ir_*.bpl`)
+              ├── Typecheck : Module      // Per-module/per-fn typechecking (`ts/`)
+              └── Codegen : Module        // Per-module C++20 codegen (`codegen/`)
 ```
 
 | Region | Parent | Allocator Strategy | C++20 Allocator | What Lives Here |
 | :--- | :--- | :--- | :--- | :--- |
-| **`Global`** | *(root)* | **Dynamic** (alloc + free) | `std::pmr::unsynchronized_pool_resource` (or `new_delete_resource`) | CLI `args`, `comp::Session` (`Querier`, `ModuleFinder`, cached module signatures), `BazelTarget` build graph |
-| **`Module`** | `Global` | **Arena** (bulk-freed on exit) | `std::pmr::monotonic_buffer_resource(global.alloc)` | Per-module IR: `IrDecl`, `IrFunction`, `IrTraitImpl`, `IrType`, `IrTerm`, `IrKind` |
+| **`Global`** | *(root)* | **Dynamic** (alloc + free) | `std::pmr::unsynchronized_pool_resource` (or `new_delete_resource`) | Process-level CLI `args` and top-level driver |
+| **`Session`** | `Global` | **Arena** (bulk-freed per invocation/test) | `std::pmr::monotonic_buffer_resource(global.alloc)` | `comp::Session` (`Querier`, `ModuleFinder`, cached module signatures), `BazelTarget` build graph |
+| **`Module`** | `Session` | **Arena** (bulk-freed on exit) | `std::pmr::monotonic_buffer_resource(session.alloc)` | Per-module IR: `IrDecl`, `IrFunction`, `IrTraitImpl`, `IrType`, `IrTerm`, `IrKind` |
 | **`Typecheck`** | `Module` | **Arena** (bulk-freed before codegen) | `std::pmr::monotonic_buffer_resource(mod.alloc)` | `ContextNode` chains (`ts/context.bpl`), `UnificationState` (`ts/unify.bpl`), substitution maps |
 | **`Codegen`** | `Module` | **Arena** (bulk-freed after writing `.h`/`.cc`) | `std::pmr::monotonic_buffer_resource(mod.alloc)` | `CppPrinter` buffers, `cpp_anonymous_types` tables, temporary formatted `String`s |
 
