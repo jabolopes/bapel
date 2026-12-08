@@ -2,6 +2,7 @@ implements bapel.compiler.codegen.cpp
 
 imports {
   bapel.core
+  bapel.region
   bapel.stl
   bapel.compiler.ir
 }
@@ -98,7 +99,7 @@ pub fn is_cpp_statement(term: &IrTerm) -> bool {
     break_t _ => true,
     continue_t _ => true,
     app_term at => {
-      let fun_term: &IrTerm = at.fun.get ();
+      let fun_term: &IrTerm = at.fun.as_raw ();
       match fun_term.data {
         var_t v => {
           let sv: StringView = v.view ();
@@ -107,7 +108,7 @@ pub fn is_cpp_statement(term: &IrTerm) -> bool {
           false
         },
         app_type ap => {
-          let inner: &IrTerm = ap.fun.get ();
+          let inner: &IrTerm = ap.fun.as_raw ();
           match inner.data {
             var_t v => {
               let sv: StringView = v.view ();

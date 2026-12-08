@@ -356,7 +356,7 @@ pub fn print_app_term_term(p: &CppPrinter, term: &IrTerm) -> () {
 pub fn print_let_term(p: &CppPrinter, term: &IrTerm) -> () {
   match term.data {
     let_t c => {
-      let val_term: &IrTerm = c.value.get ();
+      let val_term: &IrTerm = c.value.as_raw ();
       if c.var.view () == "_" {
         if is_cpp_statement val_term {
           let old_dest: String = p.var_destination;
@@ -408,7 +408,7 @@ pub fn print_let_term(p: &CppPrinter, term: &IrTerm) -> () {
 fn is_pure_lvalue_path(term: &IrTerm) -> bool {
   match term.data {
     var_t _ => true,
-    projection pr => is_pure_lvalue_path (pr.term.get ()),
+    projection pr => is_pure_lvalue_path (pr.term.as_raw ()),
     app_term _ => {
       let app_res: (IrTerm, Vector IrType, IrTerm) = term.app_args ();
       let id: IrTerm = app_res.0;
@@ -430,7 +430,7 @@ fn is_pure_lvalue_path(term: &IrTerm) -> bool {
 pub fn print_match_term(p: &CppPrinter, term: &IrTerm) -> () {
   match term.data {
     match_t c => {
-      let by_ref: bool = is_pure_lvalue_path (c.term.get ());
+      let by_ref: bool = is_pure_lvalue_path (c.term.as_raw ());
       let variant_id: String = p.gen_id ();
       if by_ref {
         p.write "{\nconst auto &";
@@ -441,7 +441,7 @@ pub fn print_match_term(p: &CppPrinter, term: &IrTerm) -> () {
       p.write " = ";
       let old_last: bool = p.last_term;
       p.last_term <- false;
-      print_term (p, c.term.get ());
+      print_term (p, c.term.as_raw ());
       p.last_term <- old_last;
       p.write ";\nswitch (";
       p.write_str (&variant_id);
@@ -456,7 +456,7 @@ pub fn print_match_term(p: &CppPrinter, term: &IrTerm) -> () {
       let has_default: bool = false;
       for i < n {
         let arm: MatchArm IrTerm = arms.get i;
-        let arm_body: &IrTerm = arm.body.get ();
+        let arm_body: &IrTerm = arm.body.as_raw ();
         let needs_break: bool = non_returning || is_cpp_statement arm_body;
         if arm.tag.view () == "_" {
           has_default <- true;
@@ -573,7 +573,7 @@ pub fn print_projection_term(p: &CppPrinter, term: &IrTerm) -> () {
         struct_t fields => {
           let fname: String = find_field_name (&fields, &(c.label));
           if !(fname.empty ()) {
-            print_term (p, c.term.get ());
+            print_term (p, c.term.as_raw ());
             p.write ".";
             p.write_str (&fname);
             return ();
@@ -588,7 +588,7 @@ pub fn print_projection_term(p: &CppPrinter, term: &IrTerm) -> () {
               let idx_s: String = i64_to_string idx;
               p.write_str (&idx_s);
               p.write ">(";
-              print_term (p, c.term.get ());
+              print_term (p, c.term.as_raw ());
               p.write ")";
               return ();
             }
@@ -601,7 +601,7 @@ pub fn print_projection_term(p: &CppPrinter, term: &IrTerm) -> () {
             let idx_s: String = i64_to_string idx;
             p.write_str (&idx_s);
             p.write ">(";
-            print_term (p, c.term.get ());
+            print_term (p, c.term.as_raw ());
             p.write ")";
             return ();
           }
@@ -612,7 +612,7 @@ pub fn print_projection_term(p: &CppPrinter, term: &IrTerm) -> () {
       p.write "std::get<";
       p.write_str (&(c.label));
       p.write ">(";
-      print_term (p, c.term.get ());
+      print_term (p, c.term.as_raw ());
       p.write ")";
     },
     _ => ()
@@ -697,10 +697,10 @@ pub fn print_term(p: &CppPrinter, term: &IrTerm) -> () {
       let old_pos: Position = p.position;
       p.last_term <- false;
       p.position <- variant { Position bind_position = () };
-      print_term (p, a.ret.get ());
+      print_term (p, a.ret.as_raw ());
       p.position <- old_pos;
       p.write " = ";
-      print_term (p, a.arg.get ());
+      print_term (p, a.arg.as_raw ());
       if old_last {
         p.write ";\n";
         let dest: String = p.var_destination;
@@ -769,7 +769,7 @@ pub fn print_term(p: &CppPrinter, term: &IrTerm) -> () {
         p.write_str (&idx_s);
         p.write ">, ";
       }
-      let val_term: &IrTerm = inj.value.get ();
+      let val_term: &IrTerm = inj.value.as_raw ();
       match val_term.data {
         struct_t _ => {
           let tag_type: IrType = IrType::new_name (String::from_view "");
@@ -868,7 +868,7 @@ pub fn print_term(p: &CppPrinter, term: &IrTerm) -> () {
       let old_last: bool = p.last_term;
       p.last_term <- false;
       p.write "return ";
-      print_term (p, r.get ());
+      print_term (p, r.as_raw ());
       p.write ";";
       p.last_term <- old_last;
     },
@@ -876,7 +876,7 @@ pub fn print_term(p: &CppPrinter, term: &IrTerm) -> () {
       let old_last: bool = p.last_term;
       p.last_term <- false;
       p.write "while (true) ";
-      print_term (p, body.get ());
+      print_term (p, body.as_raw ());
       p.last_term <- old_last;
     },
     region_t r => {
@@ -899,7 +899,7 @@ pub fn print_term(p: &CppPrinter, term: &IrTerm) -> () {
       p.write " = &__reg_";
       p.write_str (&(r.name));
       p.write ";\n";
-      print_term (p, r.body.get ());
+      print_term (p, r.body.as_raw ());
       p.write "\n}";
     },
     break_t _ => {
@@ -943,7 +943,7 @@ pub fn print_term(p: &CppPrinter, term: &IrTerm) -> () {
         p.write ".";
         p.write_str (&(lv.label));
         p.write " = ";
-        print_term (p, lv.value.get ());
+        print_term (p, lv.value.as_raw ());
         i <- i + 1;
       }
       p.write "}";

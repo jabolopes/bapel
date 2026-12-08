@@ -61,7 +61,7 @@ fn resolve_trait_method_app(ctx: &Context 'r, term: &IrTerm) -> (bool, String, V
     match curr.data {
       app_type at => {
         rev_args.push_back at.arg;
-        curr <- *(at.fun.get ());
+        curr <- *(at.fun.as_raw ());
       },
       _ => {
         looping <- false;
@@ -120,16 +120,16 @@ fn typecheck_term_impl(
 ) -> Result (Context 'r) String {
   match term.data {
     app_term c => {
-      typecheck_term_res (ctx, expect_returns, c.fun.get ())?;
-      typecheck_term_res (ctx, expect_returns, c.arg.get ())?;
-      let fun_ptr: &IrTerm = c.fun.get ();
+      typecheck_term_res (ctx, expect_returns, c.fun.as_raw ())?;
+      typecheck_term_res (ctx, expect_returns, c.arg.as_raw ())?;
+      let fun_ptr: &IrTerm = c.fun.as_raw ();
       if !(fun_ptr.typ.has_value ()) {
         return Result::err [Context 'r, String] (String::from_view "expected term to have function type");
       }
       let ft: IrType = fun_ptr.typ.get_value ();
       match ft.data {
         fun_t fun_type => {
-          let arg_ptr: &IrTerm = c.arg.get ();
+          let arg_ptr: &IrTerm = c.arg.as_raw ();
           if arg_ptr.typ.has_value () {
             let at: IrType = arg_ptr.typ.get_value ();
             subtype_res (ctx, &at, fun_type.arg.as_raw ())?;
@@ -144,8 +144,8 @@ fn typecheck_term_impl(
       }
     },
     app_type c => {
-      typecheck_term_res (ctx, expect_returns, c.fun.get ())?;
-      let fun_ptr: &IrTerm = c.fun.get ();
+      typecheck_term_res (ctx, expect_returns, c.fun.as_raw ())?;
+      let fun_ptr: &IrTerm = c.fun.as_raw ();
       if !(fun_ptr.typ.has_value ()) {
         return Result::err [Context 'r, String] (String::from_view "expected term to have forall type");
       }
@@ -197,8 +197,8 @@ fn typecheck_term_impl(
       }
     },
     assign a => {
-      let ret_ptr: &IrTerm = a.ret.get ();
-      let arg_ptr: &IrTerm = a.arg.get ();
+      let ret_ptr: &IrTerm = a.ret.as_raw ();
+      let arg_ptr: &IrTerm = a.arg.as_raw ();
       typecheck_term_res (ctx, expect_returns, ret_ptr)?;
       typecheck_term_res (ctx, expect_returns, arg_ptr)?;
       if ret_ptr.typ.has_value () && arg_ptr.typ.has_value () {
@@ -286,8 +286,8 @@ fn typecheck_term_impl(
             err.append " not found in variant";
             return Result::err [Context 'r, String] err;
           }
-          typecheck_term_res (ctx, expect_returns, c.value.get ())?;
-          let val_ptr: &IrTerm = c.value.get ();
+          typecheck_term_res (ctx, expect_returns, c.value.as_raw ())?;
+          let val_ptr: &IrTerm = c.value.as_raw ();
           if val_ptr.typ.has_value () {
             let val_t: IrType = val_ptr.typ.get_value ();
             subtype_res (ctx, &val_t, &tag_type)?;
@@ -315,7 +315,7 @@ fn typecheck_term_impl(
       args.push_back c.arg;
       let fn_ctx: Context 'r = ctx.enter_function (&empty_tps, &args);
 
-      let body_ptr: &IrTerm = c.body.get ();
+      let body_ptr: &IrTerm = c.body.as_raw ();
       let lambda_ret: IrType = IrType::new_unit ();
       if term.typ.has_value () {
         let tt: IrType = term.typ.get_value ();
@@ -364,7 +364,7 @@ fn typecheck_term_impl(
       Result::ok [Context 'r, String] (*ctx)
     },
     let_t c => {
-      let val_ptr: &IrTerm = c.value.get ();
+      let val_ptr: &IrTerm = c.value.as_raw ();
       let var_type: IrType = if c.var_type.has_value () {
         c.var_type.get_value ()
       } else if val_ptr.typ.has_value () {
@@ -415,7 +415,7 @@ fn typecheck_term_impl(
       Result::ok [Context 'r, String] next_ctx
     },
     match_t c => {
-      let scr_ptr: &IrTerm = c.term.get ();
+      let scr_ptr: &IrTerm = c.term.as_raw ();
       typecheck_term_res (ctx, expect_returns, scr_ptr)?;
       if !(scr_ptr.typ.has_value ()) {
         return Result::ok [Context 'r, String] (*ctx);
@@ -476,7 +476,7 @@ fn typecheck_term_impl(
               arm_ctx <- arm_ctx.add_bind_unchecked (Binding::new_term_def (arm.arg, *(tag.typ.as_raw ())));
             }
 
-            let ab_ptr: &IrTerm = arm.body.get ();
+            let ab_ptr: &IrTerm = arm.body.as_raw ();
             typecheck_term_res (&arm_ctx, expect_returns, ab_ptr)?;
             let is_ret: bool = match ab_ptr.data {
               return_t _ => true,
@@ -516,14 +516,14 @@ fn typecheck_term_impl(
         _ => Result::err [Context 'r, String] (String::from_view "expected variant type in match")
       }
     },
-    projection c => typecheck_term_res (ctx, expect_returns, c.term.get ()),
-    try_t expr => typecheck_term_res (ctx, expect_returns, expr.get ()),
+    projection c => typecheck_term_res (ctx, expect_returns, c.term.as_raw ()),
+    try_t expr => typecheck_term_res (ctx, expect_returns, expr.as_raw ()),
     return_t expr => {
       let en: i64 = expect_returns.size ();
       if en == 0 {
         return Result::err [Context 'r, String] (String::from_view "return statement must be inside a function or lambda");
       }
-      let expr_ptr: &IrTerm = expr.get ();
+      let expr_ptr: &IrTerm = expr.as_raw ();
       typecheck_term_res (ctx, expect_returns, expr_ptr)?;
       if expr_ptr.typ.has_value () {
         let expected: IrType = expect_returns.get (en - 1);
@@ -533,7 +533,7 @@ fn typecheck_term_impl(
       Result::ok [Context 'r, String] (*ctx)
     },
     loop_t body => {
-      typecheck_term_res (ctx, expect_returns, body.get ())?;
+      typecheck_term_res (ctx, expect_returns, body.as_raw ())?;
       Result::ok [Context 'r, String] (*ctx)
     },
     region_t r => {
@@ -549,7 +549,7 @@ fn typecheck_term_impl(
         IrType::new_name r.name
       );
       reg_ctx <- reg_ctx.add_bind_unchecked (Binding::new_term_def (r.name, handle_ty));
-      let body_ptr: &IrTerm = r.body.get ();
+      let body_ptr: &IrTerm = r.body.as_raw ();
       typecheck_term_res (&reg_ctx, expect_returns, body_ptr)?;
       // Escape check: body's result type must be well-formed in the OUTER ctx (cannot mention r.name).
       if body_ptr.typ.has_value () {
@@ -565,7 +565,7 @@ fn typecheck_term_impl(
       let i: i64 = 0;
       for i < n {
         let lv: LabelValue IrTerm = values.get i;
-        typecheck_term_res (ctx, expect_returns, lv.value.get ())?;
+        typecheck_term_res (ctx, expect_returns, lv.value.as_raw ())?;
         i <- i + 1;
       }
       Result::ok [Context 'r, String] (*ctx)
@@ -585,7 +585,7 @@ fn typecheck_term_impl(
       tps.push_back c.param;
       let empty_args: Vector FunctionArg = Vector::mk [FunctionArg] ();
       let abs_ctx: Context 'r = ctx.enter_function (&tps, &empty_args);
-      let body_ptr: &IrTerm = c.body.get ();
+      let body_ptr: &IrTerm = c.body.as_raw ();
       typecheck_term_res (&abs_ctx, expect_returns, body_ptr)?;
       if body_ptr.typ.has_value () && term.typ.has_value () {
         let ft: IrType = IrType::new_forall (c.param, body_ptr.typ.get_value ());

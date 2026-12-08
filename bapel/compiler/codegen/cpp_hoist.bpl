@@ -2,6 +2,7 @@ implements bapel.compiler.codegen.cpp
 
 imports {
   bapel.core
+  bapel.region
   bapel.stl
   bapel.compiler.ir
 }
@@ -24,25 +25,25 @@ fn is_if_app_term(term: &IrTerm) -> bool {
 }
 
 fn hoist_expr_ptr(
-  p: &SharedPtr IrTerm,
+  p: &GlobalMutPtr IrTerm,
   stmts: &Vector IrTerm,
   counter: &i64
-) -> SharedPtr IrTerm {
-  if p.is_null () {
+) -> GlobalMutPtr IrTerm {
+  if !(p.is_set ()) {
     *p
   } else {
-    SharedPtr::make_shared [IrTerm] (hoist_expr (p.get (), stmts, counter))
+    Global::alloc [IrTerm] (hoist_expr (p.as_raw (), stmts, counter))
   }
 }
 
 fn hoist_stmt_ptr(
-  p: &SharedPtr IrTerm,
+  p: &GlobalMutPtr IrTerm,
   counter: &i64
-) -> SharedPtr IrTerm {
-  if p.is_null () {
+) -> GlobalMutPtr IrTerm {
+  if !(p.is_set ()) {
     *p
   } else {
-    SharedPtr::make_shared [IrTerm] (hoist_stmt (p.get (), counter))
+    Global::alloc [IrTerm] (hoist_stmt (p.as_raw (), counter))
   }
 }
 
@@ -75,37 +76,37 @@ fn hoist_expr(
 
   match term.data {
     app_term at => {
-      let f: IrTerm = if at.fun.is_null () { IrTerm::new_unit () } else { hoist_expr (at.fun.get (), stmts, counter) };
-      let a: IrTerm = if at.arg.is_null () { IrTerm::new_unit () } else { hoist_expr (at.arg.get (), stmts, counter) };
+      let f: IrTerm = if !(at.fun.is_set ()) { IrTerm::new_unit () } else { hoist_expr (at.fun.as_raw (), stmts, counter) };
+      let a: IrTerm = if !(at.arg.is_set ()) { IrTerm::new_unit () } else { hoist_expr (at.arg.as_raw (), stmts, counter) };
       IrTerm::new_app_term (f, a, term.typ, term.pos)
     },
     app_type at => {
-      let f: IrTerm = if at.fun.is_null () { IrTerm::new_unit () } else { hoist_expr (at.fun.get (), stmts, counter) };
+      let f: IrTerm = if !(at.fun.is_set ()) { IrTerm::new_unit () } else { hoist_expr (at.fun.as_raw (), stmts, counter) };
       IrTerm::new_app_type (f, at.arg, term.typ, term.pos)
     },
     assign a => {
-      let arg_t: IrTerm = if a.arg.is_null () { IrTerm::new_unit () } else { hoist_expr (a.arg.get (), stmts, counter) };
-      let ret_t: IrTerm = if a.ret.is_null () { IrTerm::new_unit () } else { hoist_expr (a.ret.get (), stmts, counter) };
+      let arg_t: IrTerm = if !(a.arg.is_set ()) { IrTerm::new_unit () } else { hoist_expr (a.arg.as_raw (), stmts, counter) };
+      let ret_t: IrTerm = if !(a.ret.is_set ()) { IrTerm::new_unit () } else { hoist_expr (a.ret.as_raw (), stmts, counter) };
       IrTerm::new_assign (arg_t, ret_t, term.typ, term.pos)
     },
     injection inj => {
-      let v: IrTerm = if inj.value.is_null () { IrTerm::new_unit () } else { hoist_expr (inj.value.get (), stmts, counter) };
+      let v: IrTerm = if !(inj.value.is_set ()) { IrTerm::new_unit () } else { hoist_expr (inj.value.as_raw (), stmts, counter) };
       IrTerm::new_injection (inj.variant_type, inj.tag, v, inj.tag_index, term.typ, term.pos)
     },
     lambda l => {
-      let b: IrTerm = if l.body.is_null () { IrTerm::new_unit () } else { hoist_stmt (l.body.get (), counter) };
+      let b: IrTerm = if !(l.body.is_set ()) { IrTerm::new_unit () } else { hoist_stmt (l.body.as_raw (), counter) };
       IrTerm::new_lambda (l.arg, b, term.typ, term.pos)
     },
     type_abs ta => {
-      let b: IrTerm = if ta.body.is_null () { IrTerm::new_unit () } else { hoist_stmt (ta.body.get (), counter) };
+      let b: IrTerm = if !(ta.body.is_set ()) { IrTerm::new_unit () } else { hoist_stmt (ta.body.as_raw (), counter) };
       IrTerm::new_type_abs (ta.param, b, term.typ, term.pos)
     },
     projection p => {
-      let t: IrTerm = if p.term.is_null () { IrTerm::new_unit () } else { hoist_expr (p.term.get (), stmts, counter) };
+      let t: IrTerm = if !(p.term.is_set ()) { IrTerm::new_unit () } else { hoist_expr (p.term.as_raw (), stmts, counter) };
       IrTerm::new_projection (t, p.label, p.reduced_type, term.typ, term.pos)
     },
     return_t r => {
-      let e: IrTerm = if r.is_null () { IrTerm::new_unit () } else { hoist_expr (r.get (), stmts, counter) };
+      let e: IrTerm = if !(r.is_set ()) { IrTerm::new_unit () } else { hoist_expr (r.as_raw (), stmts, counter) };
       IrTerm::new_return (e, term.typ, term.pos)
     },
     struct_t vals => {
@@ -144,7 +145,7 @@ fn hoist_if_stmt(
 ) -> IrTerm {
   match term.data {
     app_term at => {
-      let arg_t: IrTerm = *(at.arg.get ());
+      let arg_t: IrTerm = *(at.arg.as_raw ());
       match arg_t.data {
         tuple_t elems => {
           let n: i64 = elems.size ();
@@ -163,7 +164,7 @@ fn hoist_if_stmt(
               arg_t.typ,
               arg_t.pos
             );
-            return IrTerm::new_app_term (*(at.fun.get ()), new_arg, term.typ, term.pos)
+            return IrTerm::new_app_term (*(at.fun.as_raw ()), new_arg, term.typ, term.pos)
           }
           *term
         },
@@ -185,18 +186,18 @@ fn hoist_stmt(term: &IrTerm, counter: &i64) -> IrTerm {
         let stmts: Vector IrTerm = Vector::mk [IrTerm] ();
         let rewritten: IrTerm = match e.data {
           let_t lt => {
-            let new_val: IrTerm = if lt.value.is_null () {
+            let new_val: IrTerm = if !(lt.value.is_set ()) {
               IrTerm::new_unit ()
-            } else if is_cpp_statement (lt.value.get ()) {
-              hoist_stmt (lt.value.get (), counter)
+            } else if is_cpp_statement (lt.value.as_raw ()) {
+              hoist_stmt (lt.value.as_raw (), counter)
             } else {
-              hoist_expr (lt.value.get (), &stmts, counter)
+              hoist_expr (lt.value.as_raw (), &stmts, counter)
             };
             IrTerm::new_let (lt.var, lt.var_type, new_val, e.typ, e.pos)
           },
           assign a => {
-            let arg_t: IrTerm = if a.arg.is_null () { IrTerm::new_unit () } else { hoist_expr (a.arg.get (), &stmts, counter) };
-            let ret_t: IrTerm = if a.ret.is_null () { IrTerm::new_unit () } else { hoist_expr (a.ret.get (), &stmts, counter) };
+            let arg_t: IrTerm = if !(a.arg.is_set ()) { IrTerm::new_unit () } else { hoist_expr (a.arg.as_raw (), &stmts, counter) };
+            let ret_t: IrTerm = if !(a.ret.is_set ()) { IrTerm::new_unit () } else { hoist_expr (a.ret.as_raw (), &stmts, counter) };
             IrTerm::new_assign (arg_t, ret_t, e.typ, e.pos)
           },
           _ => if is_if_app_term (&e) {
@@ -220,7 +221,7 @@ fn hoist_stmt(term: &IrTerm, counter: &i64) -> IrTerm {
     },
     match_t m => {
       let stmts: Vector IrTerm = Vector::mk [IrTerm] ();
-      let new_scrut: IrTerm = if m.term.is_null () { IrTerm::new_unit () } else { hoist_expr (m.term.get (), &stmts, counter) };
+      let new_scrut: IrTerm = if !(m.term.is_set ()) { IrTerm::new_unit () } else { hoist_expr (m.term.as_raw (), &stmts, counter) };
       let new_arms: Vector (MatchArm IrTerm) = Vector::mk [MatchArm IrTerm] ();
       let n: i64 = m.arms.size ();
       let i: i64 = 0;
@@ -243,24 +244,24 @@ fn hoist_stmt(term: &IrTerm, counter: &i64) -> IrTerm {
       }
     },
     loop_t body => {
-      let b: IrTerm = if body.is_null () { IrTerm::new_unit () } else { hoist_stmt (body.get (), counter) };
+      let b: IrTerm = if !(body.is_set ()) { IrTerm::new_unit () } else { hoist_stmt (body.as_raw (), counter) };
       IrTerm::new_loop (b, term.typ, term.pos)
     },
     region_t r => {
-      let b: IrTerm = if r.body.is_null () { IrTerm::new_unit () } else { hoist_stmt (r.body.get (), counter) };
+      let b: IrTerm = if !(r.body.is_set ()) { IrTerm::new_unit () } else { hoist_stmt (r.body.as_raw (), counter) };
       IrTerm::new_region (r.name, r.parent, b, term.typ, term.pos)
     },
     lambda l => {
-      let b: IrTerm = if l.body.is_null () { IrTerm::new_unit () } else { hoist_stmt (l.body.get (), counter) };
+      let b: IrTerm = if !(l.body.is_set ()) { IrTerm::new_unit () } else { hoist_stmt (l.body.as_raw (), counter) };
       IrTerm::new_lambda (l.arg, b, term.typ, term.pos)
     },
     type_abs ta => {
-      let b: IrTerm = if ta.body.is_null () { IrTerm::new_unit () } else { hoist_stmt (ta.body.get (), counter) };
+      let b: IrTerm = if !(ta.body.is_set ()) { IrTerm::new_unit () } else { hoist_stmt (ta.body.as_raw (), counter) };
       IrTerm::new_type_abs (ta.param, b, term.typ, term.pos)
     },
     return_t r => {
       let stmts: Vector IrTerm = Vector::mk [IrTerm] ();
-      let e: IrTerm = if r.is_null () { IrTerm::new_unit () } else { hoist_expr (r.get (), &stmts, counter) };
+      let e: IrTerm = if !(r.is_set ()) { IrTerm::new_unit () } else { hoist_expr (r.as_raw (), &stmts, counter) };
       let new_r: IrTerm = IrTerm::new_return (e, term.typ, term.pos);
       if stmts.size () == 0 {
         new_r
@@ -271,12 +272,12 @@ fn hoist_stmt(term: &IrTerm, counter: &i64) -> IrTerm {
     },
     let_t lt => {
       let stmts: Vector IrTerm = Vector::mk [IrTerm] ();
-      let new_val: IrTerm = if lt.value.is_null () {
+      let new_val: IrTerm = if !(lt.value.is_set ()) {
         IrTerm::new_unit ()
-      } else if is_cpp_statement (lt.value.get ()) {
-        hoist_stmt (lt.value.get (), counter)
+      } else if is_cpp_statement (lt.value.as_raw ()) {
+        hoist_stmt (lt.value.as_raw (), counter)
       } else {
-        hoist_expr (lt.value.get (), &stmts, counter)
+        hoist_expr (lt.value.as_raw (), &stmts, counter)
       };
       let new_l: IrTerm = IrTerm::new_let (lt.var, lt.var_type, new_val, term.typ, term.pos);
       if stmts.size () == 0 {

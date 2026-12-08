@@ -2,75 +2,76 @@ implements bapel.compiler.ir
 
 imports {
   bapel.core
+  bapel.region
   bapel.stl
 }
 
 pub type MatchArm ['e] = struct {
   tag: String,
   arg: String,
-  body: SharedPtr 'e,
+  body: GlobalMutPtr 'e,
   index: Optional i64
 }
 
 pub type LabelValue ['e] = struct {
   label: String,
-  value: SharedPtr 'e
+  value: GlobalMutPtr 'e
 }
 
 pub type IrTermData ['e] = variant {
   app_term struct {
-    fun: SharedPtr 'e,
-    arg: SharedPtr 'e
+    fun: GlobalMutPtr 'e,
+    arg: GlobalMutPtr 'e
   },
   app_type struct {
-    fun: SharedPtr 'e,
+    fun: GlobalMutPtr 'e,
     arg: IrType
   },
   assign struct {
-    arg: SharedPtr 'e,
-    ret: SharedPtr 'e
+    arg: GlobalMutPtr 'e,
+    ret: GlobalMutPtr 'e
   },
   block Vector 'e,
   const_t IrLiteral,
   injection struct {
     variant_type: IrType,
     tag: String,
-    value: SharedPtr 'e,
+    value: GlobalMutPtr 'e,
     tag_index: Optional i64
   },
   lambda struct {
     arg: FunctionArg,
-    body: SharedPtr 'e
+    body: GlobalMutPtr 'e
   },
   let_t struct {
     var: String,
     var_type: Optional IrType,
-    value: SharedPtr 'e
+    value: GlobalMutPtr 'e
   },
   match_t struct {
-    term: SharedPtr 'e,
+    term: GlobalMutPtr 'e,
     arms: Vector (MatchArm 'e)
   },
   projection struct {
-    term: SharedPtr 'e,
+    term: GlobalMutPtr 'e,
     label: String,
     reduced_type: Optional IrType
   },
-  return_t SharedPtr 'e,
-  loop_t SharedPtr 'e,
+  return_t GlobalMutPtr 'e,
+  loop_t GlobalMutPtr 'e,
   break_t (),
   continue_t (),
-  try_t SharedPtr 'e,
+  try_t GlobalMutPtr 'e,
   region_t struct {
     name: String,
     parent: String,
-    body: SharedPtr 'e
+    body: GlobalMutPtr 'e
   },
   struct_t Vector (LabelValue 'e),
   tuple_t Vector 'e,
   type_abs struct {
     param: TypeParam IrType,
-    body: SharedPtr 'e
+    body: GlobalMutPtr 'e
   },
   var_t String
 }
@@ -117,8 +118,8 @@ impl IrTerm {
   fn new_app_term(fun: IrTerm, arg: IrTerm, typ: Optional IrType, pos: Pos) -> IrTerm {
     IrTerm::mk (
       variant { (IrTermData IrTerm) app_term = struct {
-        fun = SharedPtr::make_shared [IrTerm] fun,
-        arg = SharedPtr::make_shared [IrTerm] arg
+        fun = Global::alloc [IrTerm] fun,
+        arg = Global::alloc [IrTerm] arg
       } },
       typ,
       pos
@@ -128,7 +129,7 @@ impl IrTerm {
   fn new_app_type(fun: IrTerm, arg: IrType, typ: Optional IrType, pos: Pos) -> IrTerm {
     IrTerm::mk (
       variant { (IrTermData IrTerm) app_type = struct {
-        fun = SharedPtr::make_shared [IrTerm] fun,
+        fun = Global::alloc [IrTerm] fun,
         arg = arg
       } },
       typ,
@@ -139,8 +140,8 @@ impl IrTerm {
   fn new_assign(arg: IrTerm, ret: IrTerm, typ: Optional IrType, pos: Pos) -> IrTerm {
     IrTerm::mk (
       variant { (IrTermData IrTerm) assign = struct {
-        arg = SharedPtr::make_shared [IrTerm] arg,
-        ret = SharedPtr::make_shared [IrTerm] ret
+        arg = Global::alloc [IrTerm] arg,
+        ret = Global::alloc [IrTerm] ret
       } },
       typ,
       pos
@@ -163,7 +164,7 @@ impl IrTerm {
       variant { (IrTermData IrTerm) injection = struct {
         variant_type = variant_type,
         tag = tag,
-        value = SharedPtr::make_shared [IrTerm] value,
+        value = Global::alloc [IrTerm] value,
         tag_index = tag_index
       } },
       typ,
@@ -175,7 +176,7 @@ impl IrTerm {
     IrTerm::mk (
       variant { (IrTermData IrTerm) lambda = struct {
         arg = arg,
-        body = SharedPtr::make_shared [IrTerm] body
+        body = Global::alloc [IrTerm] body
       } },
       typ,
       pos
@@ -193,7 +194,7 @@ impl IrTerm {
       variant { (IrTermData IrTerm) let_t = struct {
         var = var,
         var_type = var_type,
-        value = SharedPtr::make_shared [IrTerm] value
+        value = Global::alloc [IrTerm] value
       } },
       typ,
       pos
@@ -203,7 +204,7 @@ impl IrTerm {
   fn new_match(term: IrTerm, arms: Vector (MatchArm IrTerm), typ: Optional IrType, pos: Pos) -> IrTerm {
     IrTerm::mk (
       variant { (IrTermData IrTerm) match_t = struct {
-        term = SharedPtr::make_shared [IrTerm] term,
+        term = Global::alloc [IrTerm] term,
         arms = arms
       } },
       typ,
@@ -220,7 +221,7 @@ impl IrTerm {
   ) -> IrTerm {
     IrTerm::mk (
       variant { (IrTermData IrTerm) projection = struct {
-        term = SharedPtr::make_shared [IrTerm] term,
+        term = Global::alloc [IrTerm] term,
         label = label,
         reduced_type = reduced_type
       } },
@@ -231,7 +232,7 @@ impl IrTerm {
 
   fn new_return(expr: IrTerm, typ: Optional IrType, pos: Pos) -> IrTerm {
     IrTerm::mk (
-      variant { (IrTermData IrTerm) return_t = SharedPtr::make_shared [IrTerm] expr },
+      variant { (IrTermData IrTerm) return_t = Global::alloc [IrTerm] expr },
       typ,
       pos
     )
@@ -245,7 +246,7 @@ impl IrTerm {
     IrTerm::mk (
       variant { (IrTermData IrTerm) type_abs = struct {
         param = param,
-        body = SharedPtr::make_shared [IrTerm] body
+        body = Global::alloc [IrTerm] body
       } },
       typ,
       pos
@@ -255,7 +256,7 @@ impl IrTerm {
   fn app_types(self: &Self) -> (IrTerm, Vector IrType) {
     match self.data {
       app_type at => {
-        let res: (IrTerm, Vector IrType) = IrTerm::app_types (at.fun.get ());
+        let res: (IrTerm, Vector IrType) = IrTerm::app_types (at.fun.as_raw ());
         let types: Vector IrType = res.1;
         types.push_back at.arg;
         (res.0, types)
@@ -267,8 +268,8 @@ impl IrTerm {
   fn app_args(self: &Self) -> (IrTerm, Vector IrType, IrTerm) {
     match self.data {
       app_term at => {
-        let app_t: (IrTerm, Vector IrType) = IrTerm::app_types (at.fun.get ());
-        (app_t.0, app_t.1, *(at.arg.get ()))
+        let app_t: (IrTerm, Vector IrType) = IrTerm::app_types (at.fun.as_raw ());
+        (app_t.0, app_t.1, *(at.arg.as_raw ()))
       },
       _ => (*self, Vector::mk [IrType] (), IrTerm::new_tuple (Vector::mk [IrTerm] ()))
     }
@@ -283,7 +284,7 @@ impl IrTerm {
       match cur.data {
         type_abs ta => {
           tvars.push_back ta.param;
-          let next: IrTerm = *(ta.body.get ());
+          let next: IrTerm = *(ta.body.as_raw ());
           cur <- next;
         },
         _ => {
@@ -296,7 +297,7 @@ impl IrTerm {
       match cur.data {
         lambda l => {
           args.push_back l.arg;
-          let next: IrTerm = *(l.body.get ());
+          let next: IrTerm = *(l.body.as_raw ());
           cur <- next;
         },
         _ => {
@@ -310,14 +311,14 @@ impl IrTerm {
   fn to_string(self: &Self) -> String {
     let s: String = match self.data {
       app_term c => {
-        let out: String = IrTerm::to_string (c.fun.get ());
+        let out: String = IrTerm::to_string (c.fun.as_raw ());
         out.append " ";
-        let a: String = IrTerm::to_string (c.arg.get ());
+        let a: String = IrTerm::to_string (c.arg.as_raw ());
         out.append (a.view ());
         out
       },
       app_type c => {
-        let out: String = IrTerm::to_string (c.fun.get ());
+        let out: String = IrTerm::to_string (c.fun.as_raw ());
         out.append " [";
         let a: String = c.arg.to_string ();
         out.append (a.view ());
@@ -325,9 +326,9 @@ impl IrTerm {
         out
       },
       assign c => {
-        let out: String = IrTerm::to_string (c.ret.get ());
+        let out: String = IrTerm::to_string (c.ret.as_raw ());
         out.append " <- ";
-        let a: String = IrTerm::to_string (c.arg.get ());
+        let a: String = IrTerm::to_string (c.arg.as_raw ());
         out.append (a.view ());
         out
       },
@@ -359,7 +360,7 @@ impl IrTerm {
         out.append " ";
         out.append (c.tag.view ());
         out.append " = ";
-        let vs: String = IrTerm::to_string (c.value.get ());
+        let vs: String = IrTerm::to_string (c.value.as_raw ());
         out.append (vs.view ());
         out.append "}";
         out
@@ -371,7 +372,7 @@ impl IrTerm {
         let at: String = c.arg.typ.to_string ();
         out.append (at.view ());
         out.append ") -> ";
-        let bs: String = IrTerm::to_string (c.body.get ());
+        let bs: String = IrTerm::to_string (c.body.as_raw ());
         out.append (bs.view ());
         out
       },
@@ -385,13 +386,13 @@ impl IrTerm {
           out.append (vts.view ());
         }
         out.append " = ";
-        let vs: String = IrTerm::to_string (c.value.get ());
+        let vs: String = IrTerm::to_string (c.value.as_raw ());
         out.append (vs.view ());
         out
       },
       match_t c => {
         let out: String = String::from_view "case ";
-        let ts: String = IrTerm::to_string (c.term.get ());
+        let ts: String = IrTerm::to_string (c.term.as_raw ());
         out.append (ts.view ());
         out.append " {";
         let n: i64 = c.arms.size ();
@@ -403,7 +404,7 @@ impl IrTerm {
           out.append " ";
           out.append (arm.arg.view ());
           out.append " -> ";
-          let bs: String = IrTerm::to_string (arm.body.get ());
+          let bs: String = IrTerm::to_string (arm.body.as_raw ());
           out.append (bs.view ());
           i <- i + 1;
         }
@@ -411,14 +412,14 @@ impl IrTerm {
         out
       },
       projection c => {
-        let out: String = IrTerm::to_string (c.term.get ());
+        let out: String = IrTerm::to_string (c.term.as_raw ());
         out.append ".";
         out.append (c.label.view ());
         out
       },
       return_t expr => {
         let out: String = String::from_view "return ";
-        let es: String = IrTerm::to_string (expr.get ());
+        let es: String = IrTerm::to_string (expr.as_raw ());
         out.append (es.view ());
         out
       },
@@ -431,7 +432,7 @@ impl IrTerm {
           let lv: LabelValue IrTerm = values.get i;
           out.append (lv.label.view ());
           out.append " = ";
-          let vs: String = IrTerm::to_string (lv.value.get ());
+          let vs: String = IrTerm::to_string (lv.value.as_raw ());
           out.append (vs.view ());
           i <- i + 1;
         }
@@ -456,14 +457,14 @@ impl IrTerm {
         let out: String = String::from_view "/\\'";
         out.append (c.param.var.view ());
         out.append ". ";
-        let bs: String = IrTerm::to_string (c.body.get ());
+        let bs: String = IrTerm::to_string (c.body.as_raw ());
         out.append (bs.view ());
         out
       },
       var_t id => id,
       loop_t b => {
         let out: String = String::from_view "loop ";
-        let bs: String = IrTerm::to_string (b.get ());
+        let bs: String = IrTerm::to_string (b.as_raw ());
         out.append (bs.view ());
         out
       },
@@ -471,7 +472,7 @@ impl IrTerm {
       continue_t _ => String::from_view "continue",
       try_t e => {
         let out: String = String::from_view "(";
-        let es: String = IrTerm::to_string (e.get ());
+        let es: String = IrTerm::to_string (e.as_raw ());
         out.append (es.view ());
         out.append ")?";
         out
@@ -482,7 +483,7 @@ impl IrTerm {
         out.append " : ";
         out.append (r.parent.view ());
         out.append " ";
-        let bs: String = IrTerm::to_string (r.body.get ());
+        let bs: String = IrTerm::to_string (r.body.as_raw ());
         out.append (bs.view ());
         out
       }
@@ -503,7 +504,7 @@ impl IrTerm {
   fn new_loop(body: IrTerm, typ: Optional IrType, pos: Pos) -> IrTerm {
     struct {
       data = variant {
-        (IrTermData IrTerm) loop_t = SharedPtr::make_shared [IrTerm] body
+        (IrTermData IrTerm) loop_t = Global::alloc [IrTerm] body
       },
       typ = typ,
       pos = pos
@@ -516,7 +517,7 @@ impl IrTerm {
         (IrTermData IrTerm) region_t = struct {
           name = name,
           parent = parent,
-          body = SharedPtr::make_shared [IrTerm] body
+          body = Global::alloc [IrTerm] body
         }
       },
       typ = typ,
@@ -547,7 +548,7 @@ impl IrTerm {
   fn new_try(expr: IrTerm, typ: Optional IrType, pos: Pos) -> IrTerm {
     struct {
       data = variant {
-        (IrTermData IrTerm) try_t = SharedPtr::make_shared [IrTerm] expr
+        (IrTermData IrTerm) try_t = Global::alloc [IrTerm] expr
       },
       typ = typ,
       pos = pos
@@ -557,18 +558,18 @@ impl IrTerm {
   fn to_bpl_string(self: &Self) -> String {
     let inner: String = match self.data {
       app_term at => {
-        let fun_is_lam: bool = if at.fun.is_null () {
+        let fun_is_lam: bool = if !(at.fun.is_set ()) {
           false
         } else {
-          match (*(at.fun.get ())).data {
+          match (*(at.fun.as_raw ())).data {
             lambda _ => true,
             _ => false
           }
         };
-        let arg_needs_p: bool = if at.arg.is_null () {
+        let arg_needs_p: bool = if !(at.arg.is_set ()) {
           false
         } else {
-          match (*(at.arg.get ())).data {
+          match (*(at.arg.as_raw ())).data {
             app_term _ => true,
             lambda _ => true,
             _ => false
@@ -576,25 +577,25 @@ impl IrTerm {
         };
         let out: String = String::from_view "";
         if fun_is_lam { out.append "("; }
-        if !(at.fun.is_null ()) {
-          let fs: String = IrTerm::to_bpl_string (at.fun.get ());
+        if at.fun.is_set () {
+          let fs: String = IrTerm::to_bpl_string (at.fun.as_raw ());
           out.append (fs.view ());
         }
         if fun_is_lam { out.append ")"; }
         out.append " ";
         if arg_needs_p { out.append "("; }
-        if !(at.arg.is_null ()) {
-          let as_: String = IrTerm::to_bpl_string (at.arg.get ());
+        if at.arg.is_set () {
+          let as_: String = IrTerm::to_bpl_string (at.arg.as_raw ());
           out.append (as_.view ());
         }
         if arg_needs_p { out.append ")"; }
         out
       },
       app_type at => {
-        let out: String = if at.fun.is_null () {
+        let out: String = if !(at.fun.is_set ()) {
           String::from_view ""
         } else {
-          IrTerm::to_bpl_string (at.fun.get ())
+          IrTerm::to_bpl_string (at.fun.as_raw ())
         };
         out.append " [";
         let as_: String = ir_type_to_string (&at.arg);
@@ -603,14 +604,14 @@ impl IrTerm {
         out
       },
       assign a => {
-        let out: String = if a.ret.is_null () {
+        let out: String = if !(a.ret.is_set ()) {
           String::from_view ""
         } else {
-          IrTerm::to_bpl_string (a.ret.get ())
+          IrTerm::to_bpl_string (a.ret.as_raw ())
         };
         out.append " <- ";
-        if !(a.arg.is_null ()) {
-          let as_: String = IrTerm::to_bpl_string (a.arg.get ());
+        if a.arg.is_set () {
+          let as_: String = IrTerm::to_bpl_string (a.arg.as_raw ());
           out.append (as_.view ());
         }
         out
@@ -662,8 +663,8 @@ impl IrTerm {
         out.append " ";
         out.append (inj.tag.view ());
         out.append " = ";
-        if !(inj.value.is_null ()) {
-          let vs: String = IrTerm::to_bpl_string (inj.value.get ());
+        if inj.value.is_set () {
+          let vs: String = IrTerm::to_bpl_string (inj.value.as_raw ());
           out.append (vs.view ());
         }
         out.append "}";
@@ -676,8 +677,8 @@ impl IrTerm {
         let at: String = ir_type_to_string (&l.arg.typ);
         out.append (at.view ());
         out.append ") -> ";
-        if !(l.body.is_null ()) {
-          let bs: String = IrTerm::to_bpl_string (l.body.get ());
+        if l.body.is_set () {
+          let bs: String = IrTerm::to_bpl_string (l.body.as_raw ());
           out.append (bs.view ());
         }
         out
@@ -692,16 +693,16 @@ impl IrTerm {
           out.append (vts.view ());
         }
         out.append " = ";
-        if !(lt.value.is_null ()) {
-          let vs: String = IrTerm::to_bpl_string (lt.value.get ());
+        if lt.value.is_set () {
+          let vs: String = IrTerm::to_bpl_string (lt.value.as_raw ());
           out.append (vs.view ());
         }
         out
       },
       match_t m => {
         let out: String = String::from_view "case ";
-        if !(m.term.is_null ()) {
-          let ts: String = IrTerm::to_bpl_string (m.term.get ());
+        if m.term.is_set () {
+          let ts: String = IrTerm::to_bpl_string (m.term.as_raw ());
           out.append (ts.view ());
         }
         out.append " {";
@@ -717,8 +718,8 @@ impl IrTerm {
             out.append (arm.arg.view ());
             out.append " -> ";
           }
-          if !(arm.body.is_null ()) {
-            let bs: String = IrTerm::to_bpl_string (arm.body.get ());
+          if arm.body.is_set () {
+            let bs: String = IrTerm::to_bpl_string (arm.body.as_raw ());
             out.append (bs.view ());
           }
           out.append " }";
@@ -737,8 +738,8 @@ impl IrTerm {
               out.append (arm.arg.view ());
               out.append " -> ";
             }
-            if !(arm.body.is_null ()) {
-              let bs: String = IrTerm::to_bpl_string (arm.body.get ());
+            if arm.body.is_set () {
+              let bs: String = IrTerm::to_bpl_string (arm.body.as_raw ());
               out.append (bs.view ());
             }
             i <- i + 1;
@@ -750,10 +751,10 @@ impl IrTerm {
         out
       },
       projection p => {
-        let out: String = if p.term.is_null () {
+        let out: String = if !(p.term.is_set ()) {
           String::from_view ""
         } else {
-          IrTerm::to_bpl_string (p.term.get ())
+          IrTerm::to_bpl_string (p.term.as_raw ())
         };
         out.append ".";
         out.append (p.label.view ());
@@ -761,16 +762,16 @@ impl IrTerm {
       },
       return_t r => {
         let out: String = String::from_view "return ";
-        if !(r.is_null ()) {
-          let rs: String = IrTerm::to_bpl_string (r.get ());
+        if r.is_set () {
+          let rs: String = IrTerm::to_bpl_string (r.as_raw ());
           out.append (rs.view ());
         }
         out
       },
       loop_t b => {
         let out: String = String::from_view "for ";
-        if !(b.is_null ()) {
-          let bs: String = IrTerm::to_bpl_string (b.get ());
+        if b.is_set () {
+          let bs: String = IrTerm::to_bpl_string (b.as_raw ());
           out.append (bs.view ());
         }
         out
@@ -779,8 +780,8 @@ impl IrTerm {
       continue_t _ => String::from_view "continue",
       try_t e => {
         let out: String = String::from_view "(";
-        if !(e.is_null ()) {
-          let es: String = IrTerm::to_bpl_string (e.get ());
+        if e.is_set () {
+          let es: String = IrTerm::to_bpl_string (e.as_raw ());
           out.append (es.view ());
         }
         out.append ")?";
@@ -792,8 +793,8 @@ impl IrTerm {
         out.append " : ";
         out.append (r.parent.view ());
         out.append " ";
-        if !(r.body.is_null ()) {
-          let bs: String = IrTerm::to_bpl_string (r.body.get ());
+        if r.body.is_set () {
+          let bs: String = IrTerm::to_bpl_string (r.body.as_raw ());
           out.append (bs.view ());
         }
         out
@@ -807,8 +808,8 @@ impl IrTerm {
           let lv: LabelValue IrTerm = vals.get i;
           out.append (lv.label.view ());
           out.append " = ";
-          if !(lv.value.is_null ()) {
-            let vs: String = IrTerm::to_bpl_string (lv.value.get ());
+          if lv.value.is_set () {
+            let vs: String = IrTerm::to_bpl_string (lv.value.as_raw ());
             out.append (vs.view ());
           }
           i <- i + 1;
@@ -835,8 +836,8 @@ impl IrTerm {
         let tps: String = ir_type_param_to_string (&ta.param);
         out.append (tps.view ());
         out.append ". ";
-        if !(ta.body.is_null ()) {
-          let bs: String = IrTerm::to_bpl_string (ta.body.get ());
+        if ta.body.is_set () {
+          let bs: String = IrTerm::to_bpl_string (ta.body.as_raw ());
           out.append (bs.view ());
         }
         out
@@ -882,11 +883,11 @@ impl IrTerm {
   }
 }
 
-fn sub_term_ptr(p: &SharedPtr IrTerm, source: &IrType, target: &IrType) -> SharedPtr IrTerm {
-  if p.is_null () {
+fn sub_term_ptr(p: &GlobalMutPtr IrTerm, source: &IrType, target: &IrType) -> GlobalMutPtr IrTerm {
+  if !(p.is_set ()) {
     *p
   } else {
-    SharedPtr::make_shared [IrTerm] (ir_substitute_type_in_term (p.get (), source, target))
+    Global::alloc [IrTerm] (ir_substitute_type_in_term (p.as_raw (), source, target))
   }
 }
 

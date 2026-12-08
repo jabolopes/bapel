@@ -2,6 +2,7 @@ implements bapel.compiler.ts
 
 imports {
   bapel.core
+  bapel.region
   bapel.stl
   bapel.compiler.ir
 }
@@ -38,20 +39,20 @@ pub fn solve_term(ctx: &Context 'r, state: &UnificationState, term: &IrTerm) -> 
 
   match term.data {
     app_term c => IrTerm::new_app_term (
-      solve_term (ctx, state, c.fun.get ()),
-      solve_term (ctx, state, c.arg.get ()),
+      solve_term (ctx, state, c.fun.as_raw ()),
+      solve_term (ctx, state, c.arg.as_raw ()),
       new_typ,
       pos
     ),
     app_type c => IrTerm::new_app_type (
-      solve_term (ctx, state, c.fun.get ()),
+      solve_term (ctx, state, c.fun.as_raw ()),
       state.solve_type (&(c.arg)),
       new_typ,
       pos
     ),
     assign c => IrTerm::new_assign (
-      solve_term (ctx, state, c.arg.get ()),
-      solve_term (ctx, state, c.ret.get ()),
+      solve_term (ctx, state, c.arg.as_raw ()),
+      solve_term (ctx, state, c.ret.as_raw ()),
       new_typ,
       pos
     ),
@@ -73,7 +74,7 @@ pub fn solve_term(ctx: &Context 'r, state: &UnificationState, term: &IrTerm) -> 
       IrTerm::new_injection (
         svt,
         c.tag,
-        solve_term (ctx, state, c.value.get ()),
+        solve_term (ctx, state, c.value.as_raw ()),
         final_idx,
         new_typ,
         pos
@@ -84,7 +85,7 @@ pub fn solve_term(ctx: &Context 'r, state: &UnificationState, term: &IrTerm) -> 
         id = c.arg.id,
         typ = state.solve_type (&(c.arg.typ))
       };
-      IrTerm::new_lambda (new_arg, solve_term (ctx, state, c.body.get ()), new_typ, pos)
+      IrTerm::new_lambda (new_arg, solve_term (ctx, state, c.body.as_raw ()), new_typ, pos)
     },
     let_t c => {
       let new_vt: Optional IrType = if c.var_type.has_value () {
@@ -93,10 +94,10 @@ pub fn solve_term(ctx: &Context 'r, state: &UnificationState, term: &IrTerm) -> 
       } else {
         Optional::none [IrType] ()
       };
-      IrTerm::new_let (c.var, new_vt, solve_term (ctx, state, c.value.get ()), new_typ, pos)
+      IrTerm::new_let (c.var, new_vt, solve_term (ctx, state, c.value.as_raw ()), new_typ, pos)
     },
     match_t c => {
-      let st: IrTerm = solve_term (ctx, state, c.term.get ());
+      let st: IrTerm = solve_term (ctx, state, c.term.as_raw ());
       let obj_type: IrType = if st.typ.has_value () {
         let stt: IrType = st.typ.get_value ();
         let red: IrType = reduce_whnf (ctx, &stt);
@@ -111,11 +112,11 @@ pub fn solve_term(ctx: &Context 'r, state: &UnificationState, term: &IrTerm) -> 
         let arm: MatchArm IrTerm = c.arms.get i;
         let idx: Optional i64 = find_tag_idx (&obj_type, &(arm.tag));
         let final_idx: Optional i64 = if idx.has_value () { idx } else { arm.index };
-        let sb: IrTerm = solve_term (ctx, state, arm.body.get ());
+        let sb: IrTerm = solve_term (ctx, state, arm.body.as_raw ());
         new_arms.push_back (struct {
           tag = arm.tag,
           arg = arm.arg,
-          body = SharedPtr::make_shared [IrTerm] sb,
+          body = Global::alloc [IrTerm] sb,
           index = final_idx
         });
         i <- i + 1;
@@ -123,7 +124,7 @@ pub fn solve_term(ctx: &Context 'r, state: &UnificationState, term: &IrTerm) -> 
       IrTerm::new_match (st, new_arms, new_typ, pos)
     },
     projection c => {
-      let st: IrTerm = solve_term (ctx, state, c.term.get ());
+      let st: IrTerm = solve_term (ctx, state, c.term.as_raw ());
       let rtype: Optional IrType = if st.typ.has_value () {
         let stt: IrType = st.typ.get_value ();
         let red: IrType = reduce_whnf (ctx, &stt);
@@ -133,10 +134,10 @@ pub fn solve_term(ctx: &Context 'r, state: &UnificationState, term: &IrTerm) -> 
       };
       IrTerm::new_projection (st, c.label, rtype, new_typ, pos)
     },
-    return_t expr => IrTerm::new_return (solve_term (ctx, state, expr.get ()), new_typ, pos),
-    try_t expr => IrTerm::new_try (solve_term (ctx, state, expr.get ()), new_typ, pos),
-    loop_t body => IrTerm::new_loop (solve_term (ctx, state, body.get ()), new_typ, pos),
-    region_t r => IrTerm::new_region (r.name, r.parent, solve_term (ctx, state, r.body.get ()), new_typ, pos),
+    return_t expr => IrTerm::new_return (solve_term (ctx, state, expr.as_raw ()), new_typ, pos),
+    try_t expr => IrTerm::new_try (solve_term (ctx, state, expr.as_raw ()), new_typ, pos),
+    loop_t body => IrTerm::new_loop (solve_term (ctx, state, body.as_raw ()), new_typ, pos),
+    region_t r => IrTerm::new_region (r.name, r.parent, solve_term (ctx, state, r.body.as_raw ()), new_typ, pos),
     break_t _ => IrTerm::new_break (new_typ, pos),
     continue_t _ => IrTerm::new_continue (new_typ, pos),
     struct_t values => {
@@ -145,8 +146,8 @@ pub fn solve_term(ctx: &Context 'r, state: &UnificationState, term: &IrTerm) -> 
       let i: i64 = 0;
       for i < n {
         let lv: LabelValue IrTerm = values.get i;
-        let sv: IrTerm = solve_term (ctx, state, lv.value.get ());
-        nvals.push_back (struct { label = lv.label, value = SharedPtr::make_shared [IrTerm] sv });
+        let sv: IrTerm = solve_term (ctx, state, lv.value.as_raw ());
+        nvals.push_back (struct { label = lv.label, value = Global::alloc [IrTerm] sv });
         i <- i + 1;
       }
       IrTerm::new_struct (nvals, new_typ, pos)
@@ -165,7 +166,7 @@ pub fn solve_term(ctx: &Context 'r, state: &UnificationState, term: &IrTerm) -> 
       res.pos <- pos;
       res
     },
-    type_abs c => IrTerm::new_type_abs (c.param, solve_term (ctx, state, c.body.get ()), new_typ, pos),
+    type_abs c => IrTerm::new_type_abs (c.param, solve_term (ctx, state, c.body.as_raw ()), new_typ, pos),
     _ => {
       let out: IrTerm = *term;
       out.typ <- new_typ;

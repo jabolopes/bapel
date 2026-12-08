@@ -148,7 +148,7 @@ inline ir::IrTerm desugar_expr(const Expr& expr) {
           ir_arm.tag = arm.tag;
           ir_arm.arg = arm.arg;
           ir_arm.index = arm.index;
-          ir_arm.body = std::make_shared<ir::IrTerm>(arm.body ? desugar_expr(*arm.body) : ir::IrTerm{});
+          ir_arm.body = Global::alloc<ir::IrTerm>(arm.body ? desugar_expr(*arm.body) : ir::IrTerm{});
           arms.push_back(std::move(ir_arm));
         }
         res = ir::new_match_term(std::move(term), std::move(arms));
@@ -175,7 +175,7 @@ inline ir::IrTerm desugar_expr(const Expr& expr) {
         for (const auto& lv : expr.struct_data->values) {
           ir::LabelValue ir_lv;
           ir_lv.label = lv.label;
-          ir_lv.value = std::make_shared<ir::IrTerm>(lv.value ? desugar_expr(*lv.value) : ir::IrTerm{});
+          ir_lv.value = Global::alloc<ir::IrTerm>(lv.value ? desugar_expr(*lv.value) : ir::IrTerm{});
           values.push_back(std::move(ir_lv));
         }
         res = ir::new_struct_term(std::move(values));
