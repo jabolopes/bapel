@@ -67,9 +67,10 @@ pub fn find_mu_name_in_list(list: &Vector IrDecl, h: &String) -> String {
     let d: &IrDecl = list.get_ptr i;
     match d.data {
       alias_decl ad => {
-        match ad.typ.data {
+        let lbody: IrType = ad.typ.lambda_body ();
+        match lbody.data {
           mu_t _ => {
-            if canonical_mu_hash (&(ad.typ)) == *h {
+            if canonical_mu_hash (&lbody) == *h {
               return ad.id;
             }
             ()
@@ -111,7 +112,8 @@ pub fn match_mu_shape_in_list(list: &Vector IrDecl, tbody: &IrType) -> Optional 
     let d: IrDecl = list.get i;
     match d.data {
       alias_decl ad => {
-        match ad.typ.data {
+        let lbody: IrType = ad.typ.lambda_body ();
+        match lbody.data {
           mu_t dm => {
             let dbody: &IrType = dm.body.as_raw ();
             match tbody.data {
