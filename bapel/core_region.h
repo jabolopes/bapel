@@ -7,6 +7,7 @@
 #include <new>
 #include <optional>
 #include <span>
+#include <string>
 #include <string_view>
 #include <type_traits>
 #include <unordered_map>
@@ -447,3 +448,81 @@ inline bool defer(bapel::Region* r, F&& fn) {
   return r->defer(std::forward<F>(fn));
 }
 }  // namespace RegionHandle
+
+// @bpl: pub type RVec ['r: Region, 'a]
+template <typename A>
+using RVec = bapel::Vec<A>;
+
+// @bpl: pub RVec::mk: forall ['r: Region, 'a] RegionHandle 'r -> RVec 'r 'a
+// @bpl: pub RVec::push: forall ['r: Region, 'a] (Ptr (RVec 'r 'a), 'a) -> bool
+// @bpl: pub RVec::size: forall ['r: Region, 'a] Ptr (RVec 'r 'a) -> i64
+// @bpl: pub RVec::get: forall ['r: Region, 'a] (Ptr (RVec 'r 'a), i64) -> 'a
+// @bpl: pub RVec::set: forall ['r: Region, 'a] (Ptr (RVec 'r 'a), i64, 'a) -> ()
+namespace RVec_impl {
+}
+namespace inherents {
+struct RVec {
+  RVec() = delete;
+
+  template <typename A>
+  static inline ::RVec<A> mk(bapel::Region* r) { return ::RVec<A>(r); }
+  template <typename A>
+  static inline bool push(::RVec<A>* v, A val) { return v->push(std::move(val)); }
+  template <typename A>
+  static inline int64_t size(::RVec<A>* v) { return v->size(); }
+  template <typename A>
+  static inline A get(::RVec<A>* v, int64_t i) { return v->at(i); }
+  template <typename A>
+  static inline std::monostate set(::RVec<A>* v, int64_t i, A val) {
+    v->at(i) = std::move(val);
+    return std::monostate();
+  }
+};
+}  // namespace inherents
+
+// @bpl: pub type StringBuilder ['r: Region]
+using StringBuilder = bapel::StringBuilder;
+
+// @bpl: pub StringBuilder::mk: forall ['r: Region] RegionHandle 'r -> StringBuilder 'r
+// @bpl: pub StringBuilder::append: forall ['r: Region] (Ptr (StringBuilder 'r), StringView) -> bool
+// @bpl: pub StringBuilder::size: forall ['r: Region] Ptr (StringBuilder 'r) -> i64
+// @bpl: pub StringBuilder::to_string: forall ['r: Region] Ptr (StringBuilder 'r) -> String
+namespace inherents {
+struct StringBuilder {
+  StringBuilder() = delete;
+
+  static inline ::StringBuilder mk(bapel::Region* r) { return ::StringBuilder(r); }
+  static inline bool append(::StringBuilder* sb, std::string_view sv) { return sb->append(sv); }
+  static inline int64_t size(::StringBuilder* sb) { return sb->size(); }
+  static inline std::string to_string(::StringBuilder* sb) {
+    auto rs = sb->freeze();
+    return std::string(rs.view());
+  }
+};
+}  // namespace inherents
+
+// @bpl: pub type RMap ['r: Region, 'k, 'v]
+template <typename K, typename V>
+using RMap = bapel::Map<K, V>;
+
+// @bpl: pub RMap::mk: forall ['r: Region, 'k, 'v] RegionHandle 'r -> RMap 'r 'k 'v
+// @bpl: pub RMap::insert: forall ['r: Region, 'k, 'v] (Ptr (RMap 'r 'k 'v), 'k, 'v) -> bool
+// @bpl: pub RMap::contains: forall ['r: Region, 'k, 'v] (Ptr (RMap 'r 'k 'v), Ptr 'k) -> bool
+// @bpl: pub RMap::get: forall ['r: Region, 'k, 'v] (Ptr (RMap 'r 'k 'v), Ptr 'k) -> Optional 'v
+// @bpl: pub RMap::size: forall ['r: Region, 'k, 'v] Ptr (RMap 'r 'k 'v) -> i64
+namespace inherents {
+struct RMap {
+  RMap() = delete;
+
+  template <typename K, typename V>
+  static inline ::RMap<K, V> mk(bapel::Region* r) { return ::RMap<K, V>(r); }
+  template <typename K, typename V>
+  static inline bool insert(::RMap<K, V>* m, K k, V v) { return m->insert(std::move(k), std::move(v)); }
+  template <typename K, typename V>
+  static inline bool contains(::RMap<K, V>* m, K* k) { return m->contains(*k); }
+  template <typename K, typename V>
+  static inline std::optional<V> get(::RMap<K, V>* m, K* k) { return m->get_copy(*k); }
+  template <typename K, typename V>
+  static inline int64_t size(::RMap<K, V>* m) { return m->size(); }
+};
+}  // namespace inherents

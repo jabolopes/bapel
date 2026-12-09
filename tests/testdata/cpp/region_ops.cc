@@ -1,6 +1,7 @@
 
 #include "bapel/core.h"
 #include "bapel/region.h"
+#include "bapel/stl.h"
 #include "region_ops_private.h"
 
 int64_t readNode(const ::Node* p) {

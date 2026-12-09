@@ -429,8 +429,8 @@ public:
       tvars = ctx->typeAbstraction()->accept(this).as<std::vector<ir::TypeParam>>();
     }
     ir::IrKind kind = ir::new_type_kind();
-    for (size_t i = 0; i < tvars.size(); ++i) {
-      kind = ir::new_arrow_kind(ir::new_type_kind(), std::move(kind));
+    for (int i = static_cast<int>(tvars.size()) - 1; i >= 0; --i) {
+      kind = ir::new_arrow_kind(tvars[i].kind, std::move(kind));
     }
     if (ctx->type_()) {
       ir::IrType typ = ctx->type_()->accept(this).as<ir::IrType>();

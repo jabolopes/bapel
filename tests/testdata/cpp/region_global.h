@@ -13,6 +13,7 @@
 #include "bapel/core.h"
 #include "bapel/core_variant.h"
 #include "bapel/region.h"
+#include "bapel/stl.h"
 
 struct Node {
   int64_t val;

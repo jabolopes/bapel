@@ -2,7 +2,7 @@ module region_syntax
 
 file "tests/testdata/in/region_syntax.in" (base) {
   decls {
-    /* tests/testdata/in/region_syntax.in:8-11 */ pub type Box :: ∗ -> ∗ -> ∗ = fun (r) (fun (t) (struct{ptr: RegionPtr 'r 't, mut_ptr: RegionMutPtr 'r 't}))
+    /* tests/testdata/in/region_syntax.in:8-11 */ pub type Box :: Region -> ∗ -> ∗ = fun (r) (fun (t) (struct{ptr: RegionPtr 'r 't, mut_ptr: RegionMutPtr 'r 't}))
     /* tests/testdata/in/region_syntax.in:4-6 */ pub type Node = struct{val: i64}
     /* tests/testdata/in/region_syntax.in:13-15 */ readNode: forall ['r] RegionPtr 'r Node -> i64
     /* tests/testdata/in/region_syntax.in:17-22 */ withRegion: () -> i64
