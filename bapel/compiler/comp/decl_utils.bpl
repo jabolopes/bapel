@@ -8,13 +8,13 @@ imports {
   bapel.compiler.ts
 }
 
-pub fn clean_decls(decls: &Vector IrDecl) -> Vector IrDecl {
-  let out: Vector IrDecl = Vector::mk [IrDecl] ();
+pub fn clean_decls ['m: Region](decls: &Vector (IrDecl 'm)) -> Vector (IrDecl 'm) {
+  let out: Vector (IrDecl 'm) = Vector::mk [IrDecl 'm] ();
   let seen: Map String bool = Map::mk [String, bool] ();
   let n: i64 = decls.size ();
   let i: i64 = 0;
   for i < n {
-    let d: IrDecl = decls.get i;
+    let d: IrDecl 'm = decls.get i;
     let id: String = d.id ();
     if !(seen.contains (&id)) {
       seen.insert (id, true);
@@ -25,7 +25,7 @@ pub fn clean_decls(decls: &Vector IrDecl) -> Vector IrDecl {
   out
 }
 
-fn trait_impl_key(ti: &IrTraitImpl) -> String {
+fn trait_impl_key ['m: Region](ti: &IrTraitImpl 'm) -> String {
   let s: String = String::from_view "";
   match ti.case_val {
     inherent_impl _ => {
@@ -45,7 +45,7 @@ fn trait_impl_key(ti: &IrTraitImpl) -> String {
   let n: i64 = ti.methods.size ();
   let i: i64 = 0;
   for i < n {
-    let m: IrFunction = ti.methods.get i;
+    let m: IrFunction 'm = ti.methods.get i;
     s.append ":";
     s.append (m.id.view ());
     i <- i + 1;
@@ -53,13 +53,13 @@ fn trait_impl_key(ti: &IrTraitImpl) -> String {
   s
 }
 
-pub fn clean_trait_impls(tis: &Vector IrTraitImpl) -> Vector IrTraitImpl {
-  let out: Vector IrTraitImpl = Vector::mk [IrTraitImpl] ();
+pub fn clean_trait_impls ['m: Region](tis: &Vector (IrTraitImpl 'm)) -> Vector (IrTraitImpl 'm) {
+  let out: Vector (IrTraitImpl 'm) = Vector::mk [IrTraitImpl 'm] ();
   let seen: Map String bool = Map::mk [String, bool] ();
   let n: i64 = tis.size ();
   let i: i64 = 0;
   for i < n {
-    let ti: IrTraitImpl = tis.get i;
+    let ti: IrTraitImpl 'm = tis.get i;
     let key: String = trait_impl_key (&ti);
     if !(seen.contains (&key)) {
       seen.insert (key, true);
@@ -70,26 +70,26 @@ pub fn clean_trait_impls(tis: &Vector IrTraitImpl) -> Vector IrTraitImpl {
   out
 }
 
-fn collect_name_types(t: &IrType, out: &Map String bool) -> () {
+fn collect_name_types ['m: Region](t: &IrType 'm, out: &Map String bool) -> () {
   match t.data {
     name_t name => { out.insert (name, true); },
     app_t a => {
-      collect_name_types (a.fun.as_raw (), out);
-      collect_name_types (a.arg.as_raw (), out);
+      collect_name_types ['m] (a.fun.as_raw (), out);
+      collect_name_types ['m] (a.arg.as_raw (), out);
     },
     fun_t f => {
-      collect_name_types (f.arg.as_raw (), out);
-      collect_name_types (f.ret.as_raw (), out);
+      collect_name_types ['m] (f.arg.as_raw (), out);
+      collect_name_types ['m] (f.ret.as_raw (), out);
     },
-    forall_t fa => { collect_name_types (fa.body.as_raw (), out); },
-    lambda_t l => { collect_name_types (l.body.as_raw (), out); },
-    mu_t m => { collect_name_types (m.body.as_raw (), out); },
+    forall_t fa => { collect_name_types ['m] (fa.body.as_raw (), out); },
+    lambda_t l => { collect_name_types ['m] (l.body.as_raw (), out); },
+    mu_t m => { collect_name_types ['m] (m.body.as_raw (), out); },
     struct_t fields => {
       let n: i64 = fields.size ();
       let i: i64 = 0;
       for i < n {
-        let f: NamedType IrType = fields.get i;
-        collect_name_types (f.typ.as_raw (), out);
+        let f: NamedType 'm (IrType 'm) = fields.get i;
+        collect_name_types ['m] (f.typ.as_raw (), out);
         i <- i + 1;
       }
     },
@@ -97,8 +97,8 @@ fn collect_name_types(t: &IrType, out: &Map String bool) -> () {
       let n: i64 = elems.size ();
       let i: i64 = 0;
       for i < n {
-        let e: IrType = elems.get i;
-        collect_name_types (&e, out);
+        let e: IrType 'm = elems.get i;
+        collect_name_types ['m] (&e, out);
         i <- i + 1;
       }
     },
@@ -106,27 +106,27 @@ fn collect_name_types(t: &IrType, out: &Map String bool) -> () {
       let n: i64 = tags.size ();
       let i: i64 = 0;
       for i < n {
-        let tag: NamedType IrType = tags.get i;
-        collect_name_types (tag.typ.as_raw (), out);
+        let tag: NamedType 'm (IrType 'm) = tags.get i;
+        collect_name_types ['m] (tag.typ.as_raw (), out);
         i <- i + 1;
       }
     },
-    array_t arr => { collect_name_types (arr.elem.as_raw (), out); },
+    array_t arr => { collect_name_types ['m] (arr.elem.as_raw (), out); },
     _ => ()
   }
 }
 
-fn sort_decls_by_id(decls: &Vector IrDecl) -> Vector IrDecl {
-  let res: Vector IrDecl = *decls;
+fn sort_decls_by_id ['m: Region](decls: &Vector (IrDecl 'm)) -> Vector (IrDecl 'm) {
+  let res: Vector (IrDecl 'm) = *decls;
   let n: i64 = res.size ();
   let i: i64 = 1;
   for i < n {
-    let key: IrDecl = res.get i;
+    let key: IrDecl 'm = res.get i;
     let key_id: String = key.id ();
     let j: i64 = i - 1;
     let done: bool = false;
     for j >= 0 && !done {
-      let cur: IrDecl = res.get j;
+      let cur: IrDecl 'm = res.get j;
       let cur_id: String = cur.id ();
       if cur_id > key_id {
         res.set_at (j + 1, cur);
@@ -141,12 +141,12 @@ fn sort_decls_by_id(decls: &Vector IrDecl) -> Vector IrDecl {
   res
 }
 
-fn topo_sort_alias_decls(decls: &Vector IrDecl) -> Result (Vector IrDecl) String {
+fn topo_sort_alias_decls ['m: Region](decls: &Vector (IrDecl 'm)) -> Result (Vector (IrDecl 'm)) String {
   let n: i64 = decls.size ();
   let name_to_id: Map String i64 = Map::mk [String, i64] ();
   let i: i64 = 0;
   for i < n {
-    let d: IrDecl = decls.get i;
+    let d: IrDecl 'm = decls.get i;
     match d.data {
       alias_decl a => { name_to_id.insert (a.id, i); },
       _ => ()
@@ -165,11 +165,11 @@ fn topo_sort_alias_decls(decls: &Vector IrDecl) -> Result (Vector IrDecl) String
 
   let i2: i64 = 0;
   for i2 < n {
-    let d: IrDecl = decls.get i2;
+    let d: IrDecl 'm = decls.get i2;
     match d.data {
       alias_decl a => {
         let names: Map String bool = Map::mk [String, bool] ();
-        collect_name_types (&(a.typ), &names);
+        collect_name_types ['m] (&(a.typ), &names);
         let keys: Vector String = names.keys ();
         let kn: i64 = keys.size ();
         let ki: i64 = 0;
@@ -202,7 +202,7 @@ fn topo_sort_alias_decls(decls: &Vector IrDecl) -> Result (Vector IrDecl) String
     qi <- qi + 1;
   }
 
-  let sorted: Vector IrDecl = Vector::mk [IrDecl] ();
+  let sorted: Vector (IrDecl 'm) = Vector::mk [IrDecl 'm] ();
   for queue.size () > 0 {
     let u: i64 = queue.get (queue.size () - 1);
     queue.pop_back ();
@@ -222,22 +222,22 @@ fn topo_sort_alias_decls(decls: &Vector IrDecl) -> Result (Vector IrDecl) String
   }
 
   if sorted.size () != n {
-    return Result::err [Vector IrDecl, String] (String::from_view "cyclic dependency between type declarations");
+    return Result::err [Vector (IrDecl 'm), String] (String::from_view "cyclic dependency between type declarations");
   }
-  Result::ok [Vector IrDecl, String] sorted
+  Result::ok [Vector (IrDecl 'm), String] sorted
 }
 
-fn topo_sort_decls_res(decls: &Vector IrDecl) -> Result (Vector IrDecl) String {
-  let name_decls: Vector IrDecl = Vector::mk [IrDecl] ();
-  let alias_decls: Vector IrDecl = Vector::mk [IrDecl] ();
-  let trait_decls: Vector IrDecl = Vector::mk [IrDecl] ();
-  let term_decls: Vector IrDecl = Vector::mk [IrDecl] ();
-  let impl_decls: Vector IrDecl = Vector::mk [IrDecl] ();
+fn topo_sort_decls_res ['m: Region](decls: &Vector (IrDecl 'm)) -> Result (Vector (IrDecl 'm)) String {
+  let name_decls: Vector (IrDecl 'm) = Vector::mk [IrDecl 'm] ();
+  let alias_decls: Vector (IrDecl 'm) = Vector::mk [IrDecl 'm] ();
+  let trait_decls: Vector (IrDecl 'm) = Vector::mk [IrDecl 'm] ();
+  let term_decls: Vector (IrDecl 'm) = Vector::mk [IrDecl 'm] ();
+  let impl_decls: Vector (IrDecl 'm) = Vector::mk [IrDecl 'm] ();
 
   let n: i64 = decls.size ();
   let i: i64 = 0;
   for i < n {
-    let d: IrDecl = decls.get i;
+    let d: IrDecl 'm = decls.get i;
     match d.data {
       name_decl _ => { name_decls.push_back d; },
       alias_decl _ => { alias_decls.push_back d; },
@@ -248,14 +248,14 @@ fn topo_sort_decls_res(decls: &Vector IrDecl) -> Result (Vector IrDecl) String {
     i <- i + 1;
   }
 
-  let s_names: Vector IrDecl = sort_decls_by_id (&name_decls);
-  let s_traits: Vector IrDecl = sort_decls_by_id (&trait_decls);
-  let s_terms: Vector IrDecl = sort_decls_by_id (&term_decls);
-  let s_impls: Vector IrDecl = sort_decls_by_id (&impl_decls);
+  let s_names: Vector (IrDecl 'm) = sort_decls_by_id (&name_decls);
+  let s_traits: Vector (IrDecl 'm) = sort_decls_by_id (&trait_decls);
+  let s_terms: Vector (IrDecl 'm) = sort_decls_by_id (&term_decls);
+  let s_impls: Vector (IrDecl 'm) = sort_decls_by_id (&impl_decls);
 
-  let sorted_aliases: Vector IrDecl = topo_sort_alias_decls (&alias_decls)?;
+  let sorted_aliases: Vector (IrDecl 'm) = topo_sort_alias_decls (&alias_decls)?;
 
-  let out: Vector IrDecl = Vector::mk [IrDecl] ();
+  let out: Vector (IrDecl 'm) = Vector::mk [IrDecl 'm] ();
   let a: i64 = 0;
   for a < s_names.size () { out.push_back (s_names.get a); a <- a + 1; }
   let b: i64 = 0;
@@ -266,53 +266,53 @@ fn topo_sort_decls_res(decls: &Vector IrDecl) -> Result (Vector IrDecl) String {
   for e < s_terms.size () { out.push_back (s_terms.get e); e <- e + 1; }
   let f: i64 = 0;
   for f < s_impls.size () { out.push_back (s_impls.get f); f <- f + 1; }
-  Result::ok [Vector IrDecl, String] out
+  Result::ok [Vector (IrDecl 'm), String] out
 }
 
-pub fn comp_topo_sort_decls(decls: &Vector IrDecl) -> (Optional String, Vector IrDecl) {
+pub fn comp_topo_sort_decls ['m: Region](decls: &Vector (IrDecl 'm)) -> (Optional String, Vector (IrDecl 'm)) {
   match topo_sort_decls_res decls {
     ok sorted => (Optional::none [String] (), sorted),
-    err msg => (Optional::make_optional [String] msg, Vector::mk [IrDecl] ())
+    err msg => (Optional::make_optional [String] msg, Vector::mk [IrDecl 'm] ())
   }
 }
 
-fn finalize_decls(decls: &Vector IrDecl) -> (Optional String, Vector IrDecl) {
-  let cleaned: Vector IrDecl = clean_decls decls;
+fn finalize_decls ['m: Region](decls: &Vector (IrDecl 'm)) -> (Optional String, Vector (IrDecl 'm)) {
+  let cleaned: Vector (IrDecl 'm) = clean_decls decls;
   comp_topo_sort_decls (&cleaned)
 }
 
-pub fn comp_finalize_decls(decls: &Vector IrDecl) -> (Optional String, Vector IrDecl) {
+pub fn comp_finalize_decls ['m: Region](decls: &Vector (IrDecl 'm)) -> (Optional String, Vector (IrDecl 'm)) {
   finalize_decls decls
 }
 
-pub fn operator_type(op: StringView) -> IrType {
-  let bool_t: IrType = IrType::new_name (String::from_view "bool");
-  let a_var: IrType = IrType::new_var (String::from_view "a");
-  let tp_a: TypeParam IrType = struct {
+pub fn operator_type ['m: Region](mod_reg: RegionHandle 'm, op: StringView) -> IrType 'm {
+  let bool_t: IrType 'm = IrType::new_name (String::from_view "bool");
+  let a_var: IrType 'm = IrType::new_var (String::from_view "a");
+  let tp_a: TypeParam 'm (IrType 'm) = struct {
     var = String::from_view "a",
     kind = IrKind::new_type (),
-    bounds = Vector::mk [IrType] ()
+    bounds = Vector::mk [IrType 'm] ()
   };
   if op == "||" || op == "&&" {
-    let args: Vector IrType = Vector::mk [IrType] ();
+    let args: Vector (IrType 'm) = Vector::mk [IrType 'm] ();
     args.push_back bool_t;
     args.push_back bool_t;
-    return IrType::new_fun (IrType::new_tuple args, bool_t);
+    return IrType::new_fun (mod_reg, IrType::new_tuple args, bool_t);
   }
   if op == "!" {
-    return IrType::new_fun (bool_t, bool_t);
+    return IrType::new_fun (mod_reg, bool_t, bool_t);
   }
   if op == "!=" || op == "==" || op == ">" || op == ">=" || op == "<" || op == "<=" {
-    let args: Vector IrType = Vector::mk [IrType] ();
+    let args: Vector (IrType 'm) = Vector::mk [IrType 'm] ();
     args.push_back a_var;
     args.push_back a_var;
-    return IrType::new_forall (tp_a, IrType::new_fun (IrType::new_tuple args, bool_t));
+    return IrType::new_forall (mod_reg, tp_a, IrType::new_fun (mod_reg, IrType::new_tuple args, bool_t));
   }
   if op == "+" || op == "-" || op == "*" || op == "/" {
-    let args: Vector IrType = Vector::mk [IrType] ();
+    let args: Vector (IrType 'm) = Vector::mk [IrType 'm] ();
     args.push_back a_var;
     args.push_back a_var;
-    return IrType::new_forall (tp_a, IrType::new_fun (IrType::new_tuple args, a_var));
+    return IrType::new_forall (mod_reg, tp_a, IrType::new_fun (mod_reg, IrType::new_tuple args, a_var));
   }
   IrType::new_unit ()
 }

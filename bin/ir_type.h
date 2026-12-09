@@ -94,15 +94,15 @@ inline IrType new_exist_var_type(int64_t evar) {
 }
 
 inline IrType new_app_type(IrType fun, IrType arg) {
-  return ::inherents::IrType::new_app(std::move(fun), std::move(arg));
+  return ::inherents::IrType::new_app(bapel::global_ctx().region, std::move(fun), std::move(arg));
 }
 
 inline IrType new_array_type(IrType elem, int64_t size) {
-  return ::inherents::IrType::new_array(std::move(elem), size);
+  return ::inherents::IrType::new_array(bapel::global_ctx().region, std::move(elem), size);
 }
 
 inline IrType new_function_type(IrType arg, IrType ret) {
-  return ::inherents::IrType::new_fun(std::move(arg), std::move(ret));
+  return ::inherents::IrType::new_fun(bapel::global_ctx().region, std::move(arg), std::move(ret));
 }
 
 inline IrType new_tuple_type(std::vector<IrType> elems) {
@@ -121,23 +121,23 @@ inline IrType new_variant_type(std::vector<VariantTag> tags) {
 }
 
 inline IrType new_forall_type(TypeParam tp, IrType body) {
-  return ::inherents::IrType::new_forall(std::move(tp), std::move(body));
+  return ::inherents::IrType::new_forall(bapel::global_ctx().region, std::move(tp), std::move(body));
 }
 
 inline IrType new_lambda_type(std::string var, IrKind kind, IrType body) {
-  return ::inherents::IrType::new_lambda(std::move(var), std::move(kind), std::move(body));
+  return ::inherents::IrType::new_lambda(bapel::global_ctx().region, std::move(var), std::move(kind), std::move(body));
 }
 
 inline IrType new_mu_type(std::string var, IrKind kind, IrType body) {
-  return ::inherents::IrType::new_mu(std::move(var), std::move(kind), std::move(body));
+  return ::inherents::IrType::new_mu(bapel::global_ctx().region, std::move(var), std::move(kind), std::move(body));
 }
 
 inline IrType apply_types(IrType fun, const std::vector<IrType>& args) {
-  return ::ir_apply_types(std::move(fun), const_cast<std::vector<IrType>*>(&args));
+  return ::ir_apply_types(bapel::global_ctx().region, std::move(fun), const_cast<std::vector<IrType>*>(&args));
 }
 
 inline IrType forall_vars(const std::vector<TypeParam>& params, IrType body) {
-  return ::ir_forall_vars(const_cast<std::vector<TypeParam>*>(&params), std::move(body));
+  return ::ir_forall_vars(bapel::global_ctx().region, const_cast<std::vector<TypeParam>*>(&params), std::move(body));
 }
 
 inline std::vector<TypeParam> get_free_type_vars(const IrType& typ) {
@@ -145,11 +145,11 @@ inline std::vector<TypeParam> get_free_type_vars(const IrType& typ) {
 }
 
 inline IrType quantify_type(IrType typ) {
-  return ::ir_quantify_type(std::move(typ));
+  return ::ir_quantify_type(bapel::global_ctx().region, std::move(typ));
 }
 
 inline IrType lambda_vars(const std::vector<TypeParam>& params, IrType body) {
-  return ::ir_lambda_vars(const_cast<std::vector<TypeParam>*>(&params), std::move(body));
+  return ::ir_lambda_vars(bapel::global_ctx().region, const_cast<std::vector<TypeParam>*>(&params), std::move(body));
 }
 
 inline bool equals_type(const IrType& t1, const IrType& t2) {
@@ -161,7 +161,7 @@ inline bool equals_named_type(const StructField& f1, const StructField& f2) {
 }
 
 inline IrType operator_type(const std::string& id) {
-  return ::ir_operator_type(const_cast<std::string*>(&id));
+  return ::ir_operator_type(bapel::global_ctx().region, const_cast<std::string*>(&id));
 }
 
 } // namespace ir

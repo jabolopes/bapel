@@ -219,12 +219,12 @@ inline ir::IrFunction desugar_function(const Function& fn) {
 }
 
 inline void substitute_self_in_function(ir::IrFunction& fn, const ir::IrType& self_type) {
-  fn = ::comp_substitute_self_in_function(&fn, const_cast<ir::IrType*>(&self_type));
+  fn = ::comp_substitute_self_in_function(bapel::global_ctx().region, &fn, const_cast<ir::IrType*>(&self_type));
 }
 
 inline ir::IrDecl desugar_trait(const ast::Trait& trait) {
   ir::IrDecl decl = trait.decl();
-  return ::comp_desugar_trait_decl(&decl);
+  return ::comp_desugar_trait_decl(bapel::global_ctx().region, &decl);
 }
 
 inline ir::IrTraitImpl desugar_impl(const Impl& impl) {

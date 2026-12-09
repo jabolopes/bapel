@@ -2,51 +2,52 @@ implements bapel.compiler.ts
 
 imports {
   bapel.core
+  bapel.region
   bapel.stl
   bapel.compiler.ir
 }
 
-pub type AliasBindData = struct {
+pub type AliasBindData ['m: Region] = struct {
   name: String,
-  typ: IrType
+  typ: IrType 'm
 }
 
-pub type ConstBindData = struct {
+pub type ConstBindData ['m: Region] = struct {
   name: String,
-  kind: IrKind
+  kind: IrKind 'm
 }
 
 pub type ScopeBindData = struct {
   level: i64
 }
 
-pub type TermDeclBindData = struct {
+pub type TermDeclBindData ['m: Region] = struct {
   name: String,
-  typ: IrType
+  typ: IrType 'm
 }
 
-pub type TermDefBindData = struct {
+pub type TermDefBindData ['m: Region] = struct {
   name: String,
-  typ: IrType
+  typ: IrType 'm
 }
 
-pub type TypeParamBindData = struct {
+pub type TypeParamBindData ['m: Region] = struct {
   name: String,
-  kind: IrKind,
-  bounds: Vector IrType
+  kind: IrKind 'm,
+  bounds: Vector (IrType 'm)
 }
 
-pub type TraitBindData = struct {
+pub type TraitBindData ['m: Region] = struct {
   name: String,
-  type_params: Vector (TypeParam IrType),
-  methods: Vector IrSignature
+  type_params: Vector (TypeParam 'm (IrType 'm)),
+  methods: Vector (IrSignature 'm)
 }
 
-pub type TraitImplBindData = struct {
-  type_params: Vector (TypeParam IrType),
-  trait_type: IrType,
-  type_name: IrType,
-  methods: Vector IrFunction
+pub type TraitImplBindData ['m: Region] = struct {
+  type_params: Vector (TypeParam 'm (IrType 'm)),
+  trait_type: IrType 'm,
+  type_name: IrType 'm,
+  methods: Vector (IrFunction 'm)
 }
 
 pub type RegionBindData = struct {
@@ -54,62 +55,62 @@ pub type RegionBindData = struct {
   parent: String
 }
 
-pub type Binding = variant {
-  alias_bind AliasBindData,
-  const_bind ConstBindData,
+pub type Binding ['m: Region] = variant {
+  alias_bind AliasBindData 'm,
+  const_bind ConstBindData 'm,
   region_bind RegionBindData,
   scope_bind ScopeBindData,
-  term_decl_bind TermDeclBindData,
-  term_def_bind TermDefBindData,
-  type_param_bind TypeParamBindData,
-  trait_bind TraitBindData,
-  trait_impl_bind TraitImplBindData
+  term_decl_bind TermDeclBindData 'm,
+  term_def_bind TermDefBindData 'm,
+  type_param_bind TypeParamBindData 'm,
+  trait_bind TraitBindData 'm,
+  trait_impl_bind TraitImplBindData 'm
 }
 
-impl Binding {
-  fn new_alias(name: String, typ: IrType) -> Binding {
-    variant { Binding alias_bind = struct { name = name, typ = typ } }
+impl ['m: Region] Binding 'm {
+  fn new_alias(name: String, typ: IrType 'm) -> Binding 'm {
+    variant { (Binding 'm) alias_bind = struct { name = name, typ = typ } }
   }
 
-  fn new_const(name: String, kind: IrKind) -> Binding {
-    variant { Binding const_bind = struct { name = name, kind = kind } }
+  fn new_const(name: String, kind: IrKind 'm) -> Binding 'm {
+    variant { (Binding 'm) const_bind = struct { name = name, kind = kind } }
   }
 
-  fn new_region(name: String, parent: String) -> Binding {
-    variant { Binding region_bind = struct { name = name, parent = parent } }
+  fn new_region(name: String, parent: String) -> Binding 'm {
+    variant { (Binding 'm) region_bind = struct { name = name, parent = parent } }
   }
 
-  fn new_scope(level: i64) -> Binding {
-    variant { Binding scope_bind = struct { level = level } }
+  fn new_scope(level: i64) -> Binding 'm {
+    variant { (Binding 'm) scope_bind = struct { level = level } }
   }
 
-  fn new_term_decl(name: String, typ: IrType) -> Binding {
-    variant { Binding term_decl_bind = struct { name = name, typ = typ } }
+  fn new_term_decl(name: String, typ: IrType 'm) -> Binding 'm {
+    variant { (Binding 'm) term_decl_bind = struct { name = name, typ = typ } }
   }
 
-  fn new_term_def(name: String, typ: IrType) -> Binding {
-    variant { Binding term_def_bind = struct { name = name, typ = typ } }
+  fn new_term_def(name: String, typ: IrType 'm) -> Binding 'm {
+    variant { (Binding 'm) term_def_bind = struct { name = name, typ = typ } }
   }
 
-  fn new_type_param(name: String, kind: IrKind, bounds: Vector IrType) -> Binding {
-    variant { Binding type_param_bind = struct { name = name, kind = kind, bounds = bounds } }
+  fn new_type_param(name: String, kind: IrKind 'm, bounds: Vector (IrType 'm)) -> Binding 'm {
+    variant { (Binding 'm) type_param_bind = struct { name = name, kind = kind, bounds = bounds } }
   }
 
-  fn new_tvar(name: String) -> Binding {
-    Binding::new_type_param (name, IrKind::new_type (), Vector::mk [IrType] ())
+  fn new_tvar(name: String) -> Binding 'm {
+    Binding::new_type_param (name, IrKind::new_type (), Vector::mk [IrType 'm] ())
   }
 
-  fn new_trait(name: String, type_params: Vector (TypeParam IrType), methods: Vector IrSignature) -> Binding {
-    variant { Binding trait_bind = struct { name = name, type_params = type_params, methods = methods } }
+  fn new_trait(name: String, type_params: Vector (TypeParam 'm (IrType 'm)), methods: Vector (IrSignature 'm)) -> Binding 'm {
+    variant { (Binding 'm) trait_bind = struct { name = name, type_params = type_params, methods = methods } }
   }
 
   fn new_trait_impl(
-    type_params: Vector (TypeParam IrType),
-    trait_type: IrType,
-    type_name: IrType,
-    methods: Vector IrFunction
-  ) -> Binding {
-    variant { Binding trait_impl_bind = struct {
+    type_params: Vector (TypeParam 'm (IrType 'm)),
+    trait_type: IrType 'm,
+    type_name: IrType 'm,
+    methods: Vector (IrFunction 'm)
+  ) -> Binding 'm {
+    variant { (Binding 'm) trait_impl_bind = struct {
       type_params = type_params,
       trait_type = trait_type,
       type_name = type_name,

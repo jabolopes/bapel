@@ -7,18 +7,18 @@ imports {
   bapel.compiler.ir
 }
 
-pub fn match_type(
-  pat: &IrType,
-  target: &IrType,
+pub fn match_type ['m: Region](
+  pat: &IrType 'm,
+  target: &IrType 'm,
   vars: &Set String,
-  subs: &Map String IrType
+  subs: &Map String (IrType 'm)
 ) -> bool {
   match pat.data {
     var_t v => {
       if vars.contains (&v) {
-        let opt_existing: Optional IrType = subs.get (&v);
+        let opt_existing: Optional (IrType 'm) = subs.get (&v);
         if opt_existing.has_value () {
-          let ex: IrType = opt_existing.get_value ();
+          let ex: IrType 'm = opt_existing.get_value ();
           return ir_type_equals (&ex, target);
         }
         subs.insert (v, *target);
@@ -59,8 +59,8 @@ pub fn match_type(
           let i: i64 = 0;
           let ok: bool = true;
           for i < np && ok {
-            let pf: NamedType IrType = pfields.get i;
-            let tf: NamedType IrType = tfields.get i;
+            let pf: NamedType 'm (IrType 'm) = pfields.get i;
+            let tf: NamedType 'm (IrType 'm) = tfields.get i;
             if pf.id != tf.id || !match_type (pf.typ.as_raw (), tf.typ.as_raw (), vars, subs) {
               ok <- false;
             }
@@ -80,8 +80,8 @@ pub fn match_type(
           let i: i64 = 0;
           let ok: bool = true;
           for i < np && ok {
-            let pe: IrType = pelems.get i;
-            let te: IrType = telems.get i;
+            let pe: IrType 'm = pelems.get i;
+            let te: IrType 'm = telems.get i;
             if !match_type (&pe, &te, vars, subs) {
               ok <- false;
             }
@@ -101,8 +101,8 @@ pub fn match_type(
           let i: i64 = 0;
           let ok: bool = true;
           for i < np && ok {
-            let pt: NamedType IrType = ptags.get i;
-            let tt: NamedType IrType = ttags.get i;
+            let pt: NamedType 'm (IrType 'm) = ptags.get i;
+            let tt: NamedType 'm (IrType 'm) = ttags.get i;
             if pt.id != tt.id || !match_type (pt.typ.as_raw (), tt.typ.as_raw (), vars, subs) {
               ok <- false;
             }
@@ -117,21 +117,21 @@ pub fn match_type(
   }
 }
 
-fn try_print_generic_struct_in_list(
-  p: &CppPrinter,
-  list: &Vector IrDecl,
-  typ: &IrType
+fn try_print_generic_struct_in_list ['m: Region](
+  p: &CppPrinter 'm,
+  list: &Vector (IrDecl 'm),
+  typ: &IrType 'm
 ) -> bool {
   let n: i64 = list.size ();
   let i: i64 = 0;
   let matched: bool = false;
   for i < n && !matched {
-    let d: IrDecl = list.get i;
+    let d: IrDecl 'm = list.get i;
     match d.data {
       alias_decl ad => {
         match ad.typ.data {
           lambda_t _ => {
-            let body: IrType = ad.typ.lambda_body ();
+            let body: IrType 'm = ad.typ.lambda_body ();
             match body.data {
               struct_t _ => {
                 let lvars: Vector String = ad.typ.lambda_vars ();
@@ -142,7 +142,7 @@ fn try_print_generic_struct_in_list(
                   var_set.insert (lvars.get vi);
                   vi <- vi + 1;
                 }
-                let subs: Map String IrType = Map::mk [String, IrType] ();
+                let subs: Map String (IrType 'm) = Map::mk [String, IrType 'm] ();
                 if match_type (&body, typ, &var_set, &subs) && subs.size () == vn {
                   p.write "::";
                   let did: String = IrDecl::id (&d);
@@ -153,9 +153,9 @@ fn try_print_generic_struct_in_list(
                   for j < vn {
                     if j > 0 { p.write ", "; }
                     let v: String = lvars.get j;
-                    let opt_sub: Optional IrType = subs.get (&v);
+                    let opt_sub: Optional (IrType 'm) = subs.get (&v);
                     if opt_sub.has_value () {
-                      let st: IrType = opt_sub.get_value ();
+                      let st: IrType 'm = opt_sub.get_value ();
                       print_type (p, &st);
                     }
                     j <- j + 1;
@@ -178,24 +178,24 @@ fn try_print_generic_struct_in_list(
   matched
 }
 
-fn filter_non_region_type_app_args(
-  p: &CppPrinter,
+fn filter_non_region_type_app_args ['m: Region](
+  p: &CppPrinter 'm,
   fun_bn: &String,
-  args: &Vector IrType
-) -> Vector IrType {
+  args: &Vector (IrType 'm)
+) -> Vector (IrType 'm) {
   let n: i64 = args.size ();
   if fun_bn.empty () || n == 0 {
     return *args;
   }
-  let opt_d: Optional IrDecl = p.find_decl fun_bn;
+  let opt_d: Optional (IrDecl 'm) = p.find_decl fun_bn;
   if !(opt_d.has_value ()) {
     return *args;
   }
-  let d: IrDecl = opt_d.get_value ();
-  let out: Vector IrType = Vector::mk [IrType] ();
+  let d: IrDecl 'm = opt_d.get_value ();
+  let out: Vector (IrType 'm) = Vector::mk [IrType 'm] ();
   match d.data {
     alias_decl ad => {
-      let cur: IrType = ad.typ;
+      let cur: IrType 'm = ad.typ;
       let i: i64 = 0;
       for i < n {
         let is_reg: bool = match cur.data {
@@ -214,12 +214,12 @@ fn filter_non_region_type_app_args(
       return out;
     },
     name_decl nd => {
-      let cur_k: IrKind = nd.kind;
+      let cur_k: IrKind 'm = nd.kind;
       let i: i64 = 0;
       for i < n {
         let is_reg: bool = match cur_k {
           arrow_kind ak => {
-            let lk: IrKind = ak.left.get ();
+            let lk: IrKind 'm = ak.left.get ();
             let r: bool = lk.is_region_kind ();
             cur_k <- ak.right.get ();
             r
@@ -237,7 +237,7 @@ fn filter_non_region_type_app_args(
   }
 }
 
-pub fn print_type(p: &CppPrinter, typ: &IrType) -> () {
+pub fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
   if p.auto_type {
     p.write "auto";
     return ();
@@ -245,15 +245,15 @@ pub fn print_type(p: &CppPrinter, typ: &IrType) -> () {
 
   match typ.data {
     app_t _ => {
-      let fun: IrType = typ.app_fun ();
-      let args: Vector IrType = typ.app_args ();
+      let fun: IrType 'm = typ.app_fun ();
+      let args: Vector (IrType 'm) = typ.app_args ();
       let fun_bn: String = fun.base_name ();
       if fun_bn.view () == "RegionHandle" && args.size () == 1 {
         p.write "bapel::Region*";
         return ();
       }
       if (fun_bn.view () == "RegionPtr" || fun_bn.view () == "RegionMutPtr") && args.size () == 2 {
-        let elem: IrType = args.get 1;
+        let elem: IrType 'm = args.get 1;
         let old_pos: Position = p.position;
         p.position <- variant { Position bind_position = () };
         if fun_bn.view () == "RegionPtr" {
@@ -265,7 +265,7 @@ pub fn print_type(p: &CppPrinter, typ: &IrType) -> () {
         return ();
       }
       print_type (p, &fun);
-      let filtered: Vector IrType = filter_non_region_type_app_args (p, &fun_bn, &args);
+      let filtered: Vector (IrType 'm) = filter_non_region_type_app_args (p, &fun_bn, &args);
       let n: i64 = filtered.size ();
       if n > 0 {
         let old_pos: Position = p.position;
@@ -274,7 +274,7 @@ pub fn print_type(p: &CppPrinter, typ: &IrType) -> () {
         let i: i64 = 0;
         for i < n {
           if i > 0 { p.write ", "; }
-          let a: IrType = filtered.get i;
+          let a: IrType 'm = filtered.get i;
           print_type (p, &a);
           i <- i + 1;
         }
@@ -296,7 +296,7 @@ pub fn print_type(p: &CppPrinter, typ: &IrType) -> () {
     },
     forall_t _ => {
       let non_reg_vars: Vector String = Vector::mk [String] ();
-      let cur: IrType = *typ;
+      let cur: IrType 'm = *typ;
       for {
         match cur.data {
           forall_t fa => {
@@ -354,7 +354,7 @@ pub fn print_type(p: &CppPrinter, typ: &IrType) -> () {
       } else if n.starts_with (&anonym_pfx) {
         p.write_str (&n);
       } else {
-        let opt_d: Optional IrDecl = p.find_decl (&n);
+        let opt_d: Optional (IrDecl 'm) = p.find_decl (&n);
         if n.find (&sep, 0) < 0 && opt_d.has_value () {
           p.write "::";
         }
@@ -363,9 +363,9 @@ pub fn print_type(p: &CppPrinter, typ: &IrType) -> () {
       }
     },
     struct_t fields => {
-      let opt_d: Optional IrDecl = p.find_decl_for_type typ;
+      let opt_d: Optional (IrDecl 'm) = p.find_decl_for_type typ;
       if opt_d.has_value () {
-        let d: IrDecl = opt_d.get_value ();
+        let d: IrDecl 'm = opt_d.get_value ();
         let did: String = IrDecl::id (&d);
         let anonym_pfx: String = String::from_view "__anonym_";
         if did.starts_with (&anonym_pfx) {
@@ -377,12 +377,12 @@ pub fn print_type(p: &CppPrinter, typ: &IrType) -> () {
         }
         return ();
       }
-      let m: &IrTypedModule = p.mod;
-      let decls: Vector IrDecl = m.decls;
+      let m: &IrTypedModule 'm = p.mod;
+      let decls: Vector (IrDecl 'm) = m.decls;
       if try_print_generic_struct_in_list (p, &decls, typ) { return (); }
-      let import_decls: Vector IrDecl = m.import_decls;
+      let import_decls: Vector (IrDecl 'm) = m.import_decls;
       if try_print_generic_struct_in_list (p, &import_decls, typ) { return (); }
-      let ffi_decls: Vector IrDecl = m.ffi_decls;
+      let ffi_decls: Vector (IrDecl 'm) = m.ffi_decls;
       if try_print_generic_struct_in_list (p, &ffi_decls, typ) { return (); }
 
       p.write "struct {";
@@ -390,7 +390,7 @@ pub fn print_type(p: &CppPrinter, typ: &IrType) -> () {
       let fi: i64 = 0;
       for fi < fn_len {
         if fi > 0 { p.write " "; }
-        let f: NamedType IrType = fields.get fi;
+        let f: NamedType 'm (IrType 'm) = fields.get fi;
         print_type (p, f.typ.as_raw ());
         p.write " ";
         p.write_str (&(f.id));
@@ -406,7 +406,7 @@ pub fn print_type(p: &CppPrinter, typ: &IrType) -> () {
           let i: i64 = 0;
           for i < en {
             if i > 0 { p.write ", "; }
-            let e: IrType = elems.get i;
+            let e: IrType 'm = elems.get i;
             print_type (p, &e);
             i <- i + 1;
           }
@@ -415,14 +415,14 @@ pub fn print_type(p: &CppPrinter, typ: &IrType) -> () {
           if en == 0 {
             p.write "std::monostate";
           } else if en == 1 {
-            let e0: IrType = elems.get 0;
+            let e0: IrType 'm = elems.get 0;
             print_type (p, &e0);
           } else {
             p.write "std::tuple<";
             let i: i64 = 0;
             for i < en {
               if i > 0 { p.write ", "; }
-              let e: IrType = elems.get i;
+              let e: IrType 'm = elems.get i;
               print_type (p, &e);
               i <- i + 1;
             }
@@ -433,9 +433,9 @@ pub fn print_type(p: &CppPrinter, typ: &IrType) -> () {
     },
     variant_t tags => {
       if !(p.in_variant_base) {
-        let opt_d: Optional IrDecl = p.find_decl_for_type typ;
+        let opt_d: Optional (IrDecl 'm) = p.find_decl_for_type typ;
         if opt_d.has_value () {
-          let d: IrDecl = opt_d.get_value ();
+          let d: IrDecl 'm = opt_d.get_value ();
           let did: String = IrDecl::id (&d);
           p.write "::";
           let cid: String = p.to_id (&did);
@@ -450,7 +450,7 @@ pub fn print_type(p: &CppPrinter, typ: &IrType) -> () {
       let ti: i64 = 0;
       for ti < tn {
         if ti > 0 { p.write ", "; }
-        let tag: NamedType IrType = tags.get ti;
+        let tag: NamedType 'm (IrType 'm) = tags.get ti;
         let old_pos: Position = p.position;
         p.position <- variant { Position bind_position = () };
         print_type (p, tag.typ.as_raw ());
@@ -465,9 +465,9 @@ pub fn print_type(p: &CppPrinter, typ: &IrType) -> () {
       p.in_variant_base <- saved;
     },
     mu_t m => {
-      let opt_d: Optional IrDecl = p.find_decl_for_type typ;
+      let opt_d: Optional (IrDecl 'm) = p.find_decl_for_type typ;
       if opt_d.has_value () {
-        let d: IrDecl = opt_d.get_value ();
+        let d: IrDecl 'm = opt_d.get_value ();
         let did: String = IrDecl::id (&d);
         p.write "::";
         let cid: String = p.to_id (&did);
@@ -491,9 +491,9 @@ pub fn print_type(p: &CppPrinter, typ: &IrType) -> () {
   ()
 }
 
-pub fn sfinae_constraint(p: &CppPrinter, vk_var: &String, bound: &IrType) -> String {
+pub fn sfinae_constraint ['m: Region](p: &CppPrinter 'm, vk_var: &String, bound: &IrType 'm) -> String {
   let trait_name: String = bound.base_name ();
-  let args: Vector IrType = bound.app_args ();
+  let args: Vector (IrType 'm) = bound.app_args ();
   let cpp_name: String = String::from_view "::";
   let tname: String = trait_cpp_name (&trait_name);
   cpp_name.append (tname.view ());
@@ -506,8 +506,8 @@ pub fn sfinae_constraint(p: &CppPrinter, vk_var: &String, bound: &IrType) -> Str
   let ai: i64 = 0;
   for ai < an {
     out.append ", ";
-    let temp: CppPrinter = CppPrinter::mk (p.mode, p.mod);
-    let a: IrType = args.get ai;
+    let temp: CppPrinter 'm = CppPrinter::mk (p.mod_reg, p.mode, p.mod);
+    let a: IrType 'm = args.get ai;
     print_type (&temp, &a);
     out.append (temp.out.view ());
     ai <- ai + 1;
@@ -516,16 +516,16 @@ pub fn sfinae_constraint(p: &CppPrinter, vk_var: &String, bound: &IrType) -> Str
   out
 }
 
-pub fn print_template_params(
-  p: &CppPrinter,
-  tvars: &Vector (TypeParam IrType),
+pub fn print_template_params ['m: Region](
+  p: &CppPrinter 'm,
+  tvars: &Vector (TypeParam 'm (IrType 'm)),
   is_definition: bool
 ) -> () {
-  let non_reg: Vector (TypeParam IrType) = Vector::mk [TypeParam IrType] ();
+  let non_reg: Vector (TypeParam 'm (IrType 'm)) = Vector::mk [TypeParam 'm (IrType 'm)] ();
   let raw_n: i64 = tvars.size ();
   let ri: i64 = 0;
   for ri < raw_n {
-    let tp: TypeParam IrType = tvars.get ri;
+    let tp: TypeParam 'm (IrType 'm) = tvars.get ri;
     if !(tp.kind.is_region_kind ()) {
       non_reg.push_back tp;
     }
@@ -537,7 +537,7 @@ pub fn print_template_params(
   let i: i64 = 0;
   for i < n {
     if i > 0 { p.write ", "; }
-    let tp: TypeParam IrType = non_reg.get i;
+    let tp: TypeParam 'm (IrType 'm) = non_reg.get i;
     p.write "typename ";
     p.write_str (&(tp.var));
     i <- i + 1;
@@ -546,12 +546,12 @@ pub fn print_template_params(
   let constraints: Vector String = Vector::mk [String] ();
   let j: i64 = 0;
   for j < n {
-    let tp: TypeParam IrType = non_reg.get j;
-    let bounds: Vector IrType = tp.bounds;
+    let tp: TypeParam 'm (IrType 'm) = non_reg.get j;
+    let bounds: Vector (IrType 'm) = tp.bounds;
     let bn: i64 = bounds.size ();
     let bi: i64 = 0;
     for bi < bn {
-      let b: IrType = bounds.get bi;
+      let b: IrType 'm = bounds.get bi;
       constraints.push_back (sfinae_constraint (p, &(tp.var), &b));
       bi <- bi + 1;
     }

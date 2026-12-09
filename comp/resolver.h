@@ -97,7 +97,7 @@ class Resolver {
     // 2. For each file, add implicit function decls, clean per-file imports/decls/trait_impls,
     // and resolve all unique imported modules.
     for (auto& file : mod.files) {
-      auto [prep_err, prep_file] = ::prepare_file_decls(&file);
+      auto [prep_err, prep_file] = ::prepare_file_decls(bapel::global_ctx().region, &file);
       if (prep_err.has_value()) {
         err = *prep_err;
         return false;

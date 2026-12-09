@@ -56,7 +56,7 @@ inline std::string trait_impl_to_string(const IrTraitImpl& ti, bool with_pos = f
 }
 
 inline IrDecl function_decl(const IrFunction& f) {
-  return ::inherents::IrFunction::to_decl(const_cast<IrFunction*>(&f));
+  return ::inherents::IrFunction::to_decl(const_cast<IrFunction*>(&f), bapel::global_ctx().region);
 }
 
 } // namespace ir

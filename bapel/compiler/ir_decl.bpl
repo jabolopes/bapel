@@ -5,21 +5,21 @@ imports {
   bapel.stl
 }
 
-pub type IrFunction = struct {
+pub type IrFunction ['m: Region] = struct {
   id: String,
-  type_params: Vector (TypeParam IrType),
-  args: Vector FunctionArg,
-  ret_type: IrType,
-  body: IrTerm,
+  type_params: Vector (TypeParam 'm (IrType 'm)),
+  args: Vector (FunctionArg 'm),
+  ret_type: IrType 'm,
+  body: IrTerm 'm,
   export_flag: bool,
   pos: Pos
 }
 
-pub type IrSignature = struct {
+pub type IrSignature ['m: Region] = struct {
   id: String,
-  type_params: Vector (TypeParam IrType),
-  args: Vector FunctionArg,
-  ret_type: IrType
+  type_params: Vector (TypeParam 'm (IrType 'm)),
+  args: Vector (FunctionArg 'm),
+  ret_type: IrType 'm
 }
 
 pub type ImplCase = variant {
@@ -27,46 +27,46 @@ pub type ImplCase = variant {
   inherent_impl ()
 }
 
-pub type IrDeclData = variant {
+pub type IrDeclData ['m: Region] = variant {
   term_decl struct {
     id: String,
-    typ: IrType
+    typ: IrType 'm
   },
   alias_decl struct {
     id: String,
-    kind: IrKind,
-    typ: IrType
+    kind: IrKind 'm,
+    typ: IrType 'm
   },
   name_decl struct {
     id: String,
-    kind: IrKind
+    kind: IrKind 'm
   },
   trait_decl struct {
     id: String,
-    type_params: Vector (TypeParam IrType),
-    methods: Vector IrSignature
+    type_params: Vector (TypeParam 'm (IrType 'm)),
+    methods: Vector (IrSignature 'm)
   },
   impl_decl struct {
     case_val: ImplCase,
-    type_params: Vector (TypeParam IrType),
-    trait_type: IrType,
-    type_name: IrType,
-    methods: Vector IrSignature
+    type_params: Vector (TypeParam 'm (IrType 'm)),
+    trait_type: IrType 'm,
+    type_name: IrType 'm,
+    methods: Vector (IrSignature 'm)
   }
 }
 
-pub type IrDecl = struct {
-  data: IrDeclData,
+pub type IrDecl ['m: Region] = struct {
+  data: IrDeclData 'm,
   export_flag: bool,
   pos: Pos
 }
 
-pub type IrTraitImpl = struct {
+pub type IrTraitImpl ['m: Region] = struct {
   case_val: ImplCase,
-  type_params: Vector (TypeParam IrType),
-  trait_type: IrType,
-  type_name: IrType,
-  methods: Vector IrFunction,
+  type_params: Vector (TypeParam 'm (IrType 'm)),
+  trait_type: IrType 'm,
+  type_name: IrType 'm,
+  methods: Vector (IrFunction 'm),
   pos: Pos
 }
 
@@ -82,41 +82,40 @@ pub type IrResolvedImport = struct {
   deps: Vector ModuleID
 }
 
-pub type IrFile = struct {
+pub type IrFile ['m: Region] = struct {
   case_val: IrFileCase,
   filename: Filename,
   file_imports: Vector IrImport,
-  decls: Vector IrDecl,
-  trait_impls: Vector IrTraitImpl,
-  functions: Vector IrFunction
+  decls: Vector (IrDecl 'm),
+  trait_impls: Vector (IrTraitImpl 'm),
+  functions: Vector (IrFunction 'm)
 }
 
-pub type IrModule = struct {
+pub type IrModule ['m: Region] = struct {
   module_id: ModuleID,
   mod_imports: Vector IrResolvedImport,
   mod_impls: Vector IrImpl,
   mod_flags: Vector String,
-  import_decls: Vector IrDecl,
-  files: Vector IrFile
+  import_decls: Vector (IrDecl 'm),
+  files: Vector (IrFile 'm)
 }
 
-pub type IrTypedModule = struct {
+pub type IrTypedModule ['m: Region] = struct {
   module_id: ModuleID,
   mod_imports: Vector IrResolvedImport,
   mod_impls: Vector IrImpl,
   mod_flags: Vector String,
-  import_decls: Vector IrDecl,
-  ffi_decls: Vector IrDecl,
-  decls: Vector IrDecl,
-  trait_impls: Vector IrTraitImpl,
-  functions: Vector IrFunction
+  import_decls: Vector (IrDecl 'm),
+  ffi_decls: Vector (IrDecl 'm),
+  decls: Vector (IrDecl 'm),
+  trait_impls: Vector (IrTraitImpl 'm),
+  functions: Vector (IrFunction 'm)
 }
 
-impl IrDecl {
-  fn new_term(id: String, typ: IrType, export_flag: bool, pos: Pos) -> IrDecl {
+impl ['m: Region] IrDecl 'm {
+  fn new_term(id: String, typ: IrType 'm, export_flag: bool, pos: Pos) -> IrDecl 'm {
     struct {
-      data = variant {
-        IrDeclData term_decl = struct {
+      data = variant { (IrDeclData 'm) term_decl = struct {
           id = id,
           typ = typ
         }
@@ -126,10 +125,9 @@ impl IrDecl {
     }
   }
 
-  fn new_alias(id: String, kind: IrKind, typ: IrType, export_flag: bool) -> IrDecl {
+  fn new_alias(id: String, kind: IrKind 'm, typ: IrType 'm, export_flag: bool) -> IrDecl 'm {
     struct {
-      data = variant {
-        IrDeclData alias_decl = struct {
+      data = variant { (IrDeclData 'm) alias_decl = struct {
           id = id,
           kind = kind,
           typ = typ
@@ -140,10 +138,9 @@ impl IrDecl {
     }
   }
 
-  fn new_trait(id: String, type_params: Vector (TypeParam IrType), methods: Vector IrSignature, export_flag: bool, pos: Pos) -> IrDecl {
+  fn new_trait(id: String, type_params: Vector (TypeParam 'm (IrType 'm)), methods: Vector (IrSignature 'm), export_flag: bool, pos: Pos) -> IrDecl 'm {
     struct {
-      data = variant {
-        IrDeclData trait_decl = struct {
+      data = variant { (IrDeclData 'm) trait_decl = struct {
           id = id,
           type_params = type_params,
           methods = methods
@@ -154,10 +151,9 @@ impl IrDecl {
     }
   }
 
-  fn new_name(id: String, kind: IrKind, export_flag: bool) -> IrDecl {
+  fn new_name(id: String, kind: IrKind 'm, export_flag: bool) -> IrDecl 'm {
     struct {
-      data = variant {
-        IrDeclData name_decl = struct {
+      data = variant { (IrDeclData 'm) name_decl = struct {
           id = id,
           kind = kind
         }
@@ -167,10 +163,9 @@ impl IrDecl {
     }
   }
 
-  fn new_impl(case_val: ImplCase, type_params: Vector (TypeParam IrType), trait_type: IrType, type_name: IrType, methods: Vector IrSignature, pos: Pos) -> IrDecl {
+  fn new_impl(case_val: ImplCase, type_params: Vector (TypeParam 'm (IrType 'm)), trait_type: IrType 'm, type_name: IrType 'm, methods: Vector (IrSignature 'm), pos: Pos) -> IrDecl 'm {
     struct {
-      data = variant {
-        IrDeclData impl_decl = struct {
+      data = variant { (IrDeclData 'm) impl_decl = struct {
           case_val = case_val,
           type_params = type_params,
           trait_type = trait_type,
@@ -210,29 +205,29 @@ impl IrDecl {
   }
 }
 
-impl IrFunction {
-  fn to_decl(f: &Self) -> IrDecl {
+impl ['m: Region] IrFunction 'm {
+  fn to_decl(f: &Self, reg: RegionHandle 'm) -> IrDecl 'm {
     let n_args: i64 = f.args.size ();
-    let arg_type: IrType = if n_args == 0 {
+    let arg_type: IrType 'm = if n_args == 0 {
       IrType::new_unit ()
     } else if n_args == 1 {
-      let a0: FunctionArg = f.args.get 0;
+      let a0: FunctionArg 'm = f.args.get 0;
       a0.typ
     } else {
-      let elems: Vector IrType = Vector::mk [IrType] ();
+      let elems: Vector (IrType 'm) = Vector::mk [IrType 'm] ();
       let i: i64 = 0;
       for i < n_args {
-        let ai: FunctionArg = f.args.get i;
+        let ai: FunctionArg 'm = f.args.get i;
         elems.push_back ai.typ;
         i <- i + 1;
       }
       IrType::new_tuple elems
     };
-    let ft: IrType = IrType::new_fun (arg_type, f.ret_type);
+    let ft: IrType 'm = IrType::new_fun (reg, arg_type, f.ret_type);
     let nt: i64 = f.type_params.size ();
     let ti: i64 = nt - 1;
     for ti >= 0 {
-      ft <- IrType::new_forall (f.type_params.get ti, ft);
+      ft <- IrType::new_forall (reg, f.type_params.get ti, ft);
       ti <- ti - 1;
     }
     IrDecl::new_term (f.id, ft, f.export_flag, f.pos)
@@ -255,7 +250,7 @@ impl IrFunction {
       let i: i64 = 0;
       for i < nt {
         if i > 0 { s.append ", "; }
-        let tp: TypeParam IrType = f.type_params.get i;
+        let tp: TypeParam 'm (IrType 'm) = f.type_params.get i;
         s.append "'";
         s.append (tp.var.view ());
         s.append " ";
@@ -270,7 +265,7 @@ impl IrFunction {
     let j: i64 = 0;
     for j < na {
       if j > 0 { s.append ", "; }
-      let a: FunctionArg = f.args.get j;
+      let a: FunctionArg 'm = f.args.get j;
       let as_: String = ir_function_arg_to_string (&a);
       s.append (as_.view ());
       j <- j + 1;
@@ -287,11 +282,11 @@ impl IrFunction {
   fn new_fn(
     export_flag: bool,
     id: String,
-    type_params: Vector (TypeParam IrType),
-    args: Vector FunctionArg,
-    ret_type: IrType,
-    body: IrTerm
-  ) -> IrFunction {
+    type_params: Vector (TypeParam 'm (IrType 'm)),
+    args: Vector (FunctionArg 'm),
+    ret_type: IrType 'm,
+    body: IrTerm 'm
+  ) -> IrFunction 'm {
     struct {
       id = id,
       type_params = type_params,
@@ -304,14 +299,14 @@ impl IrFunction {
   }
 }
 
-impl IrTraitImpl {
-  fn to_decl(ti: &Self) -> IrDecl {
-    let sigs: Vector IrSignature = Vector::mk [IrSignature] ();
+impl ['m: Region] IrTraitImpl 'm {
+  fn to_decl(ti: &Self) -> IrDecl 'm {
+    let sigs: Vector (IrSignature 'm) = Vector::mk [IrSignature 'm] ();
     let n: i64 = ti.methods.size ();
     let i: i64 = 0;
     for i < n {
-      let m: IrFunction = ti.methods.get i;
-      let sig: IrSignature = struct {
+      let m: IrFunction 'm = ti.methods.get i;
+      let sig: IrSignature 'm = struct {
         id = m.id,
         type_params = m.type_params,
         args = m.args,
@@ -324,12 +319,12 @@ impl IrTraitImpl {
   }
 
   fn new_trait_impl(
-    type_params: Vector (TypeParam IrType),
-    trait_type: IrType,
-    type_name: IrType,
-    methods: Vector IrFunction,
+    type_params: Vector (TypeParam 'm (IrType 'm)),
+    trait_type: IrType 'm,
+    type_name: IrType 'm,
+    methods: Vector (IrFunction 'm),
     pos: Pos
-  ) -> IrTraitImpl {
+  ) -> IrTraitImpl 'm {
     struct {
       case_val = variant { ImplCase trait_impl = () },
       type_params = type_params,
@@ -341,11 +336,11 @@ impl IrTraitImpl {
   }
 
   fn new_inherent_impl(
-    type_params: Vector (TypeParam IrType),
-    type_name: IrType,
-    methods: Vector IrFunction,
+    type_params: Vector (TypeParam 'm (IrType 'm)),
+    type_name: IrType 'm,
+    methods: Vector (IrFunction 'm),
     pos: Pos
-  ) -> IrTraitImpl {
+  ) -> IrTraitImpl 'm {
     struct {
       case_val = variant { ImplCase inherent_impl = () },
       type_params = type_params,
@@ -369,7 +364,7 @@ impl IrTraitImpl {
       let i: i64 = 0;
       for i < nt {
         if i > 0 { s.append ", "; }
-        let tp: TypeParam IrType = ti.type_params.get i;
+        let tp: TypeParam 'm (IrType 'm) = ti.type_params.get i;
         s.append "'";
         s.append (tp.var.view ());
         i <- i + 1;
@@ -396,7 +391,7 @@ impl IrTraitImpl {
     let nm: i64 = ti.methods.size ();
     let j: i64 = 0;
     for j < nm {
-      let m: IrFunction = ti.methods.get j;
+      let m: IrFunction 'm = ti.methods.get j;
       s.append "  ";
       let ms: String = m.to_bpl_string false;
       s.append (ms.view ());
@@ -408,7 +403,7 @@ impl IrTraitImpl {
   }
 }
 
-impl IrSignature {
+impl ['m: Region] IrSignature 'm {
   fn to_bpl_string(sig: &Self) -> String {
     let s: String = String::from_view "fn ";
     s.append (sig.id.view ());
@@ -418,7 +413,7 @@ impl IrSignature {
       let i: i64 = 0;
       for i < nt {
         if i > 0 { s.append ", "; }
-        let tp: TypeParam IrType = sig.type_params.get i;
+        let tp: TypeParam 'm (IrType 'm) = sig.type_params.get i;
         s.append "'";
         s.append (tp.var.view ());
         i <- i + 1;
@@ -430,7 +425,7 @@ impl IrSignature {
     let j: i64 = 0;
     for j < na {
       if j > 0 { s.append ", "; }
-      let a: FunctionArg = sig.args.get j;
+      let a: FunctionArg 'm = sig.args.get j;
       let as_: String = ir_function_arg_to_string (&a);
       s.append (as_.view ());
       j <- j + 1;
@@ -442,7 +437,7 @@ impl IrSignature {
   }
 }
 
-pub fn ir_decl_to_bpl_string(d: &IrDecl, with_pos: bool) -> String {
+pub fn ir_decl_to_bpl_string ['m: Region](d: &IrDecl 'm, with_pos: bool) -> String {
   let s: String = String::from_view "";
   if with_pos && !(d.pos.filename.empty ()) {
     let ps: String = d.pos.to_comment_string true;
@@ -491,7 +486,7 @@ pub fn ir_decl_to_bpl_string(d: &IrDecl, with_pos: bool) -> String {
         let i: i64 = 0;
         for i < nt {
           if i > 0 { s.append ", "; }
-          let tp: TypeParam IrType = tr.type_params.get i;
+          let tp: TypeParam 'm (IrType 'm) = tr.type_params.get i;
           s.append "'";
           s.append (tp.var.view ());
           i <- i + 1;
@@ -502,7 +497,7 @@ pub fn ir_decl_to_bpl_string(d: &IrDecl, with_pos: bool) -> String {
       let nm: i64 = tr.methods.size ();
       let j: i64 = 0;
       for j < nm {
-        let m: IrSignature = tr.methods.get j;
+        let m: IrSignature 'm = tr.methods.get j;
         s.append "  ";
         let ms: String = m.to_bpl_string ();
         s.append (ms.view ());
@@ -519,7 +514,7 @@ pub fn ir_decl_to_bpl_string(d: &IrDecl, with_pos: bool) -> String {
         let i: i64 = 0;
         for i < nt {
           if i > 0 { s.append ", "; }
-          let tp: TypeParam IrType = im.type_params.get i;
+          let tp: TypeParam 'm (IrType 'm) = im.type_params.get i;
           s.append "'";
           s.append (tp.var.view ());
           i <- i + 1;
@@ -546,7 +541,7 @@ pub fn ir_decl_to_bpl_string(d: &IrDecl, with_pos: bool) -> String {
       let nm: i64 = im.methods.size ();
       let j: i64 = 0;
       for j < nm {
-        let m: IrSignature = im.methods.get j;
+        let m: IrSignature 'm = im.methods.get j;
         s.append "  ";
         let ms: String = m.to_bpl_string ();
         s.append (ms.view ());
@@ -573,7 +568,7 @@ impl IrImpl {
   }
 }
 
-impl IrFile {
+impl ['m: Region] IrFile 'm {
   fn case_string(f: &Self) -> String {
     match f.case_val {
       file_base _ => String::from_view "base",
@@ -608,7 +603,7 @@ impl IrFile {
       s.append "  decls {\n";
       let i: i64 = 0;
       for i < nd {
-        let d: IrDecl = f.decls.get i;
+        let d: IrDecl 'm = f.decls.get i;
         s.append "    ";
         let ds: String = ir_decl_to_bpl_string (&d, with_pos);
         s.append (ds.view ());
@@ -622,7 +617,7 @@ impl IrFile {
       s.append "  traitImpls {\n";
       let i: i64 = 0;
       for i < nti {
-        let ti: IrTraitImpl = f.trait_impls.get i;
+        let ti: IrTraitImpl 'm = f.trait_impls.get i;
         s.append "    ";
         let tis: String = ti.to_bpl_string with_pos;
         s.append (tis.view ());
@@ -636,7 +631,7 @@ impl IrFile {
       s.append "  functions {\n";
       let i: i64 = 0;
       for i < nf {
-        let fn_: IrFunction = f.functions.get i;
+        let fn_: IrFunction 'm = f.functions.get i;
         s.append "    ";
         let fns: String = fn_.to_bpl_string with_pos;
         s.append (fns.view ());
@@ -650,7 +645,7 @@ impl IrFile {
   }
 }
 
-impl IrModule {
+impl ['m: Region] IrModule 'm {
   fn to_bpl_string(m: &Self, with_pos: bool) -> String {
     let s: String = String::from_view "module ";
     s.append (m.module_id.name.view ());
@@ -704,7 +699,7 @@ impl IrModule {
       s.append "\nimportDecls {\n";
       let i: i64 = 0;
       for i < nid {
-        let d: IrDecl = m.import_decls.get i;
+        let d: IrDecl 'm = m.import_decls.get i;
         s.append "  ";
         let ds: String = ir_decl_to_bpl_string (&d, with_pos);
         s.append (ds.view ());
@@ -716,7 +711,7 @@ impl IrModule {
     let nf: i64 = m.files.size ();
     let fi: i64 = 0;
     for fi < nf {
-      let f: IrFile = m.files.get fi;
+      let f: IrFile 'm = m.files.get fi;
       s.append "\n";
       let fs: String = f.to_bpl_string with_pos;
       s.append (fs.view ());
@@ -726,7 +721,7 @@ impl IrModule {
   }
 }
 
-impl IrTypedModule {
+impl ['m: Region] IrTypedModule 'm {
   fn to_bpl_string(m: &Self, with_pos: bool) -> String {
     let s: String = String::from_view "module ";
     s.append (m.module_id.name.view ());
@@ -777,7 +772,7 @@ impl IrTypedModule {
       s.append "\nimportDecls {\n";
       let i: i64 = 0;
       for i < nid {
-        let d: IrDecl = m.import_decls.get i;
+        let d: IrDecl 'm = m.import_decls.get i;
         s.append "  ";
         let ds: String = ir_decl_to_bpl_string (&d, with_pos);
         s.append (ds.view ());
@@ -791,7 +786,7 @@ impl IrTypedModule {
       s.append "\nffiDecls {\n";
       let i: i64 = 0;
       for i < nffi {
-        let d: IrDecl = m.ffi_decls.get i;
+        let d: IrDecl 'm = m.ffi_decls.get i;
         s.append "  ";
         let ds: String = ir_decl_to_bpl_string (&d, with_pos);
         s.append (ds.view ());
@@ -805,7 +800,7 @@ impl IrTypedModule {
       s.append "\ndecls {\n";
       let i: i64 = 0;
       for i < nd {
-        let d: IrDecl = m.decls.get i;
+        let d: IrDecl 'm = m.decls.get i;
         s.append "  ";
         let ds: String = ir_decl_to_bpl_string (&d, with_pos);
         s.append (ds.view ());
@@ -819,7 +814,7 @@ impl IrTypedModule {
       s.append "\ntraitImpls {\n";
       let i: i64 = 0;
       for i < nti {
-        let ti: IrTraitImpl = m.trait_impls.get i;
+        let ti: IrTraitImpl 'm = m.trait_impls.get i;
         s.append "  ";
         let tis: String = ti.to_bpl_string with_pos;
         s.append (tis.view ());
@@ -833,7 +828,7 @@ impl IrTypedModule {
       s.append "\nfunctions {\n";
       let i: i64 = 0;
       for i < nf {
-        let f: IrFunction = m.functions.get i;
+        let f: IrFunction 'm = m.functions.get i;
         s.append "  ";
         let fs: String = f.to_bpl_string with_pos;
         s.append (fs.view ());
@@ -862,13 +857,13 @@ pub fn ir_clean_imports(imps: Vector IrImport) -> Vector IrImport {
   out
 }
 
-pub fn ir_clean_decls(decls: Vector IrDecl) -> Vector IrDecl {
-  let out: Vector IrDecl = Vector::mk [IrDecl] ();
+pub fn ir_clean_decls ['m: Region](decls: Vector (IrDecl 'm)) -> Vector (IrDecl 'm) {
+  let out: Vector (IrDecl 'm) = Vector::mk [IrDecl 'm] ();
   let seen: Set String = Set::mk [String] ();
   let n: i64 = decls.size ();
   let i: i64 = 0;
   for i < n {
-    let d: IrDecl = decls.get i;
+    let d: IrDecl 'm = decls.get i;
     let key: String = d.id ();
     if seen.insert key {
       out.push_back d;
@@ -878,13 +873,13 @@ pub fn ir_clean_decls(decls: Vector IrDecl) -> Vector IrDecl {
   out
 }
 
-pub fn ir_clean_trait_impls(trait_impls: Vector IrTraitImpl) -> Vector IrTraitImpl {
-  let out: Vector IrTraitImpl = Vector::mk [IrTraitImpl] ();
+pub fn ir_clean_trait_impls ['m: Region](trait_impls: Vector (IrTraitImpl 'm)) -> Vector (IrTraitImpl 'm) {
+  let out: Vector (IrTraitImpl 'm) = Vector::mk [IrTraitImpl 'm] ();
   let seen: Set String = Set::mk [String] ();
   let n: i64 = trait_impls.size ();
   let i: i64 = 0;
   for i < n {
-    let ti: IrTraitImpl = trait_impls.get i;
+    let ti: IrTraitImpl 'm = trait_impls.get i;
     let key: String = ti.to_bpl_string false;
     if seen.insert key {
       out.push_back ti;

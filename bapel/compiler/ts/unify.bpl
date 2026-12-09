@@ -8,63 +8,65 @@ imports {
 }
 
 
-fn same_named_ids(a: &Vector (NamedType IrType), b: &Vector (NamedType IrType)) -> bool {
+fn same_named_ids ['m: Region](a: &Vector (NamedType 'm (IrType 'm)), b: &Vector (NamedType 'm (IrType 'm))) -> bool {
   let n: i64 = a.size ();
   if n != b.size () { return false; }
   let i: i64 = 0;
   let ok: bool = true;
   for i < n && ok {
-    let fa: NamedType IrType = a.get i;
-    let fb: NamedType IrType = b.get i;
+    let fa: NamedType 'm (IrType 'm) = a.get i;
+    let fb: NamedType 'm (IrType 'm) = b.get i;
     if fa.id != fb.id { ok <- false; }
     i <- i + 1;
   }
   ok
 }
 
-pub type UnificationState = struct {
-  solutions: Map i64 IrType,
+pub type UnificationState ['m: Region] = struct {
+  mod_reg: RegionHandle 'm,
+  solutions: Map i64 (IrType 'm),
   evar_gen: i64
 }
 
-impl UnificationState {
-  fn mk() -> UnificationState {
+impl ['m: Region] UnificationState 'm {
+  fn mk(mod_reg: RegionHandle 'm) -> UnificationState 'm {
     struct {
-      solutions = Map::mk [i64, IrType] (),
+      mod_reg = mod_reg,
+      solutions = Map::mk [i64, IrType 'm] (),
       evar_gen = 0
     }
   }
 
-  fn new_evar(self: &Self) -> IrType {
+  fn new_evar(self: &Self) -> IrType 'm {
     let id: i64 = self.evar_gen;
     Ptr::set (&(self.evar_gen), id + 1);
     IrType::new_exist_var id
   }
 
-  fn is_assigned(self: &Self, tvar: &IrType) -> bool {
+  fn is_assigned(self: &Self, tvar: &IrType 'm) -> bool {
     match tvar.data {
       exist_var_t id => self.solutions.contains (&id),
       _ => false
     }
   }
 
-  fn is_unassigned(self: &Self, tvar: &IrType) -> bool {
+  fn is_unassigned(self: &Self, tvar: &IrType 'm) -> bool {
     match tvar.data {
       exist_var_t id => !(self.solutions.contains (&id)),
       _ => false
     }
   }
 
-  fn get_solution(self: &Self, evar: &IrType) -> IrType {
+  fn get_solution(self: &Self, evar: &IrType 'm) -> IrType 'm {
     match evar.data {
       exist_var_t id => {
-        let opt: Optional IrType = self.solutions.get (&id);
+        let opt: Optional (IrType 'm) = self.solutions.get (&id);
         if !(opt.has_value ()) {
           return *evar;
         }
-        let sol: IrType = opt.get_value ();
+        let sol: IrType 'm = opt.get_value ();
         if self.is_assigned (&sol) {
-          let final_sol: IrType = self.get_solution (&sol);
+          let final_sol: IrType 'm = self.get_solution (&sol);
           self.solutions.insert (id, final_sol);
           return final_sol;
         }
@@ -74,7 +76,7 @@ impl UnificationState {
     }
   }
 
-  fn can_assign(evar: &IrType, typ: &IrType) -> bool {
+  fn can_assign(evar: &IrType 'm, typ: &IrType 'm) -> bool {
     match typ.data {
       forall_t _ => false,
       exist_var_t tid => match evar.data {
@@ -85,7 +87,7 @@ impl UnificationState {
     }
   }
 
-  fn solve_evar(self: &Self, evar: &IrType, typ: IrType) -> () {
+  fn solve_evar(self: &Self, evar: &IrType 'm, typ: IrType 'm) -> () {
     match evar.data {
       exist_var_t id => {
         self.solutions.insert (id, typ);
@@ -94,70 +96,70 @@ impl UnificationState {
     }
   }
 
-  fn solve_type(self: &Self, typ: &IrType) -> IrType {
+  fn solve_type(self: &Self, typ: &IrType 'm) -> IrType 'm {
     match typ.data {
       exist_var_t _ => {
         if self.is_assigned typ {
-          let sol: IrType = self.get_solution typ;
+          let sol: IrType 'm = self.get_solution typ;
           return self.solve_type (&sol);
         }
         *typ
       },
-      app_t a => IrType::new_app (
+      app_t a => IrType::new_app (self.mod_reg, 
         self.solve_type (a.fun.as_raw ()),
         self.solve_type (a.arg.as_raw ())
       ),
-      array_t arr => IrType::new_array (
+      array_t arr => IrType::new_array (self.mod_reg, 
         self.solve_type (arr.elem.as_raw ()),
         arr.size
       ),
-      fun_t f => IrType::new_fun (
+      fun_t f => IrType::new_fun (self.mod_reg, 
         self.solve_type (f.arg.as_raw ()),
         self.solve_type (f.ret.as_raw ())
       ),
-      forall_t fa => IrType::new_forall (
+      forall_t fa => IrType::new_forall (self.mod_reg, 
         fa.param,
         self.solve_type (fa.body.as_raw ())
       ),
-      lambda_t l => IrType::new_lambda (
+      lambda_t l => IrType::new_lambda (self.mod_reg, 
         l.var,
         l.kind,
         self.solve_type (l.body.as_raw ())
       ),
-      mu_t m => IrType::new_mu (
+      mu_t m => IrType::new_mu (self.mod_reg, 
         m.var,
         m.kind,
         self.solve_type (m.body.as_raw ())
       ),
       struct_t fields => {
-        let nf: Vector (NamedType IrType) = Vector::mk [NamedType IrType] ();
+        let nf: Vector (NamedType 'm (IrType 'm)) = Vector::mk [NamedType 'm (IrType 'm)] ();
         let n: i64 = fields.size ();
         let i: i64 = 0;
         for i < n {
-          let f: NamedType IrType = fields.get i;
-          nf.push_back (struct { id = f.id, typ = Global::alloc [IrType] (self.solve_type (f.typ.as_raw ())) });
+          let f: NamedType 'm (IrType 'm) = fields.get i;
+          nf.push_back (struct { id = f.id, typ = self.mod_reg.alloc (self.solve_type (f.typ.as_raw ())) });
           i <- i + 1;
         }
         IrType::new_struct nf
       },
       tuple_t elems => {
-        let ne: Vector IrType = Vector::mk [IrType] ();
+        let ne: Vector (IrType 'm) = Vector::mk [IrType 'm] ();
         let n: i64 = elems.size ();
         let i: i64 = 0;
         for i < n {
-          let e: IrType = elems.get i;
+          let e: IrType 'm = elems.get i;
           ne.push_back (self.solve_type (&e));
           i <- i + 1;
         }
         IrType::new_tuple ne
       },
       variant_t tags => {
-        let nt: Vector (NamedType IrType) = Vector::mk [NamedType IrType] ();
+        let nt: Vector (NamedType 'm (IrType 'm)) = Vector::mk [NamedType 'm (IrType 'm)] ();
         let n: i64 = tags.size ();
         let i: i64 = 0;
         for i < n {
-          let tag: NamedType IrType = tags.get i;
-          nt.push_back (struct { id = tag.id, typ = Global::alloc [IrType] (self.solve_type (tag.typ.as_raw ())) });
+          let tag: NamedType 'm (IrType 'm) = tags.get i;
+          nt.push_back (struct { id = tag.id, typ = self.mod_reg.alloc (self.solve_type (tag.typ.as_raw ())) });
           i <- i + 1;
         }
         IrType::new_variant nt
@@ -167,20 +169,20 @@ impl UnificationState {
   }
 }
 
-scope ['r: Region] {
+scope ['m: Region, 'r: Region] {
 fn unify_impl(
-  ctx: &Context 'r,
-  state: &UnificationState,
-  left: &IrType,
-  right: &IrType,
-  assumed: &Vector TypePair
+  ctx: &Context 'm 'r,
+  state: &UnificationState 'm,
+  left: &IrType 'm,
+  right: &IrType 'm,
+  assumed: &Vector (TypePair 'm)
 ) -> Result () String {
   if state.is_assigned left {
-    let sol: IrType = state.get_solution left;
+    let sol: IrType 'm = state.get_solution left;
     return unify_impl (ctx, state, &sol, right, assumed);
   }
   if state.is_assigned right {
-    let sol: IrType = state.get_solution right;
+    let sol: IrType 'm = state.get_solution right;
     return unify_impl (ctx, state, left, &sol, assumed);
   }
 
@@ -213,9 +215,9 @@ fn unify_impl(
 
   match right.data {
     forall_t _ => {
-      let res: (Context 'r, TypeParam IrType, IrType) = ctx.add_fresh_type right;
-      let new_ctx: Context 'r = res.0;
-      let body: IrType = res.2;
+      let res: (Context 'm 'r, TypeParam 'm (IrType 'm), IrType 'm) = ctx.add_fresh_type right;
+      let new_ctx: Context 'm 'r = res.0;
+      let body: IrType 'm = res.2;
       return unify_impl (&new_ctx, state, left, &body, assumed);
       ()
     },
@@ -224,8 +226,8 @@ fn unify_impl(
 
   match left.data {
     forall_t lf => {
-      let evar: IrType = state.new_evar ();
-      let new_body: IrType = IrType::substitute_var (lf.body.as_raw (), &(lf.param.var), &evar);
+      let evar: IrType 'm = state.new_evar ();
+      let new_body: IrType 'm = IrType::substitute_var (lf.body.as_raw (), ctx.mod_reg, &(lf.param.var), &evar);
       return unify_impl (ctx, state, &new_body, right, assumed);
       ()
     },
@@ -236,12 +238,12 @@ fn unify_impl(
     mu_t _ => match right.data {
       mu_t rm => {
         assumed.push_back (struct { left = *left, right = *right });
-        let res: (Context 'r, TypeParam IrType, IrType) = ctx.add_fresh_type left;
-        let new_ctx: Context 'r = res.0;
-        let tp: TypeParam IrType = res.1;
-        let body: IrType = res.2;
-        let fresh_v: IrType = IrType::new_var tp.var;
-        let right_body: IrType = IrType::substitute_var (rm.body.as_raw (), &(rm.var), &fresh_v);
+        let res: (Context 'm 'r, TypeParam 'm (IrType 'm), IrType 'm) = ctx.add_fresh_type left;
+        let new_ctx: Context 'm 'r = res.0;
+        let tp: TypeParam 'm (IrType 'm) = res.1;
+        let body: IrType 'm = res.2;
+        let fresh_v: IrType 'm = IrType::new_var tp.var;
+        let right_body: IrType 'm = IrType::substitute_var (rm.body.as_raw (), ctx.mod_reg, &(rm.var), &fresh_v);
         let r: Result () String = unify_impl (&new_ctx, state, &body, &right_body, assumed);
         assumed.pop_back ();
         return r;
@@ -249,7 +251,7 @@ fn unify_impl(
       },
       _ => {
         assumed.push_back (struct { left = *left, right = *right });
-        let unfolded: IrType = unfold_mu_type left;
+        let unfolded: IrType 'm = unfold_mu_type (ctx.mod_reg, left);
         let r: Result () String = unify_impl (ctx, state, &unfolded, right, assumed);
         assumed.pop_back ();
         return r;
@@ -262,7 +264,7 @@ fn unify_impl(
   match right.data {
     mu_t _ => {
       assumed.push_back (struct { left = *left, right = *right });
-      let unfolded: IrType = unfold_mu_type right;
+      let unfolded: IrType 'm = unfold_mu_type (ctx.mod_reg, right);
       let r: Result () String = unify_impl (ctx, state, left, &unfolded, assumed);
       assumed.pop_back ();
       return r;
@@ -273,9 +275,9 @@ fn unify_impl(
 
   match left.data {
     name_t ln => {
-      let opt_a: Optional AliasBindData = ctx.lookup_alias (&ln);
+      let opt_a: Optional (AliasBindData 'm) = ctx.lookup_alias (&ln);
       if opt_a.has_value () {
-        let ad: AliasBindData = opt_a.get_value ();
+        let ad: AliasBindData 'm = opt_a.get_value ();
         return unify_impl (ctx, state, &(ad.typ), right, assumed);
       }
     },
@@ -284,9 +286,9 @@ fn unify_impl(
 
   match right.data {
     name_t rn => {
-      let opt_a: Optional AliasBindData = ctx.lookup_alias (&rn);
+      let opt_a: Optional (AliasBindData 'm) = ctx.lookup_alias (&rn);
       if opt_a.has_value () {
-        let ad: AliasBindData = opt_a.get_value ();
+        let ad: AliasBindData 'm = opt_a.get_value ();
         return unify_impl (ctx, state, left, &(ad.typ), assumed);
       }
     },
@@ -344,12 +346,12 @@ fn unify_impl(
     },
     lambda_t _ => match right.data {
       lambda_t rl => {
-        let res: (Context 'r, TypeParam IrType, IrType) = ctx.add_fresh_type left;
-        let new_ctx: Context 'r = res.0;
-        let tp: TypeParam IrType = res.1;
-        let body: IrType = res.2;
-        let fresh_v: IrType = IrType::new_var tp.var;
-        let right_body: IrType = IrType::substitute_var (rl.body.as_raw (), &(rl.var), &fresh_v);
+        let res: (Context 'm 'r, TypeParam 'm (IrType 'm), IrType 'm) = ctx.add_fresh_type left;
+        let new_ctx: Context 'm 'r = res.0;
+        let tp: TypeParam 'm (IrType 'm) = res.1;
+        let body: IrType 'm = res.2;
+        let fresh_v: IrType 'm = IrType::new_var tp.var;
+        let right_body: IrType 'm = IrType::substitute_var (rl.body.as_raw (), ctx.mod_reg, &(rl.var), &fresh_v);
         return unify_impl (&new_ctx, state, &body, &right_body, assumed);
         ()
       },
@@ -369,8 +371,8 @@ fn unify_impl(
           let n: i64 = lf.size ();
           let i: i64 = 0;
           for i < n {
-            let a: NamedType IrType = lf.get i;
-            let b: NamedType IrType = rf.get i;
+            let a: NamedType 'm (IrType 'm) = lf.get i;
+            let b: NamedType 'm (IrType 'm) = rf.get i;
             unify_impl (ctx, state, a.typ.as_raw (), b.typ.as_raw (), assumed)?;
             i <- i + 1;
           }
@@ -385,8 +387,8 @@ fn unify_impl(
         if n == re.size () {
           let i: i64 = 0;
           for i < n {
-            let a: IrType = le.get i;
-            let b: IrType = re.get i;
+            let a: IrType 'm = le.get i;
+            let b: IrType 'm = re.get i;
             unify_impl (ctx, state, &a, &b, assumed)?;
             i <- i + 1;
           }
@@ -401,8 +403,8 @@ fn unify_impl(
           let n: i64 = lt.size ();
           let i: i64 = 0;
           for i < n {
-            let a: NamedType IrType = lt.get i;
-            let b: NamedType IrType = rt.get i;
+            let a: NamedType 'm (IrType 'm) = lt.get i;
+            let b: NamedType 'm (IrType 'm) = rt.get i;
             unify_impl (ctx, state, a.typ.as_raw (), b.typ.as_raw (), assumed)?;
             i <- i + 1;
           }
@@ -437,10 +439,10 @@ fn unify_impl(
   Result::err [(), String] err
 }
 
-pub fn unify(ctx: &Context 'r, state: &UnificationState, left: &IrType, right: &IrType) -> Result () String {
+pub fn unify(ctx: &Context 'm 'r, state: &UnificationState 'm, left: &IrType 'm, right: &IrType 'm) -> Result () String {
   is_wellformed_type_res (ctx, left)?;
   is_wellformed_type_res (ctx, right)?;
-  let assumed: Vector TypePair = Vector::mk ();
+  let assumed: Vector (TypePair 'm) = Vector::mk ();
   match unify_impl (ctx, state, left, right, &assumed) {
     ok _ => Result::ok (),
     err msg => {

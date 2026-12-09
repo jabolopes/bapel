@@ -6,130 +6,130 @@ imports {
   bapel.stl
 }
 
-pub type MatchArm ['e] = struct {
+pub type MatchArm ['m: Region, 'e] = struct {
   tag: String,
   arg: String,
-  body: GlobalMutPtr 'e,
+  body: 'm.MutPtr 'e,
   index: Optional i64
 }
 
-pub type LabelValue ['e] = struct {
+pub type LabelValue ['m: Region, 'e] = struct {
   label: String,
-  value: GlobalMutPtr 'e
+  value: 'm.MutPtr 'e
 }
 
-pub type IrTermData ['e] = variant {
+pub type IrTermData ['m: Region, 'e] = variant {
   app_term struct {
-    fun: GlobalMutPtr 'e,
-    arg: GlobalMutPtr 'e
+    fun: 'm.MutPtr 'e,
+    arg: 'm.MutPtr 'e
   },
   app_type struct {
-    fun: GlobalMutPtr 'e,
-    arg: IrType
+    fun: 'm.MutPtr 'e,
+    arg: IrType 'm
   },
   assign struct {
-    arg: GlobalMutPtr 'e,
-    ret: GlobalMutPtr 'e
+    arg: 'm.MutPtr 'e,
+    ret: 'm.MutPtr 'e
   },
   block Vector 'e,
   const_t IrLiteral,
   injection struct {
-    variant_type: IrType,
+    variant_type: IrType 'm,
     tag: String,
-    value: GlobalMutPtr 'e,
+    value: 'm.MutPtr 'e,
     tag_index: Optional i64
   },
   lambda struct {
-    arg: FunctionArg,
-    body: GlobalMutPtr 'e
+    arg: FunctionArg 'm,
+    body: 'm.MutPtr 'e
   },
   let_t struct {
     var: String,
-    var_type: Optional IrType,
-    value: GlobalMutPtr 'e
+    var_type: Optional (IrType 'm),
+    value: 'm.MutPtr 'e
   },
   match_t struct {
-    term: GlobalMutPtr 'e,
-    arms: Vector (MatchArm 'e)
+    term: 'm.MutPtr 'e,
+    arms: Vector (MatchArm 'm 'e)
   },
   projection struct {
-    term: GlobalMutPtr 'e,
+    term: 'm.MutPtr 'e,
     label: String,
-    reduced_type: Optional IrType
+    reduced_type: Optional (IrType 'm)
   },
-  return_t GlobalMutPtr 'e,
-  loop_t GlobalMutPtr 'e,
+  return_t 'm.MutPtr 'e,
+  loop_t 'm.MutPtr 'e,
   break_t (),
   continue_t (),
-  try_t GlobalMutPtr 'e,
+  try_t 'm.MutPtr 'e,
   region_t struct {
     name: String,
     parent: String,
-    body: GlobalMutPtr 'e
+    body: 'm.MutPtr 'e
   },
-  struct_t Vector (LabelValue 'e),
+  struct_t Vector (LabelValue 'm 'e),
   tuple_t Vector 'e,
   type_abs struct {
-    param: TypeParam IrType,
-    body: GlobalMutPtr 'e
+    param: TypeParam 'm (IrType 'm),
+    body: 'm.MutPtr 'e
   },
   var_t String
 }
 
-pub type IrTerm = struct {
-  data: IrTermData IrTerm,
-  typ: Optional IrType,
+pub type IrTerm ['m: Region] = struct {
+  data: IrTermData 'm (IrTerm 'm),
+  typ: Optional (IrType 'm),
   pos: Pos
 }
 
-impl IrTerm {
-  fn mk(data: IrTermData IrTerm, typ: Optional IrType, pos: Pos) -> IrTerm {
+impl ['m: Region] IrTerm 'm {
+  fn mk(data: IrTermData 'm (IrTerm 'm), typ: Optional (IrType 'm), pos: Pos) -> IrTerm 'm {
     struct { data = data, typ = typ, pos = pos }
   }
 
-  fn new_var(id: String) -> IrTerm {
+  fn new_var(id: String) -> IrTerm 'm {
     IrTerm::mk (
-      variant { (IrTermData IrTerm) var_t = id },
-      Optional::none [IrType] (),
+      variant { (IrTermData 'm (IrTerm 'm)) var_t = id },
+      Optional::none [IrType 'm] (),
       Pos::empty ()
     )
   }
 
-  fn new_const(lit: IrLiteral) -> IrTerm {
+  fn new_const(lit: IrLiteral) -> IrTerm 'm {
     IrTerm::mk (
-      variant { (IrTermData IrTerm) const_t = lit },
-      Optional::none [IrType] (),
+      variant { (IrTermData 'm (IrTerm 'm)) const_t = lit },
+      Optional::none [IrType 'm] (),
       Pos::empty ()
     )
   }
 
-  fn new_tuple(elems: Vector IrTerm) -> IrTerm {
+  fn new_tuple(elems: Vector (IrTerm 'm)) -> IrTerm 'm {
     IrTerm::mk (
-      variant { (IrTermData IrTerm) tuple_t = elems },
-      Optional::none [IrType] (),
+      variant { (IrTermData 'm (IrTerm 'm)) tuple_t = elems },
+      Optional::none [IrType 'm] (),
       Pos::empty ()
     )
   }
 
-  fn new_unit() -> IrTerm {
-    IrTerm::new_tuple (Vector::mk [IrTerm] ())
+  fn new_unit() -> IrTerm 'm {
+    IrTerm::new_tuple (Vector::mk [IrTerm 'm] ())
   }
 
-  fn new_app_term(fun: IrTerm, arg: IrTerm, typ: Optional IrType, pos: Pos) -> IrTerm {
+  fn new_app_term(reg: RegionHandle 'm, fun: IrTerm 'm, arg: IrTerm 'm, typ: Optional (IrType 'm), pos: Pos) -> IrTerm 'm {
     IrTerm::mk (
-      variant { (IrTermData IrTerm) app_term = struct {
-        fun = Global::alloc [IrTerm] fun,
-        arg = Global::alloc [IrTerm] arg
+      variant { (IrTermData 'm (IrTerm 'm)) app_term = struct {
+        fun = reg.alloc fun,
+        arg = reg.alloc arg
       } },
       typ,
       pos
     )
   }
 
-  fn new_app_type(fun: IrTerm, arg: IrType, typ: Optional IrType, pos: Pos) -> IrTerm {
+  fn new_app_type(reg: RegionHandle 'm, fun: IrTerm 'm, arg: IrType 'm, typ: Optional (IrType 'm), pos: Pos) -> IrTerm 'm {
     IrTerm::mk (
-      variant { (IrTermData IrTerm) app_type = struct {
-        fun = Global::alloc [IrTerm] fun,
+      variant { (IrTermData 'm (IrTerm 'm)) app_type = struct {
+        fun = reg.alloc fun,
         arg = arg
       } },
       typ,
@@ -137,34 +137,34 @@ impl IrTerm {
     )
   }
 
-  fn new_assign(arg: IrTerm, ret: IrTerm, typ: Optional IrType, pos: Pos) -> IrTerm {
+  fn new_assign(reg: RegionHandle 'm, arg: IrTerm 'm, ret: IrTerm 'm, typ: Optional (IrType 'm), pos: Pos) -> IrTerm 'm {
     IrTerm::mk (
-      variant { (IrTermData IrTerm) assign = struct {
-        arg = Global::alloc [IrTerm] arg,
-        ret = Global::alloc [IrTerm] ret
+      variant { (IrTermData 'm (IrTerm 'm)) assign = struct {
+        arg = reg.alloc arg,
+        ret = reg.alloc ret
       } },
       typ,
       pos
     )
   }
 
-  fn new_block(terms: Vector IrTerm, typ: Optional IrType, pos: Pos) -> IrTerm {
-    IrTerm::mk (variant { (IrTermData IrTerm) block = terms }, typ, pos)
+  fn new_block(terms: Vector (IrTerm 'm), typ: Optional (IrType 'm), pos: Pos) -> IrTerm 'm {
+    IrTerm::mk (variant { (IrTermData 'm (IrTerm 'm)) block = terms }, typ, pos)
   }
 
-  fn new_injection(
-    variant_type: IrType,
+  fn new_injection(reg: RegionHandle 'm, 
+    variant_type: IrType 'm,
     tag: String,
-    value: IrTerm,
+    value: IrTerm 'm,
     tag_index: Optional i64,
-    typ: Optional IrType,
+    typ: Optional (IrType 'm),
     pos: Pos
-  ) -> IrTerm {
+  ) -> IrTerm 'm {
     IrTerm::mk (
-      variant { (IrTermData IrTerm) injection = struct {
+      variant { (IrTermData 'm (IrTerm 'm)) injection = struct {
         variant_type = variant_type,
         tag = tag,
-        value = Global::alloc [IrTerm] value,
+        value = reg.alloc value,
         tag_index = tag_index
       } },
       typ,
@@ -172,39 +172,39 @@ impl IrTerm {
     )
   }
 
-  fn new_lambda(arg: FunctionArg, body: IrTerm, typ: Optional IrType, pos: Pos) -> IrTerm {
+  fn new_lambda(reg: RegionHandle 'm, arg: FunctionArg 'm, body: IrTerm 'm, typ: Optional (IrType 'm), pos: Pos) -> IrTerm 'm {
     IrTerm::mk (
-      variant { (IrTermData IrTerm) lambda = struct {
+      variant { (IrTermData 'm (IrTerm 'm)) lambda = struct {
         arg = arg,
-        body = Global::alloc [IrTerm] body
+        body = reg.alloc body
       } },
       typ,
       pos
     )
   }
 
-  fn new_let(
+  fn new_let(reg: RegionHandle 'm, 
     var: String,
-    var_type: Optional IrType,
-    value: IrTerm,
-    typ: Optional IrType,
+    var_type: Optional (IrType 'm),
+    value: IrTerm 'm,
+    typ: Optional (IrType 'm),
     pos: Pos
-  ) -> IrTerm {
+  ) -> IrTerm 'm {
     IrTerm::mk (
-      variant { (IrTermData IrTerm) let_t = struct {
+      variant { (IrTermData 'm (IrTerm 'm)) let_t = struct {
         var = var,
         var_type = var_type,
-        value = Global::alloc [IrTerm] value
+        value = reg.alloc value
       } },
       typ,
       pos
     )
   }
 
-  fn new_match(term: IrTerm, arms: Vector (MatchArm IrTerm), typ: Optional IrType, pos: Pos) -> IrTerm {
+  fn new_match(reg: RegionHandle 'm, term: IrTerm 'm, arms: Vector (MatchArm 'm (IrTerm 'm)), typ: Optional (IrType 'm), pos: Pos) -> IrTerm 'm {
     IrTerm::mk (
-      variant { (IrTermData IrTerm) match_t = struct {
-        term = Global::alloc [IrTerm] term,
+      variant { (IrTermData 'm (IrTerm 'm)) match_t = struct {
+        term = reg.alloc term,
         arms = arms
       } },
       typ,
@@ -212,16 +212,16 @@ impl IrTerm {
     )
   }
 
-  fn new_projection(
-    term: IrTerm,
+  fn new_projection(reg: RegionHandle 'm, 
+    term: IrTerm 'm,
     label: String,
-    reduced_type: Optional IrType,
-    typ: Optional IrType,
+    reduced_type: Optional (IrType 'm),
+    typ: Optional (IrType 'm),
     pos: Pos
-  ) -> IrTerm {
+  ) -> IrTerm 'm {
     IrTerm::mk (
-      variant { (IrTermData IrTerm) projection = struct {
-        term = Global::alloc [IrTerm] term,
+      variant { (IrTermData 'm (IrTerm 'm)) projection = struct {
+        term = reg.alloc term,
         label = label,
         reduced_type = reduced_type
       } },
@@ -230,61 +230,61 @@ impl IrTerm {
     )
   }
 
-  fn new_return(expr: IrTerm, typ: Optional IrType, pos: Pos) -> IrTerm {
+  fn new_return(reg: RegionHandle 'm, expr: IrTerm 'm, typ: Optional (IrType 'm), pos: Pos) -> IrTerm 'm {
     IrTerm::mk (
-      variant { (IrTermData IrTerm) return_t = Global::alloc [IrTerm] expr },
+      variant { (IrTermData 'm (IrTerm 'm)) return_t = reg.alloc expr },
       typ,
       pos
     )
   }
 
-  fn new_struct(values: Vector (LabelValue IrTerm), typ: Optional IrType, pos: Pos) -> IrTerm {
-    IrTerm::mk (variant { (IrTermData IrTerm) struct_t = values }, typ, pos)
+  fn new_struct(values: Vector (LabelValue 'm (IrTerm 'm)), typ: Optional (IrType 'm), pos: Pos) -> IrTerm 'm {
+    IrTerm::mk (variant { (IrTermData 'm (IrTerm 'm)) struct_t = values }, typ, pos)
   }
 
-  fn new_type_abs(param: TypeParam IrType, body: IrTerm, typ: Optional IrType, pos: Pos) -> IrTerm {
+  fn new_type_abs(reg: RegionHandle 'm, param: TypeParam 'm (IrType 'm), body: IrTerm 'm, typ: Optional (IrType 'm), pos: Pos) -> IrTerm 'm {
     IrTerm::mk (
-      variant { (IrTermData IrTerm) type_abs = struct {
+      variant { (IrTermData 'm (IrTerm 'm)) type_abs = struct {
         param = param,
-        body = Global::alloc [IrTerm] body
+        body = reg.alloc body
       } },
       typ,
       pos
     )
   }
 
-  fn app_types(self: &Self) -> (IrTerm, Vector IrType) {
+  fn app_types(self: &Self) -> (IrTerm 'm, Vector (IrType 'm)) {
     match self.data {
       app_type at => {
-        let res: (IrTerm, Vector IrType) = IrTerm::app_types (at.fun.as_raw ());
-        let types: Vector IrType = res.1;
+        let res: (IrTerm 'm, Vector (IrType 'm)) = IrTerm::app_types ['m] (at.fun.as_raw ());
+        let types: Vector (IrType 'm) = res.1;
         types.push_back at.arg;
         (res.0, types)
       },
-      _ => (*self, Vector::mk [IrType] ())
+      _ => (*self, Vector::mk [IrType 'm] ())
     }
   }
 
-  fn app_args(self: &Self) -> (IrTerm, Vector IrType, IrTerm) {
+  fn app_args(self: &Self) -> (IrTerm 'm, Vector (IrType 'm), IrTerm 'm) {
     match self.data {
       app_term at => {
-        let app_t: (IrTerm, Vector IrType) = IrTerm::app_types (at.fun.as_raw ());
+        let app_t: (IrTerm 'm, Vector (IrType 'm)) = IrTerm::app_types ['m] (at.fun.as_raw ());
         (app_t.0, app_t.1, *(at.arg.as_raw ()))
       },
-      _ => (*self, Vector::mk [IrType] (), IrTerm::new_tuple (Vector::mk [IrTerm] ()))
+      _ => (*self, Vector::mk [IrType 'm] (), IrTerm::new_tuple (Vector::mk [IrTerm 'm] ()))
     }
   }
 
-  fn to_function(self: &Self) -> (Vector (TypeParam IrType), Vector FunctionArg, IrTerm) {
-    let tvars: Vector (TypeParam IrType) = Vector::mk [TypeParam IrType] ();
-    let args: Vector FunctionArg = Vector::mk [FunctionArg] ();
-    let cur: IrTerm = *self;
+  fn to_function(self: &Self) -> (Vector (TypeParam 'm (IrType 'm)), Vector (FunctionArg 'm), IrTerm 'm) {
+    let tvars: Vector (TypeParam 'm (IrType 'm)) = Vector::mk [TypeParam 'm (IrType 'm)] ();
+    let args: Vector (FunctionArg 'm) = Vector::mk [FunctionArg 'm] ();
+    let cur: IrTerm 'm = *self;
     let peeling_t: bool = true;
     for peeling_t {
       match cur.data {
         type_abs ta => {
           tvars.push_back ta.param;
-          let next: IrTerm = *(ta.body.as_raw ());
+          let next: IrTerm 'm = *(ta.body.as_raw ());
           cur <- next;
         },
         _ => {
@@ -297,7 +297,7 @@ impl IrTerm {
       match cur.data {
         lambda l => {
           args.push_back l.arg;
-          let next: IrTerm = *(l.body.as_raw ());
+          let next: IrTerm 'm = *(l.body.as_raw ());
           cur <- next;
         },
         _ => {
@@ -311,14 +311,14 @@ impl IrTerm {
   fn to_string(self: &Self) -> String {
     let s: String = match self.data {
       app_term c => {
-        let out: String = IrTerm::to_string (c.fun.as_raw ());
+        let out: String = IrTerm::to_string ['m] (c.fun.as_raw ());
         out.append " ";
-        let a: String = IrTerm::to_string (c.arg.as_raw ());
+        let a: String = IrTerm::to_string ['m] (c.arg.as_raw ());
         out.append (a.view ());
         out
       },
       app_type c => {
-        let out: String = IrTerm::to_string (c.fun.as_raw ());
+        let out: String = IrTerm::to_string ['m] (c.fun.as_raw ());
         out.append " [";
         let a: String = c.arg.to_string ();
         out.append (a.view ());
@@ -326,9 +326,9 @@ impl IrTerm {
         out
       },
       assign c => {
-        let out: String = IrTerm::to_string (c.ret.as_raw ());
+        let out: String = IrTerm::to_string ['m] (c.ret.as_raw ());
         out.append " <- ";
-        let a: String = IrTerm::to_string (c.arg.as_raw ());
+        let a: String = IrTerm::to_string ['m] (c.arg.as_raw ());
         out.append (a.view ());
         out
       },
@@ -337,7 +337,7 @@ impl IrTerm {
         let n: i64 = terms.size ();
         let i: i64 = 0;
         for i < n {
-          let t: IrTerm = terms.get i;
+          let t: IrTerm 'm = terms.get i;
           out.append "  ";
           let ts: String = t.to_string ();
           out.append (ts.view ());
@@ -360,7 +360,7 @@ impl IrTerm {
         out.append " ";
         out.append (c.tag.view ());
         out.append " = ";
-        let vs: String = IrTerm::to_string (c.value.as_raw ());
+        let vs: String = IrTerm::to_string ['m] (c.value.as_raw ());
         out.append (vs.view ());
         out.append "}";
         out
@@ -372,7 +372,7 @@ impl IrTerm {
         let at: String = c.arg.typ.to_string ();
         out.append (at.view ());
         out.append ") -> ";
-        let bs: String = IrTerm::to_string (c.body.as_raw ());
+        let bs: String = IrTerm::to_string ['m] (c.body.as_raw ());
         out.append (bs.view ());
         out
       },
@@ -381,30 +381,30 @@ impl IrTerm {
         out.append (c.var.view ());
         if c.var_type.has_value () {
           out.append ": ";
-          let vt: IrType = c.var_type.get_value ();
+          let vt: IrType 'm = c.var_type.get_value ();
           let vts: String = vt.to_string ();
           out.append (vts.view ());
         }
         out.append " = ";
-        let vs: String = IrTerm::to_string (c.value.as_raw ());
+        let vs: String = IrTerm::to_string ['m] (c.value.as_raw ());
         out.append (vs.view ());
         out
       },
       match_t c => {
         let out: String = String::from_view "case ";
-        let ts: String = IrTerm::to_string (c.term.as_raw ());
+        let ts: String = IrTerm::to_string ['m] (c.term.as_raw ());
         out.append (ts.view ());
         out.append " {";
         let n: i64 = c.arms.size ();
         let i: i64 = 0;
         for i < n {
-          let arm: MatchArm IrTerm = c.arms.get i;
+          let arm: MatchArm 'm (IrTerm 'm) = c.arms.get i;
           out.append "\n  ";
           out.append (arm.tag.view ());
           out.append " ";
           out.append (arm.arg.view ());
           out.append " -> ";
-          let bs: String = IrTerm::to_string (arm.body.as_raw ());
+          let bs: String = IrTerm::to_string ['m] (arm.body.as_raw ());
           out.append (bs.view ());
           i <- i + 1;
         }
@@ -412,14 +412,14 @@ impl IrTerm {
         out
       },
       projection c => {
-        let out: String = IrTerm::to_string (c.term.as_raw ());
+        let out: String = IrTerm::to_string ['m] (c.term.as_raw ());
         out.append ".";
         out.append (c.label.view ());
         out
       },
       return_t expr => {
         let out: String = String::from_view "return ";
-        let es: String = IrTerm::to_string (expr.as_raw ());
+        let es: String = IrTerm::to_string ['m] (expr.as_raw ());
         out.append (es.view ());
         out
       },
@@ -429,10 +429,10 @@ impl IrTerm {
         let i: i64 = 0;
         for i < n {
           if i > 0 { out.append ", "; }
-          let lv: LabelValue IrTerm = values.get i;
+          let lv: LabelValue 'm (IrTerm 'm) = values.get i;
           out.append (lv.label.view ());
           out.append " = ";
-          let vs: String = IrTerm::to_string (lv.value.as_raw ());
+          let vs: String = IrTerm::to_string ['m] (lv.value.as_raw ());
           out.append (vs.view ());
           i <- i + 1;
         }
@@ -445,7 +445,7 @@ impl IrTerm {
         let i: i64 = 0;
         for i < n {
           if i > 0 { out.append ", "; }
-          let e: IrTerm = elems.get i;
+          let e: IrTerm 'm = elems.get i;
           let es: String = e.to_string ();
           out.append (es.view ());
           i <- i + 1;
@@ -457,14 +457,14 @@ impl IrTerm {
         let out: String = String::from_view "/\\'";
         out.append (c.param.var.view ());
         out.append ". ";
-        let bs: String = IrTerm::to_string (c.body.as_raw ());
+        let bs: String = IrTerm::to_string ['m] (c.body.as_raw ());
         out.append (bs.view ());
         out
       },
       var_t id => id,
       loop_t b => {
         let out: String = String::from_view "loop ";
-        let bs: String = IrTerm::to_string (b.as_raw ());
+        let bs: String = IrTerm::to_string ['m] (b.as_raw ());
         out.append (bs.view ());
         out
       },
@@ -472,7 +472,7 @@ impl IrTerm {
       continue_t _ => String::from_view "continue",
       try_t e => {
         let out: String = String::from_view "(";
-        let es: String = IrTerm::to_string (e.as_raw ());
+        let es: String = IrTerm::to_string ['m] (e.as_raw ());
         out.append (es.view ());
         out.append ")?";
         out
@@ -483,13 +483,13 @@ impl IrTerm {
         out.append " : ";
         out.append (r.parent.view ());
         out.append " ";
-        let bs: String = IrTerm::to_string (r.body.as_raw ());
+        let bs: String = IrTerm::to_string ['m] (r.body.as_raw ());
         out.append (bs.view ());
         out
       }
     };
     if self.typ.has_value () {
-      let t: IrType = self.typ.get_value ();
+      let t: IrType 'm = self.typ.get_value ();
       let ts: String = t.to_string ();
       let out: String = String::from_view "(";
       out.append (s.view ());
@@ -501,23 +501,23 @@ impl IrTerm {
     s
   }
 
-  fn new_loop(body: IrTerm, typ: Optional IrType, pos: Pos) -> IrTerm {
+  fn new_loop(reg: RegionHandle 'm, body: IrTerm 'm, typ: Optional (IrType 'm), pos: Pos) -> IrTerm 'm {
     struct {
       data = variant {
-        (IrTermData IrTerm) loop_t = Global::alloc [IrTerm] body
+        (IrTermData 'm (IrTerm 'm)) loop_t = reg.alloc body
       },
       typ = typ,
       pos = pos
     }
   }
 
-  fn new_region(name: String, parent: String, body: IrTerm, typ: Optional IrType, pos: Pos) -> IrTerm {
+  fn new_region(reg: RegionHandle 'm, name: String, parent: String, body: IrTerm 'm, typ: Optional (IrType 'm), pos: Pos) -> IrTerm 'm {
     struct {
       data = variant {
-        (IrTermData IrTerm) region_t = struct {
+        (IrTermData 'm (IrTerm 'm)) region_t = struct {
           name = name,
           parent = parent,
-          body = Global::alloc [IrTerm] body
+          body = reg.alloc body
         }
       },
       typ = typ,
@@ -525,30 +525,30 @@ impl IrTerm {
     }
   }
 
-  fn new_break(typ: Optional IrType, pos: Pos) -> IrTerm {
+  fn new_break(typ: Optional (IrType 'm), pos: Pos) -> IrTerm 'm {
     struct {
       data = variant {
-        (IrTermData IrTerm) break_t = ()
+        (IrTermData 'm (IrTerm 'm)) break_t = ()
       },
       typ = typ,
       pos = pos
     }
   }
 
-  fn new_continue(typ: Optional IrType, pos: Pos) -> IrTerm {
+  fn new_continue(typ: Optional (IrType 'm), pos: Pos) -> IrTerm 'm {
     struct {
       data = variant {
-        (IrTermData IrTerm) continue_t = ()
+        (IrTermData 'm (IrTerm 'm)) continue_t = ()
       },
       typ = typ,
       pos = pos
     }
   }
 
-  fn new_try(expr: IrTerm, typ: Optional IrType, pos: Pos) -> IrTerm {
+  fn new_try(reg: RegionHandle 'm, expr: IrTerm 'm, typ: Optional (IrType 'm), pos: Pos) -> IrTerm 'm {
     struct {
       data = variant {
-        (IrTermData IrTerm) try_t = Global::alloc [IrTerm] expr
+        (IrTermData 'm (IrTerm 'm)) try_t = reg.alloc expr
       },
       typ = typ,
       pos = pos
@@ -578,14 +578,14 @@ impl IrTerm {
         let out: String = String::from_view "";
         if fun_is_lam { out.append "("; }
         if at.fun.is_set () {
-          let fs: String = IrTerm::to_bpl_string (at.fun.as_raw ());
+          let fs: String = IrTerm::to_bpl_string ['m] (at.fun.as_raw ());
           out.append (fs.view ());
         }
         if fun_is_lam { out.append ")"; }
         out.append " ";
         if arg_needs_p { out.append "("; }
         if at.arg.is_set () {
-          let as_: String = IrTerm::to_bpl_string (at.arg.as_raw ());
+          let as_: String = IrTerm::to_bpl_string ['m] (at.arg.as_raw ());
           out.append (as_.view ());
         }
         if arg_needs_p { out.append ")"; }
@@ -595,7 +595,7 @@ impl IrTerm {
         let out: String = if !(at.fun.is_set ()) {
           String::from_view ""
         } else {
-          IrTerm::to_bpl_string (at.fun.as_raw ())
+          IrTerm::to_bpl_string ['m] (at.fun.as_raw ())
         };
         out.append " [";
         let as_: String = ir_type_to_string (&at.arg);
@@ -607,11 +607,11 @@ impl IrTerm {
         let out: String = if !(a.ret.is_set ()) {
           String::from_view ""
         } else {
-          IrTerm::to_bpl_string (a.ret.as_raw ())
+          IrTerm::to_bpl_string ['m] (a.ret.as_raw ())
         };
         out.append " <- ";
         if a.arg.is_set () {
-          let as_: String = IrTerm::to_bpl_string (a.arg.as_raw ());
+          let as_: String = IrTerm::to_bpl_string ['m] (a.arg.as_raw ());
           out.append (as_.view ());
         }
         out
@@ -622,7 +622,7 @@ impl IrTerm {
         let i: i64 = 0;
         let nl: String = String::from_view "\n";
         for i < n {
-          let t: IrTerm = terms.get i;
+          let t: IrTerm 'm = terms.get i;
           let ts: String = IrTerm::to_bpl_string (&t);
           let tlen: i64 = ts.size ();
           let start: i64 = 0;
@@ -664,7 +664,7 @@ impl IrTerm {
         out.append (inj.tag.view ());
         out.append " = ";
         if inj.value.is_set () {
-          let vs: String = IrTerm::to_bpl_string (inj.value.as_raw ());
+          let vs: String = IrTerm::to_bpl_string ['m] (inj.value.as_raw ());
           out.append (vs.view ());
         }
         out.append "}";
@@ -678,7 +678,7 @@ impl IrTerm {
         out.append (at.view ());
         out.append ") -> ";
         if l.body.is_set () {
-          let bs: String = IrTerm::to_bpl_string (l.body.as_raw ());
+          let bs: String = IrTerm::to_bpl_string ['m] (l.body.as_raw ());
           out.append (bs.view ());
         }
         out
@@ -688,13 +688,13 @@ impl IrTerm {
         out.append (lt.var.view ());
         if lt.var_type.has_value () {
           out.append ": ";
-          let vt: IrType = lt.var_type.get_value ();
+          let vt: IrType 'm = lt.var_type.get_value ();
           let vts: String = ir_type_to_string (&vt);
           out.append (vts.view ());
         }
         out.append " = ";
         if lt.value.is_set () {
-          let vs: String = IrTerm::to_bpl_string (lt.value.as_raw ());
+          let vs: String = IrTerm::to_bpl_string ['m] (lt.value.as_raw ());
           out.append (vs.view ());
         }
         out
@@ -702,13 +702,13 @@ impl IrTerm {
       match_t m => {
         let out: String = String::from_view "case ";
         if m.term.is_set () {
-          let ts: String = IrTerm::to_bpl_string (m.term.as_raw ());
+          let ts: String = IrTerm::to_bpl_string ['m] (m.term.as_raw ());
           out.append (ts.view ());
         }
         out.append " {";
         let n: i64 = m.arms.size ();
         if n == 1 {
-          let arm: MatchArm IrTerm = m.arms.get 0;
+          let arm: MatchArm 'm (IrTerm 'm) = m.arms.get 0;
           out.append " ";
           if arm.tag == String::from_view "_" {
             out.append "_ -> ";
@@ -719,7 +719,7 @@ impl IrTerm {
             out.append " -> ";
           }
           if arm.body.is_set () {
-            let bs: String = IrTerm::to_bpl_string (arm.body.as_raw ());
+            let bs: String = IrTerm::to_bpl_string ['m] (arm.body.as_raw ());
             out.append (bs.view ());
           }
           out.append " }";
@@ -729,7 +729,7 @@ impl IrTerm {
           for i < n {
             if i > 0 { out.append "\n"; }
             out.append "    ";
-            let arm: MatchArm IrTerm = m.arms.get i;
+            let arm: MatchArm 'm (IrTerm 'm) = m.arms.get i;
             if arm.tag == String::from_view "_" {
               out.append "_ -> ";
             } else {
@@ -739,7 +739,7 @@ impl IrTerm {
               out.append " -> ";
             }
             if arm.body.is_set () {
-              let bs: String = IrTerm::to_bpl_string (arm.body.as_raw ());
+              let bs: String = IrTerm::to_bpl_string ['m] (arm.body.as_raw ());
               out.append (bs.view ());
             }
             i <- i + 1;
@@ -754,7 +754,7 @@ impl IrTerm {
         let out: String = if !(p.term.is_set ()) {
           String::from_view ""
         } else {
-          IrTerm::to_bpl_string (p.term.as_raw ())
+          IrTerm::to_bpl_string ['m] (p.term.as_raw ())
         };
         out.append ".";
         out.append (p.label.view ());
@@ -763,7 +763,7 @@ impl IrTerm {
       return_t r => {
         let out: String = String::from_view "return ";
         if r.is_set () {
-          let rs: String = IrTerm::to_bpl_string (r.as_raw ());
+          let rs: String = IrTerm::to_bpl_string ['m] (r.as_raw ());
           out.append (rs.view ());
         }
         out
@@ -771,7 +771,7 @@ impl IrTerm {
       loop_t b => {
         let out: String = String::from_view "for ";
         if b.is_set () {
-          let bs: String = IrTerm::to_bpl_string (b.as_raw ());
+          let bs: String = IrTerm::to_bpl_string ['m] (b.as_raw ());
           out.append (bs.view ());
         }
         out
@@ -781,7 +781,7 @@ impl IrTerm {
       try_t e => {
         let out: String = String::from_view "(";
         if e.is_set () {
-          let es: String = IrTerm::to_bpl_string (e.as_raw ());
+          let es: String = IrTerm::to_bpl_string ['m] (e.as_raw ());
           out.append (es.view ());
         }
         out.append ")?";
@@ -794,7 +794,7 @@ impl IrTerm {
         out.append (r.parent.view ());
         out.append " ";
         if r.body.is_set () {
-          let bs: String = IrTerm::to_bpl_string (r.body.as_raw ());
+          let bs: String = IrTerm::to_bpl_string ['m] (r.body.as_raw ());
           out.append (bs.view ());
         }
         out
@@ -805,11 +805,11 @@ impl IrTerm {
         let i: i64 = 0;
         for i < n {
           if i > 0 { out.append ", "; }
-          let lv: LabelValue IrTerm = vals.get i;
+          let lv: LabelValue 'm (IrTerm 'm) = vals.get i;
           out.append (lv.label.view ());
           out.append " = ";
           if lv.value.is_set () {
-            let vs: String = IrTerm::to_bpl_string (lv.value.as_raw ());
+            let vs: String = IrTerm::to_bpl_string ['m] (lv.value.as_raw ());
             out.append (vs.view ());
           }
           i <- i + 1;
@@ -823,7 +823,7 @@ impl IrTerm {
         let i: i64 = 0;
         for i < n {
           if i > 0 { out.append ", "; }
-          let e: IrTerm = elems.get i;
+          let e: IrTerm 'm = elems.get i;
           let es: String = IrTerm::to_bpl_string (&e);
           out.append (es.view ());
           i <- i + 1;
@@ -837,7 +837,7 @@ impl IrTerm {
         out.append (tps.view ());
         out.append ". ";
         if ta.body.is_set () {
-          let bs: String = IrTerm::to_bpl_string (ta.body.as_raw ());
+          let bs: String = IrTerm::to_bpl_string ['m] (ta.body.as_raw ());
           out.append (bs.view ());
         }
         out
@@ -862,7 +862,7 @@ impl IrTerm {
       type_abs _ => true,
       _ => false
     };
-    let t: IrType = self.typ.get_value ();
+    let t: IrType 'm = self.typ.get_value ();
     let type_needs_p: bool = match t.data {
       app_t _ => true,
       forall_t _ => true,
@@ -883,177 +883,177 @@ impl IrTerm {
   }
 }
 
-fn sub_term_ptr(p: &GlobalMutPtr IrTerm, source: &IrType, target: &IrType) -> GlobalMutPtr IrTerm {
+fn sub_term_ptr ['m: Region](reg: RegionHandle 'm, p: &'m.MutPtr (IrTerm 'm), source: &IrType 'm, target: &IrType 'm) -> 'm.MutPtr (IrTerm 'm) {
   if !(p.is_set ()) {
     *p
   } else {
-    Global::alloc [IrTerm] (ir_substitute_type_in_term (p.as_raw (), source, target))
+    reg.alloc (ir_substitute_type_in_term (reg, p.as_raw (), source, target))
   }
 }
 
-pub fn ir_substitute_type_in_term(term: &IrTerm, source: &IrType, target: &IrType) -> IrTerm {
-  let new_typ: Optional IrType = if term.typ.has_value () {
-    let t: IrType = term.typ.get_value ();
-    Optional::make_optional [IrType] (ir_substitute_type (&t, source, target))
+pub fn ir_substitute_type_in_term ['m: Region](reg: RegionHandle 'm, term: &IrTerm 'm, source: &IrType 'm, target: &IrType 'm) -> IrTerm 'm {
+  let new_typ: Optional (IrType 'm) = if term.typ.has_value () {
+    let t: IrType 'm = term.typ.get_value ();
+    Optional::make_optional [IrType 'm] (ir_substitute_type (reg, &t, source, target))
   } else {
-    Optional::none [IrType] ()
+    Optional::none [IrType 'm] ()
   };
-  let new_data: IrTermData IrTerm = match term.data {
+  let new_data: IrTermData 'm (IrTerm 'm) = match term.data {
     app_term at => variant {
-      (IrTermData IrTerm) app_term = struct {
-        fun = sub_term_ptr (&at.fun, source, target),
-        arg = sub_term_ptr (&at.arg, source, target)
+      (IrTermData 'm (IrTerm 'm)) app_term = struct {
+        fun = sub_term_ptr (reg, &at.fun, source, target),
+        arg = sub_term_ptr (reg, &at.arg, source, target)
       }
     },
     app_type at => variant {
-      (IrTermData IrTerm) app_type = struct {
-        fun = sub_term_ptr (&at.fun, source, target),
-        arg = ir_substitute_type (&at.arg, source, target)
+      (IrTermData 'm (IrTerm 'm)) app_type = struct {
+        fun = sub_term_ptr (reg, &at.fun, source, target),
+        arg = ir_substitute_type (reg, &at.arg, source, target)
       }
     },
     assign a => variant {
-      (IrTermData IrTerm) assign = struct {
-        arg = sub_term_ptr (&a.arg, source, target),
-        ret = sub_term_ptr (&a.ret, source, target)
+      (IrTermData 'm (IrTerm 'm)) assign = struct {
+        arg = sub_term_ptr (reg, &a.arg, source, target),
+        ret = sub_term_ptr (reg, &a.ret, source, target)
       }
     },
     block terms => {
-      let out: Vector IrTerm = Vector::mk [IrTerm] ();
+      let out: Vector (IrTerm 'm) = Vector::mk [IrTerm 'm] ();
       let n: i64 = terms.size ();
       let i: i64 = 0;
       for i < n {
-        let t: IrTerm = terms.get i;
-        out.push_back (ir_substitute_type_in_term (&t, source, target));
+        let t: IrTerm 'm = terms.get i;
+        out.push_back (ir_substitute_type_in_term (reg, &t, source, target));
         i <- i + 1;
       }
-      variant { (IrTermData IrTerm) block = out }
+      variant { (IrTermData 'm (IrTerm 'm)) block = out }
     },
     injection inj => variant {
-      (IrTermData IrTerm) injection = struct {
-        variant_type = ir_substitute_type (&inj.variant_type, source, target),
+      (IrTermData 'm (IrTerm 'm)) injection = struct {
+        variant_type = ir_substitute_type (reg, &inj.variant_type, source, target),
         tag = inj.tag,
-        value = sub_term_ptr (&inj.value, source, target),
+        value = sub_term_ptr (reg, &inj.value, source, target),
         tag_index = inj.tag_index
       }
     },
     lambda l => variant {
-      (IrTermData IrTerm) lambda = struct {
+      (IrTermData 'm (IrTerm 'm)) lambda = struct {
         arg = struct {
           id = l.arg.id,
-          typ = ir_substitute_type (&l.arg.typ, source, target)
+          typ = ir_substitute_type (reg, &l.arg.typ, source, target)
         },
-        body = sub_term_ptr (&l.body, source, target)
+        body = sub_term_ptr (reg, &l.body, source, target)
       }
     },
     let_t lt => {
-      let new_vt: Optional IrType = if lt.var_type.has_value () {
-        let vt: IrType = lt.var_type.get_value ();
-        Optional::make_optional [IrType] (ir_substitute_type (&vt, source, target))
+      let new_vt: Optional (IrType 'm) = if lt.var_type.has_value () {
+        let vt: IrType 'm = lt.var_type.get_value ();
+        Optional::make_optional [IrType 'm] (ir_substitute_type (reg, &vt, source, target))
       } else {
-        Optional::none [IrType] ()
+        Optional::none [IrType 'm] ()
       };
       variant {
-        (IrTermData IrTerm) let_t = struct {
+        (IrTermData 'm (IrTerm 'm)) let_t = struct {
           var = lt.var,
           var_type = new_vt,
-          value = sub_term_ptr (&lt.value, source, target)
+          value = sub_term_ptr (reg, &lt.value, source, target)
         }
       }
     },
     match_t m => {
-      let new_arms: Vector (MatchArm IrTerm) = Vector::mk [MatchArm IrTerm] ();
+      let new_arms: Vector (MatchArm 'm (IrTerm 'm)) = Vector::mk [MatchArm 'm (IrTerm 'm)] ();
       let n: i64 = m.arms.size ();
       let i: i64 = 0;
       for i < n {
-        let arm: MatchArm IrTerm = m.arms.get i;
+        let arm: MatchArm 'm (IrTerm 'm) = m.arms.get i;
         new_arms.push_back (struct {
           tag = arm.tag,
           arg = arm.arg,
-          body = sub_term_ptr (&arm.body, source, target),
+          body = sub_term_ptr (reg, &arm.body, source, target),
           index = arm.index
         });
         i <- i + 1;
       }
       variant {
-        (IrTermData IrTerm) match_t = struct {
-          term = sub_term_ptr (&m.term, source, target),
+        (IrTermData 'm (IrTerm 'm)) match_t = struct {
+          term = sub_term_ptr (reg, &m.term, source, target),
           arms = new_arms
         }
       }
     },
     projection p => {
-      let new_rt: Optional IrType = if p.reduced_type.has_value () {
-        let rt: IrType = p.reduced_type.get_value ();
-        Optional::make_optional [IrType] (ir_substitute_type (&rt, source, target))
+      let new_rt: Optional (IrType 'm) = if p.reduced_type.has_value () {
+        let rt: IrType 'm = p.reduced_type.get_value ();
+        Optional::make_optional [IrType 'm] (ir_substitute_type (reg, &rt, source, target))
       } else {
-        Optional::none [IrType] ()
+        Optional::none [IrType 'm] ()
       };
       variant {
-        (IrTermData IrTerm) projection = struct {
-          term = sub_term_ptr (&p.term, source, target),
+        (IrTermData 'm (IrTerm 'm)) projection = struct {
+          term = sub_term_ptr (reg, &p.term, source, target),
           label = p.label,
           reduced_type = new_rt
         }
       }
     },
     return_t r => variant {
-      (IrTermData IrTerm) return_t = sub_term_ptr (&r, source, target)
+      (IrTermData 'm (IrTerm 'm)) return_t = sub_term_ptr (reg, &r, source, target)
     },
     try_t e => variant {
-      (IrTermData IrTerm) try_t = sub_term_ptr (&e, source, target)
+      (IrTermData 'm (IrTerm 'm)) try_t = sub_term_ptr (reg, &e, source, target)
     },
     loop_t b => variant {
-      (IrTermData IrTerm) loop_t = sub_term_ptr (&b, source, target)
+      (IrTermData 'm (IrTerm 'm)) loop_t = sub_term_ptr (reg, &b, source, target)
     },
     region_t r => variant {
-      (IrTermData IrTerm) region_t = struct {
+      (IrTermData 'm (IrTerm 'm)) region_t = struct {
         name = r.name,
         parent = r.parent,
-        body = sub_term_ptr (&r.body, source, target)
+        body = sub_term_ptr (reg, &r.body, source, target)
       }
     },
     struct_t vals => {
-      let new_vals: Vector (LabelValue IrTerm) = Vector::mk [LabelValue IrTerm] ();
+      let new_vals: Vector (LabelValue 'm (IrTerm 'm)) = Vector::mk [LabelValue 'm (IrTerm 'm)] ();
       let n: i64 = vals.size ();
       let i: i64 = 0;
       for i < n {
-        let lv: LabelValue IrTerm = vals.get i;
+        let lv: LabelValue 'm (IrTerm 'm) = vals.get i;
         new_vals.push_back (struct {
           label = lv.label,
-          value = sub_term_ptr (&lv.value, source, target)
+          value = sub_term_ptr (reg, &lv.value, source, target)
         });
         i <- i + 1;
       }
-      variant { (IrTermData IrTerm) struct_t = new_vals }
+      variant { (IrTermData 'm (IrTerm 'm)) struct_t = new_vals }
     },
     tuple_t elems => {
-      let out: Vector IrTerm = Vector::mk [IrTerm] ();
+      let out: Vector (IrTerm 'm) = Vector::mk [IrTerm 'm] ();
       let n: i64 = elems.size ();
       let i: i64 = 0;
       for i < n {
-        let e: IrTerm = elems.get i;
-        out.push_back (ir_substitute_type_in_term (&e, source, target));
+        let e: IrTerm 'm = elems.get i;
+        out.push_back (ir_substitute_type_in_term (reg, &e, source, target));
         i <- i + 1;
       }
-      variant { (IrTermData IrTerm) tuple_t = out }
+      variant { (IrTermData 'm (IrTerm 'm)) tuple_t = out }
     },
     type_abs ta => {
-      let new_bounds: Vector IrType = Vector::mk [IrType] ();
+      let new_bounds: Vector (IrType 'm) = Vector::mk [IrType 'm] ();
       let n: i64 = ta.param.bounds.size ();
       let i: i64 = 0;
       for i < n {
-        let b: IrType = ta.param.bounds.get i;
-        new_bounds.push_back (ir_substitute_type (&b, source, target));
+        let b: IrType 'm = ta.param.bounds.get i;
+        new_bounds.push_back (ir_substitute_type (reg, &b, source, target));
         i <- i + 1;
       }
       variant {
-        (IrTermData IrTerm) type_abs = struct {
+        (IrTermData 'm (IrTerm 'm)) type_abs = struct {
           param = struct {
             var = ta.param.var,
             kind = ta.param.kind,
             bounds = new_bounds
           },
-          body = sub_term_ptr (&ta.body, source, target)
+          body = sub_term_ptr (reg, &ta.body, source, target)
         }
       }
     },

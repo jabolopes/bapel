@@ -8,17 +8,17 @@ imports {
 }
 
 
-scope ['r: Region] {
-pub fn lookup_mu_alias_name(ctx: &Context 'r, mu_type: &IrType) -> Optional String {
+scope ['m: Region, 'r: Region] {
+pub fn lookup_mu_alias_name(ctx: &Context 'm 'r, mu_type: &IrType 'm) -> Optional String {
   match mu_type.data {
     mu_t _ => {
-      let mu_v: &Vector AliasBindData = ctx.mu_aliases.as_raw ();
+      let mu_v: &Vector (AliasBindData 'm) = ctx.mu_aliases.as_raw ();
       let empty_vars: Set String = Set::mk [String] ();
       let idx: i64 = mu_v.size () - 1;
       for idx >= 0 {
-        let ad: AliasBindData = mu_v.get idx;
-        let empty_subs: Map String IrType = Map::mk [String, IrType] ();
-        if ts_match_type (&(ad.typ), mu_type, &empty_vars, &empty_subs) {
+        let ad: AliasBindData 'm = mu_v.get idx;
+        let empty_subs: Map String (IrType 'm) = Map::mk [String, IrType 'm] ();
+        if ts_match_type (ctx.mod_reg, &(ad.typ), mu_type, &empty_vars, &empty_subs) {
           return Optional::make_optional [String] ad.name;
         }
         idx <- idx - 1;
@@ -29,17 +29,17 @@ pub fn lookup_mu_alias_name(ctx: &Context 'r, mu_type: &IrType) -> Optional Stri
   }
 }
 
-pub fn satisfies_bound(ctx: &Context 'r, self_type: &IrType, bound: &IrType) -> Optional String {
+pub fn satisfies_bound(ctx: &Context 'm 'r, self_type: &IrType 'm, bound: &IrType 'm) -> Optional String {
   match self_type.data {
     var_t v => {
-      let opt_tp: Optional TypeParamBindData = ctx.lookup_type_param (&v);
+      let opt_tp: Optional (TypeParamBindData 'm) = ctx.lookup_type_param (&v);
       if opt_tp.has_value () {
-        let tp: TypeParamBindData = opt_tp.get_value ();
+        let tp: TypeParamBindData 'm = opt_tp.get_value ();
         let n: i64 = tp.bounds.size ();
         let i: i64 = 0;
         let matched: bool = false;
         for i < n && !matched {
-          let b: IrType = tp.bounds.get i;
+          let b: IrType 'm = tp.bounds.get i;
           if b.equals bound {
             matched <- true;
           }
@@ -53,15 +53,15 @@ pub fn satisfies_bound(ctx: &Context 'r, self_type: &IrType, bound: &IrType) -> 
     _ => ()
   }
 
-  let opt_impl: Optional TraitImplBindData = ctx.lookup_trait_impl (bound, self_type);
+  let opt_impl: Optional (TraitImplBindData 'm) = ctx.lookup_trait_impl (bound, self_type);
   if opt_impl.has_value () {
     return Optional::none [String] ();
   }
 
   let opt_alias: Optional String = lookup_mu_alias_name (ctx, self_type);
   if opt_alias.has_value () {
-    let alias_type: IrType = IrType::new_name (opt_alias.get_value ());
-    let opt_impl2: Optional TraitImplBindData = ctx.lookup_trait_impl (bound, &alias_type);
+    let alias_type: IrType 'm = IrType::new_name (opt_alias.get_value ());
+    let opt_impl2: Optional (TraitImplBindData 'm) = ctx.lookup_trait_impl (bound, &alias_type);
     if opt_impl2.has_value () {
       return Optional::none [String] ();
     }
@@ -76,12 +76,12 @@ pub fn satisfies_bound(ctx: &Context 'r, self_type: &IrType, bound: &IrType) -> 
   Optional::make_optional [String] err
 }
 
-pub fn satisfies_bounds(ctx: &Context 'r, self_type: &IrType, bounds: &Vector IrType) -> Optional String {
+pub fn satisfies_bounds(ctx: &Context 'm 'r, self_type: &IrType 'm, bounds: &Vector (IrType 'm)) -> Optional String {
   let n: i64 = bounds.size ();
   let i: i64 = 0;
   let err: Optional String = Optional::none [String] ();
   for i < n && !(err.has_value ()) {
-    let b: IrType = bounds.get i;
+    let b: IrType 'm = bounds.get i;
     err <- satisfies_bound (ctx, self_type, &b);
     i <- i + 1;
   }
@@ -90,17 +90,17 @@ pub fn satisfies_bounds(ctx: &Context 'r, self_type: &IrType, bounds: &Vector Ir
 
 }
 
-type TypePair = struct {
-  left: IrType,
-  right: IrType
+type TypePair ['m: Region] = struct {
+  left: IrType 'm,
+  right: IrType 'm
 }
 
-fn is_assumed(assumed: &Vector TypePair, left: &IrType, right: &IrType) -> bool {
+fn is_assumed ['m: Region](assumed: &Vector (TypePair 'm), left: &IrType 'm, right: &IrType 'm) -> bool {
   let n: i64 = assumed.size ();
   let i: i64 = 0;
   let found: bool = false;
   for i < n && !found {
-    let pair: TypePair = assumed.get i;
+    let pair: TypePair 'm = assumed.get i;
     if pair.left.equals left && pair.right.equals right {
       found <- true;
     }
@@ -109,17 +109,17 @@ fn is_assumed(assumed: &Vector TypePair, left: &IrType, right: &IrType) -> bool 
   found
 }
 
-fn extract_region_ptr(t: &IrType) -> (i64, String, IrType) {
+fn extract_region_ptr ['m: Region](t: &IrType 'm) -> (i64, String, IrType 'm) {
   let empty: String = String::from_view "";
-  let unit_t: IrType = IrType::new_unit ();
+  let unit_t: IrType 'm = IrType::new_unit ();
   match t.data {
     app_t outer => {
-      let inner: &IrType = outer.fun.as_raw ();
-      let elem: IrType = *(outer.arg.as_raw ());
+      let inner: &IrType 'm = outer.fun.as_raw ();
+      let elem: IrType 'm = *(outer.arg.as_raw ());
       match inner.data {
         app_t inner_app => {
-          let ctor: &IrType = inner_app.fun.as_raw ();
-          let reg: &IrType = inner_app.arg.as_raw ();
+          let ctor: &IrType 'm = inner_app.fun.as_raw ();
+          let reg: &IrType 'm = inner_app.arg.as_raw ();
           let kind_id: i64 = match ctor.data {
             name_t cn => {
               if cn.view () == "RegionPtr" { 1 }
@@ -144,19 +144,19 @@ fn extract_region_ptr(t: &IrType) -> (i64, String, IrType) {
   }
 }
 
-scope ['r: Region] {
+scope ['m: Region, 'r: Region] {
 fn subtype_check_impl(
-  ctx: &Context 'r,
-  left_in: &IrType,
-  right_in: &IrType,
-  assumed: &Vector TypePair
+  ctx: &Context 'm 'r,
+  left_in: &IrType 'm,
+  right_in: &IrType 'm,
+  assumed: &Vector (TypePair 'm)
 ) -> Result () String {
   if left_in.equals right_in {
     return Result::ok [(), String] ();
   }
 
-  let left: IrType = reduce_whnf (ctx, left_in);
-  let right: IrType = reduce_whnf (ctx, right_in);
+  let left: IrType 'm = reduce_whnf (ctx, left_in);
+  let right: IrType 'm = reduce_whnf (ctx, right_in);
 
   if left.equals (&right) {
     return Result::ok [(), String] ();
@@ -171,19 +171,19 @@ fn subtype_check_impl(
       match right.data {
         mu_t _ => {
           assumed.push_back (struct { left = left, right = right });
-          let res: (Context 'r, TypeParam IrType, IrType) = ctx.add_fresh_type (&right);
-          let new_ctx: Context 'r = res.0;
-          let tvar: TypeParam IrType = res.1;
-          let right_body: IrType = res.2;
-          let fresh_v: IrType = IrType::new_var tvar.var;
-          let left_body: IrType = IrType::substitute_var (lm.body.as_raw (), &(lm.var), &fresh_v);
+          let res: (Context 'm 'r, TypeParam 'm (IrType 'm), IrType 'm) = ctx.add_fresh_type (&right);
+          let new_ctx: Context 'm 'r = res.0;
+          let tvar: TypeParam 'm (IrType 'm) = res.1;
+          let right_body: IrType 'm = res.2;
+          let fresh_v: IrType 'm = IrType::new_var tvar.var;
+          let left_body: IrType 'm = IrType::substitute_var (lm.body.as_raw (), ctx.mod_reg, &(lm.var), &fresh_v);
           let r: Result () String = subtype_check_impl (&new_ctx, &left_body, &right_body, assumed);
           assumed.pop_back ();
           return r;
         },
         _ => {
           assumed.push_back (struct { left = left, right = right });
-          let unfolded: IrType = unfold_mu_type (&left);
+          let unfolded: IrType 'm = unfold_mu_type (ctx.mod_reg, &left);
           let r: Result () String = subtype_check_impl (ctx, &unfolded, &right, assumed);
           assumed.pop_back ();
           return r;
@@ -196,7 +196,7 @@ fn subtype_check_impl(
   match right.data {
     mu_t _ => {
       assumed.push_back (struct { left = left, right = right });
-      let unfolded: IrType = unfold_mu_type (&right);
+      let unfolded: IrType 'm = unfold_mu_type (ctx.mod_reg, &right);
       let r: Result () String = subtype_check_impl (ctx, &left, &unfolded, assumed);
       assumed.pop_back ();
       return r;
@@ -208,8 +208,8 @@ fn subtype_check_impl(
   // - RegionPtr r T is covariant in r (outlives) and T
   // - RegionMutPtr r T downgrades to RegionPtr r T (covariant in r and T)
   // - RegionMutPtr r T is invariant in r and T
-  let lp: (i64, String, IrType) = extract_region_ptr (&left);
-  let rp: (i64, String, IrType) = extract_region_ptr (&right);
+  let lp: (i64, String, IrType 'm) = extract_region_ptr (&left);
+  let rp: (i64, String, IrType 'm) = extract_region_ptr (&right);
   if lp.0 != 0 && rp.0 != 0 {
     if rp.0 == 1 {
       // Expected RegionPtr; actual (left) is RegionPtr or RegionMutPtr.
@@ -287,23 +287,23 @@ fn subtype_check_impl(
     },
     forall_t lf => match right.data {
       forall_t _ => {
-        let res: (Context 'r, TypeParam IrType, IrType) = ctx.add_fresh_forall_unique (&right);
-        let new_ctx: Context 'r = res.0;
-        let tvar: TypeParam IrType = res.1;
-        let right_body: IrType = res.2;
-        let fresh_v: IrType = IrType::new_var tvar.var;
+        let res: (Context 'm 'r, TypeParam 'm (IrType 'm), IrType 'm) = ctx.add_fresh_forall_unique (&right);
+        let new_ctx: Context 'm 'r = res.0;
+        let tvar: TypeParam 'm (IrType 'm) = res.1;
+        let right_body: IrType 'm = res.2;
+        let fresh_v: IrType 'm = IrType::new_var tvar.var;
 
         let lbn: i64 = lf.param.bounds.size ();
         let rbn: i64 = tvar.bounds.size ();
         let bounds_ok: bool = true;
         let i: i64 = 0;
         for i < lbn && bounds_ok {
-          let lb_raw: IrType = lf.param.bounds.get i;
-          let lb: IrType = lb_raw.substitute_var (&(lf.param.var), &fresh_v);
+          let lb_raw: IrType 'm = lf.param.bounds.get i;
+          let lb: IrType 'm = lb_raw.substitute_var (ctx.mod_reg, &(lf.param.var), &fresh_v);
           let found: bool = false;
           let j: i64 = 0;
           for j < rbn && !found {
-            let rb: IrType = tvar.bounds.get j;
+            let rb: IrType 'm = tvar.bounds.get j;
             if lb.equals (&rb) {
               found <- true;
             }
@@ -318,19 +318,19 @@ fn subtype_check_impl(
           return Result::err [(), String] (String::from_view "bounds mismatch: right bounds do not satisfy left bounds");
         }
 
-        let left_body: IrType = IrType::substitute_var (lf.body.as_raw (), &(lf.param.var), &fresh_v);
+        let left_body: IrType 'm = IrType::substitute_var (lf.body.as_raw (), ctx.mod_reg, &(lf.param.var), &fresh_v);
         return subtype_check_impl (&new_ctx, &left_body, &right_body, assumed);
       },
       _ => ()
     },
     lambda_t ll => match right.data {
       lambda_t _ => {
-        let res: (Context 'r, TypeParam IrType, IrType) = ctx.add_fresh_type (&right);
-        let new_ctx: Context 'r = res.0;
-        let tvar: TypeParam IrType = res.1;
-        let right_body: IrType = res.2;
-        let fresh_v: IrType = IrType::new_var tvar.var;
-        let left_body: IrType = IrType::substitute_var (ll.body.as_raw (), &(ll.var), &fresh_v);
+        let res: (Context 'm 'r, TypeParam 'm (IrType 'm), IrType 'm) = ctx.add_fresh_type (&right);
+        let new_ctx: Context 'm 'r = res.0;
+        let tvar: TypeParam 'm (IrType 'm) = res.1;
+        let right_body: IrType 'm = res.2;
+        let fresh_v: IrType 'm = IrType::new_var tvar.var;
+        let left_body: IrType 'm = IrType::substitute_var (ll.body.as_raw (), ctx.mod_reg, &(ll.var), &fresh_v);
         return subtype_check_impl (&new_ctx, &left_body, &right_body, assumed);
       },
       _ => ()
@@ -357,8 +357,8 @@ fn subtype_check_impl(
         }
         let i: i64 = 0;
         for i < ln {
-          let a: NamedType IrType = lf.get i;
-          let b: NamedType IrType = rf.get i;
+          let a: NamedType 'm (IrType 'm) = lf.get i;
+          let b: NamedType 'm (IrType 'm) = rf.get i;
           if a.id != b.id {
             let msg: String = String::from_view "field name mismatch: ";
             msg.append (a.id.view ());
@@ -388,8 +388,8 @@ fn subtype_check_impl(
         }
         let i: i64 = 0;
         for i < ln {
-          let a: IrType = le.get i;
-          let b: IrType = re.get i;
+          let a: IrType 'm = le.get i;
+          let b: IrType 'm = re.get i;
           subtype_check_impl (ctx, &a, &b, assumed)?;
           i <- i + 1;
         }
@@ -412,8 +412,8 @@ fn subtype_check_impl(
         }
         let i: i64 = 0;
         for i < ln {
-          let a: NamedType IrType = lt.get i;
-          let b: NamedType IrType = rt.get i;
+          let a: NamedType 'm (IrType 'm) = lt.get i;
+          let b: NamedType 'm (IrType 'm) = rt.get i;
           if a.id != b.id {
             let msg: String = String::from_view "tag name mismatch: ";
             msg.append (a.id.view ());
@@ -454,12 +454,12 @@ fn subtype_check_impl(
   Result::err [(), String] err
 }
 
-fn subtype_res(ctx: &Context 'r, left: &IrType, right: &IrType) -> Result () String {
+fn subtype_res(ctx: &Context 'm 'r, left: &IrType 'm, right: &IrType 'm) -> Result () String {
   let e1: Optional String = is_wellformed_type (ctx, left);
   if e1.has_value () { return Result::err [(), String] (e1.get_value ()); }
   let e2: Optional String = is_wellformed_type (ctx, right);
   if e2.has_value () { return Result::err [(), String] (e2.get_value ()); }
-  let assumed: Vector TypePair = Vector::mk [TypePair] ();
+  let assumed: Vector (TypePair 'm) = Vector::mk [TypePair 'm] ();
   match subtype_check_impl (ctx, left, right, &assumed) {
     ok _ => Result::ok [(), String] (),
     err msg => {
@@ -474,7 +474,7 @@ fn subtype_res(ctx: &Context 'r, left: &IrType, right: &IrType) -> Result () Str
   }
 }
 
-pub fn subtype(ctx: &Context 'r, left: &IrType, right: &IrType) -> Optional String {
+pub fn subtype(ctx: &Context 'm 'r, left: &IrType 'm, right: &IrType 'm) -> Optional String {
   match subtype_res (ctx, left, right) {
     ok _ => Optional::none [String] (),
     err msg => Optional::make_optional [String] msg

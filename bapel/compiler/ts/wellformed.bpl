@@ -26,8 +26,8 @@ fn has_duplicate_strings(ids: &Vector String) -> bool {
   dup
 }
 
-scope ['r: Region] {
-fn is_wellformed_type_res(ctx: &Context 'r, t: &IrType) -> Result () String {
+scope ['m: Region, 'r: Region] {
+fn is_wellformed_type_res(ctx: &Context 'm 'r, t: &IrType 'm) -> Result () String {
   match t.data {
     app_t a => {
       is_wellformed_type_res (ctx, a.fun.as_raw ())?;
@@ -36,9 +36,9 @@ fn is_wellformed_type_res(ctx: &Context 'r, t: &IrType) -> Result () String {
     array_t arr => is_wellformed_type_res (ctx, arr.elem.as_raw ()),
     exist_var_t _ => Result::ok [(), String] (),
     forall_t _ => {
-      let res: (Context 'r, TypeParam IrType, IrType) = ctx.add_fresh_type t;
-      let new_ctx: Context 'r = res.0;
-      let body: IrType = res.2;
+      let res: (Context 'm 'r, TypeParam 'm (IrType 'm), IrType 'm) = ctx.add_fresh_type t;
+      let new_ctx: Context 'm 'r = res.0;
+      let body: IrType 'm = res.2;
       is_wellformed_type_res (&new_ctx, &body)
     },
     fun_t f => {
@@ -46,16 +46,16 @@ fn is_wellformed_type_res(ctx: &Context 'r, t: &IrType) -> Result () String {
       is_wellformed_type_res (ctx, f.ret.as_raw ())
     },
     lambda_t _ => {
-      let res: (Context 'r, TypeParam IrType, IrType) = ctx.add_fresh_type t;
-      let new_ctx: Context 'r = res.0;
-      let body: IrType = res.2;
+      let res: (Context 'm 'r, TypeParam 'm (IrType 'm), IrType 'm) = ctx.add_fresh_type t;
+      let new_ctx: Context 'm 'r = res.0;
+      let body: IrType 'm = res.2;
       is_wellformed_type_res (&new_ctx, &body)
     },
     mu_t m => {
       if !(m.kind.is_type_kind ()) {
         return Result::err [(), String] (String::from_view "recursive mu type must have kind *");
       }
-      let body_ptr: &IrType = m.body.as_raw ();
+      let body_ptr: &IrType 'm = m.body.as_raw ();
       match body_ptr.data {
         var_t v => {
           if v == m.var {
@@ -67,9 +67,9 @@ fn is_wellformed_type_res(ctx: &Context 'r, t: &IrType) -> Result () String {
         },
         _ => ()
       }
-      let res: (Context 'r, TypeParam IrType, IrType) = ctx.add_fresh_type t;
-      let new_ctx: Context 'r = res.0;
-      let body: IrType = res.2;
+      let res: (Context 'm 'r, TypeParam 'm (IrType 'm), IrType 'm) = ctx.add_fresh_type t;
+      let new_ctx: Context 'm 'r = res.0;
+      let body: IrType 'm = res.2;
       is_wellformed_type_res (&new_ctx, &body)
     },
     name_t name => {
@@ -86,7 +86,7 @@ fn is_wellformed_type_res(ctx: &Context 'r, t: &IrType) -> Result () String {
       let n: i64 = fields.size ();
       let i: i64 = 0;
       for i < n {
-        let f: NamedType IrType = fields.get i;
+        let f: NamedType 'm (IrType 'm) = fields.get i;
         ids.push_back f.id;
         i <- i + 1;
       }
@@ -99,7 +99,7 @@ fn is_wellformed_type_res(ctx: &Context 'r, t: &IrType) -> Result () String {
       }
       let j: i64 = 0;
       for j < n {
-        let f: NamedType IrType = fields.get j;
+        let f: NamedType 'm (IrType 'm) = fields.get j;
         is_wellformed_type_res (ctx, f.typ.as_raw ())?;
         j <- j + 1;
       }
@@ -109,7 +109,7 @@ fn is_wellformed_type_res(ctx: &Context 'r, t: &IrType) -> Result () String {
       let n: i64 = elems.size ();
       let i: i64 = 0;
       for i < n {
-        let elem: IrType = elems.get i;
+        let elem: IrType 'm = elems.get i;
         is_wellformed_type_res (ctx, &elem)?;
         i <- i + 1;
       }
@@ -120,7 +120,7 @@ fn is_wellformed_type_res(ctx: &Context 'r, t: &IrType) -> Result () String {
       let n: i64 = tags.size ();
       let i: i64 = 0;
       for i < n {
-        let tag: NamedType IrType = tags.get i;
+        let tag: NamedType 'm (IrType 'm) = tags.get i;
         ids.push_back tag.id;
         i <- i + 1;
       }
@@ -133,7 +133,7 @@ fn is_wellformed_type_res(ctx: &Context 'r, t: &IrType) -> Result () String {
       }
       let j: i64 = 0;
       for j < n {
-        let tag: NamedType IrType = tags.get j;
+        let tag: NamedType 'm (IrType 'm) = tags.get j;
         is_wellformed_type_res (ctx, tag.typ.as_raw ())?;
         j <- j + 1;
       }
@@ -152,14 +152,14 @@ fn is_wellformed_type_res(ctx: &Context 'r, t: &IrType) -> Result () String {
   }
 }
 
-pub fn is_wellformed_type(ctx: &Context 'r, t: &IrType) -> Optional String {
+pub fn is_wellformed_type(ctx: &Context 'm 'r, t: &IrType 'm) -> Optional String {
   match is_wellformed_type_res (ctx, t) {
     ok _ => Optional::none [String] (),
     err msg => Optional::make_optional [String] msg
   }
 }
 
-fn is_wellformed_decl_res(ctx: &Context 'r, d: &IrDecl) -> Result () String {
+fn is_wellformed_decl_res(ctx: &Context 'm 'r, d: &IrDecl 'm) -> Result () String {
   match d.data {
     alias_decl ad => is_wellformed_type_res (ctx, &(ad.typ)),
     name_decl _ => Result::ok [(), String] (),
@@ -169,7 +169,7 @@ fn is_wellformed_decl_res(ctx: &Context 'r, d: &IrDecl) -> Result () String {
       let tn: i64 = td.type_params.size ();
       let ti: i64 = 0;
       for ti < tn {
-        let tp: TypeParam IrType = td.type_params.get ti;
+        let tp: TypeParam 'm (IrType 'm) = td.type_params.get ti;
         tp_ids.push_back tp.var;
         ti <- ti + 1;
       }
@@ -183,7 +183,7 @@ fn is_wellformed_decl_res(ctx: &Context 'r, d: &IrDecl) -> Result () String {
       let mn: i64 = td.methods.size ();
       let mi: i64 = 0;
       for mi < mn {
-        let m: IrSignature = td.methods.get mi;
+        let m: IrSignature 'm = td.methods.get mi;
         m_ids.push_back m.id;
         mi <- mi + 1;
       }
@@ -193,21 +193,21 @@ fn is_wellformed_decl_res(ctx: &Context 'r, d: &IrDecl) -> Result () String {
         err.append "\" contains duplicate methods";
         return Result::err [(), String] err;
       }
-      let trait_ctx: Context 'r = ctx.enter_scope ();
+      let trait_ctx: Context 'm 'r = ctx.enter_scope ();
       trait_ctx <- trait_ctx.add_tvar (String::from_view "Self");
       let ti2: i64 = 0;
       for ti2 < tn {
-        let tp: TypeParam IrType = td.type_params.get ti2;
+        let tp: TypeParam 'm (IrType 'm) = td.type_params.get ti2;
         trait_ctx <- trait_ctx.add_bind_unchecked (Binding::new_type_param (tp.var, tp.kind, tp.bounds));
         ti2 <- ti2 + 1;
       }
       let mi2: i64 = 0;
       for mi2 < mn {
-        let m: IrSignature = td.methods.get mi2;
+        let m: IrSignature 'm = td.methods.get mi2;
         let an: i64 = m.args.size ();
         let ai: i64 = 0;
         for ai < an {
-          let a: FunctionArg = m.args.get ai;
+          let a: FunctionArg 'm = m.args.get ai;
           is_wellformed_type_res (&trait_ctx, &(a.typ))?;
           ai <- ai + 1;
         }
@@ -220,7 +220,7 @@ fn is_wellformed_decl_res(ctx: &Context 'r, d: &IrDecl) -> Result () String {
   }
 }
 
-pub fn is_wellformed_decl(ctx: &Context 'r, d: &IrDecl) -> Optional String {
+pub fn is_wellformed_decl(ctx: &Context 'm 'r, d: &IrDecl 'm) -> Optional String {
   match is_wellformed_decl_res (ctx, d) {
     ok _ => Optional::none [String] (),
     err msg => Optional::make_optional [String] msg

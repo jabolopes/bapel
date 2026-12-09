@@ -21,7 +21,7 @@ inline bool typecheck_module(TypecheckOptions options, ir::IrModule* mod, ir::Ir
       options.skip_term_typechecker,
       options.skip_undefined_term_checks,
   };
-  auto [opt_err, typed] = ::typecheck_module(bpl_opts, mod);
+  auto [opt_err, typed] = ::typecheck_module(bapel::global_ctx().region, bpl_opts, mod);
   if (opt_err.has_value()) {
     err = *opt_err;
     return false;

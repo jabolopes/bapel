@@ -7,9 +7,9 @@ imports {
   bapel.compiler.ir
 }
 
-pub type AnonymousType = struct {
-  name_type: IrType,
-  alias_decl: IrDecl
+pub type AnonymousType ['m: Region] = struct {
+  name_type: IrType 'm,
+  alias_decl: IrDecl 'm
 }
 
 pub fn to_header_path(module_id: &ModuleID) -> String {
@@ -87,7 +87,7 @@ pub fn is_operator(id: &String) -> bool {
   false
 }
 
-pub fn is_cpp_statement(term: &IrTerm) -> bool {
+pub fn is_cpp_statement ['m: Region](term: &IrTerm 'm) -> bool {
   match term.data {
     assign _ => true,
     block _ => true,
@@ -99,7 +99,7 @@ pub fn is_cpp_statement(term: &IrTerm) -> bool {
     break_t _ => true,
     continue_t _ => true,
     app_term at => {
-      let fun_term: &IrTerm = at.fun.as_raw ();
+      let fun_term: &IrTerm 'm = at.fun.as_raw ();
       match fun_term.data {
         var_t v => {
           let sv: StringView = v.view ();
@@ -108,7 +108,7 @@ pub fn is_cpp_statement(term: &IrTerm) -> bool {
           false
         },
         app_type ap => {
-          let inner: &IrTerm = ap.fun.as_raw ();
+          let inner: &IrTerm 'm = ap.fun.as_raw ();
           match inner.data {
             var_t v => {
               let sv: StringView = v.view ();

@@ -24,14 +24,14 @@ inline bool print_module_to_file(const ir::IrTypedModule& mod, ::PrinterMode mod
   std::ofstream f(filename);
   if (!f.is_open()) return false;
   ir::IrTypedModule mod_copy = mod;
-  f << ::print_module_to_string(&mod_copy, mode);
+  f << ::print_module_to_string(bapel::global_ctx().region, &mod_copy, mode);
   f.close();
   format_file(filename);
   return true;
 }
 
 inline bool compile_ir_module_direct(ir::IrTypedModule mod, const std::string& output_base) {
-  mod = ::record_anonymous_types_from_module(&mod);
+  mod = ::record_anonymous_types_from_module(bapel::global_ctx().region, &mod);
 
   std::string base = output_base;
   auto dot = base.rfind('.');

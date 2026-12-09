@@ -2,11 +2,12 @@ implements bapel.compiler.comp
 
 imports {
   bapel.core
+  bapel.region
   bapel.stl
   bapel.compiler.ir
 }
 
-pub fn filter_exported_decls(decls: &Vector IrDecl) -> Vector IrDecl {
+pub fn filter_exported_decls ['m: Region](decls: &Vector (IrDecl 'm)) -> Vector (IrDecl 'm) {
   let exported_types: Map String bool = Map::mk [String, bool] ();
   exported_types.insert (String::from_view "Ptr", true);
   exported_types.insert (String::from_view "StringView", true);
@@ -14,7 +15,7 @@ pub fn filter_exported_decls(decls: &Vector IrDecl) -> Vector IrDecl {
   let n: i64 = decls.size ();
   let i: i64 = 0;
   for i < n {
-    let d: IrDecl = decls.get i;
+    let d: IrDecl 'm = decls.get i;
     if d.export_flag {
       match d.data {
         name_decl _ => { exported_types.insert (d.id (), true); },
@@ -25,10 +26,10 @@ pub fn filter_exported_decls(decls: &Vector IrDecl) -> Vector IrDecl {
     i <- i + 1;
   }
 
-  let out: Vector IrDecl = Vector::mk [IrDecl] ();
+  let out: Vector (IrDecl 'm) = Vector::mk [IrDecl 'm] ();
   let j: i64 = 0;
   for j < n {
-    let d: IrDecl = decls.get j;
+    let d: IrDecl 'm = decls.get j;
     let keep: bool = match d.data {
       impl_decl im => {
         let head_name: String = im.type_name.base_name ();
@@ -61,7 +62,7 @@ pub fn clean_imports(imps: &Vector IrImport) -> Vector IrImport {
   out
 }
 
-pub fn sort_resolved_imports(imps: &Vector IrResolvedImport) -> Vector IrResolvedImport {
+pub fn sort_resolved_imports ['m: Region](imps: &Vector IrResolvedImport) -> Vector IrResolvedImport {
   let res: Vector IrResolvedImport = *imps;
   let n: i64 = res.size ();
   let i: i64 = 1;
@@ -84,23 +85,23 @@ pub fn sort_resolved_imports(imps: &Vector IrResolvedImport) -> Vector IrResolve
   res
 }
 
-pub fn prepare_file_decls(f: &IrFile) -> (Optional String, IrFile) {
-  let decls: Vector IrDecl = f.decls;
+pub fn prepare_file_decls ['m: Region](mod_reg: RegionHandle 'm, f: &IrFile 'm) -> (Optional String, IrFile 'm) {
+  let decls: Vector (IrDecl 'm) = f.decls;
   let fn_n: i64 = f.functions.size ();
   let fi: i64 = 0;
   for fi < fn_n {
-    let fn_val: IrFunction = f.functions.get fi;
-    decls.push_back (fn_val.to_decl ());
+    let fn_val: IrFunction 'm = f.functions.get fi;
+    decls.push_back (fn_val.to_decl mod_reg);
     fi <- fi + 1;
   }
   let cleaned_imps: Vector IrImport = clean_imports (&(f.file_imports));
-  let cleaned_tis: Vector IrTraitImpl = clean_trait_impls (&(f.trait_impls));
-  let synth_tis: Vector IrTraitImpl = comp_synthesize_variant_constructors (&decls, &cleaned_tis);
-  let fin_res: (Optional String, Vector IrDecl) = finalize_decls (&decls);
+  let cleaned_tis: Vector (IrTraitImpl 'm) = clean_trait_impls (&(f.trait_impls));
+  let synth_tis: Vector (IrTraitImpl 'm) = comp_synthesize_variant_constructors (mod_reg, &decls, &cleaned_tis);
+  let fin_res: (Optional String, Vector (IrDecl 'm)) = finalize_decls (&decls);
   if fin_res.0.has_value () {
     return (fin_res.0, *f);
   }
-  let out_f: IrFile = *f;
+  let out_f: IrFile 'm = *f;
   out_f.file_imports <- cleaned_imps;
   out_f.decls <- fin_res.1;
   out_f.trait_impls <- synth_tis;

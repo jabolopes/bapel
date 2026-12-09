@@ -7,7 +7,7 @@ imports {
   bapel.compiler.ir
 }
 
-fn open_namespace(p: &CppPrinter, id: &String) -> (bool, String) {
+fn open_namespace ['m: Region](p: &CppPrinter 'm, id: &String) -> (bool, String) {
   let sep: String = String::from_view "::";
   let pos: i64 = id.rfind (&sep);
   if pos < 0 {
@@ -21,7 +21,7 @@ fn open_namespace(p: &CppPrinter, id: &String) -> (bool, String) {
   (true, base_id)
 }
 
-fn close_namespace(p: &CppPrinter, opened: bool) -> () {
+fn close_namespace ['m: Region](p: &CppPrinter 'm, opened: bool) -> () {
   if opened {
     p.write " }";
   }
@@ -49,9 +49,9 @@ fn is_mode_source(mode: &PrinterMode) -> bool {
   }
 }
 
-fn non_region_lambda_vars(typ: &IrType) -> Vector String {
+fn non_region_lambda_vars ['m: Region](typ: &IrType 'm) -> Vector String {
   let out: Vector String = Vector::mk [String] ();
-  let cur: IrType = *typ;
+  let cur: IrType 'm = *typ;
   let running: bool = true;
   for running {
     match cur.data {
@@ -67,7 +67,7 @@ fn non_region_lambda_vars(typ: &IrType) -> Vector String {
   out
 }
 
-pub fn print_alias_decl(p: &CppPrinter, id: &String, typ: &IrType, tvars: &Vector String) -> () {
+pub fn print_alias_decl ['m: Region](p: &CppPrinter 'm, id: &String, typ: &IrType 'm, tvars: &Vector String) -> () {
   match typ.data {
     lambda_t _ => {
       let lvars: Vector String = non_region_lambda_vars typ;
@@ -84,7 +84,7 @@ pub fn print_alias_decl(p: &CppPrinter, id: &String, typ: &IrType, tvars: &Vecto
         }
         p.write "> ";
       }
-      let body: IrType = typ.lambda_body ();
+      let body: IrType 'm = typ.lambda_body ();
       print_alias_decl (p, id, &body, &lvars);
     },
     mu_t m => {
@@ -130,7 +130,7 @@ pub fn print_alias_decl(p: &CppPrinter, id: &String, typ: &IrType, tvars: &Vecto
       let n: i64 = fields.size ();
       let i: i64 = 0;
       for i < n {
-        let f: NamedType IrType = fields.get i;
+        let f: NamedType 'm (IrType 'm) = fields.get i;
         print_type (p, f.typ.as_raw ());
         p.write " ";
         p.write_str (&(f.id));
@@ -161,7 +161,7 @@ pub fn print_alias_decl(p: &CppPrinter, id: &String, typ: &IrType, tvars: &Vecto
       let n: i64 = tags.size ();
       let i: i64 = 0;
       for i < n {
-        let tag: NamedType IrType = tags.get i;
+        let tag: NamedType 'm (IrType 'm) = tags.get i;
         p.write ", (";
         let tid: String = p.to_id (&(tag.id));
         p.write_str (&tid);
@@ -179,18 +179,18 @@ pub fn print_alias_decl(p: &CppPrinter, id: &String, typ: &IrType, tvars: &Vecto
   }
 }
 
-pub fn print_trait_decl(p: &CppPrinter, d: &IrDecl) -> () {
+pub fn print_trait_decl ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
   match d.data {
     trait_decl td => {
       let tname: String = trait_cpp_name (&(td.id));
       let ns_res: (bool, String) = open_namespace (p, &tname);
       let base_id: String = ns_res.1;
       p.write "template <typename Self";
-      let tps: Vector (TypeParam IrType) = td.type_params;
+      let tps: Vector (TypeParam 'm (IrType 'm)) = td.type_params;
       let n: i64 = tps.size ();
       let i: i64 = 0;
       for i < n {
-        let tp: TypeParam IrType = tps.get i;
+        let tp: TypeParam 'm (IrType 'm) = tps.get i;
         p.write ", typename ";
         p.write_str (&(tp.var));
         i <- i + 1;
@@ -204,7 +204,7 @@ pub fn print_trait_decl(p: &CppPrinter, d: &IrDecl) -> () {
   }
 }
 
-pub fn print_decl(p: &CppPrinter, d: &IrDecl) -> () {
+pub fn print_decl ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
   let m: PrinterMode = p.mode;
   if is_mode_source (&m) { return (); }
   if is_mode_public (&m) && !(d.export_flag) { return (); }
@@ -247,14 +247,14 @@ pub fn print_decl(p: &CppPrinter, d: &IrDecl) -> () {
     },
     term_decl td => {
       if p.has_function (&(td.id)) { return (); }
-      let typ: IrType = td.typ;
+      let typ: IrType 'm = td.typ;
       match typ.data {
         forall_t _ => {
           let ns_res: (bool, String) = open_namespace (p, &(td.id));
           let base_id: String = ns_res.1;
-          let tvars: Vector (TypeParam IrType) = typ.forall_type_params ();
+          let tvars: Vector (TypeParam 'm (IrType 'm)) = typ.forall_type_params ();
           print_template_params (p, &tvars, false);
-          let inner_decl: IrDecl = IrDecl::new_term (base_id, typ.forall_body (), d.export_flag, d.pos);
+          let inner_decl: IrDecl 'm = IrDecl::new_term (base_id, typ.forall_body (), d.export_flag, d.pos);
           print_decl (p, &inner_decl);
           close_namespace (p, ns_res.0);
         },
@@ -346,7 +346,7 @@ pub fn print_decl(p: &CppPrinter, d: &IrDecl) -> () {
   ()
 }
 
-pub fn print_type_def(p: &CppPrinter, d: &IrDecl) -> () {
+pub fn print_type_def ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
   let m: PrinterMode = p.mode;
   if is_mode_source (&m) { return (); }
   if is_mode_public (&m) && !(d.export_flag) { return (); }
@@ -354,7 +354,7 @@ pub fn print_type_def(p: &CppPrinter, d: &IrDecl) -> () {
 
   match d.data {
     name_decl nd => {
-      let nt: IrType = IrType::new_name nd.id;
+      let nt: IrType 'm = IrType::new_name nd.id;
       print_type (p, &nt);
       p.write ";\n";
     },
@@ -383,10 +383,10 @@ pub fn print_type_def(p: &CppPrinter, d: &IrDecl) -> () {
   }
 }
 
-pub fn print_function_signature(p: &CppPrinter, f: &IrFunction) -> () {
+pub fn print_function_signature ['m: Region](p: &CppPrinter 'm, f: &IrFunction 'm) -> () {
   let ns_res: (bool, String) = open_namespace (p, &(f.id));
   let base_id: String = ns_res.1;
-  let tps: Vector (TypeParam IrType) = f.type_params;
+  let tps: Vector (TypeParam 'm (IrType 'm)) = f.type_params;
   print_template_params (p, &tps, false);
   let old_pos: Position = p.position;
   p.position <- variant { Position bind_position = () };
@@ -395,12 +395,12 @@ pub fn print_function_signature(p: &CppPrinter, f: &IrFunction) -> () {
   p.write " ";
   p.write_str (&base_id);
   p.write "(";
-  let args: Vector FunctionArg = f.args;
+  let args: Vector (FunctionArg 'm) = f.args;
   let n: i64 = args.size ();
   let i: i64 = 0;
   for i < n {
     if i > 0 { p.write ", "; }
-    let a: FunctionArg = args.get i;
+    let a: FunctionArg 'm = args.get i;
     print_type (p, &(a.typ));
     p.write " ";
     p.write_str (&(a.id));
@@ -410,15 +410,15 @@ pub fn print_function_signature(p: &CppPrinter, f: &IrFunction) -> () {
   close_namespace (p, ns_res.0);
 }
 
-fn is_unit_type(t: &IrType) -> bool {
+fn is_unit_type ['m: Region](t: &IrType 'm) -> bool {
   match t.data {
     tuple_t elems => elems.size () == 0,
     _ => false
   }
 }
 
-fn print_function_body(p: &CppPrinter, body: &IrTerm, ret_type: &IrType) -> () {
-  let hoisted: IrTerm = hoist_function_body body;
+fn print_function_body ['m: Region](p: &CppPrinter 'm, body: &IrTerm 'm, ret_type: &IrType 'm) -> () {
+  let hoisted: IrTerm 'm = hoist_function_body (p.mod_reg, body);
   let old_last: bool = p.last_term;
   p.last_term <- true;
   if is_unit_type ret_type {
@@ -429,7 +429,7 @@ fn print_function_body(p: &CppPrinter, body: &IrTerm, ret_type: &IrType) -> () {
         let i: i64 = 0;
         let needs_unit_ret: bool = n == 0;
         for i < n {
-          let t: IrTerm = terms.get i;
+          let t: IrTerm 'm = terms.get i;
           if i + 1 == n {
             print_term (p, &t);
             p.write ";\n";
@@ -459,10 +459,10 @@ fn print_function_body(p: &CppPrinter, body: &IrTerm, ret_type: &IrType) -> () {
   ()
 }
 
-pub fn print_function_full(p: &CppPrinter, f: &IrFunction) -> () {
+pub fn print_function_full ['m: Region](p: &CppPrinter 'm, f: &IrFunction 'm) -> () {
   let ns_res: (bool, String) = open_namespace (p, &(f.id));
   let base_id: String = ns_res.1;
-  let tps: Vector (TypeParam IrType) = f.type_params;
+  let tps: Vector (TypeParam 'm (IrType 'm)) = f.type_params;
   print_template_params (p, &tps, true);
   let old_pos: Position = p.position;
   p.position <- variant { Position bind_position = () };
@@ -471,12 +471,12 @@ pub fn print_function_full(p: &CppPrinter, f: &IrFunction) -> () {
   p.write " ";
   p.write_str (&base_id);
   p.write "(";
-  let args: Vector FunctionArg = f.args;
+  let args: Vector (FunctionArg 'm) = f.args;
   let n: i64 = args.size ();
   let i: i64 = 0;
   for i < n {
     if i > 0 { p.write ", "; }
-    let a: FunctionArg = args.get i;
+    let a: FunctionArg 'm = args.get i;
     print_type (p, &(a.typ));
     p.write " ";
     p.write_str (&(a.id));
@@ -488,12 +488,12 @@ pub fn print_function_full(p: &CppPrinter, f: &IrFunction) -> () {
   close_namespace (p, ns_res.0);
 }
 
-fn print_impl_methods(p: &CppPrinter, methods: &Vector IrFunction) -> () {
+fn print_impl_methods ['m: Region](p: &CppPrinter 'm, methods: &Vector (IrFunction 'm)) -> () {
   let mn: i64 = methods.size ();
   let mi: i64 = 0;
   for mi < mn {
-    let m: IrFunction = methods.get mi;
-    let mtps: Vector (TypeParam IrType) = m.type_params;
+    let m: IrFunction 'm = methods.get mi;
+    let mtps: Vector (TypeParam 'm (IrType 'm)) = m.type_params;
     print_template_params (p, &mtps, false);
     p.write "  static inline ";
     let old_pos: Position = p.position;
@@ -503,12 +503,12 @@ fn print_impl_methods(p: &CppPrinter, methods: &Vector IrFunction) -> () {
     p.write " ";
     p.write_str (&(m.id));
     p.write "(";
-    let margs: Vector FunctionArg = m.args;
+    let margs: Vector (FunctionArg 'm) = m.args;
     let an: i64 = margs.size ();
     let ai: i64 = 0;
     for ai < an {
       if ai > 0 { p.write ", "; }
-      let a: FunctionArg = margs.get ai;
+      let a: FunctionArg 'm = margs.get ai;
       print_type (p, &(a.typ));
       p.write " ";
       p.write_str (&(a.id));
@@ -522,13 +522,13 @@ fn print_impl_methods(p: &CppPrinter, methods: &Vector IrFunction) -> () {
   ()
 }
 
-pub fn print_trait_impl(p: &CppPrinter, ti: &IrTraitImpl) -> () {
+pub fn print_trait_impl ['m: Region](p: &CppPrinter 'm, ti: &IrTraitImpl 'm) -> () {
   let exported: bool = false;
   let base_name: String = ti.type_name.base_name ();
   if !(base_name.empty ()) {
-    let opt_d: Optional IrDecl = p.find_decl (&base_name);
+    let opt_d: Optional (IrDecl 'm) = p.find_decl (&base_name);
     if opt_d.has_value () {
-      let d: IrDecl = opt_d.get_value ();
+      let d: IrDecl 'm = opt_d.get_value ();
       exported <- d.export_flag;
     }
   }
@@ -538,19 +538,19 @@ pub fn print_trait_impl(p: &CppPrinter, ti: &IrTraitImpl) -> () {
   if is_mode_public (&m) && !exported { return (); }
   if is_mode_private (&m) && exported { return (); }
 
-  let tps_raw: Vector (TypeParam IrType) = ti.type_params;
-  let tps: Vector (TypeParam IrType) = Vector::mk [TypeParam IrType] ();
+  let tps_raw: Vector (TypeParam 'm (IrType 'm)) = ti.type_params;
+  let tps: Vector (TypeParam 'm (IrType 'm)) = Vector::mk [TypeParam 'm (IrType 'm)] ();
   let raw_n: i64 = tps_raw.size ();
   let ri: i64 = 0;
   for ri < raw_n {
-    let tp: TypeParam IrType = tps_raw.get ri;
+    let tp: TypeParam 'm (IrType 'm) = tps_raw.get ri;
     if !(tp.kind.is_region_kind ()) {
       tps.push_back tp;
     }
     ri <- ri + 1;
   }
   let tn: i64 = tps.size ();
-  let methods: Vector IrFunction = ti.methods;
+  let methods: Vector (IrFunction 'm) = ti.methods;
 
   match ti.case_val {
     inherent_impl _ => {
@@ -562,7 +562,7 @@ pub fn print_trait_impl(p: &CppPrinter, ti: &IrTraitImpl) -> () {
         let i: i64 = 0;
         for i < tn {
           if i > 0 { p.write ", "; }
-          let tp: TypeParam IrType = tps.get i;
+          let tp: TypeParam 'm (IrType 'm) = tps.get i;
           p.write "typename ";
           p.write_str (&(tp.var));
           i <- i + 1;
@@ -588,7 +588,7 @@ pub fn print_trait_impl(p: &CppPrinter, ti: &IrTraitImpl) -> () {
         let i: i64 = 0;
         for i < tn {
           if i > 0 { p.write ", "; }
-          let tp: TypeParam IrType = tps.get i;
+          let tp: TypeParam 'm (IrType 'm) = tps.get i;
           p.write "typename ";
           p.write_str (&(tp.var));
           i <- i + 1;
@@ -603,12 +603,12 @@ pub fn print_trait_impl(p: &CppPrinter, ti: &IrTraitImpl) -> () {
       let old_pos: Position = p.position;
       p.position <- variant { Position bind_position = () };
       print_type (p, &(ti.type_name));
-      let targs: Vector IrType = ti.trait_type.app_args ();
+      let targs: Vector (IrType 'm) = ti.trait_type.app_args ();
       let an: i64 = targs.size ();
       let ai: i64 = 0;
       for ai < an {
         p.write ", ";
-        let a: IrType = targs.get ai;
+        let a: IrType 'm = targs.get ai;
         print_type (p, &a);
         ai <- ai + 1;
       }
@@ -622,8 +622,8 @@ pub fn print_trait_impl(p: &CppPrinter, ti: &IrTraitImpl) -> () {
   ()
 }
 
-pub fn print_module_top(p: &CppPrinter) -> () {
-  let mod_ref: &IrTypedModule = p.mod;
+pub fn print_module_top ['m: Region](p: &CppPrinter 'm) -> () {
+  let mod_ref: &IrTypedModule 'm = p.mod;
   match p.mode {
     mode_public_header _ => {
       p.write "#pragma once\n\n#include <array>\n#include <cstdlib>\n#include <cmath>\n#include <functional>\n#include <optional>\n#include <string>\n#include <tuple>\n#include <variant>\n#include <vector>\n\n#include \"bapel/core_variant.h\"\n\n";
@@ -648,10 +648,10 @@ pub fn print_module_top(p: &CppPrinter) -> () {
   ()
 }
 
-pub fn print_imports(p: &CppPrinter) -> () {
+pub fn print_imports ['m: Region](p: &CppPrinter 'm) -> () {
   let m: PrinterMode = p.mode;
   if is_mode_public (&m) || is_mode_source (&m) {
-    let mod_ref: &IrTypedModule = p.mod;
+    let mod_ref: &IrTypedModule 'm = p.mod;
     let imps: Vector IrResolvedImport = mod_ref.mod_imports;
     p.write "\n";
     let n: i64 = imps.size ();
@@ -669,10 +669,10 @@ pub fn print_imports(p: &CppPrinter) -> () {
   ()
 }
 
-pub fn print_impls(p: &CppPrinter) -> () {
+pub fn print_impls ['m: Region](p: &CppPrinter 'm) -> () {
   let m: PrinterMode = p.mode;
   if !is_mode_public (&m) { return (); }
-  let mod_ref: &IrTypedModule = p.mod;
+  let mod_ref: &IrTypedModule 'm = p.mod;
   let mod_impls: Vector IrImpl = mod_ref.mod_impls;
   let dot_h: String = String::from_view ".h";
   p.write "\n";
@@ -691,11 +691,11 @@ pub fn print_impls(p: &CppPrinter) -> () {
   p.write "\n";
 }
 
-pub fn print_decls(p: &CppPrinter, decls: &Vector IrDecl) -> () {
+pub fn print_decls ['m: Region](p: &CppPrinter 'm, decls: &Vector (IrDecl 'm)) -> () {
   let n: i64 = decls.size ();
   let i: i64 = 0;
   for i < n {
-    let d: IrDecl = decls.get i;
+    let d: IrDecl 'm = decls.get i;
     match d.data {
       alias_decl ad => {
         if ad.typ.is_mu_alias () {
@@ -708,7 +708,7 @@ pub fn print_decls(p: &CppPrinter, decls: &Vector IrDecl) -> () {
   }
   let j: i64 = 0;
   for j < n {
-    let d: IrDecl = decls.get j;
+    let d: IrDecl 'm = decls.get j;
     match d.data {
       alias_decl _ => print_type_def (p, &d),
       _ => print_decl (p, &d)
@@ -718,11 +718,11 @@ pub fn print_decls(p: &CppPrinter, decls: &Vector IrDecl) -> () {
   ()
 }
 
-fn has_non_region_type_params(tps: &Vector (TypeParam IrType)) -> bool {
+fn has_non_region_type_params ['m: Region](tps: &Vector (TypeParam 'm (IrType 'm))) -> bool {
   let n: i64 = tps.size ();
   let i: i64 = 0;
   for i < n {
-    let tp: TypeParam IrType = tps.get i;
+    let tp: TypeParam 'm (IrType 'm) = tps.get i;
     if !(tp.kind.is_region_kind ()) {
       return true;
     }
@@ -731,23 +731,23 @@ fn has_non_region_type_params(tps: &Vector (TypeParam IrType)) -> bool {
   false
 }
 
-pub fn print_module_content(p: &CppPrinter) -> () {
-  let mod_ref: &IrTypedModule = p.mod;
+pub fn print_module_content ['m: Region](p: &CppPrinter 'm) -> () {
+  let mod_ref: &IrTypedModule 'm = p.mod;
   print_module_top p;
   print_impls p;
   print_imports p;
 
-  let decls: Vector IrDecl = mod_ref.decls;
+  let decls: Vector (IrDecl 'm) = mod_ref.decls;
   print_decls (p, &decls);
 
   let m: PrinterMode = p.mode;
-  let fns: Vector IrFunction = mod_ref.functions;
+  let fns: Vector (IrFunction 'm) = mod_ref.functions;
   let fn_len: i64 = fns.size ();
 
   if is_mode_public (&m) || is_mode_private (&m) {
     let i: i64 = 0;
     for i < fn_len {
-      let f: IrFunction = fns.get i;
+      let f: IrFunction 'm = fns.get i;
       let is_pub: bool = f.export_flag;
       if (is_mode_public (&m) && is_pub) || (is_mode_private (&m) && !is_pub) {
         print_function_signature (p, &f);
@@ -756,9 +756,9 @@ pub fn print_module_content(p: &CppPrinter) -> () {
     }
     let j: i64 = 0;
     for j < fn_len {
-      let f: IrFunction = fns.get j;
+      let f: IrFunction 'm = fns.get j;
       let is_pub: bool = f.export_flag;
-      let f_tps: Vector (TypeParam IrType) = f.type_params;
+      let f_tps: Vector (TypeParam 'm (IrType 'm)) = f.type_params;
       let is_template: bool = has_non_region_type_params (&f_tps);
       if is_template && ((is_mode_public (&m) && is_pub) || (is_mode_private (&m) && !is_pub)) {
         print_function_full (p, &f);
@@ -768,8 +768,8 @@ pub fn print_module_content(p: &CppPrinter) -> () {
   } else if is_mode_source (&m) {
     let i: i64 = 0;
     for i < fn_len {
-      let f: IrFunction = fns.get i;
-      let f_tps: Vector (TypeParam IrType) = f.type_params;
+      let f: IrFunction 'm = fns.get i;
+      let f_tps: Vector (TypeParam 'm (IrType 'm)) = f.type_params;
       if !has_non_region_type_params (&f_tps) {
         print_function_full (p, &f);
       }
@@ -778,19 +778,19 @@ pub fn print_module_content(p: &CppPrinter) -> () {
     return ();
   }
 
-  let tis: Vector IrTraitImpl = mod_ref.trait_impls;
+  let tis: Vector (IrTraitImpl 'm) = mod_ref.trait_impls;
   let tin: i64 = tis.size ();
   let ti: i64 = 0;
   for ti < tin {
-    let impl_item: IrTraitImpl = tis.get ti;
+    let impl_item: IrTraitImpl 'm = tis.get ti;
     print_trait_impl (p, &impl_item);
     ti <- ti + 1;
   }
   ()
 }
 
-pub fn print_module_to_string(mod_in: &IrTypedModule, mode: PrinterMode) -> String {
-  let p: CppPrinter = CppPrinter::mk (mode, mod_in);
+pub fn print_module_to_string ['m: Region](mod_reg: RegionHandle 'm, mod_in: &IrTypedModule 'm, mode: PrinterMode) -> String {
+  let p: CppPrinter 'm = CppPrinter::mk (mod_reg, mode, mod_in);
   print_module_content (&p);
   p.out
 }

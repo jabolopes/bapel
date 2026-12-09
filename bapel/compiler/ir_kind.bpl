@@ -6,29 +6,29 @@ imports {
   bapel.stl
 }
 
-pub type IrKind = variant {
+pub type IrKind ['m: Region] = variant {
   type_kind (),
   region_kind (),
   arrow_kind struct {
-    left: GlobalPtr IrKind,
-    right: GlobalPtr IrKind
+    left: 'm.Ptr (IrKind 'm),
+    right: 'm.Ptr (IrKind 'm)
   }
 }
 
-impl IrKind {
-  fn new_type() -> IrKind {
-    variant { IrKind type_kind = () }
+impl ['m: Region] IrKind 'm {
+  fn new_type() -> IrKind 'm {
+    variant { (IrKind 'm) type_kind = () }
   }
 
-  fn new_region() -> IrKind {
-    variant { IrKind region_kind = () }
+  fn new_region() -> IrKind 'm {
+    variant { (IrKind 'm) region_kind = () }
   }
 
-  fn new_arrow(l: IrKind, r: IrKind) -> IrKind {
-    let lp: GlobalMutPtr IrKind = Global::alloc [IrKind] l;
-    let rp: GlobalMutPtr IrKind = Global::alloc [IrKind] r;
+  fn new_arrow(reg: RegionHandle 'm, l: IrKind 'm, r: IrKind 'm) -> IrKind 'm {
+    let lp: 'm.MutPtr (IrKind 'm) = reg.alloc l;
+    let rp: 'm.MutPtr (IrKind 'm) = reg.alloc r;
     variant {
-      IrKind arrow_kind = struct {
+      (IrKind 'm) arrow_kind = struct {
         left = lp.as_ptr (),
         right = rp.as_ptr ()
       }
@@ -56,8 +56,8 @@ impl IrKind {
     }
   }
 
-  fn equals(a: &Self, b: &IrKind) -> bool {
-    ir_kind_equals (a, b)
+  fn equals(a: &Self, b: &IrKind 'm) -> bool {
+    ir_kind_equals ['m] (a, b)
   }
 
   fn to_string(k: &Self) -> String {
@@ -66,8 +66,8 @@ impl IrKind {
       region_kind _ => String::from_view "Region",
       arrow_kind a => {
         let s: String = String::from_view "";
-        let lk: IrKind = a.left.get ();
-        let rk: IrKind = a.right.get ();
+        let lk: IrKind 'm = a.left.get ();
+        let rk: IrKind 'm = a.right.get ();
         if lk.is_arrow_kind () {
           s.append "(";
           let ls: String = lk.to_string ();
@@ -91,8 +91,8 @@ impl IrKind {
       region_kind _ => String::from_view "Region",
       arrow_kind a => {
         let s: String = String::from_view "";
-        let lk: IrKind = a.left.get ();
-        let rk: IrKind = a.right.get ();
+        let lk: IrKind 'm = a.left.get ();
+        let rk: IrKind 'm = a.right.get ();
         if lk.is_arrow_kind () {
           s.append "(";
           let ls: String = lk.to_bpl_string ();
@@ -111,7 +111,7 @@ impl IrKind {
   }
 }
 
-pub fn ir_kind_equals(a: &IrKind, b: &IrKind) -> bool {
+pub fn ir_kind_equals ['m: Region](a: &IrKind 'm, b: &IrKind 'm) -> bool {
   match *a {
     type_kind u => match *b {
       type_kind v => true,
@@ -123,11 +123,11 @@ pub fn ir_kind_equals(a: &IrKind, b: &IrKind) -> bool {
     },
     arrow_kind ka => match *b {
       arrow_kind kb => {
-        let kal: IrKind = ka.left.get ();
-        let kbl: IrKind = kb.left.get ();
-        let kar: IrKind = ka.right.get ();
-        let kbr: IrKind = kb.right.get ();
-        ir_kind_equals (&kal, &kbl) && ir_kind_equals (&kar, &kbr)
+        let kal: IrKind 'm = ka.left.get ();
+        let kbl: IrKind 'm = kb.left.get ();
+        let kar: IrKind 'm = ka.right.get ();
+        let kbr: IrKind 'm = kb.right.get ();
+        ir_kind_equals ['m] (&kal, &kbl) && ir_kind_equals ['m] (&kar, &kbr)
       },
       _ => false
     }

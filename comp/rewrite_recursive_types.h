@@ -10,7 +10,7 @@
 namespace comp {
 
 inline bool rewrite_self_recursive_decls(std::vector<ir::IrDecl>& decls, std::string& err) {
-  auto res = ::rewrite_self_recursive_decls(&decls);
+  auto res = ::rewrite_self_recursive_decls(bapel::global_ctx().region, &decls);
   if (std::get<0>(res).has_value()) {
     err = *std::get<0>(res);
     return false;
@@ -20,7 +20,7 @@ inline bool rewrite_self_recursive_decls(std::vector<ir::IrDecl>& decls, std::st
 }
 
 inline bool rewrite_self_recursive_module(ir::IrModule& mod, std::string& err) {
-  auto res = ::rewrite_self_recursive_module(&mod);
+  auto res = ::rewrite_self_recursive_module(bapel::global_ctx().region, &mod);
   if (std::get<0>(res).has_value()) {
     err = *std::get<0>(res);
     return false;
