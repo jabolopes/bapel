@@ -47,6 +47,9 @@ inline bool compile_ir_module_direct(ir::IrTypedModule mod, const std::string& o
 
 // @bpl: pub codegen::compile_module: (&comp::Session, String, String) -> i64
 inline int64_t compile_module(comp::Session* session, const std::string& base_file, const std::string& output_base) {
+  bapel::ArenaRegion mod_arena(session->querier.session_region()->alloc);
+  bapel::RegionScope mod_scope(&mod_arena.region);
+
   comp::TypecheckOptions options;
 
   ir::IrTypedModule mod;
@@ -90,6 +93,9 @@ inline std::tuple<int64_t, std::string> run(comp::Session* session, const std::v
   if (input_file.empty()) {
     return {1, "Usage: typechecker [-format=flat] <input_file>\n"};
   }
+
+  bapel::ArenaRegion mod_arena(session->querier.session_region()->alloc);
+  bapel::RegionScope mod_scope(&mod_arena.region);
 
   comp::TypecheckOptions options;
 

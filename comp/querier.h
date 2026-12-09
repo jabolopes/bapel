@@ -104,7 +104,16 @@ inline bool query_source_file(const std::string& filename, SourceFileQuery& out_
 class Querier {
  public:
   Querier() = default;
-  explicit Querier(ModuleFinder finder) : finder_(std::move(finder)) {}
+  explicit Querier(ModuleFinder finder)
+      : finder_(std::move(finder)),
+        session_arena_(std::make_shared<bapel::ArenaRegion>()) {}
+
+  bapel::Region* session_region() const {
+    if (!session_arena_) {
+      session_arena_ = std::make_shared<bapel::ArenaRegion>();
+    }
+    return &session_arena_->region;
+  }
 
   ir::Filename base_source_filename(const ir::ModuleID& module_id) const {
     return finder_.base_source_filename(module_id);
@@ -120,6 +129,8 @@ class Querier {
       out_query = it->second;
       return true;
     }
+
+    bapel::RegionScope session_scope(session_region());
 
     ir::Filename base_fn = finder_.base_source_filename(module_id);
     if (base_fn.value.empty()) {
@@ -170,6 +181,7 @@ class Querier {
  private:
   ModuleFinder finder_;
   mutable std::map<std::string, ModuleQuery> cached_modules_;
+  mutable std::shared_ptr<bapel::ArenaRegion> session_arena_;
 };
 
 } // namespace comp

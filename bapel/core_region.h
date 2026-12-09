@@ -303,6 +303,27 @@ inline Context& global_ctx() {
   return c;
 }
 
+struct ArenaRegion {
+  std::pmr::monotonic_buffer_resource arena;
+  Region region;
+
+  explicit ArenaRegion(std::pmr::memory_resource* upstream = global_region().alloc)
+      : arena(upstream), region(&arena) {}
+  ArenaRegion(const ArenaRegion&) = delete;
+  ArenaRegion& operator=(const ArenaRegion&) = delete;
+};
+
+struct RegionScope {
+  Region* prev;
+
+  explicit RegionScope(Region* r) : prev(global_ctx().region) {
+    global_ctx().region = r;
+  }
+  ~RegionScope() { global_ctx().region = prev; }
+  RegionScope(const RegionScope&) = delete;
+  RegionScope& operator=(const RegionScope&) = delete;
+};
+
 }  // namespace bapel
 
 // @bpl: pub type GlobalPtr ['a]
