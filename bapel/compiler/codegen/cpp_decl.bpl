@@ -792,5 +792,6 @@ pub fn print_module_content ['m: Region](p: &CppPrinter 'm) -> () {
 pub fn print_module_to_string ['m: Region](mod_reg: RegionHandle 'm, mod_in: &IrTypedModule 'm, mode: PrinterMode) -> String {
   let p: CppPrinter 'm = CppPrinter::mk (mod_reg, mode, mod_in);
   print_module_content (&p);
-  p.out
+  let sb: &StringBuilder 'm = p.out.as_raw ();
+  sb.to_string ()
 }

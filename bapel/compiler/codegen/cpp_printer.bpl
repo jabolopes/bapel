@@ -9,7 +9,7 @@ imports {
 
 pub type CppPrinter ['m: Region] = struct {
   mod_reg: RegionHandle 'm,
-  out: String,
+  out: 'm.MutPtr (StringBuilder 'm),
   mode: PrinterMode,
   idgen: i64,
   position: Position,
@@ -177,7 +177,7 @@ impl ['m: Region] CppPrinter 'm {
   fn mk(mod_reg: RegionHandle 'm, mode: PrinterMode, mod: &IrTypedModule 'm) -> Self {
     struct {
       mod_reg = mod_reg,
-      out = String::from_view "",
+      out = mod_reg.alloc (StringBuilder::mk ['m] mod_reg),
       mode = mode,
       idgen = 0,
       position = variant { Position type_position = () },
@@ -191,11 +191,15 @@ impl ['m: Region] CppPrinter 'm {
   }
 
   fn write(self: &Self, s: StringView) -> () {
-    self.out.append s;
+    let sb: &StringBuilder 'm = self.out.as_raw ();
+    sb.append s;
+    ()
   }
 
   fn write_str(self: &Self, s: &String) -> () {
-    self.out.append (s.view ());
+    let sb: &StringBuilder 'm = self.out.as_raw ();
+    sb.append (s.view ());
+    ()
   }
 
   fn gen_id(self: &Self) -> String {

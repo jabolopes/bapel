@@ -509,7 +509,9 @@ pub fn sfinae_constraint ['m: Region](p: &CppPrinter 'm, vk_var: &String, bound:
     let temp: CppPrinter 'm = CppPrinter::mk (p.mod_reg, p.mode, p.mod);
     let a: IrType 'm = args.get ai;
     print_type (&temp, &a);
-    out.append (temp.out.view ());
+    let sb: &StringBuilder 'm = temp.out.as_raw ();
+    let ts: String = sb.to_string ();
+    out.append (ts.view ());
     ai <- ai + 1;
   }
   out.append ">) > 0)";
