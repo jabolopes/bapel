@@ -188,10 +188,46 @@ fn unify_impl(
 ) -> Result () String {
   if state.is_assigned left {
     let sol: IrType 'm = state.get_solution left;
+    let rsol: IrType 'm = state.solve_type right;
+    let lp: (i64, String, IrType 'm) = extract_region_ptr (&sol);
+    let rp: (i64, String, IrType 'm) = extract_region_ptr (&rsol);
+    if lp.0 != 0 && rp.0 != 0 && (lp.0 != rp.0 || lp.1 != rp.1) {
+      let opt_j: Optional String = ctx.region_join (&(lp.1), &(rp.1));
+      if opt_j.has_value () {
+        unify_impl (ctx, state, &(lp.2), &(rp.2), assumed)?;
+        let jreg: IrType 'm = IrType::new_name (opt_j.get_value ());
+        let jelem: IrType 'm = state.solve_type (&(lp.2));
+        let jty: IrType 'm = IrType::new_app (
+          ctx.mod_reg,
+          IrType::new_app (ctx.mod_reg, IrType::new_name (String::from_view "RegionPtr"), jreg),
+          jelem
+        );
+        state.solve_evar (left, jty);
+        return Result::ok [(), String] ();
+      }
+    }
     return unify_impl (ctx, state, &sol, right, assumed);
   }
   if state.is_assigned right {
     let sol: IrType 'm = state.get_solution right;
+    let lsol: IrType 'm = state.solve_type left;
+    let lp: (i64, String, IrType 'm) = extract_region_ptr (&lsol);
+    let rp: (i64, String, IrType 'm) = extract_region_ptr (&sol);
+    if lp.0 != 0 && rp.0 != 0 && (lp.0 != rp.0 || lp.1 != rp.1) {
+      let opt_j: Optional String = ctx.region_join (&(lp.1), &(rp.1));
+      if opt_j.has_value () {
+        unify_impl (ctx, state, &(lp.2), &(rp.2), assumed)?;
+        let jreg: IrType 'm = IrType::new_name (opt_j.get_value ());
+        let jelem: IrType 'm = state.solve_type (&(lp.2));
+        let jty: IrType 'm = IrType::new_app (
+          ctx.mod_reg,
+          IrType::new_app (ctx.mod_reg, IrType::new_name (String::from_view "RegionPtr"), jreg),
+          jelem
+        );
+        state.solve_evar (right, jty);
+        return Result::ok [(), String] ();
+      }
+    }
     return unify_impl (ctx, state, left, &sol, assumed);
   }
 

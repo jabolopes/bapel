@@ -60,3 +60,40 @@ int64_t testRegionPtrOps(const ::Node* rp, ::Node* rmp) {
   };
   return ::RegionPtr::get<::Node>(rp).val;
 }
+
+std::monostate testRegionJoin(bool cond, const ::Node* sp, const ::Node* gp,
+                              ::Node* gmp) {
+  {
+    std::pmr::monotonic_buffer_resource __arena_rpc(
+        bapel::global_region().alloc);
+    bapel::Region __reg_rpc(&__arena_rpc);
+    bapel::Region* rpc = &__reg_rpc;
+    {
+      ::Node* p_rpc =
+          ::RegionHandle::alloc<::Node>(rpc, {.val = static_cast<int64_t>(7)});
+      const ::Node* j1;
+      if (cond) {
+        j1 = gp;
+      } else {
+        j1 = p_rpc;
+      };
+      const ::Node* j2;
+      if (cond) {
+        j2 = gmp;
+      } else {
+        j2 = p_rpc;
+      };
+      const ::Node* j3;
+      if (cond) {
+        j3 = sp;
+      } else {
+        j3 = gmp;
+      };
+      acceptAny(j1);
+      acceptAny(j2);
+      acceptGlobal(j3);
+      return std::monostate();
+    }
+  };
+  return std::monostate();
+}

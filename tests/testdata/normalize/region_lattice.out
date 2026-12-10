@@ -386,6 +386,7 @@ file "tests/testdata/in/region_lattice.in" (base) {
     /* tests/testdata/in/region_lattice.in:11-13 */ acceptGlobal: RegionPtr Global Node -> ()
     /* tests/testdata/in/region_lattice.in:19-37 */ testCovariantPtr: (RegionPtr Static Node, RegionPtr Global Node, RegionMutPtr Global Node) -> ()
     /* tests/testdata/in/region_lattice.in:39-43 */ testNonEscapingReturn: RegionPtr Global Node -> RegionPtr Global Node
+    /* tests/testdata/in/region_lattice.in:55-66 */ testRegionJoin: (bool, RegionPtr Static Node, RegionPtr Global Node, RegionMutPtr Global Node) -> ()
     /* tests/testdata/in/region_lattice.in:45-53 */ testRegionPtrOps: forall ['r] (RegionPtr 'r Node, RegionMutPtr 'r Node) -> i64
   }
   functions {
@@ -428,6 +429,30 @@ file "tests/testdata/in/region_lattice.in" (base) {
     ()
   })
   rp.val
+}
+    /* tests/testdata/in/region_lattice.in:55-66 */fn testRegionJoin(cond: bool, sp: RegionPtr Static Node, gp: RegionPtr Global Node, gmp: RegionMutPtr Global Node) -> () {
+  region rpc : Global {
+    let p_rpc: RegionMutPtr rpc Node = rpc.alloc struct{val = 7}
+    let j1: RegionPtr rpc Node = ifelse (cond, {
+      gp
+    }, {
+      p_rpc
+    })
+    let j2: RegionPtr rpc Node = ifelse (cond, {
+      gmp
+    }, {
+      p_rpc
+    })
+    let j3: RegionPtr Global Node = ifelse (cond, {
+      sp
+    }, {
+      gmp
+    })
+    acceptAny [rpc] j1
+    acceptAny [rpc] j2
+    acceptGlobal j3
+    ()
+  }
 }
   }
 }

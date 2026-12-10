@@ -51,3 +51,28 @@ in "tests/testdata/in/region_lattice.in" in lines 45-53 fn testRegionPtrOps ['r]
 })
   rp.val
 }
+
+in "tests/testdata/in/region_lattice.in" in lines 55-66 fn testRegionJoin(cond: bool, sp: RegionPtr Static Node, gp: RegionPtr Global Node, gmp: RegionMutPtr Global Node) -> () {
+  region rpc : Global {
+  let p_rpc: RegionMutPtr rpc Node = rpc.alloc struct{val = 7}
+  let j1: RegionPtr rpc Node = ifelse (cond, {
+  gp
+}, {
+  p_rpc
+})
+  let j2: RegionPtr rpc Node = ifelse (cond, {
+  gmp
+}, {
+  p_rpc
+})
+  let j3: RegionPtr Global Node = ifelse (cond, {
+  sp
+}, {
+  gmp
+})
+  acceptAny [rpc] j1
+  acceptAny [rpc] j2
+  acceptGlobal j3
+  ()
+}
+}

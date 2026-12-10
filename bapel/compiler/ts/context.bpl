@@ -261,6 +261,19 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
     false
   }
 
+  fn region_join(self: &Self, a: &String, b: &String) -> Optional String {
+    if *a == *b {
+      return Optional::make_optional [String] (*a);
+    }
+    if self.region_outlives (a, b) {
+      return Optional::make_optional [String] (*b);
+    }
+    if self.region_outlives (b, a) {
+      return Optional::make_optional [String] (*a);
+    }
+    Optional::none [String] ()
+  }
+
   fn lookup_const(self: &Self, name: &String) -> Optional (ConstBindData 'm) {
     let opt_rp: Optional String = self.lookup_region_parent name;
     if opt_rp.has_value () {
