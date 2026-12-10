@@ -108,12 +108,12 @@ pub type Context ['m: Region, 'r: Region] = struct {
   mod_reg: RegionHandle 'm,
   reg: RegionHandle 'r,
   head: 'r.Ptr (ContextNode 'm 'r),
-  aliases: 'r.MutPtr (Map 'r stl::string (AliasBindData 'm)),
-  consts: 'r.MutPtr (Map 'r stl::string (ConstBindData 'm)),
-  traits: 'r.MutPtr (Map 'r stl::string (TraitBindData 'm)),
-  global_terms: 'r.MutPtr (Map 'r stl::string (IrType 'm)),
-  trait_impls: 'r.MutPtr (Vec 'r (TraitImplBindData 'm)),
-  mu_aliases: 'r.MutPtr (Vec 'r (AliasBindData 'm)),
+  aliases: Map 'r stl::string (AliasBindData 'm),
+  consts: Map 'r stl::string (ConstBindData 'm),
+  traits: Map 'r stl::string (TraitBindData 'm),
+  global_terms: Map 'r stl::string (IrType 'm),
+  trait_impls: Vec 'r (TraitImplBindData 'm),
+  mu_aliases: Vec 'r (AliasBindData 'm),
   size_val: i64,
   tvar_gen: i64
 }
@@ -124,12 +124,12 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
       mod_reg = mod_reg,
       reg = reg,
       head = RegionPtr::unset ['r, ContextNode 'm 'r] (),
-      aliases = reg.alloc (Map::mk ['r, stl::string, AliasBindData 'm] reg),
-      consts = reg.alloc (Map::mk ['r, stl::string, ConstBindData 'm] reg),
-      traits = reg.alloc (Map::mk ['r, stl::string, TraitBindData 'm] reg),
-      global_terms = reg.alloc (Map::mk ['r, stl::string, IrType 'm] reg),
-      trait_impls = reg.alloc (Vec::mk ['r, TraitImplBindData 'm] reg),
-      mu_aliases = reg.alloc (Vec::mk ['r, AliasBindData 'm] reg),
+      aliases = Map::mk ['r, stl::string, AliasBindData 'm] reg,
+      consts = Map::mk ['r, stl::string, ConstBindData 'm] reg,
+      traits = Map::mk ['r, stl::string, TraitBindData 'm] reg,
+      global_terms = Map::mk ['r, stl::string, IrType 'm] reg,
+      trait_impls = Vec::mk ['r, TraitImplBindData 'm] reg,
+      mu_aliases = Vec::mk ['r, AliasBindData 'm] reg,
       size_val = 0,
       tvar_gen = 0
     }
@@ -146,11 +146,11 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
   fn add_bind_unchecked(self: &Self, b: Binding 'm) -> Context 'm 'r {
     match b {
       alias_bind ad => {
-        let m: &Map 'r stl::string (AliasBindData 'm) = self.aliases.as_raw ();
+        let m: Map 'r stl::string (AliasBindData 'm) = self.aliases;
         m.insert (ad.name, ad);
         match ad.typ.data {
           mu_t _ => {
-            let mu_v: &Vec 'r (AliasBindData 'm) = self.mu_aliases.as_raw ();
+            let mu_v: Vec 'r (AliasBindData 'm) = self.mu_aliases;
             mu_v.push ad;
             ()
           },
@@ -161,28 +161,28 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
         return out;
       },
       const_bind cd => {
-        let m: &Map 'r stl::string (ConstBindData 'm) = self.consts.as_raw ();
+        let m: Map 'r stl::string (ConstBindData 'm) = self.consts;
         m.insert (cd.name, cd);
         let out: Context 'm 'r = *self;
         out.size_val <- self.size_val + 1;
         return out;
       },
       trait_bind td => {
-        let m: &Map 'r stl::string (TraitBindData 'm) = self.traits.as_raw ();
+        let m: Map 'r stl::string (TraitBindData 'm) = self.traits;
         m.insert (td.name, td);
         let out: Context 'm 'r = *self;
         out.size_val <- self.size_val + 1;
         return out;
       },
       term_decl_bind td => {
-        let m: &Map 'r stl::string (IrType 'm) = self.global_terms.as_raw ();
+        let m: Map 'r stl::string (IrType 'm) = self.global_terms;
         m.insert (td.name, td.typ);
         let out: Context 'm 'r = *self;
         out.size_val <- self.size_val + 1;
         return out;
       },
       trait_impl_bind ti => {
-        let v: &Vec 'r (TraitImplBindData 'm) = self.trait_impls.as_raw ();
+        let v: Vec 'r (TraitImplBindData 'm) = self.trait_impls;
         v.push ti;
         let out: Context 'm 'r = *self;
         out.size_val <- self.size_val + 1;
@@ -202,12 +202,12 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
   }
 
   fn lookup_alias(self: &Self, name: &stl::string) -> Optional (AliasBindData 'm) {
-    let m: &Map 'r stl::string (AliasBindData 'm) = self.aliases.as_raw ();
+    let m: Map 'r stl::string (AliasBindData 'm) = self.aliases;
     m.get name
   }
 
   fn contains_alias(self: &Self, name: &stl::string) -> bool {
-    let m: &Map 'r stl::string (AliasBindData 'm) = self.aliases.as_raw ();
+    let m: Map 'r stl::string (AliasBindData 'm) = self.aliases;
     m.contains name
   }
 
@@ -280,24 +280,24 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
       let cbd: ConstBindData 'm = struct { name = *name, kind = IrKind::new_region () };
       return Optional::make_optional [ConstBindData 'm] cbd;
     }
-    let m: &Map 'r stl::string (ConstBindData 'm) = self.consts.as_raw ();
+    let m: Map 'r stl::string (ConstBindData 'm) = self.consts;
     m.get name
   }
 
   fn contains_const(self: &Self, name: &stl::string) -> bool {
     let opt_rp: Optional stl::string = self.lookup_region_parent name;
     if opt_rp.has_value () { return true; }
-    let m: &Map 'r stl::string (ConstBindData 'm) = self.consts.as_raw ();
+    let m: Map 'r stl::string (ConstBindData 'm) = self.consts;
     m.contains name
   }
 
   fn lookup_trait(self: &Self, name: &stl::string) -> Optional (TraitBindData 'm) {
-    let m: &Map 'r stl::string (TraitBindData 'm) = self.traits.as_raw ();
+    let m: Map 'r stl::string (TraitBindData 'm) = self.traits;
     m.get name
   }
 
   fn contains_trait(self: &Self, name: &stl::string) -> bool {
-    let m: &Map 'r stl::string (TraitBindData 'm) = self.traits.as_raw ();
+    let m: Map 'r stl::string (TraitBindData 'm) = self.traits;
     m.contains name
   }
 
@@ -354,12 +354,12 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
       }
       cur <- cur.next;
     }
-    let m: &Map 'r stl::string (IrType 'm) = self.global_terms.as_raw ();
+    let m: Map 'r stl::string (IrType 'm) = self.global_terms;
     m.get name
   }
 
   fn contains_term_decl_in_scope(self: &Self, name: &stl::string) -> bool {
-    let m: &Map 'r stl::string (IrType 'm) = self.global_terms.as_raw ();
+    let m: Map 'r stl::string (IrType 'm) = self.global_terms;
     m.contains name
   }
 
@@ -401,7 +401,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
   }
 
   fn lookup_trait_impl(self: &Self, trait_type: &IrType 'm, type_name: &IrType 'm) -> Optional (TraitImplBindData 'm) {
-    let v: &Vec 'r (TraitImplBindData 'm) = self.trait_impls.as_raw ();
+    let v: Vec 'r (TraitImplBindData 'm) = self.trait_impls;
     let idx: i64 = v.size () - 1;
     for idx >= 0 {
       let ti: TraitImplBindData 'm = v.get idx;
@@ -639,7 +639,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
       _ => ()
     }
 
-    let v: &Vec 'r (TraitImplBindData 'm) = self.trait_impls.as_raw ();
+    let v: Vec 'r (TraitImplBindData 'm) = self.trait_impls;
     let idx: i64 = v.size () - 1;
     for idx >= 0 {
       let ti: TraitImplBindData 'm = v.get idx;

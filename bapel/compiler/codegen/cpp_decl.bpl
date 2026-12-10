@@ -103,7 +103,7 @@ pub fn print_alias_decl ['m: Region](p: &CppPrinter 'm, id: &stl::string, typ: &
         }
         self_name.append ">";
       }
-      let cur_map: &Map 'm stl::string stl::string = p.mu_self_names.as_raw ();
+      let cur_map: Map 'm stl::string stl::string = p.mu_self_names;
       let prev: Optional stl::string = cur_map.get (&(m.var));
       cur_map.insert (m.var, self_name);
       print_alias_decl (p, id, m.body.as_raw (), tvars);
@@ -791,6 +791,6 @@ pub fn print_module_content ['m: Region](p: &CppPrinter 'm) -> () {
 pub fn print_module_to_string ['m: Region](mod_reg: RegionHandle 'm, mod_in: &IrTypedModule 'm, mode: PrinterMode) -> stl::string {
   let p: CppPrinter 'm = CppPrinter::mk (mod_reg, mode, mod_in);
   print_module_content (&p);
-  let sb: &StringBuilder 'm = p.out.as_raw ();
+  let sb: StringBuilder 'm = p.out;
   sb.to_string ()
 }

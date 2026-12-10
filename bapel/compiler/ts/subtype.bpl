@@ -12,7 +12,7 @@ scope ['m: Region, 'r: Region] {
 pub fn lookup_mu_alias_name(ctx: &Context 'm 'r, mu_type: &IrType 'm) -> Optional stl::string {
   match mu_type.data {
     mu_t _ => {
-      let mu_v: &Vec 'r (AliasBindData 'm) = ctx.mu_aliases.as_raw ();
+      let mu_v: Vec 'r (AliasBindData 'm) = ctx.mu_aliases;
       let empty_vars: stl::set stl::string = stl::set::mk [stl::string] ();
       let idx: i64 = mu_v.size () - 1;
       for idx >= 0 {

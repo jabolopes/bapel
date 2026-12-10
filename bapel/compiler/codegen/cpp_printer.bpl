@@ -9,14 +9,14 @@ imports {
 
 pub type CppPrinter ['m: Region] = struct {
   mod_reg: RegionHandle 'm,
-  out: 'm.MutPtr (StringBuilder 'm),
+  out: StringBuilder 'm,
   mode: PrinterMode,
   idgen: i64,
   position: Position,
   auto_type: bool,
   last_term: bool,
   var_destination: stl::string,
-  mu_self_names: 'm.MutPtr (Map 'm stl::string stl::string),
+  mu_self_names: Map 'm stl::string stl::string,
   in_variant_base: bool,
   mod: &IrTypedModule 'm
 }
@@ -177,28 +177,26 @@ impl ['m: Region] CppPrinter 'm {
   fn mk(mod_reg: RegionHandle 'm, mode: PrinterMode, mod: &IrTypedModule 'm) -> Self {
     struct {
       mod_reg = mod_reg,
-      out = mod_reg.alloc (StringBuilder::mk ['m] mod_reg),
+      out = StringBuilder::mk ['m] mod_reg,
       mode = mode,
       idgen = 0,
       position = variant { Position type_position = () },
       auto_type = false,
       last_term = false,
       var_destination = stl::string::from_view "",
-      mu_self_names = mod_reg.alloc (Map::mk ['m, stl::string, stl::string] mod_reg),
+      mu_self_names = Map::mk ['m, stl::string, stl::string] mod_reg,
       in_variant_base = false,
       mod = mod
     }
   }
 
   fn write(self: &Self, s: StringView) -> () {
-    let sb: &StringBuilder 'm = self.out.as_raw ();
-    sb.append s;
+    self.out.append s;
     ()
   }
 
   fn write_str(self: &Self, s: &stl::string) -> () {
-    let sb: &StringBuilder 'm = self.out.as_raw ();
-    sb.append (s.view ());
+    self.out.append (s.view ());
     ()
   }
 

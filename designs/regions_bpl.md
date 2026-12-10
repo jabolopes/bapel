@@ -236,4 +236,4 @@ Global (Dynamic)                          // Entire `bpl` process
 3. **Ambient region / scoped type aliases in `scope ['m: Region]`:** Allow a default region inside `scope` (or local `type` aliases) so nested region-indexed types like `Vec 'm (TypeParam 'm (IrType 'm))` can be written concisely.
 4. **Inferred `variant { tag = val }` types:** Infer the variant type from expected type (matching `struct { ... }`).
 5. **String literals as `String Global`:** Migrate string literals from `StringView` to `String Global` (`bapel::RegionString`), eliminating `stl::string::from_view "..."` boilerplate.
-6. **Drop `'r.MutPtr` wrappers around handle collections:** Now that `Vec`, `Map`, and `StringBuilder` are copyable region-owned handles, remove the extra `'r.MutPtr` indirection in `Context` and `CppPrinter`.
+6. ~~**Drop `'r.MutPtr` wrappers around handle collections:**~~ Resolved — removed `'r.MutPtr` / `'m.MutPtr` indirection around `Vec`, `Map`, and `StringBuilder` handles in `Context`, `UnificationState`, and `CppPrinter`.

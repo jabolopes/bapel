@@ -477,7 +477,7 @@ pub fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
       print_type (p, m.body.as_raw ());
     },
     var_t v => {
-      let self_names: &Map 'm stl::string stl::string = p.mu_self_names.as_raw ();
+      let self_names: Map 'm stl::string stl::string = p.mu_self_names;
       let opt_s: Optional stl::string = self_names.get (&v);
       if opt_s.has_value () {
         let s: stl::string = opt_s.get_value ();
@@ -509,7 +509,7 @@ pub fn sfinae_constraint ['m: Region](p: &CppPrinter 'm, vk_var: &stl::string, b
     let temp: CppPrinter 'm = CppPrinter::mk (p.mod_reg, p.mode, p.mod);
     let a: IrType 'm = args.get ai;
     print_type (&temp, &a);
-    let sb: &StringBuilder 'm = temp.out.as_raw ();
+    let sb: StringBuilder 'm = temp.out;
     let ts: stl::string = sb.to_string ();
     out.append (ts.view ());
     ai <- ai + 1;

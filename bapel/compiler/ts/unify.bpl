@@ -24,7 +24,7 @@ fn same_named_ids ['m: Region](a: &Vec 'm (NamedType 'm (IrType 'm)), b: &Vec 'm
 
 pub type UnificationState ['m: Region] = struct {
   mod_reg: RegionHandle 'm,
-  solutions: 'm.MutPtr (Map 'm i64 (IrType 'm)),
+  solutions: Map 'm i64 (IrType 'm),
   evar_gen: i64
 }
 
@@ -32,7 +32,7 @@ impl ['m: Region] UnificationState 'm {
   fn mk(mod_reg: RegionHandle 'm) -> UnificationState 'm {
     struct {
       mod_reg = mod_reg,
-      solutions = mod_reg.alloc (Map::mk ['m, i64, IrType 'm] mod_reg),
+      solutions = Map::mk ['m, i64, IrType 'm] mod_reg,
       evar_gen = 0
     }
   }
@@ -46,7 +46,7 @@ impl ['m: Region] UnificationState 'm {
   fn is_assigned(self: &Self, tvar: &IrType 'm) -> bool {
     match tvar.data {
       exist_var_t id => {
-        let m: &Map 'm i64 (IrType 'm) = self.solutions.as_raw ();
+        let m: Map 'm i64 (IrType 'm) = self.solutions;
         m.contains (&id)
       },
       _ => false
@@ -56,7 +56,7 @@ impl ['m: Region] UnificationState 'm {
   fn is_unassigned(self: &Self, tvar: &IrType 'm) -> bool {
     match tvar.data {
       exist_var_t id => {
-        let m: &Map 'm i64 (IrType 'm) = self.solutions.as_raw ();
+        let m: Map 'm i64 (IrType 'm) = self.solutions;
         !(m.contains (&id))
       },
       _ => false
@@ -66,7 +66,7 @@ impl ['m: Region] UnificationState 'm {
   fn get_solution(self: &Self, evar: &IrType 'm) -> IrType 'm {
     match evar.data {
       exist_var_t id => {
-        let m: &Map 'm i64 (IrType 'm) = self.solutions.as_raw ();
+        let m: Map 'm i64 (IrType 'm) = self.solutions;
         let opt: Optional (IrType 'm) = m.get (&id);
         if !(opt.has_value ()) {
           return *evar;
@@ -97,7 +97,7 @@ impl ['m: Region] UnificationState 'm {
   fn solve_evar(self: &Self, evar: &IrType 'm, typ: IrType 'm) -> () {
     match evar.data {
       exist_var_t id => {
-        let m: &Map 'm i64 (IrType 'm) = self.solutions.as_raw ();
+        let m: Map 'm i64 (IrType 'm) = self.solutions;
         m.insert (id, typ);
         ()
       },
