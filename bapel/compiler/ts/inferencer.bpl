@@ -217,6 +217,15 @@ fn adjust_receiver ['m: Region](mod_reg: RegionHandle 'm, recv: &IrTerm 'm, expe
   *recv
 }
 
+fn lookup_projection_field ['m: Region](deref_type: &IrType 'm, label: &String) -> Optional (IrType 'm) {
+  match deref_type.data {
+    struct_t fields => find_struct_field_by_label (&fields, label),
+    tuple_t elems => find_tuple_elem_by_label (&elems, label),
+    variant_t tags => find_variant_tag_by_label (&tags, label),
+    _ => Optional::none [IrType 'm] ()
+  }
+}
+
 scope ['m: Region, 'r: Region] {
 fn infer_ok(t: IrTerm 'm, c: Context 'm 'r) -> Result (IrTerm 'm, Context 'm 'r) String {
   let pair: (IrTerm 'm, Context 'm 'r) = (t, c);
@@ -225,6 +234,106 @@ fn infer_ok(t: IrTerm 'm, c: Context 'm 'r) -> Result (IrTerm 'm, Context 'm 'r)
 
 fn infer_err(msg: String) -> Result (IrTerm 'm, Context 'm 'r) String {
   Result::err [(IrTerm 'm, Context 'm 'r), String] msg
+}
+
+fn auto_deref_term(
+  ctx: &Context 'm 'r,
+  state: &UnificationState 'm,
+  obj_term: IrTerm 'm,
+  obj_raw: &IrType 'm,
+  pos: Pos
+) -> (IrTerm 'm, IrType 'm, IrType 'm) {
+  let cur_term: IrTerm 'm = obj_term;
+  let cur_raw: IrType 'm = state.solve_type obj_raw;
+  let obj_type: IrType 'm = reduce_and_predicate_type (ctx, &cur_raw);
+  let deref_type: IrType 'm = obj_type;
+  for {
+    let opt_inner: Optional (IrType 'm) = unwrap_ptr_inner (&deref_type);
+    if opt_inner.has_value () {
+      let inner: IrType 'm = opt_inner.get_value ();
+      cur_term <- wrap_ptr_get (ctx.mod_reg, cur_term, inner, pos);
+      cur_raw <- state.solve_type (&inner);
+      deref_type <- reduce_and_predicate_type (ctx, &cur_raw);
+    } else {
+      let r_inner: (i64, IrType 'm, IrType 'm) = unwrap_region_ptr_inner (&deref_type);
+      if r_inner.0 == 0 { break; }
+      cur_term <- wrap_region_ptr_get (ctx.mod_reg, cur_term, r_inner.0, r_inner.1, r_inner.2, pos);
+      cur_raw <- state.solve_type (&(r_inner.2));
+      deref_type <- reduce_and_predicate_type (ctx, &cur_raw);
+    }
+  }
+  (cur_term, obj_type, deref_type)
+}
+
+fn infer_projection(
+  ctx: &Context 'm 'r,
+  state: &UnificationState 'm,
+  expect_returns: &Vector (IrType 'm),
+  evar: &IrType 'm,
+  proj_term: &IrTerm 'm,
+  label: String,
+  reduced_type: Optional (IrType 'm),
+  term: &IrTerm 'm,
+  parent_is_app_type: bool,
+  expect_type: &Optional (IrType 'm),
+  pos: Pos
+) -> Result (IrTerm 'm, Context 'm 'r) String {
+  let none_t: Optional (IrType 'm) = Optional::none [IrType 'm] ();
+  let rt: (IrTerm 'm, Context 'm 'r) = infer_term_res (ctx, state, expect_returns, proj_term, false, &none_t)?;
+  let obj_term: IrTerm 'm = rt.0;
+  if !(obj_term.typ.has_value ()) {
+    let out: IrTerm 'm = IrTerm::new_projection (ctx.mod_reg, obj_term, label, reduced_type, term.typ, pos);
+    return infer_ok (out, *ctx);
+  }
+  let obj_raw: IrType 'm = obj_term.typ.get_value ();
+  let deref: (IrTerm 'm, IrType 'm, IrType 'm) = auto_deref_term (ctx, state, obj_term, &obj_raw, pos);
+  let cur_term: IrTerm 'm = deref.0;
+  let obj_type: IrType 'm = deref.1;
+  let deref_type: IrType 'm = deref.2;
+  let opt_red: Optional (IrType 'm) = Optional::make_optional [IrType 'm] deref_type;
+
+  let opt_field: Optional (IrType 'm) = lookup_projection_field (&deref_type, &label);
+  if opt_field.has_value () {
+    let ft: IrType 'm = opt_field.get_value ();
+    unify (ctx, state, evar, &ft);
+    let out: IrTerm 'm = IrTerm::new_projection (ctx.mod_reg, cur_term, label, opt_red, opt_field, pos);
+    return infer_ok (out, *ctx);
+  }
+
+  let resolved_raw: IrType 'm = state.solve_type (&obj_raw);
+  let lm: (bool, String, IrType 'm) = ctx.lookup_method (&resolved_raw, &label);
+  if lm.0 {
+    let method_name: String = lm.1;
+    let method_type: IrType 'm = lm.2;
+    let ft: IrType 'm = strip_forall (&method_type);
+    match ft.data {
+      fun_t fun_data => {
+        let farg: &IrType 'm = fun_data.arg.as_raw ();
+        let is_multi: bool = match farg.data {
+          tuple_t elems => elems.size () > 0,
+          _ => false
+        };
+        if !is_multi {
+          let expects_ptr: bool = is_ptr_type farg;
+          let is_ptr: bool = is_ptr_type (&obj_type);
+          let adj: IrTerm 'm = adjust_receiver (ctx.mod_reg, &obj_term, expects_ptr, is_ptr);
+          let new_fun: IrTerm 'm = IrTerm::new_var method_name;
+          new_fun.pos <- pos;
+          let rewritten: IrTerm 'm = IrTerm::new_app_term (ctx.mod_reg, new_fun, adj, none_t, pos);
+          return infer_term_res (ctx, state, expect_returns, &rewritten, parent_is_app_type, expect_type);
+        }
+      },
+      _ => ()
+    }
+  }
+
+  let err: String = String::from_view "type ";
+  let ots: String = obj_type.to_string ();
+  err.append (ots.view ());
+  err.append " has no field or method named \"";
+  err.append (label.view ());
+  err.append "\"";
+  infer_err err
 }
 
 fn infer_term_res(
@@ -741,99 +850,7 @@ fn infer_term_impl(
       }
     },
     projection c => {
-      let rt: (IrTerm 'm, Context 'm 'r) = infer_term_res (ctx, state, expect_returns, c.term.as_raw (), false, &none_t)?;
-      let obj_term: IrTerm 'm = rt.0;
-      if !(obj_term.typ.has_value ()) {
-        let out: IrTerm 'm = IrTerm::new_projection (ctx.mod_reg, obj_term, c.label, c.reduced_type, term.typ, pos);
-        return infer_ok (out, *ctx);
-      }
-      let obj_raw: IrType 'm = obj_term.typ.get_value ();
-      let cur_term: IrTerm 'm = obj_term;
-      let cur_raw: IrType 'm = state.solve_type (&obj_raw);
-      let obj_type: IrType 'm = reduce_and_predicate_type (ctx, &cur_raw);
-      let deref_type: IrType 'm = obj_type;
-      for {
-        let opt_inner: Optional (IrType 'm) = unwrap_ptr_inner (&deref_type);
-        if opt_inner.has_value () {
-          let inner: IrType 'm = opt_inner.get_value ();
-          cur_term <- wrap_ptr_get (ctx.mod_reg, cur_term, inner, pos);
-          cur_raw <- state.solve_type (&inner);
-          deref_type <- reduce_and_predicate_type (ctx, &cur_raw);
-        } else {
-          let r_inner: (i64, IrType 'm, IrType 'm) = unwrap_region_ptr_inner (&deref_type);
-          if r_inner.0 == 0 { break; }
-          cur_term <- wrap_region_ptr_get (ctx.mod_reg, cur_term, r_inner.0, r_inner.1, r_inner.2, pos);
-          cur_raw <- state.solve_type (&(r_inner.2));
-          deref_type <- reduce_and_predicate_type (ctx, &cur_raw);
-        }
-      }
-      let opt_red: Optional (IrType 'm) = Optional::make_optional [IrType 'm] deref_type;
-
-      match deref_type.data {
-        struct_t fields => {
-          let opt_ft: Optional (IrType 'm) = find_struct_field_by_label (&fields, &(c.label));
-          if opt_ft.has_value () {
-            let ft: IrType 'm = opt_ft.get_value ();
-            unify (ctx, state, evar, &ft);
-            let out: IrTerm 'm = IrTerm::new_projection (ctx.mod_reg, cur_term, c.label, opt_red, opt_ft, pos);
-            return infer_ok (out, *ctx);
-          }
-        },
-        tuple_t elems => {
-          let opt_et: Optional (IrType 'm) = find_tuple_elem_by_label (&elems, &(c.label));
-          if opt_et.has_value () {
-            let et: IrType 'm = opt_et.get_value ();
-            unify (ctx, state, evar, &et);
-            let out: IrTerm 'm = IrTerm::new_projection (ctx.mod_reg, cur_term, c.label, opt_red, opt_et, pos);
-            return infer_ok (out, *ctx);
-          }
-        },
-        variant_t tags => {
-          let opt_tt: Optional (IrType 'm) = find_variant_tag_by_label (&tags, &(c.label));
-          if opt_tt.has_value () {
-            let tt: IrType 'm = opt_tt.get_value ();
-            unify (ctx, state, evar, &tt);
-            let out: IrTerm 'm = IrTerm::new_projection (ctx.mod_reg, cur_term, c.label, opt_red, opt_tt, pos);
-            return infer_ok (out, *ctx);
-          }
-        },
-        _ => ()
-      }
-
-      let resolved_raw: IrType 'm = state.solve_type (&obj_raw);
-      let lm: (bool, String, IrType 'm) = ctx.lookup_method (&resolved_raw, &(c.label));
-      if lm.0 {
-        let method_name: String = lm.1;
-        let method_type: IrType 'm = lm.2;
-        let ft: IrType 'm = strip_forall (&method_type);
-        match ft.data {
-          fun_t fun_data => {
-            let farg: &IrType 'm = fun_data.arg.as_raw ();
-            let is_multi: bool = match farg.data {
-              tuple_t elems => elems.size () > 0,
-              _ => false
-            };
-            if !is_multi {
-              let expects_ptr: bool = is_ptr_type farg;
-              let is_ptr: bool = is_ptr_type (&obj_type);
-              let adj: IrTerm 'm = adjust_receiver (ctx.mod_reg, &obj_term, expects_ptr, is_ptr);
-              let new_fun: IrTerm 'm = IrTerm::new_var method_name;
-              new_fun.pos <- pos;
-              let rewritten: IrTerm 'm = IrTerm::new_app_term (ctx.mod_reg, new_fun, adj, none_t, pos);
-              return infer_term_res (ctx, state, expect_returns, &rewritten, parent_is_app_type, expect_type);
-            }
-          },
-          _ => ()
-        }
-      }
-
-      let err: String = String::from_view "type ";
-      let ots: String = obj_type.to_string ();
-      err.append (ots.view ());
-      err.append " has no field or method named \"";
-      err.append (c.label.view ());
-      err.append "\"";
-      infer_err err
+      infer_projection (ctx, state, expect_returns, evar, c.term.as_raw (), c.label, c.reduced_type, term, parent_is_app_type, expect_type, pos)
     },
     return_t expr => {
       let en: i64 = expect_returns.size ();
