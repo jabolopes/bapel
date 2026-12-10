@@ -138,104 +138,109 @@ struct Context {
 };
 
 template <typename T>
-class Vec {
- public:
-  explicit Vec(Region* r) : region_(r) {}
+struct VecImpl {
+  Region* region = nullptr;
+  T* data = nullptr;
+  int64_t len = 0;
+  int64_t cap = 0;
 
-  Vec(const Vec&) = delete;
-  Vec& operator=(const Vec&) = delete;
+  explicit VecImpl(Region* r) : region(r) {}
 
-  Vec(Vec&& other) noexcept
-      : region_(other.region_), data_(other.data_), len_(other.len_), cap_(other.cap_) {
-    other.data_ = nullptr;
-    other.len_ = 0;
-    other.cap_ = 0;
-  }
-
-  ~Vec() { destroy_elements(); }
-
-  Vec& operator=(Vec&& other) noexcept {
-    if (this != &other) {
-      destroy_elements();
-      region_ = other.region_;
-      data_ = other.data_;
-      len_ = other.len_;
-      cap_ = other.cap_;
-      other.data_ = nullptr;
-      other.len_ = 0;
-      other.cap_ = 0;
+  ~VecImpl() {
+    if constexpr (!std::is_trivially_destructible_v<T>) {
+      for (int64_t i = 0; i < len; ++i) {
+        data[i].~T();
+      }
     }
-    return *this;
-  }
-
-  int64_t size() const { return len_; }
-  int64_t capacity() const { return cap_; }
-  bool empty() const { return len_ == 0; }
-
-  bool push(T val) {
-    if (len_ == cap_) {
-      int64_t new_cap = cap_ == 0 ? 4 : cap_ * 2;
-      if (!reserve(new_cap)) return false;
-    }
-    new (&data_[len_]) T(std::move(val));
-    ++len_;
-    return true;
+    len = 0;
   }
 
   bool reserve(int64_t new_cap) {
-    if (new_cap <= cap_) return true;
-    if (!region_) return false;
-    void* mem = region_->try_alloc_raw(static_cast<size_t>(new_cap) * sizeof(T), alignof(T));
+    if (new_cap <= cap) return true;
+    if (!region) return false;
+    void* mem = region->try_alloc_raw(static_cast<size_t>(new_cap) * sizeof(T), alignof(T));
     if (!mem) return false;
     T* new_data = static_cast<T*>(mem);
-    for (int64_t i = 0; i < len_; ++i) {
-      new (&new_data[i]) T(std::move(data_[i]));
+    for (int64_t i = 0; i < len; ++i) {
+      new (&new_data[i]) T(std::move(data[i]));
       if constexpr (!std::is_trivially_destructible_v<T>) {
-        data_[i].~T();
+        data[i].~T();
       }
     }
-    data_ = new_data;
-    cap_ = new_cap;
+    data = new_data;
+    cap = new_cap;
     return true;
   }
 
-  const T& at(int64_t i) const { return data_[i]; }
-  T& at(int64_t i) { return data_[i]; }
+  bool push(T val) {
+    if (len == cap) {
+      int64_t new_cap = cap == 0 ? 4 : cap * 2;
+      if (!reserve(new_cap)) return false;
+    }
+    new (&data[len]) T(std::move(val));
+    ++len;
+    return true;
+  }
+};
 
-  Slice<T> as_slice() const { return Slice<T>(data_, static_cast<size_t>(len_)); }
-  MutSlice<T> as_mut_slice() { return MutSlice<T>(data_, static_cast<size_t>(len_)); }
+template <typename T>
+class Vec {
+ public:
+  Vec() = default;
+  explicit Vec(Region* r) {
+    if (r) {
+      impl_ = r->try_alloc<VecImpl<T>>(r);
+      if constexpr (!std::is_trivially_destructible_v<T>) {
+        if (impl_) r->own(impl_);
+      }
+    }
+  }
+
+  Vec(const Vec&) = default;
+  Vec& operator=(const Vec&) = default;
+  Vec(Vec&&) = default;
+  Vec& operator=(Vec&&) = default;
+
+  int64_t size() const { return impl_ ? impl_->len : 0; }
+  int64_t capacity() const { return impl_ ? impl_->cap : 0; }
+  bool empty() const { return !impl_ || impl_->len == 0; }
+
+  bool push(T val) { return impl_ ? impl_->push(std::move(val)) : false; }
+  bool reserve(int64_t new_cap) { return impl_ ? impl_->reserve(new_cap) : false; }
+
+  const T& at(int64_t i) const { return impl_->data[i]; }
+  T& at(int64_t i) { return impl_->data[i]; }
+
+  Slice<T> as_slice() const {
+    if (!impl_) return Slice<T>();
+    return Slice<T>(impl_->data, static_cast<size_t>(impl_->len));
+  }
+  MutSlice<T> as_mut_slice() {
+    if (!impl_) return MutSlice<T>();
+    return MutSlice<T>(impl_->data, static_cast<size_t>(impl_->len));
+  }
 
   Vec<T> clone_into(Region* target) const {
     Vec<T> out(target);
-    if (!out.reserve(len_)) return out;
-    for (int64_t i = 0; i < len_; ++i) {
-      out.push(data_[i]);
+    if (!impl_) return out;
+    if (!out.reserve(impl_->len)) return out;
+    for (int64_t i = 0; i < impl_->len; ++i) {
+      out.push(impl_->data[i]);
     }
     return out;
   }
 
  private:
-  void destroy_elements() {
-    if constexpr (!std::is_trivially_destructible_v<T>) {
-      for (int64_t i = 0; i < len_; ++i) {
-        data_[i].~T();
-      }
-    }
-    len_ = 0;
-  }
-
-  Region* region_ = nullptr;
-  T* data_ = nullptr;
-  int64_t len_ = 0;
-  int64_t cap_ = 0;
+  VecImpl<T>* impl_ = nullptr;
 };
 
 class StringBuilder {
  public:
+  StringBuilder() = default;
   explicit StringBuilder(Region* r) : buf_(r) {}
 
-  StringBuilder(const StringBuilder&) = delete;
-  StringBuilder& operator=(const StringBuilder&) = delete;
+  StringBuilder(const StringBuilder&) = default;
+  StringBuilder& operator=(const StringBuilder&) = default;
   StringBuilder(StringBuilder&&) = default;
   StringBuilder& operator=(StringBuilder&&) = default;
 
@@ -262,56 +267,71 @@ class StringBuilder {
 };
 
 template <typename K, typename V>
+struct MapImpl {
+  Region* region = nullptr;
+  std::pmr::unordered_map<K, V> map;
+
+  explicit MapImpl(Region* r)
+      : region(r),
+        map(r && r->alloc ? r->alloc : std::pmr::null_memory_resource()) {}
+};
+
+template <typename K, typename V>
 class Map {
  public:
-  explicit Map(Region* r)
-      : region_(r),
-        map_(r && r->alloc ? r->alloc : std::pmr::null_memory_resource()) {}
+  Map() = default;
+  explicit Map(Region* r) {
+    if (r) {
+      impl_ = r->try_alloc<MapImpl<K, V>>(r);
+      if (impl_) r->own(impl_);
+    }
+  }
 
-  Map(const Map&) = delete;
-  Map& operator=(const Map&) = delete;
+  Map(const Map&) = default;
+  Map& operator=(const Map&) = default;
   Map(Map&&) = default;
   Map& operator=(Map&&) = default;
 
   bool insert(K key, V val) {
-    if (!region_ || region_->is_oom()) {
-      if (region_) region_->oom = true;
+    if (!impl_ || !impl_->region || impl_->region->is_oom()) {
+      if (impl_ && impl_->region) impl_->region->oom = true;
       return false;
     }
     try {
-      map_.insert_or_assign(std::move(key), std::move(val));
+      impl_->map.insert_or_assign(std::move(key), std::move(val));
       return true;
     } catch (const std::bad_alloc&) {
-      region_->oom = true;
+      impl_->region->oom = true;
       return false;
     }
   }
 
-  bool contains(const K& key) const { return map_.find(key) != map_.end(); }
-  bool remove(const K& key) { return map_.erase(key) > 0; }
+  bool contains(const K& key) const { return impl_ && impl_->map.find(key) != impl_->map.end(); }
+  bool remove(const K& key) { return impl_ && impl_->map.erase(key) > 0; }
 
   // Follows Section 6 (container invalidation invariant): returns a copy rather
   // than a raw pointer into an evictable/rehashable bucket.
   std::optional<V> get_copy(const K& key) const {
-    auto it = map_.find(key);
-    if (it == map_.end()) return std::nullopt;
+    if (!impl_) return std::nullopt;
+    auto it = impl_->map.find(key);
+    if (it == impl_->map.end()) return std::nullopt;
     return it->second;
   }
 
-  int64_t size() const { return static_cast<int64_t>(map_.size()); }
+  int64_t size() const { return impl_ ? static_cast<int64_t>(impl_->map.size()) : 0; }
 
   Vec<K> keys() const {
-    Vec<K> out(region_);
-    out.reserve(static_cast<int64_t>(map_.size()));
-    for (const auto& kv : map_) {
+    if (!impl_) return Vec<K>();
+    Vec<K> out(impl_->region);
+    out.reserve(static_cast<int64_t>(impl_->map.size()));
+    for (const auto& kv : impl_->map) {
       out.push(kv.first);
     }
     return out;
   }
 
  private:
-  Region* region_ = nullptr;
-  std::pmr::unordered_map<K, V> map_;
+  MapImpl<K, V>* impl_ = nullptr;
 };
 
 inline std::pmr::unsynchronized_pool_resource& global_pool() {
