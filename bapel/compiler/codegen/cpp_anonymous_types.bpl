@@ -606,8 +606,8 @@ pub fn record_anonymous_types_from_module(mod_in: &IrTypedModule 'm) -> IrTypedM
   let tii: i64 = 0;
   for tii < tin {
     let ti: IrTraitImpl 'm = mod_trait_impls.get tii;
-    let new_methods: stl::vector (IrFunction 'm) = stl::vector::mk [IrFunction 'm] ();
-    let ti_methods: stl::vector (IrFunction 'm) = ti.methods;
+    let new_methods: Vec 'm (IrFunction 'm) = Vec::mk ['m, IrFunction 'm] mod_reg;
+    let ti_methods: Vec 'm (IrFunction 'm) = ti.methods;
     let mn: i64 = ti_methods.size ();
     let mi: i64 = 0;
     for mi < mn {
@@ -625,7 +625,7 @@ pub fn record_anonymous_types_from_module(mod_in: &IrTypedModule 'm) -> IrTypedM
         ai <- ai + 1;
       }
       let new_ret: IrType 'm = record_anonymous_types (mod_reg, &(m.ret_type), m.export_flag, &anonymous_types, &empty_mu, &(stl::set::mk [stl::string] ()));
-      new_methods.push_back (struct {
+      new_methods.push (struct {
         id = m.id,
         type_params = m.type_params,
         args = new_args,

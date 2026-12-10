@@ -110,7 +110,7 @@ fn is_inherent_case(c: &ImplCase) -> bool {
   }
 }
 
-fn has_method_name ['m: Region](methods: &stl::vector (IrFunction 'm), name: &stl::string) -> bool {
+fn has_method_name ['m: Region](methods: &Vec 'm (IrFunction 'm), name: &stl::string) -> bool {
   let n: i64 = methods.size ();
   let i: i64 = 0;
   for i < n {
@@ -179,11 +179,11 @@ pub fn comp_synthesize_variant_constructors ['m: Region](mod_reg: RegionHandle '
               tii <- tii + 1;
             }
 
-            let new_methods: stl::vector (IrFunction 'm) = if existing_idx >= 0 {
+            let new_methods: Vec 'm (IrFunction 'm) = if existing_idx >= 0 {
               let ti: IrTraitImpl 'm = out_tis.get existing_idx;
               ti.methods
             } else {
-              stl::vector::mk [IrFunction 'm] ()
+              Vec::mk ['m, IrFunction 'm] mod_reg
             };
 
             let added_any: bool = false;
@@ -235,7 +235,7 @@ pub fn comp_synthesize_variant_constructors ['m: Region](mod_reg: RegionHandle '
                   export_flag = d.export_flag,
                   pos = d.pos
                 };
-                new_methods.push_back ctor;
+                new_methods.push ctor;
                 added_any <- true;
               }
               tag_i <- tag_i + 1;

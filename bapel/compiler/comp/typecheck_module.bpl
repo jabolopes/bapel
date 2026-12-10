@@ -155,13 +155,13 @@ fn check_trait_impl_in_ctx(
   };
 
   if is_inherent {
-    let new_methods: stl::vector (IrFunction 'm) = stl::vector::mk [IrFunction 'm] ();
+    let new_methods: Vec 'm (IrFunction 'm) = Vec::mk ['m, IrFunction 'm] ctx.mod_reg;
     let mn: i64 = ti.methods.size ();
     let mi: i64 = 0;
     for mi < mn {
       let m: IrFunction 'm = ti.methods.get mi;
       let r: (IrFunction 'm, Context 'm 'r) = check_function_in_ctx (&method_ctx, options, &m)?;
-      new_methods.push_back r.0;
+      new_methods.push r.0;
       mi <- mi + 1;
     }
     let out_ti: IrTraitImpl 'm = *ti;
@@ -188,7 +188,7 @@ fn check_trait_impl_in_ctx(
     mi <- mi + 1;
   }
 
-  let new_methods: stl::vector (IrFunction 'm) = ti.methods;
+  let new_methods: Vec 'm (IrFunction 'm) = ti.methods;
   let trait_args: stl::vector (IrType 'm) = ti.trait_type.app_args ();
   let self_var: stl::string = stl::string::from_view "Self";
 
@@ -263,7 +263,7 @@ fn check_trait_impl_in_ctx(
       return Result::err [IrTraitImpl 'm, stl::string] e;
     }
     let r: (IrFunction 'm, Context 'm 'r) = check_function_in_ctx (&method_ctx, options, &impl_m)?;
-    new_methods.set_at (idx, r.0);
+    new_methods.set (idx, r.0);
     tmi <- tmi + 1;
   }
 

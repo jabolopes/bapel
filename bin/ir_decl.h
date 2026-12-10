@@ -36,13 +36,17 @@ inline IrDecl new_trait_decl(std::string id, std::vector<TypeParam> type_params,
 }
 
 inline IrTraitImpl new_trait_impl(std::vector<TypeParam> type_params, IrType trait_type, IrType type_name, std::vector<IrFunction> methods = {}, Pos pos = {}) {
+  bapel::Vec<IrFunction> mv(bapel::global_ctx().region);
+  for (auto& m : methods) mv.push(std::move(m));
   return ::inherents::IrTraitImpl::new_trait_impl(
-      std::move(type_params), std::move(trait_type), std::move(type_name), std::move(methods), std::move(pos));
+      std::move(type_params), std::move(trait_type), std::move(type_name), mv, std::move(pos));
 }
 
 inline IrTraitImpl new_inherent_impl(std::vector<TypeParam> type_params, IrType type_name, std::vector<IrFunction> methods = {}, Pos pos = {}) {
+  bapel::Vec<IrFunction> mv(bapel::global_ctx().region);
+  for (auto& m : methods) mv.push(std::move(m));
   return ::inherents::IrTraitImpl::new_inherent_impl(
-      std::move(type_params), std::move(type_name), std::move(methods), std::move(pos));
+      std::move(type_params), std::move(type_name), mv, std::move(pos));
 }
 
 inline std::string decl_to_string(const IrDecl& d, bool with_pos = false) {

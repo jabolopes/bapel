@@ -67,7 +67,7 @@ pub type IrTraitImpl ['m: Region] = struct {
   type_params: stl::vector (TypeParam 'm (IrType 'm)),
   trait_type: IrType 'm,
   type_name: IrType 'm,
-  methods: stl::vector (IrFunction 'm),
+  methods: Vec 'm (IrFunction 'm),
   pos: Pos
 }
 
@@ -323,7 +323,7 @@ impl ['m: Region] IrTraitImpl 'm {
     type_params: stl::vector (TypeParam 'm (IrType 'm)),
     trait_type: IrType 'm,
     type_name: IrType 'm,
-    methods: stl::vector (IrFunction 'm),
+    methods: Vec 'm (IrFunction 'm),
     pos: Pos
   ) -> IrTraitImpl 'm {
     struct {
@@ -339,7 +339,7 @@ impl ['m: Region] IrTraitImpl 'm {
   fn new_inherent_impl(
     type_params: stl::vector (TypeParam 'm (IrType 'm)),
     type_name: IrType 'm,
-    methods: stl::vector (IrFunction 'm),
+    methods: Vec 'm (IrFunction 'm),
     pos: Pos
   ) -> IrTraitImpl 'm {
     struct {

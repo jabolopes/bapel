@@ -47,7 +47,7 @@ pub type TraitImplBindData ['m: Region] = struct {
   type_params: stl::vector (TypeParam 'm (IrType 'm)),
   trait_type: IrType 'm,
   type_name: IrType 'm,
-  methods: stl::vector (IrFunction 'm)
+  methods: Vec 'm (IrFunction 'm)
 }
 
 pub type RegionBindData = struct {
@@ -108,7 +108,7 @@ impl ['m: Region] Binding 'm {
     type_params: stl::vector (TypeParam 'm (IrType 'm)),
     trait_type: IrType 'm,
     type_name: IrType 'm,
-    methods: stl::vector (IrFunction 'm)
+    methods: Vec 'm (IrFunction 'm)
   ) -> Binding 'm {
     variant { (Binding 'm) trait_impl_bind = struct {
       type_params = type_params,

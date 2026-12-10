@@ -486,7 +486,7 @@ pub fn print_function_full ['m: Region](p: &CppPrinter 'm, f: &IrFunction 'm) ->
   close_namespace (p, ns_res.0);
 }
 
-fn print_impl_methods ['m: Region](p: &CppPrinter 'm, methods: &stl::vector (IrFunction 'm)) -> () {
+fn print_impl_methods ['m: Region](p: &CppPrinter 'm, methods: &Vec 'm (IrFunction 'm)) -> () {
   let mn: i64 = methods.size ();
   let mi: i64 = 0;
   for mi < mn {
@@ -548,7 +548,7 @@ pub fn print_trait_impl ['m: Region](p: &CppPrinter 'm, ti: &IrTraitImpl 'm) -> 
     ri <- ri + 1;
   }
   let tn: i64 = tps.size ();
-  let methods: stl::vector (IrFunction 'm) = ti.methods;
+  let methods: Vec 'm (IrFunction 'm) = ti.methods;
 
   match ti.case_val {
     inherent_impl _ => {

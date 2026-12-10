@@ -758,7 +758,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
           }
           return (Optional::none [stl::string] (), c);
         }
-        (Optional::none [stl::string] (), self.add_bind_unchecked (Binding::new_trait_impl (im.type_params, im.trait_type, im.type_name, stl::vector::mk [IrFunction 'm] ())))
+        (Optional::none [stl::string] (), self.add_bind_unchecked (Binding::new_trait_impl (im.type_params, im.trait_type, im.type_name, Vec::empty ['m, IrFunction 'm] ())))
       }
     }
   }
