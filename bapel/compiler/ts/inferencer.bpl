@@ -455,19 +455,20 @@ fn infer_term_impl(
                           return infer_err err;
                         }
                       } else {
-                        let new_elems: stl::vector (IrTerm 'm) = stl::vector::mk [IrTerm 'm] ();
-                        new_elems.push_back adj;
+                        let new_elems: Vec 'm (IrTerm 'm) = Vec::mk ['m, IrTerm 'm] ctx.mod_reg;
+                        new_elems.push adj;
                         match arg_ptr.data {
                           tuple_t elems => {
                             let en: i64 = elems.size ();
                             let ei: i64 = 0;
                             for ei < en {
-                              new_elems.push_back (elems.get ei);
+                              new_elems.push (elems.get ei);
                               ei <- ei + 1;
                             }
                           },
                           _ => {
-                            new_elems.push_back (*arg_ptr);
+                            new_elems.push (*arg_ptr);
+                            ()
                           }
                         }
                         let tup: IrTerm 'm = IrTerm::new_tuple new_elems;
@@ -562,14 +563,14 @@ fn infer_term_impl(
     },
     block terms => {
       let cur_ctx: Context 'm 'r = ctx.enter_scope ();
-      let new_terms: stl::vector (IrTerm 'm) = stl::vector::mk [IrTerm 'm] ();
+      let new_terms: Vec 'm (IrTerm 'm) = Vec::mk ['m, IrTerm 'm] ctx.mod_reg;
       let n: i64 = terms.size ();
       let i: i64 = 0;
       for i < n {
         let t: IrTerm 'm = terms.get i;
         let item_expect: Optional (IrType 'm) = if i + 1 == n { *expect_type } else { none_t };
         let r: (IrTerm 'm, Context 'm 'r) = infer_term_res (&cur_ctx, state, expect_returns, &t, false, &item_expect)?;
-        new_terms.push_back r.0;
+        new_terms.push r.0;
         cur_ctx <- r.1;
         i <- i + 1;
       }
@@ -758,7 +759,7 @@ fn infer_term_impl(
           let remaining: i64 = tn;
           let has_wildcard: bool = false;
           let match_type: Optional (IrType 'm) = Optional::none [IrType 'm] ();
-          let new_arms: stl::vector (MatchArm 'm (IrTerm 'm)) = stl::vector::mk [MatchArm 'm (IrTerm 'm)] ();
+          let new_arms: Vec 'm (MatchArm 'm (IrTerm 'm)) = Vec::mk ['m, MatchArm 'm (IrTerm 'm)] ctx.mod_reg;
 
           let an: i64 = c.arms.size ();
           let ai: i64 = 0;
@@ -809,7 +810,7 @@ fn infer_term_impl(
             if !(match_type.has_value ()) && bterm.typ.has_value () {
               match_type <- bterm.typ;
             }
-            new_arms.push_back (struct {
+            new_arms.push (struct {
               tag = arm.tag,
               arg = arm.arg,
               body = ctx.mod_reg.alloc bterm,
@@ -966,14 +967,14 @@ fn infer_term_impl(
         Optional::make_optional [IrType 'm] ret_solved,
         pos
       );
-      let arms: stl::vector (MatchArm 'm (IrTerm 'm)) = stl::vector::mk [MatchArm 'm (IrTerm 'm)] ();
-      arms.push_back (struct {
+      let arms: Vec 'm (MatchArm 'm (IrTerm 'm)) = Vec::mk ['m, MatchArm 'm (IrTerm 'm)] ctx.mod_reg;
+      arms.push (struct {
         tag = stl::string::from_view "ok",
         arg = ok_var_name,
         body = ctx.mod_reg.alloc ok_body,
         index = Optional::make_optional [i64] 0
       });
-      arms.push_back (struct {
+      arms.push (struct {
         tag = stl::string::from_view "err",
         arg = err_var_name,
         body = ctx.mod_reg.alloc err_ret,
@@ -1004,7 +1005,7 @@ fn infer_term_impl(
           _ => ()
         }
       }
-      let new_vals: stl::vector (LabelValue 'm (IrTerm 'm)) = stl::vector::mk [LabelValue 'm (IrTerm 'm)] ();
+      let new_vals: Vec 'm (LabelValue 'm (IrTerm 'm)) = Vec::mk ['m, LabelValue 'm (IrTerm 'm)] ctx.mod_reg;
       let result_fields: Vec 'm (NamedType 'm (IrType 'm)) = Vec::mk ['m, NamedType 'm (IrType 'm)] ctx.mod_reg;
       let n: i64 = values.size ();
       let i: i64 = 0;
@@ -1022,7 +1023,7 @@ fn infer_term_impl(
         }
         let rv: (IrTerm 'm, Context 'm 'r) = infer_term_res (ctx, state, expect_returns, lv.value.as_raw (), false, &field_expect)?;
         let vt: IrTerm 'm = rv.0;
-        new_vals.push_back (struct { label = lv.label, value = ctx.mod_reg.alloc vt });
+        new_vals.push (struct { label = lv.label, value = ctx.mod_reg.alloc vt });
         let ftyp: IrType 'm = if vt.typ.has_value () { vt.typ.get_value () } else { IrType::new_unit () };
         result_fields.push (struct { id = lv.label, typ = ctx.mod_reg.alloc ftyp });
         i <- i + 1;
@@ -1050,7 +1051,7 @@ fn infer_term_impl(
           _ => ()
         }
       }
-      let new_elems: stl::vector (IrTerm 'm) = stl::vector::mk [IrTerm 'm] ();
+      let new_elems: Vec 'm (IrTerm 'm) = Vec::mk ['m, IrTerm 'm] ctx.mod_reg;
       let result_elems: Vec 'm (IrType 'm) = Vec::mk ['m, IrType 'm] ctx.mod_reg;
       let n: i64 = elems.size ();
       let tn: i64 = tuple_elems.size ();
@@ -1064,7 +1065,7 @@ fn infer_term_impl(
         };
         let re: (IrTerm 'm, Context 'm 'r) = infer_term_res (ctx, state, expect_returns, &e, false, &elem_expect)?;
         let et: IrTerm 'm = re.0;
-        new_elems.push_back et;
+        new_elems.push et;
         let etyp: IrType 'm = if et.typ.has_value () { et.typ.get_value () } else { IrType::new_unit () };
         result_elems.push etyp;
         i <- i + 1;

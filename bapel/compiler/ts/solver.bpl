@@ -57,12 +57,12 @@ pub fn solve_term(ctx: &Context 'm 'r, state: &UnificationState 'm, term: &IrTer
       pos
     ),
     block terms => {
-      let nt: stl::vector (IrTerm 'm) = stl::vector::mk [IrTerm 'm] ();
+      let nt: Vec 'm (IrTerm 'm) = Vec::mk ['m, IrTerm 'm] ctx.mod_reg;
       let n: i64 = terms.size ();
       let i: i64 = 0;
       for i < n {
         let t: IrTerm 'm = terms.get i;
-        nt.push_back (solve_term (ctx, state, &t));
+        nt.push (solve_term (ctx, state, &t));
         i <- i + 1;
       }
       IrTerm::new_block (nt, new_typ, pos)
@@ -105,7 +105,7 @@ pub fn solve_term(ctx: &Context 'm 'r, state: &UnificationState 'm, term: &IrTer
       } else {
         IrType::new_unit ()
       };
-      let new_arms: stl::vector (MatchArm 'm (IrTerm 'm)) = stl::vector::mk [MatchArm 'm (IrTerm 'm)] ();
+      let new_arms: Vec 'm (MatchArm 'm (IrTerm 'm)) = Vec::mk ['m, MatchArm 'm (IrTerm 'm)] ctx.mod_reg;
       let n: i64 = c.arms.size ();
       let i: i64 = 0;
       for i < n {
@@ -113,7 +113,7 @@ pub fn solve_term(ctx: &Context 'm 'r, state: &UnificationState 'm, term: &IrTer
         let idx: Optional i64 = find_tag_idx (&obj_type, &(arm.tag));
         let final_idx: Optional i64 = if idx.has_value () { idx } else { arm.index };
         let sb: IrTerm 'm = solve_term (ctx, state, arm.body.as_raw ());
-        new_arms.push_back (struct {
+        new_arms.push (struct {
           tag = arm.tag,
           arg = arm.arg,
           body = ctx.mod_reg.alloc sb,
@@ -141,24 +141,24 @@ pub fn solve_term(ctx: &Context 'm 'r, state: &UnificationState 'm, term: &IrTer
     break_t _ => IrTerm::new_break (new_typ, pos),
     continue_t _ => IrTerm::new_continue (new_typ, pos),
     struct_t values => {
-      let nvals: stl::vector (LabelValue 'm (IrTerm 'm)) = stl::vector::mk [LabelValue 'm (IrTerm 'm)] ();
+      let nvals: Vec 'm (LabelValue 'm (IrTerm 'm)) = Vec::mk ['m, LabelValue 'm (IrTerm 'm)] ctx.mod_reg;
       let n: i64 = values.size ();
       let i: i64 = 0;
       for i < n {
         let lv: LabelValue 'm (IrTerm 'm) = values.get i;
         let sv: IrTerm 'm = solve_term (ctx, state, lv.value.as_raw ());
-        nvals.push_back (struct { label = lv.label, value = ctx.mod_reg.alloc sv });
+        nvals.push (struct { label = lv.label, value = ctx.mod_reg.alloc sv });
         i <- i + 1;
       }
       IrTerm::new_struct (nvals, new_typ, pos)
     },
     tuple_t elems => {
-      let ne: stl::vector (IrTerm 'm) = stl::vector::mk [IrTerm 'm] ();
+      let ne: Vec 'm (IrTerm 'm) = Vec::mk ['m, IrTerm 'm] ctx.mod_reg;
       let n: i64 = elems.size ();
       let i: i64 = 0;
       for i < n {
         let e: IrTerm 'm = elems.get i;
-        ne.push_back (solve_term (ctx, state, &e));
+        ne.push (solve_term (ctx, state, &e));
         i <- i + 1;
       }
       let res: IrTerm 'm = IrTerm::new_tuple ne;

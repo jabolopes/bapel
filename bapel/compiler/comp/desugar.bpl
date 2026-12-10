@@ -196,7 +196,7 @@ pub fn comp_synthesize_variant_constructors ['m: Region](mod_reg: RegionHandle '
                 let args: stl::vector (FunctionArg 'm) = stl::vector::mk [FunctionArg 'm] ();
                 let val_term: IrTerm 'm = match tag_typ.data {
                   tuple_t elems => {
-                    let tuple_vars: stl::vector (IrTerm 'm) = stl::vector::mk [IrTerm 'm] ();
+                    let tuple_vars: Vec 'm (IrTerm 'm) = Vec::mk ['m, IrTerm 'm] mod_reg;
                     let en: i64 = elems.size ();
                     let ei: i64 = 0;
                     for ei < en {
@@ -204,7 +204,7 @@ pub fn comp_synthesize_variant_constructors ['m: Region](mod_reg: RegionHandle '
                       let idx_s: stl::string = i64_to_string ei;
                       vname.append (idx_s.view ());
                       args.push_back (struct { id = vname, typ = elems.get ei });
-                      tuple_vars.push_back (IrTerm::new_var vname);
+                      tuple_vars.push (IrTerm::new_var vname);
                       ei <- ei + 1;
                     }
                     IrTerm::new_tuple tuple_vars
@@ -223,8 +223,8 @@ pub fn comp_synthesize_variant_constructors ['m: Region](mod_reg: RegionHandle '
                   Optional::none [IrType 'm] (),
                   d.pos
                 );
-                let body_terms: stl::vector (IrTerm 'm) = stl::vector::mk [IrTerm 'm] ();
-                body_terms.push_back inj;
+                let body_terms: Vec 'm (IrTerm 'm) = Vec::mk ['m, IrTerm 'm] mod_reg;
+                body_terms.push inj;
                 let body: IrTerm 'm = IrTerm::new_block (body_terms, Optional::none [IrType 'm] (), d.pos);
                 let ctor: IrFunction 'm = struct {
                   id = tag.id,

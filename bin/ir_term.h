@@ -46,7 +46,9 @@ inline IrTerm new_assign_term(IrTerm ret, IrTerm arg) {
 }
 
 inline IrTerm new_block_term(std::vector<IrTerm> terms) {
-  return ::inherents::IrTerm::new_block(std::move(terms), std::nullopt, Pos{});
+  bapel::Vec<IrTerm> v(bapel::global_ctx().region);
+  for (auto& t : terms) v.push(std::move(t));
+  return ::inherents::IrTerm::new_block(v, std::nullopt, Pos{});
 }
 
 inline IrTerm new_return_term(IrTerm expr) {
@@ -57,11 +59,15 @@ inline IrTerm new_tuple_term(std::vector<IrTerm> elems) {
   if (elems.size() == 1) {
     return elems[0];
   }
-  return ::inherents::IrTerm::new_tuple(std::move(elems));
+  bapel::Vec<IrTerm> v(bapel::global_ctx().region);
+  for (auto& e : elems) v.push(std::move(e));
+  return ::inherents::IrTerm::new_tuple(v);
 }
 
 inline IrTerm new_struct_term(std::vector<LabelValue> values) {
-  return ::inherents::IrTerm::new_struct(std::move(values), std::nullopt, Pos{});
+  bapel::Vec<LabelValue> v(bapel::global_ctx().region);
+  for (auto& lv : values) v.push(std::move(lv));
+  return ::inherents::IrTerm::new_struct(v, std::nullopt, Pos{});
 }
 
 inline IrTerm new_injection_term(IrType vtype, std::string tag, IrTerm value, std::optional<int64_t> tag_idx = std::nullopt) {
@@ -85,7 +91,9 @@ inline IrTerm new_lambda_term(FunctionArg arg, IrTerm body) {
 }
 
 inline IrTerm new_match_term(IrTerm term, std::vector<MatchArm> arms) {
-  return ::inherents::IrTerm::new_match(bapel::global_ctx().region, std::move(term), std::move(arms), std::nullopt, Pos{});
+  bapel::Vec<MatchArm> v(bapel::global_ctx().region);
+  for (auto& a : arms) v.push(std::move(a));
+  return ::inherents::IrTerm::new_match(bapel::global_ctx().region, std::move(term), v, std::nullopt, Pos{});
 }
 
 inline IrTerm new_type_abs_term(TypeParam tp, IrTerm body) {

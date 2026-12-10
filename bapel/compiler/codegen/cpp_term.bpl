@@ -250,10 +250,10 @@ pub fn print_app_term_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> 
                 let e1: IrTerm 'm = elems.get 1;
                 print_term (p, &e1);
               } else {
-                let rest: stl::vector (IrTerm 'm) = stl::vector::mk [IrTerm 'm] ();
+                let rest: Vec 'm (IrTerm 'm) = Vec::mk ['m, IrTerm 'm] p.mod_reg;
                 let i: i64 = 1;
                 for i < en {
-                  rest.push_back (elems.get i);
+                  rest.push (elems.get i);
                   i <- i + 1;
                 }
                 let rest_tuple: IrTerm 'm = IrTerm::new_tuple rest;
@@ -450,7 +450,7 @@ pub fn print_match_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () 
       let dest_s: stl::string = p.var_destination;
       let is_returning: bool = p.last_term && dest_s.empty ();
       let non_returning: bool = !is_returning;
-      let arms: stl::vector (MatchArm 'm (IrTerm 'm)) = c.arms;
+      let arms: Vec 'm (MatchArm 'm (IrTerm 'm)) = c.arms;
       let n: i64 = arms.size ();
       let i: i64 = 0;
       let has_default: bool = false;

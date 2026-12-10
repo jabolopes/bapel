@@ -31,7 +31,7 @@ pub type IrTermData ['m: Region, 'e] = variant {
     arg: 'm.MutPtr 'e,
     ret: 'm.MutPtr 'e
   },
-  block stl::vector 'e,
+  block Vec 'm 'e,
   const_t IrLiteral,
   injection struct {
     variant_type: IrType 'm,
@@ -50,7 +50,7 @@ pub type IrTermData ['m: Region, 'e] = variant {
   },
   match_t struct {
     term: 'm.MutPtr 'e,
-    arms: stl::vector (MatchArm 'm 'e)
+    arms: Vec 'm (MatchArm 'm 'e)
   },
   projection struct {
     term: 'm.MutPtr 'e,
@@ -67,8 +67,8 @@ pub type IrTermData ['m: Region, 'e] = variant {
     parent: stl::string,
     body: 'm.MutPtr 'e
   },
-  struct_t stl::vector (LabelValue 'm 'e),
-  tuple_t stl::vector 'e,
+  struct_t Vec 'm (LabelValue 'm 'e),
+  tuple_t Vec 'm 'e,
   type_abs struct {
     param: TypeParam 'm (IrType 'm),
     body: 'm.MutPtr 'e
@@ -103,7 +103,7 @@ impl ['m: Region] IrTerm 'm {
     )
   }
 
-  fn new_tuple(elems: stl::vector (IrTerm 'm)) -> IrTerm 'm {
+  fn new_tuple(elems: Vec 'm (IrTerm 'm)) -> IrTerm 'm {
     IrTerm::mk (
       variant { (IrTermData 'm (IrTerm 'm)) tuple_t = elems },
       Optional::none [IrType 'm] (),
@@ -112,7 +112,7 @@ impl ['m: Region] IrTerm 'm {
   }
 
   fn new_unit() -> IrTerm 'm {
-    IrTerm::new_tuple (stl::vector::mk [IrTerm 'm] ())
+    IrTerm::new_tuple (Vec::empty ['m, IrTerm 'm] ())
   }
 
   fn new_app_term(reg: RegionHandle 'm, fun: IrTerm 'm, arg: IrTerm 'm, typ: Optional (IrType 'm), pos: Pos) -> IrTerm 'm {
@@ -148,7 +148,7 @@ impl ['m: Region] IrTerm 'm {
     )
   }
 
-  fn new_block(terms: stl::vector (IrTerm 'm), typ: Optional (IrType 'm), pos: Pos) -> IrTerm 'm {
+  fn new_block(terms: Vec 'm (IrTerm 'm), typ: Optional (IrType 'm), pos: Pos) -> IrTerm 'm {
     IrTerm::mk (variant { (IrTermData 'm (IrTerm 'm)) block = terms }, typ, pos)
   }
 
@@ -201,7 +201,7 @@ impl ['m: Region] IrTerm 'm {
     )
   }
 
-  fn new_match(reg: RegionHandle 'm, term: IrTerm 'm, arms: stl::vector (MatchArm 'm (IrTerm 'm)), typ: Optional (IrType 'm), pos: Pos) -> IrTerm 'm {
+  fn new_match(reg: RegionHandle 'm, term: IrTerm 'm, arms: Vec 'm (MatchArm 'm (IrTerm 'm)), typ: Optional (IrType 'm), pos: Pos) -> IrTerm 'm {
     IrTerm::mk (
       variant { (IrTermData 'm (IrTerm 'm)) match_t = struct {
         term = reg.alloc term,
@@ -238,7 +238,7 @@ impl ['m: Region] IrTerm 'm {
     )
   }
 
-  fn new_struct(values: stl::vector (LabelValue 'm (IrTerm 'm)), typ: Optional (IrType 'm), pos: Pos) -> IrTerm 'm {
+  fn new_struct(values: Vec 'm (LabelValue 'm (IrTerm 'm)), typ: Optional (IrType 'm), pos: Pos) -> IrTerm 'm {
     IrTerm::mk (variant { (IrTermData 'm (IrTerm 'm)) struct_t = values }, typ, pos)
   }
 
@@ -271,7 +271,7 @@ impl ['m: Region] IrTerm 'm {
         let app_t: (IrTerm 'm, stl::vector (IrType 'm)) = IrTerm::app_types ['m] (at.fun.as_raw ());
         (app_t.0, app_t.1, *(at.arg.as_raw ()))
       },
-      _ => (*self, stl::vector::mk [IrType 'm] (), IrTerm::new_tuple (stl::vector::mk [IrTerm 'm] ()))
+      _ => (*self, stl::vector::mk [IrType 'm] (), IrTerm::new_tuple (Vec::empty ['m, IrTerm 'm] ()))
     }
   }
 
@@ -918,12 +918,12 @@ pub fn ir_substitute_type_in_term ['m: Region](reg: RegionHandle 'm, term: &IrTe
       }
     },
     block terms => {
-      let out: stl::vector (IrTerm 'm) = stl::vector::mk [IrTerm 'm] ();
+      let out: Vec 'm (IrTerm 'm) = Vec::mk ['m, IrTerm 'm] reg;
       let n: i64 = terms.size ();
       let i: i64 = 0;
       for i < n {
         let t: IrTerm 'm = terms.get i;
-        out.push_back (ir_substitute_type_in_term (reg, &t, source, target));
+        out.push (ir_substitute_type_in_term (reg, &t, source, target));
         i <- i + 1;
       }
       variant { (IrTermData 'm (IrTerm 'm)) block = out }
@@ -961,12 +961,12 @@ pub fn ir_substitute_type_in_term ['m: Region](reg: RegionHandle 'm, term: &IrTe
       }
     },
     match_t m => {
-      let new_arms: stl::vector (MatchArm 'm (IrTerm 'm)) = stl::vector::mk [MatchArm 'm (IrTerm 'm)] ();
+      let new_arms: Vec 'm (MatchArm 'm (IrTerm 'm)) = Vec::mk ['m, MatchArm 'm (IrTerm 'm)] reg;
       let n: i64 = m.arms.size ();
       let i: i64 = 0;
       for i < n {
         let arm: MatchArm 'm (IrTerm 'm) = m.arms.get i;
-        new_arms.push_back (struct {
+        new_arms.push (struct {
           tag = arm.tag,
           arg = arm.arg,
           body = sub_term_ptr (reg, &arm.body, source, target),
@@ -1013,12 +1013,12 @@ pub fn ir_substitute_type_in_term ['m: Region](reg: RegionHandle 'm, term: &IrTe
       }
     },
     struct_t vals => {
-      let new_vals: stl::vector (LabelValue 'm (IrTerm 'm)) = stl::vector::mk [LabelValue 'm (IrTerm 'm)] ();
+      let new_vals: Vec 'm (LabelValue 'm (IrTerm 'm)) = Vec::mk ['m, LabelValue 'm (IrTerm 'm)] reg;
       let n: i64 = vals.size ();
       let i: i64 = 0;
       for i < n {
         let lv: LabelValue 'm (IrTerm 'm) = vals.get i;
-        new_vals.push_back (struct {
+        new_vals.push (struct {
           label = lv.label,
           value = sub_term_ptr (reg, &lv.value, source, target)
         });
@@ -1027,12 +1027,12 @@ pub fn ir_substitute_type_in_term ['m: Region](reg: RegionHandle 'm, term: &IrTe
       variant { (IrTermData 'm (IrTerm 'm)) struct_t = new_vals }
     },
     tuple_t elems => {
-      let out: stl::vector (IrTerm 'm) = stl::vector::mk [IrTerm 'm] ();
+      let out: Vec 'm (IrTerm 'm) = Vec::mk ['m, IrTerm 'm] reg;
       let n: i64 = elems.size ();
       let i: i64 = 0;
       for i < n {
         let e: IrTerm 'm = elems.get i;
-        out.push_back (ir_substitute_type_in_term (reg, &e, source, target));
+        out.push (ir_substitute_type_in_term (reg, &e, source, target));
         i <- i + 1;
       }
       variant { (IrTermData 'm (IrTerm 'm)) tuple_t = out }
