@@ -152,8 +152,11 @@ class Vec {
     other.cap_ = 0;
   }
 
+  ~Vec() { destroy_elements(); }
+
   Vec& operator=(Vec&& other) noexcept {
     if (this != &other) {
+      destroy_elements();
       region_ = other.region_;
       data_ = other.data_;
       len_ = other.len_;
@@ -187,6 +190,9 @@ class Vec {
     T* new_data = static_cast<T*>(mem);
     for (int64_t i = 0; i < len_; ++i) {
       new (&new_data[i]) T(std::move(data_[i]));
+      if constexpr (!std::is_trivially_destructible_v<T>) {
+        data_[i].~T();
+      }
     }
     data_ = new_data;
     cap_ = new_cap;
@@ -209,6 +215,15 @@ class Vec {
   }
 
  private:
+  void destroy_elements() {
+    if constexpr (!std::is_trivially_destructible_v<T>) {
+      for (int64_t i = 0; i < len_; ++i) {
+        data_[i].~T();
+      }
+    }
+    len_ = 0;
+  }
+
   Region* region_ = nullptr;
   T* data_ = nullptr;
   int64_t len_ = 0;
