@@ -8,11 +8,11 @@ imports {
 }
 
 fn sub_type_params ['m: Region](mod_reg: RegionHandle 'm, 
-  params: &stl::vector (TypeParam 'm (IrType 'm)),
+  params: &Vec 'm (TypeParam 'm (IrType 'm)),
   source: &IrType 'm,
   target: &IrType 'm
-) -> stl::vector (TypeParam 'm (IrType 'm)) {
-  let out: stl::vector (TypeParam 'm (IrType 'm)) = stl::vector::mk [TypeParam 'm (IrType 'm)] ();
+) -> Vec 'm (TypeParam 'm (IrType 'm)) {
+  let out: Vec 'm (TypeParam 'm (IrType 'm)) = Vec::mk ['m, TypeParam 'm (IrType 'm)] mod_reg;
   let n: i64 = params.size ();
   let i: i64 = 0;
   for i < n {
@@ -25,7 +25,7 @@ fn sub_type_params ['m: Region](mod_reg: RegionHandle 'm,
       new_bounds.push (ir_substitute_type (mod_reg, &b, source, target));
       bi <- bi + 1;
     }
-    out.push_back (struct {
+    out.push (struct {
       var = tp.var,
       kind = tp.kind,
       bounds = new_bounds
@@ -56,7 +56,7 @@ fn sub_args ['m: Region](mod_reg: RegionHandle 'm,
 
 pub fn comp_substitute_self_in_function ['m: Region](mod_reg: RegionHandle 'm, fn_: &IrFunction 'm, self_type: &IrType 'm) -> IrFunction 'm {
   let self_name: IrType 'm = IrType::new_name (stl::string::from_view "Self");
-  let new_tps: stl::vector (TypeParam 'm (IrType 'm)) = sub_type_params (mod_reg, &fn_.type_params, &self_name, self_type);
+  let new_tps: Vec 'm (TypeParam 'm (IrType 'm)) = sub_type_params (mod_reg, &fn_.type_params, &self_name, self_type);
   let new_args: Vec 'm (FunctionArg 'm) = sub_args (mod_reg, &fn_.args, &self_name, self_type);
   let new_ret: IrType 'm = ir_substitute_type (mod_reg, &fn_.ret_type, &self_name, self_type);
   let new_body: IrTerm 'm = ir_substitute_type_in_term (mod_reg, &fn_.body, &self_name, self_type);
@@ -76,7 +76,7 @@ pub fn comp_desugar_trait_decl ['m: Region](mod_reg: RegionHandle 'm, d: &IrDecl
     trait_decl td => {
       let self_name: IrType 'm = IrType::new_name (stl::string::from_view "Self");
       let self_var: IrType 'm = IrType::new_var (stl::string::from_view "Self");
-      let new_tps: stl::vector (TypeParam 'm (IrType 'm)) = sub_type_params (mod_reg, &td.type_params, &self_name, &self_var);
+      let new_tps: Vec 'm (TypeParam 'm (IrType 'm)) = sub_type_params (mod_reg, &td.type_params, &self_name, &self_var);
       let new_methods: Vec 'm (IrSignature 'm) = Vec::mk ['m, IrSignature 'm] mod_reg;
       let nm: i64 = td.methods.size ();
       let i: i64 = 0;
@@ -143,13 +143,13 @@ pub fn comp_synthesize_variant_constructors ['m: Region](mod_reg: RegionHandle '
     let d: IrDecl 'm = decls.get di;
     match d.data {
       alias_decl ad => {
-        let tps: stl::vector (TypeParam 'm (IrType 'm)) = stl::vector::mk [TypeParam 'm (IrType 'm)] ();
+        let tps: Vec 'm (TypeParam 'm (IrType 'm)) = Vec::mk ['m, TypeParam 'm (IrType 'm)] mod_reg;
         let curr: IrType 'm = ad.typ;
         let peeling: bool = true;
         for peeling {
           match curr.data {
             lambda_t lt => {
-              tps.push_back (struct { var = lt.var, kind = lt.kind, bounds = Vec::mk ['m, IrType 'm] mod_reg });
+              tps.push (struct { var = lt.var, kind = lt.kind, bounds = Vec::mk ['m, IrType 'm] mod_reg });
               curr <- *(lt.body.as_raw ());
             },
             _ => {
@@ -228,7 +228,7 @@ pub fn comp_synthesize_variant_constructors ['m: Region](mod_reg: RegionHandle '
                 let body: IrTerm 'm = IrTerm::new_block (body_terms, Optional::none [IrType 'm] (), d.pos);
                 let ctor: IrFunction 'm = struct {
                   id = tag.id,
-                  type_params = stl::vector::mk [TypeParam 'm (IrType 'm)] (),
+                  type_params = Vec::empty ['m, TypeParam 'm (IrType 'm)] (),
                   args = args,
                   ret_type = self_type,
                   body = body,
@@ -278,13 +278,13 @@ pub fn comp_synthesize_query_variant_constructors ['m: Region](mod_reg: RegionHa
     if d.export_flag {
       match d.data {
         alias_decl ad => {
-          let tps: stl::vector (TypeParam 'm (IrType 'm)) = stl::vector::mk [TypeParam 'm (IrType 'm)] ();
+          let tps: Vec 'm (TypeParam 'm (IrType 'm)) = Vec::mk ['m, TypeParam 'm (IrType 'm)] mod_reg;
           let curr: IrType 'm = ad.typ;
           let peeling: bool = true;
           for peeling {
             match curr.data {
               lambda_t lt => {
-                tps.push_back (struct { var = lt.var, kind = lt.kind, bounds = Vec::mk ['m, IrType 'm] mod_reg });
+                tps.push (struct { var = lt.var, kind = lt.kind, bounds = Vec::mk ['m, IrType 'm] mod_reg });
                 curr <- *(lt.body.as_raw ());
               },
               _ => {
@@ -355,7 +355,7 @@ pub fn comp_synthesize_query_variant_constructors ['m: Region](mod_reg: RegionHa
                   }
                   let sig: IrSignature 'm = struct {
                     id = tag.id,
-                    type_params = stl::vector::mk [TypeParam 'm (IrType 'm)] (),
+                    type_params = Vec::empty ['m, TypeParam 'm (IrType 'm)] (),
                     args = args,
                     ret_type = self_type
                   };

@@ -432,7 +432,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
     self.add_bind_unchecked (Binding::new_tvar (self.mod_reg, name))
   }
 
-  fn enter_function(self: &Self, type_params: &stl::vector (TypeParam 'm (IrType 'm)), args: &Vec 'm (FunctionArg 'm)) -> Context 'm 'r {
+  fn enter_function(self: &Self, type_params: &Vec 'm (TypeParam 'm (IrType 'm)), args: &Vec 'm (FunctionArg 'm)) -> Context 'm 'r {
     let c: Context 'm 'r = self.enter_scope ();
     let tn: i64 = type_params.size ();
     let ti: i64 = 0;

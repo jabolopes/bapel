@@ -518,18 +518,34 @@ pub fn sfinae_constraint ['m: Region](p: &CppPrinter 'm, vk_var: &stl::string, b
   out
 }
 
-pub fn print_template_params ['m: Region](
+pub fn print_template_params_stl ['m: Region](
   p: &CppPrinter 'm,
   tvars: &stl::vector (TypeParam 'm (IrType 'm)),
   is_definition: bool
 ) -> () {
-  let non_reg: stl::vector (TypeParam 'm (IrType 'm)) = stl::vector::mk [TypeParam 'm (IrType 'm)] ();
+  let v: Vec 'm (TypeParam 'm (IrType 'm)) = Vec::mk ['m, TypeParam 'm (IrType 'm)] p.mod_reg;
+  let n: i64 = tvars.size ();
+  let i: i64 = 0;
+  for i < n {
+    v.push (tvars.get i);
+    i <- i + 1;
+  }
+  print_template_params (p, &v, is_definition)
+}
+
+pub fn print_template_params ['m: Region](
+  p: &CppPrinter 'm,
+  tvars: &Vec 'm (TypeParam 'm (IrType 'm)),
+  is_definition: bool
+) -> () {
+  let non_reg: Vec 'm (TypeParam 'm (IrType 'm)) = Vec::mk ['m, TypeParam 'm (IrType 'm)] p.mod_reg;
   let raw_n: i64 = tvars.size ();
   let ri: i64 = 0;
   for ri < raw_n {
     let tp: TypeParam 'm (IrType 'm) = tvars.get ri;
     if !(tp.kind.is_region_kind ()) {
-      non_reg.push_back tp;
+      non_reg.push tp;
+      ()
     }
     ri <- ri + 1;
   }

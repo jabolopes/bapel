@@ -663,7 +663,7 @@ fn infer_term_impl(
       }
     },
     lambda c => {
-      let empty_tps: stl::vector (TypeParam 'm (IrType 'm)) = stl::vector::mk [TypeParam 'm (IrType 'm)] ();
+      let empty_tps: Vec 'm (TypeParam 'm (IrType 'm)) = Vec::empty ['m, TypeParam 'm (IrType 'm)] ();
       let args: Vec 'm (FunctionArg 'm) = Vec::mk ['m, FunctionArg 'm] ctx.mod_reg;
       args.push c.arg;
       let fn_ctx: Context 'm 'r = ctx.enter_function (&empty_tps, &args);
@@ -1079,8 +1079,8 @@ fn infer_term_impl(
       infer_ok (out, *ctx)
     },
     type_abs c => {
-      let tps: stl::vector (TypeParam 'm (IrType 'm)) = stl::vector::mk [TypeParam 'm (IrType 'm)] ();
-      tps.push_back c.param;
+      let tps: Vec 'm (TypeParam 'm (IrType 'm)) = Vec::mk ['m, TypeParam 'm (IrType 'm)] ctx.mod_reg;
+      tps.push c.param;
       let empty_args: Vec 'm (FunctionArg 'm) = Vec::empty ['m, FunctionArg 'm] ();
       let abs_ctx: Context 'm 'r = ctx.enter_function (&tps, &empty_args);
       let rb: (IrTerm 'm, Context 'm 'r) = infer_term_res (&abs_ctx, state, expect_returns, c.body.as_raw (), false, &none_t)?;

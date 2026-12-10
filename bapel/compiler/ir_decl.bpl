@@ -8,7 +8,7 @@ imports {
 
 pub type IrFunction ['m: Region] = struct {
   id: stl::string,
-  type_params: stl::vector (TypeParam 'm (IrType 'm)),
+  type_params: Vec 'm (TypeParam 'm (IrType 'm)),
   args: Vec 'm (FunctionArg 'm),
   ret_type: IrType 'm,
   body: IrTerm 'm,
@@ -18,7 +18,7 @@ pub type IrFunction ['m: Region] = struct {
 
 pub type IrSignature ['m: Region] = struct {
   id: stl::string,
-  type_params: stl::vector (TypeParam 'm (IrType 'm)),
+  type_params: Vec 'm (TypeParam 'm (IrType 'm)),
   args: Vec 'm (FunctionArg 'm),
   ret_type: IrType 'm
 }
@@ -44,12 +44,12 @@ pub type IrDeclData ['m: Region] = variant {
   },
   trait_decl struct {
     id: stl::string,
-    type_params: stl::vector (TypeParam 'm (IrType 'm)),
+    type_params: Vec 'm (TypeParam 'm (IrType 'm)),
     methods: Vec 'm (IrSignature 'm)
   },
   impl_decl struct {
     case_val: ImplCase,
-    type_params: stl::vector (TypeParam 'm (IrType 'm)),
+    type_params: Vec 'm (TypeParam 'm (IrType 'm)),
     trait_type: IrType 'm,
     type_name: IrType 'm,
     methods: Vec 'm (IrSignature 'm)
@@ -64,7 +64,7 @@ pub type IrDecl ['m: Region] = struct {
 
 pub type IrTraitImpl ['m: Region] = struct {
   case_val: ImplCase,
-  type_params: stl::vector (TypeParam 'm (IrType 'm)),
+  type_params: Vec 'm (TypeParam 'm (IrType 'm)),
   trait_type: IrType 'm,
   type_name: IrType 'm,
   methods: Vec 'm (IrFunction 'm),
@@ -139,7 +139,7 @@ impl ['m: Region] IrDecl 'm {
     }
   }
 
-  fn new_trait(id: stl::string, type_params: stl::vector (TypeParam 'm (IrType 'm)), methods: Vec 'm (IrSignature 'm), export_flag: bool, pos: Pos) -> IrDecl 'm {
+  fn new_trait(id: stl::string, type_params: Vec 'm (TypeParam 'm (IrType 'm)), methods: Vec 'm (IrSignature 'm), export_flag: bool, pos: Pos) -> IrDecl 'm {
     struct {
       data = variant { (IrDeclData 'm) trait_decl = struct {
           id = id,
@@ -164,7 +164,7 @@ impl ['m: Region] IrDecl 'm {
     }
   }
 
-  fn new_impl(case_val: ImplCase, type_params: stl::vector (TypeParam 'm (IrType 'm)), trait_type: IrType 'm, type_name: IrType 'm, methods: Vec 'm (IrSignature 'm), pos: Pos) -> IrDecl 'm {
+  fn new_impl(case_val: ImplCase, type_params: Vec 'm (TypeParam 'm (IrType 'm)), trait_type: IrType 'm, type_name: IrType 'm, methods: Vec 'm (IrSignature 'm), pos: Pos) -> IrDecl 'm {
     struct {
       data = variant { (IrDeclData 'm) impl_decl = struct {
           case_val = case_val,
@@ -283,7 +283,7 @@ impl ['m: Region] IrFunction 'm {
   fn new_fn(
     export_flag: bool,
     id: stl::string,
-    type_params: stl::vector (TypeParam 'm (IrType 'm)),
+    type_params: Vec 'm (TypeParam 'm (IrType 'm)),
     args: Vec 'm (FunctionArg 'm),
     ret_type: IrType 'm,
     body: IrTerm 'm
@@ -320,7 +320,7 @@ impl ['m: Region] IrTraitImpl 'm {
   }
 
   fn new_trait_impl(
-    type_params: stl::vector (TypeParam 'm (IrType 'm)),
+    type_params: Vec 'm (TypeParam 'm (IrType 'm)),
     trait_type: IrType 'm,
     type_name: IrType 'm,
     methods: Vec 'm (IrFunction 'm),
@@ -337,7 +337,7 @@ impl ['m: Region] IrTraitImpl 'm {
   }
 
   fn new_inherent_impl(
-    type_params: stl::vector (TypeParam 'm (IrType 'm)),
+    type_params: Vec 'm (TypeParam 'm (IrType 'm)),
     type_name: IrType 'm,
     methods: Vec 'm (IrFunction 'm),
     pos: Pos

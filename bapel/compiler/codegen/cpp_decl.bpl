@@ -184,7 +184,7 @@ pub fn print_trait_decl ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
       let ns_res: (bool, stl::string) = open_namespace (p, &tname);
       let base_id: stl::string = ns_res.1;
       p.write "template <typename Self";
-      let tps: stl::vector (TypeParam 'm (IrType 'm)) = td.type_params;
+      let tps: Vec 'm (TypeParam 'm (IrType 'm)) = td.type_params;
       let n: i64 = tps.size ();
       let i: i64 = 0;
       for i < n {
@@ -251,7 +251,7 @@ pub fn print_decl ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
           let ns_res: (bool, stl::string) = open_namespace (p, &(td.id));
           let base_id: stl::string = ns_res.1;
           let tvars: stl::vector (TypeParam 'm (IrType 'm)) = typ.forall_type_params ();
-          print_template_params (p, &tvars, false);
+          print_template_params_stl (p, &tvars, false);
           let inner_decl: IrDecl 'm = IrDecl::new_term (base_id, typ.forall_body (), d.export_flag, d.pos);
           print_decl (p, &inner_decl);
           close_namespace (p, ns_res.0);
@@ -384,7 +384,7 @@ pub fn print_type_def ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
 pub fn print_function_signature ['m: Region](p: &CppPrinter 'm, f: &IrFunction 'm) -> () {
   let ns_res: (bool, stl::string) = open_namespace (p, &(f.id));
   let base_id: stl::string = ns_res.1;
-  let tps: stl::vector (TypeParam 'm (IrType 'm)) = f.type_params;
+  let tps: Vec 'm (TypeParam 'm (IrType 'm)) = f.type_params;
   print_template_params (p, &tps, false);
   let old_pos: Position = p.position;
   p.position <- variant { Position bind_position = () };
@@ -460,7 +460,7 @@ fn print_function_body ['m: Region](p: &CppPrinter 'm, body: &IrTerm 'm, ret_typ
 pub fn print_function_full ['m: Region](p: &CppPrinter 'm, f: &IrFunction 'm) -> () {
   let ns_res: (bool, stl::string) = open_namespace (p, &(f.id));
   let base_id: stl::string = ns_res.1;
-  let tps: stl::vector (TypeParam 'm (IrType 'm)) = f.type_params;
+  let tps: Vec 'm (TypeParam 'm (IrType 'm)) = f.type_params;
   print_template_params (p, &tps, true);
   let old_pos: Position = p.position;
   p.position <- variant { Position bind_position = () };
@@ -491,7 +491,7 @@ fn print_impl_methods ['m: Region](p: &CppPrinter 'm, methods: &Vec 'm (IrFuncti
   let mi: i64 = 0;
   for mi < mn {
     let m: IrFunction 'm = methods.get mi;
-    let mtps: stl::vector (TypeParam 'm (IrType 'm)) = m.type_params;
+    let mtps: Vec 'm (TypeParam 'm (IrType 'm)) = m.type_params;
     print_template_params (p, &mtps, false);
     p.write "  static inline ";
     let old_pos: Position = p.position;
@@ -536,14 +536,15 @@ pub fn print_trait_impl ['m: Region](p: &CppPrinter 'm, ti: &IrTraitImpl 'm) -> 
   if is_mode_public (&m) && !exported { return (); }
   if is_mode_private (&m) && exported { return (); }
 
-  let tps_raw: stl::vector (TypeParam 'm (IrType 'm)) = ti.type_params;
-  let tps: stl::vector (TypeParam 'm (IrType 'm)) = stl::vector::mk [TypeParam 'm (IrType 'm)] ();
+  let tps_raw: Vec 'm (TypeParam 'm (IrType 'm)) = ti.type_params;
+  let tps: Vec 'm (TypeParam 'm (IrType 'm)) = Vec::mk ['m, TypeParam 'm (IrType 'm)] p.mod_reg;
   let raw_n: i64 = tps_raw.size ();
   let ri: i64 = 0;
   for ri < raw_n {
     let tp: TypeParam 'm (IrType 'm) = tps_raw.get ri;
     if !(tp.kind.is_region_kind ()) {
-      tps.push_back tp;
+      tps.push tp;
+      ()
     }
     ri <- ri + 1;
   }
@@ -716,7 +717,7 @@ pub fn print_decls ['m: Region](p: &CppPrinter 'm, decls: &stl::vector (IrDecl '
   ()
 }
 
-fn has_non_region_type_params ['m: Region](tps: &stl::vector (TypeParam 'm (IrType 'm))) -> bool {
+fn has_non_region_type_params ['m: Region](tps: &Vec 'm (TypeParam 'm (IrType 'm))) -> bool {
   let n: i64 = tps.size ();
   let i: i64 = 0;
   for i < n {
@@ -756,7 +757,7 @@ pub fn print_module_content ['m: Region](p: &CppPrinter 'm) -> () {
     for j < fn_len {
       let f: IrFunction 'm = fns.get j;
       let is_pub: bool = f.export_flag;
-      let f_tps: stl::vector (TypeParam 'm (IrType 'm)) = f.type_params;
+      let f_tps: Vec 'm (TypeParam 'm (IrType 'm)) = f.type_params;
       let is_template: bool = has_non_region_type_params (&f_tps);
       if is_template && ((is_mode_public (&m) && is_pub) || (is_mode_private (&m) && !is_pub)) {
         print_function_full (p, &f);
@@ -767,7 +768,7 @@ pub fn print_module_content ['m: Region](p: &CppPrinter 'm) -> () {
     let i: i64 = 0;
     for i < fn_len {
       let f: IrFunction 'm = fns.get i;
-      let f_tps: stl::vector (TypeParam 'm (IrType 'm)) = f.type_params;
+      let f_tps: Vec 'm (TypeParam 'm (IrType 'm)) = f.type_params;
       if !has_non_region_type_params (&f_tps) {
         print_function_full (p, &f);
       }

@@ -30,23 +30,29 @@ inline IrDecl new_name_decl(std::string id, IrKind kind, bool export_flag = fals
 }
 
 inline IrDecl new_trait_decl(std::string id, std::vector<TypeParam> type_params, std::vector<IrSignature> methods, bool export_flag = false) {
+  bapel::Vec<TypeParam> tpv(bapel::global_ctx().region);
+  for (auto& tp : type_params) tpv.push(std::move(tp));
   bapel::Vec<IrSignature> mv(bapel::global_ctx().region);
   for (auto& m : methods) mv.push(std::move(m));
-  return ::inherents::IrDecl::new_trait(std::move(id), std::move(type_params), mv, export_flag, Pos{});
+  return ::inherents::IrDecl::new_trait(std::move(id), tpv, mv, export_flag, Pos{});
 }
 
 inline IrTraitImpl new_trait_impl(std::vector<TypeParam> type_params, IrType trait_type, IrType type_name, std::vector<IrFunction> methods = {}, Pos pos = {}) {
+  bapel::Vec<TypeParam> tpv(bapel::global_ctx().region);
+  for (auto& tp : type_params) tpv.push(std::move(tp));
   bapel::Vec<IrFunction> mv(bapel::global_ctx().region);
   for (auto& m : methods) mv.push(std::move(m));
   return ::inherents::IrTraitImpl::new_trait_impl(
-      std::move(type_params), std::move(trait_type), std::move(type_name), mv, std::move(pos));
+      tpv, std::move(trait_type), std::move(type_name), mv, std::move(pos));
 }
 
 inline IrTraitImpl new_inherent_impl(std::vector<TypeParam> type_params, IrType type_name, std::vector<IrFunction> methods = {}, Pos pos = {}) {
+  bapel::Vec<TypeParam> tpv(bapel::global_ctx().region);
+  for (auto& tp : type_params) tpv.push(std::move(tp));
   bapel::Vec<IrFunction> mv(bapel::global_ctx().region);
   for (auto& m : methods) mv.push(std::move(m));
   return ::inherents::IrTraitImpl::new_inherent_impl(
-      std::move(type_params), std::move(type_name), mv, std::move(pos));
+      tpv, std::move(type_name), mv, std::move(pos));
 }
 
 inline std::string decl_to_string(const IrDecl& d, bool with_pos = false) {
