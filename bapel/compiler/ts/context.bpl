@@ -7,12 +7,12 @@ imports {
   bapel.compiler.ir
 }
 
-pub fn ts_match_type ['m: Region](
+pub fn ts_match_type ['m: Region, 'r: Region](
   mod_reg: RegionHandle 'm,
   pattern: &IrType 'm,
   target: &IrType 'm,
   vars: &stl::set stl::string,
-  subs: &stl::map stl::string (IrType 'm)
+  subs: &Map 'r stl::string (IrType 'm)
 ) -> bool {
   match pattern.data {
     var_t pv => {
@@ -413,9 +413,9 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
         vars.insert tp.var;
         i <- i + 1;
       }
-      let subs: stl::map stl::string (IrType 'm) = stl::map::mk [stl::string, IrType 'm] ();
-      if ts_match_type (self.mod_reg, &(ti.trait_type), trait_type, &vars, &subs) &&
-         ts_match_type (self.mod_reg, &(ti.type_name), type_name, &vars, &subs) {
+      let subs: Map 'r stl::string (IrType 'm) = Map::mk ['r, stl::string, IrType 'm] self.reg;
+      if ts_match_type ['m, 'r] (self.mod_reg, &(ti.trait_type), trait_type, &vars, &subs) &&
+         ts_match_type ['m, 'r] (self.mod_reg, &(ti.type_name), type_name, &vars, &subs) {
         return Optional::make_optional [TraitImplBindData 'm] ti;
       }
       idx <- idx - 1;
@@ -651,8 +651,8 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
         vars.insert tp.var;
         i <- i + 1;
       }
-      let subs: stl::map stl::string (IrType 'm) = stl::map::mk [stl::string, IrType 'm] ();
-      if ts_match_type (self.mod_reg, &(ti.type_name), &value_type, &vars, &subs) {
+      let subs: Map 'r stl::string (IrType 'm) = Map::mk ['r, stl::string, IrType 'm] self.reg;
+      if ts_match_type ['m, 'r] (self.mod_reg, &(ti.type_name), &value_type, &vars, &subs) {
         let tname: stl::string = ti.trait_type.base_name ();
         if !(tname.empty ()) {
           let tm_name: stl::string = stl::string::from_view (tname.view ());

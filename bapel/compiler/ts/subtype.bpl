@@ -17,8 +17,8 @@ pub fn lookup_mu_alias_name(ctx: &Context 'm 'r, mu_type: &IrType 'm) -> Optiona
       let idx: i64 = mu_v.size () - 1;
       for idx >= 0 {
         let ad: AliasBindData 'm = mu_v.get idx;
-        let empty_subs: stl::map stl::string (IrType 'm) = stl::map::mk [stl::string, IrType 'm] ();
-        if ts_match_type (ctx.mod_reg, &(ad.typ), mu_type, &empty_vars, &empty_subs) {
+        let empty_subs: Map 'r stl::string (IrType 'm) = Map::mk ['r, stl::string, IrType 'm] ctx.reg;
+        if ts_match_type ['m, 'r] (ctx.mod_reg, &(ad.typ), mu_type, &empty_vars, &empty_subs) {
           return Optional::make_optional [stl::string] ad.name;
         }
         idx <- idx - 1;

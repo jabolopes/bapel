@@ -129,7 +129,7 @@ fn map_type_for_anonym(
   typ: &IrType 'm,
   export_flag: bool,
   anonymous_types: &stl::map stl::string (AnonymousType 'm),
-  mu_subst: &stl::map stl::string (IrType 'm),
+  mu_subst: &Map 'm stl::string (IrType 'm),
   reg_vars: &stl::set stl::string
 ) -> IrType 'm {
   match typ.data {
@@ -217,14 +217,14 @@ fn map_type_for_anonym(
 pub fn record_anonymous_types(typ: &IrType 'm,
   export_flag: bool,
   anonymous_types: &stl::map stl::string (AnonymousType 'm),
-  mu_subst: &stl::map stl::string (IrType 'm),
+  mu_subst: &Map 'm stl::string (IrType 'm),
   reg_vars: &stl::set stl::string
 ) -> IrType 'm {
   let mapped: IrType 'm = map_type_for_anonym (mod_reg, typ, export_flag, anonymous_types, mu_subst, reg_vars);
 
   match mapped.data {
     struct_t _ => {
-      let keys: stl::vector stl::string = mu_subst.keys ();
+      let keys: Vec 'm stl::string = mu_subst.keys ();
       let kn: i64 = keys.size ();
       let ki: i64 = 0;
       for ki < kn {
@@ -284,7 +284,7 @@ pub fn record_anonymous_types_in_alias(
         }
         rli <- rli + 1;
       }
-      let mu_subst: stl::map stl::string (IrType 'm) = stl::map::mk [stl::string, IrType 'm] ();
+      let mu_subst: Map 'm stl::string (IrType 'm) = Map::mk ['m, stl::string, IrType 'm] mod_reg;
       let has_mu: bool = false;
       let mu_var: stl::string = stl::string::from_view "";
       let mu_kind: IrKind 'm = IrKind::new_type ();
@@ -346,7 +346,7 @@ pub fn record_anonymous_types_in_alias(
 
 pub fn topo_sort_alias_decls(decls: &stl::vector (IrDecl 'm)) -> stl::vector (IrDecl 'm) {
   let n: i64 = decls.size ();
-  let nodes_by_name: stl::map stl::string i64 = stl::map::mk [stl::string, i64] ();
+  let nodes_by_name: Map 'm stl::string i64 = Map::mk ['m, stl::string, i64] mod_reg;
   let decl_refs: stl::vector (stl::set stl::string) = stl::vector::mk [stl::set stl::string] ();
   let adj: stl::vector (stl::vector i64) = stl::vector::mk [stl::vector i64] ();
   let in_degree: stl::vector i64 = stl::vector::mk [i64] ();
@@ -362,6 +362,7 @@ pub fn topo_sort_alias_decls(decls: &stl::vector (IrDecl 'm)) -> stl::vector (Ir
       },
       _ => {
         nodes_by_name.insert (stl::string::from_view "", i);
+        ()
       }
     }
     decl_refs.push_back refs;
@@ -507,7 +508,7 @@ pub fn topo_sort_decls(decls: &stl::vector (IrDecl 'm)) -> stl::vector (IrDecl '
 fn rewrite_decl_for_anonym(
   d: &IrDecl 'm,
   anonymous_types: &stl::map stl::string (AnonymousType 'm),
-  empty_mu: &stl::map stl::string (IrType 'm)
+  empty_mu: &Map 'm stl::string (IrType 'm)
 ) -> IrDecl 'm {
   match d.data {
     term_decl td => IrDecl::new_term (
@@ -556,7 +557,7 @@ fn rewrite_decl_for_anonym(
 
 pub fn record_anonymous_types_from_module(mod_in: &IrTypedModule 'm) -> IrTypedModule 'm {
   let anonymous_types: stl::map stl::string (AnonymousType 'm) = stl::map::mk [stl::string, AnonymousType 'm] ();
-  let empty_mu: stl::map stl::string (IrType 'm) = stl::map::mk [stl::string, IrType 'm] ();
+  let empty_mu: Map 'm stl::string (IrType 'm) = Map::mk ['m, stl::string, IrType 'm] mod_reg;
 
   let new_decls: stl::vector (IrDecl 'm) = stl::vector::mk [IrDecl 'm] ();
   let mod_decls: stl::vector (IrDecl 'm) = mod_in.decls;

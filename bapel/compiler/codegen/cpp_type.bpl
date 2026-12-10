@@ -11,7 +11,7 @@ pub fn match_type ['m: Region](
   pat: &IrType 'm,
   target: &IrType 'm,
   vars: &stl::set stl::string,
-  subs: &stl::map stl::string (IrType 'm)
+  subs: &Map 'm stl::string (IrType 'm)
 ) -> bool {
   match pat.data {
     var_t v => {
@@ -142,7 +142,7 @@ fn try_print_generic_struct_in_list ['m: Region](
                   var_set.insert (lvars.get vi);
                   vi <- vi + 1;
                 }
-                let subs: stl::map stl::string (IrType 'm) = stl::map::mk [stl::string, IrType 'm] ();
+                let subs: Map 'm stl::string (IrType 'm) = Map::mk ['m, stl::string, IrType 'm] p.mod_reg;
                 if match_type (&body, typ, &var_set, &subs) && subs.size () == vn {
                   p.write "::";
                   let did: stl::string = IrDecl::id (&d);
