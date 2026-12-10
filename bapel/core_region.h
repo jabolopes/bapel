@@ -300,6 +300,15 @@ class Map {
 
   int64_t size() const { return static_cast<int64_t>(map_.size()); }
 
+  Vec<K> keys() const {
+    Vec<K> out(region_);
+    out.reserve(static_cast<int64_t>(map_.size()));
+    for (const auto& kv : map_) {
+      out.push(kv.first);
+    }
+    return out;
+  }
+
  private:
   Region* region_ = nullptr;
   std::pmr::unordered_map<K, V> map_;
@@ -591,6 +600,7 @@ using Map = bapel::Map<K, V>;
 // @bpl: pub Map::remove: forall ['r: Region, 'k, 'v] (Ptr (Map 'r 'k 'v), Ptr 'k) -> bool
 // @bpl: pub Map::get: forall ['r: Region, 'k, 'v] (Ptr (Map 'r 'k 'v), Ptr 'k) -> Optional 'v
 // @bpl: pub Map::size: forall ['r: Region, 'k, 'v] Ptr (Map 'r 'k 'v) -> i64
+// @bpl: pub Map::keys: forall ['r: Region, 'k, 'v] Ptr (Map 'r 'k 'v) -> Vec 'r 'k
 namespace inherents {
 struct Map {
   Map() = delete;
@@ -607,5 +617,7 @@ struct Map {
   static inline std::optional<V> get(::Map<K, V>* m, K* k) { return m->get_copy(*k); }
   template <typename K, typename V>
   static inline int64_t size(::Map<K, V>* m) { return m->size(); }
+  template <typename K, typename V>
+  static inline ::Vec<K> keys(::Map<K, V>* m) { return m->keys(); }
 };
 }  // namespace inherents

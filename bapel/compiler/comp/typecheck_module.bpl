@@ -120,7 +120,7 @@ fn check_function_in_ctx(
 fn check_trait_impl_in_ctx(
   ctx: &Context 'm 'r,
   options: &TypecheckOptions,
-  local_types: &stl::map stl::string bool,
+  local_types: &Map 'r stl::string bool,
   ti: &IrTraitImpl 'm
 ) -> Result (IrTraitImpl 'm) stl::string {
   let base_type: stl::string = ti.type_name.base_name ();
@@ -298,7 +298,7 @@ pub fn typecheck_module ['m: Region](
   };
 
   // Step 1: Index cached imports by ModuleID.
-  let decls_by_mod: stl::map stl::string (stl::vector (IrDecl 'm)) = stl::map::mk [stl::string, stl::vector (IrDecl 'm)] ();
+  let decls_by_mod: Map tc stl::string (stl::vector (IrDecl 'm)) = Map::mk [tc, stl::string, stl::vector (IrDecl 'm)] tc;
   let nin: i64 = mod.import_decls.size ();
   let ini: i64 = 0;
   for ini < nin {
@@ -311,7 +311,7 @@ pub fn typecheck_module ['m: Region](
     ini <- ini + 1;
   }
 
-  let deps_by_mod: stl::map stl::string (stl::vector ModuleID) = stl::map::mk [stl::string, stl::vector ModuleID] ();
+  let deps_by_mod: Map tc stl::string (stl::vector ModuleID) = Map::mk [tc, stl::string, stl::vector ModuleID] tc;
   let nimp: i64 = mod.mod_imports.size ();
   let impi: i64 = 0;
   for impi < nimp {
@@ -322,8 +322,8 @@ pub fn typecheck_module ['m: Region](
 
   // Step 2: Collect & topologically sort module-local declarations.
   let merged_decls: stl::vector (IrDecl 'm) = stl::vector::mk [IrDecl 'm] ();
-  let local_types: stl::map stl::string bool = stl::map::mk [stl::string, bool] ();
-  let symbols: stl::map stl::string (SymbolStatus 'm) = stl::map::mk [stl::string, SymbolStatus 'm] ();
+  let local_types: Map tc stl::string bool = Map::mk [tc, stl::string, bool] tc;
+  let symbols: Map tc stl::string (SymbolStatus 'm) = Map::mk [tc, stl::string, SymbolStatus 'm] tc;
 
   let nfiles: i64 = mod.files.size ();
   let fi: i64 = 0;
@@ -340,8 +340,8 @@ pub fn typecheck_module ['m: Region](
       let d: IrDecl 'm = f.decls.get di;
       merged_decls.push_back d;
       match d.data {
-        name_decl nd => { local_types.insert (nd.id, true); },
-        alias_decl ad => { local_types.insert (ad.id, true); },
+        name_decl nd => { local_types.insert (nd.id, true); () },
+        alias_decl ad => { local_types.insert (ad.id, true); () },
         term_decl td => {
           if !is_ffi {
             let opt_s: Optional (SymbolStatus 'm) = symbols.get (&(td.id));
@@ -360,6 +360,7 @@ pub fn typecheck_module ['m: Region](
             } else {
               let st: SymbolStatus 'm = struct { sym_decl = d, declared = true, defined = false };
               symbols.insert (td.id, st);
+              ()
             }
           }
         },
@@ -394,7 +395,7 @@ pub fn typecheck_module ['m: Region](
       let ctx: Context 'm tc = base_ctx;
       // Reachable imports DFS
       let order: stl::vector stl::string = stl::vector::mk [stl::string] ();
-      let visited: stl::map stl::string bool = stl::map::mk [stl::string, bool] ();
+      let visited: Map tc stl::string bool = Map::mk [tc, stl::string, bool] tc;
       let stack: stl::vector stl::string = stl::vector::mk [stl::string] ();
       let fin: i64 = f.file_imports.size ();
       let fii: i64 = 0;
@@ -612,7 +613,7 @@ pub fn typecheck_module ['m: Region](
 
   // Step 5: Check undefined terms across the module.
   if !(options.skip_undefined_term_checks) {
-    let skeys: stl::vector stl::string = symbols.keys ();
+    let skeys: Vec tc stl::string = symbols.keys ();
     let skn: i64 = skeys.size ();
     let ski: i64 = 0;
     for ski < skn && !(err.has_value ()) {

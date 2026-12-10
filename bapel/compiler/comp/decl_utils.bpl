@@ -10,18 +10,21 @@ imports {
 
 pub fn clean_decls ['m: Region](decls: &stl::vector (IrDecl 'm)) -> stl::vector (IrDecl 'm) {
   let out: stl::vector (IrDecl 'm) = stl::vector::mk [IrDecl 'm] ();
-  let seen: stl::map stl::string bool = stl::map::mk [stl::string, bool] ();
-  let n: i64 = decls.size ();
-  let i: i64 = 0;
-  for i < n {
-    let d: IrDecl 'm = decls.get i;
-    let id: stl::string = d.id ();
-    if !(seen.contains (&id)) {
-      seen.insert (id, true);
-      out.push_back d;
+  region tmp : Global {
+    let seen: Map tmp stl::string bool = Map::mk [tmp, stl::string, bool] tmp;
+    let n: i64 = decls.size ();
+    let i: i64 = 0;
+    for i < n {
+      let d: IrDecl 'm = decls.get i;
+      let id: stl::string = d.id ();
+      if !(seen.contains (&id)) {
+        seen.insert (id, true);
+        out.push_back d;
+      }
+      i <- i + 1;
     }
-    i <- i + 1;
-  }
+    ()
+  };
   out
 }
 
@@ -55,18 +58,21 @@ fn trait_impl_key ['m: Region](ti: &IrTraitImpl 'm) -> stl::string {
 
 pub fn clean_trait_impls ['m: Region](tis: &stl::vector (IrTraitImpl 'm)) -> stl::vector (IrTraitImpl 'm) {
   let out: stl::vector (IrTraitImpl 'm) = stl::vector::mk [IrTraitImpl 'm] ();
-  let seen: stl::map stl::string bool = stl::map::mk [stl::string, bool] ();
-  let n: i64 = tis.size ();
-  let i: i64 = 0;
-  for i < n {
-    let ti: IrTraitImpl 'm = tis.get i;
-    let key: stl::string = trait_impl_key (&ti);
-    if !(seen.contains (&key)) {
-      seen.insert (key, true);
-      out.push_back ti;
+  region tmp : Global {
+    let seen: Map tmp stl::string bool = Map::mk [tmp, stl::string, bool] tmp;
+    let n: i64 = tis.size ();
+    let i: i64 = 0;
+    for i < n {
+      let ti: IrTraitImpl 'm = tis.get i;
+      let key: stl::string = trait_impl_key (&ti);
+      if !(seen.contains (&key)) {
+        seen.insert (key, true);
+        out.push_back ti;
+      }
+      i <- i + 1;
     }
-    i <- i + 1;
-  }
+    ()
+  };
   out
 }
 
