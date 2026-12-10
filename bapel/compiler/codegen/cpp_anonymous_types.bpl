@@ -7,12 +7,12 @@ imports {
   bapel.compiler.ir
 }
 
-fn collect_region_vars ['m: Region](typ: &IrType 'm, out: &Set String) -> () {
+fn collect_region_vars ['m: Region](typ: &IrType 'm, out: &stl::set stl::string) -> () {
   match typ.data {
     app_t a => {
       let fun: IrType 'm = typ.app_fun ();
-      let args: Vector (IrType 'm) = typ.app_args ();
-      let bn: String = fun.base_name ();
+      let args: stl::vector (IrType 'm) = typ.app_args ();
+      let bn: stl::string = fun.base_name ();
       if (bn.view () == "RegionPtr" || bn.view () == "RegionMutPtr" || bn.view () == "RegionHandle") && args.size () >= 1 {
         let r0: IrType 'm = args.get 0;
         match r0.data {
@@ -66,14 +66,14 @@ scope ['m: Region](mod_reg: RegionHandle 'm) {
 pub fn gen_name_type(
   typ: IrType 'm,
   export_flag: bool,
-  anonymous_types: &Map String (AnonymousType 'm),
-  outer_reg_vars: &Set String
+  anonymous_types: &stl::map stl::string (AnonymousType 'm),
+  outer_reg_vars: &stl::set stl::string
 ) -> IrType 'm {
-  let bound: Vector String = Vector::mk [String] ();
-  let free_set: Set String = Set::mk [String] ();
+  let bound: stl::vector stl::string = stl::vector::mk [stl::string] ();
+  let free_set: stl::set stl::string = stl::set::mk [stl::string] ();
   typ.collect_free_vars (&bound, &free_set);
-  let free_vars: Vector String = free_set.values ();
-  let reg_vars: Set String = *outer_reg_vars;
+  let free_vars: stl::vector stl::string = free_set.values ();
+  let reg_vars: stl::set stl::string = *outer_reg_vars;
   collect_region_vars ['m] (&typ, &reg_vars);
 
   let decl_type: IrType 'm = typ;
@@ -81,16 +81,16 @@ pub fn gen_name_type(
   let n: i64 = free_vars.size ();
   let i: i64 = n - 1;
   for i >= 0 {
-    let fv: String = free_vars.get i;
+    let fv: stl::string = free_vars.get i;
     let fk: IrKind 'm = if reg_vars.contains (&fv) { IrKind::new_region () } else { IrKind::new_type () };
     decl_type <- IrType::new_lambda (mod_reg, fv, fk, decl_type);
     decl_kind <- IrKind::new_arrow (mod_reg, fk, decl_kind);
     i <- i - 1;
   }
 
-  let type_str: String = ir_type_to_string (&decl_type);
-  let hash: String = fnv1a_hash_str (type_str.view ());
-  let name: String = String::from_view "__anonym_";
+  let type_str: stl::string = ir_type_to_string (&decl_type);
+  let hash: stl::string = fnv1a_hash_str (type_str.view ());
+  let name: stl::string = stl::string::from_view "__anonym_";
   name.append (hash.view ());
 
   let existing: Optional (AnonymousType 'm) = anonymous_types.get (&hash);
@@ -118,7 +118,7 @@ pub fn gen_name_type(
   let ref_t: IrType 'm = IrType::new_name name;
   let j: i64 = 0;
   for j < n {
-    let fv: String = free_vars.get j;
+    let fv: stl::string = free_vars.get j;
     ref_t <- IrType::new_app (mod_reg, ref_t, IrType::new_var fv);
     j <- j + 1;
   }
@@ -128,9 +128,9 @@ pub fn gen_name_type(
 fn map_type_for_anonym(
   typ: &IrType 'm,
   export_flag: bool,
-  anonymous_types: &Map String (AnonymousType 'm),
-  mu_subst: &Map String (IrType 'm),
-  reg_vars: &Set String
+  anonymous_types: &stl::map stl::string (AnonymousType 'm),
+  mu_subst: &stl::map stl::string (IrType 'm),
+  reg_vars: &stl::set stl::string
 ) -> IrType 'm {
   match typ.data {
     app_t a => IrType::new_app (mod_reg, 
@@ -146,7 +146,7 @@ fn map_type_for_anonym(
       record_anonymous_types (mod_reg, fn_t.ret.as_raw (), export_flag, anonymous_types, mu_subst, reg_vars)
     ),
     forall_t fa => {
-      let new_bounds: Vector (IrType 'm) = Vector::mk [IrType 'm] ();
+      let new_bounds: stl::vector (IrType 'm) = stl::vector::mk [IrType 'm] ();
       let bn: i64 = fa.param.bounds.size ();
       let bi: i64 = 0;
       for bi < bn {
@@ -172,7 +172,7 @@ fn map_type_for_anonym(
       record_anonymous_types (mod_reg, m.body.as_raw (), export_flag, anonymous_types, mu_subst, reg_vars)
     ),
     struct_t fields => {
-      let new_fields: Vector (NamedType 'm (IrType 'm)) = Vector::mk [NamedType 'm (IrType 'm)] ();
+      let new_fields: stl::vector (NamedType 'm (IrType 'm)) = stl::vector::mk [NamedType 'm (IrType 'm)] ();
       let n: i64 = fields.size ();
       let i: i64 = 0;
       for i < n {
@@ -186,7 +186,7 @@ fn map_type_for_anonym(
       IrType::new_struct new_fields
     },
     tuple_t elems => {
-      let new_elems: Vector (IrType 'm) = Vector::mk [IrType 'm] ();
+      let new_elems: stl::vector (IrType 'm) = stl::vector::mk [IrType 'm] ();
       let n: i64 = elems.size ();
       let i: i64 = 0;
       for i < n {
@@ -197,7 +197,7 @@ fn map_type_for_anonym(
       IrType::new_tuple new_elems
     },
     variant_t tags => {
-      let new_tags: Vector (NamedType 'm (IrType 'm)) = Vector::mk [NamedType 'm (IrType 'm)] ();
+      let new_tags: stl::vector (NamedType 'm (IrType 'm)) = stl::vector::mk [NamedType 'm (IrType 'm)] ();
       let n: i64 = tags.size ();
       let i: i64 = 0;
       for i < n {
@@ -216,19 +216,19 @@ fn map_type_for_anonym(
 
 pub fn record_anonymous_types(typ: &IrType 'm,
   export_flag: bool,
-  anonymous_types: &Map String (AnonymousType 'm),
-  mu_subst: &Map String (IrType 'm),
-  reg_vars: &Set String
+  anonymous_types: &stl::map stl::string (AnonymousType 'm),
+  mu_subst: &stl::map stl::string (IrType 'm),
+  reg_vars: &stl::set stl::string
 ) -> IrType 'm {
   let mapped: IrType 'm = map_type_for_anonym (mod_reg, typ, export_flag, anonymous_types, mu_subst, reg_vars);
 
   match mapped.data {
     struct_t _ => {
-      let keys: Vector String = mu_subst.keys ();
+      let keys: stl::vector stl::string = mu_subst.keys ();
       let kn: i64 = keys.size ();
       let ki: i64 = 0;
       for ki < kn {
-        let k: String = keys.get ki;
+        let k: stl::string = keys.get ki;
         let opt_t: Optional (IrType 'm) = mu_subst.get (&k);
         if opt_t.has_value () {
           let target: IrType 'm = opt_t.get_value ();
@@ -244,12 +244,12 @@ pub fn record_anonymous_types(typ: &IrType 'm,
 
 pub fn record_anonymous_types_in_alias(
   d: &IrDecl 'm,
-  anonymous_types: &Map String (AnonymousType 'm)
+  anonymous_types: &stl::map stl::string (AnonymousType 'm)
 ) -> IrDecl 'm {
   match d.data {
     alias_decl ad => {
-      let lambda_vars: Vector String = Vector::mk [String] ();
-      let lambda_kinds: Vector (IrKind 'm) = Vector::mk [IrKind 'm] ();
+      let lambda_vars: stl::vector stl::string = stl::vector::mk [stl::string] ();
+      let lambda_kinds: stl::vector (IrKind 'm) = stl::vector::mk [IrKind 'm] ();
       let cur: IrType 'm = ad.typ;
       let peeling: bool = true;
       for peeling {
@@ -269,12 +269,12 @@ pub fn record_anonymous_types_in_alias(
       let ln: i64 = lambda_vars.size ();
       let li: i64 = 0;
       for li < ln {
-        let lv: String = lambda_vars.get li;
+        let lv: stl::string = lambda_vars.get li;
         self_type <- IrType::new_app (mod_reg, self_type, IrType::new_var lv);
         li <- li + 1;
       }
 
-      let reg_vars: Set String = Set::mk [String] ();
+      let reg_vars: stl::set stl::string = stl::set::mk [stl::string] ();
       let rli: i64 = 0;
       for rli < ln {
         let lk: IrKind 'm = lambda_kinds.get rli;
@@ -284,9 +284,9 @@ pub fn record_anonymous_types_in_alias(
         }
         rli <- rli + 1;
       }
-      let mu_subst: Map String (IrType 'm) = Map::mk [String, IrType 'm] ();
+      let mu_subst: stl::map stl::string (IrType 'm) = stl::map::mk [stl::string, IrType 'm] ();
       let has_mu: bool = false;
-      let mu_var: String = String::from_view "";
+      let mu_var: stl::string = stl::string::from_view "";
       let mu_kind: IrKind 'm = IrKind::new_type ();
       match cur.data {
         mu_t m => {
@@ -301,7 +301,7 @@ pub fn record_anonymous_types_in_alias(
 
       match cur.data {
         struct_t fields => {
-          let new_fields: Vector (NamedType 'm (IrType 'm)) = Vector::mk [NamedType 'm (IrType 'm)] ();
+          let new_fields: stl::vector (NamedType 'm (IrType 'm)) = stl::vector::mk [NamedType 'm (IrType 'm)] ();
           let fn_len: i64 = fields.size ();
           let fi: i64 = 0;
           for fi < fn_len {
@@ -325,7 +325,7 @@ pub fn record_anonymous_types_in_alias(
       }
       let ri: i64 = ln - 1;
       for ri >= 0 {
-        let lv: String = lambda_vars.get ri;
+        let lv: stl::string = lambda_vars.get ri;
         let lk: IrKind 'm = lambda_kinds.get ri;
         cur <- IrType::new_lambda (mod_reg, lv, lk, cur);
         ri <- ri - 1;
@@ -344,45 +344,45 @@ pub fn record_anonymous_types_in_alias(
   }
 }
 
-pub fn topo_sort_alias_decls(decls: &Vector (IrDecl 'm)) -> Vector (IrDecl 'm) {
+pub fn topo_sort_alias_decls(decls: &stl::vector (IrDecl 'm)) -> stl::vector (IrDecl 'm) {
   let n: i64 = decls.size ();
-  let nodes_by_name: Map String i64 = Map::mk [String, i64] ();
-  let decl_refs: Vector (Set String) = Vector::mk [Set String] ();
-  let adj: Vector (Vector i64) = Vector::mk [Vector i64] ();
-  let in_degree: Vector i64 = Vector::mk [i64] ();
+  let nodes_by_name: stl::map stl::string i64 = stl::map::mk [stl::string, i64] ();
+  let decl_refs: stl::vector (stl::set stl::string) = stl::vector::mk [stl::set stl::string] ();
+  let adj: stl::vector (stl::vector i64) = stl::vector::mk [stl::vector i64] ();
+  let in_degree: stl::vector i64 = stl::vector::mk [i64] ();
 
   let i: i64 = 0;
   for i < n {
     let d: IrDecl 'm = decls.get i;
-    let refs: Set String = Set::mk [String] ();
+    let refs: stl::set stl::string = stl::set::mk [stl::string] ();
     match d.data {
       alias_decl ad => {
         nodes_by_name.insert (ad.id, i);
         ad.typ.get_free_names (&refs);
       },
       _ => {
-        nodes_by_name.insert (String::from_view "", i);
+        nodes_by_name.insert (stl::string::from_view "", i);
       }
     }
     decl_refs.push_back refs;
-    adj.push_back (Vector::mk [i64] ());
+    adj.push_back (stl::vector::mk [i64] ());
     in_degree.push_back 0;
     i <- i + 1;
   }
 
-  let anonym_pfx: String = String::from_view "__anonym_";
+  let anonym_pfx: stl::string = stl::string::from_view "__anonym_";
   let j: i64 = 0;
   for j < n {
     let d: IrDecl 'm = decls.get j;
     match d.data {
       alias_decl ad => {
         let is_anonym: bool = ad.id.starts_with (&anonym_pfx);
-        let refs_set: Set String = decl_refs.get j;
-        let ref_names: Vector String = refs_set.values ();
+        let refs_set: stl::set stl::string = decl_refs.get j;
+        let ref_names: stl::vector stl::string = refs_set.values ();
         let rn: i64 = ref_names.size ();
         let ri: i64 = 0;
         for ri < rn {
-          let ref_name: String = ref_names.get ri;
+          let ref_name: stl::string = ref_names.get ri;
           let opt_idx: Optional i64 = nodes_by_name.get (&ref_name);
           if opt_idx.has_value () {
             let target_idx: i64 = opt_idx.get_value ();
@@ -393,7 +393,7 @@ pub fn topo_sort_alias_decls(decls: &Vector (IrDecl 'm)) -> Vector (IrDecl 'm) {
                 match target_decl.data {
                   alias_decl tad => {
                     if tad.typ.is_mu_alias () {
-                      let target_refs: Set String = decl_refs.get target_idx;
+                      let target_refs: stl::set stl::string = decl_refs.get target_idx;
                       if target_refs.contains (&(ad.id)) {
                         skip <- true;
                       }
@@ -404,7 +404,7 @@ pub fn topo_sort_alias_decls(decls: &Vector (IrDecl 'm)) -> Vector (IrDecl 'm) {
                 }
               }
               if !skip {
-                let target_adj: Vector i64 = adj.get target_idx;
+                let target_adj: stl::vector i64 = adj.get target_idx;
                 target_adj.push_back j;
                 VectorImpl::set (&adj, target_idx, target_adj);
                 VectorImpl::set (&in_degree, j, in_degree.get j + 1);
@@ -419,7 +419,7 @@ pub fn topo_sort_alias_decls(decls: &Vector (IrDecl 'm)) -> Vector (IrDecl 'm) {
     j <- j + 1;
   }
 
-  let zero_queue: Vector i64 = Vector::mk [i64] ();
+  let zero_queue: stl::vector i64 = stl::vector::mk [i64] ();
   let k: i64 = 0;
   for k < n {
     if in_degree.get k == 0 {
@@ -428,13 +428,13 @@ pub fn topo_sort_alias_decls(decls: &Vector (IrDecl 'm)) -> Vector (IrDecl 'm) {
     k <- k + 1;
   }
 
-  let sorted: Vector (IrDecl 'm) = Vector::mk [IrDecl 'm] ();
+  let sorted: stl::vector (IrDecl 'm) = stl::vector::mk [IrDecl 'm] ();
   let q_len: i64 = zero_queue.size ();
   for q_len > 0 {
     q_len <- q_len - 1;
     let u: i64 = zero_queue.get q_len;
     sorted.push_back (decls.get u);
-    let neighbors: Vector i64 = adj.get u;
+    let neighbors: stl::vector i64 = adj.get u;
     let nn: i64 = neighbors.size ();
     let ni: i64 = 0;
     for ni < nn {
@@ -459,11 +459,11 @@ pub fn topo_sort_alias_decls(decls: &Vector (IrDecl 'm)) -> Vector (IrDecl 'm) {
   sorted
 }
 
-pub fn topo_sort_decls(decls: &Vector (IrDecl 'm)) -> Vector (IrDecl 'm) {
-  let name_decls: Vector (IrDecl 'm) = Vector::mk [IrDecl 'm] ();
-  let alias_decls: Vector (IrDecl 'm) = Vector::mk [IrDecl 'm] ();
-  let trait_decls: Vector (IrDecl 'm) = Vector::mk [IrDecl 'm] ();
-  let term_decls: Vector (IrDecl 'm) = Vector::mk [IrDecl 'm] ();
+pub fn topo_sort_decls(decls: &stl::vector (IrDecl 'm)) -> stl::vector (IrDecl 'm) {
+  let name_decls: stl::vector (IrDecl 'm) = stl::vector::mk [IrDecl 'm] ();
+  let alias_decls: stl::vector (IrDecl 'm) = stl::vector::mk [IrDecl 'm] ();
+  let trait_decls: stl::vector (IrDecl 'm) = stl::vector::mk [IrDecl 'm] ();
+  let term_decls: stl::vector (IrDecl 'm) = stl::vector::mk [IrDecl 'm] ();
 
   let n: i64 = decls.size ();
   let i: i64 = 0;
@@ -479,8 +479,8 @@ pub fn topo_sort_decls(decls: &Vector (IrDecl 'm)) -> Vector (IrDecl 'm) {
     i <- i + 1;
   }
 
-  let sorted_aliases: Vector (IrDecl 'm) = topo_sort_alias_decls (mod_reg, &alias_decls);
-  let out: Vector (IrDecl 'm) = Vector::mk [IrDecl 'm] ();
+  let sorted_aliases: stl::vector (IrDecl 'm) = topo_sort_alias_decls (mod_reg, &alias_decls);
+  let out: stl::vector (IrDecl 'm) = stl::vector::mk [IrDecl 'm] ();
   let idx: i64 = 0;
   for idx < name_decls.size () {
     out.push_back (name_decls.get idx);
@@ -506,37 +506,37 @@ pub fn topo_sort_decls(decls: &Vector (IrDecl 'm)) -> Vector (IrDecl 'm) {
 
 fn rewrite_decl_for_anonym(
   d: &IrDecl 'm,
-  anonymous_types: &Map String (AnonymousType 'm),
-  empty_mu: &Map String (IrType 'm)
+  anonymous_types: &stl::map stl::string (AnonymousType 'm),
+  empty_mu: &stl::map stl::string (IrType 'm)
 ) -> IrDecl 'm {
   match d.data {
     term_decl td => IrDecl::new_term (
       td.id,
-      record_anonymous_types (mod_reg, &(td.typ), d.export_flag, anonymous_types, empty_mu, &(Set::mk [String] ())),
+      record_anonymous_types (mod_reg, &(td.typ), d.export_flag, anonymous_types, empty_mu, &(stl::set::mk [stl::string] ())),
       d.export_flag,
       d.pos
     ),
     alias_decl _ => record_anonymous_types_in_alias (mod_reg, d, anonymous_types),
     trait_decl td => {
-      let new_methods: Vector (IrSignature 'm) = Vector::mk [IrSignature 'm] ();
-      let td_methods: Vector (IrSignature 'm) = td.methods;
+      let new_methods: stl::vector (IrSignature 'm) = stl::vector::mk [IrSignature 'm] ();
+      let td_methods: stl::vector (IrSignature 'm) = td.methods;
       let mn: i64 = td_methods.size ();
       let mi: i64 = 0;
       for mi < mn {
         let m: IrSignature 'm = td_methods.get mi;
-        let new_args: Vector (FunctionArg 'm) = Vector::mk [FunctionArg 'm] ();
-        let m_args: Vector (FunctionArg 'm) = m.args;
+        let new_args: stl::vector (FunctionArg 'm) = stl::vector::mk [FunctionArg 'm] ();
+        let m_args: stl::vector (FunctionArg 'm) = m.args;
         let an: i64 = m_args.size ();
         let ai: i64 = 0;
         for ai < an {
           let a: FunctionArg 'm = m_args.get ai;
           new_args.push_back (struct {
             id = a.id,
-            typ = record_anonymous_types (mod_reg, &(a.typ), d.export_flag, anonymous_types, empty_mu, &(Set::mk [String] ()))
+            typ = record_anonymous_types (mod_reg, &(a.typ), d.export_flag, anonymous_types, empty_mu, &(stl::set::mk [stl::string] ()))
           });
           ai <- ai + 1;
         }
-        let new_ret: IrType 'm = record_anonymous_types (mod_reg, &(m.ret_type), d.export_flag, anonymous_types, empty_mu, &(Set::mk [String] ()));
+        let new_ret: IrType 'm = record_anonymous_types (mod_reg, &(m.ret_type), d.export_flag, anonymous_types, empty_mu, &(stl::set::mk [stl::string] ()));
         new_methods.push_back (struct {
           id = m.id,
           type_params = m.type_params,
@@ -555,11 +555,11 @@ fn rewrite_decl_for_anonym(
 }
 
 pub fn record_anonymous_types_from_module(mod_in: &IrTypedModule 'm) -> IrTypedModule 'm {
-  let anonymous_types: Map String (AnonymousType 'm) = Map::mk [String, AnonymousType 'm] ();
-  let empty_mu: Map String (IrType 'm) = Map::mk [String, IrType 'm] ();
+  let anonymous_types: stl::map stl::string (AnonymousType 'm) = stl::map::mk [stl::string, AnonymousType 'm] ();
+  let empty_mu: stl::map stl::string (IrType 'm) = stl::map::mk [stl::string, IrType 'm] ();
 
-  let new_decls: Vector (IrDecl 'm) = Vector::mk [IrDecl 'm] ();
-  let mod_decls: Vector (IrDecl 'm) = mod_in.decls;
+  let new_decls: stl::vector (IrDecl 'm) = stl::vector::mk [IrDecl 'm] ();
+  let mod_decls: stl::vector (IrDecl 'm) = mod_in.decls;
   let dn: i64 = mod_decls.size ();
   let di: i64 = 0;
   for di < dn {
@@ -568,25 +568,25 @@ pub fn record_anonymous_types_from_module(mod_in: &IrTypedModule 'm) -> IrTypedM
     di <- di + 1;
   }
 
-  let new_functions: Vector (IrFunction 'm) = Vector::mk [IrFunction 'm] ();
-  let mod_functions: Vector (IrFunction 'm) = mod_in.functions;
+  let new_functions: stl::vector (IrFunction 'm) = stl::vector::mk [IrFunction 'm] ();
+  let mod_functions: stl::vector (IrFunction 'm) = mod_in.functions;
   let fn_len: i64 = mod_functions.size ();
   let fi: i64 = 0;
   for fi < fn_len {
     let f: IrFunction 'm = mod_functions.get fi;
-    let new_args: Vector (FunctionArg 'm) = Vector::mk [FunctionArg 'm] ();
-    let f_args: Vector (FunctionArg 'm) = f.args;
+    let new_args: stl::vector (FunctionArg 'm) = stl::vector::mk [FunctionArg 'm] ();
+    let f_args: stl::vector (FunctionArg 'm) = f.args;
     let an: i64 = f_args.size ();
     let ai: i64 = 0;
     for ai < an {
       let a: FunctionArg 'm = f_args.get ai;
       new_args.push_back (struct {
         id = a.id,
-        typ = record_anonymous_types (mod_reg, &(a.typ), f.export_flag, &anonymous_types, &empty_mu, &(Set::mk [String] ()))
+        typ = record_anonymous_types (mod_reg, &(a.typ), f.export_flag, &anonymous_types, &empty_mu, &(stl::set::mk [stl::string] ()))
       });
       ai <- ai + 1;
     }
-    let new_ret: IrType 'm = record_anonymous_types (mod_reg, &(f.ret_type), f.export_flag, &anonymous_types, &empty_mu, &(Set::mk [String] ()));
+    let new_ret: IrType 'm = record_anonymous_types (mod_reg, &(f.ret_type), f.export_flag, &anonymous_types, &empty_mu, &(stl::set::mk [stl::string] ()));
     new_functions.push_back (struct {
       id = f.id,
       type_params = f.type_params,
@@ -599,31 +599,31 @@ pub fn record_anonymous_types_from_module(mod_in: &IrTypedModule 'm) -> IrTypedM
     fi <- fi + 1;
   }
 
-  let new_trait_impls: Vector (IrTraitImpl 'm) = Vector::mk [IrTraitImpl 'm] ();
-  let mod_trait_impls: Vector (IrTraitImpl 'm) = mod_in.trait_impls;
+  let new_trait_impls: stl::vector (IrTraitImpl 'm) = stl::vector::mk [IrTraitImpl 'm] ();
+  let mod_trait_impls: stl::vector (IrTraitImpl 'm) = mod_in.trait_impls;
   let tin: i64 = mod_trait_impls.size ();
   let tii: i64 = 0;
   for tii < tin {
     let ti: IrTraitImpl 'm = mod_trait_impls.get tii;
-    let new_methods: Vector (IrFunction 'm) = Vector::mk [IrFunction 'm] ();
-    let ti_methods: Vector (IrFunction 'm) = ti.methods;
+    let new_methods: stl::vector (IrFunction 'm) = stl::vector::mk [IrFunction 'm] ();
+    let ti_methods: stl::vector (IrFunction 'm) = ti.methods;
     let mn: i64 = ti_methods.size ();
     let mi: i64 = 0;
     for mi < mn {
       let m: IrFunction 'm = ti_methods.get mi;
-      let new_args: Vector (FunctionArg 'm) = Vector::mk [FunctionArg 'm] ();
-      let m_args: Vector (FunctionArg 'm) = m.args;
+      let new_args: stl::vector (FunctionArg 'm) = stl::vector::mk [FunctionArg 'm] ();
+      let m_args: stl::vector (FunctionArg 'm) = m.args;
       let an: i64 = m_args.size ();
       let ai: i64 = 0;
       for ai < an {
         let a: FunctionArg 'm = m_args.get ai;
         new_args.push_back (struct {
           id = a.id,
-          typ = record_anonymous_types (mod_reg, &(a.typ), m.export_flag, &anonymous_types, &empty_mu, &(Set::mk [String] ()))
+          typ = record_anonymous_types (mod_reg, &(a.typ), m.export_flag, &anonymous_types, &empty_mu, &(stl::set::mk [stl::string] ()))
         });
         ai <- ai + 1;
       }
-      let new_ret: IrType 'm = record_anonymous_types (mod_reg, &(m.ret_type), m.export_flag, &anonymous_types, &empty_mu, &(Set::mk [String] ()));
+      let new_ret: IrType 'm = record_anonymous_types (mod_reg, &(m.ret_type), m.export_flag, &anonymous_types, &empty_mu, &(stl::set::mk [stl::string] ()));
       new_methods.push_back (struct {
         id = m.id,
         type_params = m.type_params,
@@ -646,11 +646,11 @@ pub fn record_anonymous_types_from_module(mod_in: &IrTypedModule 'm) -> IrTypedM
     tii <- tii + 1;
   }
 
-  let anon_keys: Vector String = anonymous_types.keys ();
+  let anon_keys: stl::vector stl::string = anonymous_types.keys ();
   let akn: i64 = anon_keys.size ();
   let aki: i64 = 0;
   for aki < akn {
-    let k: String = anon_keys.get aki;
+    let k: stl::string = anon_keys.get aki;
     let opt_a: Optional (AnonymousType 'm) = anonymous_types.get (&k);
     if opt_a.has_value () {
       let a: AnonymousType 'm = opt_a.get_value ();
@@ -659,7 +659,7 @@ pub fn record_anonymous_types_from_module(mod_in: &IrTypedModule 'm) -> IrTypedM
     aki <- aki + 1;
   }
 
-  let sorted_decls: Vector (IrDecl 'm) = topo_sort_decls (mod_reg, &new_decls);
+  let sorted_decls: stl::vector (IrDecl 'm) = topo_sort_decls (mod_reg, &new_decls);
   struct {
     module_id = mod_in.module_id,
     mod_imports = mod_in.mod_imports,

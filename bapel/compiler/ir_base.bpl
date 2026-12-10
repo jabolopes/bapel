@@ -6,7 +6,7 @@ imports {
 }
 
 pub type Pos = struct {
-  filename: String,
+  filename: stl::string,
   begin_line: i64,
   end_line: i64
 }
@@ -14,13 +14,13 @@ pub type Pos = struct {
 impl Pos {
   fn empty() -> Pos {
     struct {
-      filename = String::from_view "",
+      filename = stl::string::from_view "",
       begin_line = 0,
       end_line = 0
     }
   }
 
-  fn mk(filename: String, begin_line: i64, end_line: i64) -> Pos {
+  fn mk(filename: stl::string, begin_line: i64, end_line: i64) -> Pos {
     struct {
       filename = filename,
       begin_line = begin_line,
@@ -32,21 +32,21 @@ impl Pos {
     p.filename.empty() && p.begin_line == 0 && p.end_line == 0
   }
 
-  fn to_string(p: &Self) -> String {
+  fn to_string(p: &Self) -> stl::string {
     if p.filename.empty () && p.begin_line == 0 {
-      return String::from_view "";
+      return stl::string::from_view "";
     }
-    let s: String = String::from_view "in \"";
+    let s: stl::string = stl::string::from_view "in \"";
     s.append (p.filename.view ());
     s.append "\" ";
     if p.begin_line == p.end_line {
       s.append "in line ";
-      let ls: String = i64_to_string p.begin_line;
+      let ls: stl::string = i64_to_string p.begin_line;
       s.append (ls.view ());
     } else {
       s.append "in lines ";
-      let b: String = i64_to_string p.begin_line;
-      let e: String = i64_to_string p.end_line;
+      let b: stl::string = i64_to_string p.begin_line;
+      let e: stl::string = i64_to_string p.end_line;
       s.append (b.view ());
       s.append "-";
       s.append (e.view ());
@@ -54,18 +54,18 @@ impl Pos {
     s
   }
 
-  fn to_comment_string(p: &Self) -> String {
+  fn to_comment_string(p: &Self) -> stl::string {
     if p.filename.empty () && p.begin_line == 0 {
-      return String::from_view "";
+      return stl::string::from_view "";
     }
-    let s: String = String::from_view "/* ";
+    let s: stl::string = stl::string::from_view "/* ";
     s.append (p.filename.view ());
     s.append ":";
-    let b: String = i64_to_string p.begin_line;
+    let b: stl::string = i64_to_string p.begin_line;
     s.append (b.view ());
     if p.begin_line != p.end_line {
       s.append "-";
-      let e: String = i64_to_string p.end_line;
+      let e: stl::string = i64_to_string p.end_line;
       s.append (e.view ());
     }
     s.append " */";
@@ -74,17 +74,17 @@ impl Pos {
 }
 
 pub type ModuleID = struct {
-  name: String,
+  name: stl::string,
   pos: Pos
 }
 
 impl ModuleID {
-  fn mk(name: String) -> ModuleID {
+  fn mk(name: stl::string) -> ModuleID {
     struct { name = name, pos = Pos::empty () }
   }
 
-  fn to_filename(self: &Self) -> String {
-    let s: String = String::from_view "";
+  fn to_filename(self: &Self) -> stl::string {
+    let s: stl::string = stl::string::from_view "";
     let n: i64 = self.name.size ();
     let i: i64 = 0;
     for i < n {
@@ -99,9 +99,9 @@ impl ModuleID {
     s
   }
 
-  fn to_string(self: &Self, with_pos: bool) -> String {
+  fn to_string(self: &Self, with_pos: bool) -> stl::string {
     if with_pos && !(self.pos.filename.empty ()) {
-      let s: String = self.pos.to_comment_string ();
+      let s: stl::string = self.pos.to_comment_string ();
       s.append (self.name.view ());
       return s;
     }
@@ -110,15 +110,15 @@ impl ModuleID {
 }
 
 pub type Filename = struct {
-  value: String,
+  value: stl::string,
   pos: Pos
 }
 
 impl Filename {
-  fn to_string(self: &Self, with_pos: bool) -> String {
-    let s: String = String::from_view "";
+  fn to_string(self: &Self, with_pos: bool) -> stl::string {
+    let s: stl::string = stl::string::from_view "";
     if with_pos && !(self.pos.filename.empty ()) {
-      let ps: String = self.pos.to_comment_string ();
+      let ps: stl::string = self.pos.to_comment_string ();
       s.append (ps.view ());
       s.append " ";
     }
@@ -147,8 +147,8 @@ pub type FloatLit = struct {
 pub type IrLiteral = variant {
   int_lit i64,
   float_lit FloatLit,
-  rune_lit String,
-  str_lit String
+  rune_lit stl::string,
+  str_lit stl::string
 }
 
 impl IrLiteral {
@@ -180,24 +180,24 @@ impl IrLiteral {
     }
   }
 
-  fn to_string(l: &Self) -> String {
+  fn to_string(l: &Self) -> stl::string {
     match *l {
       int_lit v => i64_to_string v,
       float_lit fl => {
-        let s: String = i64_to_string fl.integer;
+        let s: stl::string = i64_to_string fl.integer;
         s.append ".";
-        let d: String = i64_to_string fl.decimal;
+        let d: stl::string = i64_to_string fl.decimal;
         s.append (d.view ());
         s
       },
       rune_lit r => {
-        let s: String = String::from_view "'";
+        let s: stl::string = stl::string::from_view "'";
         s.append (r.view ());
         s.append "'";
         s
       },
       str_lit st => {
-        let s: String = String::from_view "\"";
+        let s: stl::string = stl::string::from_view "\"";
         s.append (st.view ());
         s.append "\"";
         s
@@ -217,20 +217,20 @@ pub type Position = variant {
   bind_position ()
 }
 
-pub fn i64_to_string(n: i64) -> String {
+pub fn i64_to_string(n: i64) -> stl::string {
   if n == 0 {
-    return String::from_view "0"
+    return stl::string::from_view "0"
   }
   let neg: bool = n < 0;
   let v: i64 = if neg { 0 - n } else { n };
-  let digits: String = String::from_view "0123456789";
-  let rev: String = String::from_view "";
+  let digits: stl::string = stl::string::from_view "0123456789";
+  let rev: stl::string = stl::string::from_view "";
   for v > 0 {
     let d: i64 = v - (v / 10) * 10;
     rev.push_back (digits.at d);
     v <- v / 10;
   }
-  let out: String = String::from_view "";
+  let out: stl::string = stl::string::from_view "";
   if neg {
     out.push_back '-';
   }

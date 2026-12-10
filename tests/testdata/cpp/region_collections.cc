@@ -10,17 +10,17 @@ int64_t testRegionCollections() {
     bapel::Region __reg_r(&__arena_r);
     bapel::Region* r = &__reg_r;
     {
-      ::RVec<int64_t> v = ::inherents::RVec::mk<int64_t>(r);
-      ::inherents::RVec::push<int64_t>(::inherents::Ptr<::RVec<int64_t>>::mk(v),
-                                       static_cast<int64_t>(10));
-      ::inherents::RVec::push<int64_t>(::inherents::Ptr<::RVec<int64_t>>::mk(v),
-                                       static_cast<int64_t>(20));
-      ::MutSlice<int64_t> ms = ::inherents::RVec::as_mut_slice<int64_t>(
-          ::inherents::Ptr<::RVec<int64_t>>::mk(v));
+      ::Vec<int64_t> v = ::inherents::Vec::mk<int64_t>(r);
+      ::inherents::Vec::push<int64_t>(::inherents::Ptr<::Vec<int64_t>>::mk(v),
+                                      static_cast<int64_t>(10));
+      ::inherents::Vec::push<int64_t>(::inherents::Ptr<::Vec<int64_t>>::mk(v),
+                                      static_cast<int64_t>(20));
+      ::MutSlice<int64_t> ms = ::inherents::Vec::as_mut_slice<int64_t>(
+          ::inherents::Ptr<::Vec<int64_t>>::mk(v));
       ::inherents::MutSlice::set<int64_t>(ms, static_cast<int64_t>(0),
                                           static_cast<int64_t>(12));
-      ::Slice<int64_t> sl = ::inherents::RVec::as_slice<int64_t>(
-          ::inherents::Ptr<::RVec<int64_t>>::mk(v));
+      ::Slice<int64_t> sl = ::inherents::Vec::as_slice<int64_t>(
+          ::inherents::Ptr<::Vec<int64_t>>::mk(v));
       int64_t sum =
           (::inherents::Slice::get<int64_t>(sl, static_cast<int64_t>(0))) +
           (::inherents::Slice::get<int64_t>(sl, static_cast<int64_t>(1)));
@@ -29,19 +29,20 @@ int64_t testRegionCollections() {
           ::inherents::Ptr<::StringBuilder>::mk(sb), "hello ");
       ::inherents::StringBuilder::append(
           ::inherents::Ptr<::StringBuilder>::mk(sb), "world");
-      ::RegionString rs = ::inherents::StringBuilder::freeze(
+      ::String rs = ::inherents::StringBuilder::freeze(
           ::inherents::Ptr<::StringBuilder>::mk(sb));
-      ::RegionString rs2 =
-          ::RegionHandle::copy_string(r, ::inherents::RegionString::view(rs));
-      int64_t slen = ::inherents::RegionString::size(rs2);
-      ::RMap<::String, int64_t> m = ::inherents::RMap::mk<::String, int64_t>(r);
-      ::inherents::RMap::insert<::String, int64_t>(
-          ::inherents::Ptr<::RMap<::String, int64_t>>::mk(m),
-          ::inherents::String::from_view("a"), static_cast<int64_t>(7));
-      ::String k = ::inherents::String::from_view("a");
-      ::Optional<int64_t> opt = ::inherents::RMap::get<::String, int64_t>(
-          ::inherents::Ptr<::RMap<::String, int64_t>>::mk(m),
-          ::inherents::Ptr<::String>::mk(k));
+      ::String rs2 =
+          ::RegionHandle::copy_string(r, ::inherents::String::view(rs));
+      int64_t slen = ::inherents::String::size(rs2);
+      ::Map<::stl::string, int64_t> m =
+          ::inherents::Map::mk<::stl::string, int64_t>(r);
+      ::inherents::Map::insert<::stl::string, int64_t>(
+          ::inherents::Ptr<::Map<::stl::string, int64_t>>::mk(m),
+          ::stl::inherents::string::from_view("a"), static_cast<int64_t>(7));
+      ::stl::string k = ::stl::inherents::string::from_view("a");
+      ::Optional<int64_t> opt = ::inherents::Map::get<::stl::string, int64_t>(
+          ::inherents::Ptr<::Map<::stl::string, int64_t>>::mk(m),
+          ::inherents::Ptr<::stl::string>::mk(k));
       int64_t mv;
       if (::inherents::Optional<int64_t>::has_value(
               ::inherents::Ptr<::Optional<int64_t>>::mk(opt))) {

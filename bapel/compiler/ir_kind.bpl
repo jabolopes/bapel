@@ -60,50 +60,50 @@ impl ['m: Region] IrKind 'm {
     ir_kind_equals ['m] (a, b)
   }
 
-  fn to_string(k: &Self) -> String {
+  fn to_string(k: &Self) -> stl::string {
     match *k {
-      type_kind u => String::from_view "*",
-      region_kind _ => String::from_view "Region",
+      type_kind u => stl::string::from_view "*",
+      region_kind _ => stl::string::from_view "Region",
       arrow_kind a => {
-        let s: String = String::from_view "";
+        let s: stl::string = stl::string::from_view "";
         let lk: IrKind 'm = a.left.get ();
         let rk: IrKind 'm = a.right.get ();
         if lk.is_arrow_kind () {
           s.append "(";
-          let ls: String = lk.to_string ();
+          let ls: stl::string = lk.to_string ();
           s.append (ls.view ());
           s.append ")";
         } else {
-          let ls: String = lk.to_string ();
+          let ls: stl::string = lk.to_string ();
           s.append (ls.view ());
         }
         s.append " -> ";
-        let rs: String = rk.to_string ();
+        let rs: stl::string = rk.to_string ();
         s.append (rs.view ());
         s
       }
     }
   }
 
-  fn to_bpl_string(k: &Self) -> String {
+  fn to_bpl_string(k: &Self) -> stl::string {
     match *k {
-      type_kind _ => String::from_view "∗",
-      region_kind _ => String::from_view "Region",
+      type_kind _ => stl::string::from_view "∗",
+      region_kind _ => stl::string::from_view "Region",
       arrow_kind a => {
-        let s: String = String::from_view "";
+        let s: stl::string = stl::string::from_view "";
         let lk: IrKind 'm = a.left.get ();
         let rk: IrKind 'm = a.right.get ();
         if lk.is_arrow_kind () {
           s.append "(";
-          let ls: String = lk.to_bpl_string ();
+          let ls: stl::string = lk.to_bpl_string ();
           s.append (ls.view ());
           s.append ")";
         } else {
-          let ls: String = lk.to_bpl_string ();
+          let ls: stl::string = lk.to_bpl_string ();
           s.append (ls.view ());
         }
         s.append " -> ";
-        let rs: String = rk.to_bpl_string ();
+        let rs: stl::string = rk.to_bpl_string ();
         s.append (rs.view ());
         s
       }

@@ -18,11 +18,11 @@ struct Pair {
   int64_t x;
   int64_t y;
 };
-::Vector<int64_t> make_vec();
+::stl::vector<int64_t> make_vec();
 ::Result<int64_t, int32_t> make_ok_lit();
 ::Result<int64_t, int32_t> make_err_lit();
-::Result<::Vector<int64_t>, int32_t> make_ok_vec();
+::Result<::stl::vector<int64_t>, int32_t> make_ok_vec();
 ::Result<::Pair, int32_t> make_ok_struct();
-::Result<std::tuple<int64_t, int32_t>, ::String> make_ok_tuple();
-::Vector<int64_t> make_vec_annotated();
+::Result<std::tuple<int64_t, int32_t>, ::stl::string> make_ok_tuple();
+::stl::vector<int64_t> make_vec_annotated();
 ::Result<int64_t, int32_t> make_ok_lit_annotated();

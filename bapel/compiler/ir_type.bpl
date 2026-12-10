@@ -7,13 +7,13 @@ imports {
 }
 
 pub type TypeParam ['m: Region, 't] = struct {
-  var: String,
+  var: stl::string,
   kind: IrKind 'm,
-  bounds: Vector 't
+  bounds: stl::vector 't
 }
 
 pub type NamedType ['m: Region, 't] = struct {
-  id: String,
+  id: stl::string,
   typ: 'm.MutPtr 't
 }
 
@@ -36,20 +36,20 @@ pub type IrTypeData ['m: Region, 't] = variant {
     ret: 'm.MutPtr 't
   },
   lambda_t struct {
-    var: String,
+    var: stl::string,
     kind: IrKind 'm,
     body: 'm.MutPtr 't
   },
   mu_t struct {
-    var: String,
+    var: stl::string,
     kind: IrKind 'm,
     body: 'm.MutPtr 't
   },
-  name_t String,
-  struct_t Vector (NamedType 'm 't),
-  tuple_t Vector 't,
-  variant_t Vector (NamedType 'm 't),
-  var_t String
+  name_t stl::string,
+  struct_t stl::vector (NamedType 'm 't),
+  tuple_t stl::vector 't,
+  variant_t stl::vector (NamedType 'm 't),
+  var_t stl::string
 }
 
 pub type IrType ['m: Region] = struct {
@@ -58,7 +58,7 @@ pub type IrType ['m: Region] = struct {
 }
 
 pub type FunctionArg ['m: Region] = struct {
-  id: String,
+  id: stl::string,
   typ: IrType 'm
 }
 
@@ -67,11 +67,11 @@ impl ['m: Region] IrType 'm {
     struct { data = data, pos = pos }
   }
 
-  fn new_name(name: String) -> IrType 'm {
+  fn new_name(name: stl::string) -> IrType 'm {
     IrType::mk (variant { (IrTypeData 'm (IrType 'm)) name_t = name }, Pos::empty ())
   }
 
-  fn new_var(var: String) -> IrType 'm {
+  fn new_var(var: stl::string) -> IrType 'm {
     IrType::mk (variant { (IrTypeData 'm (IrType 'm)) var_t = var }, Pos::empty ())
   }
 
@@ -103,23 +103,23 @@ impl ['m: Region] IrType 'm {
     )
   }
 
-  fn new_tuple(elems: Vector (IrType 'm)) -> IrType 'm {
+  fn new_tuple(elems: stl::vector (IrType 'm)) -> IrType 'm {
     IrType::mk (variant { (IrTypeData 'm (IrType 'm)) tuple_t = elems }, Pos::empty ())
   }
 
   fn new_unit() -> IrType 'm {
-    IrType::new_tuple (Vector::mk [IrType 'm] ())
+    IrType::new_tuple (stl::vector::mk [IrType 'm] ())
   }
 
-  fn new_struct(fields: Vector (NamedType 'm (IrType 'm))) -> IrType 'm {
+  fn new_struct(fields: stl::vector (NamedType 'm (IrType 'm))) -> IrType 'm {
     IrType::mk (variant { (IrTypeData 'm (IrType 'm)) struct_t = fields }, Pos::empty ())
   }
 
-  fn new_variant(tags: Vector (NamedType 'm (IrType 'm))) -> IrType 'm {
+  fn new_variant(tags: stl::vector (NamedType 'm (IrType 'm))) -> IrType 'm {
     IrType::mk (variant { (IrTypeData 'm (IrType 'm)) variant_t = tags }, Pos::empty ())
   }
 
-  fn new_lambda(reg: RegionHandle 'm, var: String, kind: IrKind 'm, body: IrType 'm) -> IrType 'm {
+  fn new_lambda(reg: RegionHandle 'm, var: stl::string, kind: IrKind 'm, body: IrType 'm) -> IrType 'm {
     IrType::mk (
       variant {
         (IrTypeData 'm (IrType 'm)) lambda_t = struct {
@@ -132,7 +132,7 @@ impl ['m: Region] IrType 'm {
     )
   }
 
-  fn new_mu(reg: RegionHandle 'm, var: String, kind: IrKind 'm, body: IrType 'm) -> IrType 'm {
+  fn new_mu(reg: RegionHandle 'm, var: stl::string, kind: IrKind 'm, body: IrType 'm) -> IrType 'm {
     IrType::mk (
       variant {
         (IrTypeData 'm (IrType 'm)) mu_t = struct {
@@ -176,30 +176,30 @@ impl ['m: Region] IrType 'm {
     }
   }
 
-  fn app_args(self: &Self) -> Vector (IrType 'm) {
+  fn app_args(self: &Self) -> stl::vector (IrType 'm) {
     match self.data {
       app_t a => {
-        let args: Vector (IrType 'm) = IrType::app_args ['m] (a.fun.as_raw ());
+        let args: stl::vector (IrType 'm) = IrType::app_args ['m] (a.fun.as_raw ());
         args.push_back (*(a.arg.as_raw ()));
         args
       },
-      _ => Vector::mk [IrType 'm] ()
+      _ => stl::vector::mk [IrType 'm] ()
     }
   }
 
-  fn base_name(self: &Self) -> String {
+  fn base_name(self: &Self) -> stl::string {
     match self.data {
       name_t n => n,
       app_t _ => {
         let fun: IrType 'm = IrType::app_fun self;
         IrType::base_name (&fun)
       },
-      _ => String::from_view ""
+      _ => stl::string::from_view ""
     }
   }
 
-  fn forall_vars(self: &Self) -> Vector String {
-    let out: Vector String = Vector::mk [String] ();
+  fn forall_vars(self: &Self) -> stl::vector stl::string {
+    let out: stl::vector stl::string = stl::vector::mk [stl::string] ();
     let cur: IrType 'm = *self;
     let running: bool = true;
     for running {
@@ -217,8 +217,8 @@ impl ['m: Region] IrType 'm {
     out
   }
 
-  fn forall_type_params(self: &Self) -> Vector (TypeParam 'm (IrType 'm)) {
-    let out: Vector (TypeParam 'm (IrType 'm)) = Vector::mk [TypeParam 'm (IrType 'm)] ();
+  fn forall_type_params(self: &Self) -> stl::vector (TypeParam 'm (IrType 'm)) {
+    let out: stl::vector (TypeParam 'm (IrType 'm)) = stl::vector::mk [TypeParam 'm (IrType 'm)] ();
     let cur: IrType 'm = *self;
     let running: bool = true;
     for running {
@@ -243,8 +243,8 @@ impl ['m: Region] IrType 'm {
     }
   }
 
-  fn lambda_vars(self: &Self) -> Vector String {
-    let out: Vector String = Vector::mk [String] ();
+  fn lambda_vars(self: &Self) -> stl::vector stl::string {
+    let out: stl::vector stl::string = stl::vector::mk [stl::string] ();
     let cur: IrType 'm = *self;
     let running: bool = true;
     for running {
@@ -284,7 +284,7 @@ impl ['m: Region] IrType 'm {
     }
   }
 
-  fn collect_free_vars(self: &Self, bound: &Vector String, out: &Set String) -> () {
+  fn collect_free_vars(self: &Self, bound: &stl::vector stl::string, out: &stl::set stl::string) -> () {
     match self.data {
       var_t v => {
         if !ir_vec_contains_str (bound, &v) {
@@ -305,7 +305,7 @@ impl ['m: Region] IrType 'm {
         IrType::collect_free_vars ['m] (fn_t.ret.as_raw (), bound, out);
       },
       forall_t fa => {
-        let next_bound: Vector String = *bound;
+        let next_bound: stl::vector stl::string = *bound;
         next_bound.push_back fa.param.var;
         let bn: i64 = fa.param.bounds.size ();
         let bi: i64 = 0;
@@ -317,12 +317,12 @@ impl ['m: Region] IrType 'm {
         IrType::collect_free_vars ['m] (fa.body.as_raw (), &next_bound, out);
       },
       lambda_t l => {
-        let next_bound: Vector String = *bound;
+        let next_bound: stl::vector stl::string = *bound;
         next_bound.push_back l.var;
         IrType::collect_free_vars ['m] (l.body.as_raw (), &next_bound, out);
       },
       mu_t m => {
-        let next_bound: Vector String = *bound;
+        let next_bound: stl::vector stl::string = *bound;
         next_bound.push_back m.var;
         IrType::collect_free_vars ['m] (m.body.as_raw (), &next_bound, out);
       },
@@ -358,7 +358,7 @@ impl ['m: Region] IrType 'm {
     ()
   }
 
-  fn substitute_var(self: &Self, reg: RegionHandle 'm, var_name: &String, target: &IrType 'm) -> IrType 'm {
+  fn substitute_var(self: &Self, reg: RegionHandle 'm, var_name: &stl::string, target: &IrType 'm) -> IrType 'm {
     match self.data {
       var_t v => {
         if v == *var_name {
@@ -386,14 +386,14 @@ impl ['m: Region] IrType 'm {
           var_t tv => tv == fa.param.var,
           _ => false
         };
-        let p_var: String = fa.param.var;
-        let p_bounds: Vector (IrType 'm) = fa.param.bounds;
+        let p_var: stl::string = fa.param.var;
+        let p_bounds: stl::vector (IrType 'm) = fa.param.bounds;
         let body_t: IrType 'm = *(fa.body.as_raw ());
         if target_captures {
-          let renamed: String = String::from_view (p_var.view ());
+          let renamed: stl::string = stl::string::from_view (p_var.view ());
           renamed.append "_";
           let renamed_var: IrType 'm = IrType::new_var renamed;
-          let rb: Vector (IrType 'm) = Vector::mk [IrType 'm] ();
+          let rb: stl::vector (IrType 'm) = stl::vector::mk [IrType 'm] ();
           let rbn: i64 = p_bounds.size ();
           let rbi: i64 = 0;
           for rbi < rbn {
@@ -405,7 +405,7 @@ impl ['m: Region] IrType 'm {
           p_var <- renamed;
           p_bounds <- rb;
         }
-        let new_bounds: Vector (IrType 'm) = Vector::mk [IrType 'm] ();
+        let new_bounds: stl::vector (IrType 'm) = stl::vector::mk [IrType 'm] ();
         let bn: i64 = p_bounds.size ();
         let bi: i64 = 0;
         for bi < bn {
@@ -433,7 +433,7 @@ impl ['m: Region] IrType 'm {
         IrType::new_mu ['m] (reg, m.var, m.kind, IrType::substitute_var (m.body.as_raw (), reg, var_name, target))
       },
       struct_t fields => {
-        let new_fields: Vector (NamedType 'm (IrType 'm)) = Vector::mk [NamedType 'm (IrType 'm)] ();
+        let new_fields: stl::vector (NamedType 'm (IrType 'm)) = stl::vector::mk [NamedType 'm (IrType 'm)] ();
         let n: i64 = fields.size ();
         let i: i64 = 0;
         for i < n {
@@ -447,7 +447,7 @@ impl ['m: Region] IrType 'm {
         IrType::new_struct new_fields
       },
       tuple_t elems => {
-        let new_elems: Vector (IrType 'm) = Vector::mk [IrType 'm] ();
+        let new_elems: stl::vector (IrType 'm) = stl::vector::mk [IrType 'm] ();
         let n: i64 = elems.size ();
         let i: i64 = 0;
         for i < n {
@@ -458,7 +458,7 @@ impl ['m: Region] IrType 'm {
         IrType::new_tuple new_elems
       },
       variant_t tags => {
-        let new_tags: Vector (NamedType 'm (IrType 'm)) = Vector::mk [NamedType 'm (IrType 'm)] ();
+        let new_tags: stl::vector (NamedType 'm (IrType 'm)) = stl::vector::mk [NamedType 'm (IrType 'm)] ();
         let n: i64 = tags.size ();
         let i: i64 = 0;
         for i < n {
@@ -475,7 +475,7 @@ impl ['m: Region] IrType 'm {
     }
   }
 
-  fn get_free_names(self: &Self, out: &Set String) -> () {
+  fn get_free_names(self: &Self, out: &stl::set stl::string) -> () {
     match self.data {
       name_t n => {
         out.insert n;
@@ -534,7 +534,7 @@ impl ['m: Region] IrType 'm {
     ir_type_equals ['m] (self, other)
   }
 
-  fn to_string(self: &Self) -> String {
+  fn to_string(self: &Self) -> stl::string {
     ir_type_to_string self
   }
 }
@@ -627,40 +627,40 @@ fn fun_arg_needs_parens ['m: Region](t: &IrType 'm) -> bool {
   }
 }
 
-pub fn ir_struct_field_to_string ['m: Region](f: &NamedType 'm (IrType 'm)) -> String {
-  let s: String = f.id;
+pub fn ir_struct_field_to_string ['m: Region](f: &NamedType 'm (IrType 'm)) -> stl::string {
+  let s: stl::string = f.id;
   s.append ": ";
   if !(f.typ.is_set ()) {
     s.append "()";
   } else {
-    let ts: String = ir_type_to_string ['m] (f.typ.as_raw ());
+    let ts: stl::string = ir_type_to_string ['m] (f.typ.as_raw ());
     s.append (ts.view ());
   }
   s
 }
 
-pub fn ir_variant_tag_to_string ['m: Region](t: &NamedType 'm (IrType 'm)) -> String {
-  let s: String = t.id;
+pub fn ir_variant_tag_to_string ['m: Region](t: &NamedType 'm (IrType 'm)) -> stl::string {
+  let s: stl::string = t.id;
   s.append " ";
   if !(t.typ.is_set ()) {
     s.append "()";
   } else {
-    let ts: String = ir_type_to_string ['m] (t.typ.as_raw ());
+    let ts: stl::string = ir_type_to_string ['m] (t.typ.as_raw ());
     s.append (ts.view ());
   }
   s
 }
 
-pub fn ir_function_arg_to_string ['m: Region](a: &FunctionArg 'm) -> String {
-  let s: String = a.id;
+pub fn ir_function_arg_to_string ['m: Region](a: &FunctionArg 'm) -> stl::string {
+  let s: stl::string = a.id;
   s.append ": ";
-  let ts: String = ir_type_to_string ['m] (&a.typ);
+  let ts: stl::string = ir_type_to_string ['m] (&a.typ);
   s.append (ts.view ());
   s
 }
 
-pub fn ir_type_param_to_string ['m: Region](tp: &TypeParam 'm (IrType 'm)) -> String {
-  let s: String = String::from_view "'";
+pub fn ir_type_param_to_string ['m: Region](tp: &TypeParam 'm (IrType 'm)) -> stl::string {
+  let s: stl::string = stl::string::from_view "'";
   s.append (tp.var.view ());
   let bn: i64 = tp.bounds.size ();
   if bn > 0 {
@@ -671,7 +671,7 @@ pub fn ir_type_param_to_string ['m: Region](tp: &TypeParam 'm (IrType 'm)) -> St
         s.append " + ";
       }
       let b: IrType 'm = tp.bounds.get bi;
-      let bs: String = ir_type_to_string ['m] (&b);
+      let bs: stl::string = ir_type_to_string ['m] (&b);
       s.append (bs.view ());
       bi <- bi + 1;
     }
@@ -679,11 +679,11 @@ pub fn ir_type_param_to_string ['m: Region](tp: &TypeParam 'm (IrType 'm)) -> St
   s
 }
 
-pub fn ir_type_to_string ['m: Region](t: &IrType 'm) -> String {
+pub fn ir_type_to_string ['m: Region](t: &IrType 'm) -> stl::string {
   match t.data {
     app_t a => {
-      let s: String = if !(a.fun.is_set ()) {
-        String::from_view ""
+      let s: stl::string = if !(a.fun.is_set ()) {
+        stl::string::from_view ""
       } else {
         ir_type_to_string ['m] (a.fun.as_raw ())
       };
@@ -694,7 +694,7 @@ pub fn ir_type_to_string ['m: Region](t: &IrType 'm) -> String {
         if needs_parens {
           s.append "(";
         }
-        let as_: String = ir_type_to_string arg_ptr;
+        let as_: stl::string = ir_type_to_string arg_ptr;
         s.append (as_.view ());
         if needs_parens {
           s.append ")";
@@ -703,26 +703,26 @@ pub fn ir_type_to_string ['m: Region](t: &IrType 'm) -> String {
       s
     },
     array_t a => {
-      let s: String = String::from_view "[";
+      let s: stl::string = stl::string::from_view "[";
       if a.elem.is_set () {
-        let es: String = ir_type_to_string ['m] (a.elem.as_raw ());
+        let es: stl::string = ir_type_to_string ['m] (a.elem.as_raw ());
         s.append (es.view ());
       }
       s.append ", ";
-      let ns: String = i64_to_string a.size;
+      let ns: stl::string = i64_to_string a.size;
       s.append (ns.view ());
       s.append "]";
       s
     },
     exist_var_t id => {
-      let s: String = String::from_view "^";
-      let ns: String = i64_to_string id;
+      let s: stl::string = stl::string::from_view "^";
+      let ns: stl::string = i64_to_string id;
       s.append (ns.view ());
       s
     },
     forall_t _ => {
-      let s: String = String::from_view "forall [";
-      let tps: Vector (TypeParam 'm (IrType 'm)) = IrType::forall_type_params t;
+      let s: stl::string = stl::string::from_view "forall [";
+      let tps: stl::vector (TypeParam 'm (IrType 'm)) = IrType::forall_type_params t;
       let n: i64 = tps.size ();
       let i: i64 = 0;
       for i < n {
@@ -730,25 +730,25 @@ pub fn ir_type_to_string ['m: Region](t: &IrType 'm) -> String {
           s.append ", ";
         }
         let tp: TypeParam 'm (IrType 'm) = tps.get i;
-        let tps_str: String = ir_type_param_to_string (&tp);
+        let tps_str: stl::string = ir_type_param_to_string (&tp);
         s.append (tps_str.view ());
         i <- i + 1;
       }
       s.append "] ";
       let body: IrType 'm = IrType::forall_body t;
-      let bs: String = ir_type_to_string ['m] (&body);
+      let bs: stl::string = ir_type_to_string ['m] (&body);
       s.append (bs.view ());
       s
     },
     fun_t f => {
-      let s: String = String::from_view "";
+      let s: stl::string = stl::string::from_view "";
       if f.arg.is_set () {
         let arg_ptr: &IrType 'm = f.arg.as_raw ();
         let needs_parens: bool = fun_arg_needs_parens arg_ptr;
         if needs_parens {
           s.append "(";
         }
-        let as_: String = ir_type_to_string arg_ptr;
+        let as_: stl::string = ir_type_to_string arg_ptr;
         s.append (as_.view ());
         if needs_parens {
           s.append ")";
@@ -756,35 +756,35 @@ pub fn ir_type_to_string ['m: Region](t: &IrType 'm) -> String {
       }
       s.append " -> ";
       if f.ret.is_set () {
-        let rs: String = ir_type_to_string ['m] (f.ret.as_raw ());
+        let rs: stl::string = ir_type_to_string ['m] (f.ret.as_raw ());
         s.append (rs.view ());
       }
       s
     },
     lambda_t l => {
-      let s: String = String::from_view "fun (";
+      let s: stl::string = stl::string::from_view "fun (";
       s.append (l.var.view ());
       s.append ") (";
       if l.body.is_set () {
-        let bs: String = ir_type_to_string ['m] (l.body.as_raw ());
+        let bs: stl::string = ir_type_to_string ['m] (l.body.as_raw ());
         s.append (bs.view ());
       }
       s.append ")";
       s
     },
     mu_t m => {
-      let s: String = String::from_view "mu '";
+      let s: stl::string = stl::string::from_view "mu '";
       s.append (m.var.view ());
       s.append ". ";
       if m.body.is_set () {
-        let bs: String = ir_type_to_string ['m] (m.body.as_raw ());
+        let bs: stl::string = ir_type_to_string ['m] (m.body.as_raw ());
         s.append (bs.view ());
       }
       s
     },
     name_t n => n,
     struct_t fields => {
-      let s: String = String::from_view "struct{";
+      let s: stl::string = stl::string::from_view "struct{";
       let i: i64 = 0;
       let n: i64 = fields.size ();
       for i < n {
@@ -792,7 +792,7 @@ pub fn ir_type_to_string ['m: Region](t: &IrType 'm) -> String {
           s.append ", ";
         }
         let f: NamedType 'm (IrType 'm) = fields.get i;
-        let fs: String = ir_struct_field_to_string (&f);
+        let fs: stl::string = ir_struct_field_to_string (&f);
         s.append (fs.view ());
         i <- i + 1;
       }
@@ -800,7 +800,7 @@ pub fn ir_type_to_string ['m: Region](t: &IrType 'm) -> String {
       s
     },
     tuple_t elems => {
-      let s: String = String::from_view "(";
+      let s: stl::string = stl::string::from_view "(";
       let i: i64 = 0;
       let n: i64 = elems.size ();
       for i < n {
@@ -808,7 +808,7 @@ pub fn ir_type_to_string ['m: Region](t: &IrType 'm) -> String {
           s.append ", ";
         }
         let e: IrType 'm = elems.get i;
-        let es: String = ir_type_to_string ['m] (&e);
+        let es: stl::string = ir_type_to_string ['m] (&e);
         s.append (es.view ());
         i <- i + 1;
       }
@@ -816,7 +816,7 @@ pub fn ir_type_to_string ['m: Region](t: &IrType 'm) -> String {
       s
     },
     variant_t tags => {
-      let s: String = String::from_view "variant{";
+      let s: stl::string = stl::string::from_view "variant{";
       let i: i64 = 0;
       let n: i64 = tags.size ();
       for i < n {
@@ -824,7 +824,7 @@ pub fn ir_type_to_string ['m: Region](t: &IrType 'm) -> String {
           s.append ", ";
         }
         let tag: NamedType 'm (IrType 'm) = tags.get i;
-        let ts: String = ir_variant_tag_to_string (&tag);
+        let ts: stl::string = ir_variant_tag_to_string (&tag);
         s.append (ts.view ());
         i <- i + 1;
       }
@@ -832,11 +832,11 @@ pub fn ir_type_to_string ['m: Region](t: &IrType 'm) -> String {
       s
     },
     var_t v => {
-      let tick: String = String::from_view "'";
+      let tick: stl::string = stl::string::from_view "'";
       if v.empty () || v.starts_with (&tick) {
         v
       } else {
-        let s: String = String::from_view "'";
+        let s: stl::string = stl::string::from_view "'";
         s.append (v.view ());
         s
       }
@@ -844,7 +844,7 @@ pub fn ir_type_to_string ['m: Region](t: &IrType 'm) -> String {
   }
 }
 
-pub fn equals_type_vec ['m: Region](a: &Vector (IrType 'm), b: &Vector (IrType 'm)) -> bool {
+pub fn equals_type_vec ['m: Region](a: &stl::vector (IrType 'm), b: &stl::vector (IrType 'm)) -> bool {
   let n: i64 = a.size ();
   if n != b.size () {
     return false
@@ -862,7 +862,7 @@ pub fn equals_type_vec ['m: Region](a: &Vector (IrType 'm), b: &Vector (IrType '
   ok
 }
 
-pub fn equals_named_type_vec ['m: Region](a: &Vector (NamedType 'm (IrType 'm)), b: &Vector (NamedType 'm (IrType 'm))) -> bool {
+pub fn equals_named_type_vec ['m: Region](a: &stl::vector (NamedType 'm (IrType 'm)), b: &stl::vector (NamedType 'm (IrType 'm))) -> bool {
   let n: i64 = a.size ();
   if n != b.size () {
     return false
@@ -891,12 +891,12 @@ pub fn count_type_vars ['m: Region](kind: &IrKind 'm) -> i64 {
   }
 }
 
-pub fn ir_vec_contains_str(v: &Vector String, target: &String) -> bool {
+pub fn ir_vec_contains_str(v: &stl::vector stl::string, target: &stl::string) -> bool {
   let n: i64 = v.size ();
   let i: i64 = 0;
   let found: bool = false;
   for i < n && !found {
-    let s: String = v.get i;
+    let s: stl::string = v.get i;
     if s == *target {
       found <- true;
     }
@@ -905,7 +905,7 @@ pub fn ir_vec_contains_str(v: &Vector String, target: &String) -> bool {
   found
 }
 
-fn collect_free_type_vars ['m: Region](t: &IrType 'm, bound: &Set String, out: &Set String) -> () {
+fn collect_free_type_vars ['m: Region](t: &IrType 'm, bound: &stl::set stl::string, out: &stl::set stl::string) -> () {
   match t.data {
     var_t v => {
       if !(bound.contains (&v)) {
@@ -929,17 +929,17 @@ fn collect_free_type_vars ['m: Region](t: &IrType 'm, bound: &Set String, out: &
         collect_free_type_vars ['m] (&b, bound, out);
         bi <- bi + 1;
       }
-      let next_bound: Set String = *bound;
+      let next_bound: stl::set stl::string = *bound;
       next_bound.insert fa.param.var;
       collect_free_type_vars ['m] (fa.body.as_raw (), &next_bound, out);
     },
     lambda_t l => {
-      let next_bound: Set String = *bound;
+      let next_bound: stl::set stl::string = *bound;
       next_bound.insert l.var;
       collect_free_type_vars ['m] (l.body.as_raw (), &next_bound, out);
     },
     mu_t m => {
-      let next_bound: Set String = *bound;
+      let next_bound: stl::set stl::string = *bound;
       next_bound.insert m.var;
       collect_free_type_vars ['m] (m.body.as_raw (), &next_bound, out);
     },
@@ -975,9 +975,9 @@ fn collect_free_type_vars ['m: Region](t: &IrType 'm, bound: &Set String, out: &
   }
 }
 
-fn pick_fresh_binder ['m: Region](t: &IrType 'm, binder_var: &String, source: &IrType 'm, target_free: &Set String) -> String {
-  let used: Set String = *target_free;
-  let empty_b: Set String = Set::mk [String] ();
+fn pick_fresh_binder ['m: Region](t: &IrType 'm, binder_var: &stl::string, source: &IrType 'm, target_free: &stl::set stl::string) -> stl::string {
+  let used: stl::set stl::string = *target_free;
+  let empty_b: stl::set stl::string = stl::set::mk [stl::string] ();
   collect_free_type_vars ['m] (t, &empty_b, &used);
   used.insert (*binder_var);
   match source.data {
@@ -989,7 +989,7 @@ fn pick_fresh_binder ['m: Region](t: &IrType 'm, binder_var: &String, source: &I
   }
   let c: i8 = 'a';
   for c <= 'z' {
-    let s: String = String::from_char c;
+    let s: stl::string = stl::string::from_char c;
     if !(used.contains (&s)) {
       return s;
     }
@@ -997,15 +997,15 @@ fn pick_fresh_binder ['m: Region](t: &IrType 'm, binder_var: &String, source: &I
   }
   let idx: i64 = 0;
   for true {
-    let s: String = String::from_view "t";
-    let is: String = i64_to_string idx;
+    let s: stl::string = stl::string::from_view "t";
+    let is: stl::string = i64_to_string idx;
     s.append (is.view ());
     if !(used.contains (&s)) {
       return s;
     }
     idx <- idx + 1;
   }
-  String::from_view "t0"
+  stl::string::from_view "t0"
 }
 
 pub fn ir_substitute_type ['m: Region](reg: RegionHandle 'm, t: &IrType 'm, source: &IrType 'm, target: &IrType 'm) -> IrType 'm {
@@ -1014,13 +1014,13 @@ pub fn ir_substitute_type ['m: Region](reg: RegionHandle 'm, t: &IrType 'm, sour
   }
   match t.data {
     forall_t fa => {
-      let v: String = fa.param.var;
+      let v: stl::string = fa.param.var;
       let is_same: bool = match source.data {
         var_t sv => sv == v,
         _ => false
       };
       if is_same {
-        let new_bounds: Vector (IrType 'm) = Vector::mk [IrType 'm] ();
+        let new_bounds: stl::vector (IrType 'm) = stl::vector::mk [IrType 'm] ();
         let bn: i64 = fa.param.bounds.size ();
         let bi: i64 = 0;
         for bi < bn {
@@ -1031,14 +1031,14 @@ pub fn ir_substitute_type ['m: Region](reg: RegionHandle 'm, t: &IrType 'm, sour
         let tp: TypeParam 'm (IrType 'm) = struct { var = v, kind = fa.param.kind, bounds = new_bounds };
         return IrType::new_forall ['m] (reg, tp, *(fa.body.as_raw ()));
       }
-      let target_free: Set String = Set::mk [String] ();
-      let empty_b: Set String = Set::mk [String] ();
+      let target_free: stl::set stl::string = stl::set::mk [stl::string] ();
+      let empty_b: stl::set stl::string = stl::set::mk [stl::string] ();
       collect_free_type_vars ['m] (target, &empty_b, &target_free);
       if target_free.contains (&v) {
-        let fresh: String = pick_fresh_binder (t, &v, source, &target_free);
+        let fresh: stl::string = pick_fresh_binder (t, &v, source, &target_free);
         let v_type: IrType 'm = IrType::new_var v;
         let f_type: IrType 'm = IrType::new_var fresh;
-        let final_bounds: Vector (IrType 'm) = Vector::mk [IrType 'm] ();
+        let final_bounds: stl::vector (IrType 'm) = stl::vector::mk [IrType 'm] ();
         let bn: i64 = fa.param.bounds.size ();
         let bi: i64 = 0;
         for bi < bn {
@@ -1051,7 +1051,7 @@ pub fn ir_substitute_type ['m: Region](reg: RegionHandle 'm, t: &IrType 'm, sour
         let tp: TypeParam 'm (IrType 'm) = struct { var = fresh, kind = fa.param.kind, bounds = final_bounds };
         return IrType::new_forall (reg, tp, ir_substitute_type ['m] (reg, &renamed_body, source, target));
       }
-      let new_bounds: Vector (IrType 'm) = Vector::mk [IrType 'm] ();
+      let new_bounds: stl::vector (IrType 'm) = stl::vector::mk [IrType 'm] ();
       let bn: i64 = fa.param.bounds.size ();
       let bi: i64 = 0;
       for bi < bn {
@@ -1063,17 +1063,17 @@ pub fn ir_substitute_type ['m: Region](reg: RegionHandle 'm, t: &IrType 'm, sour
       IrType::new_forall ['m] (reg, tp, ir_substitute_type ['m] (reg, fa.body.as_raw (), source, target))
     },
     lambda_t l => {
-      let v: String = l.var;
+      let v: stl::string = l.var;
       let is_same: bool = match source.data {
         var_t sv => sv == v,
         _ => false
       };
       if is_same { return *t; }
-      let target_free: Set String = Set::mk [String] ();
-      let empty_b: Set String = Set::mk [String] ();
+      let target_free: stl::set stl::string = stl::set::mk [stl::string] ();
+      let empty_b: stl::set stl::string = stl::set::mk [stl::string] ();
       collect_free_type_vars ['m] (target, &empty_b, &target_free);
       if target_free.contains (&v) {
-        let fresh: String = pick_fresh_binder (t, &v, source, &target_free);
+        let fresh: stl::string = pick_fresh_binder (t, &v, source, &target_free);
         let v_type: IrType 'm = IrType::new_var v;
         let f_type: IrType 'm = IrType::new_var fresh;
         let renamed_body: IrType 'm = ir_substitute_type ['m] (reg, l.body.as_raw (), &v_type, &f_type);
@@ -1082,17 +1082,17 @@ pub fn ir_substitute_type ['m: Region](reg: RegionHandle 'm, t: &IrType 'm, sour
       IrType::new_lambda ['m] (reg, v, l.kind, ir_substitute_type ['m] (reg, l.body.as_raw (), source, target))
     },
     mu_t m => {
-      let v: String = m.var;
+      let v: stl::string = m.var;
       let is_same: bool = match source.data {
         var_t sv => sv == v,
         _ => false
       };
       if is_same { return *t; }
-      let target_free: Set String = Set::mk [String] ();
-      let empty_b: Set String = Set::mk [String] ();
+      let target_free: stl::set stl::string = stl::set::mk [stl::string] ();
+      let empty_b: stl::set stl::string = stl::set::mk [stl::string] ();
       collect_free_type_vars ['m] (target, &empty_b, &target_free);
       if target_free.contains (&v) {
-        let fresh: String = pick_fresh_binder (t, &v, source, &target_free);
+        let fresh: stl::string = pick_fresh_binder (t, &v, source, &target_free);
         let v_type: IrType 'm = IrType::new_var v;
         let f_type: IrType 'm = IrType::new_var fresh;
         let renamed_body: IrType 'm = ir_substitute_type ['m] (reg, m.body.as_raw (), &v_type, &f_type);
@@ -1113,7 +1113,7 @@ pub fn ir_substitute_type ['m: Region](reg: RegionHandle 'm, t: &IrType 'm, sour
       arr.size
     ),
     struct_t fields => {
-      let out: Vector (NamedType 'm (IrType 'm)) = Vector::mk [NamedType 'm (IrType 'm)] ();
+      let out: stl::vector (NamedType 'm (IrType 'm)) = stl::vector::mk [NamedType 'm (IrType 'm)] ();
       let n: i64 = fields.size ();
       let i: i64 = 0;
       for i < n {
@@ -1127,7 +1127,7 @@ pub fn ir_substitute_type ['m: Region](reg: RegionHandle 'm, t: &IrType 'm, sour
       IrType::new_struct out
     },
     tuple_t elems => {
-      let out: Vector (IrType 'm) = Vector::mk [IrType 'm] ();
+      let out: stl::vector (IrType 'm) = stl::vector::mk [IrType 'm] ();
       let n: i64 = elems.size ();
       let i: i64 = 0;
       for i < n {
@@ -1138,7 +1138,7 @@ pub fn ir_substitute_type ['m: Region](reg: RegionHandle 'm, t: &IrType 'm, sour
       IrType::new_tuple out
     },
     variant_t tags => {
-      let out: Vector (NamedType 'm (IrType 'm)) = Vector::mk [NamedType 'm (IrType 'm)] ();
+      let out: stl::vector (NamedType 'm (IrType 'm)) = stl::vector::mk [NamedType 'm (IrType 'm)] ();
       let n: i64 = tags.size ();
       let i: i64 = 0;
       for i < n {
@@ -1165,30 +1165,30 @@ pub fn ir_type_param_equals ['m: Region](a: &TypeParam 'm (IrType 'm), b: &TypeP
   equals_type_vec ['m] (&a.bounds, &b.bounds)
 }
 
-pub fn ir_type_fields ['m: Region](t: &IrType 'm) -> Vector (NamedType 'm (IrType 'm)) {
+pub fn ir_type_fields ['m: Region](t: &IrType 'm) -> stl::vector (NamedType 'm (IrType 'm)) {
   match t.data {
     struct_t fields => fields,
-    _ => Vector::mk [NamedType 'm (IrType 'm)] ()
+    _ => stl::vector::mk [NamedType 'm (IrType 'm)] ()
   }
 }
 
-pub fn ir_type_elems ['m: Region](t: &IrType 'm) -> Vector (IrType 'm) {
+pub fn ir_type_elems ['m: Region](t: &IrType 'm) -> stl::vector (IrType 'm) {
   match t.data {
     tuple_t elems => elems,
-    _ => Vector::mk [IrType 'm] ()
+    _ => stl::vector::mk [IrType 'm] ()
   }
 }
 
-pub fn ir_type_tags ['m: Region](t: &IrType 'm) -> Vector (NamedType 'm (IrType 'm)) {
+pub fn ir_type_tags ['m: Region](t: &IrType 'm) -> stl::vector (NamedType 'm (IrType 'm)) {
   match t.data {
     variant_t tags => tags,
-    _ => Vector::mk [NamedType 'm (IrType 'm)] ()
+    _ => stl::vector::mk [NamedType 'm (IrType 'm)] ()
   }
 }
 
-pub fn ir_type_field_ids ['m: Region](t: &IrType 'm) -> Vector String {
-  let fields: Vector (NamedType 'm (IrType 'm)) = ir_type_fields t;
-  let out: Vector String = Vector::mk [String] ();
+pub fn ir_type_field_ids ['m: Region](t: &IrType 'm) -> stl::vector stl::string {
+  let fields: stl::vector (NamedType 'm (IrType 'm)) = ir_type_fields t;
+  let out: stl::vector stl::string = stl::vector::mk [stl::string] ();
   let n: i64 = fields.size ();
   let i: i64 = 0;
   for i < n {
@@ -1199,9 +1199,9 @@ pub fn ir_type_field_ids ['m: Region](t: &IrType 'm) -> Vector String {
   out
 }
 
-pub fn ir_type_tag_ids ['m: Region](t: &IrType 'm) -> Vector String {
-  let tags: Vector (NamedType 'm (IrType 'm)) = ir_type_tags t;
-  let out: Vector String = Vector::mk [String] ();
+pub fn ir_type_tag_ids ['m: Region](t: &IrType 'm) -> stl::vector stl::string {
+  let tags: stl::vector (NamedType 'm (IrType 'm)) = ir_type_tags t;
+  let out: stl::vector stl::string = stl::vector::mk [stl::string] ();
   let n: i64 = tags.size ();
   let i: i64 = 0;
   for i < n {
@@ -1212,7 +1212,7 @@ pub fn ir_type_tag_ids ['m: Region](t: &IrType 'm) -> Vector String {
   out
 }
 
-pub fn ir_apply_types ['m: Region](reg: RegionHandle 'm, fun: IrType 'm, args: &Vector (IrType 'm)) -> IrType 'm {
+pub fn ir_apply_types ['m: Region](reg: RegionHandle 'm, fun: IrType 'm, args: &stl::vector (IrType 'm)) -> IrType 'm {
   let res: IrType 'm = fun;
   let n: i64 = args.size ();
   let i: i64 = 0;
@@ -1224,7 +1224,7 @@ pub fn ir_apply_types ['m: Region](reg: RegionHandle 'm, fun: IrType 'm, args: &
   res
 }
 
-pub fn ir_forall_vars ['m: Region](reg: RegionHandle 'm, params: &Vector (TypeParam 'm (IrType 'm)), body: IrType 'm) -> IrType 'm {
+pub fn ir_forall_vars ['m: Region](reg: RegionHandle 'm, params: &stl::vector (TypeParam 'm (IrType 'm)), body: IrType 'm) -> IrType 'm {
   let res: IrType 'm = body;
   let i: i64 = params.size () - 1;
   for i >= 0 {
@@ -1235,7 +1235,7 @@ pub fn ir_forall_vars ['m: Region](reg: RegionHandle 'm, params: &Vector (TypePa
   res
 }
 
-pub fn ir_lambda_vars ['m: Region](reg: RegionHandle 'm, params: &Vector (TypeParam 'm (IrType 'm)), body: IrType 'm) -> IrType 'm {
+pub fn ir_lambda_vars ['m: Region](reg: RegionHandle 'm, params: &stl::vector (TypeParam 'm (IrType 'm)), body: IrType 'm) -> IrType 'm {
   let res: IrType 'm = body;
   let i: i64 = params.size () - 1;
   for i >= 0 {
@@ -1246,20 +1246,20 @@ pub fn ir_lambda_vars ['m: Region](reg: RegionHandle 'm, params: &Vector (TypePa
   res
 }
 
-pub fn ir_get_free_type_vars ['m: Region](t: &IrType 'm) -> Vector (TypeParam 'm (IrType 'm)) {
-  let bound: Set String = Set::mk [String] ();
-  let free: Set String = Set::mk [String] ();
+pub fn ir_get_free_type_vars ['m: Region](t: &IrType 'm) -> stl::vector (TypeParam 'm (IrType 'm)) {
+  let bound: stl::set stl::string = stl::set::mk [stl::string] ();
+  let free: stl::set stl::string = stl::set::mk [stl::string] ();
   collect_free_type_vars ['m] (t, &bound, &free);
-  let out: Vector (TypeParam 'm (IrType 'm)) = Vector::mk [TypeParam 'm (IrType 'm)] ();
-  let keys: Vector String = free.values ();
+  let out: stl::vector (TypeParam 'm (IrType 'm)) = stl::vector::mk [TypeParam 'm (IrType 'm)] ();
+  let keys: stl::vector stl::string = free.values ();
   let n: i64 = keys.size ();
   let i: i64 = 0;
   for i < n {
-    let v: String = keys.get i;
+    let v: stl::string = keys.get i;
     out.push_back (struct {
       var = v,
       kind = IrKind::new_type (),
-      bounds = Vector::mk [IrType 'm] ()
+      bounds = stl::vector::mk [IrType 'm] ()
     });
     i <- i + 1;
   }
@@ -1267,39 +1267,39 @@ pub fn ir_get_free_type_vars ['m: Region](t: &IrType 'm) -> Vector (TypeParam 'm
 }
 
 pub fn ir_quantify_type ['m: Region](reg: RegionHandle 'm, t: IrType 'm) -> IrType 'm {
-  let free_vars: Vector (TypeParam 'm (IrType 'm)) = ir_get_free_type_vars (&t);
+  let free_vars: stl::vector (TypeParam 'm (IrType 'm)) = ir_get_free_type_vars (&t);
   ir_forall_vars (reg, &free_vars, t)
 }
 
-pub fn ir_operator_type ['m: Region](reg: RegionHandle 'm, id: &String) -> IrType 'm {
-  let tv_a: IrType 'm = IrType::new_var (String::from_view "a");
+pub fn ir_operator_type ['m: Region](reg: RegionHandle 'm, id: &stl::string) -> IrType 'm {
+  let tv_a: IrType 'm = IrType::new_var (stl::string::from_view "a");
   let tp_a: TypeParam 'm (IrType 'm) = struct {
-    var = String::from_view "a",
+    var = stl::string::from_view "a",
     kind = IrKind::new_type (),
-    bounds = Vector::mk [IrType 'm] ()
+    bounds = stl::vector::mk [IrType 'm] ()
   };
-  let bool_t: IrType 'm = IrType::new_name (String::from_view "bool");
-  let pair_a: Vector (IrType 'm) = Vector::mk [IrType 'm] ();
+  let bool_t: IrType 'm = IrType::new_name (stl::string::from_view "bool");
+  let pair_a: stl::vector (IrType 'm) = stl::vector::mk [IrType 'm] ();
   pair_a.push_back tv_a;
   pair_a.push_back tv_a;
-  let pair_bool: Vector (IrType 'm) = Vector::mk [IrType 'm] ();
+  let pair_bool: stl::vector (IrType 'm) = stl::vector::mk [IrType 'm] ();
   pair_bool.push_back bool_t;
   pair_bool.push_back bool_t;
 
-  if *id == String::from_view "||" || *id == String::from_view "&&" {
+  if *id == stl::string::from_view "||" || *id == stl::string::from_view "&&" {
     return IrType::new_fun (reg, IrType::new_tuple pair_bool, bool_t)
   }
-  if *id == String::from_view "!=" || *id == String::from_view "==" ||
-     *id == String::from_view ">" || *id == String::from_view ">=" ||
-     *id == String::from_view "<" || *id == String::from_view "<=" {
+  if *id == stl::string::from_view "!=" || *id == stl::string::from_view "==" ||
+     *id == stl::string::from_view ">" || *id == stl::string::from_view ">=" ||
+     *id == stl::string::from_view "<" || *id == stl::string::from_view "<=" {
     return IrType::new_forall (reg, tp_a, IrType::new_fun (reg, IrType::new_tuple pair_a, bool_t))
   }
-  if *id == String::from_view "+" || *id == String::from_view "-" ||
-     *id == String::from_view "*" || *id == String::from_view "/" {
+  if *id == stl::string::from_view "+" || *id == stl::string::from_view "-" ||
+     *id == stl::string::from_view "*" || *id == stl::string::from_view "/" {
     return IrType::new_forall (reg, tp_a, IrType::new_fun (reg, IrType::new_tuple pair_a, tv_a))
   }
-  if *id == String::from_view "!" {
+  if *id == stl::string::from_view "!" {
     return IrType::new_fun (reg, bool_t, bool_t)
   }
-  IrType::new_tuple (Vector::mk [IrType 'm] ())
+  IrType::new_tuple (stl::vector::mk [IrType 'm] ())
 }

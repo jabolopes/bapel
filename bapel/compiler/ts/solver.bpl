@@ -8,7 +8,7 @@ imports {
 }
 
 
-fn find_tag_idx ['m: Region](vt: &IrType 'm, tag_name: &String) -> Optional i64 {
+fn find_tag_idx ['m: Region](vt: &IrType 'm, tag_name: &stl::string) -> Optional i64 {
   match vt.data {
     variant_t tags => {
       let n: i64 = tags.size ();
@@ -57,7 +57,7 @@ pub fn solve_term(ctx: &Context 'm 'r, state: &UnificationState 'm, term: &IrTer
       pos
     ),
     block terms => {
-      let nt: Vector (IrTerm 'm) = Vector::mk [IrTerm 'm] ();
+      let nt: stl::vector (IrTerm 'm) = stl::vector::mk [IrTerm 'm] ();
       let n: i64 = terms.size ();
       let i: i64 = 0;
       for i < n {
@@ -105,7 +105,7 @@ pub fn solve_term(ctx: &Context 'm 'r, state: &UnificationState 'm, term: &IrTer
       } else {
         IrType::new_unit ()
       };
-      let new_arms: Vector (MatchArm 'm (IrTerm 'm)) = Vector::mk [MatchArm 'm (IrTerm 'm)] ();
+      let new_arms: stl::vector (MatchArm 'm (IrTerm 'm)) = stl::vector::mk [MatchArm 'm (IrTerm 'm)] ();
       let n: i64 = c.arms.size ();
       let i: i64 = 0;
       for i < n {
@@ -141,7 +141,7 @@ pub fn solve_term(ctx: &Context 'm 'r, state: &UnificationState 'm, term: &IrTer
     break_t _ => IrTerm::new_break (new_typ, pos),
     continue_t _ => IrTerm::new_continue (new_typ, pos),
     struct_t values => {
-      let nvals: Vector (LabelValue 'm (IrTerm 'm)) = Vector::mk [LabelValue 'm (IrTerm 'm)] ();
+      let nvals: stl::vector (LabelValue 'm (IrTerm 'm)) = stl::vector::mk [LabelValue 'm (IrTerm 'm)] ();
       let n: i64 = values.size ();
       let i: i64 = 0;
       for i < n {
@@ -153,7 +153,7 @@ pub fn solve_term(ctx: &Context 'm 'r, state: &UnificationState 'm, term: &IrTer
       IrTerm::new_struct (nvals, new_typ, pos)
     },
     tuple_t elems => {
-      let ne: Vector (IrTerm 'm) = Vector::mk [IrTerm 'm] ();
+      let ne: stl::vector (IrTerm 'm) = stl::vector::mk [IrTerm 'm] ();
       let n: i64 = elems.size ();
       let i: i64 = 0;
       for i < n {

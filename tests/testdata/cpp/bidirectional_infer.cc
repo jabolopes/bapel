@@ -3,8 +3,8 @@
 #include "bapel/stl.h"
 #include "bidirectional_infer_private.h"
 
-::Vector<int64_t> make_vec() {
-  ::Vector<int64_t> v = ::inherents::Vector<int64_t>::mk();
+::stl::vector<int64_t> make_vec() {
+  ::stl::vector<int64_t> v = ::stl::inherents::vector<int64_t>::mk();
   return v;
 }
 
@@ -16,9 +16,9 @@
   return ::inherents::Result<int64_t, int32_t>::err(static_cast<int32_t>(7));
 }
 
-::Result<::Vector<int64_t>, int32_t> make_ok_vec() {
-  return ::inherents::Result<::Vector<int64_t>, int32_t>::ok(
-      ::inherents::Vector<int64_t>::mk());
+::Result<::stl::vector<int64_t>, int32_t> make_ok_vec() {
+  return ::inherents::Result<::stl::vector<int64_t>, int32_t>::ok(
+      ::stl::inherents::vector<int64_t>::mk());
 }
 
 ::Result<::Pair, int32_t> make_ok_struct() {
@@ -26,13 +26,13 @@
       {.x = static_cast<int64_t>(1), .y = static_cast<int64_t>(2)});
 }
 
-::Result<std::tuple<int64_t, int32_t>, ::String> make_ok_tuple() {
-  return ::inherents::Result<std::tuple<int64_t, int32_t>, ::String>::ok(
+::Result<std::tuple<int64_t, int32_t>, ::stl::string> make_ok_tuple() {
+  return ::inherents::Result<std::tuple<int64_t, int32_t>, ::stl::string>::ok(
       std::make_tuple(static_cast<int64_t>(10), static_cast<int32_t>(20)));
 }
 
-::Vector<int64_t> make_vec_annotated() {
-  ::Vector<int64_t> v = ::inherents::Vector<int64_t>::mk();
+::stl::vector<int64_t> make_vec_annotated() {
+  ::stl::vector<int64_t> v = ::stl::inherents::vector<int64_t>::mk();
   return v;
 }
 

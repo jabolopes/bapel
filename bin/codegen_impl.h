@@ -46,7 +46,7 @@ inline bool compile_ir_module_direct(ir::IrTypedModule mod, const std::string& o
   return true;
 }
 
-// @bpl: pub codegen::compile_module: (&comp::Session, String, String) -> i64
+// @bpl: pub codegen::compile_module: (&comp::Session, stl::string, stl::string) -> i64
 inline int64_t compile_module(comp::Session* session, const std::string& base_file, const std::string& output_base) {
   bapel::ArenaRegion mod_arena(session->querier.session_region()->alloc);
   bapel::RegionScope mod_scope(&mod_arena.region);
@@ -67,7 +67,7 @@ inline int64_t compile_module(comp::Session* session, const std::string& base_fi
 
 namespace typechecker {
 
-// @bpl: pub typechecker::run: (&comp::Session, Vector String) -> (i64, String)
+// @bpl: pub typechecker::run: (&comp::Session, stl::vector stl::string) -> (i64, stl::string)
 inline std::tuple<int64_t, std::string> run(comp::Session* session, const std::vector<std::string>& args) {
   std::string format = "flat";
   std::string input_file;

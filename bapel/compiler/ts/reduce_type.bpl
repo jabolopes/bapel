@@ -50,7 +50,7 @@ scope ['m: Region, 'r: Region] {
 fn predicate_impl(
   ctx: &Context 'm 'r,
   typ: &IrType 'm,
-  tvars: &Vector (TypeParam 'm (IrType 'm))
+  tvars: &stl::vector (TypeParam 'm (IrType 'm))
 ) -> (IrType 'm, Context 'm 'r) {
   match typ.data {
     forall_t _ => {
@@ -92,7 +92,7 @@ fn predicate_impl(
       (IrType::new_fun (ctx.mod_reg, r1.0, r2.0), r2.1)
     },
     struct_t fields => {
-      let nf: Vector (NamedType 'm (IrType 'm)) = Vector::mk [NamedType 'm (IrType 'm)] ();
+      let nf: stl::vector (NamedType 'm (IrType 'm)) = stl::vector::mk [NamedType 'm (IrType 'm)] ();
       let cur_ctx: Context 'm 'r = *ctx;
       let n: i64 = fields.size ();
       let i: i64 = 0;
@@ -106,7 +106,7 @@ fn predicate_impl(
       (IrType::new_struct nf, cur_ctx)
     },
     tuple_t elems => {
-      let ne: Vector (IrType 'm) = Vector::mk [IrType 'm] ();
+      let ne: stl::vector (IrType 'm) = stl::vector::mk [IrType 'm] ();
       let cur_ctx: Context 'm 'r = *ctx;
       let n: i64 = elems.size ();
       let i: i64 = 0;
@@ -120,7 +120,7 @@ fn predicate_impl(
       (IrType::new_tuple ne, cur_ctx)
     },
     variant_t tags => {
-      let nt: Vector (NamedType 'm (IrType 'm)) = Vector::mk [NamedType 'm (IrType 'm)] ();
+      let nt: stl::vector (NamedType 'm (IrType 'm)) = stl::vector::mk [NamedType 'm (IrType 'm)] ();
       let cur_ctx: Context 'm 'r = *ctx;
       let n: i64 = tags.size ();
       let i: i64 = 0;
@@ -138,7 +138,7 @@ fn predicate_impl(
 }
 
 pub fn predicate_type(ctx: &Context 'm 'r, typ: &IrType 'm) -> IrType 'm {
-  let tvars: Vector (TypeParam 'm (IrType 'm)) = Vector::mk [TypeParam 'm (IrType 'm)] ();
+  let tvars: stl::vector (TypeParam 'm (IrType 'm)) = stl::vector::mk [TypeParam 'm (IrType 'm)] ();
   let res: (IrType 'm, Context 'm 'r) = predicate_impl (ctx, typ, &tvars);
   let out: IrType 'm = res.0;
   out.pos <- typ.pos;

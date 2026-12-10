@@ -19,15 +19,15 @@ impls {
   "stl_vector.h"
 }
 
-pub type String
+pub type stl::string
 pub type StringView
-pub type Vector ['a]
+pub type stl::vector ['a]
 pub type Optional ['a]
-pub type Deque ['a]
-pub type Map ['k, 'v]
-pub type Set ['a]
-pub type UnorderedMap ['k, 'v]
-pub type UnorderedSet ['a]
+pub type stl::deque ['a]
+pub type stl::map ['k, 'v]
+pub type stl::set ['a]
+pub type stl::unordered_map ['k, 'v]
+pub type stl::unordered_set ['a]
 pub type Ofstream
 pub type Ifstream
 pub type OStringStream
@@ -50,7 +50,7 @@ impl StringView {
   fn substr(s: Self, pos: i64, size: i64) -> StringView {
     StringViewImpl::substr (s, pos, size)
   }
-  fn to_string(s: Self) -> String {
+  fn to_string(s: Self) -> stl::string {
     StringImpl::from_view s
   }
   fn starts_with(s: Self, pref: StringView) -> bool {
@@ -81,7 +81,7 @@ impl StringView {
   }
 }
 
-impl String {
+impl stl::string {
   fn empty(s: &Self) -> bool {
     StringImpl::empty s
   }
@@ -97,13 +97,13 @@ impl String {
   fn view(s: &Self) -> StringView {
     StringImpl::view s
   }
-  fn from_view(v: StringView) -> String {
+  fn from_view(v: StringView) -> stl::string {
     StringImpl::from_view v
   }
-  fn from_char(c: i8) -> String {
+  fn from_char(c: i8) -> stl::string {
     StringImpl::from_char c
   }
-  fn concat(a: &Self, b: &String) -> String {
+  fn concat(a: &Self, b: &stl::string) -> stl::string {
     StringImpl::concat (a, b)
   }
   fn append(s: &Self, other: StringView) -> () {
@@ -115,38 +115,38 @@ impl String {
   fn reserve(s: &Self, cap: i64) -> () {
     StringImpl::reserve (s, cap)
   }
-  fn substr(s: &Self, pos: i64, len: i64) -> String {
+  fn substr(s: &Self, pos: i64, len: i64) -> stl::string {
     StringImpl::substr (s, pos, len)
   }
-  fn find(s: &Self, target: &String, pos: i64) -> i64 {
+  fn find(s: &Self, target: &stl::string, pos: i64) -> i64 {
     StringImpl::find (s, target, pos)
   }
   // TODO: rfind should return an Optional i64 instead.
-  fn rfind(s: &Self, target: &String) -> i64 {
+  fn rfind(s: &Self, target: &stl::string) -> i64 {
     StringImpl::rfind (s, target)
   }
-  fn replace(s: &Self, pos: i64, count: i64, to: &String) -> String {
+  fn replace(s: &Self, pos: i64, count: i64, to: &stl::string) -> stl::string {
     StringImpl::replace (s, pos, count, to)
   }
-  fn starts_with(s: &Self, pref: &String) -> bool {
+  fn starts_with(s: &Self, pref: &stl::string) -> bool {
     StringImpl::starts_with (s, pref)
   }
-  fn ends_with(s: &Self, suff: &String) -> bool {
+  fn ends_with(s: &Self, suff: &stl::string) -> bool {
     StringImpl::ends_with (s, suff)
   }
-  fn trim_prefix(s: &Self, pref: &String) -> bool {
-    if String::starts_with (s, pref) {
-      let sv: StringView = String::view s;
-      StringView::remove_prefix (&sv, String::size pref);
+  fn trim_prefix(s: &Self, pref: &stl::string) -> bool {
+    if stl::string::starts_with (s, pref) {
+      let sv: StringView = stl::string::view s;
+      StringView::remove_prefix (&sv, stl::string::size pref);
       Ptr::set (s, StringView::to_string sv);
       return true
     }
     false
   }
-  fn trim_suffix(s: &Self, suff: &String) -> bool {
-    if String::ends_with (s, suff) {
-      let sv: StringView = String::view s;
-      StringView::remove_suffix (&sv, String::size suff);
+  fn trim_suffix(s: &Self, suff: &stl::string) -> bool {
+    if stl::string::ends_with (s, suff) {
+      let sv: StringView = stl::string::view s;
+      StringView::remove_suffix (&sv, stl::string::size suff);
       Ptr::set (s, StringView::to_string sv);
       return true
     }
@@ -154,8 +154,8 @@ impl String {
   }
 }
 
-impl ['a] (Vector 'a) {
-  fn mk() -> Vector 'a {
+impl ['a] (stl::vector 'a) {
+  fn mk() -> stl::vector 'a {
     VectorImpl::mk ()
   }
   fn push_back(v: &Self, val: 'a) -> () {
@@ -199,8 +199,8 @@ impl ['a] (Optional 'a) {
   }
 }
 
-impl ['a] (Deque 'a) {
-  fn mk() -> Deque 'a {
+impl ['a] (stl::deque 'a) {
+  fn mk() -> stl::deque 'a {
     DequeImpl::mk ()
   }
   fn push_back(d: &Self, val: 'a) -> () {
@@ -218,7 +218,7 @@ impl ['a] (Deque 'a) {
 }
 
 impl Ofstream {
-  fn open(filename: &String) -> Ofstream {
+  fn open(filename: &stl::string) -> Ofstream {
     OfstreamImpl::open filename
   }
   fn is_open(f: &Self) -> bool {
@@ -227,13 +227,13 @@ impl Ofstream {
   fn close(f: &Self) -> () {
     OfstreamImpl::close f
   }
-  fn write(f: &Self, s: String) -> () {
+  fn write(f: &Self, s: stl::string) -> () {
     OfstreamImpl::write (f, s)
   }
 }
 
 impl Ifstream {
-  fn open(filename: &String) -> Ifstream {
+  fn open(filename: &stl::string) -> Ifstream {
     IfstreamImpl::open filename
   }
   fn is_open(f: &Self) -> bool {
@@ -257,13 +257,13 @@ impl OStringStream {
   fn write_char(oss: &Self, c: i8) -> () {
     OStringStreamImpl::write_char (oss, c)
   }
-  fn str(oss: &Self) -> String {
+  fn str(oss: &Self) -> stl::string {
     OStringStreamImpl::str oss
   }
 }
 
-impl ['k, 'v] (Map 'k 'v) {
-  fn mk() -> Map 'k 'v {
+impl ['k, 'v] (stl::map 'k 'v) {
+  fn mk() -> stl::map 'k 'v {
     MapImpl::mk ()
   }
   fn insert(m: &Self, key: 'k, val: 'v) -> () {
@@ -287,16 +287,16 @@ impl ['k, 'v] (Map 'k 'v) {
   fn get(m: &Self, key: &'k) -> Optional 'v {
     MapImpl::get (m, key)
   }
-  fn keys(m: &Self) -> Vector 'k {
+  fn keys(m: &Self) -> stl::vector 'k {
     MapImpl::keys m
   }
-  fn entries(m: &Self) -> Vector ('k, 'v) {
+  fn entries(m: &Self) -> stl::vector ('k, 'v) {
     MapImpl::entries m
   }
 }
 
-impl ['a] (Set 'a) {
-  fn mk() -> Set 'a {
+impl ['a] (stl::set 'a) {
+  fn mk() -> stl::set 'a {
     SetImpl::mk ()
   }
   fn insert(s: &Self, val: 'a) -> bool {
@@ -317,13 +317,13 @@ impl ['a] (Set 'a) {
   fn contains(s: &Self, val: &'a) -> bool {
     SetImpl::contains (s, val)
   }
-  fn values(s: &Self) -> Vector 'a {
+  fn values(s: &Self) -> stl::vector 'a {
     SetImpl::values s
   }
 }
 
-impl ['k, 'v] (UnorderedMap 'k 'v) {
-  fn mk() -> UnorderedMap 'k 'v {
+impl ['k, 'v] (stl::unordered_map 'k 'v) {
+  fn mk() -> stl::unordered_map 'k 'v {
     UnorderedMapImpl::mk ()
   }
   fn insert(m: &Self, key: 'k, val: 'v) -> () {
@@ -343,8 +343,8 @@ impl ['k, 'v] (UnorderedMap 'k 'v) {
   }
 }
 
-impl ['a] (UnorderedSet 'a) {
-  fn mk() -> UnorderedSet 'a {
+impl ['a] (stl::unordered_set 'a) {
+  fn mk() -> stl::unordered_set 'a {
     UnorderedSetImpl::mk ()
   }
   fn insert(s: &Self, val: 'a) -> bool {
@@ -365,7 +365,7 @@ impl ['a] (UnorderedSet 'a) {
   fn contains(s: &Self, val: &'a) -> bool {
     UnorderedSetImpl::contains (s, val)
   }
-  fn values(s: &Self) -> Vector 'a {
+  fn values(s: &Self) -> stl::vector 'a {
     UnorderedSetImpl::values s
   }
 }

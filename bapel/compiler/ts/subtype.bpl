@@ -9,27 +9,27 @@ imports {
 
 
 scope ['m: Region, 'r: Region] {
-pub fn lookup_mu_alias_name(ctx: &Context 'm 'r, mu_type: &IrType 'm) -> Optional String {
+pub fn lookup_mu_alias_name(ctx: &Context 'm 'r, mu_type: &IrType 'm) -> Optional stl::string {
   match mu_type.data {
     mu_t _ => {
-      let mu_v: &RVec 'r (AliasBindData 'm) = ctx.mu_aliases.as_raw ();
-      let empty_vars: Set String = Set::mk [String] ();
+      let mu_v: &Vec 'r (AliasBindData 'm) = ctx.mu_aliases.as_raw ();
+      let empty_vars: stl::set stl::string = stl::set::mk [stl::string] ();
       let idx: i64 = mu_v.size () - 1;
       for idx >= 0 {
         let ad: AliasBindData 'm = mu_v.get idx;
-        let empty_subs: Map String (IrType 'm) = Map::mk [String, IrType 'm] ();
+        let empty_subs: stl::map stl::string (IrType 'm) = stl::map::mk [stl::string, IrType 'm] ();
         if ts_match_type (ctx.mod_reg, &(ad.typ), mu_type, &empty_vars, &empty_subs) {
-          return Optional::make_optional [String] ad.name;
+          return Optional::make_optional [stl::string] ad.name;
         }
         idx <- idx - 1;
       }
-      Optional::none [String] ()
+      Optional::none [stl::string] ()
     },
-    _ => Optional::none [String] ()
+    _ => Optional::none [stl::string] ()
   }
 }
 
-pub fn satisfies_bound(ctx: &Context 'm 'r, self_type: &IrType 'm, bound: &IrType 'm) -> Optional String {
+pub fn satisfies_bound(ctx: &Context 'm 'r, self_type: &IrType 'm, bound: &IrType 'm) -> Optional stl::string {
   match self_type.data {
     var_t v => {
       let opt_tp: Optional (TypeParamBindData 'm) = ctx.lookup_type_param (&v);
@@ -46,7 +46,7 @@ pub fn satisfies_bound(ctx: &Context 'm 'r, self_type: &IrType 'm, bound: &IrTyp
           i <- i + 1;
         }
         if matched {
-          return Optional::none [String] ();
+          return Optional::none [stl::string] ();
         }
       }
     },
@@ -55,31 +55,31 @@ pub fn satisfies_bound(ctx: &Context 'm 'r, self_type: &IrType 'm, bound: &IrTyp
 
   let opt_impl: Optional (TraitImplBindData 'm) = ctx.lookup_trait_impl (bound, self_type);
   if opt_impl.has_value () {
-    return Optional::none [String] ();
+    return Optional::none [stl::string] ();
   }
 
-  let opt_alias: Optional String = lookup_mu_alias_name (ctx, self_type);
+  let opt_alias: Optional stl::string = lookup_mu_alias_name (ctx, self_type);
   if opt_alias.has_value () {
     let alias_type: IrType 'm = IrType::new_name (opt_alias.get_value ());
     let opt_impl2: Optional (TraitImplBindData 'm) = ctx.lookup_trait_impl (bound, &alias_type);
     if opt_impl2.has_value () {
-      return Optional::none [String] ();
+      return Optional::none [stl::string] ();
     }
   }
 
-  let err: String = String::from_view "type ";
-  let ss: String = self_type.to_string ();
+  let err: stl::string = stl::string::from_view "type ";
+  let ss: stl::string = self_type.to_string ();
   err.append (ss.view ());
   err.append " does not implement trait ";
-  let bs: String = bound.to_string ();
+  let bs: stl::string = bound.to_string ();
   err.append (bs.view ());
-  Optional::make_optional [String] err
+  Optional::make_optional [stl::string] err
 }
 
-pub fn satisfies_bounds(ctx: &Context 'm 'r, self_type: &IrType 'm, bounds: &Vector (IrType 'm)) -> Optional String {
+pub fn satisfies_bounds(ctx: &Context 'm 'r, self_type: &IrType 'm, bounds: &stl::vector (IrType 'm)) -> Optional stl::string {
   let n: i64 = bounds.size ();
   let i: i64 = 0;
-  let err: Optional String = Optional::none [String] ();
+  let err: Optional stl::string = Optional::none [stl::string] ();
   for i < n && !(err.has_value ()) {
     let b: IrType 'm = bounds.get i;
     err <- satisfies_bound (ctx, self_type, &b);
@@ -95,7 +95,7 @@ type TypePair ['m: Region] = struct {
   right: IrType 'm
 }
 
-fn is_assumed ['m: Region](assumed: &Vector (TypePair 'm), left: &IrType 'm, right: &IrType 'm) -> bool {
+fn is_assumed ['m: Region](assumed: &stl::vector (TypePair 'm), left: &IrType 'm, right: &IrType 'm) -> bool {
   let n: i64 = assumed.size ();
   let i: i64 = 0;
   let found: bool = false;
@@ -109,8 +109,8 @@ fn is_assumed ['m: Region](assumed: &Vector (TypePair 'm), left: &IrType 'm, rig
   found
 }
 
-fn extract_region_ptr ['m: Region](t: &IrType 'm) -> (i64, String, IrType 'm) {
-  let empty: String = String::from_view "";
+fn extract_region_ptr ['m: Region](t: &IrType 'm) -> (i64, stl::string, IrType 'm) {
+  let empty: stl::string = stl::string::from_view "";
   let unit_t: IrType 'm = IrType::new_unit ();
   match t.data {
     app_t outer => {
@@ -119,8 +119,8 @@ fn extract_region_ptr ['m: Region](t: &IrType 'm) -> (i64, String, IrType 'm) {
       // Single-arg region type: RegionString 'r
       match inner.data {
         name_t cn => {
-          if cn.view () == "RegionString" {
-            let reg_name: String = match elem.data {
+          if cn.view () == "String" {
+            let reg_name: stl::string = match elem.data {
               name_t rn => rn,
               var_t rv => rv,
               _ => empty
@@ -145,7 +145,7 @@ fn extract_region_ptr ['m: Region](t: &IrType 'm) -> (i64, String, IrType 'm) {
             _ => 0
           };
           if kind_id == 0 { return (0, empty, unit_t); }
-          let reg_name: String = match reg.data {
+          let reg_name: stl::string = match reg.data {
             name_t rn => rn,
             var_t rv => rv,
             _ => empty
@@ -165,21 +165,21 @@ fn subtype_check_impl(
   ctx: &Context 'm 'r,
   left_in: &IrType 'm,
   right_in: &IrType 'm,
-  assumed: &Vector (TypePair 'm)
-) -> Result () String {
+  assumed: &stl::vector (TypePair 'm)
+) -> Result () stl::string {
   if left_in.equals right_in {
-    return Result::ok [(), String] ();
+    return Result::ok [(), stl::string] ();
   }
 
   let left: IrType 'm = reduce_whnf (ctx, left_in);
   let right: IrType 'm = reduce_whnf (ctx, right_in);
 
   if left.equals (&right) {
-    return Result::ok [(), String] ();
+    return Result::ok [(), stl::string] ();
   }
 
   if is_assumed (assumed, &left, &right) {
-    return Result::ok [(), String] ();
+    return Result::ok [(), stl::string] ();
   }
 
   match left.data {
@@ -193,14 +193,14 @@ fn subtype_check_impl(
           let right_body: IrType 'm = res.2;
           let fresh_v: IrType 'm = IrType::new_var tvar.var;
           let left_body: IrType 'm = IrType::substitute_var (lm.body.as_raw (), ctx.mod_reg, &(lm.var), &fresh_v);
-          let r: Result () String = subtype_check_impl (&new_ctx, &left_body, &right_body, assumed);
+          let r: Result () stl::string = subtype_check_impl (&new_ctx, &left_body, &right_body, assumed);
           assumed.pop_back ();
           return r;
         },
         _ => {
           assumed.push_back (struct { left = left, right = right });
           let unfolded: IrType 'm = unfold_mu_type (ctx.mod_reg, &left);
-          let r: Result () String = subtype_check_impl (ctx, &unfolded, &right, assumed);
+          let r: Result () stl::string = subtype_check_impl (ctx, &unfolded, &right, assumed);
           assumed.pop_back ();
           return r;
         }
@@ -213,7 +213,7 @@ fn subtype_check_impl(
     mu_t _ => {
       assumed.push_back (struct { left = left, right = right });
       let unfolded: IrType 'm = unfold_mu_type (ctx.mod_reg, &right);
-      let r: Result () String = subtype_check_impl (ctx, &left, &unfolded, assumed);
+      let r: Result () stl::string = subtype_check_impl (ctx, &left, &unfolded, assumed);
       assumed.pop_back ();
       return r;
     },
@@ -224,8 +224,8 @@ fn subtype_check_impl(
   // - RegionPtr r T (1) / Slice r T (3) / RegionString r (5): covariant in r (outlives) and T
   // - RegionMutPtr r T (2) downgrades to RegionPtr r T (1); MutSlice r T (4) downgrades to Slice r T (3)
   // - RegionMutPtr r T (2) and MutSlice r T (4) are invariant in r and T
-  let lp: (i64, String, IrType 'm) = extract_region_ptr (&left);
-  let rp: (i64, String, IrType 'm) = extract_region_ptr (&right);
+  let lp: (i64, stl::string, IrType 'm) = extract_region_ptr (&left);
+  let rp: (i64, stl::string, IrType 'm) = extract_region_ptr (&right);
   if lp.0 != 0 && rp.0 != 0 {
     let same_family: bool =
       (lp.0 <= 2 && rp.0 <= 2) ||
@@ -235,27 +235,27 @@ fn subtype_check_impl(
       if rp.0 == 1 || rp.0 == 3 || rp.0 == 5 {
         // Expected read-only (RegionPtr / Slice / RegionString).
         if !(ctx.region_outlives (&(lp.1), &(rp.1))) {
-          let msg: String = String::from_view "region ";
+          let msg: stl::string = stl::string::from_view "region ";
           msg.append (lp.1.view ());
           msg.append " does not outlive region ";
           msg.append (rp.1.view ());
-          return Result::err [(), String] msg;
+          return Result::err [(), stl::string] msg;
         }
         if rp.0 == 5 {
-          return Result::ok [(), String] ();
+          return Result::ok [(), stl::string] ();
         }
         return subtype_check_impl (ctx, &(lp.2), &(rp.2), assumed);
       } else {
         // Expected mutable (RegionMutPtr / MutSlice): invariant in region and element.
         if lp.0 != rp.0 {
-          return Result::err [(), String] (String::from_view "cannot convert read-only region pointer/slice to mutable");
+          return Result::err [(), stl::string] (stl::string::from_view "cannot convert read-only region pointer/slice to mutable");
         }
         if lp.1 != rp.1 {
-          let msg: String = String::from_view "mutable region pointer/slice is invariant: expected region ";
+          let msg: stl::string = stl::string::from_view "mutable region pointer/slice is invariant: expected region ";
           msg.append (rp.1.view ());
           msg.append ", got ";
           msg.append (lp.1.view ());
-          return Result::err [(), String] msg;
+          return Result::err [(), stl::string] msg;
         }
         subtype_check_impl (ctx, &(lp.2), &(rp.2), assumed)?;
         return subtype_check_impl (ctx, &(rp.2), &(lp.2), assumed);
@@ -269,20 +269,20 @@ fn subtype_check_impl(
         match subtype_check_impl (ctx, la.fun.as_raw (), ra.fun.as_raw (), assumed) {
           ok _ => (),
           err e1s => {
-            let err: String = String::from_view "mismatch in function types: ";
+            let err: stl::string = stl::string::from_view "mismatch in function types: ";
             err.append (e1s.view ());
-            return Result::err [(), String] err;
+            return Result::err [(), stl::string] err;
           }
         }
         match subtype_check_impl (ctx, la.arg.as_raw (), ra.arg.as_raw (), assumed) {
           ok _ => (),
           err e2s => {
-            let err: String = String::from_view "mismatch in argument types: ";
+            let err: stl::string = stl::string::from_view "mismatch in argument types: ";
             err.append (e2s.view ());
-            return Result::err [(), String] err;
+            return Result::err [(), stl::string] err;
           }
         }
-        return Result::ok [(), String] ();
+        return Result::ok [(), stl::string] ();
       },
       _ => ()
     },
@@ -291,22 +291,22 @@ fn subtype_check_impl(
         match subtype_check_impl (ctx, la.elem.as_raw (), ra.elem.as_raw (), assumed) {
           ok _ => (),
           err e1s => {
-            let err: String = String::from_view "mismatch in array element types: ";
+            let err: stl::string = stl::string::from_view "mismatch in array element types: ";
             err.append (e1s.view ());
-            return Result::err [(), String] err;
+            return Result::err [(), stl::string] err;
           }
         }
         if la.size != ra.size {
-          let err: String = String::from_view "expected array with ";
-          let ls: String = i64_to_string la.size;
+          let err: stl::string = stl::string::from_view "expected array with ";
+          let ls: stl::string = i64_to_string la.size;
           err.append (ls.view ());
           err.append " elements; got ";
-          let rs: String = i64_to_string ra.size;
+          let rs: stl::string = i64_to_string ra.size;
           err.append (rs.view ());
           err.append " elements";
-          return Result::err [(), String] err;
+          return Result::err [(), stl::string] err;
         }
-        return Result::ok [(), String] ();
+        return Result::ok [(), stl::string] ();
       },
       _ => ()
     },
@@ -340,7 +340,7 @@ fn subtype_check_impl(
           i <- i + 1;
         }
         if !bounds_ok {
-          return Result::err [(), String] (String::from_view "bounds mismatch: right bounds do not satisfy left bounds");
+          return Result::err [(), stl::string] (stl::string::from_view "bounds mismatch: right bounds do not satisfy left bounds");
         }
 
         let left_body: IrType 'm = IrType::substitute_var (lf.body.as_raw (), ctx.mod_reg, &(lf.param.var), &fresh_v);
@@ -372,29 +372,29 @@ fn subtype_check_impl(
         let ln: i64 = lf.size ();
         let rn: i64 = rf.size ();
         if ln != rn {
-          let err: String = String::from_view "expected ";
-          let ls: String = i64_to_string ln;
+          let err: stl::string = stl::string::from_view "expected ";
+          let ls: stl::string = i64_to_string ln;
           err.append (ls.view ());
           err.append " fields; got ";
-          let rs: String = i64_to_string rn;
+          let rs: stl::string = i64_to_string rn;
           err.append (rs.view ());
-          return Result::err [(), String] err;
+          return Result::err [(), stl::string] err;
         }
         let i: i64 = 0;
         for i < ln {
           let a: NamedType 'm (IrType 'm) = lf.get i;
           let b: NamedType 'm (IrType 'm) = rf.get i;
           if a.id != b.id {
-            let msg: String = String::from_view "field name mismatch: ";
+            let msg: stl::string = stl::string::from_view "field name mismatch: ";
             msg.append (a.id.view ());
             msg.append " != ";
             msg.append (b.id.view ());
-            return Result::err [(), String] msg;
+            return Result::err [(), stl::string] msg;
           }
           subtype_check_impl (ctx, a.typ.as_raw (), b.typ.as_raw (), assumed)?;
           i <- i + 1;
         }
-        return Result::ok [(), String] ();
+        return Result::ok [(), stl::string] ();
       },
       _ => ()
     },
@@ -403,13 +403,13 @@ fn subtype_check_impl(
         let ln: i64 = le.size ();
         let rn: i64 = re.size ();
         if ln != rn {
-          let err: String = String::from_view "expected ";
-          let ls: String = i64_to_string ln;
+          let err: stl::string = stl::string::from_view "expected ";
+          let ls: stl::string = i64_to_string ln;
           err.append (ls.view ());
           err.append " elements; got ";
-          let rs: String = i64_to_string rn;
+          let rs: stl::string = i64_to_string rn;
           err.append (rs.view ());
-          return Result::err [(), String] err;
+          return Result::err [(), stl::string] err;
         }
         let i: i64 = 0;
         for i < ln {
@@ -418,7 +418,7 @@ fn subtype_check_impl(
           subtype_check_impl (ctx, &a, &b, assumed)?;
           i <- i + 1;
         }
-        return Result::ok [(), String] ();
+        return Result::ok [(), stl::string] ();
       },
       _ => ()
     },
@@ -427,42 +427,42 @@ fn subtype_check_impl(
         let ln: i64 = lt.size ();
         let rn: i64 = rt.size ();
         if ln != rn {
-          let err: String = String::from_view "expected ";
-          let ls: String = i64_to_string ln;
+          let err: stl::string = stl::string::from_view "expected ";
+          let ls: stl::string = i64_to_string ln;
           err.append (ls.view ());
           err.append " tags; got ";
-          let rs: String = i64_to_string rn;
+          let rs: stl::string = i64_to_string rn;
           err.append (rs.view ());
-          return Result::err [(), String] err;
+          return Result::err [(), stl::string] err;
         }
         let i: i64 = 0;
         for i < ln {
           let a: NamedType 'm (IrType 'm) = lt.get i;
           let b: NamedType 'm (IrType 'm) = rt.get i;
           if a.id != b.id {
-            let msg: String = String::from_view "tag name mismatch: ";
+            let msg: stl::string = stl::string::from_view "tag name mismatch: ";
             msg.append (a.id.view ());
             msg.append " != ";
             msg.append (b.id.view ());
-            return Result::err [(), String] msg;
+            return Result::err [(), stl::string] msg;
           }
           subtype_check_impl (ctx, a.typ.as_raw (), b.typ.as_raw (), assumed)?;
           i <- i + 1;
         }
-        return Result::ok [(), String] ();
+        return Result::ok [(), stl::string] ();
       },
       _ => ()
     },
     var_t lv => match right.data {
       var_t rv => {
-        if lv == rv { return Result::ok [(), String] (); }
+        if lv == rv { return Result::ok [(), stl::string] (); }
       },
       _ => ()
     },
     name_t ln => match right.data {
       name_t rn => {
         if ln == rn && ctx.contains_const (&ln) {
-          return Result::ok [(), String] ();
+          return Result::ok [(), stl::string] ();
         }
       },
       _ => ()
@@ -470,39 +470,39 @@ fn subtype_check_impl(
     _ => ()
   }
 
-  let err: String = String::from_view "expected type ";
-  let ls: String = left.to_string ();
+  let err: stl::string = stl::string::from_view "expected type ";
+  let ls: stl::string = left.to_string ();
   err.append (ls.view ());
   err.append "; got ";
-  let rs: String = right.to_string ();
+  let rs: stl::string = right.to_string ();
   err.append (rs.view ());
-  Result::err [(), String] err
+  Result::err [(), stl::string] err
 }
 
-fn subtype_res(ctx: &Context 'm 'r, left: &IrType 'm, right: &IrType 'm) -> Result () String {
-  let e1: Optional String = is_wellformed_type (ctx, left);
-  if e1.has_value () { return Result::err [(), String] (e1.get_value ()); }
-  let e2: Optional String = is_wellformed_type (ctx, right);
-  if e2.has_value () { return Result::err [(), String] (e2.get_value ()); }
-  let assumed: Vector (TypePair 'm) = Vector::mk [TypePair 'm] ();
+fn subtype_res(ctx: &Context 'm 'r, left: &IrType 'm, right: &IrType 'm) -> Result () stl::string {
+  let e1: Optional stl::string = is_wellformed_type (ctx, left);
+  if e1.has_value () { return Result::err [(), stl::string] (e1.get_value ()); }
+  let e2: Optional stl::string = is_wellformed_type (ctx, right);
+  if e2.has_value () { return Result::err [(), stl::string] (e2.get_value ()); }
+  let assumed: stl::vector (TypePair 'm) = stl::vector::mk [TypePair 'm] ();
   match subtype_check_impl (ctx, left, right, &assumed) {
-    ok _ => Result::ok [(), String] (),
+    ok _ => Result::ok [(), stl::string] (),
     err msg => {
       msg.append "\n  subtyping ";
-      let ls: String = left.to_string ();
+      let ls: stl::string = left.to_string ();
       msg.append (ls.view ());
       msg.append " and ";
-      let rs: String = right.to_string ();
+      let rs: stl::string = right.to_string ();
       msg.append (rs.view ());
-      Result::err [(), String] msg
+      Result::err [(), stl::string] msg
     }
   }
 }
 
-pub fn subtype(ctx: &Context 'm 'r, left: &IrType 'm, right: &IrType 'm) -> Optional String {
+pub fn subtype(ctx: &Context 'm 'r, left: &IrType 'm, right: &IrType 'm) -> Optional stl::string {
   match subtype_res (ctx, left, right) {
-    ok _ => Optional::none [String] (),
-    err msg => Optional::make_optional [String] msg
+    ok _ => Optional::none [stl::string] (),
+    err msg => Optional::make_optional [stl::string] msg
   }
 }
 }

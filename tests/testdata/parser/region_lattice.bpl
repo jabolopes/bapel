@@ -81,25 +81,25 @@ in "tests/testdata/in/region_lattice.in" in lines 68-70 fn acceptSlice ['r](s: S
   s.size ()
 }
 
-in "tests/testdata/in/region_lattice.in" in lines 72-74 fn acceptStr ['r](s: RegionString 'r) -> i64 {
+in "tests/testdata/in/region_lattice.in" in lines 72-74 fn acceptStr ['r](s: String 'r) -> i64 {
   s.size ()
 }
 
-in "tests/testdata/in/region_lattice.in" in lines 76-93 fn testCovariantSliceAndString(cond: bool, gs: Slice Global i64, gstr: RegionString Global) -> i64 {
+in "tests/testdata/in/region_lattice.in" in lines 76-93 fn testCovariantSliceAndString(cond: bool, gs: Slice Global i64, gstr: String Global) -> i64 {
   region rpc : Global {
-  let v: RVec rpc i64 = RVec::mk [rpc, i64] rpc
+  let v: Vec rpc i64 = Vec::mk [rpc, i64] rpc
   v.push 42
   let ms: MutSlice rpc i64 = v.as_mut_slice ()
   let s1: Slice rpc i64 = ms
   let s2: Slice rpc i64 = gs
-  let rs1: RegionString rpc = gstr
-  let rs2: RegionString rpc = rpc.copy_string "hi"
+  let rs1: String rpc = gstr
+  let rs2: String rpc = rpc.copy_string "hi"
   let js: Slice rpc i64 = ifelse (cond, {
   gs
 }, {
   ms
 })
-  let jstr: RegionString rpc = ifelse (cond, {
+  let jstr: String rpc = ifelse (cond, {
   gstr
 }, {
   rs2

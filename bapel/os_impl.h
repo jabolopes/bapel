@@ -7,7 +7,7 @@
 
 namespace os {
 
-// @bpl: pub os::exec: (String, Vector String) -> (i64, String)
+// @bpl: pub os::exec: (stl::string, stl::vector stl::string) -> (i64, stl::string)
 inline std::tuple<int64_t, std::string> exec(std::string cmd, const std::vector<std::string>& args) {
     for (const auto& arg : args) {
         cmd += " \"" + arg + "\"";

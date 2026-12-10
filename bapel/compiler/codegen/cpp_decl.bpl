@@ -7,14 +7,14 @@ imports {
   bapel.compiler.ir
 }
 
-fn open_namespace ['m: Region](p: &CppPrinter 'm, id: &String) -> (bool, String) {
-  let sep: String = String::from_view "::";
+fn open_namespace ['m: Region](p: &CppPrinter 'm, id: &stl::string) -> (bool, stl::string) {
+  let sep: stl::string = stl::string::from_view "::";
   let pos: i64 = id.rfind (&sep);
   if pos < 0 {
     return (false, *id);
   }
-  let ns: String = id.substr (0, pos);
-  let base_id: String = id.substr (pos + 2, id.size () - (pos + 2));
+  let ns: stl::string = id.substr (0, pos);
+  let base_id: stl::string = id.substr (pos + 2, id.size () - (pos + 2));
   p.write "namespace ";
   p.write_str (&ns);
   p.write " { ";
@@ -49,8 +49,8 @@ fn is_mode_source(mode: &PrinterMode) -> bool {
   }
 }
 
-fn non_region_lambda_vars ['m: Region](typ: &IrType 'm) -> Vector String {
-  let out: Vector String = Vector::mk [String] ();
+fn non_region_lambda_vars ['m: Region](typ: &IrType 'm) -> stl::vector stl::string {
+  let out: stl::vector stl::string = stl::vector::mk [stl::string] ();
   let cur: IrType 'm = *typ;
   let running: bool = true;
   for running {
@@ -67,10 +67,10 @@ fn non_region_lambda_vars ['m: Region](typ: &IrType 'm) -> Vector String {
   out
 }
 
-pub fn print_alias_decl ['m: Region](p: &CppPrinter 'm, id: &String, typ: &IrType 'm, tvars: &Vector String) -> () {
+pub fn print_alias_decl ['m: Region](p: &CppPrinter 'm, id: &stl::string, typ: &IrType 'm, tvars: &stl::vector stl::string) -> () {
   match typ.data {
     lambda_t _ => {
-      let lvars: Vector String = non_region_lambda_vars typ;
+      let lvars: stl::vector stl::string = non_region_lambda_vars typ;
       let n: i64 = lvars.size ();
       if n > 0 {
         p.write "template <";
@@ -78,7 +78,7 @@ pub fn print_alias_decl ['m: Region](p: &CppPrinter 'm, id: &String, typ: &IrTyp
         for i < n {
           if i > 0 { p.write ", "; }
           p.write "typename ";
-          let tv: String = lvars.get i;
+          let tv: stl::string = lvars.get i;
           p.write_str (&tv);
           i <- i + 1;
         }
@@ -88,8 +88,8 @@ pub fn print_alias_decl ['m: Region](p: &CppPrinter 'm, id: &String, typ: &IrTyp
       print_alias_decl (p, id, &body, &lvars);
     },
     mu_t m => {
-      let self_name: String = String::from_view "::";
-      let cid: String = p.to_id id;
+      let self_name: stl::string = stl::string::from_view "::";
+      let cid: stl::string = p.to_id id;
       self_name.append (cid.view ());
       let tn: i64 = tvars.size ();
       if tn > 0 {
@@ -97,14 +97,14 @@ pub fn print_alias_decl ['m: Region](p: &CppPrinter 'm, id: &String, typ: &IrTyp
         let ti: i64 = 0;
         for ti < tn {
           if ti > 0 { self_name.append ", "; }
-          let tv: String = tvars.get ti;
+          let tv: stl::string = tvars.get ti;
           self_name.append (tv.view ());
           ti <- ti + 1;
         }
         self_name.append ">";
       }
-      let cur_map: &RMap 'm String String = p.mu_self_names.as_raw ();
-      let prev: Optional String = cur_map.get (&(m.var));
+      let cur_map: &Map 'm stl::string stl::string = p.mu_self_names.as_raw ();
+      let prev: Optional stl::string = cur_map.get (&(m.var));
       cur_map.insert (m.var, self_name);
       print_alias_decl (p, id, m.body.as_raw (), tvars);
       if prev.has_value () {
@@ -161,7 +161,7 @@ pub fn print_alias_decl ['m: Region](p: &CppPrinter 'm, id: &String, typ: &IrTyp
       for i < n {
         let tag: NamedType 'm (IrType 'm) = tags.get i;
         p.write ", (";
-        let tid: String = p.to_id (&(tag.id));
+        let tid: stl::string = p.to_id (&(tag.id));
         p.write_str (&tid);
         p.write ", (";
         let old_pos: Position = p.position;
@@ -180,11 +180,11 @@ pub fn print_alias_decl ['m: Region](p: &CppPrinter 'm, id: &String, typ: &IrTyp
 pub fn print_trait_decl ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
   match d.data {
     trait_decl td => {
-      let tname: String = trait_cpp_name (&(td.id));
-      let ns_res: (bool, String) = open_namespace (p, &tname);
-      let base_id: String = ns_res.1;
+      let tname: stl::string = trait_cpp_name (&(td.id));
+      let ns_res: (bool, stl::string) = open_namespace (p, &tname);
+      let base_id: stl::string = ns_res.1;
       p.write "template <typename Self";
-      let tps: Vector (TypeParam 'm (IrType 'm)) = td.type_params;
+      let tps: stl::vector (TypeParam 'm (IrType 'm)) = td.type_params;
       let n: i64 = tps.size ();
       let i: i64 = 0;
       for i < n {
@@ -214,11 +214,11 @@ pub fn print_decl ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
     },
     name_decl _ => (),
     alias_decl ad => {
-      let ns_res: (bool, String) = open_namespace (p, &(ad.id));
-      let base_id: String = ns_res.1;
+      let ns_res: (bool, stl::string) = open_namespace (p, &(ad.id));
+      let base_id: stl::string = ns_res.1;
       match ad.typ.data {
         lambda_t _ => {
-          let tvars: Vector String = non_region_lambda_vars (&(ad.typ));
+          let tvars: stl::vector stl::string = non_region_lambda_vars (&(ad.typ));
           let n: i64 = tvars.size ();
           if n > 0 {
             p.write "template <";
@@ -226,7 +226,7 @@ pub fn print_decl ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
             for i < n {
               if i > 0 { p.write ", "; }
               p.write "typename ";
-              let tv: String = tvars.get i;
+              let tv: stl::string = tvars.get i;
               p.write_str (&tv);
               i <- i + 1;
             }
@@ -248,17 +248,17 @@ pub fn print_decl ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
       let typ: IrType 'm = td.typ;
       match typ.data {
         forall_t _ => {
-          let ns_res: (bool, String) = open_namespace (p, &(td.id));
-          let base_id: String = ns_res.1;
-          let tvars: Vector (TypeParam 'm (IrType 'm)) = typ.forall_type_params ();
+          let ns_res: (bool, stl::string) = open_namespace (p, &(td.id));
+          let base_id: stl::string = ns_res.1;
+          let tvars: stl::vector (TypeParam 'm (IrType 'm)) = typ.forall_type_params ();
           print_template_params (p, &tvars, false);
           let inner_decl: IrDecl 'm = IrDecl::new_term (base_id, typ.forall_body (), d.export_flag, d.pos);
           print_decl (p, &inner_decl);
           close_namespace (p, ns_res.0);
         },
         fun_t fn_t => {
-          let ns_res: (bool, String) = open_namespace (p, &(td.id));
-          let base_id: String = ns_res.1;
+          let ns_res: (bool, stl::string) = open_namespace (p, &(td.id));
+          let base_id: stl::string = ns_res.1;
           let old_pos: Position = p.position;
           p.position <- variant { Position bind_position = () };
           print_type (p, fn_t.ret.as_raw ());
@@ -271,8 +271,8 @@ pub fn print_decl ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
           close_namespace (p, ns_res.0);
         },
         app_t _ => {
-          let ns_res: (bool, String) = open_namespace (p, &(td.id));
-          let base_id: String = ns_res.1;
+          let ns_res: (bool, stl::string) = open_namespace (p, &(td.id));
+          let base_id: stl::string = ns_res.1;
           let old_pos: Position = p.position;
           p.position <- variant { Position bind_position = () };
           print_type (p, &typ);
@@ -282,8 +282,8 @@ pub fn print_decl ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
           close_namespace (p, ns_res.0);
         },
         array_t _ => {
-          let ns_res: (bool, String) = open_namespace (p, &(td.id));
-          let base_id: String = ns_res.1;
+          let ns_res: (bool, stl::string) = open_namespace (p, &(td.id));
+          let base_id: stl::string = ns_res.1;
           let old_pos: Position = p.position;
           p.position <- variant { Position bind_position = () };
           print_type (p, &typ);
@@ -293,8 +293,8 @@ pub fn print_decl ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
           close_namespace (p, ns_res.0);
         },
         exist_var_t _ => {
-          let ns_res: (bool, String) = open_namespace (p, &(td.id));
-          let base_id: String = ns_res.1;
+          let ns_res: (bool, stl::string) = open_namespace (p, &(td.id));
+          let base_id: stl::string = ns_res.1;
           let old_pos: Position = p.position;
           p.position <- variant { Position bind_position = () };
           print_type (p, &typ);
@@ -304,8 +304,8 @@ pub fn print_decl ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
           close_namespace (p, ns_res.0);
         },
         name_t _ => {
-          let ns_res: (bool, String) = open_namespace (p, &(td.id));
-          let base_id: String = ns_res.1;
+          let ns_res: (bool, stl::string) = open_namespace (p, &(td.id));
+          let base_id: stl::string = ns_res.1;
           let old_pos: Position = p.position;
           p.position <- variant { Position bind_position = () };
           print_type (p, &typ);
@@ -315,8 +315,8 @@ pub fn print_decl ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
           close_namespace (p, ns_res.0);
         },
         tuple_t _ => {
-          let ns_res: (bool, String) = open_namespace (p, &(td.id));
-          let base_id: String = ns_res.1;
+          let ns_res: (bool, stl::string) = open_namespace (p, &(td.id));
+          let base_id: stl::string = ns_res.1;
           let old_pos: Position = p.position;
           p.position <- variant { Position bind_position = () };
           print_type (p, &typ);
@@ -326,8 +326,8 @@ pub fn print_decl ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
           close_namespace (p, ns_res.0);
         },
         var_t _ => {
-          let ns_res: (bool, String) = open_namespace (p, &(td.id));
-          let base_id: String = ns_res.1;
+          let ns_res: (bool, stl::string) = open_namespace (p, &(td.id));
+          let base_id: stl::string = ns_res.1;
           let old_pos: Position = p.position;
           p.position <- variant { Position bind_position = () };
           print_type (p, &typ);
@@ -357,7 +357,7 @@ pub fn print_type_def ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
       p.write ";\n";
     },
     alias_decl ad => {
-      let anonym_pfx: String = String::from_view "__anonym_";
+      let anonym_pfx: stl::string = stl::string::from_view "__anonym_";
       let is_anonym: bool = ad.id.starts_with (&anonym_pfx);
       if is_anonym {
         p.write "#ifndef ";
@@ -366,9 +366,9 @@ pub fn print_type_def ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
         p.write_str (&(ad.id));
         p.write "_DEFINED\n";
       }
-      let ns_res: (bool, String) = open_namespace (p, &(ad.id));
-      let base_id: String = ns_res.1;
-      let empty_tvars: Vector String = Vector::mk [String] ();
+      let ns_res: (bool, stl::string) = open_namespace (p, &(ad.id));
+      let base_id: stl::string = ns_res.1;
+      let empty_tvars: stl::vector stl::string = stl::vector::mk [stl::string] ();
       print_alias_decl (p, &base_id, &(ad.typ), &empty_tvars);
       p.write ";\n";
       close_namespace (p, ns_res.0);
@@ -382,9 +382,9 @@ pub fn print_type_def ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
 }
 
 pub fn print_function_signature ['m: Region](p: &CppPrinter 'm, f: &IrFunction 'm) -> () {
-  let ns_res: (bool, String) = open_namespace (p, &(f.id));
-  let base_id: String = ns_res.1;
-  let tps: Vector (TypeParam 'm (IrType 'm)) = f.type_params;
+  let ns_res: (bool, stl::string) = open_namespace (p, &(f.id));
+  let base_id: stl::string = ns_res.1;
+  let tps: stl::vector (TypeParam 'm (IrType 'm)) = f.type_params;
   print_template_params (p, &tps, false);
   let old_pos: Position = p.position;
   p.position <- variant { Position bind_position = () };
@@ -393,7 +393,7 @@ pub fn print_function_signature ['m: Region](p: &CppPrinter 'm, f: &IrFunction '
   p.write " ";
   p.write_str (&base_id);
   p.write "(";
-  let args: Vector (FunctionArg 'm) = f.args;
+  let args: stl::vector (FunctionArg 'm) = f.args;
   let n: i64 = args.size ();
   let i: i64 = 0;
   for i < n {
@@ -458,9 +458,9 @@ fn print_function_body ['m: Region](p: &CppPrinter 'm, body: &IrTerm 'm, ret_typ
 }
 
 pub fn print_function_full ['m: Region](p: &CppPrinter 'm, f: &IrFunction 'm) -> () {
-  let ns_res: (bool, String) = open_namespace (p, &(f.id));
-  let base_id: String = ns_res.1;
-  let tps: Vector (TypeParam 'm (IrType 'm)) = f.type_params;
+  let ns_res: (bool, stl::string) = open_namespace (p, &(f.id));
+  let base_id: stl::string = ns_res.1;
+  let tps: stl::vector (TypeParam 'm (IrType 'm)) = f.type_params;
   print_template_params (p, &tps, true);
   let old_pos: Position = p.position;
   p.position <- variant { Position bind_position = () };
@@ -469,7 +469,7 @@ pub fn print_function_full ['m: Region](p: &CppPrinter 'm, f: &IrFunction 'm) ->
   p.write " ";
   p.write_str (&base_id);
   p.write "(";
-  let args: Vector (FunctionArg 'm) = f.args;
+  let args: stl::vector (FunctionArg 'm) = f.args;
   let n: i64 = args.size ();
   let i: i64 = 0;
   for i < n {
@@ -486,12 +486,12 @@ pub fn print_function_full ['m: Region](p: &CppPrinter 'm, f: &IrFunction 'm) ->
   close_namespace (p, ns_res.0);
 }
 
-fn print_impl_methods ['m: Region](p: &CppPrinter 'm, methods: &Vector (IrFunction 'm)) -> () {
+fn print_impl_methods ['m: Region](p: &CppPrinter 'm, methods: &stl::vector (IrFunction 'm)) -> () {
   let mn: i64 = methods.size ();
   let mi: i64 = 0;
   for mi < mn {
     let m: IrFunction 'm = methods.get mi;
-    let mtps: Vector (TypeParam 'm (IrType 'm)) = m.type_params;
+    let mtps: stl::vector (TypeParam 'm (IrType 'm)) = m.type_params;
     print_template_params (p, &mtps, false);
     p.write "  static inline ";
     let old_pos: Position = p.position;
@@ -501,7 +501,7 @@ fn print_impl_methods ['m: Region](p: &CppPrinter 'm, methods: &Vector (IrFuncti
     p.write " ";
     p.write_str (&(m.id));
     p.write "(";
-    let margs: Vector (FunctionArg 'm) = m.args;
+    let margs: stl::vector (FunctionArg 'm) = m.args;
     let an: i64 = margs.size ();
     let ai: i64 = 0;
     for ai < an {
@@ -522,7 +522,7 @@ fn print_impl_methods ['m: Region](p: &CppPrinter 'm, methods: &Vector (IrFuncti
 
 pub fn print_trait_impl ['m: Region](p: &CppPrinter 'm, ti: &IrTraitImpl 'm) -> () {
   let exported: bool = false;
-  let base_name: String = ti.type_name.base_name ();
+  let base_name: stl::string = ti.type_name.base_name ();
   if !(base_name.empty ()) {
     let opt_d: Optional (IrDecl 'm) = p.find_decl (&base_name);
     if opt_d.has_value () {
@@ -536,8 +536,8 @@ pub fn print_trait_impl ['m: Region](p: &CppPrinter 'm, ti: &IrTraitImpl 'm) -> 
   if is_mode_public (&m) && !exported { return (); }
   if is_mode_private (&m) && exported { return (); }
 
-  let tps_raw: Vector (TypeParam 'm (IrType 'm)) = ti.type_params;
-  let tps: Vector (TypeParam 'm (IrType 'm)) = Vector::mk [TypeParam 'm (IrType 'm)] ();
+  let tps_raw: stl::vector (TypeParam 'm (IrType 'm)) = ti.type_params;
+  let tps: stl::vector (TypeParam 'm (IrType 'm)) = stl::vector::mk [TypeParam 'm (IrType 'm)] ();
   let raw_n: i64 = tps_raw.size ();
   let ri: i64 = 0;
   for ri < raw_n {
@@ -548,13 +548,13 @@ pub fn print_trait_impl ['m: Region](p: &CppPrinter 'm, ti: &IrTraitImpl 'm) -> 
     ri <- ri + 1;
   }
   let tn: i64 = tps.size ();
-  let methods: Vector (IrFunction 'm) = ti.methods;
+  let methods: stl::vector (IrFunction 'm) = ti.methods;
 
   match ti.case_val {
     inherent_impl _ => {
-      let inh_name: String = inherent_cpp_name (&base_name);
-      let ns_res: (bool, String) = open_namespace (p, &inh_name);
-      let base_id: String = ns_res.1;
+      let inh_name: stl::string = inherent_cpp_name (&base_name);
+      let ns_res: (bool, stl::string) = open_namespace (p, &inh_name);
+      let base_id: stl::string = ns_res.1;
       if tn > 0 {
         p.write "template <";
         let i: i64 = 0;
@@ -577,10 +577,10 @@ pub fn print_trait_impl ['m: Region](p: &CppPrinter 'm, ti: &IrTraitImpl 'm) -> 
       close_namespace (p, ns_res.0);
     },
     trait_impl _ => {
-      let trait_name: String = ti.trait_type.base_name ();
-      let tcpp: String = trait_cpp_name (&trait_name);
-      let ns_res: (bool, String) = open_namespace (p, &tcpp);
-      let base_id: String = ns_res.1;
+      let trait_name: stl::string = ti.trait_type.base_name ();
+      let tcpp: stl::string = trait_cpp_name (&trait_name);
+      let ns_res: (bool, stl::string) = open_namespace (p, &tcpp);
+      let base_id: stl::string = ns_res.1;
       if tn > 0 {
         p.write "template <";
         let i: i64 = 0;
@@ -601,7 +601,7 @@ pub fn print_trait_impl ['m: Region](p: &CppPrinter 'm, ti: &IrTraitImpl 'm) -> 
       let old_pos: Position = p.position;
       p.position <- variant { Position bind_position = () };
       print_type (p, &(ti.type_name));
-      let targs: Vector (IrType 'm) = ti.trait_type.app_args ();
+      let targs: stl::vector (IrType 'm) = ti.trait_type.app_args ();
       let an: i64 = targs.size ();
       let ai: i64 = 0;
       for ai < an {
@@ -628,16 +628,16 @@ pub fn print_module_top ['m: Region](p: &CppPrinter 'm) -> () {
     },
     mode_private_header _ => {
       p.write "#pragma once\n\n#include \"";
-      let h_path: String = to_header_path (&(mod_ref.module_id));
+      let h_path: stl::string = to_header_path (&(mod_ref.module_id));
       p.write_str (&h_path);
       p.write "\"\n\n";
     },
     mode_source _ => {
       p.write "\n#include \"";
-      let h_path: String = to_header_path (&(mod_ref.module_id));
-      let dot_h: String = String::from_view ".h";
+      let h_path: stl::string = to_header_path (&(mod_ref.module_id));
+      let dot_h: stl::string = stl::string::from_view ".h";
       let pos: i64 = h_path.rfind (&dot_h);
-      let priv_path: String = if pos >= 0 { h_path.substr (0, pos) } else { h_path };
+      let priv_path: stl::string = if pos >= 0 { h_path.substr (0, pos) } else { h_path };
       priv_path.append "_private.h";
       p.write_str (&priv_path);
       p.write "\"\n\n";
@@ -650,14 +650,14 @@ pub fn print_imports ['m: Region](p: &CppPrinter 'm) -> () {
   let m: PrinterMode = p.mode;
   if is_mode_public (&m) || is_mode_source (&m) {
     let mod_ref: &IrTypedModule 'm = p.mod;
-    let imps: Vector IrResolvedImport = mod_ref.mod_imports;
+    let imps: stl::vector IrResolvedImport = mod_ref.mod_imports;
     p.write "\n";
     let n: i64 = imps.size ();
     let i: i64 = 0;
     for i < n {
       let imp: IrResolvedImport = imps.get i;
       p.write "#include \"";
-      let hp: String = to_header_path (&(imp.module_id));
+      let hp: stl::string = to_header_path (&(imp.module_id));
       p.write_str (&hp);
       p.write "\"\n";
       i <- i + 1;
@@ -671,14 +671,14 @@ pub fn print_impls ['m: Region](p: &CppPrinter 'm) -> () {
   let m: PrinterMode = p.mode;
   if !is_mode_public (&m) { return (); }
   let mod_ref: &IrTypedModule 'm = p.mod;
-  let mod_impls: Vector IrImpl = mod_ref.mod_impls;
-  let dot_h: String = String::from_view ".h";
+  let mod_impls: stl::vector IrImpl = mod_ref.mod_impls;
+  let dot_h: stl::string = stl::string::from_view ".h";
   p.write "\n";
   let n: i64 = mod_impls.size ();
   let i: i64 = 0;
   for i < n {
     let imp: IrImpl = mod_impls.get i;
-    let fn_str: String = imp.relative_filename.value;
+    let fn_str: stl::string = imp.relative_filename.value;
     if fn_str.ends_with (&dot_h) {
       p.write "#include \"";
       p.write_str (&fn_str);
@@ -689,7 +689,7 @@ pub fn print_impls ['m: Region](p: &CppPrinter 'm) -> () {
   p.write "\n";
 }
 
-pub fn print_decls ['m: Region](p: &CppPrinter 'm, decls: &Vector (IrDecl 'm)) -> () {
+pub fn print_decls ['m: Region](p: &CppPrinter 'm, decls: &stl::vector (IrDecl 'm)) -> () {
   let n: i64 = decls.size ();
   let i: i64 = 0;
   for i < n {
@@ -716,7 +716,7 @@ pub fn print_decls ['m: Region](p: &CppPrinter 'm, decls: &Vector (IrDecl 'm)) -
   ()
 }
 
-fn has_non_region_type_params ['m: Region](tps: &Vector (TypeParam 'm (IrType 'm))) -> bool {
+fn has_non_region_type_params ['m: Region](tps: &stl::vector (TypeParam 'm (IrType 'm))) -> bool {
   let n: i64 = tps.size ();
   let i: i64 = 0;
   for i < n {
@@ -735,11 +735,11 @@ pub fn print_module_content ['m: Region](p: &CppPrinter 'm) -> () {
   print_impls p;
   print_imports p;
 
-  let decls: Vector (IrDecl 'm) = mod_ref.decls;
+  let decls: stl::vector (IrDecl 'm) = mod_ref.decls;
   print_decls (p, &decls);
 
   let m: PrinterMode = p.mode;
-  let fns: Vector (IrFunction 'm) = mod_ref.functions;
+  let fns: stl::vector (IrFunction 'm) = mod_ref.functions;
   let fn_len: i64 = fns.size ();
 
   if is_mode_public (&m) || is_mode_private (&m) {
@@ -756,7 +756,7 @@ pub fn print_module_content ['m: Region](p: &CppPrinter 'm) -> () {
     for j < fn_len {
       let f: IrFunction 'm = fns.get j;
       let is_pub: bool = f.export_flag;
-      let f_tps: Vector (TypeParam 'm (IrType 'm)) = f.type_params;
+      let f_tps: stl::vector (TypeParam 'm (IrType 'm)) = f.type_params;
       let is_template: bool = has_non_region_type_params (&f_tps);
       if is_template && ((is_mode_public (&m) && is_pub) || (is_mode_private (&m) && !is_pub)) {
         print_function_full (p, &f);
@@ -767,7 +767,7 @@ pub fn print_module_content ['m: Region](p: &CppPrinter 'm) -> () {
     let i: i64 = 0;
     for i < fn_len {
       let f: IrFunction 'm = fns.get i;
-      let f_tps: Vector (TypeParam 'm (IrType 'm)) = f.type_params;
+      let f_tps: stl::vector (TypeParam 'm (IrType 'm)) = f.type_params;
       if !has_non_region_type_params (&f_tps) {
         print_function_full (p, &f);
       }
@@ -776,7 +776,7 @@ pub fn print_module_content ['m: Region](p: &CppPrinter 'm) -> () {
     return ();
   }
 
-  let tis: Vector (IrTraitImpl 'm) = mod_ref.trait_impls;
+  let tis: stl::vector (IrTraitImpl 'm) = mod_ref.trait_impls;
   let tin: i64 = tis.size ();
   let ti: i64 = 0;
   for ti < tin {
@@ -787,7 +787,7 @@ pub fn print_module_content ['m: Region](p: &CppPrinter 'm) -> () {
   ()
 }
 
-pub fn print_module_to_string ['m: Region](mod_reg: RegionHandle 'm, mod_in: &IrTypedModule 'm, mode: PrinterMode) -> String {
+pub fn print_module_to_string ['m: Region](mod_reg: RegionHandle 'm, mod_in: &IrTypedModule 'm, mode: PrinterMode) -> stl::string {
   let p: CppPrinter 'm = CppPrinter::mk (mod_reg, mode, mod_in);
   print_module_content (&p);
   let sb: &StringBuilder 'm = p.out.as_raw ();

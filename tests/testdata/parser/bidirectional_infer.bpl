@@ -8,8 +8,8 @@ imports {
 
 /* tests/testdata/in/bidirectional_infer.in:8-11 */ pub type Pair = struct{x: i64, y: i64}
 
-in "tests/testdata/in/bidirectional_infer.in" in lines 13-16 pub fn make_vec() -> Vector i64 {
-  let v: Vector i64 = Vector::mk ()
+in "tests/testdata/in/bidirectional_infer.in" in lines 13-16 pub fn make_vec() -> stl::vector i64 {
+  let v: stl::vector i64 = stl::vector::mk ()
   v
 }
 
@@ -21,20 +21,20 @@ in "tests/testdata/in/bidirectional_infer.in" in lines 22-24 pub fn make_err_lit
   Result::err 7
 }
 
-in "tests/testdata/in/bidirectional_infer.in" in lines 26-28 pub fn make_ok_vec() -> Result (Vector i64) i32 {
-  Result::ok (Vector::mk ())
+in "tests/testdata/in/bidirectional_infer.in" in lines 26-28 pub fn make_ok_vec() -> Result (stl::vector i64) i32 {
+  Result::ok (stl::vector::mk ())
 }
 
 in "tests/testdata/in/bidirectional_infer.in" in lines 30-32 pub fn make_ok_struct() -> Result Pair i32 {
   Result::ok struct{x = 1, y = 2}
 }
 
-in "tests/testdata/in/bidirectional_infer.in" in lines 34-36 pub fn make_ok_tuple() -> Result (i64, i32) String {
+in "tests/testdata/in/bidirectional_infer.in" in lines 34-36 pub fn make_ok_tuple() -> Result (i64, i32) stl::string {
   Result::ok (10, 20)
 }
 
-in "tests/testdata/in/bidirectional_infer.in" in lines 38-41 pub fn make_vec_annotated() -> Vector i64 {
-  let v: Vector i64 = Vector::mk [i64] ()
+in "tests/testdata/in/bidirectional_infer.in" in lines 38-41 pub fn make_vec_annotated() -> stl::vector i64 {
+  let v: stl::vector i64 = stl::vector::mk [i64] ()
   v
 }
 

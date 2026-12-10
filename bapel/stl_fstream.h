@@ -4,12 +4,12 @@
 #include <string>
 #include <variant>
 
-// @bpl: pub OfstreamImpl::open: &String -> Ofstream
+// @bpl: pub OfstreamImpl::open: &stl::string -> Ofstream
 // @bpl: pub OfstreamImpl::is_open: &Ofstream -> bool
 // @bpl: pub OfstreamImpl::close: &Ofstream -> ()
-// @bpl: pub OfstreamImpl::write: (&Ofstream, String) -> ()
+// @bpl: pub OfstreamImpl::write: (&Ofstream, stl::string) -> ()
 
-// @bpl: pub IfstreamImpl::open: &String -> Ifstream
+// @bpl: pub IfstreamImpl::open: &stl::string -> Ifstream
 // @bpl: pub IfstreamImpl::is_open: &Ifstream -> bool
 // @bpl: pub IfstreamImpl::close: &Ifstream -> ()
 // @bpl: pub IfstreamImpl::read: forall ['a] (&Ifstream, &'a) -> bool

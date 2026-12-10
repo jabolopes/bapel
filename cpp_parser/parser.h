@@ -168,7 +168,7 @@ static inline void replace_all(std::string& str, const std::string& from, const 
   }
 }
 
-// @bpl: pub bapel_parser::run: Vector String -> (i64, String)
+// @bpl: pub bapel_parser::run: stl::vector stl::string -> (i64, stl::string)
 inline std::tuple<int64_t, std::string> run(const std::vector<std::string>& args) {
   std::string symbol = "SourceFile";
   std::string format = "bpl";

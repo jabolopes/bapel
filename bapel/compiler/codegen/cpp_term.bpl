@@ -10,7 +10,7 @@ imports {
 fn emit_last_term_prefix ['m: Region](p: &CppPrinter 'm) -> bool {
   let was_last: bool = p.last_term;
   if was_last {
-    let dest: String = p.var_destination;
+    let dest: stl::string = p.var_destination;
     if dest.empty () {
       p.write "return ";
     } else {
@@ -29,7 +29,7 @@ fn restore_last_term ['m: Region](p: &CppPrinter 'm, was_last: bool) -> () {
   ()
 }
 
-fn print_types_bind ['m: Region](p: &CppPrinter 'm, types: &Vector (IrType 'm)) -> () {
+fn print_types_bind ['m: Region](p: &CppPrinter 'm, types: &stl::vector (IrType 'm)) -> () {
   let old_pos: Position = p.position;
   p.position <- variant { Position bind_position = () };
   let n: i64 = types.size ();
@@ -118,8 +118,8 @@ fn is_type_abs_term ['m: Region](t: &IrTerm 'm) -> bool {
   }
 }
 
-fn filter_non_region_type_args ['m: Region](fun_term: &IrTerm 'm, types: &Vector (IrType 'm)) -> Vector (IrType 'm) {
-  let out: Vector (IrType 'm) = Vector::mk [IrType 'm] ();
+fn filter_non_region_type_args ['m: Region](fun_term: &IrTerm 'm, types: &stl::vector (IrType 'm)) -> stl::vector (IrType 'm) {
+  let out: stl::vector (IrType 'm) = stl::vector::mk [IrType 'm] ();
   let n: i64 = types.size ();
   if !(fun_term.typ.has_value ()) {
     return *types;
@@ -144,9 +144,9 @@ fn filter_non_region_type_args ['m: Region](fun_term: &IrTerm 'm, types: &Vector
 }
 
 pub fn print_app_type_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
-  let app_res: (IrTerm 'm, Vector (IrType 'm)) = term.app_types ();
+  let app_res: (IrTerm 'm, stl::vector (IrType 'm)) = term.app_types ();
   let arg: IrTerm 'm = app_res.0;
-  let types: Vector (IrType 'm) = app_res.1;
+  let types: stl::vector (IrType 'm) = app_res.1;
   match arg.data {
     const_t _ => {
       p.write "static_cast<";
@@ -159,7 +159,7 @@ pub fn print_app_type_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> 
     _ => ()
   }
   print_term (p, &arg);
-  let filtered: Vector (IrType 'm) = filter_non_region_type_args (&arg, &types);
+  let filtered: stl::vector (IrType 'm) = filter_non_region_type_args (&arg, &types);
   if filtered.size () > 0 {
     p.write "<";
     print_types_bind (p, &filtered);
@@ -168,9 +168,9 @@ pub fn print_app_type_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> 
 }
 
 pub fn print_app_term_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
-  let app_res: (IrTerm 'm, Vector (IrType 'm), IrTerm 'm) = term.app_args ();
+  let app_res: (IrTerm 'm, stl::vector (IrType 'm), IrTerm 'm) = term.app_args ();
   let id: IrTerm 'm = app_res.0;
-  let types: Vector (IrType 'm) = filter_non_region_type_args (&id, &(app_res.1));
+  let types: stl::vector (IrType 'm) = filter_non_region_type_args (&id, &(app_res.1));
   let arg: IrTerm 'm = app_res.2;
 
   match id.data {
@@ -223,7 +223,7 @@ pub fn print_app_term_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> 
                 },
                 _ => false
               };
-              let dest_s: String = p.var_destination;
+              let dest_s: stl::string = p.var_destination;
               let is_value_if: bool = p.last_term || !(dest_s.empty ());
               if !is_empty_else || is_value_if {
                 p.write " else ";
@@ -250,7 +250,7 @@ pub fn print_app_term_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> 
                 let e1: IrTerm 'm = elems.get 1;
                 print_term (p, &e1);
               } else {
-                let rest: Vector (IrTerm 'm) = Vector::mk [IrTerm 'm] ();
+                let rest: stl::vector (IrTerm 'm) = stl::vector::mk [IrTerm 'm] ();
                 let i: i64 = 1;
                 for i < en {
                   rest.push_back (elems.get i);
@@ -272,15 +272,15 @@ pub fn print_app_term_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> 
         return ();
       }
 
-      let sep: String = String::from_view "::";
+      let sep: stl::string = stl::string::from_view "::";
       let sep_pos: i64 = vname.rfind (&sep);
       if sep_pos >= 0 {
-        let trait_name: String = vname.substr (0, sep_pos);
-        let method_name: String = vname.substr (sep_pos + 2, vname.size () - (sep_pos + 2));
+        let trait_name: stl::string = vname.substr (0, sep_pos);
+        let method_name: stl::string = vname.substr (sep_pos + 2, vname.size () - (sep_pos + 2));
         let opt_td: Optional (IrDecl 'm) = p.find_trait_decl (&trait_name);
         if opt_td.has_value () {
           p.write "::";
-          let tc: String = trait_cpp_name (&trait_name);
+          let tc: stl::string = trait_cpp_name (&trait_name);
           p.write_str (&tc);
           p.write "<";
           print_types_bind (p, &types);
@@ -299,8 +299,8 @@ pub fn print_app_term_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> 
             let arity: i64 = decl_arity (&d);
             let tn: i64 = types.size ();
             if tn >= arity {
-              let type_args: Vector (IrType 'm) = Vector::mk [IrType 'm] ();
-              let method_args: Vector (IrType 'm) = Vector::mk [IrType 'm] ();
+              let type_args: stl::vector (IrType 'm) = stl::vector::mk [IrType 'm] ();
+              let method_args: stl::vector (IrType 'm) = stl::vector::mk [IrType 'm] ();
               let ti: i64 = 0;
               for ti < arity {
                 type_args.push_back (types.get ti);
@@ -310,7 +310,7 @@ pub fn print_app_term_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> 
                 method_args.push_back (types.get ti);
                 ti <- ti + 1;
               }
-              let mapped_type: String = inherent_cpp_name (&trait_name);
+              let mapped_type: stl::string = inherent_cpp_name (&trait_name);
               p.write "::";
               p.write_str (&mapped_type);
               if arity > 0 {
@@ -359,9 +359,9 @@ pub fn print_let_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
       let val_term: &IrTerm 'm = c.value.as_raw ();
       if c.var.view () == "_" {
         if is_cpp_statement val_term {
-          let old_dest: String = p.var_destination;
+          let old_dest: stl::string = p.var_destination;
           let old_last: bool = p.last_term;
-          p.var_destination <- String::from_view "";
+          p.var_destination <- stl::string::from_view "";
           p.last_term <- false;
           print_term (p, val_term);
           p.var_destination <- old_dest;
@@ -388,7 +388,7 @@ pub fn print_let_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
       p.position <- old_pos;
 
       if is_cpp_statement val_term {
-        let old_dest: String = p.var_destination;
+        let old_dest: stl::string = p.var_destination;
         let old_last: bool = p.last_term;
         p.var_destination <- c.var;
         p.last_term <- true;
@@ -410,7 +410,7 @@ fn is_pure_lvalue_path ['m: Region](term: &IrTerm 'm) -> bool {
     var_t _ => true,
     projection pr => is_pure_lvalue_path ['m] (pr.term.as_raw ()),
     app_term _ => {
-      let app_res: (IrTerm 'm, Vector (IrType 'm), IrTerm 'm) = term.app_args ();
+      let app_res: (IrTerm 'm, stl::vector (IrType 'm), IrTerm 'm) = term.app_args ();
       let id: IrTerm 'm = app_res.0;
       match id.data {
         var_t vname => {
@@ -431,7 +431,7 @@ pub fn print_match_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () 
   match term.data {
     match_t c => {
       let by_ref: bool = is_pure_lvalue_path ['m] (c.term.as_raw ());
-      let variant_id: String = p.gen_id ();
+      let variant_id: stl::string = p.gen_id ();
       if by_ref {
         p.write "{\nconst auto &";
       } else {
@@ -447,10 +447,10 @@ pub fn print_match_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () 
       p.write_str (&variant_id);
       p.write ".index()) {\n";
 
-      let dest_s: String = p.var_destination;
+      let dest_s: stl::string = p.var_destination;
       let is_returning: bool = p.last_term && dest_s.empty ();
       let non_returning: bool = !is_returning;
-      let arms: Vector (MatchArm 'm (IrTerm 'm)) = c.arms;
+      let arms: stl::vector (MatchArm 'm (IrTerm 'm)) = c.arms;
       let n: i64 = arms.size ();
       let i: i64 = 0;
       let has_default: bool = false;
@@ -474,7 +474,7 @@ pub fn print_match_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () 
           p.write "}\n";
         } else {
           let idx: i64 = if arm.index.has_value () { arm.index.get_value () } else { 0 };
-          let idx_s: String = i64_to_string idx;
+          let idx_s: stl::string = i64_to_string idx;
           p.write "case ";
           p.write_str (&idx_s);
           p.write ": {\n";
@@ -514,10 +514,10 @@ pub fn print_match_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () 
   }
 }
 
-fn find_field_name ['m: Region](fields: &Vector (NamedType 'm (IrType 'm)), label: &String) -> String {
+fn find_field_name ['m: Region](fields: &stl::vector (NamedType 'm (IrType 'm)), label: &stl::string) -> stl::string {
   let n: i64 = fields.size ();
   let i: i64 = 0;
-  let found: String = String::from_view "";
+  let found: stl::string = stl::string::from_view "";
   for i < n && found.empty () {
     let f: NamedType 'm (IrType 'm) = fields.get i;
     if f.id == *label {
@@ -538,7 +538,7 @@ fn find_field_name ['m: Region](fields: &Vector (NamedType 'm (IrType 'm)), labe
   found
 }
 
-fn find_tag_index ['m: Region](tags: &Vector (NamedType 'm (IrType 'm)), label: &String) -> i64 {
+fn find_tag_index ['m: Region](tags: &stl::vector (NamedType 'm (IrType 'm)), label: &stl::string) -> i64 {
   let n: i64 = tags.size ();
   let i: i64 = 0;
   let found: i64 = 0 - 1;
@@ -560,7 +560,7 @@ pub fn print_projection_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -
       } else if term.typ.has_value () {
         term.typ.get_value ()
       } else {
-        IrType::new_name (String::from_view "")
+        IrType::new_name (stl::string::from_view "")
       };
       match obj_type.data {
         mu_t m => {
@@ -571,7 +571,7 @@ pub fn print_projection_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -
 
       match obj_type.data {
         struct_t fields => {
-          let fname: String = find_field_name (&fields, &(c.label));
+          let fname: stl::string = find_field_name (&fields, &(c.label));
           if !(fname.empty ()) {
             print_term (p, c.term.as_raw ());
             p.write ".";
@@ -585,7 +585,7 @@ pub fn print_projection_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -
             let idx: i64 = opt_idx.get_value ();
             if idx >= 0 && idx < elems.size () {
               p.write "std::get<";
-              let idx_s: String = i64_to_string idx;
+              let idx_s: stl::string = i64_to_string idx;
               p.write_str (&idx_s);
               p.write ">(";
               print_term (p, c.term.as_raw ());
@@ -598,7 +598,7 @@ pub fn print_projection_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -
           let idx: i64 = find_tag_index (&tags, &(c.label));
           if idx >= 0 {
             p.write "std::get<";
-            let idx_s: String = i64_to_string idx;
+            let idx_s: stl::string = i64_to_string idx;
             p.write_str (&idx_s);
             p.write ">(";
             print_term (p, c.term.as_raw ());
@@ -620,9 +620,9 @@ pub fn print_projection_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -
 }
 
 pub fn print_lambda_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
-  let fn_res: (Vector (TypeParam 'm (IrType 'm)), Vector (FunctionArg 'm), IrTerm 'm) = term.to_function ();
-  let tvars: Vector (TypeParam 'm (IrType 'm)) = fn_res.0;
-  let args: Vector (FunctionArg 'm) = fn_res.1;
+  let fn_res: (stl::vector (TypeParam 'm (IrType 'm)), stl::vector (FunctionArg 'm), IrTerm 'm) = term.to_function ();
+  let tvars: stl::vector (TypeParam 'm (IrType 'm)) = fn_res.0;
+  let args: stl::vector (FunctionArg 'm) = fn_res.1;
   let body: IrTerm 'm = fn_res.2;
 
   p.write "[&]";
@@ -663,7 +663,7 @@ pub fn print_lambda_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> ()
       let a: FunctionArg 'm = args.get ai;
       print_type (p, &(a.typ));
       p.write " ";
-      let cid: String = p.to_id (&(a.id));
+      let cid: stl::string = p.to_id (&(a.id));
       p.write_str (&cid);
       ai <- ai + 1;
     }
@@ -703,7 +703,7 @@ pub fn print_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
       print_term (p, a.arg.as_raw ());
       if old_last {
         p.write ";\n";
-        let dest: String = p.var_destination;
+        let dest: stl::string = p.var_destination;
         if dest.empty () {
           p.write "return std::monostate()";
         } else {
@@ -736,12 +736,12 @@ pub fn print_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
       let was_last: bool = emit_last_term_prefix p;
       match lit {
         int_lit v => {
-          let s: String = i64_to_string v;
+          let s: stl::string = i64_to_string v;
           p.write_str (&s);
         },
         float_lit fl => {
-          let is: String = i64_to_string fl.integer;
-          let ds: String = i64_to_string fl.decimal;
+          let is: stl::string = i64_to_string fl.integer;
+          let ds: stl::string = i64_to_string fl.decimal;
           p.write_str (&is);
           p.write ".";
           p.write_str (&ds);
@@ -765,24 +765,24 @@ pub fn print_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
       p.write "(";
       if inj.tag_index.has_value () {
         p.write "std::in_place_index<";
-        let idx_s: String = i64_to_string (inj.tag_index.get_value ());
+        let idx_s: stl::string = i64_to_string (inj.tag_index.get_value ());
         p.write_str (&idx_s);
         p.write ">, ";
       }
       let val_term: &IrTerm 'm = inj.value.as_raw ();
       match val_term.data {
         struct_t _ => {
-          let tag_type: IrType 'm = IrType::new_name (String::from_view "");
+          let tag_type: IrType 'm = IrType::new_name (stl::string::from_view "");
           let found_tag_type: bool = false;
           if inj.tag_index.has_value () {
-            let vname: String = inj.variant_type.base_name ();
+            let vname: stl::string = inj.variant_type.base_name ();
             if !(vname.empty ()) {
               let opt_vd: Optional (IrDecl 'm) = p.find_decl (&vname);
               if opt_vd.has_value () {
                 let vd: IrDecl 'm = opt_vd.get_value ();
                 match vd.data {
                   alias_decl ad => {
-                    let vparams: Vector String = ad.typ.lambda_vars ();
+                    let vparams: stl::vector stl::string = ad.typ.lambda_vars ();
                     let vbody: IrType 'm = ad.typ.lambda_body ();
                     match vbody.data {
                       mu_t m => {
@@ -796,12 +796,12 @@ pub fn print_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
                         if idx >= 0 && idx < tags.size () {
                           let tag: NamedType 'm (IrType 'm) = tags.get idx;
                           tag_type <- *(tag.typ.as_raw ());
-                          let vargs: Vector (IrType 'm) = inj.variant_type.app_args ();
+                          let vargs: stl::vector (IrType 'm) = inj.variant_type.app_args ();
                           let pn: i64 = vparams.size ();
                           let an: i64 = vargs.size ();
                           let pi: i64 = 0;
                           for pi < pn && pi < an {
-                            let vp: String = vparams.get pi;
+                            let vp: stl::string = vparams.get pi;
                             let va: IrType 'm = vargs.get pi;
                             tag_type <- tag_type.substitute_var (p.mod_reg, &vp, &va);
                             pi <- pi + 1;
@@ -951,7 +951,7 @@ pub fn print_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
     },
     var_t v => {
       let was_last: bool = emit_last_term_prefix p;
-      let cid: String = p.to_id (&v);
+      let cid: stl::string = p.to_id (&v);
       p.write_str (&cid);
       restore_last_term (p, was_last);
     }

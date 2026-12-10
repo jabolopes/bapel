@@ -8,7 +8,7 @@
 using IStringStream = std::istringstream;
 
 // @bpl: pub IStringStream::read: forall ['a] (& IStringStream, & 'a) -> bool
-// @bpl: pub IStringStream::mk: String -> IStringStream
+// @bpl: pub IStringStream::mk: stl::string -> IStringStream
 namespace inherents {
 struct IStringStream {
   IStringStream() = delete;
@@ -29,7 +29,7 @@ using OStringStream = std::ostringstream;
 // @bpl: pub OStringStreamImpl::mk: () -> OStringStream
 // @bpl: pub OStringStreamImpl::write: (&OStringStream, StringView) -> ()
 // @bpl: pub OStringStreamImpl::write_char: (&OStringStream, i8) -> ()
-// @bpl: pub OStringStreamImpl::str: &OStringStream -> String
+// @bpl: pub OStringStreamImpl::str: &OStringStream -> stl::string
 struct OStringStreamImpl {
   OStringStreamImpl() = delete;
 

@@ -10,8 +10,8 @@ pub type Pair = struct {
   y: i64
 }
 
-pub fn make_vec() -> Vector i64 {
-  let v: Vector i64 = Vector::mk ();
+pub fn make_vec() -> stl::vector i64 {
+  let v: stl::vector i64 = stl::vector::mk ();
   v
 }
 
@@ -23,20 +23,20 @@ pub fn make_err_lit() -> Result i64 i32 {
   Result::err 7
 }
 
-pub fn make_ok_vec() -> Result (Vector i64) i32 {
-  Result::ok (Vector::mk ())
+pub fn make_ok_vec() -> Result (stl::vector i64) i32 {
+  Result::ok (stl::vector::mk ())
 }
 
 pub fn make_ok_struct() -> Result Pair i32 {
   Result::ok (struct { x = 1, y = 2 })
 }
 
-pub fn make_ok_tuple() -> Result (i64, i32) String {
+pub fn make_ok_tuple() -> Result (i64, i32) stl::string {
   Result::ok (10, 20)
 }
 
-pub fn make_vec_annotated() -> Vector i64 {
-  let v: Vector i64 = Vector::mk [i64] ();
+pub fn make_vec_annotated() -> stl::vector i64 {
+  let v: stl::vector i64 = stl::vector::mk [i64] ();
   v
 }
 

@@ -8,7 +8,7 @@ imports {
 }
 
 
-fn same_named_ids ['m: Region](a: &Vector (NamedType 'm (IrType 'm)), b: &Vector (NamedType 'm (IrType 'm))) -> bool {
+fn same_named_ids ['m: Region](a: &stl::vector (NamedType 'm (IrType 'm)), b: &stl::vector (NamedType 'm (IrType 'm))) -> bool {
   let n: i64 = a.size ();
   if n != b.size () { return false; }
   let i: i64 = 0;
@@ -24,7 +24,7 @@ fn same_named_ids ['m: Region](a: &Vector (NamedType 'm (IrType 'm)), b: &Vector
 
 pub type UnificationState ['m: Region] = struct {
   mod_reg: RegionHandle 'm,
-  solutions: 'm.MutPtr (RMap 'm i64 (IrType 'm)),
+  solutions: 'm.MutPtr (Map 'm i64 (IrType 'm)),
   evar_gen: i64
 }
 
@@ -32,7 +32,7 @@ impl ['m: Region] UnificationState 'm {
   fn mk(mod_reg: RegionHandle 'm) -> UnificationState 'm {
     struct {
       mod_reg = mod_reg,
-      solutions = mod_reg.alloc (RMap::mk ['m, i64, IrType 'm] mod_reg),
+      solutions = mod_reg.alloc (Map::mk ['m, i64, IrType 'm] mod_reg),
       evar_gen = 0
     }
   }
@@ -46,7 +46,7 @@ impl ['m: Region] UnificationState 'm {
   fn is_assigned(self: &Self, tvar: &IrType 'm) -> bool {
     match tvar.data {
       exist_var_t id => {
-        let m: &RMap 'm i64 (IrType 'm) = self.solutions.as_raw ();
+        let m: &Map 'm i64 (IrType 'm) = self.solutions.as_raw ();
         m.contains (&id)
       },
       _ => false
@@ -56,7 +56,7 @@ impl ['m: Region] UnificationState 'm {
   fn is_unassigned(self: &Self, tvar: &IrType 'm) -> bool {
     match tvar.data {
       exist_var_t id => {
-        let m: &RMap 'm i64 (IrType 'm) = self.solutions.as_raw ();
+        let m: &Map 'm i64 (IrType 'm) = self.solutions.as_raw ();
         !(m.contains (&id))
       },
       _ => false
@@ -66,7 +66,7 @@ impl ['m: Region] UnificationState 'm {
   fn get_solution(self: &Self, evar: &IrType 'm) -> IrType 'm {
     match evar.data {
       exist_var_t id => {
-        let m: &RMap 'm i64 (IrType 'm) = self.solutions.as_raw ();
+        let m: &Map 'm i64 (IrType 'm) = self.solutions.as_raw ();
         let opt: Optional (IrType 'm) = m.get (&id);
         if !(opt.has_value ()) {
           return *evar;
@@ -97,7 +97,7 @@ impl ['m: Region] UnificationState 'm {
   fn solve_evar(self: &Self, evar: &IrType 'm, typ: IrType 'm) -> () {
     match evar.data {
       exist_var_t id => {
-        let m: &RMap 'm i64 (IrType 'm) = self.solutions.as_raw ();
+        let m: &Map 'm i64 (IrType 'm) = self.solutions.as_raw ();
         m.insert (id, typ);
         ()
       },
@@ -141,7 +141,7 @@ impl ['m: Region] UnificationState 'm {
         self.solve_type (m.body.as_raw ())
       ),
       struct_t fields => {
-        let nf: Vector (NamedType 'm (IrType 'm)) = Vector::mk [NamedType 'm (IrType 'm)] ();
+        let nf: stl::vector (NamedType 'm (IrType 'm)) = stl::vector::mk [NamedType 'm (IrType 'm)] ();
         let n: i64 = fields.size ();
         let i: i64 = 0;
         for i < n {
@@ -152,7 +152,7 @@ impl ['m: Region] UnificationState 'm {
         IrType::new_struct nf
       },
       tuple_t elems => {
-        let ne: Vector (IrType 'm) = Vector::mk [IrType 'm] ();
+        let ne: stl::vector (IrType 'm) = stl::vector::mk [IrType 'm] ();
         let n: i64 = elems.size ();
         let i: i64 = 0;
         for i < n {
@@ -163,7 +163,7 @@ impl ['m: Region] UnificationState 'm {
         IrType::new_tuple ne
       },
       variant_t tags => {
-        let nt: Vector (NamedType 'm (IrType 'm)) = Vector::mk [NamedType 'm (IrType 'm)] ();
+        let nt: stl::vector (NamedType 'm (IrType 'm)) = stl::vector::mk [NamedType 'm (IrType 'm)] ();
         let n: i64 = tags.size ();
         let i: i64 = 0;
         for i < n {
@@ -184,10 +184,10 @@ fn try_join_region_types(
   state: &UnificationState 'm,
   t1: &IrType 'm,
   t2: &IrType 'm,
-  assumed: &Vector (TypePair 'm)
+  assumed: &stl::vector (TypePair 'm)
 ) -> Optional (IrType 'm) {
-  let lp: (i64, String, IrType 'm) = extract_region_ptr t1;
-  let rp: (i64, String, IrType 'm) = extract_region_ptr t2;
+  let lp: (i64, stl::string, IrType 'm) = extract_region_ptr t1;
+  let rp: (i64, stl::string, IrType 'm) = extract_region_ptr t2;
   if lp.0 == 0 || rp.0 == 0 || (lp.0 == rp.0 && lp.1 == rp.1) {
     return Optional::none [IrType 'm] ();
   }
@@ -198,19 +198,19 @@ fn try_join_region_types(
   if !same_family {
     return Optional::none [IrType 'm] ();
   }
-  let opt_j: Optional String = ctx.region_join (&(lp.1), &(rp.1));
+  let opt_j: Optional stl::string = ctx.region_join (&(lp.1), &(rp.1));
   if !(opt_j.has_value ()) {
     return Optional::none [IrType 'm] ();
   }
   let jreg: IrType 'm = IrType::new_name (opt_j.get_value ());
   if lp.0 == 5 {
-    let jty: IrType 'm = IrType::new_app (ctx.mod_reg, IrType::new_name (String::from_view "RegionString"), jreg);
+    let jty: IrType 'm = IrType::new_app (ctx.mod_reg, IrType::new_name (stl::string::from_view "String"), jreg);
     return Optional::make_optional [IrType 'm] jty;
   }
   match unify_impl (ctx, state, &(lp.2), &(rp.2), assumed) {
     ok _ => {
       let jelem: IrType 'm = state.solve_type (&(lp.2));
-      let ctor_name: String = if lp.0 <= 2 { String::from_view "RegionPtr" } else { String::from_view "Slice" };
+      let ctor_name: stl::string = if lp.0 <= 2 { stl::string::from_view "RegionPtr" } else { stl::string::from_view "Slice" };
       let jty: IrType 'm = IrType::new_app (
         ctx.mod_reg,
         IrType::new_app (ctx.mod_reg, IrType::new_name ctor_name, jreg),
@@ -227,15 +227,15 @@ fn unify_impl(
   state: &UnificationState 'm,
   left: &IrType 'm,
   right: &IrType 'm,
-  assumed: &Vector (TypePair 'm)
-) -> Result () String {
+  assumed: &stl::vector (TypePair 'm)
+) -> Result () stl::string {
   if state.is_assigned left {
     let sol: IrType 'm = state.get_solution left;
     let rsol: IrType 'm = state.solve_type right;
     let opt_jty: Optional (IrType 'm) = try_join_region_types (ctx, state, &sol, &rsol, assumed);
     if opt_jty.has_value () {
       state.solve_evar (left, opt_jty.get_value ());
-      return Result::ok [(), String] ();
+      return Result::ok [(), stl::string] ();
     }
     return unify_impl (ctx, state, &sol, right, assumed);
   }
@@ -245,7 +245,7 @@ fn unify_impl(
     let opt_jty: Optional (IrType 'm) = try_join_region_types (ctx, state, &lsol, &sol, assumed);
     if opt_jty.has_value () {
       state.solve_evar (right, opt_jty.get_value ());
-      return Result::ok [(), String] ();
+      return Result::ok [(), stl::string] ();
     }
     return unify_impl (ctx, state, left, &sol, assumed);
   }
@@ -253,7 +253,7 @@ fn unify_impl(
   match left.data {
     exist_var_t lid => match right.data {
       exist_var_t rid => {
-        if lid == rid { return Result::ok [(), String] (); }
+        if lid == rid { return Result::ok [(), stl::string] (); }
       },
       _ => ()
     },
@@ -262,19 +262,19 @@ fn unify_impl(
 
   if state.is_unassigned left && UnificationState::can_assign (left, right) {
     state.solve_evar (left, *right);
-    return Result::ok [(), String] ();
+    return Result::ok [(), stl::string] ();
   }
   if state.is_unassigned right && UnificationState::can_assign (right, left) {
     state.solve_evar (right, *left);
-    return Result::ok [(), String] ();
+    return Result::ok [(), stl::string] ();
   }
 
   if left.equals right {
-    return Result::ok [(), String] ();
+    return Result::ok [(), stl::string] ();
   }
 
   if is_assumed (assumed, left, right) {
-    return Result::ok [(), String] ();
+    return Result::ok [(), stl::string] ();
   }
 
   match right.data {
@@ -308,7 +308,7 @@ fn unify_impl(
         let body: IrType 'm = res.2;
         let fresh_v: IrType 'm = IrType::new_var tp.var;
         let right_body: IrType 'm = IrType::substitute_var (rm.body.as_raw (), ctx.mod_reg, &(rm.var), &fresh_v);
-        let r: Result () String = unify_impl (&new_ctx, state, &body, &right_body, assumed);
+        let r: Result () stl::string = unify_impl (&new_ctx, state, &body, &right_body, assumed);
         assumed.pop_back ();
         return r;
         ()
@@ -316,7 +316,7 @@ fn unify_impl(
       _ => {
         assumed.push_back (struct { left = *left, right = *right });
         let unfolded: IrType 'm = unfold_mu_type (ctx.mod_reg, left);
-        let r: Result () String = unify_impl (ctx, state, &unfolded, right, assumed);
+        let r: Result () stl::string = unify_impl (ctx, state, &unfolded, right, assumed);
         assumed.pop_back ();
         return r;
         ()
@@ -329,7 +329,7 @@ fn unify_impl(
     mu_t _ => {
       assumed.push_back (struct { left = *left, right = *right });
       let unfolded: IrType 'm = unfold_mu_type (ctx.mod_reg, right);
-      let r: Result () String = unify_impl (ctx, state, left, &unfolded, assumed);
+      let r: Result () stl::string = unify_impl (ctx, state, left, &unfolded, assumed);
       assumed.pop_back ();
       return r;
       ()
@@ -365,20 +365,20 @@ fn unify_impl(
         match unify_impl (ctx, state, la.fun.as_raw (), ra.fun.as_raw (), assumed) {
           ok _ => (),
           err e1s => {
-            let err: String = String::from_view "mismatch in function types: ";
+            let err: stl::string = stl::string::from_view "mismatch in function types: ";
             err.append (e1s.view ());
-            return Result::err [(), String] err;
+            return Result::err [(), stl::string] err;
           }
         }
         match unify_impl (ctx, state, la.arg.as_raw (), ra.arg.as_raw (), assumed) {
           ok _ => (),
           err e2s => {
-            let err: String = String::from_view "mismatch in argument types: ";
+            let err: stl::string = stl::string::from_view "mismatch in argument types: ";
             err.append (e2s.view ());
-            return Result::err [(), String] err;
+            return Result::err [(), stl::string] err;
           }
         }
-        return Result::ok [(), String] ();
+        return Result::ok [(), stl::string] ();
         ()
       },
       _ => ()
@@ -388,22 +388,22 @@ fn unify_impl(
         match unify_impl (ctx, state, la.elem.as_raw (), ra.elem.as_raw (), assumed) {
           ok _ => (),
           err e1s => {
-            let err: String = String::from_view "mismatch in array element types: ";
+            let err: stl::string = stl::string::from_view "mismatch in array element types: ";
             err.append (e1s.view ());
-            return Result::err [(), String] err;
+            return Result::err [(), stl::string] err;
           }
         }
         if la.size != ra.size {
-          let err: String = String::from_view "expected array with ";
-          let ls: String = i64_to_string la.size;
+          let err: stl::string = stl::string::from_view "expected array with ";
+          let ls: stl::string = i64_to_string la.size;
           err.append (ls.view ());
           err.append " elements; got ";
-          let rs: String = i64_to_string ra.size;
+          let rs: stl::string = i64_to_string ra.size;
           err.append (rs.view ());
           err.append " elements";
-          return Result::err [(), String] err;
+          return Result::err [(), stl::string] err;
         }
-        return Result::ok [(), String] ();
+        return Result::ok [(), stl::string] ();
         ()
       },
       _ => ()
@@ -440,7 +440,7 @@ fn unify_impl(
             unify_impl (ctx, state, a.typ.as_raw (), b.typ.as_raw (), assumed)?;
             i <- i + 1;
           }
-          return Result::ok [(), String] ();
+          return Result::ok [(), stl::string] ();
         }
       },
       _ => ()
@@ -456,7 +456,7 @@ fn unify_impl(
             unify_impl (ctx, state, &a, &b, assumed)?;
             i <- i + 1;
           }
-          return Result::ok [(), String] ();
+          return Result::ok [(), stl::string] ();
         }
       },
       _ => ()
@@ -472,7 +472,7 @@ fn unify_impl(
             unify_impl (ctx, state, a.typ.as_raw (), b.typ.as_raw (), assumed)?;
             i <- i + 1;
           }
-          return Result::ok [(), String] ();
+          return Result::ok [(), stl::string] ();
         }
       },
       _ => ()
@@ -480,41 +480,41 @@ fn unify_impl(
     name_t ln => match right.data {
       name_t rn => {
         if ln == rn && ctx.contains_const (&ln) {
-          return Result::ok [(), String] ();
+          return Result::ok [(), stl::string] ();
         }
       },
       _ => ()
     },
     var_t lv => match right.data {
       var_t rv => {
-        if lv == rv { return Result::ok [(), String] (); }
+        if lv == rv { return Result::ok [(), stl::string] (); }
       },
       _ => ()
     },
     _ => ()
   }
 
-  let err: String = String::from_view "expected type ";
-  let ls: String = left.to_string ();
+  let err: stl::string = stl::string::from_view "expected type ";
+  let ls: stl::string = left.to_string ();
   err.append (ls.view ());
   err.append "; got ";
-  let rs: String = right.to_string ();
+  let rs: stl::string = right.to_string ();
   err.append (rs.view ());
-  Result::err [(), String] err
+  Result::err [(), stl::string] err
 }
 
-pub fn unify(ctx: &Context 'm 'r, state: &UnificationState 'm, left: &IrType 'm, right: &IrType 'm) -> Result () String {
+pub fn unify(ctx: &Context 'm 'r, state: &UnificationState 'm, left: &IrType 'm, right: &IrType 'm) -> Result () stl::string {
   is_wellformed_type_res (ctx, left)?;
   is_wellformed_type_res (ctx, right)?;
-  let assumed: Vector (TypePair 'm) = Vector::mk ();
+  let assumed: stl::vector (TypePair 'm) = stl::vector::mk ();
   match unify_impl (ctx, state, left, right, &assumed) {
     ok _ => Result::ok (),
     err msg => {
       msg.append "\n  unifying ";
-      let ls: String = left.to_string ();
+      let ls: stl::string = left.to_string ();
       msg.append (ls.view ());
       msg.append " and ";
-      let rs: String = right.to_string ();
+      let rs: stl::string = right.to_string ();
       msg.append (rs.view ());
       Result::err msg
     }

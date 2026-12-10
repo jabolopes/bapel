@@ -50,51 +50,51 @@ impls {
 }
 
 type QueryIrDecl = struct {
-  id: String,
+  id: stl::string,
   is_export: bool,
-  decl_kind: String
+  decl_kind: stl::string
 }
 
 type QueryIrTraitImpl = struct {
-  trait_name: String,
-  type_name: String,
-  type_params: Vector String,
-  methods: Vector String
+  trait_name: stl::string,
+  type_name: stl::string,
+  type_params: stl::vector stl::string,
+  methods: stl::vector stl::string
 }
 
 type QueryIrFunction = struct {
-  name: String,
-  ret_type: String,
-  params: Vector String,
-  type_params: Vector String,
-  body: String,
+  name: stl::string,
+  ret_type: stl::string,
+  params: stl::vector stl::string,
+  type_params: stl::vector stl::string,
+  body: stl::string,
   is_export: bool
 }
 
 type QueryIrModule = struct {
-  module_id: String,
-  import_modules: Vector String,
-  impl_files: Vector String,
-  decls: Vector QueryIrDecl,
-  functions: Vector QueryIrFunction,
-  trait_impls: Vector QueryIrTraitImpl
+  module_id: stl::string,
+  import_modules: stl::vector stl::string,
+  impl_files: stl::vector stl::string,
+  decls: stl::vector QueryIrDecl,
+  functions: stl::vector QueryIrFunction,
+  trait_impls: stl::vector QueryIrTraitImpl
 }
 
 
 
 type BazelTarget = struct {
-  kind: String,
-  name: String,
-  srcs: Vector String,
-  hdrs: Vector String,
-  deps: Vector String
+  kind: stl::string,
+  name: stl::string,
+  srcs: stl::vector stl::string,
+  hdrs: stl::vector stl::string,
+  deps: stl::vector stl::string
 }
 
 
 
 
-fn copyFile(src: &String, dst: &String) -> bool {
-  let dstDir: String = fs::parent_path (*dst);
+fn copyFile(src: &stl::string, dst: &stl::string) -> bool {
+  let dstDir: stl::string = fs::parent_path (*dst);
   if !fs::create_directories dstDir {
      return false
   }
@@ -102,21 +102,21 @@ fn copyFile(src: &String, dst: &String) -> bool {
   fs::copy (*src, *dst)
 }
 
-fn execInDir(cmd: &String, args: &Vector String, dir: &String) -> (i64, String) {
-  let origPath: String = fs::current_path ();
+fn execInDir(cmd: &stl::string, args: &stl::vector stl::string, dir: &stl::string) -> (i64, stl::string) {
+  let origPath: stl::string = fs::current_path ();
   if !fs::set_current_path (*dir) {
-     let res: (i64, String) = (-1, "chdir failed".to_string);
+     let res: (i64, stl::string) = (-1, "chdir failed".to_string);
      return res
   }
-  let res: (i64, String) = os::exec (*cmd, *args);
+  let res: (i64, stl::string) = os::exec (*cmd, *args);
   if !fs::set_current_path origPath {
-     core::print [String] "Warning: failed to restore CWD".to_string;
+     core::print [stl::string] "Warning: failed to restore CWD".to_string;
      ()
   }
   res
 }
 
-fn replaceSeparator(s: String, from: &String, to: &String) -> String {
+fn replaceSeparator(s: stl::string, from: &stl::string, to: &stl::string) -> stl::string {
   let pos: i64 = s.find (from, 0);
   let from_len: i64 = from.size;
   let to_len: i64 = to.size;
@@ -129,7 +129,7 @@ fn replaceSeparator(s: String, from: &String, to: &String) -> String {
   s
 }
 
-fn vecContains(v: &Vector String, s: &String, index: i64) -> bool {
+fn vecContains(v: &stl::vector stl::string, s: &stl::string, index: i64) -> bool {
   if index >= v.size {
      return false
   }
@@ -139,7 +139,7 @@ fn vecContains(v: &Vector String, s: &String, index: i64) -> bool {
   vecContains (v, s, index + 1)
 }
 
-fn appendVectors(dst: &Vector String, src: &Vector String, index: i64) -> () {
+fn appendVectors(dst: &stl::vector stl::string, src: &stl::vector stl::string, index: i64) -> () {
   if index >= src.size {
      return ()
   }
@@ -148,19 +148,19 @@ fn appendVectors(dst: &Vector String, src: &Vector String, index: i64) -> () {
 }
 
 fn buildImpls(
-    implFiles: &Vector String,
-    moduleID: &String,
-    baseFileDir: &String,
+    implFiles: &stl::vector stl::string,
+    moduleID: &stl::string,
+    baseFileDir: &stl::string,
     index: i64,
-    srcs: &Vector String,
-    hdrs: &Vector String) -> i64 {
+    srcs: &stl::vector stl::string,
+    hdrs: &stl::vector stl::string) -> i64 {
   
   if index >= implFiles.size {
      return 0
   }
-  let implFile: String = implFiles.get index;
-  let fullImplPath: String = if String::starts_with (&implFile, &"../".to_string) {
-     let sv: StringView = String::view &implFile;
+  let implFile: stl::string = implFiles.get index;
+  let fullImplPath: stl::string = if stl::string::starts_with (&implFile, &"../".to_string) {
+     let sv: StringView = stl::string::view &implFile;
      StringView::remove_prefix (&sv, 3);
      StringView::to_string sv
   } else if fs::exists implFile {
@@ -168,14 +168,14 @@ fn buildImpls(
   } else {
      fs::join (*baseFileDir, implFile)
   };
-  let ext: String = fs::extension implFile;
+  let ext: stl::string = fs::extension implFile;
   
   if ext == ".bpl".to_string {
      ()
   } else {
-     let dst: String = fs::join ("out".to_string, fullImplPath);
+     let dst: stl::string = fs::join ("out".to_string, fullImplPath);
      if !copyFile (&fullImplPath, &dst) {
-        core::print [String] (("Failed to copy impl: ".to_string).concat &fullImplPath);
+        core::print [stl::string] (("Failed to copy impl: ".to_string).concat &fullImplPath);
         return 1
      }
      
@@ -196,27 +196,27 @@ fn buildImpls(
 
 fn buildImports(
     session: &comp::Session,
-    importModules: &Vector String,
-    builtModules: &Vector String,
-    deps: &Vector String,
+    importModules: &stl::vector stl::string,
+    builtModules: &stl::vector stl::string,
+    deps: &stl::vector stl::string,
     index: i64,
-    targets: &Vector BazelTarget) -> i64 {
+    targets: &stl::vector BazelTarget) -> i64 {
   
   if index >= importModules.size {
      return 0
   }
-  let imp: String = importModules.get index;
+  let imp: stl::string = importModules.get index;
   let err: i64 = buildModule (session, &imp, builtModules, false, targets);
   if err != 0 {
      return err
   }
   
-  let dot: String = ".".to_string;
-  let slash: String = "/".to_string;
-  let under: String = "_".to_string;
-  let tempName: String = replaceSeparator (imp, &dot, &under);
-  let sanitized: String = replaceSeparator (tempName, &slash, &under);
-  let depTarget: String = (":".to_string).concat &sanitized;
+  let dot: stl::string = ".".to_string;
+  let slash: stl::string = "/".to_string;
+  let under: stl::string = "_".to_string;
+  let tempName: stl::string = replaceSeparator (imp, &dot, &under);
+  let sanitized: stl::string = replaceSeparator (tempName, &slash, &under);
+  let depTarget: stl::string = (":".to_string).concat &sanitized;
   deps.push_back depTarget;
   
   buildImports (session, importModules, builtModules, deps, index + 1, targets)
@@ -224,52 +224,52 @@ fn buildImports(
 
 fn buildModule(
     session: &comp::Session,
-    moduleID: &String,
-    builtModules: &Vector String,
+    moduleID: &stl::string,
+    builtModules: &stl::vector stl::string,
     isRoot: bool,
-    targets: &Vector BazelTarget) -> i64 {
+    targets: &stl::vector BazelTarget) -> i64 {
   if vecContains (builtModules, moduleID, 0) {
      return 0
   }
   
   let finder: ModuleFinder = mk_module_finder ();
-  let baseFile: String = base_filename (&finder, moduleID);
+  let baseFile: stl::string = base_filename (&finder, moduleID);
   if !fs::exists baseFile {
-     core::print [String] (("File not found: ".to_string).concat &baseFile);
+     core::print [stl::string] (("File not found: ".to_string).concat &baseFile);
      return 1
   }
-  let baseFileDir: String = fs::parent_path baseFile;
+  let baseFileDir: stl::string = fs::parent_path baseFile;
   
   let mod: QueryIrModule = query_typechecked_module (session, &baseFile);
-  let importsList: Vector String = mod.import_modules;
-  let implsList: Vector String = mod.impl_files;
+  let importsList: stl::vector stl::string = mod.import_modules;
+  let implsList: stl::vector stl::string = mod.impl_files;
   
-  let deps: Vector String = Vector::mk [String] ();
+  let deps: stl::vector stl::string = stl::vector::mk [stl::string] ();
   let err: i64 = buildImports (session, &importsList, builtModules, &deps, 0, targets);
   if err != 0 {
      return err
   }
   
-  let dot: String = ".".to_string;
-  let slash: String = "/".to_string;
-  let under: String = "_".to_string;
-  let baseOutputBasename: String = replaceSeparator (*moduleID, &dot, &slash);
+  let dot: stl::string = ".".to_string;
+  let slash: stl::string = "/".to_string;
+  let under: stl::string = "_".to_string;
+  let baseOutputBasename: stl::string = replaceSeparator (*moduleID, &dot, &slash);
 
-  let outPath: String = fs::join ("out".to_string, baseOutputBasename);
-  let outHeader: String = outPath.concat &".h".to_string;
+  let outPath: stl::string = fs::join ("out".to_string, baseOutputBasename);
+  let outHeader: stl::string = outPath.concat &".h".to_string;
   
   if !fs::create_directories (fs::parent_path outHeader) {
-     core::print [String] (("Failed to create directory: ".to_string).concat &(fs::parent_path outHeader));
+     core::print [stl::string] (("Failed to create directory: ".to_string).concat &(fs::parent_path outHeader));
      return 1
   }
   let ccRes: i64 = codegen::compile_module (session, baseFile, outPath);
    if ccRes != 0 {
-      core::print [String] (("Failed to compile: ".to_string).concat &baseFile);
+      core::print [stl::string] (("Failed to compile: ".to_string).concat &baseFile);
       return ccRes
    }
   
-  let srcs: Vector String = Vector::mk [String] ();
-  let hdrs: Vector String = Vector::mk [String] ();
+  let srcs: stl::vector stl::string = stl::vector::mk [stl::string] ();
+  let hdrs: stl::vector stl::string = stl::vector::mk [stl::string] ();
   
   srcs.push_back (baseOutputBasename.concat &".cc".to_string);
   hdrs.push_back (baseOutputBasename.concat &".h".to_string);
@@ -280,11 +280,11 @@ fn buildModule(
      return err2
   }
   
-  let tempName: String = replaceSeparator (*moduleID, &dot, &under);
-  let targetName: String = replaceSeparator (tempName, &slash, &under);
+  let tempName: stl::string = replaceSeparator (*moduleID, &dot, &under);
+  let targetName: stl::string = replaceSeparator (tempName, &slash, &under);
   if isRoot {
      appendVectors (&srcs, &hdrs, 0);
-     let emptyHdrs: Vector String = Vector::mk [String] ();
+     let emptyHdrs: stl::vector stl::string = stl::vector::mk [stl::string] ();
      let target: BazelTarget = struct {
         kind = "cc_binary".to_string,
         name = targetName,
@@ -310,7 +310,7 @@ fn buildModule(
   0
 }
 
-fn writeVector(f: & Ofstream, label: &String, v: &Vector String) -> () {
+fn writeVector(f: & Ofstream, label: &stl::string, v: &stl::vector stl::string) -> () {
   if v.size == 0 {
      return ()
   }
@@ -321,7 +321,7 @@ fn writeVector(f: & Ofstream, label: &String, v: &Vector String) -> () {
   ()
 }
 
-fn writeVectorElems(f: & Ofstream, v: &Vector String, index: i64) -> () {
+fn writeVectorElems(f: & Ofstream, v: &stl::vector stl::string, index: i64) -> () {
   if index >= v.size {
      return ()
   }
@@ -331,7 +331,7 @@ fn writeVectorElems(f: & Ofstream, v: &Vector String, index: i64) -> () {
   writeVectorElems (f, v, index + 1)
 }
 
-fn writeTargets(f: & Ofstream, targets: &Vector BazelTarget, index: i64) -> () {
+fn writeTargets(f: & Ofstream, targets: &stl::vector BazelTarget, index: i64) -> () {
   if index >= targets.size {
      return ()
   }
@@ -343,11 +343,11 @@ fn writeTargets(f: & Ofstream, targets: &Vector BazelTarget, index: i64) -> () {
   f.write target.name;
   f.write "\",\n".to_string;
   
-  let srcs: Vector String = target.srcs;
-  let srcsLabel: String = "    srcs".to_string;
+  let srcs: stl::vector stl::string = target.srcs;
+  let srcsLabel: stl::string = "    srcs".to_string;
   writeVector (f, &srcsLabel, &srcs);
-  let hdrs: Vector String = target.hdrs;
-  let hdrsLabel: String = "    hdrs".to_string;
+  let hdrs: stl::vector stl::string = target.hdrs;
+  let hdrsLabel: stl::string = "    hdrs".to_string;
   writeVector (f, &hdrsLabel, &hdrs);
   
   f.write "    copts = [\n".to_string;
@@ -361,8 +361,8 @@ fn writeTargets(f: & Ofstream, targets: &Vector BazelTarget, index: i64) -> () {
   f.write "        \"-lantlr4-runtime\",\n".to_string;
   f.write "    ],\n".to_string;
   
-  let deps: Vector String = target.deps;
-  let depsLabel: String = "    deps".to_string;
+  let deps: stl::vector stl::string = target.deps;
+  let depsLabel: stl::string = "    deps".to_string;
   writeVector (f, &depsLabel, &deps);
   
   f.write ")\n\n".to_string;
@@ -370,7 +370,7 @@ fn writeTargets(f: & Ofstream, targets: &Vector BazelTarget, index: i64) -> () {
   writeTargets (f, targets, index + 1)
 }
 
-fn writeBuildFile(targets: &Vector BazelTarget) -> bool {
+fn writeBuildFile(targets: &stl::vector BazelTarget) -> bool {
   let f: Ofstream = Ofstream::open &"out/BUILD".to_string;
   if !f.is_open {
      return false
@@ -411,67 +411,67 @@ fn ensureWorkspaceSetup() -> bool {
   true
 }
 
-fn build(moduleID: &String) -> i64 {
+fn build(moduleID: &stl::string) -> i64 {
   if !ensureWorkspaceSetup () {
-     core::print [String] "Failed to setup workspace".to_string;
+     core::print [stl::string] "Failed to setup workspace".to_string;
      return 1
   }
   
   let session: comp::Session = comp::mk_session ();
-  let builtModules: Vector String = Vector::mk [String] ();
-  let targets: Vector BazelTarget = Vector::mk [BazelTarget] ();
+  let builtModules: stl::vector stl::string = stl::vector::mk [stl::string] ();
+  let targets: stl::vector BazelTarget = stl::vector::mk [BazelTarget] ();
   let err: i64 = buildModule (&session, moduleID, &builtModules, true, &targets);
   if err != 0 {
      return err
   }
   
   if !writeBuildFile (&targets) {
-     core::print [String] "Failed to write BUILD file".to_string;
+     core::print [stl::string] "Failed to write BUILD file".to_string;
      return 1
   }
   
-  let dot: String = ".".to_string;
-  let slash: String = "/".to_string;
-  let under: String = "_".to_string;
-  let tempName: String = replaceSeparator (*moduleID, &dot, &under);
-  let targetName: String = replaceSeparator (tempName, &slash, &under);
+  let dot: stl::string = ".".to_string;
+  let slash: stl::string = "/".to_string;
+  let under: stl::string = "_".to_string;
+  let tempName: stl::string = replaceSeparator (*moduleID, &dot, &under);
+  let targetName: stl::string = replaceSeparator (tempName, &slash, &under);
   
   // Safe construction of "//:" to avoid parser comment bugs
-  let slash2: String = "/".to_string;
-  let doubleSlash: String = slash2.concat &slash2;
-  let bazelTarget: String = (doubleSlash.concat &":".to_string).concat &targetName;
+  let slash2: stl::string = "/".to_string;
+  let doubleSlash: stl::string = slash2.concat &slash2;
+  let bazelTarget: stl::string = (doubleSlash.concat &":".to_string).concat &targetName;
   
-  let bazelArgs: Vector String = Vector::mk [String] ();
+  let bazelArgs: stl::vector stl::string = stl::vector::mk [stl::string] ();
   bazelArgs.push_back "build".to_string;
   bazelArgs.push_back bazelTarget;
   
-  let bazelCmd: String = "bazel".to_string;
-  let outDir: String = "out".to_string;
-  let bazelRes: (i64, String) = execInDir (&bazelCmd, &bazelArgs, &outDir);
+  let bazelCmd: stl::string = "bazel".to_string;
+  let outDir: stl::string = "out".to_string;
+  let bazelRes: (i64, stl::string) = execInDir (&bazelCmd, &bazelArgs, &outDir);
   if bazelRes.0 != 0 {
-     core::print [String] "Bazel build failed".to_string;
-     core::print [String] bazelRes.1;
+     core::print [stl::string] "Bazel build failed".to_string;
+     core::print [stl::string] bazelRes.1;
      return bazelRes.0
   }
   
-  let bazelBinPath: String = fs::join (fs::join ("out".to_string, "bazel-bin".to_string), targetName);
-  let outputPath: String = fs::join ("out".to_string, *moduleID);
+  let bazelBinPath: stl::string = fs::join (fs::join ("out".to_string, "bazel-bin".to_string), targetName);
+  let outputPath: stl::string = fs::join ("out".to_string, *moduleID);
   
   if !copyFile (&bazelBinPath, &outputPath) {
-     core::print [String] "Failed to copy built binary".to_string;
+     core::print [stl::string] "Failed to copy built binary".to_string;
      return 1
   }
   
   0
 }
 
-fn getSubArgs(args: &Vector String, start: i64) -> Vector String {
-  let sub: Vector String = Vector::mk [String] ();
+fn getSubArgs(args: &stl::vector stl::string, start: i64) -> stl::vector stl::string {
+  let sub: stl::vector stl::string = stl::vector::mk [stl::string] ();
   sliceArgs (args, start, &sub);
   sub
 }
 
-fn sliceArgs(args: &Vector String, index: i64, dst: &Vector String) -> () {
+fn sliceArgs(args: &stl::vector stl::string, index: i64, dst: &stl::vector stl::string) -> () {
   if index >= args.size {
      return ()
   }
@@ -481,53 +481,53 @@ fn sliceArgs(args: &Vector String, index: i64, dst: &Vector String) -> () {
 
 pub fn main(argc: args::Argc, argv: args::Argv) -> i32 {
   args::init (argc, argv);
-  let args: Vector String = args::get_args ();
+  let args: stl::vector stl::string = args::get_args ();
   let count: i64 = args.size;
   
   if count < 2 {
-     core::print [String] "expected subcommand, e.g., 'parse', 'cc', 'build', 'query'".to_string;
+     core::print [stl::string] "expected subcommand, e.g., 'parse', 'cc', 'build', 'query'".to_string;
      return 1
   }
   
-  let command: String = args.get 1;
+  let command: stl::string = args.get 1;
   
   if command == "cc".to_string {
      let session: comp::Session = comp::mk_session ();
-     let subArgs: Vector String = getSubArgs (&args, 2);
-     let res: (i64, String) = typechecker::run (&session, subArgs);
-     core::print [String] res.1;
+     let subArgs: stl::vector stl::string = getSubArgs (&args, 2);
+     let res: (i64, stl::string) = typechecker::run (&session, subArgs);
+     core::print [stl::string] res.1;
      return core::i64_to_i32 res.0
   }
   
   if command == "build".to_string {
      if count < 3 {
-        core::print [String] "usage: bpl build <module>".to_string;
+        core::print [stl::string] "usage: bpl build <module>".to_string;
         return 1
      }
-     let buildTarget: String = args.get 2;
+     let buildTarget: stl::string = args.get 2;
      let err: i64 = build (&buildTarget);
      return core::i64_to_i32 err
   }
   
   if command == "query".to_string {
      if count < 3 {
-        core::print [String] "usage: bpl query <input>".to_string;
+        core::print [stl::string] "usage: bpl query <input>".to_string;
         return 1
      }
-     let input: String = args.get 2;
+     let input: stl::string = args.get 2;
      if fs::exists input {
         let res: SourceFileQuery = query_source_file &input;
         print_query (&res.import_modules, &res.impl_files, &res.flag_files, &res.declarations, &res.trait_implementations, &res.functions);
         return 0
      };
-     let dot_slash: String = "./".to_string;
-     let dot_bpl: String = ".bpl".to_string;
-     if String::starts_with (&input, &dot_slash) {
+     let dot_slash: stl::string = "./".to_string;
+     let dot_bpl: stl::string = ".bpl".to_string;
+     if stl::string::starts_with (&input, &dot_slash) {
         let res: SourceFileQuery = query_source_file &input;
         print_query (&res.import_modules, &res.impl_files, &res.flag_files, &res.declarations, &res.trait_implementations, &res.functions);
         return 0
      };
-     if String::ends_with (&input, &dot_bpl) {
+     if stl::string::ends_with (&input, &dot_bpl) {
         let res: SourceFileQuery = query_source_file &input;
         print_query (&res.import_modules, &res.impl_files, &res.flag_files, &res.declarations, &res.trait_implementations, &res.functions);
         return 0
@@ -539,12 +539,12 @@ pub fn main(argc: args::Argc, argv: args::Argv) -> i32 {
   }
   
   if command == "parse".to_string {
-     let subArgs: Vector String = getSubArgs (&args, 2);
-     let res: (i64, String) = bapel_parser::run subArgs;
-     core::print [String] res.1;
+     let subArgs: stl::vector stl::string = getSubArgs (&args, 2);
+     let res: (i64, stl::string) = bapel_parser::run subArgs;
+     core::print [stl::string] res.1;
      return core::i64_to_i32 res.0
   }
   
-  core::print [String] (("unknown command: ".to_string).concat &command);
+  core::print [stl::string] (("unknown command: ".to_string).concat &command);
   1
 }

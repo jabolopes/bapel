@@ -12,7 +12,7 @@ scope ['m: Region](mod_reg: RegionHandle 'm) {
 fn is_if_app_term(term: &IrTerm 'm) -> bool {
   match term.data {
     app_term _ => {
-      let app_res: (IrTerm 'm, Vector (IrType 'm), IrTerm 'm) = term.app_args ();
+      let app_res: (IrTerm 'm, stl::vector (IrType 'm), IrTerm 'm) = term.app_args ();
       let id: IrTerm 'm = app_res.0;
       match id.data {
         var_t vname => {
@@ -27,7 +27,7 @@ fn is_if_app_term(term: &IrTerm 'm) -> bool {
 }
 
 fn hoist_expr_ptr(p: &'m.MutPtr (IrTerm 'm),
-  stmts: &Vector (IrTerm 'm),
+  stmts: &stl::vector (IrTerm 'm),
   counter: &i64
 ) -> 'm.MutPtr (IrTerm 'm) {
   if !(p.is_set ()) {
@@ -48,15 +48,15 @@ fn hoist_stmt_ptr(p: &'m.MutPtr (IrTerm 'm),
 }
 
 fn hoist_expr(term: &IrTerm 'm,
-  stmts: &Vector (IrTerm 'm),
+  stmts: &stl::vector (IrTerm 'm),
   counter: &i64
 ) -> IrTerm 'm {
   if is_cpp_statement term {
     let stmt_t: IrTerm 'm = hoist_stmt (mod_reg, term, counter);
     let idx: i64 = *counter;
     Ptr::set (counter, idx + 1);
-    let name: String = String::from_view "__hoist_";
-    let idx_s: String = i64_to_string idx;
+    let name: stl::string = stl::string::from_view "__hoist_";
+    let idx_s: stl::string = i64_to_string idx;
     name.append (idx_s.view ());
     let let_term: IrTerm 'm = IrTerm::new_let (mod_reg, 
       name,
@@ -109,7 +109,7 @@ fn hoist_expr(term: &IrTerm 'm,
       IrTerm::new_return (mod_reg, e, term.typ, term.pos)
     },
     struct_t vals => {
-      let new_vals: Vector (LabelValue 'm (IrTerm 'm)) = Vector::mk [LabelValue 'm (IrTerm 'm)] ();
+      let new_vals: stl::vector (LabelValue 'm (IrTerm 'm)) = stl::vector::mk [LabelValue 'm (IrTerm 'm)] ();
       let n: i64 = vals.size ();
       let i: i64 = 0;
       for i < n {
@@ -123,7 +123,7 @@ fn hoist_expr(term: &IrTerm 'm,
       IrTerm::new_struct (new_vals, term.typ, term.pos)
     },
     tuple_t elems => {
-      let out: Vector (IrTerm 'm) = Vector::mk [IrTerm 'm] ();
+      let out: stl::vector (IrTerm 'm) = stl::vector::mk [IrTerm 'm] ();
       let n: i64 = elems.size ();
       let i: i64 = 0;
       for i < n {
@@ -139,7 +139,7 @@ fn hoist_expr(term: &IrTerm 'm,
 
 fn hoist_if_stmt(
   term: &IrTerm 'm,
-  stmts: &Vector (IrTerm 'm),
+  stmts: &stl::vector (IrTerm 'm),
   counter: &i64
 ) -> IrTerm 'm {
   match term.data {
@@ -149,7 +149,7 @@ fn hoist_if_stmt(
         tuple_t elems => {
           let n: i64 = elems.size ();
           if n >= 2 {
-            let new_elems: Vector (IrTerm 'm) = Vector::mk [IrTerm 'm] ();
+            let new_elems: stl::vector (IrTerm 'm) = stl::vector::mk [IrTerm 'm] ();
             let cond: IrTerm 'm = elems.get 0;
             new_elems.push_back (hoist_expr (mod_reg, &cond, stmts, counter));
             let i: i64 = 1;
@@ -177,12 +177,12 @@ fn hoist_if_stmt(
 fn hoist_stmt(term: &IrTerm 'm, counter: &i64) -> IrTerm 'm {
   match term.data {
     block terms => {
-      let new_terms: Vector (IrTerm 'm) = Vector::mk [IrTerm 'm] ();
+      let new_terms: stl::vector (IrTerm 'm) = stl::vector::mk [IrTerm 'm] ();
       let n: i64 = terms.size ();
       let i: i64 = 0;
       for i < n {
         let e: IrTerm 'm = terms.get i;
-        let stmts: Vector (IrTerm 'm) = Vector::mk [IrTerm 'm] ();
+        let stmts: stl::vector (IrTerm 'm) = stl::vector::mk [IrTerm 'm] ();
         let rewritten: IrTerm 'm = match e.data {
           let_t lt => {
             let new_val: IrTerm 'm = if !(lt.value.is_set ()) {
@@ -219,9 +219,9 @@ fn hoist_stmt(term: &IrTerm 'm, counter: &i64) -> IrTerm 'm {
       IrTerm::new_block (new_terms, term.typ, term.pos)
     },
     match_t m => {
-      let stmts: Vector (IrTerm 'm) = Vector::mk [IrTerm 'm] ();
+      let stmts: stl::vector (IrTerm 'm) = stl::vector::mk [IrTerm 'm] ();
       let new_scrut: IrTerm 'm = if !(m.term.is_set ()) { IrTerm::new_unit () } else { hoist_expr (mod_reg, m.term.as_raw (), &stmts, counter) };
-      let new_arms: Vector (MatchArm 'm (IrTerm 'm)) = Vector::mk [MatchArm 'm (IrTerm 'm)] ();
+      let new_arms: stl::vector (MatchArm 'm (IrTerm 'm)) = stl::vector::mk [MatchArm 'm (IrTerm 'm)] ();
       let n: i64 = m.arms.size ();
       let i: i64 = 0;
       for i < n {
@@ -259,7 +259,7 @@ fn hoist_stmt(term: &IrTerm 'm, counter: &i64) -> IrTerm 'm {
       IrTerm::new_type_abs (mod_reg, ta.param, b, term.typ, term.pos)
     },
     return_t r => {
-      let stmts: Vector (IrTerm 'm) = Vector::mk [IrTerm 'm] ();
+      let stmts: stl::vector (IrTerm 'm) = stl::vector::mk [IrTerm 'm] ();
       let e: IrTerm 'm = if !(r.is_set ()) { IrTerm::new_unit () } else { hoist_expr (mod_reg, r.as_raw (), &stmts, counter) };
       let new_r: IrTerm 'm = IrTerm::new_return (mod_reg, e, term.typ, term.pos);
       if stmts.size () == 0 {
@@ -270,7 +270,7 @@ fn hoist_stmt(term: &IrTerm 'm, counter: &i64) -> IrTerm 'm {
       }
     },
     let_t lt => {
-      let stmts: Vector (IrTerm 'm) = Vector::mk [IrTerm 'm] ();
+      let stmts: stl::vector (IrTerm 'm) = stl::vector::mk [IrTerm 'm] ();
       let new_val: IrTerm 'm = if !(lt.value.is_set ()) {
         IrTerm::new_unit ()
       } else if is_cpp_statement ['m] (lt.value.as_raw ()) {
@@ -289,7 +289,7 @@ fn hoist_stmt(term: &IrTerm 'm, counter: &i64) -> IrTerm 'm {
     break_t _ => *term,
     continue_t _ => *term,
     _ => {
-      let stmts: Vector (IrTerm 'm) = Vector::mk [IrTerm 'm] ();
+      let stmts: stl::vector (IrTerm 'm) = stl::vector::mk [IrTerm 'm] ();
       let rewritten: IrTerm 'm = if is_if_app_term (mod_reg, term) {
         hoist_if_stmt (mod_reg, term, &stmts, counter)
       } else if is_cpp_statement term {

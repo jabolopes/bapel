@@ -7,10 +7,10 @@ imports {
   bapel.compiler.ir
 }
 
-pub fn filter_exported_decls ['m: Region](decls: &Vector (IrDecl 'm)) -> Vector (IrDecl 'm) {
-  let exported_types: Map String bool = Map::mk [String, bool] ();
-  exported_types.insert (String::from_view "Ptr", true);
-  exported_types.insert (String::from_view "StringView", true);
+pub fn filter_exported_decls ['m: Region](decls: &stl::vector (IrDecl 'm)) -> stl::vector (IrDecl 'm) {
+  let exported_types: stl::map stl::string bool = stl::map::mk [stl::string, bool] ();
+  exported_types.insert (stl::string::from_view "Ptr", true);
+  exported_types.insert (stl::string::from_view "StringView", true);
 
   let n: i64 = decls.size ();
   let i: i64 = 0;
@@ -26,13 +26,13 @@ pub fn filter_exported_decls ['m: Region](decls: &Vector (IrDecl 'm)) -> Vector 
     i <- i + 1;
   }
 
-  let out: Vector (IrDecl 'm) = Vector::mk [IrDecl 'm] ();
+  let out: stl::vector (IrDecl 'm) = stl::vector::mk [IrDecl 'm] ();
   let j: i64 = 0;
   for j < n {
     let d: IrDecl 'm = decls.get j;
     let keep: bool = match d.data {
       impl_decl im => {
-        let head_name: String = im.type_name.base_name ();
+        let head_name: stl::string = im.type_name.base_name ();
         !(head_name.empty ()) && exported_types.contains (&head_name)
       },
       _ => d.export_flag
@@ -45,14 +45,14 @@ pub fn filter_exported_decls ['m: Region](decls: &Vector (IrDecl 'm)) -> Vector 
   out
 }
 
-pub fn clean_imports(imps: &Vector IrImport) -> Vector IrImport {
-  let out: Vector IrImport = Vector::mk [IrImport] ();
-  let seen: Map String bool = Map::mk [String, bool] ();
+pub fn clean_imports(imps: &stl::vector IrImport) -> stl::vector IrImport {
+  let out: stl::vector IrImport = stl::vector::mk [IrImport] ();
+  let seen: stl::map stl::string bool = stl::map::mk [stl::string, bool] ();
   let n: i64 = imps.size ();
   let i: i64 = 0;
   for i < n {
     let imp: IrImport = imps.get i;
-    let norm: String = imp.module_id.to_filename ();
+    let norm: stl::string = imp.module_id.to_filename ();
     if !(seen.contains (&norm)) {
       seen.insert (norm, true);
       out.push_back imp;
@@ -62,8 +62,8 @@ pub fn clean_imports(imps: &Vector IrImport) -> Vector IrImport {
   out
 }
 
-pub fn sort_resolved_imports ['m: Region](imps: &Vector IrResolvedImport) -> Vector IrResolvedImport {
-  let res: Vector IrResolvedImport = *imps;
+pub fn sort_resolved_imports ['m: Region](imps: &stl::vector IrResolvedImport) -> stl::vector IrResolvedImport {
+  let res: stl::vector IrResolvedImport = *imps;
   let n: i64 = res.size ();
   let i: i64 = 1;
   for i < n {
@@ -85,8 +85,8 @@ pub fn sort_resolved_imports ['m: Region](imps: &Vector IrResolvedImport) -> Vec
   res
 }
 
-pub fn prepare_file_decls ['m: Region](mod_reg: RegionHandle 'm, f: &IrFile 'm) -> (Optional String, IrFile 'm) {
-  let decls: Vector (IrDecl 'm) = f.decls;
+pub fn prepare_file_decls ['m: Region](mod_reg: RegionHandle 'm, f: &IrFile 'm) -> (Optional stl::string, IrFile 'm) {
+  let decls: stl::vector (IrDecl 'm) = f.decls;
   let fn_n: i64 = f.functions.size ();
   let fi: i64 = 0;
   for fi < fn_n {
@@ -94,10 +94,10 @@ pub fn prepare_file_decls ['m: Region](mod_reg: RegionHandle 'm, f: &IrFile 'm) 
     decls.push_back (fn_val.to_decl mod_reg);
     fi <- fi + 1;
   }
-  let cleaned_imps: Vector IrImport = clean_imports (&(f.file_imports));
-  let cleaned_tis: Vector (IrTraitImpl 'm) = clean_trait_impls (&(f.trait_impls));
-  let synth_tis: Vector (IrTraitImpl 'm) = comp_synthesize_variant_constructors (mod_reg, &decls, &cleaned_tis);
-  let fin_res: (Optional String, Vector (IrDecl 'm)) = finalize_decls (&decls);
+  let cleaned_imps: stl::vector IrImport = clean_imports (&(f.file_imports));
+  let cleaned_tis: stl::vector (IrTraitImpl 'm) = clean_trait_impls (&(f.trait_impls));
+  let synth_tis: stl::vector (IrTraitImpl 'm) = comp_synthesize_variant_constructors (mod_reg, &decls, &cleaned_tis);
+  let fin_res: (Optional stl::string, stl::vector (IrDecl 'm)) = finalize_decls (&decls);
   if fin_res.0.has_value () {
     return (fin_res.0, *f);
   }
@@ -105,13 +105,13 @@ pub fn prepare_file_decls ['m: Region](mod_reg: RegionHandle 'm, f: &IrFile 'm) 
   out_f.file_imports <- cleaned_imps;
   out_f.decls <- fin_res.1;
   out_f.trait_impls <- synth_tis;
-  (Optional::none [String] (), out_f)
+  (Optional::none [stl::string] (), out_f)
 }
 
-fn replace_all(src: &String, from: StringView, to: StringView) -> String {
-  let res: String = *src;
-  let from_s: String = String::from_view from;
-  let to_s: String = String::from_view to;
+fn replace_all(src: &stl::string, from: StringView, to: StringView) -> stl::string {
+  let res: stl::string = *src;
+  let from_s: stl::string = stl::string::from_view from;
+  let to_s: stl::string = stl::string::from_view to;
   let from_len: i64 = from_s.size ();
   let to_len: i64 = to_s.size ();
   let pos: i64 = 0;
@@ -128,25 +128,25 @@ fn replace_all(src: &String, from: StringView, to: StringView) -> String {
   res
 }
 
-pub fn normalize_annotation_decl(raw: &String) -> Optional String {
+pub fn normalize_annotation_decl(raw: &stl::string) -> Optional stl::string {
   let n: i64 = raw.size ();
   let first: i64 = 0;
   for first < n && (raw.at first == ' ' || raw.at first == '\t' || raw.at first == '\r' || raw.at first == '\n') {
     first <- first + 1;
   }
   if first >= n {
-    return Optional::none [String] ();
+    return Optional::none [stl::string] ();
   }
-  let s: String = raw.substr (first, n - first);
-  let exp_pref: String = String::from_view "export ";
+  let s: stl::string = raw.substr (first, n - first);
+  let exp_pref: stl::string = stl::string::from_view "export ";
   if s.starts_with (&exp_pref) {
-    let rest: String = s.substr (7, s.size () - 7);
-    let pub_s: String = String::from_view "pub ";
+    let rest: stl::string = s.substr (7, s.size () - 7);
+    let pub_s: stl::string = stl::string::from_view "pub ";
     pub_s.append (rest.view ());
     s <- pub_s;
   }
   s <- replace_all (&s, "∗", "*");
   s <- replace_all (&s, ":: * -> * -> *", "['a, 'b]");
   s <- replace_all (&s, ":: * -> *", "['a]");
-  Optional::make_optional [String] s
+  Optional::make_optional [stl::string] s
 }

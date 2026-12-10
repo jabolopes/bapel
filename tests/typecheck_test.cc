@@ -85,7 +85,7 @@ TEST(TypecheckTest, MultiFileModule) {
       "  bapel.stl\n"
       "}\n"
       "pub type Label = struct { id: i64 }\n"
-      "pub fn make_str() -> String { String::from_view \"hi\" }\n"
+      "pub fn make_str() -> stl::string { stl::string::from_view \"hi\" }\n"
       "pub trait Tagged {\n"
       "  fn tag(self: Self) -> i64\n"
       "}\n"
@@ -113,20 +113,20 @@ TEST(TypecheckTest, MultiFileModule) {
       "impls {\n"
       "  \"bad_scope_impl.bpl\"\n"
       "}\n"
-      "pub type Leak = struct { s: String }\n");
+      "pub type Leak = struct { s: stl::string }\n");
   write_file(bad_impl,
       "implements bad_scope\n"
       "imports {\n"
       "  bapel.stl\n"
       "}\n"
-      "pub type Ok = struct { s: String }\n");
+      "pub type Ok = struct { s: stl::string }\n");
 
   {
     ir::IrTypedModule mod;
     std::string err;
     bool ok = comp::typecheck_module_from_file(querier, options, bad_base, mod, err);
     ASSERT_FALSE(ok);
-    ASSERT_TRUE(err.find("String") != std::string::npos);
+    ASSERT_TRUE(err.find("stl::string") != std::string::npos);
   }
 
   // 3. Whole-module typechecking of bapel/compiler/ir.bpl (6 files).

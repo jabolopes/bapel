@@ -6,15 +6,15 @@
 #include <string>
 #include "bapel/stl_optional.h"
 
-// @bpl: pub fs::exists: String -> bool
-// @bpl: pub fs::create_directories: String -> bool
-// @bpl: pub fs::remove: String -> bool
-// @bpl: pub fs::copy: (String, String) -> bool
-// @bpl: pub fs::current_path: () -> String
-// @bpl: pub fs::set_current_path: String -> bool
-// @bpl: pub fs::extension: String -> String
-// @bpl: pub fs::parent_path: String -> String
-// @bpl: pub fs::stem: String -> String
+// @bpl: pub fs::exists: stl::string -> bool
+// @bpl: pub fs::create_directories: stl::string -> bool
+// @bpl: pub fs::remove: stl::string -> bool
+// @bpl: pub fs::copy: (stl::string, stl::string) -> bool
+// @bpl: pub fs::current_path: () -> stl::string
+// @bpl: pub fs::set_current_path: stl::string -> bool
+// @bpl: pub fs::extension: stl::string -> stl::string
+// @bpl: pub fs::parent_path: stl::string -> stl::string
+// @bpl: pub fs::stem: stl::string -> stl::string
 namespace fs {
 
 inline bool exists(const std::string& path) {
@@ -72,7 +72,7 @@ inline std::string stem(const std::string& path) {
     return std::filesystem::path(path).stem().string();
 }
 
-// @bpl: pub fs::join: (String, String) -> String
+// @bpl: pub fs::join: (stl::string, stl::string) -> stl::string
 inline std::string join(const std::string& a, const std::string& b) {
     return (std::filesystem::path(a) / b).string();
 }
@@ -80,12 +80,12 @@ inline std::string join(const std::string& a, const std::string& b) {
 // TODO: read_file, write_file, and lexically_normal are convenience helpers
 // rather than direct STL equivalents; eventually remove or move them out of
 // stl_filesystem.h.
-// @bpl: pub fs::lexically_normal: String -> String
+// @bpl: pub fs::lexically_normal: stl::string -> stl::string
 inline std::string lexically_normal(const std::string& path) {
     return std::filesystem::path(path).lexically_normal().string();
 }
 
-// @bpl: pub fs::read_file: &String -> Optional String
+// @bpl: pub fs::read_file: &stl::string -> Optional stl::string
 inline Optional<std::string> read_file(const std::string* path) {
     std::ifstream file(*path);
     if (!file.is_open()) {
@@ -96,7 +96,7 @@ inline Optional<std::string> read_file(const std::string* path) {
     return std::make_optional(buffer.str());
 }
 
-// @bpl: pub fs::write_file: (&String, &String) -> bool
+// @bpl: pub fs::write_file: (&stl::string, &stl::string) -> bool
 inline bool write_file(const std::string* path, const std::string* content) {
     std::ofstream file(*path);
     if (!file.is_open()) {

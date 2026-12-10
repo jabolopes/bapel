@@ -447,7 +447,7 @@ inline A* as_raw(A* p) { return p; }
 // @bpl: pub RegionHandle::alloc: forall ['r: Region, 'a] (RegionHandle 'r, 'a) -> 'r.MutPtr 'a
 // @bpl: pub RegionHandle::is_oom: forall ['r: Region] RegionHandle 'r -> bool
 // @bpl: pub RegionHandle::defer: forall ['r: Region] (RegionHandle 'r, () -> ()) -> bool
-// @bpl: pub RegionHandle::copy_string: forall ['r: Region] (RegionHandle 'r, StringView) -> RegionString 'r
+// @bpl: pub RegionHandle::copy_string: forall ['r: Region] (RegionHandle 'r, StringView) -> String 'r
 namespace RegionHandle {
 template <typename A>
 inline A* alloc(bapel::Region* r, A val) {
@@ -469,17 +469,17 @@ inline bapel::RegionString copy_string(bapel::Region* r, std::string_view sv) {
 }
 }  // namespace RegionHandle
 
-// @bpl: pub type RegionString ['r: Region]
-using RegionString = bapel::RegionString;
+// @bpl: pub type String ['r: Region]
+using String = bapel::RegionString;
 
-// @bpl: pub RegionString::size: forall ['r: Region] RegionString 'r -> i64
-// @bpl: pub RegionString::view: forall ['r: Region] RegionString 'r -> StringView
+// @bpl: pub String::size: forall ['r: Region] String 'r -> i64
+// @bpl: pub String::view: forall ['r: Region] String 'r -> StringView
 namespace inherents {
-struct RegionString {
-  RegionString() = delete;
+struct String {
+  String() = delete;
 
-  static inline int64_t size(::RegionString s) { return s.size(); }
-  static inline std::string_view view(::RegionString s) { return s.view(); }
+  static inline int64_t size(::String s) { return s.size(); }
+  static inline std::string_view view(::String s) { return s.view(); }
 };
 }  // namespace inherents
 
@@ -523,40 +523,38 @@ struct MutSlice {
 };
 }  // namespace inherents
 
-// @bpl: pub type RVec ['r: Region, 'a]
+// @bpl: pub type Vec ['r: Region, 'a]
 template <typename A>
-using RVec = bapel::Vec<A>;
+using Vec = bapel::Vec<A>;
 
-// @bpl: pub RVec::mk: forall ['r: Region, 'a] RegionHandle 'r -> RVec 'r 'a
-// @bpl: pub RVec::push: forall ['r: Region, 'a] (Ptr (RVec 'r 'a), 'a) -> bool
-// @bpl: pub RVec::size: forall ['r: Region, 'a] Ptr (RVec 'r 'a) -> i64
-// @bpl: pub RVec::get: forall ['r: Region, 'a] (Ptr (RVec 'r 'a), i64) -> 'a
-// @bpl: pub RVec::set: forall ['r: Region, 'a] (Ptr (RVec 'r 'a), i64, 'a) -> ()
-// @bpl: pub RVec::as_slice: forall ['r: Region, 'a] Ptr (RVec 'r 'a) -> Slice 'r 'a
-// @bpl: pub RVec::as_mut_slice: forall ['r: Region, 'a] Ptr (RVec 'r 'a) -> MutSlice 'r 'a
-namespace RVec_impl {
-}
+// @bpl: pub Vec::mk: forall ['r: Region, 'a] RegionHandle 'r -> Vec 'r 'a
+// @bpl: pub Vec::push: forall ['r: Region, 'a] (Ptr (Vec 'r 'a), 'a) -> bool
+// @bpl: pub Vec::size: forall ['r: Region, 'a] Ptr (Vec 'r 'a) -> i64
+// @bpl: pub Vec::get: forall ['r: Region, 'a] (Ptr (Vec 'r 'a), i64) -> 'a
+// @bpl: pub Vec::set: forall ['r: Region, 'a] (Ptr (Vec 'r 'a), i64, 'a) -> ()
+// @bpl: pub Vec::as_slice: forall ['r: Region, 'a] Ptr (Vec 'r 'a) -> Slice 'r 'a
+// @bpl: pub Vec::as_mut_slice: forall ['r: Region, 'a] Ptr (Vec 'r 'a) -> MutSlice 'r 'a
 namespace inherents {
-struct RVec {
-  RVec() = delete;
+struct Vec {
+  Vec() = delete;
 
   template <typename A>
-  static inline ::RVec<A> mk(bapel::Region* r) { return ::RVec<A>(r); }
+  static inline ::Vec<A> mk(bapel::Region* r) { return ::Vec<A>(r); }
   template <typename A>
-  static inline bool push(::RVec<A>* v, A val) { return v->push(std::move(val)); }
+  static inline bool push(::Vec<A>* v, A val) { return v->push(std::move(val)); }
   template <typename A>
-  static inline int64_t size(::RVec<A>* v) { return v->size(); }
+  static inline int64_t size(::Vec<A>* v) { return v->size(); }
   template <typename A>
-  static inline A get(::RVec<A>* v, int64_t i) { return v->at(i); }
+  static inline A get(::Vec<A>* v, int64_t i) { return v->at(i); }
   template <typename A>
-  static inline std::monostate set(::RVec<A>* v, int64_t i, A val) {
+  static inline std::monostate set(::Vec<A>* v, int64_t i, A val) {
     v->at(i) = std::move(val);
     return std::monostate();
   }
   template <typename A>
-  static inline ::Slice<A> as_slice(::RVec<A>* v) { return v->as_slice(); }
+  static inline ::Slice<A> as_slice(::Vec<A>* v) { return v->as_slice(); }
   template <typename A>
-  static inline ::MutSlice<A> as_mut_slice(::RVec<A>* v) { return v->as_mut_slice(); }
+  static inline ::MutSlice<A> as_mut_slice(::Vec<A>* v) { return v->as_mut_slice(); }
 };
 }  // namespace inherents
 
@@ -566,8 +564,8 @@ using StringBuilder = bapel::StringBuilder;
 // @bpl: pub StringBuilder::mk: forall ['r: Region] RegionHandle 'r -> StringBuilder 'r
 // @bpl: pub StringBuilder::append: forall ['r: Region] (Ptr (StringBuilder 'r), StringView) -> bool
 // @bpl: pub StringBuilder::size: forall ['r: Region] Ptr (StringBuilder 'r) -> i64
-// @bpl: pub StringBuilder::freeze: forall ['r: Region] Ptr (StringBuilder 'r) -> RegionString 'r
-// @bpl: pub StringBuilder::to_string: forall ['r: Region] Ptr (StringBuilder 'r) -> String
+// @bpl: pub StringBuilder::freeze: forall ['r: Region] Ptr (StringBuilder 'r) -> String 'r
+// @bpl: pub StringBuilder::to_string: forall ['r: Region] Ptr (StringBuilder 'r) -> stl::string
 namespace inherents {
 struct StringBuilder {
   StringBuilder() = delete;
@@ -575,7 +573,7 @@ struct StringBuilder {
   static inline ::StringBuilder mk(bapel::Region* r) { return ::StringBuilder(r); }
   static inline bool append(::StringBuilder* sb, std::string_view sv) { return sb->append(sv); }
   static inline int64_t size(::StringBuilder* sb) { return sb->size(); }
-  static inline ::RegionString freeze(::StringBuilder* sb) { return sb->freeze(); }
+  static inline ::String freeze(::StringBuilder* sb) { return sb->freeze(); }
   static inline std::string to_string(::StringBuilder* sb) {
     auto rs = sb->freeze();
     return std::string(rs.view());
@@ -583,31 +581,31 @@ struct StringBuilder {
 };
 }  // namespace inherents
 
-// @bpl: pub type RMap ['r: Region, 'k, 'v]
+// @bpl: pub type Map ['r: Region, 'k, 'v]
 template <typename K, typename V>
-using RMap = bapel::Map<K, V>;
+using Map = bapel::Map<K, V>;
 
-// @bpl: pub RMap::mk: forall ['r: Region, 'k, 'v] RegionHandle 'r -> RMap 'r 'k 'v
-// @bpl: pub RMap::insert: forall ['r: Region, 'k, 'v] (Ptr (RMap 'r 'k 'v), 'k, 'v) -> bool
-// @bpl: pub RMap::contains: forall ['r: Region, 'k, 'v] (Ptr (RMap 'r 'k 'v), Ptr 'k) -> bool
-// @bpl: pub RMap::remove: forall ['r: Region, 'k, 'v] (Ptr (RMap 'r 'k 'v), Ptr 'k) -> bool
-// @bpl: pub RMap::get: forall ['r: Region, 'k, 'v] (Ptr (RMap 'r 'k 'v), Ptr 'k) -> Optional 'v
-// @bpl: pub RMap::size: forall ['r: Region, 'k, 'v] Ptr (RMap 'r 'k 'v) -> i64
+// @bpl: pub Map::mk: forall ['r: Region, 'k, 'v] RegionHandle 'r -> Map 'r 'k 'v
+// @bpl: pub Map::insert: forall ['r: Region, 'k, 'v] (Ptr (Map 'r 'k 'v), 'k, 'v) -> bool
+// @bpl: pub Map::contains: forall ['r: Region, 'k, 'v] (Ptr (Map 'r 'k 'v), Ptr 'k) -> bool
+// @bpl: pub Map::remove: forall ['r: Region, 'k, 'v] (Ptr (Map 'r 'k 'v), Ptr 'k) -> bool
+// @bpl: pub Map::get: forall ['r: Region, 'k, 'v] (Ptr (Map 'r 'k 'v), Ptr 'k) -> Optional 'v
+// @bpl: pub Map::size: forall ['r: Region, 'k, 'v] Ptr (Map 'r 'k 'v) -> i64
 namespace inherents {
-struct RMap {
-  RMap() = delete;
+struct Map {
+  Map() = delete;
 
   template <typename K, typename V>
-  static inline ::RMap<K, V> mk(bapel::Region* r) { return ::RMap<K, V>(r); }
+  static inline ::Map<K, V> mk(bapel::Region* r) { return ::Map<K, V>(r); }
   template <typename K, typename V>
-  static inline bool insert(::RMap<K, V>* m, K k, V v) { return m->insert(std::move(k), std::move(v)); }
+  static inline bool insert(::Map<K, V>* m, K k, V v) { return m->insert(std::move(k), std::move(v)); }
   template <typename K, typename V>
-  static inline bool contains(::RMap<K, V>* m, K* k) { return m->contains(*k); }
+  static inline bool contains(::Map<K, V>* m, K* k) { return m->contains(*k); }
   template <typename K, typename V>
-  static inline bool remove(::RMap<K, V>* m, K* k) { return m->remove(*k); }
+  static inline bool remove(::Map<K, V>* m, K* k) { return m->remove(*k); }
   template <typename K, typename V>
-  static inline std::optional<V> get(::RMap<K, V>* m, K* k) { return m->get_copy(*k); }
+  static inline std::optional<V> get(::Map<K, V>* m, K* k) { return m->get_copy(*k); }
   template <typename K, typename V>
-  static inline int64_t size(::RMap<K, V>* m) { return m->size(); }
+  static inline int64_t size(::Map<K, V>* m) { return m->size(); }
 };
 }  // namespace inherents
