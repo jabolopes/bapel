@@ -11,12 +11,17 @@ fn testRegionCollections() -> i64 {
     let v: RVec r i64 = RVec::mk [r, i64] r;
     v.push 10;
     v.push 20;
-    let sum: i64 = v.get 0 + v.get 1;
+    let ms: MutSlice r i64 = v.as_mut_slice ();
+    ms.set (0, 12);
+    let sl: Slice r i64 = v.as_slice ();
+    let sum: i64 = sl.get 0 + sl.get 1;
 
     let sb: StringBuilder r = StringBuilder::mk [r] r;
     sb.append "hello ";
     sb.append "world";
-    let slen: i64 = sb.size ();
+    let rs: RegionString r = sb.freeze ();
+    let rs2: RegionString r = r.copy_string (rs.view ());
+    let slen: i64 = rs2.size ();
 
     let m: RMap r String i64 = RMap::mk [r, String, i64] r;
     m.insert (String::from_view "a", 7);

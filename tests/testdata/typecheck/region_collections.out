@@ -13,14 +13,17 @@ importDecls {
   /* bapel.stl:1 */ pub type IStringStream
   /* bapel.stl:32 */ pub type Ifstream
   /* bapel.stl:27 */ pub type Map :: ∗ -> ∗ -> ∗
+  /* bapel.region:1 */ pub type MutSlice :: Region -> ∗ -> ∗
   /* bapel.stl:33 */ pub type OStringStream
   /* bapel.stl:31 */ pub type Ofstream
   /* bapel.stl:25 */ pub type Optional :: ∗ -> ∗
   /* bapel.core:1 */ pub type Ptr :: ∗ -> ∗
   /* bapel.region:1 */ pub type RMap :: Region -> ∗ -> ∗ -> ∗
   /* bapel.region:1 */ pub type RVec :: Region -> ∗ -> ∗
+  /* bapel.region:1 */ pub type RegionString :: Region -> ∗
   /* bapel.stl:28 */ pub type Set :: ∗ -> ∗
   /* bapel.stl:34 */ pub type SharedPtr :: ∗ -> ∗
+  /* bapel.region:1 */ pub type Slice :: Region -> ∗ -> ∗
   /* bapel.stl:22 */ pub type String
   /* bapel.region:1 */ pub type StringBuilder :: Region -> ∗
   /* bapel.stl:23 */ pub type StringView
@@ -67,6 +70,9 @@ importDecls {
   /* bapel.stl:1 */ pub MapImpl::mk: forall ['k, 'v] () -> Map 'k 'v
   /* bapel.stl:1 */ pub MapImpl::remove: forall ['k, 'v] (Ptr (Map 'k 'v), Ptr 'k) -> bool
   /* bapel.stl:1 */ pub MapImpl::size: forall ['k, 'v] Ptr (Map 'k 'v) -> i64
+  /* bapel.region:1 */ pub MutSlice::get: forall ['r, 'a] (MutSlice 'r 'a, i64) -> 'a
+  /* bapel.region:1 */ pub MutSlice::set: forall ['r, 'a] (MutSlice 'r 'a, i64, 'a) -> ()
+  /* bapel.region:1 */ pub MutSlice::size: forall ['r, 'a] MutSlice 'r 'a -> i64
   /* bapel.stl:1 */ pub OStringStreamImpl::mk: () -> OStringStream
   /* bapel.stl:1 */ pub OStringStreamImpl::str: Ptr OStringStream -> String
   /* bapel.stl:1 */ pub OStringStreamImpl::write: (Ptr OStringStream, StringView) -> ()
@@ -88,12 +94,15 @@ importDecls {
   /* bapel.region:1 */ pub RMap::mk: forall ['r, 'k, 'v] RegionHandle 'r -> RMap 'r 'k 'v
   /* bapel.region:1 */ pub RMap::remove: forall ['r, 'k, 'v] (Ptr (RMap 'r 'k 'v), Ptr 'k) -> bool
   /* bapel.region:1 */ pub RMap::size: forall ['r, 'k, 'v] Ptr (RMap 'r 'k 'v) -> i64
+  /* bapel.region:1 */ pub RVec::as_mut_slice: forall ['r, 'a] Ptr (RVec 'r 'a) -> MutSlice 'r 'a
+  /* bapel.region:1 */ pub RVec::as_slice: forall ['r, 'a] Ptr (RVec 'r 'a) -> Slice 'r 'a
   /* bapel.region:1 */ pub RVec::get: forall ['r, 'a] (Ptr (RVec 'r 'a), i64) -> 'a
   /* bapel.region:1 */ pub RVec::mk: forall ['r, 'a] RegionHandle 'r -> RVec 'r 'a
   /* bapel.region:1 */ pub RVec::push: forall ['r, 'a] (Ptr (RVec 'r 'a), 'a) -> bool
   /* bapel.region:1 */ pub RVec::set: forall ['r, 'a] (Ptr (RVec 'r 'a), i64, 'a) -> ()
   /* bapel.region:1 */ pub RVec::size: forall ['r, 'a] Ptr (RVec 'r 'a) -> i64
   /* bapel.region:1 */ pub RegionHandle::alloc: forall ['r, 'a] (RegionHandle 'r, 'a) -> RegionMutPtr 'r 'a
+  /* bapel.region:1 */ pub RegionHandle::copy_string: forall ['r] (RegionHandle 'r, StringView) -> RegionString 'r
   /* bapel.region:1 */ pub RegionHandle::defer: forall ['r] (RegionHandle 'r, () -> ()) -> bool
   /* bapel.region:1 */ pub RegionHandle::is_oom: forall ['r] RegionHandle 'r -> bool
   /* bapel.region:1 */ pub RegionMutPtr::as_ptr: forall ['r, 'a] RegionMutPtr 'r 'a -> RegionPtr 'r 'a
@@ -105,6 +114,8 @@ importDecls {
   /* bapel.region:1 */ pub RegionPtr::get: forall ['r, 'a] RegionPtr 'r 'a -> 'a
   /* bapel.region:1 */ pub RegionPtr::is_set: forall ['r, 'a] RegionPtr 'r 'a -> bool
   /* bapel.region:1 */ pub RegionPtr::unset: forall ['r, 'a] () -> RegionPtr 'r 'a
+  /* bapel.region:1 */ pub RegionString::size: forall ['r] RegionString 'r -> i64
+  /* bapel.region:1 */ pub RegionString::view: forall ['r] RegionString 'r -> StringView
   /* bapel.stl:1 */ pub SetImpl::clear: forall ['a] Ptr (Set 'a) -> ()
   /* bapel.stl:1 */ pub SetImpl::contains: forall ['a] (Ptr (Set 'a), Ptr 'a) -> bool
   /* bapel.stl:1 */ pub SetImpl::empty: forall ['a] Ptr (Set 'a) -> bool
@@ -118,7 +129,10 @@ importDecls {
   /* bapel.stl:1 */ pub SharedPtrImpl::make_shared: forall ['a] 'a -> SharedPtr 'a
   /* bapel.stl:1 */ pub SharedPtrImpl::null: forall ['a] () -> SharedPtr 'a
   /* bapel.stl:1 */ pub SharedPtrImpl::use_count: forall ['a] Ptr (SharedPtr 'a) -> i64
+  /* bapel.region:1 */ pub Slice::get: forall ['r, 'a] (Slice 'r 'a, i64) -> 'a
+  /* bapel.region:1 */ pub Slice::size: forall ['r, 'a] Slice 'r 'a -> i64
   /* bapel.region:1 */ pub StringBuilder::append: forall ['r] (Ptr (StringBuilder 'r), StringView) -> bool
+  /* bapel.region:1 */ pub StringBuilder::freeze: forall ['r] Ptr (StringBuilder 'r) -> RegionString 'r
   /* bapel.region:1 */ pub StringBuilder::mk: forall ['r] RegionHandle 'r -> StringBuilder 'r
   /* bapel.region:1 */ pub StringBuilder::size: forall ['r] Ptr (StringBuilder 'r) -> i64
   /* bapel.region:1 */ pub StringBuilder::to_string: forall ['r] Ptr (StringBuilder 'r) -> String
@@ -377,20 +391,25 @@ importDecls {
 }
 
 decls {
-  /* tests/testdata/in/region_collections.in:9-28 */ testRegionCollections: () -> i64
+  /* tests/testdata/in/region_collections.in:9-33 */ testRegionCollections: () -> i64
 }
 
 functions {
-  /* tests/testdata/in/region_collections.in:9-28 */fn testRegionCollections() -> i64 {
+  /* tests/testdata/in/region_collections.in:9-33 */fn testRegionCollections() -> i64 {
   region r : Global {
     (let v: RVec r i64 = (((RVec::mk:(forall ['a, 'b] RegionHandle 'a -> RVec 'a 'b) [r]):(forall ['a] RegionHandle r -> RVec r 'a) [i64]):(RegionHandle r -> RVec r i64) r:(RegionHandle r)):(RVec r i64)):(RVec r i64)
     (((RVec::push:(forall ['a, 'b] (Ptr (RVec 'a 'b), 'b) -> bool) [r]):(forall ['a] (Ptr (RVec r 'a), 'a) -> bool) [i64]):((Ptr (RVec r i64), i64) -> bool) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [RVec r i64]):(RVec r i64 -> Ptr (RVec r i64)) v:(RVec r i64)):(Ptr (RVec r i64)), (10:(forall ['a] 'a) [i64]):i64):(Ptr (RVec r i64), i64)):bool
     (((RVec::push:(forall ['a, 'b] (Ptr (RVec 'a 'b), 'b) -> bool) [r]):(forall ['a] (Ptr (RVec r 'a), 'a) -> bool) [i64]):((Ptr (RVec r i64), i64) -> bool) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [RVec r i64]):(RVec r i64 -> Ptr (RVec r i64)) v:(RVec r i64)):(Ptr (RVec r i64)), (20:(forall ['a] 'a) [i64]):i64):(Ptr (RVec r i64), i64)):bool
-    (let sum: i64 = ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) ((((RVec::get:(forall ['a, 'b] (Ptr (RVec 'a 'b), i64) -> 'b) [r]):(forall ['a] (Ptr (RVec r 'a), i64) -> 'a) [i64]):((Ptr (RVec r i64), i64) -> i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [RVec r i64]):(RVec r i64 -> Ptr (RVec r i64)) v:(RVec r i64)):(Ptr (RVec r i64)), (0:(forall ['a] 'a) [i64]):i64):(Ptr (RVec r i64), i64)):i64, (((RVec::get:(forall ['a, 'b] (Ptr (RVec 'a 'b), i64) -> 'b) [r]):(forall ['a] (Ptr (RVec r 'a), i64) -> 'a) [i64]):((Ptr (RVec r i64), i64) -> i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [RVec r i64]):(RVec r i64 -> Ptr (RVec r i64)) v:(RVec r i64)):(Ptr (RVec r i64)), (1:(forall ['a] 'a) [i64]):i64):(Ptr (RVec r i64), i64)):i64):(i64, i64)):i64):i64
+    (let ms: MutSlice r i64 = (((RVec::as_mut_slice:(forall ['a, 'b] Ptr (RVec 'a 'b) -> MutSlice 'a 'b) [r]):(forall ['a] Ptr (RVec r 'a) -> MutSlice r 'a) [i64]):(Ptr (RVec r i64) -> MutSlice r i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [RVec r i64]):(RVec r i64 -> Ptr (RVec r i64)) v:(RVec r i64)):(Ptr (RVec r i64)))):(MutSlice r i64)):(MutSlice r i64)
+    (((MutSlice::set:(forall ['a, 'b] (MutSlice 'a 'b, i64, 'b) -> ()) [r]):(forall ['a] (MutSlice r 'a, i64, 'a) -> ()) [i64]):((MutSlice r i64, i64, i64) -> ()) (ms:(MutSlice r i64), (0:(forall ['a] 'a) [i64]):i64, (12:(forall ['a] 'a) [i64]):i64):(MutSlice r i64, i64, i64)):()
+    (let sl: Slice r i64 = (((RVec::as_slice:(forall ['a, 'b] Ptr (RVec 'a 'b) -> Slice 'a 'b) [r]):(forall ['a] Ptr (RVec r 'a) -> Slice r 'a) [i64]):(Ptr (RVec r i64) -> Slice r i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [RVec r i64]):(RVec r i64 -> Ptr (RVec r i64)) v:(RVec r i64)):(Ptr (RVec r i64)))):(Slice r i64)):(Slice r i64)
+    (let sum: i64 = ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) ((((Slice::get:(forall ['a, 'b] (Slice 'a 'b, i64) -> 'b) [r]):(forall ['a] (Slice r 'a, i64) -> 'a) [i64]):((Slice r i64, i64) -> i64) (sl:(Slice r i64), (0:(forall ['a] 'a) [i64]):i64):(Slice r i64, i64)):i64, (((Slice::get:(forall ['a, 'b] (Slice 'a 'b, i64) -> 'b) [r]):(forall ['a] (Slice r 'a, i64) -> 'a) [i64]):((Slice r i64, i64) -> i64) (sl:(Slice r i64), (1:(forall ['a] 'a) [i64]):i64):(Slice r i64, i64)):i64):(i64, i64)):i64):i64
     (let sb: StringBuilder r = ((StringBuilder::mk:(forall ['a] RegionHandle 'a -> StringBuilder 'a) [r]):(RegionHandle r -> StringBuilder r) r:(RegionHandle r)):(StringBuilder r)):(StringBuilder r)
     ((StringBuilder::append:(forall ['a] (Ptr (StringBuilder 'a), StringView) -> bool) [r]):((Ptr (StringBuilder r), StringView) -> bool) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [StringBuilder r]):(StringBuilder r -> Ptr (StringBuilder r)) sb:(StringBuilder r)):(Ptr (StringBuilder r)), "hello ":StringView):(Ptr (StringBuilder r), StringView)):bool
     ((StringBuilder::append:(forall ['a] (Ptr (StringBuilder 'a), StringView) -> bool) [r]):((Ptr (StringBuilder r), StringView) -> bool) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [StringBuilder r]):(StringBuilder r -> Ptr (StringBuilder r)) sb:(StringBuilder r)):(Ptr (StringBuilder r)), "world":StringView):(Ptr (StringBuilder r), StringView)):bool
-    (let slen: i64 = ((StringBuilder::size:(forall ['a] Ptr (StringBuilder 'a) -> i64) [r]):(Ptr (StringBuilder r) -> i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [StringBuilder r]):(StringBuilder r -> Ptr (StringBuilder r)) sb:(StringBuilder r)):(Ptr (StringBuilder r)))):i64):i64
+    (let rs: RegionString r = ((StringBuilder::freeze:(forall ['a] Ptr (StringBuilder 'a) -> RegionString 'a) [r]):(Ptr (StringBuilder r) -> RegionString r) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [StringBuilder r]):(StringBuilder r -> Ptr (StringBuilder r)) sb:(StringBuilder r)):(Ptr (StringBuilder r)))):(RegionString r)):(RegionString r)
+    (let rs2: RegionString r = ((RegionHandle::copy_string:(forall ['a] (RegionHandle 'a, StringView) -> RegionString 'a) [r]):((RegionHandle r, StringView) -> RegionString r) (r:(RegionHandle r), ((RegionString::view:(forall ['a] RegionString 'a -> StringView) [r]):(RegionString r -> StringView) rs:(RegionString r)):StringView):(RegionHandle r, StringView)):(RegionString r)):(RegionString r)
+    (let slen: i64 = ((RegionString::size:(forall ['a] RegionString 'a -> i64) [r]):(RegionString r -> i64) rs2:(RegionString r)):i64):i64
     (let m: RMap r String i64 = ((((RMap::mk:(forall ['a, 'b, 'c] RegionHandle 'a -> RMap 'a 'b 'c) [r]):(forall ['a, 'b] RegionHandle r -> RMap r 'a 'b) [String]):(forall ['a] RegionHandle r -> RMap r String 'a) [i64]):(RegionHandle r -> RMap r String i64) r:(RegionHandle r)):(RMap r String i64)):(RMap r String i64)
     ((((RMap::insert:(forall ['a, 'b, 'c] (Ptr (RMap 'a 'b 'c), 'b, 'c) -> bool) [r]):(forall ['a, 'b] (Ptr (RMap r 'a 'b), 'a, 'b) -> bool) [String]):(forall ['a] (Ptr (RMap r String 'a), String, 'a) -> bool) [i64]):((Ptr (RMap r String i64), String, i64) -> bool) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [RMap r String i64]):(RMap r String i64 -> Ptr (RMap r String i64)) m:(RMap r String i64)):(Ptr (RMap r String i64)), (String::from_view:(StringView -> String) "a":StringView):String, (7:(forall ['a] 'a) [i64]):i64):(Ptr (RMap r String i64), String, i64)):bool
     (let k: String = (String::from_view:(StringView -> String) "a":StringView):String):String

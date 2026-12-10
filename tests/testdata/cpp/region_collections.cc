@@ -15,19 +15,25 @@ int64_t testRegionCollections() {
                                        static_cast<int64_t>(10));
       ::inherents::RVec::push<int64_t>(::inherents::Ptr<::RVec<int64_t>>::mk(v),
                                        static_cast<int64_t>(20));
-      int64_t sum = (::inherents::RVec::get<int64_t>(
-                        ::inherents::Ptr<::RVec<int64_t>>::mk(v),
-                        static_cast<int64_t>(0))) +
-                    (::inherents::RVec::get<int64_t>(
-                        ::inherents::Ptr<::RVec<int64_t>>::mk(v),
-                        static_cast<int64_t>(1)));
+      ::MutSlice<int64_t> ms = ::inherents::RVec::as_mut_slice<int64_t>(
+          ::inherents::Ptr<::RVec<int64_t>>::mk(v));
+      ::inherents::MutSlice::set<int64_t>(ms, static_cast<int64_t>(0),
+                                          static_cast<int64_t>(12));
+      ::Slice<int64_t> sl = ::inherents::RVec::as_slice<int64_t>(
+          ::inherents::Ptr<::RVec<int64_t>>::mk(v));
+      int64_t sum =
+          (::inherents::Slice::get<int64_t>(sl, static_cast<int64_t>(0))) +
+          (::inherents::Slice::get<int64_t>(sl, static_cast<int64_t>(1)));
       ::StringBuilder sb = ::inherents::StringBuilder::mk(r);
       ::inherents::StringBuilder::append(
           ::inherents::Ptr<::StringBuilder>::mk(sb), "hello ");
       ::inherents::StringBuilder::append(
           ::inherents::Ptr<::StringBuilder>::mk(sb), "world");
-      int64_t slen = ::inherents::StringBuilder::size(
+      ::RegionString rs = ::inherents::StringBuilder::freeze(
           ::inherents::Ptr<::StringBuilder>::mk(sb));
+      ::RegionString rs2 =
+          ::RegionHandle::copy_string(r, ::inherents::RegionString::view(rs));
+      int64_t slen = ::inherents::RegionString::size(rs2);
       ::RMap<::String, int64_t> m = ::inherents::RMap::mk<::String, int64_t>(r);
       ::inherents::RMap::insert<::String, int64_t>(
           ::inherents::Ptr<::RMap<::String, int64_t>>::mk(m),

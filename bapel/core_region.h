@@ -432,6 +432,7 @@ inline A* as_raw(A* p) { return p; }
 // @bpl: pub RegionHandle::alloc: forall ['r: Region, 'a] (RegionHandle 'r, 'a) -> 'r.MutPtr 'a
 // @bpl: pub RegionHandle::is_oom: forall ['r: Region] RegionHandle 'r -> bool
 // @bpl: pub RegionHandle::defer: forall ['r: Region] (RegionHandle 'r, () -> ()) -> bool
+// @bpl: pub RegionHandle::copy_string: forall ['r: Region] (RegionHandle 'r, StringView) -> RegionString 'r
 namespace RegionHandle {
 template <typename A>
 inline A* alloc(bapel::Region* r, A val) {
@@ -448,7 +449,64 @@ template <typename F>
 inline bool defer(bapel::Region* r, F&& fn) {
   return r->defer(std::forward<F>(fn));
 }
+inline bapel::RegionString copy_string(bapel::Region* r, std::string_view sv) {
+  return r->copy_string(sv);
+}
 }  // namespace RegionHandle
+
+// @bpl: pub type RegionString ['r: Region]
+using RegionString = bapel::RegionString;
+
+// @bpl: pub RegionString::size: forall ['r: Region] RegionString 'r -> i64
+// @bpl: pub RegionString::view: forall ['r: Region] RegionString 'r -> StringView
+namespace inherents {
+struct RegionString {
+  RegionString() = delete;
+
+  static inline int64_t size(::RegionString s) { return s.size(); }
+  static inline std::string_view view(::RegionString s) { return s.view(); }
+};
+}  // namespace inherents
+
+// @bpl: pub type Slice ['r: Region, 'a]
+template <typename A>
+using Slice = bapel::Slice<A>;
+
+// @bpl: pub Slice::size: forall ['r: Region, 'a] Slice 'r 'a -> i64
+// @bpl: pub Slice::get: forall ['r: Region, 'a] (Slice 'r 'a, i64) -> 'a
+namespace inherents {
+struct Slice {
+  Slice() = delete;
+
+  template <typename A>
+  static inline int64_t size(::Slice<A> s) { return s.size(); }
+  template <typename A>
+  static inline A get(::Slice<A> s, int64_t i) { return s[static_cast<size_t>(i)]; }
+};
+}  // namespace inherents
+
+// @bpl: pub type MutSlice ['r: Region, 'a]
+template <typename A>
+using MutSlice = bapel::MutSlice<A>;
+
+// @bpl: pub MutSlice::size: forall ['r: Region, 'a] MutSlice 'r 'a -> i64
+// @bpl: pub MutSlice::get: forall ['r: Region, 'a] (MutSlice 'r 'a, i64) -> 'a
+// @bpl: pub MutSlice::set: forall ['r: Region, 'a] (MutSlice 'r 'a, i64, 'a) -> ()
+namespace inherents {
+struct MutSlice {
+  MutSlice() = delete;
+
+  template <typename A>
+  static inline int64_t size(::MutSlice<A> s) { return s.size(); }
+  template <typename A>
+  static inline A get(::MutSlice<A> s, int64_t i) { return s[static_cast<size_t>(i)]; }
+  template <typename A>
+  static inline std::monostate set(::MutSlice<A> s, int64_t i, A val) {
+    s[static_cast<size_t>(i)] = std::move(val);
+    return std::monostate();
+  }
+};
+}  // namespace inherents
 
 // @bpl: pub type RVec ['r: Region, 'a]
 template <typename A>
@@ -459,6 +517,8 @@ using RVec = bapel::Vec<A>;
 // @bpl: pub RVec::size: forall ['r: Region, 'a] Ptr (RVec 'r 'a) -> i64
 // @bpl: pub RVec::get: forall ['r: Region, 'a] (Ptr (RVec 'r 'a), i64) -> 'a
 // @bpl: pub RVec::set: forall ['r: Region, 'a] (Ptr (RVec 'r 'a), i64, 'a) -> ()
+// @bpl: pub RVec::as_slice: forall ['r: Region, 'a] Ptr (RVec 'r 'a) -> Slice 'r 'a
+// @bpl: pub RVec::as_mut_slice: forall ['r: Region, 'a] Ptr (RVec 'r 'a) -> MutSlice 'r 'a
 namespace RVec_impl {
 }
 namespace inherents {
@@ -478,6 +538,10 @@ struct RVec {
     v->at(i) = std::move(val);
     return std::monostate();
   }
+  template <typename A>
+  static inline ::Slice<A> as_slice(::RVec<A>* v) { return v->as_slice(); }
+  template <typename A>
+  static inline ::MutSlice<A> as_mut_slice(::RVec<A>* v) { return v->as_mut_slice(); }
 };
 }  // namespace inherents
 
@@ -487,6 +551,7 @@ using StringBuilder = bapel::StringBuilder;
 // @bpl: pub StringBuilder::mk: forall ['r: Region] RegionHandle 'r -> StringBuilder 'r
 // @bpl: pub StringBuilder::append: forall ['r: Region] (Ptr (StringBuilder 'r), StringView) -> bool
 // @bpl: pub StringBuilder::size: forall ['r: Region] Ptr (StringBuilder 'r) -> i64
+// @bpl: pub StringBuilder::freeze: forall ['r: Region] Ptr (StringBuilder 'r) -> RegionString 'r
 // @bpl: pub StringBuilder::to_string: forall ['r: Region] Ptr (StringBuilder 'r) -> String
 namespace inherents {
 struct StringBuilder {
@@ -495,6 +560,7 @@ struct StringBuilder {
   static inline ::StringBuilder mk(bapel::Region* r) { return ::StringBuilder(r); }
   static inline bool append(::StringBuilder* sb, std::string_view sv) { return sb->append(sv); }
   static inline int64_t size(::StringBuilder* sb) { return sb->size(); }
+  static inline ::RegionString freeze(::StringBuilder* sb) { return sb->freeze(); }
   static inline std::string to_string(::StringBuilder* sb) {
     auto rs = sb->freeze();
     return std::string(rs.view());
