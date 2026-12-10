@@ -108,7 +108,7 @@ fn wrap_ptr_get ['m: Region](mod_reg: RegionHandle 'm, cur_term: IrTerm 'm, inne
   let tp_a: TypeParam 'm (IrType 'm) = struct {
     var = stl::string::from_view "a",
     kind = IrKind::new_type (),
-    bounds = stl::vector::mk [IrType 'm] ()
+    bounds = Vec::mk ['m, IrType 'm] mod_reg
   };
   let ptr_get_ty: IrType 'm = IrType::new_forall (mod_reg, 
     tp_a,
@@ -156,12 +156,12 @@ fn wrap_region_ptr_get ['m: Region](mod_reg: RegionHandle 'm, cur_term: IrTerm '
   let tp_r: TypeParam 'm (IrType 'm) = struct {
     var = stl::string::from_view "r",
     kind = IrKind::new_region (),
-    bounds = stl::vector::mk [IrType 'm] ()
+    bounds = Vec::mk ['m, IrType 'm] mod_reg
   };
   let tp_a: TypeParam 'm (IrType 'm) = struct {
     var = stl::string::from_view "a",
     kind = IrKind::new_type (),
-    bounds = stl::vector::mk [IrType 'm] ()
+    bounds = Vec::mk ['m, IrType 'm] mod_reg
   };
   let fn_ty: IrType 'm = IrType::new_forall (mod_reg, 
     tp_r,
@@ -608,7 +608,7 @@ fn infer_term_impl(
       let tp: TypeParam 'm (IrType 'm) = struct {
         var = stl::string::from_view "a",
         kind = IrKind::new_type (),
-        bounds = stl::vector::mk [IrType 'm] ()
+        bounds = Vec::mk ['m, IrType 'm] ctx.mod_reg
       };
       let typ: IrType 'm = IrType::new_forall (ctx.mod_reg, tp, IrType::new_var (stl::string::from_view "a"));
       unify (ctx, state, evar, &typ);

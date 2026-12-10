@@ -163,6 +163,16 @@ inline void Interleave(const std::vector<T>& elems, SepFunc&& sep_func, ElemFunc
   }
 }
 
+template <typename T, typename SepFunc, typename ElemFunc>
+inline void Interleave(const bapel::Vec<T>& elems, SepFunc&& sep_func, ElemFunc&& elem_func) {
+  for (int64_t i = 0; i < elems.size(); ++i) {
+    if (i > 0) {
+      sep_func();
+    }
+    elem_func(static_cast<int>(i), elems.at(i));
+  }
+}
+
 inline bool is_operator(const std::string& id) {
   static const std::vector<std::string> ops = {
       "+", "-", "*", "/", "%", "==", "!=", "<", "<=", ">", ">=",

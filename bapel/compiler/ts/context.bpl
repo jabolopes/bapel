@@ -429,7 +429,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
   }
 
   fn add_tvar(self: &Self, name: stl::string) -> Context 'm 'r {
-    self.add_bind_unchecked (Binding::new_tvar name)
+    self.add_bind_unchecked (Binding::new_tvar (self.mod_reg, name))
   }
 
   fn enter_function(self: &Self, type_params: &stl::vector (TypeParam 'm (IrType 'm)), args: &stl::vector (FunctionArg 'm)) -> Context 'm 'r {
@@ -480,12 +480,12 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
         let gs: stl::string = i64_to_string gen;
         fresh_name.append (gs.view ());
         let fresh_var: IrType 'm = IrType::new_var fresh_name;
-        let new_bounds: stl::vector (IrType 'm) = stl::vector::mk [IrType 'm] ();
+        let new_bounds: Vec 'm (IrType 'm) = Vec::mk ['m, IrType 'm] self.mod_reg;
         let bn: i64 = fa.param.bounds.size ();
         let bi: i64 = 0;
         for bi < bn {
           let b: IrType 'm = fa.param.bounds.get bi;
-          new_bounds.push_back (b.substitute_var (self.mod_reg, &(fa.param.var), &fresh_var));
+          new_bounds.push (b.substitute_var (self.mod_reg, &(fa.param.var), &fresh_var));
           bi <- bi + 1;
         }
         let tp: TypeParam 'm (IrType 'm) = struct {
@@ -509,12 +509,12 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
         let fres: (stl::string, i64) = self.gen_fresh_var_name ();
         let fresh_name: stl::string = fres.0;
         let fresh_var: IrType 'm = IrType::new_var fresh_name;
-        let new_bounds: stl::vector (IrType 'm) = stl::vector::mk [IrType 'm] ();
+        let new_bounds: Vec 'm (IrType 'm) = Vec::mk ['m, IrType 'm] self.mod_reg;
         let bn: i64 = fa.param.bounds.size ();
         let bi: i64 = 0;
         for bi < bn {
           let b: IrType 'm = fa.param.bounds.get bi;
-          new_bounds.push_back (b.substitute_var (self.mod_reg, &(fa.param.var), &fresh_var));
+          new_bounds.push (b.substitute_var (self.mod_reg, &(fa.param.var), &fresh_var));
           bi <- bi + 1;
         }
         let tp: TypeParam 'm (IrType 'm) = struct {
@@ -535,7 +535,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
         let tp: TypeParam 'm (IrType 'm) = struct {
           var = fresh_name,
           kind = l.kind,
-          bounds = stl::vector::mk [IrType 'm] ()
+          bounds = Vec::mk ['m, IrType 'm] self.mod_reg
         };
         let body: IrType 'm = IrType::substitute_var (l.body.as_raw (), self.mod_reg, &(l.var), &fresh_var);
         let next_ctx: Context 'm 'r = self.add_bind_unchecked (Binding::new_type_param (tp.var, tp.kind, tp.bounds));
@@ -550,7 +550,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
         let tp: TypeParam 'm (IrType 'm) = struct {
           var = fresh_name,
           kind = m.kind,
-          bounds = stl::vector::mk [IrType 'm] ()
+          bounds = Vec::mk ['m, IrType 'm] self.mod_reg
         };
         let body: IrType 'm = IrType::substitute_var (m.body.as_raw (), self.mod_reg, &(m.var), &fresh_var);
         let next_ctx: Context 'm 'r = self.add_bind_unchecked (Binding::new_type_param (tp.var, tp.kind, tp.bounds));
@@ -562,7 +562,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
         let empty_tp: TypeParam 'm (IrType 'm) = struct {
           var = stl::string::from_view "",
           kind = IrKind::new_type (),
-          bounds = stl::vector::mk [IrType 'm] ()
+          bounds = Vec::mk ['m, IrType 'm] self.mod_reg
         };
         (*self, empty_tp, *typ)
       }
@@ -699,7 +699,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
           let self_tp: TypeParam 'm (IrType 'm) = struct {
             var = stl::string::from_view "Self",
             kind = IrKind::new_type (),
-            bounds = stl::vector::mk [IrType 'm] ()
+            bounds = Vec::mk ['m, IrType 'm] self.mod_reg
           };
           mt <- IrType::new_forall (self.mod_reg, self_tp, mt);
           let mname: stl::string = stl::string::from_view (td.id.view ());

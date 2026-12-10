@@ -17,12 +17,12 @@ fn sub_type_params ['m: Region](mod_reg: RegionHandle 'm,
   let i: i64 = 0;
   for i < n {
     let tp: TypeParam 'm (IrType 'm) = params.get i;
-    let new_bounds: stl::vector (IrType 'm) = stl::vector::mk [IrType 'm] ();
+    let new_bounds: Vec 'm (IrType 'm) = Vec::mk ['m, IrType 'm] mod_reg;
     let bn: i64 = tp.bounds.size ();
     let bi: i64 = 0;
     for bi < bn {
       let b: IrType 'm = tp.bounds.get bi;
-      new_bounds.push_back (ir_substitute_type (mod_reg, &b, source, target));
+      new_bounds.push (ir_substitute_type (mod_reg, &b, source, target));
       bi <- bi + 1;
     }
     out.push_back (struct {
@@ -149,7 +149,7 @@ pub fn comp_synthesize_variant_constructors ['m: Region](mod_reg: RegionHandle '
         for peeling {
           match curr.data {
             lambda_t lt => {
-              tps.push_back (struct { var = lt.var, kind = lt.kind, bounds = stl::vector::mk [IrType 'm] () });
+              tps.push_back (struct { var = lt.var, kind = lt.kind, bounds = Vec::mk ['m, IrType 'm] mod_reg });
               curr <- *(lt.body.as_raw ());
             },
             _ => {
@@ -284,7 +284,7 @@ pub fn comp_synthesize_query_variant_constructors ['m: Region](mod_reg: RegionHa
           for peeling {
             match curr.data {
               lambda_t lt => {
-                tps.push_back (struct { var = lt.var, kind = lt.kind, bounds = stl::vector::mk [IrType 'm] () });
+                tps.push_back (struct { var = lt.var, kind = lt.kind, bounds = Vec::mk ['m, IrType 'm] mod_reg });
                 curr <- *(lt.body.as_raw ());
               },
               _ => {

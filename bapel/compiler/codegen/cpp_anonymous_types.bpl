@@ -146,12 +146,12 @@ fn map_type_for_anonym(
       record_anonymous_types (mod_reg, fn_t.ret.as_raw (), export_flag, anonymous_types, mu_subst, reg_vars)
     ),
     forall_t fa => {
-      let new_bounds: stl::vector (IrType 'm) = stl::vector::mk [IrType 'm] ();
+      let new_bounds: Vec 'm (IrType 'm) = Vec::mk ['m, IrType 'm] mod_reg;
       let bn: i64 = fa.param.bounds.size ();
       let bi: i64 = 0;
       for bi < bn {
         let b: IrType 'm = fa.param.bounds.get bi;
-        new_bounds.push_back (record_anonymous_types (mod_reg, &b, export_flag, anonymous_types, mu_subst, reg_vars));
+        new_bounds.push (record_anonymous_types (mod_reg, &b, export_flag, anonymous_types, mu_subst, reg_vars));
         bi <- bi + 1;
       }
       let new_param: TypeParam 'm (IrType 'm) = struct {

@@ -34,7 +34,7 @@ pub type TermDefBindData ['m: Region] = struct {
 pub type TypeParamBindData ['m: Region] = struct {
   name: stl::string,
   kind: IrKind 'm,
-  bounds: stl::vector (IrType 'm)
+  bounds: Vec 'm (IrType 'm)
 }
 
 pub type TraitBindData ['m: Region] = struct {
@@ -92,12 +92,12 @@ impl ['m: Region] Binding 'm {
     variant { (Binding 'm) term_def_bind = struct { name = name, typ = typ } }
   }
 
-  fn new_type_param(name: stl::string, kind: IrKind 'm, bounds: stl::vector (IrType 'm)) -> Binding 'm {
+  fn new_type_param(name: stl::string, kind: IrKind 'm, bounds: Vec 'm (IrType 'm)) -> Binding 'm {
     variant { (Binding 'm) type_param_bind = struct { name = name, kind = kind, bounds = bounds } }
   }
 
-  fn new_tvar(name: stl::string) -> Binding 'm {
-    Binding::new_type_param (name, IrKind::new_type (), stl::vector::mk [IrType 'm] ())
+  fn new_tvar(reg: RegionHandle 'm, name: stl::string) -> Binding 'm {
+    Binding::new_type_param (name, IrKind::new_type (), Vec::mk ['m, IrType 'm] reg)
   }
 
   fn new_trait(name: stl::string, type_params: stl::vector (TypeParam 'm (IrType 'm)), methods: stl::vector (IrSignature 'm)) -> Binding 'm {

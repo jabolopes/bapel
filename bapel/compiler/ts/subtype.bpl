@@ -76,7 +76,7 @@ pub fn satisfies_bound(ctx: &Context 'm 'r, self_type: &IrType 'm, bound: &IrTyp
   Optional::make_optional [stl::string] err
 }
 
-pub fn satisfies_bounds(ctx: &Context 'm 'r, self_type: &IrType 'm, bounds: &stl::vector (IrType 'm)) -> Optional stl::string {
+pub fn satisfies_bounds(ctx: &Context 'm 'r, self_type: &IrType 'm, bounds: &Vec 'm (IrType 'm)) -> Optional stl::string {
   let n: i64 = bounds.size ();
   let i: i64 = 0;
   let err: Optional stl::string = Optional::none [stl::string] ();

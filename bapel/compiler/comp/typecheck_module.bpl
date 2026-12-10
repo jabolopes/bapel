@@ -55,7 +55,7 @@ pub fn new_default_context(mod_reg: RegionHandle 'm, reg: RegionHandle 'r) -> Co
   let tp_a: TypeParam 'm (IrType 'm) = struct {
     var = stl::string::from_view "a",
     kind = k,
-    bounds = stl::vector::mk [IrType 'm] ()
+    bounds = Vec::mk ['m, IrType 'm] ctx.mod_reg
   };
   let a_var: IrType 'm = IrType::new_var (stl::string::from_view "a");
   let unit_t: IrType 'm = IrType::new_unit ();

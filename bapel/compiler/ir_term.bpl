@@ -1038,12 +1038,12 @@ pub fn ir_substitute_type_in_term ['m: Region](reg: RegionHandle 'm, term: &IrTe
       variant { (IrTermData 'm (IrTerm 'm)) tuple_t = out }
     },
     type_abs ta => {
-      let new_bounds: stl::vector (IrType 'm) = stl::vector::mk [IrType 'm] ();
+      let new_bounds: Vec 'm (IrType 'm) = Vec::mk ['m, IrType 'm] reg;
       let n: i64 = ta.param.bounds.size ();
       let i: i64 = 0;
       for i < n {
         let b: IrType 'm = ta.param.bounds.get i;
-        new_bounds.push_back (ir_substitute_type (reg, &b, source, target));
+        new_bounds.push (ir_substitute_type (reg, &b, source, target));
         i <- i + 1;
       }
       variant {

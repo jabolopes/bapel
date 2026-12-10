@@ -297,7 +297,7 @@ pub fn operator_type ['m: Region](mod_reg: RegionHandle 'm, op: StringView) -> I
   let tp_a: TypeParam 'm (IrType 'm) = struct {
     var = stl::string::from_view "a",
     kind = IrKind::new_type (),
-    bounds = stl::vector::mk [IrType 'm] ()
+    bounds = Vec::mk ['m, IrType 'm] mod_reg
   };
   if op == "||" || op == "&&" {
     let args: stl::vector (IrType 'm) = stl::vector::mk [IrType 'm] ();

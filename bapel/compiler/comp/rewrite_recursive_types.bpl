@@ -111,12 +111,12 @@ fn rewrite_type_self_rec(
       Result::ok [IrType 'm, stl::string] res
     },
     forall_t fa => {
-      let new_bounds: stl::vector (IrType 'm) = stl::vector::mk [IrType 'm] ();
+      let new_bounds: Vec 'm (IrType 'm) = Vec::mk ['m, IrType 'm] mod_reg;
       let bn: i64 = fa.param.bounds.size ();
       let bi: i64 = 0;
       for bi < bn {
         let b: IrType 'm = fa.param.bounds.get bi;
-        new_bounds.push_back (rewrite_type_self_rec (mod_reg, &b, alias_id, params, self_var, pos)?);
+        new_bounds.push (rewrite_type_self_rec (mod_reg, &b, alias_id, params, self_var, pos)?);
         bi <- bi + 1;
       }
       let rbody: IrType 'm = rewrite_type_self_rec (mod_reg, fa.body.as_raw (), alias_id, params, self_var, pos)?;

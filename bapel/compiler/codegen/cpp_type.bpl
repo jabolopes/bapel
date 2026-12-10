@@ -549,7 +549,7 @@ pub fn print_template_params ['m: Region](
   let j: i64 = 0;
   for j < n {
     let tp: TypeParam 'm (IrType 'm) = non_reg.get j;
-    let bounds: stl::vector (IrType 'm) = tp.bounds;
+    let bounds: Vec 'm (IrType 'm) = tp.bounds;
     let bn: i64 = bounds.size ();
     let bi: i64 = 0;
     for bi < bn {

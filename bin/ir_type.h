@@ -141,7 +141,7 @@ inline IrType forall_vars(const std::vector<TypeParam>& params, IrType body) {
 }
 
 inline std::vector<TypeParam> get_free_type_vars(const IrType& typ) {
-  return ::ir_get_free_type_vars(const_cast<IrType*>(&typ));
+  return ::ir_get_free_type_vars(bapel::global_ctx().region, const_cast<IrType*>(&typ));
 }
 
 inline IrType quantify_type(IrType typ) {
