@@ -561,7 +561,7 @@ pub fn ir_type_equals ['m: Region](a: &IrType 'm, b: &IrType 'm) -> bool {
       forall_t fb =>
         fa.param.var == fb.param.var &&
         ir_kind_equals ['m] (&fa.param.kind, &fb.param.kind) &&
-        equals_type_rvec ['m] (&fa.param.bounds, &fb.param.bounds) &&
+        equals_type_vec ['m] (&fa.param.bounds, &fb.param.bounds) &&
         ir_type_equals ['m] (fa.body.as_raw (), fb.body.as_raw ()),
       _ => false
     },
@@ -594,7 +594,7 @@ pub fn ir_type_equals ['m: Region](a: &IrType 'm, b: &IrType 'm) -> bool {
       _ => false
     },
     tuple_t ta => match b.data {
-      tuple_t tb => equals_type_rvec ['m] (&ta, &tb),
+      tuple_t tb => equals_type_vec ['m] (&ta, &tb),
       _ => false
     },
     variant_t va => match b.data {
@@ -844,7 +844,7 @@ pub fn ir_type_to_string ['m: Region](t: &IrType 'm) -> stl::string {
   }
 }
 
-pub fn equals_type_rvec ['m: Region](a: &Vec 'm (IrType 'm), b: &Vec 'm (IrType 'm)) -> bool {
+pub fn equals_type_vec ['m: Region](a: &Vec 'm (IrType 'm), b: &Vec 'm (IrType 'm)) -> bool {
   let n: i64 = a.size ();
   if n != b.size () { return false; }
   let i: i64 = 0;
@@ -855,24 +855,6 @@ pub fn equals_type_rvec ['m: Region](a: &Vec 'm (IrType 'm), b: &Vec 'm (IrType 
     i <- i + 1;
   }
   true
-}
-
-pub fn equals_type_vec ['m: Region](a: &stl::vector (IrType 'm), b: &stl::vector (IrType 'm)) -> bool {
-  let n: i64 = a.size ();
-  if n != b.size () {
-    return false
-  }
-  let ok: bool = true;
-  let i: i64 = 0;
-  for i < n && ok {
-    let ea: IrType 'm = a.get i;
-    let eb: IrType 'm = b.get i;
-    if !(ir_type_equals ['m] (&ea, &eb)) {
-      ok <- false;
-    }
-    i <- i + 1;
-  }
-  ok
 }
 
 pub fn equals_named_type_vec ['m: Region](a: &Vec 'm (NamedType 'm (IrType 'm)), b: &Vec 'm (NamedType 'm (IrType 'm))) -> bool {
@@ -1175,7 +1157,7 @@ pub fn ir_named_type_equals ['m: Region](a: &NamedType 'm (IrType 'm), b: &Named
 pub fn ir_type_param_equals ['m: Region](a: &TypeParam 'm (IrType 'm), b: &TypeParam 'm (IrType 'm)) -> bool {
   a.var == b.var &&
   ir_kind_equals ['m] (&a.kind, &b.kind) &&
-  equals_type_rvec ['m] (&a.bounds, &b.bounds)
+  equals_type_vec ['m] (&a.bounds, &b.bounds)
 }
 
 pub fn ir_type_fields ['m: Region](t: &IrType 'm) -> Vec 'm (NamedType 'm (IrType 'm)) {

@@ -116,7 +116,7 @@ fn extract_region_ptr ['m: Region](t: &IrType 'm) -> (i64, stl::string, IrType '
     app_t outer => {
       let inner: &IrType 'm = outer.fun.as_raw ();
       let elem: IrType 'm = *(outer.arg.as_raw ());
-      // Single-arg region type: RegionString 'r
+      // Single-arg region type: String 'r
       match inner.data {
         name_t cn => {
           if cn.view () == "String" {
@@ -221,7 +221,7 @@ fn subtype_check_impl(
   }
 
   // Region-indexed subtyping (left <: right, i.e., left is actual/subtype, right is expected/supertype):
-  // - RegionPtr r T (1) / Slice r T (3) / RegionString r (5): covariant in r (outlives) and T
+  // - RegionPtr r T (1) / Slice r T (3) / String r (5): covariant in r (outlives) and T
   // - RegionMutPtr r T (2) downgrades to RegionPtr r T (1); MutSlice r T (4) downgrades to Slice r T (3)
   // - RegionMutPtr r T (2) and MutSlice r T (4) are invariant in r and T
   let lp: (i64, stl::string, IrType 'm) = extract_region_ptr (&left);
@@ -233,7 +233,7 @@ fn subtype_check_impl(
       (lp.0 == 5 && rp.0 == 5);
     if same_family {
       if rp.0 == 1 || rp.0 == 3 || rp.0 == 5 {
-        // Expected read-only (RegionPtr / Slice / RegionString).
+        // Expected read-only (RegionPtr / Slice / String).
         if !(ctx.region_outlives (&(lp.1), &(rp.1))) {
           let msg: stl::string = stl::string::from_view "region ";
           msg.append (lp.1.view ());
