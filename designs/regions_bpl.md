@@ -226,3 +226,14 @@ Global (Dynamic)                          // Entire `bpl` process
 5. ~~**Region variance / coercion (`'r1 : 'r2`):**~~ Resolved — extended `subtype_check_impl` (`ts/subtype.bpl`) and `try_join_region_types` (`ts/unify.bpl`) to support covariance and lattice joins for `RegionPtr`, `Slice` (including `MutSlice` downgrade), and `RegionString`, tested in `tests/testdata/in/region_lattice.in`.
 6. ~~**Migrate remaining IR/compiler STL collections:**~~ Resolved — made `Vec`, `Map`, and `StringBuilder` region-owned copyable handles, migrated all scratch `stl::map`s in `ts/`, `comp/`, and `codegen/` to `Map`, and migrated all vector fields in `IrType`, `IrTerm`, `IrDecl`, `IrSignature`, `IrFunction`, `IrTraitImpl`, and `ts/bind.bpl` to `Vec 'm` (zero `stl::vector` fields in IR AST/type/decl/function nodes).
 7. ~~**Refactor `inferencer.bpl`:**~~ Resolved — extracted `auto_deref_term`, `lookup_projection_field`, and `infer_projection` helpers from the `projection` match arm in `bapel/compiler/ts/inferencer.bpl`.
+
+---
+
+## 8. Future Ergonomics & Follow-Ups
+
+1. **Local `let` type inference:** Allow `let x = expr;` without repeating the full type annotation on every local binding.
+2. **Call-site type-argument inference:** Extend bidirectional inference so constructors like `Vec::mk mod_reg`, `Map::mk mod_reg`, `Optional::none ()`, and `Result::ok val` infer their type arguments from context.
+3. **Ambient region / scoped type aliases in `scope ['m: Region]`:** Allow a default region inside `scope` (or local `type` aliases) so nested region-indexed types like `Vec 'm (TypeParam 'm (IrType 'm))` can be written concisely.
+4. **Inferred `variant { tag = val }` types:** Infer the variant type from expected type (matching `struct { ... }`).
+5. **String literals as `String Global`:** Migrate string literals from `StringView` to `String Global` (`bapel::RegionString`), eliminating `stl::string::from_view "..."` boilerplate.
+6. **Drop `'r.MutPtr` wrappers around handle collections:** Now that `Vec`, `Map`, and `StringBuilder` are copyable region-owned handles, remove the extra `'r.MutPtr` indirection in `Context` and `CppPrinter`.
