@@ -477,7 +477,7 @@ pub fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
       print_type (p, m.body.as_raw ());
     },
     var_t v => {
-      let self_names: Map String String = p.mu_self_names;
+      let self_names: &RMap 'm String String = p.mu_self_names.as_raw ();
       let opt_s: Optional String = self_names.get (&v);
       if opt_s.has_value () {
         let s: String = opt_s.get_value ();

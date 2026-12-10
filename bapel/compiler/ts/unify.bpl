@@ -24,7 +24,7 @@ fn same_named_ids ['m: Region](a: &Vector (NamedType 'm (IrType 'm)), b: &Vector
 
 pub type UnificationState ['m: Region] = struct {
   mod_reg: RegionHandle 'm,
-  solutions: Map i64 (IrType 'm),
+  solutions: 'm.MutPtr (RMap 'm i64 (IrType 'm)),
   evar_gen: i64
 }
 
@@ -32,7 +32,7 @@ impl ['m: Region] UnificationState 'm {
   fn mk(mod_reg: RegionHandle 'm) -> UnificationState 'm {
     struct {
       mod_reg = mod_reg,
-      solutions = Map::mk [i64, IrType 'm] (),
+      solutions = mod_reg.alloc (RMap::mk ['m, i64, IrType 'm] mod_reg),
       evar_gen = 0
     }
   }
@@ -45,14 +45,20 @@ impl ['m: Region] UnificationState 'm {
 
   fn is_assigned(self: &Self, tvar: &IrType 'm) -> bool {
     match tvar.data {
-      exist_var_t id => self.solutions.contains (&id),
+      exist_var_t id => {
+        let m: &RMap 'm i64 (IrType 'm) = self.solutions.as_raw ();
+        m.contains (&id)
+      },
       _ => false
     }
   }
 
   fn is_unassigned(self: &Self, tvar: &IrType 'm) -> bool {
     match tvar.data {
-      exist_var_t id => !(self.solutions.contains (&id)),
+      exist_var_t id => {
+        let m: &RMap 'm i64 (IrType 'm) = self.solutions.as_raw ();
+        !(m.contains (&id))
+      },
       _ => false
     }
   }
@@ -60,14 +66,15 @@ impl ['m: Region] UnificationState 'm {
   fn get_solution(self: &Self, evar: &IrType 'm) -> IrType 'm {
     match evar.data {
       exist_var_t id => {
-        let opt: Optional (IrType 'm) = self.solutions.get (&id);
+        let m: &RMap 'm i64 (IrType 'm) = self.solutions.as_raw ();
+        let opt: Optional (IrType 'm) = m.get (&id);
         if !(opt.has_value ()) {
           return *evar;
         }
         let sol: IrType 'm = opt.get_value ();
         if self.is_assigned (&sol) {
           let final_sol: IrType 'm = self.get_solution (&sol);
-          self.solutions.insert (id, final_sol);
+          m.insert (id, final_sol);
           return final_sol;
         }
         sol
@@ -90,7 +97,9 @@ impl ['m: Region] UnificationState 'm {
   fn solve_evar(self: &Self, evar: &IrType 'm, typ: IrType 'm) -> () {
     match evar.data {
       exist_var_t id => {
-        self.solutions.insert (id, typ);
+        let m: &RMap 'm i64 (IrType 'm) = self.solutions.as_raw ();
+        m.insert (id, typ);
+        ()
       },
       _ => ()
     }

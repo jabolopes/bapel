@@ -24,7 +24,8 @@ inline bool print_module_to_file(const ir::IrTypedModule& mod, ::PrinterMode mod
   std::ofstream f(filename);
   if (!f.is_open()) return false;
   ir::IrTypedModule mod_copy = mod;
-  f << ::print_module_to_string(bapel::global_ctx().region, &mod_copy, mode);
+  bapel::ArenaRegion cg_arena(bapel::global_ctx().region->alloc);
+  f << ::print_module_to_string(&cg_arena.region, &mod_copy, mode);
   f.close();
   format_file(filename);
   return true;

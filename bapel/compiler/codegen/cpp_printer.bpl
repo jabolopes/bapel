@@ -16,7 +16,7 @@ pub type CppPrinter ['m: Region] = struct {
   auto_type: bool,
   last_term: bool,
   var_destination: String,
-  mu_self_names: Map String String,
+  mu_self_names: 'm.MutPtr (RMap 'm String String),
   in_variant_base: bool,
   mod: &IrTypedModule 'm
 }
@@ -184,7 +184,7 @@ impl ['m: Region] CppPrinter 'm {
       auto_type = false,
       last_term = false,
       var_destination = String::from_view "",
-      mu_self_names = Map::mk [String, String] (),
+      mu_self_names = mod_reg.alloc (RMap::mk ['m, String, String] mod_reg),
       in_variant_base = false,
       mod = mod
     }

@@ -273,6 +273,7 @@ class Map {
   }
 
   bool contains(const K& key) const { return map_.find(key) != map_.end(); }
+  bool remove(const K& key) { return map_.erase(key) > 0; }
 
   // Follows Section 6 (container invalidation invariant): returns a copy rather
   // than a raw pointer into an evictable/rehashable bucket.
@@ -508,6 +509,7 @@ using RMap = bapel::Map<K, V>;
 // @bpl: pub RMap::mk: forall ['r: Region, 'k, 'v] RegionHandle 'r -> RMap 'r 'k 'v
 // @bpl: pub RMap::insert: forall ['r: Region, 'k, 'v] (Ptr (RMap 'r 'k 'v), 'k, 'v) -> bool
 // @bpl: pub RMap::contains: forall ['r: Region, 'k, 'v] (Ptr (RMap 'r 'k 'v), Ptr 'k) -> bool
+// @bpl: pub RMap::remove: forall ['r: Region, 'k, 'v] (Ptr (RMap 'r 'k 'v), Ptr 'k) -> bool
 // @bpl: pub RMap::get: forall ['r: Region, 'k, 'v] (Ptr (RMap 'r 'k 'v), Ptr 'k) -> Optional 'v
 // @bpl: pub RMap::size: forall ['r: Region, 'k, 'v] Ptr (RMap 'r 'k 'v) -> i64
 namespace inherents {
@@ -520,6 +522,8 @@ struct RMap {
   static inline bool insert(::RMap<K, V>* m, K k, V v) { return m->insert(std::move(k), std::move(v)); }
   template <typename K, typename V>
   static inline bool contains(::RMap<K, V>* m, K* k) { return m->contains(*k); }
+  template <typename K, typename V>
+  static inline bool remove(::RMap<K, V>* m, K* k) { return m->remove(*k); }
   template <typename K, typename V>
   static inline std::optional<V> get(::RMap<K, V>* m, K* k) { return m->get_copy(*k); }
   template <typename K, typename V>

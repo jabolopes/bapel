@@ -103,19 +103,17 @@ pub fn print_alias_decl ['m: Region](p: &CppPrinter 'm, id: &String, typ: &IrTyp
         }
         self_name.append ">";
       }
-      let cur_map: Map String String = p.mu_self_names;
+      let cur_map: &RMap 'm String String = p.mu_self_names.as_raw ();
       let prev: Optional String = cur_map.get (&(m.var));
       cur_map.insert (m.var, self_name);
-      p.mu_self_names <- cur_map;
       print_alias_decl (p, id, m.body.as_raw (), tvars);
-      let restore_map: Map String String = p.mu_self_names;
       if prev.has_value () {
-        restore_map.insert (m.var, prev.get_value ());
+        cur_map.insert (m.var, prev.get_value ());
+        ()
       } else {
-        restore_map.remove (&(m.var));
+        cur_map.remove (&(m.var));
         ()
       }
-      p.mu_self_names <- restore_map;
     },
     name_t _ => {
       p.write "using ";

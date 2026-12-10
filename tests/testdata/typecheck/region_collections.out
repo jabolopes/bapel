@@ -86,6 +86,7 @@ importDecls {
   /* bapel.region:1 */ pub RMap::get: forall ['r, 'k, 'v] (Ptr (RMap 'r 'k 'v), Ptr 'k) -> Optional 'v
   /* bapel.region:1 */ pub RMap::insert: forall ['r, 'k, 'v] (Ptr (RMap 'r 'k 'v), 'k, 'v) -> bool
   /* bapel.region:1 */ pub RMap::mk: forall ['r, 'k, 'v] RegionHandle 'r -> RMap 'r 'k 'v
+  /* bapel.region:1 */ pub RMap::remove: forall ['r, 'k, 'v] (Ptr (RMap 'r 'k 'v), Ptr 'k) -> bool
   /* bapel.region:1 */ pub RMap::size: forall ['r, 'k, 'v] Ptr (RMap 'r 'k 'v) -> i64
   /* bapel.region:1 */ pub RVec::get: forall ['r, 'a] (Ptr (RVec 'r 'a), i64) -> 'a
   /* bapel.region:1 */ pub RVec::mk: forall ['r, 'a] RegionHandle 'r -> RVec 'r 'a
