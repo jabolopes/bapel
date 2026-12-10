@@ -525,13 +525,13 @@ fn rewrite_decl_for_anonym(
       let mi: i64 = 0;
       for mi < mn {
         let m: IrSignature 'm = td_methods.get mi;
-        let new_args: stl::vector (FunctionArg 'm) = stl::vector::mk [FunctionArg 'm] ();
-        let m_args: stl::vector (FunctionArg 'm) = m.args;
+        let new_args: Vec 'm (FunctionArg 'm) = Vec::mk ['m, FunctionArg 'm] mod_reg;
+        let m_args: Vec 'm (FunctionArg 'm) = m.args;
         let an: i64 = m_args.size ();
         let ai: i64 = 0;
         for ai < an {
           let a: FunctionArg 'm = m_args.get ai;
-          new_args.push_back (struct {
+          new_args.push (struct {
             id = a.id,
             typ = record_anonymous_types (mod_reg, &(a.typ), d.export_flag, anonymous_types, empty_mu, &(stl::set::mk [stl::string] ()))
           });
@@ -575,13 +575,13 @@ pub fn record_anonymous_types_from_module(mod_in: &IrTypedModule 'm) -> IrTypedM
   let fi: i64 = 0;
   for fi < fn_len {
     let f: IrFunction 'm = mod_functions.get fi;
-    let new_args: stl::vector (FunctionArg 'm) = stl::vector::mk [FunctionArg 'm] ();
-    let f_args: stl::vector (FunctionArg 'm) = f.args;
+    let new_args: Vec 'm (FunctionArg 'm) = Vec::mk ['m, FunctionArg 'm] mod_reg;
+    let f_args: Vec 'm (FunctionArg 'm) = f.args;
     let an: i64 = f_args.size ();
     let ai: i64 = 0;
     for ai < an {
       let a: FunctionArg 'm = f_args.get ai;
-      new_args.push_back (struct {
+      new_args.push (struct {
         id = a.id,
         typ = record_anonymous_types (mod_reg, &(a.typ), f.export_flag, &anonymous_types, &empty_mu, &(stl::set::mk [stl::string] ()))
       });
@@ -612,13 +612,13 @@ pub fn record_anonymous_types_from_module(mod_in: &IrTypedModule 'm) -> IrTypedM
     let mi: i64 = 0;
     for mi < mn {
       let m: IrFunction 'm = ti_methods.get mi;
-      let new_args: stl::vector (FunctionArg 'm) = stl::vector::mk [FunctionArg 'm] ();
-      let m_args: stl::vector (FunctionArg 'm) = m.args;
+      let new_args: Vec 'm (FunctionArg 'm) = Vec::mk ['m, FunctionArg 'm] mod_reg;
+      let m_args: Vec 'm (FunctionArg 'm) = m.args;
       let an: i64 = m_args.size ();
       let ai: i64 = 0;
       for ai < an {
         let a: FunctionArg 'm = m_args.get ai;
-        new_args.push_back (struct {
+        new_args.push (struct {
           id = a.id,
           typ = record_anonymous_types (mod_reg, &(a.typ), m.export_flag, &anonymous_types, &empty_mu, &(stl::set::mk [stl::string] ()))
         });

@@ -311,8 +311,8 @@ fn typecheck_term_impl(
         return Result::err [Context 'm 'r, stl::string] (stl::string::from_view "expected lambda argument to have kind *");
       }
       let empty_tps: stl::vector (TypeParam 'm (IrType 'm)) = stl::vector::mk [TypeParam 'm (IrType 'm)] ();
-      let args: stl::vector (FunctionArg 'm) = stl::vector::mk [FunctionArg 'm] ();
-      args.push_back c.arg;
+      let args: Vec 'm (FunctionArg 'm) = Vec::mk ['m, FunctionArg 'm] ctx.mod_reg;
+      args.push c.arg;
       let fn_ctx: Context 'm 'r = ctx.enter_function (&empty_tps, &args);
 
       let body_ptr: &IrTerm 'm = c.body.as_raw ();
@@ -583,7 +583,7 @@ fn typecheck_term_impl(
     type_abs c => {
       let tps: stl::vector (TypeParam 'm (IrType 'm)) = stl::vector::mk [TypeParam 'm (IrType 'm)] ();
       tps.push_back c.param;
-      let empty_args: stl::vector (FunctionArg 'm) = stl::vector::mk [FunctionArg 'm] ();
+      let empty_args: Vec 'm (FunctionArg 'm) = Vec::empty ['m, FunctionArg 'm] ();
       let abs_ctx: Context 'm 'r = ctx.enter_function (&tps, &empty_args);
       let body_ptr: &IrTerm 'm = c.body.as_raw ();
       typecheck_term_res (&abs_ctx, expect_returns, body_ptr)?;

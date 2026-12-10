@@ -36,16 +36,16 @@ fn sub_type_params ['m: Region](mod_reg: RegionHandle 'm,
 }
 
 fn sub_args ['m: Region](mod_reg: RegionHandle 'm, 
-  args: &stl::vector (FunctionArg 'm),
+  args: &Vec 'm (FunctionArg 'm),
   source: &IrType 'm,
   target: &IrType 'm
-) -> stl::vector (FunctionArg 'm) {
-  let out: stl::vector (FunctionArg 'm) = stl::vector::mk [FunctionArg 'm] ();
+) -> Vec 'm (FunctionArg 'm) {
+  let out: Vec 'm (FunctionArg 'm) = Vec::mk ['m, FunctionArg 'm] mod_reg;
   let n: i64 = args.size ();
   let i: i64 = 0;
   for i < n {
     let a: FunctionArg 'm = args.get i;
-    out.push_back (struct {
+    out.push (struct {
       id = a.id,
       typ = ir_substitute_type (mod_reg, &a.typ, source, target)
     });
@@ -57,7 +57,7 @@ fn sub_args ['m: Region](mod_reg: RegionHandle 'm,
 pub fn comp_substitute_self_in_function ['m: Region](mod_reg: RegionHandle 'm, fn_: &IrFunction 'm, self_type: &IrType 'm) -> IrFunction 'm {
   let self_name: IrType 'm = IrType::new_name (stl::string::from_view "Self");
   let new_tps: stl::vector (TypeParam 'm (IrType 'm)) = sub_type_params (mod_reg, &fn_.type_params, &self_name, self_type);
-  let new_args: stl::vector (FunctionArg 'm) = sub_args (mod_reg, &fn_.args, &self_name, self_type);
+  let new_args: Vec 'm (FunctionArg 'm) = sub_args (mod_reg, &fn_.args, &self_name, self_type);
   let new_ret: IrType 'm = ir_substitute_type (mod_reg, &fn_.ret_type, &self_name, self_type);
   let new_body: IrTerm 'm = ir_substitute_type_in_term (mod_reg, &fn_.body, &self_name, self_type);
   struct {
@@ -193,7 +193,7 @@ pub fn comp_synthesize_variant_constructors ['m: Region](mod_reg: RegionHandle '
               let tag: NamedType 'm (IrType 'm) = tags.get tag_i;
               let tag_typ: IrType 'm = *(tag.typ.as_raw ());
               if !is_anon_struct_type (&tag_typ) && !has_method_name (&new_methods, &tag.id) {
-                let args: stl::vector (FunctionArg 'm) = stl::vector::mk [FunctionArg 'm] ();
+                let args: Vec 'm (FunctionArg 'm) = Vec::mk ['m, FunctionArg 'm] mod_reg;
                 let val_term: IrTerm 'm = match tag_typ.data {
                   tuple_t elems => {
                     let tuple_vars: Vec 'm (IrTerm 'm) = Vec::mk ['m, IrTerm 'm] mod_reg;
@@ -203,7 +203,7 @@ pub fn comp_synthesize_variant_constructors ['m: Region](mod_reg: RegionHandle '
                       let vname: stl::string = stl::string::from_view "v";
                       let idx_s: stl::string = i64_to_string ei;
                       vname.append (idx_s.view ());
-                      args.push_back (struct { id = vname, typ = elems.get ei });
+                      args.push (struct { id = vname, typ = elems.get ei });
                       tuple_vars.push (IrTerm::new_var vname);
                       ei <- ei + 1;
                     }
@@ -211,7 +211,7 @@ pub fn comp_synthesize_variant_constructors ['m: Region](mod_reg: RegionHandle '
                   },
                   _ => {
                     let val_name: stl::string = stl::string::from_view "val";
-                    args.push_back (struct { id = val_name, typ = tag_typ });
+                    args.push (struct { id = val_name, typ = tag_typ });
                     IrTerm::new_var val_name
                   }
                 };
@@ -335,7 +335,7 @@ pub fn comp_synthesize_query_variant_constructors ['m: Region](mod_reg: RegionHa
                 let tag: NamedType 'm (IrType 'm) = tags.get tag_i;
                 let tag_typ: IrType 'm = *(tag.typ.as_raw ());
                 if !is_anon_struct_type (&tag_typ) && !has_sig_name (&new_sigs, &tag.id) {
-                  let args: stl::vector (FunctionArg 'm) = stl::vector::mk [FunctionArg 'm] ();
+                  let args: Vec 'm (FunctionArg 'm) = Vec::mk ['m, FunctionArg 'm] mod_reg;
                   match tag_typ.data {
                     tuple_t elems => {
                       let en: i64 = elems.size ();
@@ -344,12 +344,13 @@ pub fn comp_synthesize_query_variant_constructors ['m: Region](mod_reg: RegionHa
                         let vname: stl::string = stl::string::from_view "v";
                         let idx_s: stl::string = i64_to_string ei;
                         vname.append (idx_s.view ());
-                        args.push_back (struct { id = vname, typ = elems.get ei });
+                        args.push (struct { id = vname, typ = elems.get ei });
                         ei <- ei + 1;
                       }
                     },
                     _ => {
-                      args.push_back (struct { id = stl::string::from_view "val", typ = tag_typ });
+                      args.push (struct { id = stl::string::from_view "val", typ = tag_typ });
+                      ()
                     }
                   }
                   let sig: IrSignature 'm = struct {

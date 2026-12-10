@@ -17,8 +17,10 @@ inline IrFunction new_function(
     std::vector<FunctionArg> args,
     IrType ret_type,
     IrTerm body) {
+  bapel::Vec<FunctionArg> av(bapel::global_ctx().region);
+  for (auto& a : args) av.push(std::move(a));
   return ::inherents::IrFunction::new_fn(
-      export_flag, std::move(id), std::move(type_params), std::move(args), std::move(ret_type), std::move(body));
+      export_flag, std::move(id), std::move(type_params), av, std::move(ret_type), std::move(body));
 }
 
 } // namespace ir

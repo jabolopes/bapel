@@ -393,7 +393,7 @@ pub fn print_function_signature ['m: Region](p: &CppPrinter 'm, f: &IrFunction '
   p.write " ";
   p.write_str (&base_id);
   p.write "(";
-  let args: stl::vector (FunctionArg 'm) = f.args;
+  let args: Vec 'm (FunctionArg 'm) = f.args;
   let n: i64 = args.size ();
   let i: i64 = 0;
   for i < n {
@@ -469,7 +469,7 @@ pub fn print_function_full ['m: Region](p: &CppPrinter 'm, f: &IrFunction 'm) ->
   p.write " ";
   p.write_str (&base_id);
   p.write "(";
-  let args: stl::vector (FunctionArg 'm) = f.args;
+  let args: Vec 'm (FunctionArg 'm) = f.args;
   let n: i64 = args.size ();
   let i: i64 = 0;
   for i < n {
@@ -501,7 +501,7 @@ fn print_impl_methods ['m: Region](p: &CppPrinter 'm, methods: &Vec 'm (IrFuncti
     p.write " ";
     p.write_str (&(m.id));
     p.write "(";
-    let margs: stl::vector (FunctionArg 'm) = m.args;
+    let margs: Vec 'm (FunctionArg 'm) = m.args;
     let an: i64 = margs.size ();
     let ai: i64 = 0;
     for ai < an {

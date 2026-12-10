@@ -9,7 +9,7 @@ imports {
 pub type IrFunction ['m: Region] = struct {
   id: stl::string,
   type_params: stl::vector (TypeParam 'm (IrType 'm)),
-  args: stl::vector (FunctionArg 'm),
+  args: Vec 'm (FunctionArg 'm),
   ret_type: IrType 'm,
   body: IrTerm 'm,
   export_flag: bool,
@@ -19,7 +19,7 @@ pub type IrFunction ['m: Region] = struct {
 pub type IrSignature ['m: Region] = struct {
   id: stl::string,
   type_params: stl::vector (TypeParam 'm (IrType 'm)),
-  args: stl::vector (FunctionArg 'm),
+  args: Vec 'm (FunctionArg 'm),
   ret_type: IrType 'm
 }
 
@@ -284,7 +284,7 @@ impl ['m: Region] IrFunction 'm {
     export_flag: bool,
     id: stl::string,
     type_params: stl::vector (TypeParam 'm (IrType 'm)),
-    args: stl::vector (FunctionArg 'm),
+    args: Vec 'm (FunctionArg 'm),
     ret_type: IrType 'm,
     body: IrTerm 'm
   ) -> IrFunction 'm {
