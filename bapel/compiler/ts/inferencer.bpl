@@ -8,7 +8,7 @@ imports {
 }
 
 
-fn find_struct_field_by_label ['m: Region](fields: &stl::vector (NamedType 'm (IrType 'm)), label: &stl::string) -> Optional (IrType 'm) {
+fn find_struct_field_by_label ['m: Region](fields: &Vec 'm (NamedType 'm (IrType 'm)), label: &stl::string) -> Optional (IrType 'm) {
   let n: i64 = fields.size ();
   let i: i64 = 0;
   for i < n {
@@ -29,7 +29,7 @@ fn find_struct_field_by_label ['m: Region](fields: &stl::vector (NamedType 'm (I
   Optional::none ()
 }
 
-fn find_tuple_elem_by_label ['m: Region](elems: &stl::vector (IrType 'm), label: &stl::string) -> Optional (IrType 'm) {
+fn find_tuple_elem_by_label ['m: Region](elems: &Vec 'm (IrType 'm), label: &stl::string) -> Optional (IrType 'm) {
   let opt_idx: Optional i64 = parse_i64 (label.view ());
   if opt_idx.has_value () {
     let idx: i64 = opt_idx.get_value ();
@@ -40,7 +40,7 @@ fn find_tuple_elem_by_label ['m: Region](elems: &stl::vector (IrType 'm), label:
   Optional::none ()
 }
 
-fn find_variant_tag_by_label ['m: Region](tags: &stl::vector (NamedType 'm (IrType 'm)), label: &stl::string) -> Optional (IrType 'm) {
+fn find_variant_tag_by_label ['m: Region](tags: &Vec 'm (NamedType 'm (IrType 'm)), label: &stl::string) -> Optional (IrType 'm) {
   let n: i64 = tags.size ();
   let i: i64 = 0;
   for i < n {
@@ -1005,7 +1005,7 @@ fn infer_term_impl(
         }
       }
       let new_vals: stl::vector (LabelValue 'm (IrTerm 'm)) = stl::vector::mk [LabelValue 'm (IrTerm 'm)] ();
-      let result_fields: stl::vector (NamedType 'm (IrType 'm)) = stl::vector::mk [NamedType 'm (IrType 'm)] ();
+      let result_fields: Vec 'm (NamedType 'm (IrType 'm)) = Vec::mk ['m, NamedType 'm (IrType 'm)] ctx.mod_reg;
       let n: i64 = values.size ();
       let i: i64 = 0;
       for i < n {
@@ -1024,7 +1024,7 @@ fn infer_term_impl(
         let vt: IrTerm 'm = rv.0;
         new_vals.push_back (struct { label = lv.label, value = ctx.mod_reg.alloc vt });
         let ftyp: IrType 'm = if vt.typ.has_value () { vt.typ.get_value () } else { IrType::new_unit () };
-        result_fields.push_back (struct { id = lv.label, typ = ctx.mod_reg.alloc ftyp });
+        result_fields.push (struct { id = lv.label, typ = ctx.mod_reg.alloc ftyp });
         i <- i + 1;
       }
       let final_t: IrType 'm = if struct_type.has_value () {
@@ -1038,7 +1038,7 @@ fn infer_term_impl(
     },
     tuple_t elems => {
       let tuple_type: Optional (IrType 'm) = none_t;
-      let tuple_elems: stl::vector (IrType 'm) = stl::vector::mk [IrType 'm] ();
+      let tuple_elems: Vec 'm (IrType 'm) = Vec::empty ['m, IrType 'm] ();
       if expect_type.has_value () {
         let et: IrType 'm = expect_type.get_value ();
         let red: IrType 'm = reduce_and_predicate_type (ctx, &et);
@@ -1051,7 +1051,7 @@ fn infer_term_impl(
         }
       }
       let new_elems: stl::vector (IrTerm 'm) = stl::vector::mk [IrTerm 'm] ();
-      let result_elems: stl::vector (IrType 'm) = stl::vector::mk [IrType 'm] ();
+      let result_elems: Vec 'm (IrType 'm) = Vec::mk ['m, IrType 'm] ctx.mod_reg;
       let n: i64 = elems.size ();
       let tn: i64 = tuple_elems.size ();
       let i: i64 = 0;
@@ -1066,7 +1066,7 @@ fn infer_term_impl(
         let et: IrTerm 'm = re.0;
         new_elems.push_back et;
         let etyp: IrType 'm = if et.typ.has_value () { et.typ.get_value () } else { IrType::new_unit () };
-        result_elems.push_back etyp;
+        result_elems.push etyp;
         i <- i + 1;
       }
       let final_t: IrType 'm = IrType::new_tuple result_elems;
@@ -1111,12 +1111,12 @@ fn infer_term_impl(
 }
 
 pub fn infer_function(ctx: &Context 'm 'r, f: &IrFunction 'm) -> (Optional stl::string, IrFunction 'm, Context 'm 'r) {
-  let arg_types: stl::vector (IrType 'm) = stl::vector::mk [IrType 'm] ();
+  let arg_types: Vec 'm (IrType 'm) = Vec::mk ['m, IrType 'm] ctx.mod_reg;
   let an: i64 = f.args.size ();
   let ai: i64 = 0;
   for ai < an {
     let a: FunctionArg 'm = f.args.get ai;
-    arg_types.push_back a.typ;
+    arg_types.push a.typ;
     ai <- ai + 1;
   }
   let arg_t: IrType 'm = if an == 1 {

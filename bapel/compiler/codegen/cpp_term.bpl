@@ -514,7 +514,7 @@ pub fn print_match_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () 
   }
 }
 
-fn find_field_name ['m: Region](fields: &stl::vector (NamedType 'm (IrType 'm)), label: &stl::string) -> stl::string {
+fn find_field_name ['m: Region](fields: &Vec 'm (NamedType 'm (IrType 'm)), label: &stl::string) -> stl::string {
   let n: i64 = fields.size ();
   let i: i64 = 0;
   let found: stl::string = stl::string::from_view "";
@@ -538,7 +538,7 @@ fn find_field_name ['m: Region](fields: &stl::vector (NamedType 'm (IrType 'm)),
   found
 }
 
-fn find_tag_index ['m: Region](tags: &stl::vector (NamedType 'm (IrType 'm)), label: &stl::string) -> i64 {
+fn find_tag_index ['m: Region](tags: &Vec 'm (NamedType 'm (IrType 'm)), label: &stl::string) -> i64 {
   let n: i64 = tags.size ();
   let i: i64 = 0;
   let found: i64 = 0 - 1;

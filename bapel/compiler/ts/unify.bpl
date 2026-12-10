@@ -8,7 +8,7 @@ imports {
 }
 
 
-fn same_named_ids ['m: Region](a: &stl::vector (NamedType 'm (IrType 'm)), b: &stl::vector (NamedType 'm (IrType 'm))) -> bool {
+fn same_named_ids ['m: Region](a: &Vec 'm (NamedType 'm (IrType 'm)), b: &Vec 'm (NamedType 'm (IrType 'm))) -> bool {
   let n: i64 = a.size ();
   if n != b.size () { return false; }
   let i: i64 = 0;
@@ -141,34 +141,34 @@ impl ['m: Region] UnificationState 'm {
         self.solve_type (m.body.as_raw ())
       ),
       struct_t fields => {
-        let nf: stl::vector (NamedType 'm (IrType 'm)) = stl::vector::mk [NamedType 'm (IrType 'm)] ();
+        let nf: Vec 'm (NamedType 'm (IrType 'm)) = Vec::mk ['m, NamedType 'm (IrType 'm)] self.mod_reg;
         let n: i64 = fields.size ();
         let i: i64 = 0;
         for i < n {
           let f: NamedType 'm (IrType 'm) = fields.get i;
-          nf.push_back (struct { id = f.id, typ = self.mod_reg.alloc (self.solve_type (f.typ.as_raw ())) });
+          nf.push (struct { id = f.id, typ = self.mod_reg.alloc (self.solve_type (f.typ.as_raw ())) });
           i <- i + 1;
         }
         IrType::new_struct nf
       },
       tuple_t elems => {
-        let ne: stl::vector (IrType 'm) = stl::vector::mk [IrType 'm] ();
+        let ne: Vec 'm (IrType 'm) = Vec::mk ['m, IrType 'm] self.mod_reg;
         let n: i64 = elems.size ();
         let i: i64 = 0;
         for i < n {
           let e: IrType 'm = elems.get i;
-          ne.push_back (self.solve_type (&e));
+          ne.push (self.solve_type (&e));
           i <- i + 1;
         }
         IrType::new_tuple ne
       },
       variant_t tags => {
-        let nt: stl::vector (NamedType 'm (IrType 'm)) = stl::vector::mk [NamedType 'm (IrType 'm)] ();
+        let nt: Vec 'm (NamedType 'm (IrType 'm)) = Vec::mk ['m, NamedType 'm (IrType 'm)] self.mod_reg;
         let n: i64 = tags.size ();
         let i: i64 = 0;
         for i < n {
           let tag: NamedType 'm (IrType 'm) = tags.get i;
-          nt.push_back (struct { id = tag.id, typ = self.mod_reg.alloc (self.solve_type (tag.typ.as_raw ())) });
+          nt.push (struct { id = tag.id, typ = self.mod_reg.alloc (self.solve_type (tag.typ.as_raw ())) });
           i <- i + 1;
         }
         IrType::new_variant nt

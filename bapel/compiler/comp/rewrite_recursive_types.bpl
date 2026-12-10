@@ -142,13 +142,13 @@ fn rewrite_type_self_rec(
       Result::ok [IrType 'm, stl::string] res
     },
     struct_t fields => {
-      let new_fields: stl::vector (NamedType 'm (IrType 'm)) = stl::vector::mk [NamedType 'm (IrType 'm)] ();
+      let new_fields: Vec 'm (NamedType 'm (IrType 'm)) = Vec::mk ['m, NamedType 'm (IrType 'm)] mod_reg;
       let n: i64 = fields.size ();
       let i: i64 = 0;
       for i < n {
         let f: NamedType 'm (IrType 'm) = fields.get i;
         let rf: IrType 'm = rewrite_type_self_rec (mod_reg, f.typ.as_raw (), alias_id, params, self_var, pos)?;
-        new_fields.push_back (struct { id = f.id, typ = mod_reg.alloc rf });
+        new_fields.push (struct { id = f.id, typ = mod_reg.alloc rf });
         i <- i + 1;
       }
       let res: IrType 'm = IrType::new_struct new_fields;
@@ -156,12 +156,12 @@ fn rewrite_type_self_rec(
       Result::ok [IrType 'm, stl::string] res
     },
     tuple_t elems => {
-      let new_elems: stl::vector (IrType 'm) = stl::vector::mk [IrType 'm] ();
+      let new_elems: Vec 'm (IrType 'm) = Vec::mk ['m, IrType 'm] mod_reg;
       let n: i64 = elems.size ();
       let i: i64 = 0;
       for i < n {
         let e: IrType 'm = elems.get i;
-        new_elems.push_back (rewrite_type_self_rec (mod_reg, &e, alias_id, params, self_var, pos)?);
+        new_elems.push (rewrite_type_self_rec (mod_reg, &e, alias_id, params, self_var, pos)?);
         i <- i + 1;
       }
       let res: IrType 'm = IrType::new_tuple new_elems;
@@ -169,13 +169,13 @@ fn rewrite_type_self_rec(
       Result::ok [IrType 'm, stl::string] res
     },
     variant_t tags => {
-      let new_tags: stl::vector (NamedType 'm (IrType 'm)) = stl::vector::mk [NamedType 'm (IrType 'm)] ();
+      let new_tags: Vec 'm (NamedType 'm (IrType 'm)) = Vec::mk ['m, NamedType 'm (IrType 'm)] mod_reg;
       let n: i64 = tags.size ();
       let i: i64 = 0;
       for i < n {
         let tag: NamedType 'm (IrType 'm) = tags.get i;
         let rt: IrType 'm = rewrite_type_self_rec (mod_reg, tag.typ.as_raw (), alias_id, params, self_var, pos)?;
-        new_tags.push_back (struct { id = tag.id, typ = mod_reg.alloc rt });
+        new_tags.push (struct { id = tag.id, typ = mod_reg.alloc rt });
         i <- i + 1;
       }
       let res: IrType 'm = IrType::new_variant new_tags;

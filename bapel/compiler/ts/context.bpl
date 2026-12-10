@@ -680,12 +680,12 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
         let mi: i64 = 0;
         for mi < mn {
           let m: IrSignature 'm = td.methods.get mi;
-          let args: stl::vector (IrType 'm) = stl::vector::mk [IrType 'm] ();
+          let args: Vec 'm (IrType 'm) = Vec::mk ['m, IrType 'm] self.mod_reg;
           let an: i64 = m.args.size ();
           let ai: i64 = 0;
           for ai < an {
             let a: FunctionArg 'm = m.args.get ai;
-            args.push_back a.typ;
+            args.push a.typ;
             ai <- ai + 1;
           }
           let arg_t: IrType 'm = if an == 1 { args.get 0 } else { IrType::new_tuple args };
@@ -731,12 +731,12 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
             let mname: stl::string = stl::string::from_view (bn.view ());
             mname.append "::";
             mname.append (m.id.view ());
-            let args: stl::vector (IrType 'm) = stl::vector::mk [IrType 'm] ();
+            let args: Vec 'm (IrType 'm) = Vec::mk ['m, IrType 'm] self.mod_reg;
             let an: i64 = m.args.size ();
             let ai: i64 = 0;
             for ai < an {
               let a: FunctionArg 'm = m.args.get ai;
-              args.push_back a.typ;
+              args.push a.typ;
               ai <- ai + 1;
             }
             let arg_t: IrType 'm = if an == 1 { args.get 0 } else { IrType::new_tuple args };

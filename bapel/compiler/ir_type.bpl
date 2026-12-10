@@ -46,9 +46,9 @@ pub type IrTypeData ['m: Region, 't] = variant {
     body: 'm.MutPtr 't
   },
   name_t stl::string,
-  struct_t stl::vector (NamedType 'm 't),
-  tuple_t stl::vector 't,
-  variant_t stl::vector (NamedType 'm 't),
+  struct_t Vec 'm (NamedType 'm 't),
+  tuple_t Vec 'm 't,
+  variant_t Vec 'm (NamedType 'm 't),
   var_t stl::string
 }
 
@@ -103,19 +103,19 @@ impl ['m: Region] IrType 'm {
     )
   }
 
-  fn new_tuple(elems: stl::vector (IrType 'm)) -> IrType 'm {
+  fn new_tuple(elems: Vec 'm (IrType 'm)) -> IrType 'm {
     IrType::mk (variant { (IrTypeData 'm (IrType 'm)) tuple_t = elems }, Pos::empty ())
   }
 
   fn new_unit() -> IrType 'm {
-    IrType::new_tuple (stl::vector::mk [IrType 'm] ())
+    IrType::new_tuple (Vec::empty ['m, IrType 'm] ())
   }
 
-  fn new_struct(fields: stl::vector (NamedType 'm (IrType 'm))) -> IrType 'm {
+  fn new_struct(fields: Vec 'm (NamedType 'm (IrType 'm))) -> IrType 'm {
     IrType::mk (variant { (IrTypeData 'm (IrType 'm)) struct_t = fields }, Pos::empty ())
   }
 
-  fn new_variant(tags: stl::vector (NamedType 'm (IrType 'm))) -> IrType 'm {
+  fn new_variant(tags: Vec 'm (NamedType 'm (IrType 'm))) -> IrType 'm {
     IrType::mk (variant { (IrTypeData 'm (IrType 'm)) variant_t = tags }, Pos::empty ())
   }
 
@@ -433,12 +433,12 @@ impl ['m: Region] IrType 'm {
         IrType::new_mu ['m] (reg, m.var, m.kind, IrType::substitute_var (m.body.as_raw (), reg, var_name, target))
       },
       struct_t fields => {
-        let new_fields: stl::vector (NamedType 'm (IrType 'm)) = stl::vector::mk [NamedType 'm (IrType 'm)] ();
+        let new_fields: Vec 'm (NamedType 'm (IrType 'm)) = Vec::mk ['m, NamedType 'm (IrType 'm)] reg;
         let n: i64 = fields.size ();
         let i: i64 = 0;
         for i < n {
           let f: NamedType 'm (IrType 'm) = fields.get i;
-          new_fields.push_back (struct {
+          new_fields.push (struct {
             id = f.id,
             typ = reg.alloc (IrType::substitute_var ['m] (f.typ.as_raw (), reg, var_name, target))
           });
@@ -447,23 +447,23 @@ impl ['m: Region] IrType 'm {
         IrType::new_struct new_fields
       },
       tuple_t elems => {
-        let new_elems: stl::vector (IrType 'm) = stl::vector::mk [IrType 'm] ();
+        let new_elems: Vec 'm (IrType 'm) = Vec::mk ['m, IrType 'm] reg;
         let n: i64 = elems.size ();
         let i: i64 = 0;
         for i < n {
           let e: IrType 'm = elems.get i;
-          new_elems.push_back (IrType::substitute_var (&e, reg, var_name, target));
+          new_elems.push (IrType::substitute_var (&e, reg, var_name, target));
           i <- i + 1;
         }
         IrType::new_tuple new_elems
       },
       variant_t tags => {
-        let new_tags: stl::vector (NamedType 'm (IrType 'm)) = stl::vector::mk [NamedType 'm (IrType 'm)] ();
+        let new_tags: Vec 'm (NamedType 'm (IrType 'm)) = Vec::mk ['m, NamedType 'm (IrType 'm)] reg;
         let n: i64 = tags.size ();
         let i: i64 = 0;
         for i < n {
           let tag: NamedType 'm (IrType 'm) = tags.get i;
-          new_tags.push_back (struct {
+          new_tags.push (struct {
             id = tag.id,
             typ = reg.alloc (IrType::substitute_var ['m] (tag.typ.as_raw (), reg, var_name, target))
           });
@@ -594,7 +594,7 @@ pub fn ir_type_equals ['m: Region](a: &IrType 'm, b: &IrType 'm) -> bool {
       _ => false
     },
     tuple_t ta => match b.data {
-      tuple_t tb => equals_type_vec ['m] (&ta, &tb),
+      tuple_t tb => equals_type_rvec ['m] (&ta, &tb),
       _ => false
     },
     variant_t va => match b.data {
@@ -875,7 +875,7 @@ pub fn equals_type_vec ['m: Region](a: &stl::vector (IrType 'm), b: &stl::vector
   ok
 }
 
-pub fn equals_named_type_vec ['m: Region](a: &stl::vector (NamedType 'm (IrType 'm)), b: &stl::vector (NamedType 'm (IrType 'm))) -> bool {
+pub fn equals_named_type_vec ['m: Region](a: &Vec 'm (NamedType 'm (IrType 'm)), b: &Vec 'm (NamedType 'm (IrType 'm))) -> bool {
   let n: i64 = a.size ();
   if n != b.size () {
     return false
@@ -1126,12 +1126,12 @@ pub fn ir_substitute_type ['m: Region](reg: RegionHandle 'm, t: &IrType 'm, sour
       arr.size
     ),
     struct_t fields => {
-      let out: stl::vector (NamedType 'm (IrType 'm)) = stl::vector::mk [NamedType 'm (IrType 'm)] ();
+      let out: Vec 'm (NamedType 'm (IrType 'm)) = Vec::mk ['m, NamedType 'm (IrType 'm)] reg;
       let n: i64 = fields.size ();
       let i: i64 = 0;
       for i < n {
         let f: NamedType 'm (IrType 'm) = fields.get i;
-        out.push_back (struct {
+        out.push (struct {
           id = f.id,
           typ = reg.alloc (ir_substitute_type ['m] (reg, f.typ.as_raw (), source, target))
         });
@@ -1140,23 +1140,23 @@ pub fn ir_substitute_type ['m: Region](reg: RegionHandle 'm, t: &IrType 'm, sour
       IrType::new_struct out
     },
     tuple_t elems => {
-      let out: stl::vector (IrType 'm) = stl::vector::mk [IrType 'm] ();
+      let out: Vec 'm (IrType 'm) = Vec::mk ['m, IrType 'm] reg;
       let n: i64 = elems.size ();
       let i: i64 = 0;
       for i < n {
         let e: IrType 'm = elems.get i;
-        out.push_back (ir_substitute_type ['m] (reg, &e, source, target));
+        out.push (ir_substitute_type ['m] (reg, &e, source, target));
         i <- i + 1;
       }
       IrType::new_tuple out
     },
     variant_t tags => {
-      let out: stl::vector (NamedType 'm (IrType 'm)) = stl::vector::mk [NamedType 'm (IrType 'm)] ();
+      let out: Vec 'm (NamedType 'm (IrType 'm)) = Vec::mk ['m, NamedType 'm (IrType 'm)] reg;
       let n: i64 = tags.size ();
       let i: i64 = 0;
       for i < n {
         let tag: NamedType 'm (IrType 'm) = tags.get i;
-        out.push_back (struct {
+        out.push (struct {
           id = tag.id,
           typ = reg.alloc (ir_substitute_type ['m] (reg, tag.typ.as_raw (), source, target))
         });
@@ -1178,29 +1178,29 @@ pub fn ir_type_param_equals ['m: Region](a: &TypeParam 'm (IrType 'm), b: &TypeP
   equals_type_rvec ['m] (&a.bounds, &b.bounds)
 }
 
-pub fn ir_type_fields ['m: Region](t: &IrType 'm) -> stl::vector (NamedType 'm (IrType 'm)) {
+pub fn ir_type_fields ['m: Region](t: &IrType 'm) -> Vec 'm (NamedType 'm (IrType 'm)) {
   match t.data {
     struct_t fields => fields,
-    _ => stl::vector::mk [NamedType 'm (IrType 'm)] ()
+    _ => Vec::empty ['m, NamedType 'm (IrType 'm)] ()
   }
 }
 
-pub fn ir_type_elems ['m: Region](t: &IrType 'm) -> stl::vector (IrType 'm) {
+pub fn ir_type_elems ['m: Region](t: &IrType 'm) -> Vec 'm (IrType 'm) {
   match t.data {
     tuple_t elems => elems,
-    _ => stl::vector::mk [IrType 'm] ()
+    _ => Vec::empty ['m, IrType 'm] ()
   }
 }
 
-pub fn ir_type_tags ['m: Region](t: &IrType 'm) -> stl::vector (NamedType 'm (IrType 'm)) {
+pub fn ir_type_tags ['m: Region](t: &IrType 'm) -> Vec 'm (NamedType 'm (IrType 'm)) {
   match t.data {
     variant_t tags => tags,
-    _ => stl::vector::mk [NamedType 'm (IrType 'm)] ()
+    _ => Vec::empty ['m, NamedType 'm (IrType 'm)] ()
   }
 }
 
 pub fn ir_type_field_ids ['m: Region](t: &IrType 'm) -> stl::vector stl::string {
-  let fields: stl::vector (NamedType 'm (IrType 'm)) = ir_type_fields t;
+  let fields: Vec 'm (NamedType 'm (IrType 'm)) = ir_type_fields t;
   let out: stl::vector stl::string = stl::vector::mk [stl::string] ();
   let n: i64 = fields.size ();
   let i: i64 = 0;
@@ -1213,7 +1213,7 @@ pub fn ir_type_field_ids ['m: Region](t: &IrType 'm) -> stl::vector stl::string 
 }
 
 pub fn ir_type_tag_ids ['m: Region](t: &IrType 'm) -> stl::vector stl::string {
-  let tags: stl::vector (NamedType 'm (IrType 'm)) = ir_type_tags t;
+  let tags: Vec 'm (NamedType 'm (IrType 'm)) = ir_type_tags t;
   let out: stl::vector stl::string = stl::vector::mk [stl::string] ();
   let n: i64 = tags.size ();
   let i: i64 = 0;
@@ -1292,12 +1292,12 @@ pub fn ir_operator_type ['m: Region](reg: RegionHandle 'm, id: &stl::string) -> 
     bounds = Vec::mk ['m, IrType 'm] reg
   };
   let bool_t: IrType 'm = IrType::new_name (stl::string::from_view "bool");
-  let pair_a: stl::vector (IrType 'm) = stl::vector::mk [IrType 'm] ();
-  pair_a.push_back tv_a;
-  pair_a.push_back tv_a;
-  let pair_bool: stl::vector (IrType 'm) = stl::vector::mk [IrType 'm] ();
-  pair_bool.push_back bool_t;
-  pair_bool.push_back bool_t;
+  let pair_a: Vec 'm (IrType 'm) = Vec::mk ['m, IrType 'm] reg;
+  pair_a.push tv_a;
+  pair_a.push tv_a;
+  let pair_bool: Vec 'm (IrType 'm) = Vec::mk ['m, IrType 'm] reg;
+  pair_bool.push bool_t;
+  pair_bool.push bool_t;
 
   if *id == stl::string::from_view "||" || *id == stl::string::from_view "&&" {
     return IrType::new_fun (reg, IrType::new_tuple pair_bool, bool_t)
@@ -1314,5 +1314,5 @@ pub fn ir_operator_type ['m: Region](reg: RegionHandle 'm, id: &stl::string) -> 
   if *id == stl::string::from_view "!" {
     return IrType::new_fun (reg, bool_t, bool_t)
   }
-  IrType::new_tuple (stl::vector::mk [IrType 'm] ())
+  IrType::new_unit ()
 }

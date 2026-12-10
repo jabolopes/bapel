@@ -613,12 +613,12 @@ fn typecheck_term_impl(
 }
 
 fn typecheck_function_res(ctx: &Context 'm 'r, f: &IrFunction 'm) -> Result (Context 'm 'r) stl::string {
-  let arg_types: stl::vector (IrType 'm) = stl::vector::mk [IrType 'm] ();
+  let arg_types: Vec 'm (IrType 'm) = Vec::mk ['m, IrType 'm] ctx.mod_reg;
   let an: i64 = f.args.size ();
   let ai: i64 = 0;
   for ai < an {
     let a: FunctionArg 'm = f.args.get ai;
-    arg_types.push_back a.typ;
+    arg_types.push a.typ;
     ai <- ai + 1;
   }
   let arg_t: IrType 'm = if an == 1 {

@@ -172,12 +172,12 @@ fn map_type_for_anonym(
       record_anonymous_types (mod_reg, m.body.as_raw (), export_flag, anonymous_types, mu_subst, reg_vars)
     ),
     struct_t fields => {
-      let new_fields: stl::vector (NamedType 'm (IrType 'm)) = stl::vector::mk [NamedType 'm (IrType 'm)] ();
+      let new_fields: Vec 'm (NamedType 'm (IrType 'm)) = Vec::mk ['m, NamedType 'm (IrType 'm)] mod_reg;
       let n: i64 = fields.size ();
       let i: i64 = 0;
       for i < n {
         let f: NamedType 'm (IrType 'm) = fields.get i;
-        new_fields.push_back (struct {
+        new_fields.push (struct {
           id = f.id,
           typ = mod_reg.alloc (record_anonymous_types (mod_reg, f.typ.as_raw (), export_flag, anonymous_types, mu_subst, reg_vars))
         });
@@ -186,23 +186,23 @@ fn map_type_for_anonym(
       IrType::new_struct new_fields
     },
     tuple_t elems => {
-      let new_elems: stl::vector (IrType 'm) = stl::vector::mk [IrType 'm] ();
+      let new_elems: Vec 'm (IrType 'm) = Vec::mk ['m, IrType 'm] mod_reg;
       let n: i64 = elems.size ();
       let i: i64 = 0;
       for i < n {
         let e: IrType 'm = elems.get i;
-        new_elems.push_back (record_anonymous_types (mod_reg, &e, export_flag, anonymous_types, mu_subst, reg_vars));
+        new_elems.push (record_anonymous_types (mod_reg, &e, export_flag, anonymous_types, mu_subst, reg_vars));
         i <- i + 1;
       }
       IrType::new_tuple new_elems
     },
     variant_t tags => {
-      let new_tags: stl::vector (NamedType 'm (IrType 'm)) = stl::vector::mk [NamedType 'm (IrType 'm)] ();
+      let new_tags: Vec 'm (NamedType 'm (IrType 'm)) = Vec::mk ['m, NamedType 'm (IrType 'm)] mod_reg;
       let n: i64 = tags.size ();
       let i: i64 = 0;
       for i < n {
         let tag: NamedType 'm (IrType 'm) = tags.get i;
-        new_tags.push_back (struct {
+        new_tags.push (struct {
           id = tag.id,
           typ = mod_reg.alloc (record_anonymous_types (mod_reg, tag.typ.as_raw (), export_flag, anonymous_types, mu_subst, reg_vars))
         });
@@ -301,13 +301,13 @@ pub fn record_anonymous_types_in_alias(
 
       match cur.data {
         struct_t fields => {
-          let new_fields: stl::vector (NamedType 'm (IrType 'm)) = stl::vector::mk [NamedType 'm (IrType 'm)] ();
+          let new_fields: Vec 'm (NamedType 'm (IrType 'm)) = Vec::mk ['m, NamedType 'm (IrType 'm)] mod_reg;
           let fn_len: i64 = fields.size ();
           let fi: i64 = 0;
           for fi < fn_len {
             let f: NamedType 'm (IrType 'm) = fields.get fi;
             let mapped_ft: IrType 'm = record_anonymous_types (mod_reg, f.typ.as_raw (), d.export_flag, anonymous_types, &mu_subst, &reg_vars);
-            new_fields.push_back (struct {
+            new_fields.push (struct {
               id = f.id,
               typ = mod_reg.alloc mapped_ft
             });

@@ -556,6 +556,7 @@ struct MutSlice {
 template <typename A>
 using Vec = bapel::Vec<A>;
 
+// @bpl: pub Vec::empty: forall ['r: Region, 'a] () -> Vec 'r 'a
 // @bpl: pub Vec::mk: forall ['r: Region, 'a] RegionHandle 'r -> Vec 'r 'a
 // @bpl: pub Vec::push: forall ['r: Region, 'a] (Ptr (Vec 'r 'a), 'a) -> bool
 // @bpl: pub Vec::size: forall ['r: Region, 'a] Ptr (Vec 'r 'a) -> i64
@@ -567,6 +568,8 @@ namespace inherents {
 struct Vec {
   Vec() = delete;
 
+  template <typename A>
+  static inline ::Vec<A> empty() { return ::Vec<A>(); }
   template <typename A>
   static inline ::Vec<A> mk(bapel::Region* r) { return ::Vec<A>(r); }
   template <typename A>

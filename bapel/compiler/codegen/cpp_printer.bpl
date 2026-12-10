@@ -86,7 +86,7 @@ pub fn find_mu_name_in_list ['m: Region](mod_reg: RegionHandle 'm, list: &stl::v
   stl::string::from_view ""
 }
 
-fn named_ids_equal ['m: Region](a: &stl::vector (NamedType 'm (IrType 'm)), b: &stl::vector (NamedType 'm (IrType 'm))) -> bool {
+fn named_ids_equal ['m: Region](a: &Vec 'm (NamedType 'm (IrType 'm)), b: &Vec 'm (NamedType 'm (IrType 'm))) -> bool {
   let na: i64 = a.size ();
   let nb: i64 = b.size ();
   if na != nb {
@@ -254,12 +254,12 @@ impl ['m: Region] CppPrinter 'm {
         CppPrinter::normalize_mu_refs (self, fn_t.ret.as_raw ())
       ),
       struct_t fields => {
-        let new_fields: stl::vector (NamedType 'm (IrType 'm)) = stl::vector::mk [NamedType 'm (IrType 'm)] ();
+        let new_fields: Vec 'm (NamedType 'm (IrType 'm)) = Vec::mk ['m, NamedType 'm (IrType 'm)] self.mod_reg;
         let n: i64 = fields.size ();
         let i: i64 = 0;
         for i < n {
           let f: NamedType 'm (IrType 'm) = fields.get i;
-          new_fields.push_back (struct {
+          new_fields.push (struct {
             id = f.id,
             typ = self.mod_reg.alloc (CppPrinter::normalize_mu_refs (self, f.typ.as_raw ()))
           });
@@ -268,23 +268,23 @@ impl ['m: Region] CppPrinter 'm {
         IrType::new_struct new_fields
       },
       tuple_t elems => {
-        let new_elems: stl::vector (IrType 'm) = stl::vector::mk [IrType 'm] ();
+        let new_elems: Vec 'm (IrType 'm) = Vec::mk ['m, IrType 'm] self.mod_reg;
         let n: i64 = elems.size ();
         let i: i64 = 0;
         for i < n {
           let e: IrType 'm = elems.get i;
-          new_elems.push_back (CppPrinter::normalize_mu_refs (self, &e));
+          new_elems.push (CppPrinter::normalize_mu_refs (self, &e));
           i <- i + 1;
         }
         IrType::new_tuple new_elems
       },
       variant_t tags => {
-        let new_tags: stl::vector (NamedType 'm (IrType 'm)) = stl::vector::mk [NamedType 'm (IrType 'm)] ();
+        let new_tags: Vec 'm (NamedType 'm (IrType 'm)) = Vec::mk ['m, NamedType 'm (IrType 'm)] self.mod_reg;
         let n: i64 = tags.size ();
         let i: i64 = 0;
         for i < n {
           let tag: NamedType 'm (IrType 'm) = tags.get i;
-          new_tags.push_back (struct {
+          new_tags.push (struct {
             id = tag.id,
             typ = self.mod_reg.alloc (CppPrinter::normalize_mu_refs (self, tag.typ.as_raw ()))
           });

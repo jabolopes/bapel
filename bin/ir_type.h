@@ -18,15 +18,27 @@ inline std::vector<IrType> type_app_args(const IrType& typ) {
 }
 
 inline std::vector<StructField> type_fields(const IrType& typ) {
-  return ::ir_type_fields(const_cast<IrType*>(&typ));
+  auto v = ::ir_type_fields(const_cast<IrType*>(&typ));
+  std::vector<StructField> out;
+  out.reserve(static_cast<size_t>(v.size()));
+  for (int64_t i = 0; i < v.size(); ++i) out.push_back(v.at(i));
+  return out;
 }
 
 inline std::vector<IrType> type_elems(const IrType& typ) {
-  return ::ir_type_elems(const_cast<IrType*>(&typ));
+  auto v = ::ir_type_elems(const_cast<IrType*>(&typ));
+  std::vector<IrType> out;
+  out.reserve(static_cast<size_t>(v.size()));
+  for (int64_t i = 0; i < v.size(); ++i) out.push_back(v.at(i));
+  return out;
 }
 
 inline std::vector<VariantTag> type_tags(const IrType& typ) {
-  return ::ir_type_tags(const_cast<IrType*>(&typ));
+  auto v = ::ir_type_tags(const_cast<IrType*>(&typ));
+  std::vector<VariantTag> out;
+  out.reserve(static_cast<size_t>(v.size()));
+  for (int64_t i = 0; i < v.size(); ++i) out.push_back(v.at(i));
+  return out;
 }
 
 inline std::vector<std::string> type_field_ids(const IrType& typ) {
@@ -109,15 +121,21 @@ inline IrType new_tuple_type(std::vector<IrType> elems) {
   if (elems.size() == 1) {
     return elems[0];
   }
-  return ::inherents::IrType::new_tuple(std::move(elems));
+  bapel::Vec<IrType> v(bapel::global_ctx().region);
+  for (auto& e : elems) v.push(std::move(e));
+  return ::inherents::IrType::new_tuple(v);
 }
 
 inline IrType new_struct_type(std::vector<StructField> fields) {
-  return ::inherents::IrType::new_struct(std::move(fields));
+  bapel::Vec<StructField> v(bapel::global_ctx().region);
+  for (auto& f : fields) v.push(std::move(f));
+  return ::inherents::IrType::new_struct(v);
 }
 
 inline IrType new_variant_type(std::vector<VariantTag> tags) {
-  return ::inherents::IrType::new_variant(std::move(tags));
+  bapel::Vec<VariantTag> v(bapel::global_ctx().region);
+  for (auto& t : tags) v.push(std::move(t));
+  return ::inherents::IrType::new_variant(v);
 }
 
 inline IrType new_forall_type(TypeParam tp, IrType body) {

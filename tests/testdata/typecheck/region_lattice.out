@@ -177,6 +177,7 @@ importDecls {
   /* bapel.stl:1 */ pub UnorderedSetImpl::values: forall ['a] Ptr (stl::unordered_set 'a) -> stl::vector 'a
   /* bapel.region:1 */ pub Vec::as_mut_slice: forall ['r, 'a] Ptr (Vec 'r 'a) -> MutSlice 'r 'a
   /* bapel.region:1 */ pub Vec::as_slice: forall ['r, 'a] Ptr (Vec 'r 'a) -> Slice 'r 'a
+  /* bapel.region:1 */ pub Vec::empty: forall ['r, 'a] () -> Vec 'r 'a
   /* bapel.region:1 */ pub Vec::get: forall ['r, 'a] (Ptr (Vec 'r 'a), i64) -> 'a
   /* bapel.region:1 */ pub Vec::mk: forall ['r, 'a] RegionHandle 'r -> Vec 'r 'a
   /* bapel.region:1 */ pub Vec::push: forall ['r, 'a] (Ptr (Vec 'r 'a), 'a) -> bool

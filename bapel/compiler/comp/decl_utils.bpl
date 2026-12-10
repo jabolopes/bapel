@@ -300,24 +300,24 @@ pub fn operator_type ['m: Region](mod_reg: RegionHandle 'm, op: StringView) -> I
     bounds = Vec::mk ['m, IrType 'm] mod_reg
   };
   if op == "||" || op == "&&" {
-    let args: stl::vector (IrType 'm) = stl::vector::mk [IrType 'm] ();
-    args.push_back bool_t;
-    args.push_back bool_t;
+    let args: Vec 'm (IrType 'm) = Vec::mk ['m, IrType 'm] mod_reg;
+    args.push bool_t;
+    args.push bool_t;
     return IrType::new_fun (mod_reg, IrType::new_tuple args, bool_t);
   }
   if op == "!" {
     return IrType::new_fun (mod_reg, bool_t, bool_t);
   }
   if op == "!=" || op == "==" || op == ">" || op == ">=" || op == "<" || op == "<=" {
-    let args: stl::vector (IrType 'm) = stl::vector::mk [IrType 'm] ();
-    args.push_back a_var;
-    args.push_back a_var;
+    let args: Vec 'm (IrType 'm) = Vec::mk ['m, IrType 'm] mod_reg;
+    args.push a_var;
+    args.push a_var;
     return IrType::new_forall (mod_reg, tp_a, IrType::new_fun (mod_reg, IrType::new_tuple args, bool_t));
   }
   if op == "+" || op == "-" || op == "*" || op == "/" {
-    let args: stl::vector (IrType 'm) = stl::vector::mk [IrType 'm] ();
-    args.push_back a_var;
-    args.push_back a_var;
+    let args: Vec 'm (IrType 'm) = Vec::mk ['m, IrType 'm] mod_reg;
+    args.push a_var;
+    args.push a_var;
     return IrType::new_forall (mod_reg, tp_a, IrType::new_fun (mod_reg, IrType::new_tuple args, a_var));
   }
   IrType::new_unit ()

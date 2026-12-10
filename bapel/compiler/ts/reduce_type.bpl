@@ -92,7 +92,7 @@ fn predicate_impl(
       (IrType::new_fun (ctx.mod_reg, r1.0, r2.0), r2.1)
     },
     struct_t fields => {
-      let nf: stl::vector (NamedType 'm (IrType 'm)) = stl::vector::mk [NamedType 'm (IrType 'm)] ();
+      let nf: Vec 'm (NamedType 'm (IrType 'm)) = Vec::mk ['m, NamedType 'm (IrType 'm)] ctx.mod_reg;
       let cur_ctx: Context 'm 'r = *ctx;
       let n: i64 = fields.size ();
       let i: i64 = 0;
@@ -100,13 +100,13 @@ fn predicate_impl(
         let f: NamedType 'm (IrType 'm) = fields.get i;
         let r: (IrType 'm, Context 'm 'r) = predicate_impl (&cur_ctx, f.typ.as_raw (), tvars);
         cur_ctx <- r.1;
-        nf.push_back (struct { id = f.id, typ = ctx.mod_reg.alloc r.0 });
+        nf.push (struct { id = f.id, typ = ctx.mod_reg.alloc r.0 });
         i <- i + 1;
       }
       (IrType::new_struct nf, cur_ctx)
     },
     tuple_t elems => {
-      let ne: stl::vector (IrType 'm) = stl::vector::mk [IrType 'm] ();
+      let ne: Vec 'm (IrType 'm) = Vec::mk ['m, IrType 'm] ctx.mod_reg;
       let cur_ctx: Context 'm 'r = *ctx;
       let n: i64 = elems.size ();
       let i: i64 = 0;
@@ -114,13 +114,13 @@ fn predicate_impl(
         let e: IrType 'm = elems.get i;
         let r: (IrType 'm, Context 'm 'r) = predicate_impl (&cur_ctx, &e, tvars);
         cur_ctx <- r.1;
-        ne.push_back r.0;
+        ne.push r.0;
         i <- i + 1;
       }
       (IrType::new_tuple ne, cur_ctx)
     },
     variant_t tags => {
-      let nt: stl::vector (NamedType 'm (IrType 'm)) = stl::vector::mk [NamedType 'm (IrType 'm)] ();
+      let nt: Vec 'm (NamedType 'm (IrType 'm)) = Vec::mk ['m, NamedType 'm (IrType 'm)] ctx.mod_reg;
       let cur_ctx: Context 'm 'r = *ctx;
       let n: i64 = tags.size ();
       let i: i64 = 0;
@@ -128,7 +128,7 @@ fn predicate_impl(
         let tag: NamedType 'm (IrType 'm) = tags.get i;
         let r: (IrType 'm, Context 'm 'r) = predicate_impl (&cur_ctx, tag.typ.as_raw (), tvars);
         cur_ctx <- r.1;
-        nt.push_back (struct { id = tag.id, typ = ctx.mod_reg.alloc r.0 });
+        nt.push (struct { id = tag.id, typ = ctx.mod_reg.alloc r.0 });
         i <- i + 1;
       }
       (IrType::new_variant nt, cur_ctx)

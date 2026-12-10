@@ -214,11 +214,11 @@ impl ['m: Region] IrFunction 'm {
       let a0: FunctionArg 'm = f.args.get 0;
       a0.typ
     } else {
-      let elems: stl::vector (IrType 'm) = stl::vector::mk [IrType 'm] ();
+      let elems: Vec 'm (IrType 'm) = Vec::mk ['m, IrType 'm] reg;
       let i: i64 = 0;
       for i < n_args {
         let ai: FunctionArg 'm = f.args.get i;
-        elems.push_back ai.typ;
+        elems.push ai.typ;
         i <- i + 1;
       }
       IrType::new_tuple elems

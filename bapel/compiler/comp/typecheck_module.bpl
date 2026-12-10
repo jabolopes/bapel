@@ -61,19 +61,19 @@ pub fn new_default_context(mod_reg: RegionHandle 'm, reg: RegionHandle 'r) -> Co
   let unit_t: IrType 'm = IrType::new_unit ();
 
   // ifthen: forall ['a] (bool, 'a) -> ()
-  let ifthen_args: stl::vector (IrType 'm) = stl::vector::mk [IrType 'm] ();
-  ifthen_args.push_back bool_t;
-  ifthen_args.push_back a_var;
+  let ifthen_args: Vec 'm (IrType 'm) = Vec::mk ['m, IrType 'm] mod_reg;
+  ifthen_args.push bool_t;
+  ifthen_args.push a_var;
   ctx <- ctx.add_bind_unchecked (Binding::new_term_decl (
     stl::string::from_view "ifthen",
     IrType::new_forall (mod_reg, tp_a, IrType::new_fun (mod_reg, IrType::new_tuple ifthen_args, unit_t))
   ));
 
   // ifelse: forall ['a] (bool, 'a, 'a) -> 'a
-  let ifelse_args: stl::vector (IrType 'm) = stl::vector::mk [IrType 'm] ();
-  ifelse_args.push_back bool_t;
-  ifelse_args.push_back a_var;
-  ifelse_args.push_back a_var;
+  let ifelse_args: Vec 'm (IrType 'm) = Vec::mk ['m, IrType 'm] mod_reg;
+  ifelse_args.push bool_t;
+  ifelse_args.push a_var;
+  ifelse_args.push a_var;
   ctx <- ctx.add_bind_unchecked (Binding::new_term_decl (
     stl::string::from_view "ifelse",
     IrType::new_forall (mod_reg, tp_a, IrType::new_fun (mod_reg, IrType::new_tuple ifelse_args, a_var))
@@ -211,7 +211,7 @@ fn check_trait_impl_in_ctx(
     let idx: i64 = opt_idx.get_value ();
     let impl_m: IrFunction 'm = new_methods.get idx;
 
-    let exp_args: stl::vector (IrType 'm) = stl::vector::mk [IrType 'm] ();
+    let exp_args: Vec 'm (IrType 'm) = Vec::mk ['m, IrType 'm] ctx.mod_reg;
     let ean: i64 = tm.args.size ();
     let eai: i64 = 0;
     for eai < ean {
@@ -224,7 +224,7 @@ fn check_trait_impl_in_ctx(
         st <- IrType::substitute_var (&st, ctx.mod_reg, &(tp.var), &ta);
         k <- k + 1;
       }
-      exp_args.push_back st;
+      exp_args.push st;
       eai <- eai + 1;
     }
     let exp_ret: IrType 'm = IrType::substitute_var (&(tm.ret_type), ctx.mod_reg, &self_var, &(ti.type_name));
@@ -238,12 +238,12 @@ fn check_trait_impl_in_ctx(
     let exp_arg_t: IrType 'm = if ean == 1 { exp_args.get 0 } else { IrType::new_tuple exp_args };
     let exp_type: IrType 'm = IrType::new_fun (ctx.mod_reg, exp_arg_t, exp_ret);
 
-    let act_args: stl::vector (IrType 'm) = stl::vector::mk [IrType 'm] ();
+    let act_args: Vec 'm (IrType 'm) = Vec::mk ['m, IrType 'm] ctx.mod_reg;
     let aan: i64 = impl_m.args.size ();
     let aai: i64 = 0;
     for aai < aan {
       let a: FunctionArg 'm = impl_m.args.get aai;
-      act_args.push_back a.typ;
+      act_args.push a.typ;
       aai <- aai + 1;
     }
     let act_arg_t: IrType 'm = if aan == 1 { act_args.get 0 } else { IrType::new_tuple act_args };
