@@ -179,6 +179,49 @@ impl ['m: Region] UnificationState 'm {
 }
 
 scope ['m: Region, 'r: Region] {
+fn try_join_region_types(
+  ctx: &Context 'm 'r,
+  state: &UnificationState 'm,
+  t1: &IrType 'm,
+  t2: &IrType 'm,
+  assumed: &Vector (TypePair 'm)
+) -> Optional (IrType 'm) {
+  let lp: (i64, String, IrType 'm) = extract_region_ptr t1;
+  let rp: (i64, String, IrType 'm) = extract_region_ptr t2;
+  if lp.0 == 0 || rp.0 == 0 || (lp.0 == rp.0 && lp.1 == rp.1) {
+    return Optional::none [IrType 'm] ();
+  }
+  let same_family: bool =
+    (lp.0 <= 2 && rp.0 <= 2) ||
+    ((lp.0 == 3 || lp.0 == 4) && (rp.0 == 3 || rp.0 == 4)) ||
+    (lp.0 == 5 && rp.0 == 5);
+  if !same_family {
+    return Optional::none [IrType 'm] ();
+  }
+  let opt_j: Optional String = ctx.region_join (&(lp.1), &(rp.1));
+  if !(opt_j.has_value ()) {
+    return Optional::none [IrType 'm] ();
+  }
+  let jreg: IrType 'm = IrType::new_name (opt_j.get_value ());
+  if lp.0 == 5 {
+    let jty: IrType 'm = IrType::new_app (ctx.mod_reg, IrType::new_name (String::from_view "RegionString"), jreg);
+    return Optional::make_optional [IrType 'm] jty;
+  }
+  match unify_impl (ctx, state, &(lp.2), &(rp.2), assumed) {
+    ok _ => {
+      let jelem: IrType 'm = state.solve_type (&(lp.2));
+      let ctor_name: String = if lp.0 <= 2 { String::from_view "RegionPtr" } else { String::from_view "Slice" };
+      let jty: IrType 'm = IrType::new_app (
+        ctx.mod_reg,
+        IrType::new_app (ctx.mod_reg, IrType::new_name ctor_name, jreg),
+        jelem
+      );
+      Optional::make_optional [IrType 'm] jty
+    },
+    err _ => Optional::none [IrType 'm] ()
+  }
+}
+
 fn unify_impl(
   ctx: &Context 'm 'r,
   state: &UnificationState 'm,
@@ -189,44 +232,20 @@ fn unify_impl(
   if state.is_assigned left {
     let sol: IrType 'm = state.get_solution left;
     let rsol: IrType 'm = state.solve_type right;
-    let lp: (i64, String, IrType 'm) = extract_region_ptr (&sol);
-    let rp: (i64, String, IrType 'm) = extract_region_ptr (&rsol);
-    if lp.0 != 0 && rp.0 != 0 && (lp.0 != rp.0 || lp.1 != rp.1) {
-      let opt_j: Optional String = ctx.region_join (&(lp.1), &(rp.1));
-      if opt_j.has_value () {
-        unify_impl (ctx, state, &(lp.2), &(rp.2), assumed)?;
-        let jreg: IrType 'm = IrType::new_name (opt_j.get_value ());
-        let jelem: IrType 'm = state.solve_type (&(lp.2));
-        let jty: IrType 'm = IrType::new_app (
-          ctx.mod_reg,
-          IrType::new_app (ctx.mod_reg, IrType::new_name (String::from_view "RegionPtr"), jreg),
-          jelem
-        );
-        state.solve_evar (left, jty);
-        return Result::ok [(), String] ();
-      }
+    let opt_jty: Optional (IrType 'm) = try_join_region_types (ctx, state, &sol, &rsol, assumed);
+    if opt_jty.has_value () {
+      state.solve_evar (left, opt_jty.get_value ());
+      return Result::ok [(), String] ();
     }
     return unify_impl (ctx, state, &sol, right, assumed);
   }
   if state.is_assigned right {
     let sol: IrType 'm = state.get_solution right;
     let lsol: IrType 'm = state.solve_type left;
-    let lp: (i64, String, IrType 'm) = extract_region_ptr (&lsol);
-    let rp: (i64, String, IrType 'm) = extract_region_ptr (&sol);
-    if lp.0 != 0 && rp.0 != 0 && (lp.0 != rp.0 || lp.1 != rp.1) {
-      let opt_j: Optional String = ctx.region_join (&(lp.1), &(rp.1));
-      if opt_j.has_value () {
-        unify_impl (ctx, state, &(lp.2), &(rp.2), assumed)?;
-        let jreg: IrType 'm = IrType::new_name (opt_j.get_value ());
-        let jelem: IrType 'm = state.solve_type (&(lp.2));
-        let jty: IrType 'm = IrType::new_app (
-          ctx.mod_reg,
-          IrType::new_app (ctx.mod_reg, IrType::new_name (String::from_view "RegionPtr"), jreg),
-          jelem
-        );
-        state.solve_evar (right, jty);
-        return Result::ok [(), String] ();
-      }
+    let opt_jty: Optional (IrType 'm) = try_join_region_types (ctx, state, &lsol, &sol, assumed);
+    if opt_jty.has_value () {
+      state.solve_evar (right, opt_jty.get_value ());
+      return Result::ok [(), String] ();
     }
     return unify_impl (ctx, state, left, &sol, assumed);
   }

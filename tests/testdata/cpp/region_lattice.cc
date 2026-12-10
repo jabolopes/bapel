@@ -97,3 +97,47 @@ std::monostate testRegionJoin(bool cond, const ::Node* sp, const ::Node* gp,
   };
   return std::monostate();
 }
+
+int64_t acceptSlice(::Slice<int64_t> s) {
+  return ::inherents::Slice::size<int64_t>(s);
+}
+
+int64_t acceptStr(::RegionString s) {
+  return ::inherents::RegionString::size(s);
+}
+
+int64_t testCovariantSliceAndString(bool cond, ::Slice<int64_t> gs,
+                                    ::RegionString gstr) {
+  {
+    std::pmr::monotonic_buffer_resource __arena_rpc(
+        bapel::global_region().alloc);
+    bapel::Region __reg_rpc(&__arena_rpc);
+    bapel::Region* rpc = &__reg_rpc;
+    {
+      ::RVec<int64_t> v = ::inherents::RVec::mk<int64_t>(rpc);
+      ::inherents::RVec::push<int64_t>(::inherents::Ptr<::RVec<int64_t>>::mk(v),
+                                       static_cast<int64_t>(42));
+      ::MutSlice<int64_t> ms = ::inherents::RVec::as_mut_slice<int64_t>(
+          ::inherents::Ptr<::RVec<int64_t>>::mk(v));
+      ::Slice<int64_t> s1 = ms;
+      ::Slice<int64_t> s2 = gs;
+      ::RegionString rs1 = gstr;
+      ::RegionString rs2 = ::RegionHandle::copy_string(rpc, "hi");
+      ::Slice<int64_t> js;
+      if (cond) {
+        js = gs;
+      } else {
+        js = ms;
+      };
+      ::RegionString jstr;
+      if (cond) {
+        jstr = gstr;
+      } else {
+        jstr = rs2;
+      };
+      return ((((acceptSlice(s1)) + (acceptSlice(s2))) + (acceptSlice(js))) +
+              (acceptStr(rs1))) +
+             (acceptStr(jstr));
+    }
+  };
+}

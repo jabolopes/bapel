@@ -116,7 +116,21 @@ fn extract_region_ptr ['m: Region](t: &IrType 'm) -> (i64, String, IrType 'm) {
     app_t outer => {
       let inner: &IrType 'm = outer.fun.as_raw ();
       let elem: IrType 'm = *(outer.arg.as_raw ());
+      // Single-arg region type: RegionString 'r
       match inner.data {
+        name_t cn => {
+          if cn.view () == "RegionString" {
+            let reg_name: String = match elem.data {
+              name_t rn => rn,
+              var_t rv => rv,
+              _ => empty
+            };
+            if !(reg_name.empty ()) {
+              return (5, reg_name, unit_t);
+            }
+          }
+          (0, empty, unit_t)
+        },
         app_t inner_app => {
           let ctor: &IrType 'm = inner_app.fun.as_raw ();
           let reg: &IrType 'm = inner_app.arg.as_raw ();
@@ -124,6 +138,8 @@ fn extract_region_ptr ['m: Region](t: &IrType 'm) -> (i64, String, IrType 'm) {
             name_t cn => {
               if cn.view () == "RegionPtr" { 1 }
               else if cn.view () == "RegionMutPtr" { 2 }
+              else if cn.view () == "Slice" { 3 }
+              else if cn.view () == "MutSlice" { 4 }
               else { 0 }
             },
             _ => 0
@@ -204,37 +220,46 @@ fn subtype_check_impl(
     _ => ()
   }
 
-  // Region pointer subtyping (left <: right, i.e., left is actual/subtype, right is expected/supertype):
-  // - RegionPtr r T is covariant in r (outlives) and T
-  // - RegionMutPtr r T downgrades to RegionPtr r T (covariant in r and T)
-  // - RegionMutPtr r T is invariant in r and T
+  // Region-indexed subtyping (left <: right, i.e., left is actual/subtype, right is expected/supertype):
+  // - RegionPtr r T (1) / Slice r T (3) / RegionString r (5): covariant in r (outlives) and T
+  // - RegionMutPtr r T (2) downgrades to RegionPtr r T (1); MutSlice r T (4) downgrades to Slice r T (3)
+  // - RegionMutPtr r T (2) and MutSlice r T (4) are invariant in r and T
   let lp: (i64, String, IrType 'm) = extract_region_ptr (&left);
   let rp: (i64, String, IrType 'm) = extract_region_ptr (&right);
   if lp.0 != 0 && rp.0 != 0 {
-    if rp.0 == 1 {
-      // Expected RegionPtr; actual (left) is RegionPtr or RegionMutPtr.
-      if !(ctx.region_outlives (&(lp.1), &(rp.1))) {
-        let msg: String = String::from_view "region ";
-        msg.append (lp.1.view ());
-        msg.append " does not outlive region ";
-        msg.append (rp.1.view ());
-        return Result::err [(), String] msg;
+    let same_family: bool =
+      (lp.0 <= 2 && rp.0 <= 2) ||
+      ((lp.0 == 3 || lp.0 == 4) && (rp.0 == 3 || rp.0 == 4)) ||
+      (lp.0 == 5 && rp.0 == 5);
+    if same_family {
+      if rp.0 == 1 || rp.0 == 3 || rp.0 == 5 {
+        // Expected read-only (RegionPtr / Slice / RegionString).
+        if !(ctx.region_outlives (&(lp.1), &(rp.1))) {
+          let msg: String = String::from_view "region ";
+          msg.append (lp.1.view ());
+          msg.append " does not outlive region ";
+          msg.append (rp.1.view ());
+          return Result::err [(), String] msg;
+        }
+        if rp.0 == 5 {
+          return Result::ok [(), String] ();
+        }
+        return subtype_check_impl (ctx, &(lp.2), &(rp.2), assumed);
+      } else {
+        // Expected mutable (RegionMutPtr / MutSlice): invariant in region and element.
+        if lp.0 != rp.0 {
+          return Result::err [(), String] (String::from_view "cannot convert read-only region pointer/slice to mutable");
+        }
+        if lp.1 != rp.1 {
+          let msg: String = String::from_view "mutable region pointer/slice is invariant: expected region ";
+          msg.append (rp.1.view ());
+          msg.append ", got ";
+          msg.append (lp.1.view ());
+          return Result::err [(), String] msg;
+        }
+        subtype_check_impl (ctx, &(lp.2), &(rp.2), assumed)?;
+        return subtype_check_impl (ctx, &(rp.2), &(lp.2), assumed);
       }
-      return subtype_check_impl (ctx, &(lp.2), &(rp.2), assumed);
-    } else {
-      // Expected RegionMutPtr; actual (left) must also be RegionMutPtr with the exact same region.
-      if lp.0 != 2 {
-        return Result::err [(), String] (String::from_view "cannot convert read-only region pointer to mutable region pointer");
-      }
-      if lp.1 != rp.1 {
-        let msg: String = String::from_view "mutable region pointer is invariant: expected region ";
-        msg.append (rp.1.view ());
-        msg.append ", got ";
-        msg.append (lp.1.view ());
-        return Result::err [(), String] msg;
-      }
-      subtype_check_impl (ctx, &(lp.2), &(rp.2), assumed)?;
-      return subtype_check_impl (ctx, &(rp.2), &(lp.2), assumed);
     }
   }
 

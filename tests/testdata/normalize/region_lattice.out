@@ -398,7 +398,10 @@ file "tests/testdata/in/region_lattice.in" (base) {
     /* tests/testdata/in/region_lattice.in:7-9 */ pub type Node = struct{val: i64}
     /* tests/testdata/in/region_lattice.in:15-17 */ acceptAny: forall ['r] RegionPtr 'r Node -> ()
     /* tests/testdata/in/region_lattice.in:11-13 */ acceptGlobal: RegionPtr Global Node -> ()
+    /* tests/testdata/in/region_lattice.in:68-70 */ acceptSlice: forall ['r] Slice 'r i64 -> i64
+    /* tests/testdata/in/region_lattice.in:72-74 */ acceptStr: forall ['r] RegionString 'r -> i64
     /* tests/testdata/in/region_lattice.in:19-37 */ testCovariantPtr: (RegionPtr Static Node, RegionPtr Global Node, RegionMutPtr Global Node) -> ()
+    /* tests/testdata/in/region_lattice.in:76-93 */ testCovariantSliceAndString: (bool, Slice Global i64, RegionString Global) -> i64
     /* tests/testdata/in/region_lattice.in:39-43 */ testNonEscapingReturn: RegionPtr Global Node -> RegionPtr Global Node
     /* tests/testdata/in/region_lattice.in:55-66 */ testRegionJoin: (bool, RegionPtr Static Node, RegionPtr Global Node, RegionMutPtr Global Node) -> ()
     /* tests/testdata/in/region_lattice.in:45-53 */ testRegionPtrOps: forall ['r] (RegionPtr 'r Node, RegionMutPtr 'r Node) -> i64
@@ -466,6 +469,34 @@ file "tests/testdata/in/region_lattice.in" (base) {
     acceptAny [rpc] j2
     acceptGlobal j3
     ()
+  }
+}
+    /* tests/testdata/in/region_lattice.in:68-70 */fn acceptSlice['r Region](s: Slice 'r i64) -> i64 {
+  s.size ()
+}
+    /* tests/testdata/in/region_lattice.in:72-74 */fn acceptStr['r Region](s: RegionString 'r) -> i64 {
+  s.size ()
+}
+    /* tests/testdata/in/region_lattice.in:76-93 */fn testCovariantSliceAndString(cond: bool, gs: Slice Global i64, gstr: RegionString Global) -> i64 {
+  region rpc : Global {
+    let v: RVec rpc i64 = RVec::mk [rpc] [i64] rpc
+    v.push 42
+    let ms: MutSlice rpc i64 = v.as_mut_slice ()
+    let s1: Slice rpc i64 = ms
+    let s2: Slice rpc i64 = gs
+    let rs1: RegionString rpc = gstr
+    let rs2: RegionString rpc = rpc.copy_string "hi"
+    let js: Slice rpc i64 = ifelse (cond, {
+      gs
+    }, {
+      ms
+    })
+    let jstr: RegionString rpc = ifelse (cond, {
+      gstr
+    }, {
+      rs2
+    })
+    + (+ (+ (+ (acceptSlice [rpc] s1, acceptSlice [rpc] s2), acceptSlice [rpc] js), acceptStr [rpc] rs1), acceptStr [rpc] jstr)
   }
 }
   }

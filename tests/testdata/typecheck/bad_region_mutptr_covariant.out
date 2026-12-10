@@ -2,5 +2,5 @@ in "tests/testdata/in/bad_region_mutptr_covariant.in" in lines 8-13:
 in "tests/testdata/in/bad_region_mutptr_covariant.in" in lines 9-12:
 in "tests/testdata/in/bad_region_mutptr_covariant.in" in lines 9-12:
 in "tests/testdata/in/bad_region_mutptr_covariant.in" in line 10:
-mutable region pointer is invariant: expected region rpc, got Global
+mutable region pointer/slice is invariant: expected region rpc, got Global
   subtyping RegionMutPtr Global Node and RegionMutPtr rpc Node

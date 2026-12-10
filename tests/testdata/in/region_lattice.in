@@ -64,3 +64,30 @@ fn testRegionJoin(cond: bool, sp: Static.Ptr Node, gp: Global.Ptr Node, gmp: Glo
     ()
   }
 }
+
+fn acceptSlice ['r: Region](s: Slice 'r i64) -> i64 {
+  s.size ()
+}
+
+fn acceptStr ['r: Region](s: RegionString 'r) -> i64 {
+  s.size ()
+}
+
+fn testCovariantSliceAndString(cond: bool, gs: Slice Global i64, gstr: RegionString Global) -> i64 {
+  region rpc : Global {
+    let v: RVec rpc i64 = RVec::mk [rpc, i64] rpc;
+    v.push 42;
+    let ms: MutSlice rpc i64 = v.as_mut_slice ();
+    // MutSlice rpc <: Slice rpc (downgrade)
+    let s1: Slice rpc i64 = ms;
+    // Slice Global <: Slice rpc (covariant)
+    let s2: Slice rpc i64 = gs;
+    // RegionString Global <: RegionString rpc (covariant)
+    let rs1: RegionString rpc = gstr;
+    let rs2: RegionString rpc = rpc.copy_string "hi";
+    // Lattice join for Slice and RegionString
+    let js: Slice rpc i64 = if cond { gs } else { ms };
+    let jstr: RegionString rpc = if cond { gstr } else { rs2 };
+    acceptSlice [rpc] s1 + acceptSlice [rpc] s2 + acceptSlice [rpc] js + acceptStr [rpc] rs1 + acceptStr [rpc] jstr
+  }
+}

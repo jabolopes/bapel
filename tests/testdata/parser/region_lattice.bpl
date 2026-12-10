@@ -76,3 +76,34 @@ in "tests/testdata/in/region_lattice.in" in lines 55-66 fn testRegionJoin(cond: 
   ()
 }
 }
+
+in "tests/testdata/in/region_lattice.in" in lines 68-70 fn acceptSlice ['r](s: Slice 'r i64) -> i64 {
+  s.size ()
+}
+
+in "tests/testdata/in/region_lattice.in" in lines 72-74 fn acceptStr ['r](s: RegionString 'r) -> i64 {
+  s.size ()
+}
+
+in "tests/testdata/in/region_lattice.in" in lines 76-93 fn testCovariantSliceAndString(cond: bool, gs: Slice Global i64, gstr: RegionString Global) -> i64 {
+  region rpc : Global {
+  let v: RVec rpc i64 = RVec::mk [rpc, i64] rpc
+  v.push 42
+  let ms: MutSlice rpc i64 = v.as_mut_slice ()
+  let s1: Slice rpc i64 = ms
+  let s2: Slice rpc i64 = gs
+  let rs1: RegionString rpc = gstr
+  let rs2: RegionString rpc = rpc.copy_string "hi"
+  let js: Slice rpc i64 = ifelse (cond, {
+  gs
+}, {
+  ms
+})
+  let jstr: RegionString rpc = ifelse (cond, {
+  gstr
+}, {
+  rs2
+})
+  + (+ (+ (+ (acceptSlice [rpc] s1, acceptSlice [rpc] s2), acceptSlice [rpc] js), acceptStr [rpc] rs1), acceptStr [rpc] jstr)
+}
+}
