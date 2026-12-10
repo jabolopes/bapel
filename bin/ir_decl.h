@@ -30,7 +30,9 @@ inline IrDecl new_name_decl(std::string id, IrKind kind, bool export_flag = fals
 }
 
 inline IrDecl new_trait_decl(std::string id, std::vector<TypeParam> type_params, std::vector<IrSignature> methods, bool export_flag = false) {
-  return ::inherents::IrDecl::new_trait(std::move(id), std::move(type_params), std::move(methods), export_flag, Pos{});
+  bapel::Vec<IrSignature> mv(bapel::global_ctx().region);
+  for (auto& m : methods) mv.push(std::move(m));
+  return ::inherents::IrDecl::new_trait(std::move(id), std::move(type_params), mv, export_flag, Pos{});
 }
 
 inline IrTraitImpl new_trait_impl(std::vector<TypeParam> type_params, IrType trait_type, IrType type_name, std::vector<IrFunction> methods = {}, Pos pos = {}) {
@@ -48,7 +50,7 @@ inline std::string decl_to_string(const IrDecl& d, bool with_pos = false) {
 }
 
 inline IrDecl trait_impl_decl(const IrTraitImpl& ti) {
-  return ::inherents::IrTraitImpl::to_decl(const_cast<IrTraitImpl*>(&ti));
+  return ::inherents::IrTraitImpl::to_decl(const_cast<IrTraitImpl*>(&ti), bapel::global_ctx().region);
 }
 
 inline std::string trait_impl_to_string(const IrTraitImpl& ti, bool with_pos = false) {

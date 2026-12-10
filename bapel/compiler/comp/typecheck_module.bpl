@@ -482,7 +482,7 @@ pub fn typecheck_module ['m: Region](
               let tii: i64 = 0;
               for tii < tin && !(err.has_value ()) {
                 let ti: IrTraitImpl 'm = ofile.trait_impls.get tii;
-                let td: IrDecl 'm = ti.to_decl ();
+                let td: IrDecl 'm = ti.to_decl mod_reg;
                 let ar: (Optional stl::string, Context 'm tc) = ctx.add_symbol (&td);
                 if ar.0.has_value () { err <- ar.0; () } else { ctx <- ar.1; () }
                 tii <- tii + 1;

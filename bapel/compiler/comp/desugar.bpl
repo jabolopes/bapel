@@ -77,12 +77,12 @@ pub fn comp_desugar_trait_decl ['m: Region](mod_reg: RegionHandle 'm, d: &IrDecl
       let self_name: IrType 'm = IrType::new_name (stl::string::from_view "Self");
       let self_var: IrType 'm = IrType::new_var (stl::string::from_view "Self");
       let new_tps: stl::vector (TypeParam 'm (IrType 'm)) = sub_type_params (mod_reg, &td.type_params, &self_name, &self_var);
-      let new_methods: stl::vector (IrSignature 'm) = stl::vector::mk [IrSignature 'm] ();
+      let new_methods: Vec 'm (IrSignature 'm) = Vec::mk ['m, IrSignature 'm] mod_reg;
       let nm: i64 = td.methods.size ();
       let i: i64 = 0;
       for i < nm {
         let m: IrSignature 'm = td.methods.get i;
-        new_methods.push_back (struct {
+        new_methods.push (struct {
           id = m.id,
           type_params = sub_type_params (mod_reg, &m.type_params, &self_name, &self_var),
           args = sub_args (mod_reg, &m.args, &self_name, &self_var),
@@ -121,7 +121,7 @@ fn has_method_name ['m: Region](methods: &stl::vector (IrFunction 'm), name: &st
   false
 }
 
-fn has_sig_name ['m: Region](methods: &stl::vector (IrSignature 'm), name: &stl::string) -> bool {
+fn has_sig_name ['m: Region](methods: &Vec 'm (IrSignature 'm), name: &stl::string) -> bool {
   let n: i64 = methods.size ();
   let i: i64 = 0;
   for i < n {
@@ -319,7 +319,7 @@ pub fn comp_synthesize_query_variant_constructors ['m: Region](mod_reg: RegionHa
                 oi <- oi + 1;
               }
 
-              let new_sigs: stl::vector (IrSignature 'm) = stl::vector::mk [IrSignature 'm] ();
+              let new_sigs: Vec 'm (IrSignature 'm) = Vec::mk ['m, IrSignature 'm] mod_reg;
               if existing_idx >= 0 {
                 let od: IrDecl 'm = out_decls.get existing_idx;
                 match od.data {
@@ -358,7 +358,7 @@ pub fn comp_synthesize_query_variant_constructors ['m: Region](mod_reg: RegionHa
                     args = args,
                     ret_type = self_type
                   };
-                  new_sigs.push_back sig;
+                  new_sigs.push sig;
                   added_any <- true;
                 }
                 tag_i <- tag_i + 1;

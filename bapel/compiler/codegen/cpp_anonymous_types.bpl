@@ -519,8 +519,8 @@ fn rewrite_decl_for_anonym(
     ),
     alias_decl _ => record_anonymous_types_in_alias (mod_reg, d, anonymous_types),
     trait_decl td => {
-      let new_methods: stl::vector (IrSignature 'm) = stl::vector::mk [IrSignature 'm] ();
-      let td_methods: stl::vector (IrSignature 'm) = td.methods;
+      let new_methods: Vec 'm (IrSignature 'm) = Vec::mk ['m, IrSignature 'm] mod_reg;
+      let td_methods: Vec 'm (IrSignature 'm) = td.methods;
       let mn: i64 = td_methods.size ();
       let mi: i64 = 0;
       for mi < mn {
@@ -538,7 +538,7 @@ fn rewrite_decl_for_anonym(
           ai <- ai + 1;
         }
         let new_ret: IrType 'm = record_anonymous_types (mod_reg, &(m.ret_type), d.export_flag, anonymous_types, empty_mu, &(stl::set::mk [stl::string] ()));
-        new_methods.push_back (struct {
+        new_methods.push (struct {
           id = m.id,
           type_params = m.type_params,
           args = new_args,

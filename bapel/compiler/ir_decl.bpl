@@ -2,6 +2,7 @@ implements bapel.compiler.ir
 
 imports {
   bapel.core
+  bapel.region
   bapel.stl
 }
 
@@ -44,14 +45,14 @@ pub type IrDeclData ['m: Region] = variant {
   trait_decl struct {
     id: stl::string,
     type_params: stl::vector (TypeParam 'm (IrType 'm)),
-    methods: stl::vector (IrSignature 'm)
+    methods: Vec 'm (IrSignature 'm)
   },
   impl_decl struct {
     case_val: ImplCase,
     type_params: stl::vector (TypeParam 'm (IrType 'm)),
     trait_type: IrType 'm,
     type_name: IrType 'm,
-    methods: stl::vector (IrSignature 'm)
+    methods: Vec 'm (IrSignature 'm)
   }
 }
 
@@ -138,7 +139,7 @@ impl ['m: Region] IrDecl 'm {
     }
   }
 
-  fn new_trait(id: stl::string, type_params: stl::vector (TypeParam 'm (IrType 'm)), methods: stl::vector (IrSignature 'm), export_flag: bool, pos: Pos) -> IrDecl 'm {
+  fn new_trait(id: stl::string, type_params: stl::vector (TypeParam 'm (IrType 'm)), methods: Vec 'm (IrSignature 'm), export_flag: bool, pos: Pos) -> IrDecl 'm {
     struct {
       data = variant { (IrDeclData 'm) trait_decl = struct {
           id = id,
@@ -163,7 +164,7 @@ impl ['m: Region] IrDecl 'm {
     }
   }
 
-  fn new_impl(case_val: ImplCase, type_params: stl::vector (TypeParam 'm (IrType 'm)), trait_type: IrType 'm, type_name: IrType 'm, methods: stl::vector (IrSignature 'm), pos: Pos) -> IrDecl 'm {
+  fn new_impl(case_val: ImplCase, type_params: stl::vector (TypeParam 'm (IrType 'm)), trait_type: IrType 'm, type_name: IrType 'm, methods: Vec 'm (IrSignature 'm), pos: Pos) -> IrDecl 'm {
     struct {
       data = variant { (IrDeclData 'm) impl_decl = struct {
           case_val = case_val,
@@ -300,8 +301,8 @@ impl ['m: Region] IrFunction 'm {
 }
 
 impl ['m: Region] IrTraitImpl 'm {
-  fn to_decl(ti: &Self) -> IrDecl 'm {
-    let sigs: stl::vector (IrSignature 'm) = stl::vector::mk [IrSignature 'm] ();
+  fn to_decl(ti: &Self, reg: RegionHandle 'm) -> IrDecl 'm {
+    let sigs: Vec 'm (IrSignature 'm) = Vec::mk ['m, IrSignature 'm] reg;
     let n: i64 = ti.methods.size ();
     let i: i64 = 0;
     for i < n {
@@ -312,7 +313,7 @@ impl ['m: Region] IrTraitImpl 'm {
         args = m.args,
         ret_type = m.ret_type
       };
-      sigs.push_back sig;
+      sigs.push sig;
       i <- i + 1;
     }
     IrDecl::new_impl (ti.case_val, ti.type_params, ti.trait_type, ti.type_name, sigs, ti.pos)
