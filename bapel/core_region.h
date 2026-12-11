@@ -11,6 +11,7 @@
 #include <string_view>
 #include <type_traits>
 #include <unordered_map>
+#include <unordered_set>
 #include <utility>
 #include <variant>
 
@@ -334,6 +335,64 @@ class Map {
   MapImpl<K, V>* impl_ = nullptr;
 };
 
+template <typename K>
+struct SetImpl {
+  Region* region = nullptr;
+  std::pmr::unordered_set<K> set;
+
+  explicit SetImpl(Region* r)
+      : region(r),
+        set(r && r->alloc ? r->alloc : std::pmr::null_memory_resource()) {}
+};
+
+template <typename K>
+class Set {
+ public:
+  Set() = default;
+  explicit Set(Region* r) {
+    if (r) {
+      impl_ = r->try_alloc<SetImpl<K>>(r);
+      if (impl_) r->own(impl_);
+    }
+  }
+
+  Set(const Set&) = default;
+  Set& operator=(const Set&) = default;
+  Set(Set&&) = default;
+  Set& operator=(Set&&) = default;
+
+  bool insert(K key) {
+    if (!impl_ || !impl_->region || impl_->region->is_oom()) {
+      if (impl_ && impl_->region) impl_->region->oom = true;
+      return false;
+    }
+    try {
+      impl_->set.insert(std::move(key));
+      return true;
+    } catch (const std::bad_alloc&) {
+      impl_->region->oom = true;
+      return false;
+    }
+  }
+
+  bool contains(const K& key) const { return impl_ && impl_->set.find(key) != impl_->set.end(); }
+  bool remove(const K& key) { return impl_ && impl_->set.erase(key) > 0; }
+  int64_t size() const { return impl_ ? static_cast<int64_t>(impl_->set.size()) : 0; }
+
+  Vec<K> values() const {
+    if (!impl_) return Vec<K>();
+    Vec<K> out(impl_->region);
+    out.reserve(static_cast<int64_t>(impl_->set.size()));
+    for (const auto& k : impl_->set) {
+      out.push(k);
+    }
+    return out;
+  }
+
+ private:
+  SetImpl<K>* impl_ = nullptr;
+};
+
 inline std::pmr::unsynchronized_pool_resource& global_pool() {
   static std::pmr::unsynchronized_pool_resource pool;
   return pool;
@@ -642,5 +701,34 @@ struct Map {
   static inline int64_t size(::Map<K, V>* m) { return m->size(); }
   template <typename K, typename V>
   static inline ::Vec<K> keys(::Map<K, V>* m) { return m->keys(); }
+};
+}  // namespace inherents
+
+// @bpl: pub type Set ['r: Region, 'k]
+template <typename K>
+using Set = bapel::Set<K>;
+
+// @bpl: pub Set::mk: forall ['r: Region, 'k] RegionHandle 'r -> Set 'r 'k
+// @bpl: pub Set::insert: forall ['r: Region, 'k] (Ptr (Set 'r 'k), 'k) -> bool
+// @bpl: pub Set::contains: forall ['r: Region, 'k] (Ptr (Set 'r 'k), Ptr 'k) -> bool
+// @bpl: pub Set::remove: forall ['r: Region, 'k] (Ptr (Set 'r 'k), Ptr 'k) -> bool
+// @bpl: pub Set::size: forall ['r: Region, 'k] Ptr (Set 'r 'k) -> i64
+// @bpl: pub Set::values: forall ['r: Region, 'k] Ptr (Set 'r 'k) -> Vec 'r 'k
+namespace inherents {
+struct Set {
+  Set() = delete;
+
+  template <typename K>
+  static inline ::Set<K> mk(bapel::Region* r) { return ::Set<K>(r); }
+  template <typename K>
+  static inline bool insert(::Set<K>* s, K k) { return s->insert(std::move(k)); }
+  template <typename K>
+  static inline bool contains(::Set<K>* s, K* k) { return s->contains(*k); }
+  template <typename K>
+  static inline bool remove(::Set<K>* s, K* k) { return s->remove(*k); }
+  template <typename K>
+  static inline int64_t size(::Set<K>* s) { return s->size(); }
+  template <typename K>
+  static inline ::Vec<K> values(::Set<K>* s) { return s->values(); }
 };
 }  // namespace inherents

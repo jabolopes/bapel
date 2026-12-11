@@ -17,6 +17,7 @@ importDecls {
   /* bapel.stl:31 */ pub type Ofstream
   /* bapel.stl:25 */ pub type Optional :: ∗ -> ∗
   /* bapel.core:1 */ pub type Ptr :: ∗ -> ∗
+  /* bapel.region:1 */ pub type Set :: Region -> ∗ -> ∗
   /* bapel.stl:34 */ pub type SharedPtr :: ∗ -> ∗
   /* bapel.region:1 */ pub type Slice :: Region -> ∗ -> ∗
   /* bapel.region:1 */ pub type String :: Region -> ∗
@@ -108,6 +109,12 @@ importDecls {
   /* bapel.region:1 */ pub RegionPtr::get: forall ['r, 'a] RegionPtr 'r 'a -> 'a
   /* bapel.region:1 */ pub RegionPtr::is_set: forall ['r, 'a] RegionPtr 'r 'a -> bool
   /* bapel.region:1 */ pub RegionPtr::unset: forall ['r, 'a] () -> RegionPtr 'r 'a
+  /* bapel.region:1 */ pub Set::contains: forall ['r, 'k] (Ptr (Set 'r 'k), Ptr 'k) -> bool
+  /* bapel.region:1 */ pub Set::insert: forall ['r, 'k] (Ptr (Set 'r 'k), 'k) -> bool
+  /* bapel.region:1 */ pub Set::mk: forall ['r, 'k] RegionHandle 'r -> Set 'r 'k
+  /* bapel.region:1 */ pub Set::remove: forall ['r, 'k] (Ptr (Set 'r 'k), Ptr 'k) -> bool
+  /* bapel.region:1 */ pub Set::size: forall ['r, 'k] Ptr (Set 'r 'k) -> i64
+  /* bapel.region:1 */ pub Set::values: forall ['r, 'k] Ptr (Set 'r 'k) -> Vec 'r 'k
   /* bapel.stl:1 */ pub SetImpl::clear: forall ['a] Ptr (stl::set 'a) -> ()
   /* bapel.stl:1 */ pub SetImpl::contains: forall ['a] (Ptr (stl::set 'a), Ptr 'a) -> bool
   /* bapel.stl:1 */ pub SetImpl::empty: forall ['a] Ptr (stl::set 'a) -> bool

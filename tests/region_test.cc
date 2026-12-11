@@ -185,3 +185,26 @@ TEST(RegionTest, MapInsertLookupAndOom) {
   EXPECT_FALSE(m_oom.insert(1, 10));
   EXPECT_TRUE(r_oom.is_oom());
 }
+
+TEST(RegionTest, SetInsertContainsRemoveAndOom) {
+  bapel::ArenaRegion ar;
+  bapel::Set<int64_t> s(&ar.region);
+  EXPECT_TRUE(s.insert(10));
+  EXPECT_TRUE(s.insert(20));
+  EXPECT_TRUE(s.insert(10));
+  EXPECT_EQ(s.size(), 2);
+  EXPECT_TRUE(s.contains(10));
+  EXPECT_TRUE(s.contains(20));
+  EXPECT_FALSE(s.contains(30));
+  EXPECT_TRUE(s.remove(10));
+  EXPECT_FALSE(s.contains(10));
+  EXPECT_EQ(s.size(), 1);
+  auto vals = s.values();
+  EXPECT_EQ(vals.size(), 1);
+  EXPECT_EQ(vals.at(0), 20);
+
+  bapel::Region r_oom(std::pmr::null_memory_resource());
+  bapel::Set<int64_t> s_oom(&r_oom);
+  EXPECT_FALSE(s_oom.insert(1));
+  EXPECT_TRUE(r_oom.is_oom());
+}
