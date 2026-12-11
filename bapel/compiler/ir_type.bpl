@@ -627,101 +627,127 @@ fn fun_arg_needs_parens ['m: Region](t: &IrType 'm) -> bool {
   }
 }
 
-pub fn ir_struct_field_to_string ['m: Region](f: &NamedType 'm (IrType 'm)) -> stl::string {
-  let s: stl::string = f.id;
-  s.append ": ";
+pub fn ir_struct_field_write ['m: Region, 'r: Region](sb: &StringBuilder 'r, f: &NamedType 'm (IrType 'm)) -> () {
+  sb.append (f.id.view ());
+  sb.append ": ";
   if !(f.typ.is_set ()) {
-    s.append "()";
+    sb.append "()";
+    ()
   } else {
-    let ts: stl::string = ir_type_to_string ['m] (f.typ.as_raw ());
-    s.append (ts.view ());
+    ir_type_write ['m, 'r] (sb, f.typ.as_raw ());
   }
-  s
+}
+
+pub fn ir_struct_field_to_string ['m: Region](f: &NamedType 'm (IrType 'm)) -> stl::string {
+  region tmp : Global {
+    let sb: StringBuilder tmp = StringBuilder::mk tmp;
+    ir_struct_field_write ['m, tmp] (&sb, f);
+    sb.to_string ()
+  }
+}
+
+pub fn ir_variant_tag_write ['m: Region, 'r: Region](sb: &StringBuilder 'r, t: &NamedType 'm (IrType 'm)) -> () {
+  sb.append (t.id.view ());
+  sb.append " ";
+  if !(t.typ.is_set ()) {
+    sb.append "()";
+    ()
+  } else {
+    ir_type_write ['m, 'r] (sb, t.typ.as_raw ());
+  }
 }
 
 pub fn ir_variant_tag_to_string ['m: Region](t: &NamedType 'm (IrType 'm)) -> stl::string {
-  let s: stl::string = t.id;
-  s.append " ";
-  if !(t.typ.is_set ()) {
-    s.append "()";
-  } else {
-    let ts: stl::string = ir_type_to_string ['m] (t.typ.as_raw ());
-    s.append (ts.view ());
+  region tmp : Global {
+    let sb: StringBuilder tmp = StringBuilder::mk tmp;
+    ir_variant_tag_write ['m, tmp] (&sb, t);
+    sb.to_string ()
   }
-  s
+}
+
+pub fn ir_function_arg_write ['m: Region, 'r: Region](sb: &StringBuilder 'r, a: &FunctionArg 'm) -> () {
+  sb.append (a.id.view ());
+  sb.append ": ";
+  ir_type_write ['m, 'r] (sb, &a.typ);
 }
 
 pub fn ir_function_arg_to_string ['m: Region](a: &FunctionArg 'm) -> stl::string {
-  let s: stl::string = a.id;
-  s.append ": ";
-  let ts: stl::string = ir_type_to_string ['m] (&a.typ);
-  s.append (ts.view ());
-  s
+  region tmp : Global {
+    let sb: StringBuilder tmp = StringBuilder::mk tmp;
+    ir_function_arg_write ['m, tmp] (&sb, a);
+    sb.to_string ()
+  }
 }
 
-pub fn ir_type_param_to_string ['m: Region](tp: &TypeParam 'm (IrType 'm)) -> stl::string {
-  let s: stl::string = stl::string::from_view "'";
-  s.append (tp.var.view ());
+pub fn ir_type_param_write ['m: Region, 'r: Region](sb: &StringBuilder 'r, tp: &TypeParam 'm (IrType 'm)) -> () {
+  sb.append "'";
+  sb.append (tp.var.view ());
   let bn: i64 = tp.bounds.size ();
   if bn > 0 {
-    s.append ": ";
+    sb.append ": ";
     let bi: i64 = 0;
     for bi < bn {
       if bi > 0 {
-        s.append " + ";
+        sb.append " + ";
+        ()
       }
       let b: IrType 'm = tp.bounds.get bi;
-      let bs: stl::string = ir_type_to_string ['m] (&b);
-      s.append (bs.view ());
+      ir_type_write ['m, 'r] (sb, &b);
       bi <- bi + 1;
     }
   }
-  s
+  ()
 }
 
-pub fn ir_type_to_string ['m: Region](t: &IrType 'm) -> stl::string {
+pub fn ir_type_param_to_string ['m: Region](tp: &TypeParam 'm (IrType 'm)) -> stl::string {
+  region tmp : Global {
+    let sb: StringBuilder tmp = StringBuilder::mk tmp;
+    ir_type_param_write ['m, tmp] (&sb, tp);
+    sb.to_string ()
+  }
+}
+
+pub fn ir_type_write ['m: Region, 'r: Region](sb: &StringBuilder 'r, t: &IrType 'm) -> () {
   match t.data {
     app_t a => {
-      let s: stl::string = if !(a.fun.is_set ()) {
-        stl::string::from_view ""
-      } else {
-        ir_type_to_string ['m] (a.fun.as_raw ())
-      };
-      s.append " ";
+      if a.fun.is_set () {
+        ir_type_write ['m, 'r] (sb, a.fun.as_raw ());
+      }
+      sb.append " ";
       if a.arg.is_set () {
         let arg_ptr: &IrType 'm = a.arg.as_raw ();
         let needs_parens: bool = arg_needs_parens arg_ptr;
         if needs_parens {
-          s.append "(";
+          sb.append "(";
+          ()
         }
-        let as_: stl::string = ir_type_to_string arg_ptr;
-        s.append (as_.view ());
+        ir_type_write ['m, 'r] (sb, arg_ptr);
         if needs_parens {
-          s.append ")";
+          sb.append ")";
+          ()
         }
       }
-      s
+      ()
     },
     array_t a => {
-      let s: stl::string = stl::string::from_view "[";
+      sb.append "[";
       if a.elem.is_set () {
-        let es: stl::string = ir_type_to_string ['m] (a.elem.as_raw ());
-        s.append (es.view ());
+        ir_type_write ['m, 'r] (sb, a.elem.as_raw ());
       }
-      s.append ", ";
+      sb.append ", ";
       let ns: stl::string = i64_to_string a.size;
-      s.append (ns.view ());
-      s.append "]";
-      s
+      sb.append (ns.view ());
+      sb.append "]";
+      ()
     },
     exist_var_t id => {
-      let s: stl::string = stl::string::from_view "^";
+      sb.append "^";
       let ns: stl::string = i64_to_string id;
-      s.append (ns.view ());
-      s
+      sb.append (ns.view ());
+      ()
     },
     forall_t _ => {
-      let s: stl::string = stl::string::from_view "forall [";
+      sb.append "forall [";
       let cur: IrType 'm = *t;
       let first: bool = true;
       let running: bool = true;
@@ -729,11 +755,11 @@ pub fn ir_type_to_string ['m: Region](t: &IrType 'm) -> stl::string {
         match cur.data {
           forall_t fa => {
             if !first {
-              s.append ", ";
+              sb.append ", ";
+              ()
             }
             first <- false;
-            let tps_str: stl::string = ir_type_param_to_string (&fa.param);
-            s.append (tps_str.view ());
+            ir_type_param_write ['m, 'r] (sb, &fa.param);
             cur <- *(fa.body.as_raw ());
           },
           _ => {
@@ -741,112 +767,118 @@ pub fn ir_type_to_string ['m: Region](t: &IrType 'm) -> stl::string {
           }
         }
       }
-      s.append "] ";
-      let bs: stl::string = ir_type_to_string ['m] (&cur);
-      s.append (bs.view ());
-      s
+      sb.append "] ";
+      ir_type_write ['m, 'r] (sb, &cur);
     },
     fun_t f => {
-      let s: stl::string = stl::string::from_view "";
       if f.arg.is_set () {
         let arg_ptr: &IrType 'm = f.arg.as_raw ();
         let needs_parens: bool = fun_arg_needs_parens arg_ptr;
         if needs_parens {
-          s.append "(";
+          sb.append "(";
+          ()
         }
-        let as_: stl::string = ir_type_to_string arg_ptr;
-        s.append (as_.view ());
+        ir_type_write ['m, 'r] (sb, arg_ptr);
         if needs_parens {
-          s.append ")";
+          sb.append ")";
+          ()
         }
       }
-      s.append " -> ";
+      sb.append " -> ";
       if f.ret.is_set () {
-        let rs: stl::string = ir_type_to_string ['m] (f.ret.as_raw ());
-        s.append (rs.view ());
+        ir_type_write ['m, 'r] (sb, f.ret.as_raw ());
       }
-      s
+      ()
     },
     lambda_t l => {
-      let s: stl::string = stl::string::from_view "fun (";
-      s.append (l.var.view ());
-      s.append ") (";
+      sb.append "fun (";
+      sb.append (l.var.view ());
+      sb.append ") (";
       if l.body.is_set () {
-        let bs: stl::string = ir_type_to_string ['m] (l.body.as_raw ());
-        s.append (bs.view ());
+        ir_type_write ['m, 'r] (sb, l.body.as_raw ());
       }
-      s.append ")";
-      s
+      sb.append ")";
+      ()
     },
     mu_t m => {
-      let s: stl::string = stl::string::from_view "mu '";
-      s.append (m.var.view ());
-      s.append ". ";
+      sb.append "mu '";
+      sb.append (m.var.view ());
+      sb.append ". ";
       if m.body.is_set () {
-        let bs: stl::string = ir_type_to_string ['m] (m.body.as_raw ());
-        s.append (bs.view ());
+        ir_type_write ['m, 'r] (sb, m.body.as_raw ());
       }
-      s
+      ()
     },
-    name_t n => n,
+    name_t n => {
+      sb.append (n.view ());
+      ()
+    },
     struct_t fields => {
-      let s: stl::string = stl::string::from_view "struct{";
+      sb.append "struct{";
       let i: i64 = 0;
       let n: i64 = fields.size ();
       for i < n {
         if i > 0 {
-          s.append ", ";
+          sb.append ", ";
+          ()
         }
         let f: NamedType 'm (IrType 'm) = fields.get i;
-        let fs: stl::string = ir_struct_field_to_string (&f);
-        s.append (fs.view ());
+        ir_struct_field_write ['m, 'r] (sb, &f);
         i <- i + 1;
       }
-      s.append "}";
-      s
+      sb.append "}";
+      ()
     },
     tuple_t elems => {
-      let s: stl::string = stl::string::from_view "(";
+      sb.append "(";
       let i: i64 = 0;
       let n: i64 = elems.size ();
       for i < n {
         if i > 0 {
-          s.append ", ";
+          sb.append ", ";
+          ()
         }
         let e: IrType 'm = elems.get i;
-        let es: stl::string = ir_type_to_string ['m] (&e);
-        s.append (es.view ());
+        ir_type_write ['m, 'r] (sb, &e);
         i <- i + 1;
       }
-      s.append ")";
-      s
+      sb.append ")";
+      ()
     },
     variant_t tags => {
-      let s: stl::string = stl::string::from_view "variant{";
+      sb.append "variant{";
       let i: i64 = 0;
       let n: i64 = tags.size ();
       for i < n {
         if i > 0 {
-          s.append ", ";
+          sb.append ", ";
+          ()
         }
         let tag: NamedType 'm (IrType 'm) = tags.get i;
-        let ts: stl::string = ir_variant_tag_to_string (&tag);
-        s.append (ts.view ());
+        ir_variant_tag_write ['m, 'r] (sb, &tag);
         i <- i + 1;
       }
-      s.append "}";
-      s
+      sb.append "}";
+      ()
     },
     var_t v => {
-      let tick: stl::string = stl::string::from_view "'";
-      if v.empty () || v.starts_with (&tick) {
-        v
+      if v.empty () || v.at 0 == '\'' {
+        sb.append (v.view ());
+        ()
       } else {
-        let s: stl::string = stl::string::from_view "'";
-        s.append (v.view ());
-        s
+        sb.append "'";
+        sb.append (v.view ());
+        ()
       }
     }
+  }
+}
+
+pub fn ir_type_to_string ['m: Region](t: &IrType 'm) -> stl::string {
+  region tmp : Global {
+    let sb: StringBuilder tmp = StringBuilder::mk tmp;
+    ir_type_write ['m, tmp] (&sb, t);
+    sb.to_string ()
   }
 }
 
