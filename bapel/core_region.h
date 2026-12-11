@@ -1,5 +1,6 @@
 #pragma once
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -207,6 +208,19 @@ class Vec {
   bool empty() const { return !impl_ || impl_->len == 0; }
 
   bool push(T val) { return impl_ ? impl_->push(std::move(val)) : false; }
+  void pop_back() {
+    if (impl_ && impl_->len > 0) {
+      --impl_->len;
+      if constexpr (!std::is_trivially_destructible_v<T>) {
+        impl_->data[impl_->len].~T();
+      }
+    }
+  }
+  void sort() {
+    if (impl_ && impl_->len > 1) {
+      std::sort(impl_->data, impl_->data + impl_->len);
+    }
+  }
   bool reserve(int64_t new_cap) { return impl_ ? impl_->reserve(new_cap) : false; }
 
   const T& at(int64_t i) const { return impl_->data[i]; }
@@ -618,9 +632,12 @@ using Vec = bapel::Vec<A>;
 // @bpl: pub Vec::empty: forall ['r: Region, 'a] () -> Vec 'r 'a
 // @bpl: pub Vec::mk: forall ['r: Region, 'a] RegionHandle 'r -> Vec 'r 'a
 // @bpl: pub Vec::push: forall ['r: Region, 'a] (Ptr (Vec 'r 'a), 'a) -> bool
+// @bpl: pub Vec::pop_back: forall ['r: Region, 'a] Ptr (Vec 'r 'a) -> ()
 // @bpl: pub Vec::size: forall ['r: Region, 'a] Ptr (Vec 'r 'a) -> i64
 // @bpl: pub Vec::get: forall ['r: Region, 'a] (Ptr (Vec 'r 'a), i64) -> 'a
+// @bpl: pub Vec::get_ptr: forall ['r: Region, 'a] (Ptr (Vec 'r 'a), i64) -> Ptr 'a
 // @bpl: pub Vec::set: forall ['r: Region, 'a] (Ptr (Vec 'r 'a), i64, 'a) -> ()
+// @bpl: pub Vec::sort: forall ['r: Region, 'a] Ptr (Vec 'r 'a) -> ()
 // @bpl: pub Vec::as_slice: forall ['r: Region, 'a] Ptr (Vec 'r 'a) -> Slice 'r 'a
 // @bpl: pub Vec::as_mut_slice: forall ['r: Region, 'a] Ptr (Vec 'r 'a) -> MutSlice 'r 'a
 namespace inherents {
@@ -634,14 +651,20 @@ struct Vec {
   template <typename A>
   static inline bool push(::Vec<A>* v, A val) { return v->push(std::move(val)); }
   template <typename A>
+  static inline std::monostate pop_back(::Vec<A>* v) { v->pop_back(); return std::monostate(); }
+  template <typename A>
   static inline int64_t size(::Vec<A>* v) { return v->size(); }
   template <typename A>
   static inline A get(::Vec<A>* v, int64_t i) { return v->at(i); }
+  template <typename A>
+  static inline A* get_ptr(::Vec<A>* v, int64_t i) { return &v->at(i); }
   template <typename A>
   static inline std::monostate set(::Vec<A>* v, int64_t i, A val) {
     v->at(i) = std::move(val);
     return std::monostate();
   }
+  template <typename A>
+  static inline std::monostate sort(::Vec<A>* v) { v->sort(); return std::monostate(); }
   template <typename A>
   static inline ::Slice<A> as_slice(::Vec<A>* v) { return v->as_slice(); }
   template <typename A>

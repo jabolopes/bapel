@@ -186,10 +186,13 @@ importDecls {
   /* bapel.region:1 */ pub Vec::as_slice: forall ['r, 'a] Ptr (Vec 'r 'a) -> Slice 'r 'a
   /* bapel.region:1 */ pub Vec::empty: forall ['r, 'a] () -> Vec 'r 'a
   /* bapel.region:1 */ pub Vec::get: forall ['r, 'a] (Ptr (Vec 'r 'a), i64) -> 'a
+  /* bapel.region:1 */ pub Vec::get_ptr: forall ['r, 'a] (Ptr (Vec 'r 'a), i64) -> Ptr 'a
   /* bapel.region:1 */ pub Vec::mk: forall ['r, 'a] RegionHandle 'r -> Vec 'r 'a
+  /* bapel.region:1 */ pub Vec::pop_back: forall ['r, 'a] Ptr (Vec 'r 'a) -> ()
   /* bapel.region:1 */ pub Vec::push: forall ['r, 'a] (Ptr (Vec 'r 'a), 'a) -> bool
   /* bapel.region:1 */ pub Vec::set: forall ['r, 'a] (Ptr (Vec 'r 'a), i64, 'a) -> ()
   /* bapel.region:1 */ pub Vec::size: forall ['r, 'a] Ptr (Vec 'r 'a) -> i64
+  /* bapel.region:1 */ pub Vec::sort: forall ['r, 'a] Ptr (Vec 'r 'a) -> ()
   /* bapel.stl:1 */ pub VectorImpl::dedup: forall ['a] Ptr (stl::vector 'a) -> ()
   /* bapel.stl:1 */ pub VectorImpl::get: forall ['a] (Ptr (stl::vector 'a), i64) -> 'a
   /* bapel.stl:1 */ pub VectorImpl::get_ptr: forall ['a] (Ptr (stl::vector 'a), i64) -> Ptr 'a
