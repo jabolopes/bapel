@@ -88,32 +88,32 @@ pub fn print_alias_decl ['m: Region](p: &CppPrinter 'm, id: StringView, typ: &Ir
       print_alias_decl (p, id, &body, &lvars);
     },
     mu_t m => {
-      let self_name: stl::string = stl::string::from_view "::";
-      let id_s: stl::string = stl::string::from_view id;
-      let cid: stl::string = p.to_id (&id_s);
+      let self_name: StringBuilder 'm = StringBuilder::mk p.mod_reg;
+      self_name.append "::";
+      let cid: String 'm = p.to_id id;
       self_name.append (cid.view ());
       let tn: i64 = tvars.size ();
       if tn > 0 {
         self_name.append "<";
         let ti: i64 = 0;
         for ti < tn {
-          if ti > 0 { self_name.append ", "; }
+          if ti > 0 { self_name.append ", "; () }
           let tv: String 'm = tvars.get ti;
           self_name.append (tv.view ());
           ti <- ti + 1;
         }
         self_name.append ">";
+        ()
       }
-      let cur_map: Map 'm stl::string stl::string = p.mu_self_names;
-      let mv: stl::string = stl::string::from_view (m.var.view ());
-      let prev: Optional stl::string = cur_map.get (&mv);
-      cur_map.insert (mv, self_name);
+      let cur_map: Map 'm (String 'm) (String 'm) = p.mu_self_names;
+      let prev: Optional (String 'm) = cur_map.get (&(m.var));
+      cur_map.insert (m.var, self_name.freeze ());
       print_alias_decl (p, id, m.body.as_raw (), tvars);
       if prev.has_value () {
-        cur_map.insert (mv, prev.get_value ());
+        cur_map.insert (m.var, prev.get_value ());
         ()
       } else {
-        cur_map.remove (&mv);
+        cur_map.remove (&(m.var));
         ()
       }
     },
@@ -163,9 +163,8 @@ pub fn print_alias_decl ['m: Region](p: &CppPrinter 'm, id: StringView, typ: &Ir
       for i < n {
         let tag: NamedType 'm (IrType 'm) = tags.get i;
         p.write ", (";
-        let tag_s: stl::string = stl::string::from_view (tag.id.view ());
-        let tid: stl::string = p.to_id (&tag_s);
-        p.write_str (&tid);
+        let tid: String 'm = p.to_id (tag.id.view ());
+        p.write (tid.view ());
         p.write ", (";
         let old_pos: Position = p.position;
         p.position <- variant { Position bind_position = () };
@@ -247,8 +246,7 @@ pub fn print_decl ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
       close_namespace (p, ns_res.0);
     },
     term_decl td => {
-      let td_id_s: stl::string = stl::string::from_view (td.id.view ());
-      if p.has_function (&td_id_s) { return (); }
+      if p.has_function (td.id.view ()) { return (); }
       let typ: IrType 'm = td.typ;
       match typ.data {
         forall_t _ => {
@@ -525,9 +523,9 @@ fn print_impl_methods ['m: Region](p: &CppPrinter 'm, methods: &Vec 'm (IrFuncti
 
 pub fn print_trait_impl ['m: Region](p: &CppPrinter 'm, ti: &IrTraitImpl 'm) -> () {
   let exported: bool = false;
-  let base_name: stl::string = stl::string::from_view (ti.type_name.base_name ());
-  if !(base_name.empty ()) {
-    let opt_d: Optional (IrDecl 'm) = p.find_decl (&base_name);
+  let base_name: StringView = ti.type_name.base_name ();
+  if base_name != "" {
+    let opt_d: Optional (IrDecl 'm) = p.find_decl base_name;
     if opt_d.has_value () {
       let d: IrDecl 'm = opt_d.get_value ();
       exported <- d.export_flag;
@@ -556,7 +554,7 @@ pub fn print_trait_impl ['m: Region](p: &CppPrinter 'm, ti: &IrTraitImpl 'm) -> 
 
   match ti.case_val {
     inherent_impl _ => {
-      let inh_r: String 'm = inherent_cpp_name (p.mod_reg, base_name.view ());
+      let inh_r: String 'm = inherent_cpp_name (p.mod_reg, base_name);
       let ns_res: (bool, StringView) = open_namespace (p, inh_r.view ());
       let base_id: StringView = ns_res.1;
       if tn > 0 {

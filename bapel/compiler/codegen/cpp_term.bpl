@@ -10,11 +10,11 @@ imports {
 fn emit_last_term_prefix ['m: Region](p: &CppPrinter 'm) -> bool {
   let was_last: bool = p.last_term;
   if was_last {
-    let dest: stl::string = p.var_destination;
+    let dest: String 'm = p.var_destination;
     if dest.empty () {
       p.write "return ";
     } else {
-      p.write_str (&dest);
+      p.write (dest.view ());
       p.write " = ";
     }
     p.last_term <- false;
@@ -207,7 +207,7 @@ pub fn print_app_term_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> 
                 },
                 _ => false
               };
-              let dest_s: stl::string = p.var_destination;
+              let dest_s: String 'm = p.var_destination;
               let is_value_if: bool = p.last_term || !(dest_s.empty ());
               if !is_empty_else || is_value_if {
                 p.write " else ";
@@ -256,28 +256,26 @@ pub fn print_app_term_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> 
         return ();
       }
 
-      let vname_s: stl::string = stl::string::from_view vv;
-      let sep: stl::string = stl::string::from_view "::";
-      let sep_pos: i64 = vname_s.rfind (&sep);
+      let sep_pos: i64 = rfind_colon_colon vv;
       if sep_pos >= 0 {
-        let trait_name: stl::string = vname_s.substr (0, sep_pos);
-        let method_name: stl::string = vname_s.substr (sep_pos + 2, vname_s.size () - (sep_pos + 2));
-        let opt_td: Optional (IrDecl 'm) = p.find_trait_decl (&trait_name);
+        let trait_name: StringView = vv.substr (0, sep_pos);
+        let method_name: StringView = vv.substr (sep_pos + 2, vv.size () - (sep_pos + 2));
+        let opt_td: Optional (IrDecl 'm) = p.find_trait_decl trait_name;
         if opt_td.has_value () {
           p.write "::";
-          let tc: String 'm = trait_cpp_name (p.mod_reg, trait_name.view ());
+          let tc: String 'm = trait_cpp_name (p.mod_reg, trait_name);
           p.write (tc.view ());
           p.write "<";
           print_types_bind (p, &types);
           p.write ">::";
-          p.write_str (&method_name);
+          p.write method_name;
           p.write "(";
           print_arg_terms_for_callee (p, &id, &arg);
           p.write ")";
           return ();
         }
 
-        let opt_d: Optional (IrDecl 'm) = p.find_decl (&trait_name);
+        let opt_d: Optional (IrDecl 'm) = p.find_decl trait_name;
         if opt_d.has_value () {
           let d: IrDecl 'm = opt_d.get_value ();
           if is_type_decl (&d) {
@@ -295,7 +293,7 @@ pub fn print_app_term_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> 
                 method_args.push (types.get ti);
                 ti <- ti + 1;
               }
-              let mapped_type: String 'm = inherent_cpp_name (p.mod_reg, trait_name.view ());
+              let mapped_type: String 'm = inherent_cpp_name (p.mod_reg, trait_name);
               p.write "::";
               p.write (mapped_type.view ());
               if arity > 0 {
@@ -304,7 +302,7 @@ pub fn print_app_term_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> 
                 p.write ">";
               }
               p.write "::";
-              p.write_str (&method_name);
+              p.write method_name;
               if method_args.size () > 0 {
                 p.write "<";
                 print_types_bind (p, &method_args);
@@ -344,9 +342,9 @@ pub fn print_let_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
       let val_term: &IrTerm 'm = c.value.as_raw ();
       if c.var.view () == "_" {
         if is_cpp_statement val_term {
-          let old_dest: stl::string = p.var_destination;
+          let old_dest: String 'm = p.var_destination;
           let old_last: bool = p.last_term;
-          p.var_destination <- stl::string::from_view "";
+          p.var_destination <- String::from_view (p.mod_reg, "");
           p.last_term <- false;
           print_term (p, val_term);
           p.var_destination <- old_dest;
@@ -373,9 +371,9 @@ pub fn print_let_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
       p.position <- old_pos;
 
       if is_cpp_statement val_term {
-        let old_dest: stl::string = p.var_destination;
+        let old_dest: String 'm = p.var_destination;
         let old_last: bool = p.last_term;
-        p.var_destination <- stl::string::from_view (c.var.view ());
+        p.var_destination <- c.var;
         p.last_term <- true;
         p.write ";\n";
         print_term (p, val_term);
@@ -421,23 +419,23 @@ pub fn print_match_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () 
   match term.data {
     match_t c => {
       let by_ref: bool = is_pure_lvalue_path ['m] (c.term.as_raw ());
-      let variant_id: stl::string = p.gen_id ();
+      let variant_id: String 'm = p.gen_id ();
       if by_ref {
         p.write "{\nconst auto &";
       } else {
         p.write "{\nauto ";
       }
-      p.write_str (&variant_id);
+      p.write (variant_id.view ());
       p.write " = ";
       let old_last: bool = p.last_term;
       p.last_term <- false;
       print_term (p, c.term.as_raw ());
       p.last_term <- old_last;
       p.write ";\nswitch (";
-      p.write_str (&variant_id);
+      p.write (variant_id.view ());
       p.write ".index()) {\n";
 
-      let dest_s: stl::string = p.var_destination;
+      let dest_s: String 'm = p.var_destination;
       let is_returning: bool = p.last_term && dest_s.empty ();
       let non_returning: bool = !is_returning;
       let arms: Vec 'm (MatchArm 'm (IrTerm 'm)) = c.arms;
@@ -478,7 +476,7 @@ pub fn print_match_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () 
             p.write " = std::get<";
             p.write_str (&idx_s);
             p.write ">(";
-            p.write_str (&variant_id);
+            p.write (variant_id.view ());
             p.write ");\n";
           }
           let arm_is_var: bool = match arm_body.data {
@@ -653,9 +651,8 @@ pub fn print_lambda_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> ()
       let a: FunctionArg 'm = args.get ai;
       print_type (p, &(a.typ));
       p.write " ";
-      let aid_s: stl::string = stl::string::from_view (a.id.view ());
-      let cid: stl::string = p.to_id (&aid_s);
-      p.write_str (&cid);
+      let cid: String 'm = p.to_id (a.id.view ());
+      p.write (cid.view ());
       ai <- ai + 1;
     }
   }
@@ -694,11 +691,11 @@ pub fn print_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
       print_term (p, a.arg.as_raw ());
       if old_last {
         p.write ";\n";
-        let dest: stl::string = p.var_destination;
+        let dest: String 'm = p.var_destination;
         if dest.empty () {
           p.write "return std::monostate()";
         } else {
-          p.write_str (&dest);
+          p.write (dest.view ());
           p.write " = std::monostate()";
         }
       }
@@ -766,9 +763,9 @@ pub fn print_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
           let tag_type: IrType 'm = IrType::new_name (String::from_view (p.mod_reg, ""));
           let found_tag_type: bool = false;
           if inj.tag_index.has_value () {
-            let vname: stl::string = stl::string::from_view (inj.variant_type.base_name ());
-            if !(vname.empty ()) {
-              let opt_vd: Optional (IrDecl 'm) = p.find_decl (&vname);
+            let vname: StringView = inj.variant_type.base_name ();
+            if vname != "" {
+              let opt_vd: Optional (IrDecl 'm) = p.find_decl vname;
               if opt_vd.has_value () {
                 let vd: IrDecl 'm = opt_vd.get_value ();
                 match vd.data {
@@ -942,9 +939,8 @@ pub fn print_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
     },
     var_t v => {
       let was_last: bool = emit_last_term_prefix p;
-      let vs: stl::string = stl::string::from_view (v.view ());
-      let cid: stl::string = p.to_id (&vs);
-      p.write_str (&cid);
+      let cid: String 'm = p.to_id (v.view ());
+      p.write (cid.view ());
       restore_last_term (p, was_last);
     }
   }

@@ -148,8 +148,8 @@ fn try_print_generic_struct_in_list ['m: Region](
                 if match_type (&body, typ, &var_set, &subs) && subs.size () == vn {
                   p.write "::";
                   let did: stl::string = IrDecl::id (&d);
-                  let cid: stl::string = p.to_id (&did);
-                  p.write_str (&cid);
+                  let cid: String 'm = p.to_id (did.view ());
+                  p.write (cid.view ());
                   p.write "<";
                   let j: i64 = 0;
                   for j < vn {
@@ -183,11 +183,11 @@ fn try_print_generic_struct_in_list ['m: Region](
 
 fn filter_non_region_type_app_args ['m: Region](
   p: &CppPrinter 'm,
-  fun_bn: &stl::string,
+  fun_bn: StringView,
   args: &Vec 'm (IrType 'm)
 ) -> Vec 'm (IrType 'm) {
   let n: i64 = args.size ();
-  if fun_bn.empty () || n == 0 {
+  if fun_bn == "" || n == 0 {
     return *args;
   }
   let opt_d: Optional (IrDecl 'm) = p.find_decl fun_bn;
@@ -270,8 +270,7 @@ pub fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
         return ();
       }
       print_type (p, &fun);
-      let fun_bn_s: stl::string = stl::string::from_view fun_bn;
-      let filtered: Vec 'm (IrType 'm) = filter_non_region_type_app_args (p, &fun_bn_s, &args);
+      let filtered: Vec 'm (IrType 'm) = filter_non_region_type_app_args (p, fun_bn, &args);
       let n: i64 = filtered.size ();
       if n > 0 {
         let old_pos: Position = p.position;
@@ -361,13 +360,12 @@ pub fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
       } else if n.starts_with "__anonym_" {
         p.write nv;
       } else {
-        let ns: stl::string = stl::string::from_view nv;
-        let opt_d: Optional (IrDecl 'm) = p.find_decl (&ns);
+        let opt_d: Optional (IrDecl 'm) = p.find_decl nv;
         if n.find ("::", 0) < 0 && opt_d.has_value () {
           p.write "::";
         }
-        let cid: stl::string = p.to_id (&ns);
-        p.write_str (&cid);
+        let cid: String 'm = p.to_id nv;
+        p.write (cid.view ());
       }
     },
     struct_t fields => {
@@ -380,8 +378,8 @@ pub fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
           p.write_str (&did);
         } else {
           p.write "::";
-          let cid: stl::string = p.to_id (&did);
-          p.write_str (&cid);
+          let cid: String 'm = p.to_id (did.view ());
+          p.write (cid.view ());
         }
         return ();
       }
@@ -446,8 +444,8 @@ pub fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
           let d: IrDecl 'm = opt_d.get_value ();
           let did: stl::string = IrDecl::id (&d);
           p.write "::";
-          let cid: stl::string = p.to_id (&did);
-          p.write_str (&cid);
+          let cid: String 'm = p.to_id (did.view ());
+          p.write (cid.view ());
           return ();
         }
       }
@@ -464,9 +462,8 @@ pub fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
         print_type (p, tag.typ.as_raw ());
         p.position <- old_pos;
         p.write "/* ";
-        let tag_s: stl::string = stl::string::from_view (tag.id.view ());
-        let cid: stl::string = p.to_id (&tag_s);
-        p.write_str (&cid);
+        let cid: String 'm = p.to_id (tag.id.view ());
+        p.write (cid.view ());
         p.write " */";
         ti <- ti + 1;
       }
@@ -479,19 +476,18 @@ pub fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
         let d: IrDecl 'm = opt_d.get_value ();
         let did: stl::string = IrDecl::id (&d);
         p.write "::";
-        let cid: stl::string = p.to_id (&did);
-        p.write_str (&cid);
+        let cid: String 'm = p.to_id (did.view ());
+        p.write (cid.view ());
         return ();
       }
       print_type (p, m.body.as_raw ());
     },
     var_t v => {
-      let self_names: Map 'm stl::string stl::string = p.mu_self_names;
-      let vs: stl::string = stl::string::from_view (v.view ());
-      let opt_s: Optional stl::string = self_names.get (&vs);
+      let self_names: Map 'm (String 'm) (String 'm) = p.mu_self_names;
+      let opt_s: Optional (String 'm) = self_names.get (&v);
       if opt_s.has_value () {
-        let s: stl::string = opt_s.get_value ();
-        p.write_str (&s);
+        let s: String 'm = opt_s.get_value ();
+        p.write (s.view ());
       } else {
         p.write (v.view ());
       }

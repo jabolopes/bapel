@@ -15,8 +15,8 @@ pub type CppPrinter ['m: Region] = struct {
   position: Position,
   auto_type: bool,
   last_term: bool,
-  var_destination: stl::string,
-  mu_self_names: Map 'm stl::string stl::string,
+  var_destination: String 'm,
+  mu_self_names: Map 'm (String 'm) (String 'm),
   in_variant_base: bool,
   mod: &IrTypedModule 'm
 }
@@ -47,13 +47,13 @@ pub fn canonical_mu_hash ['m: Region](mod_reg: RegionHandle 'm, typ: &IrType 'm)
   }
 }
 
-pub fn find_decl_in_list ['m: Region](list: &Vec 'm (IrDecl 'm), id: &stl::string) -> Optional (IrDecl 'm) {
+pub fn find_decl_in_list ['m: Region](list: &Vec 'm (IrDecl 'm), id: StringView) -> Optional (IrDecl 'm) {
   let n: i64 = list.size ();
   let i: i64 = 0;
   for i < n {
     let d: &IrDecl 'm = list.get_ptr i;
     let did: stl::string = IrDecl::id d;
-    if did == *id {
+    if did.view () == id {
       return Optional::make_optional [IrDecl 'm] (*d);
     }
     i <- i + 1;
@@ -61,7 +61,7 @@ pub fn find_decl_in_list ['m: Region](list: &Vec 'm (IrDecl 'm), id: &stl::strin
   Optional::none [IrDecl 'm] ()
 }
 
-pub fn find_mu_name_in_list ['m: Region](mod_reg: RegionHandle 'm, list: &Vec 'm (IrDecl 'm), h: &stl::string) -> stl::string {
+pub fn find_mu_name_in_list ['m: Region](mod_reg: RegionHandle 'm, list: &Vec 'm (IrDecl 'm), h: &stl::string) -> String 'm {
   let n: i64 = list.size ();
   let i: i64 = 0;
   for i < n {
@@ -72,7 +72,7 @@ pub fn find_mu_name_in_list ['m: Region](mod_reg: RegionHandle 'm, list: &Vec 'm
         match lbody.data {
           mu_t _ => {
             if canonical_mu_hash (mod_reg, &lbody) == *h {
-              return stl::string::from_view (ad.id.view ());
+              return ad.id;
             }
             ()
           },
@@ -83,7 +83,7 @@ pub fn find_mu_name_in_list ['m: Region](mod_reg: RegionHandle 'm, list: &Vec 'm
     }
     i <- i + 1;
   }
-  stl::string::from_view ""
+  String::from_view (mod_reg, "")
 }
 
 fn named_ids_equal ['m: Region](a: &Vec 'm (NamedType 'm (IrType 'm)), b: &Vec 'm (NamedType 'm (IrType 'm))) -> bool {
@@ -153,7 +153,7 @@ pub fn match_mu_shape_in_list ['m: Region](list: &Vec 'm (IrDecl 'm), tbody: &Ir
   found
 }
 
-pub fn find_trait_decl_in_list ['m: Region](list: &Vec 'm (IrDecl 'm), id: &stl::string) -> Optional (IrDecl 'm) {
+pub fn find_trait_decl_in_list ['m: Region](list: &Vec 'm (IrDecl 'm), id: StringView) -> Optional (IrDecl 'm) {
   let n: i64 = list.size ();
   let i: i64 = 0;
   let found: Optional (IrDecl 'm) = Optional::none [IrDecl 'm] ();
@@ -161,7 +161,7 @@ pub fn find_trait_decl_in_list ['m: Region](list: &Vec 'm (IrDecl 'm), id: &stl:
     let d: IrDecl 'm = list.get i;
     match d.data {
       trait_decl td => {
-        if td.id.view () == id.view () {
+        if td.id.view () == id {
           found <- Optional::make_optional [IrDecl 'm] d;
         }
         ()
@@ -183,8 +183,8 @@ impl ['m: Region] CppPrinter 'm {
       position = variant { Position type_position = () },
       auto_type = false,
       last_term = false,
-      var_destination = stl::string::from_view "",
-      mu_self_names = Map::mk ['m, stl::string, stl::string] mod_reg,
+      var_destination = String::from_view (mod_reg, ""),
+      mu_self_names = Map::mk ['m, String 'm, String 'm] mod_reg,
       in_variant_base = false,
       mod = mod
     }
@@ -200,16 +200,17 @@ impl ['m: Region] CppPrinter 'm {
     ()
   }
 
-  fn gen_id(self: &Self) -> stl::string {
+  fn gen_id(self: &Self) -> String 'm {
     let id: i64 = self.idgen;
     self.idgen <- id + 1;
-    let res: stl::string = stl::string::from_view "__v_";
+    let res: StringBuilder 'm = StringBuilder::mk self.mod_reg;
+    res.append "__v_";
     let num: stl::string = i64_to_string id;
     res.append (num.view ());
-    res
+    res.freeze ()
   }
 
-  fn find_decl(self: &Self, id: &stl::string) -> Optional (IrDecl 'm) {
+  fn find_decl(self: &Self, id: StringView) -> Optional (IrDecl 'm) {
     let m: &IrTypedModule 'm = self.mod;
     let r1: Optional (IrDecl 'm) = find_decl_in_list (&(m.decls), id);
     if r1.has_value () {
@@ -227,7 +228,7 @@ impl ['m: Region] CppPrinter 'm {
       mu_t _ => {
         let h: stl::string = canonical_mu_hash (self.mod_reg, typ);
         let m: &IrTypedModule 'm = self.mod;
-        let name: stl::string = find_mu_name_in_list (self.mod_reg, &(m.decls), &h);
+        let name: String 'm = find_mu_name_in_list (self.mod_reg, &(m.decls), &h);
         if name.empty () {
           name <- find_mu_name_in_list (self.mod_reg, &(m.import_decls), &h);
         }
@@ -235,7 +236,7 @@ impl ['m: Region] CppPrinter 'm {
           name <- find_mu_name_in_list (self.mod_reg, &(m.ffi_decls), &h);
         }
         if !(name.empty ()) {
-          return IrType::new_name (String::from_view (self.mod_reg, name.view ()));
+          return IrType::new_name name;
         }
         *typ
       },
@@ -346,7 +347,7 @@ impl ['m: Region] CppPrinter 'm {
     }
   }
 
-  fn find_trait_decl(self: &Self, id: &stl::string) -> Optional (IrDecl 'm) {
+  fn find_trait_decl(self: &Self, id: StringView) -> Optional (IrDecl 'm) {
     let m: &IrTypedModule 'm = self.mod;
     let decls: Vec 'm (IrDecl 'm) = m.decls;
     let r1: Optional (IrDecl 'm) = find_trait_decl_in_list (&decls, id);
@@ -358,7 +359,7 @@ impl ['m: Region] CppPrinter 'm {
     find_trait_decl_in_list (&ffi_decls, id)
   }
 
-  fn has_function(self: &Self, id: &stl::string) -> bool {
+  fn has_function(self: &Self, id: StringView) -> bool {
     let m: &IrTypedModule 'm = self.mod;
     let fns: Vec 'm (IrFunction 'm) = m.functions;
     let n: i64 = fns.size ();
@@ -366,7 +367,7 @@ impl ['m: Region] CppPrinter 'm {
     let found: bool = false;
     for i < n && !found {
       let f: IrFunction 'm = fns.get i;
-      if f.id.view () == id.view () {
+      if f.id.view () == id {
         found <- true;
       }
       i <- i + 1;
@@ -374,28 +375,29 @@ impl ['m: Region] CppPrinter 'm {
     found
   }
 
-  fn to_id(self: &Self, id: &stl::string) -> stl::string {
-    let sep: stl::string = stl::string::from_view "::";
-    let last_pos: i64 = id.rfind (&sep);
+  fn to_id(self: &Self, id: StringView) -> String 'm {
+    let last_pos: i64 = rfind_colon_colon id;
     if last_pos >= 0 {
-      let type_pfx: stl::string = id.substr (0, last_pos);
-      let method_name: stl::string = id.substr (last_pos + 2, id.size () - (last_pos + 2));
-      let opt_d: Optional (IrDecl 'm) = CppPrinter::find_decl (self, &type_pfx);
+      let type_pfx: StringView = id.substr (0, last_pos);
+      let method_name: StringView = id.substr (last_pos + 2, id.size () - (last_pos + 2));
+      let opt_d: Optional (IrDecl 'm) = CppPrinter::find_decl (self, type_pfx);
       if opt_d.has_value () {
         let d: IrDecl 'm = opt_d.get_value ();
         if is_type_decl (&d) {
-          let res: stl::string = stl::string::from_view "::";
-          let inh: String 'm = inherent_cpp_name (self.mod_reg, type_pfx.view ());
+          let res: StringBuilder 'm = StringBuilder::mk self.mod_reg;
+          res.append "::";
+          let inh: String 'm = inherent_cpp_name (self.mod_reg, type_pfx);
           res.append (inh.view ());
           res.append "::";
-          res.append (method_name.view ());
-          return res;
+          res.append method_name;
+          return res.freeze ();
         }
       }
-      let res: stl::string = stl::string::from_view "::";
-      res.append (id.view ());
-      return res;
+      let res: StringBuilder 'm = StringBuilder::mk self.mod_reg;
+      res.append "::";
+      res.append id;
+      return res.freeze ();
     }
-    *id
+    String::from_view (self.mod_reg, id)
   }
 }
