@@ -365,8 +365,7 @@ fn infer_term_res(
       let err: StringBuilder 'r = StringBuilder::mk ctx.reg;
       err.append (msg.view ());
       err.append "\n  inferring ";
-      let ts: stl::string = term.to_string ();
-      err.append (ts.view ());
+      term.write_compact &err;
       infer_err (err.freeze ())
     }
   }

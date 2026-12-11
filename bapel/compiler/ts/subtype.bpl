@@ -108,8 +108,8 @@ fn is_assumed ['m: Region, 'r: Region](assumed: &Vec 'r (TypePair 'm), left: &Ir
   found
 }
 
-fn extract_region_ptr ['m: Region](t: &IrType 'm) -> (i64, stl::string, IrType 'm) {
-  let empty: stl::string = stl::string::from_view "";
+fn extract_region_ptr ['m: Region](t: &IrType 'm) -> (i64, StringView, IrType 'm) {
+  let empty: StringView = "";
   let unit_t: IrType 'm = IrType::new_unit ();
   match t.data {
     app_t outer => {
@@ -119,12 +119,12 @@ fn extract_region_ptr ['m: Region](t: &IrType 'm) -> (i64, stl::string, IrType '
       match inner.data {
         name_t cn => {
           if cn.view () == "String" {
-            let reg_name: stl::string = match elem.data {
-              name_t rn => stl::string::from_view (rn.view ()),
-              var_t rv => stl::string::from_view (rv.view ()),
+            let reg_name: StringView = match elem.data {
+              name_t rn => rn.view (),
+              var_t rv => rv.view (),
               _ => empty
             };
-            if !(reg_name.empty ()) {
+            if reg_name != "" {
               return (5, reg_name, unit_t);
             }
           }
@@ -144,12 +144,12 @@ fn extract_region_ptr ['m: Region](t: &IrType 'm) -> (i64, stl::string, IrType '
             _ => 0
           };
           if kind_id == 0 { return (0, empty, unit_t); }
-          let reg_name: stl::string = match reg.data {
-            name_t rn => stl::string::from_view (rn.view ()),
-            var_t rv => stl::string::from_view (rv.view ()),
+          let reg_name: StringView = match reg.data {
+            name_t rn => rn.view (),
+            var_t rv => rv.view (),
             _ => empty
           };
-          if reg_name.empty () { return (0, empty, unit_t); }
+          if reg_name == "" { return (0, empty, unit_t); }
           (kind_id, reg_name, elem)
         },
         _ => (0, empty, unit_t)
@@ -223,8 +223,8 @@ fn subtype_check_impl(
   // - RegionPtr r T (1) / Slice r T (3) / String r (5): covariant in r (outlives) and T
   // - RegionMutPtr r T (2) downgrades to RegionPtr r T (1); MutSlice r T (4) downgrades to Slice r T (3)
   // - RegionMutPtr r T (2) and MutSlice r T (4) are invariant in r and T
-  let lp: (i64, stl::string, IrType 'm) = extract_region_ptr (&left);
-  let rp: (i64, stl::string, IrType 'm) = extract_region_ptr (&right);
+  let lp: (i64, StringView, IrType 'm) = extract_region_ptr (&left);
+  let rp: (i64, StringView, IrType 'm) = extract_region_ptr (&right);
   if lp.0 != 0 && rp.0 != 0 {
     let same_family: bool =
       (lp.0 <= 2 && rp.0 <= 2) ||
@@ -233,14 +233,14 @@ fn subtype_check_impl(
     if same_family {
       if rp.0 == 1 || rp.0 == 3 || rp.0 == 5 {
         // Expected read-only (RegionPtr / Slice / String).
-        let lr: String 'm = String::from_view (ctx.mod_reg, lp.1.view ());
-        let rr: String 'm = String::from_view (ctx.mod_reg, rp.1.view ());
+        let lr: String 'm = String::from_view (ctx.mod_reg, lp.1);
+        let rr: String 'm = String::from_view (ctx.mod_reg, rp.1);
         if !(ctx.region_outlives (&lr, &rr)) {
           let msg: StringBuilder 'r = StringBuilder::mk ctx.reg;
           msg.append "region ";
-          msg.append (lp.1.view ());
+          msg.append lp.1;
           msg.append " does not outlive region ";
-          msg.append (rp.1.view ());
+          msg.append rp.1;
           return Result::err [(), String 'r] (msg.freeze ());
         }
         if rp.0 == 5 {
@@ -255,9 +255,9 @@ fn subtype_check_impl(
         if lp.1 != rp.1 {
           let msg: StringBuilder 'r = StringBuilder::mk ctx.reg;
           msg.append "mutable region pointer/slice is invariant: expected region ";
-          msg.append (rp.1.view ());
+          msg.append rp.1;
           msg.append ", got ";
-          msg.append (lp.1.view ());
+          msg.append lp.1;
           return Result::err [(), String 'r] (msg.freeze ());
         }
         subtype_check_impl (ctx, &(lp.2), &(rp.2), assumed)?;

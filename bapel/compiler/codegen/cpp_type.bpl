@@ -10,19 +10,18 @@ imports {
 pub fn match_type ['m: Region](
   pat: &IrType 'm,
   target: &IrType 'm,
-  vars: &Set 'm stl::string,
-  subs: &Map 'm stl::string (IrType 'm)
+  vars: &Set 'm (String 'm),
+  subs: &Map 'm (String 'm) (IrType 'm)
 ) -> bool {
   match pat.data {
     var_t v => {
-      let vs: stl::string = stl::string::from_view (v.view ());
-      if vars.contains (&vs) {
-        let opt_existing: Optional (IrType 'm) = subs.get (&vs);
+      if vars.contains (&v) {
+        let opt_existing: Optional (IrType 'm) = subs.get (&v);
         if opt_existing.has_value () {
           let ex: IrType 'm = opt_existing.get_value ();
           return ir_type_equals (&ex, target);
         }
-        subs.insert (vs, *target);
+        subs.insert (v, *target);
         return true;
       }
       ir_type_equals (pat, target)
@@ -136,15 +135,14 @@ fn try_print_generic_struct_in_list ['m: Region](
             match body.data {
               struct_t _ => {
                 let lvars: Vec 'm (String 'm) = ad.typ.lambda_vars p.mod_reg;
-                let var_set: Set 'm stl::string = Set::mk ['m, stl::string] p.mod_reg;
+                let var_set: Set 'm (String 'm) = Set::mk ['m, String 'm] p.mod_reg;
                 let vn: i64 = lvars.size ();
                 let vi: i64 = 0;
                 for vi < vn {
-                  let lv: String 'm = lvars.get vi;
-                  var_set.insert (stl::string::from_view (lv.view ()));
+                  var_set.insert (lvars.get vi);
                   vi <- vi + 1;
                 }
-                let subs: Map 'm stl::string (IrType 'm) = Map::mk ['m, stl::string, IrType 'm] p.mod_reg;
+                let subs: Map 'm (String 'm) (IrType 'm) = Map::mk ['m, String 'm, IrType 'm] p.mod_reg;
                 if match_type (&body, typ, &var_set, &subs) && subs.size () == vn {
                   p.write "::";
                   let did: stl::string = IrDecl::id (&d);
@@ -154,8 +152,7 @@ fn try_print_generic_struct_in_list ['m: Region](
                   let j: i64 = 0;
                   for j < vn {
                     if j > 0 { p.write ", "; }
-                    let vr: String 'm = lvars.get j;
-                    let v: stl::string = stl::string::from_view (vr.view ());
+                    let v: String 'm = lvars.get j;
                     let opt_sub: Optional (IrType 'm) = subs.get (&v);
                     if opt_sub.has_value () {
                       let st: IrType 'm = opt_sub.get_value ();

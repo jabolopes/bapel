@@ -96,25 +96,28 @@ fn check_function_in_ctx(
   ctx: &Context 'm 'r,
   options: &TypecheckOptions,
   fn_val: &IrFunction 'm
-) -> Result (IrFunction 'm, Context 'm 'r) stl::string {
+) -> Result (IrFunction 'm, Context 'm 'r) (String 'r) {
   let ri: (Optional stl::string, IrFunction 'm, Context 'm 'r) = infer_function (ctx, fn_val);
   if ri.0.has_value () {
-    let e: stl::string = fn_val.pos.to_string ();
+    let e: StringBuilder 'r = StringBuilder::mk ctx.reg;
+    let ps: stl::string = fn_val.pos.to_string ();
+    e.append (ps.view ());
     e.append ":\n";
     let msg: stl::string = ri.0.get_value ();
     e.append (msg.view ());
-    return Result::err [(IrFunction 'm, Context 'm 'r), stl::string] e;
+    return Result::err [(IrFunction 'm, Context 'm 'r), String 'r] (e.freeze ());
   }
   if options.skip_term_typechecker {
     let pair: (IrFunction 'm, Context 'm 'r) = (ri.1, ri.2);
-    return Result::ok [(IrFunction 'm, Context 'm 'r), stl::string] pair;
+    return Result::ok [(IrFunction 'm, Context 'm 'r), String 'r] pair;
   }
   let rt: (Optional stl::string, Context 'm 'r) = typecheck_function (ctx, &(ri.1));
   if rt.0.has_value () {
-    return Result::err [(IrFunction 'm, Context 'm 'r), stl::string] (rt.0.get_value ());
+    let rtm: stl::string = rt.0.get_value ();
+    return Result::err [(IrFunction 'm, Context 'm 'r), String 'r] (String::from_view (ctx.reg, rtm.view ()));
   }
   let pair: (IrFunction 'm, Context 'm 'r) = (ri.1, rt.1);
-  Result::ok [(IrFunction 'm, Context 'm 'r), stl::string] pair
+  Result::ok [(IrFunction 'm, Context 'm 'r), String 'r] pair
 }
 
 fn check_trait_impl_in_ctx(
@@ -122,22 +125,25 @@ fn check_trait_impl_in_ctx(
   options: &TypecheckOptions,
   local_types: &Set 'r (String 'm),
   ti: &IrTraitImpl 'm
-) -> Result (IrTraitImpl 'm) stl::string {
+) -> Result (IrTraitImpl 'm) (String 'r) {
   let bv: StringView = ti.type_name.base_name ();
   if bv == "" {
-    let err: stl::string = ti.pos.to_string ();
+    let err: StringBuilder 'r = StringBuilder::mk ctx.reg;
+    let ps: stl::string = ti.pos.to_string ();
+    err.append (ps.view ());
     err.append ": invalid type in impl: ";
-    let ts: stl::string = ti.type_name.to_string ();
-    err.append (ts.view ());
-    return Result::err [IrTraitImpl 'm, stl::string] err;
+    ir_type_write ['m, 'r] (&err, &(ti.type_name));
+    return Result::err [IrTraitImpl 'm, String 'r] (err.freeze ());
   }
   let base_type: String 'm = String::from_view (ctx.mod_reg, bv);
   if !(local_types.contains (&base_type)) && bv != "Ptr" && bv != "StringView" {
-    let err: stl::string = ti.pos.to_string ();
+    let err: StringBuilder 'r = StringBuilder::mk ctx.reg;
+    let ps: stl::string = ti.pos.to_string ();
+    err.append (ps.view ());
     err.append ": coherence violation: cannot implement trait for foreign type \"";
     err.append bv;
     err.append "\"";
-    return Result::err [IrTraitImpl 'm, stl::string] err;
+    return Result::err [IrTraitImpl 'm, String 'r] (err.freeze ());
   }
 
   let method_ctx: Context 'm 'r = *ctx;
@@ -166,17 +172,18 @@ fn check_trait_impl_in_ctx(
     }
     let out_ti: IrTraitImpl 'm = *ti;
     out_ti.methods <- new_methods;
-    return Result::ok [IrTraitImpl 'm, stl::string] out_ti;
+    return Result::ok [IrTraitImpl 'm, String 'r] out_ti;
   }
 
   let trait_name: StringView = ti.trait_type.base_name ();
   let trait_name_r: String 'm = String::from_view (ctx.mod_reg, trait_name);
   let opt_tr: Optional (TraitBindData 'm) = ctx.lookup_trait (&trait_name_r);
   if !(opt_tr.has_value ()) {
-    let err: stl::string = stl::string::from_view "trait \"";
+    let err: StringBuilder 'r = StringBuilder::mk ctx.reg;
+    err.append "trait \"";
     err.append trait_name;
     err.append "\" not found";
-    return Result::err [IrTraitImpl 'm, stl::string] err;
+    return Result::err [IrTraitImpl 'm, String 'r] (err.freeze ());
   }
   let tr: TraitBindData 'm = opt_tr.get_value ();
 
@@ -191,7 +198,6 @@ fn check_trait_impl_in_ctx(
 
   let new_methods: Vec 'm (IrFunction 'm) = ti.methods;
   let trait_args: Vec 'm (IrType 'm) = ti.trait_type.app_args ctx.mod_reg;
-  let self_var: stl::string = stl::string::from_view "Self";
 
   let tmn: i64 = tr.methods.size ();
   let tmi: i64 = 0;
@@ -199,15 +205,14 @@ fn check_trait_impl_in_ctx(
     let tm: IrSignature 'm = tr.methods.get tmi;
     let opt_idx: Optional i64 = impl_by_name.get (&(tm.id));
     if !(opt_idx.has_value ()) {
-      let e: stl::string = stl::string::from_view "method \"";
+      let e: StringBuilder 'r = StringBuilder::mk ctx.reg;
+      e.append "method \"";
       e.append (tm.id.view ());
       e.append "\" of trait ";
-      let tts: stl::string = ti.trait_type.to_string ();
-      e.append (tts.view ());
+      ir_type_write ['m, 'r] (&e, &(ti.trait_type));
       e.append " is not implemented for ";
-      let tns: stl::string = ti.type_name.to_string ();
-      e.append (tns.view ());
-      return Result::err [IrTraitImpl 'm, stl::string] e;
+      ir_type_write ['m, 'r] (&e, &(ti.type_name));
+      return Result::err [IrTraitImpl 'm, String 'r] (e.freeze ());
     }
     let idx: i64 = opt_idx.get_value ();
     let impl_m: IrFunction 'm = new_methods.get idx;
@@ -253,15 +258,14 @@ fn check_trait_impl_in_ctx(
     let sub1: Optional stl::string = subtype (&method_ctx, &exp_type, &act_type);
     let sub2: Optional stl::string = subtype (&method_ctx, &act_type, &exp_type);
     if sub1.has_value () || sub2.has_value () {
-      let e: stl::string = stl::string::from_view "method \"";
+      let e: StringBuilder 'r = StringBuilder::mk ctx.reg;
+      e.append "method \"";
       e.append (impl_m.id.view ());
       e.append "\" has type ";
-      let as1: stl::string = act_type.to_string ();
-      e.append (as1.view ());
+      ir_type_write ['m, 'r] (&e, &act_type);
       e.append " that does not match trait signature ";
-      let es1: stl::string = exp_type.to_string ();
-      e.append (es1.view ());
-      return Result::err [IrTraitImpl 'm, stl::string] e;
+      ir_type_write ['m, 'r] (&e, &exp_type);
+      return Result::err [IrTraitImpl 'm, String 'r] (e.freeze ());
     }
     let r: (IrFunction 'm, Context 'm 'r) = check_function_in_ctx (&method_ctx, options, &impl_m)?;
     new_methods.set (idx, r.0);
@@ -270,7 +274,7 @@ fn check_trait_impl_in_ctx(
 
   let out_ti: IrTraitImpl 'm = *ti;
   out_ti.methods <- new_methods;
-  Result::ok [IrTraitImpl 'm, stl::string] out_ti
+  Result::ok [IrTraitImpl 'm, String 'r] out_ti
 }
 }
 
@@ -579,7 +583,7 @@ pub fn typecheck_module ['m: Region](
         } else {
           let st: SymbolStatus 'm = struct { sym_decl = d, declared = was_declared, defined = true };
           symbols.insert (id, st);
-          let r: Result (IrFunction 'm, Context 'm tc) stl::string = check_function_in_ctx (&ctx, &options, &fn_val);
+          let r: Result (IrFunction 'm, Context 'm tc) (String tc) = check_function_in_ctx (&ctx, &options, &fn_val);
           match r {
             ok pair => {
               ctx <- pair.1;
@@ -587,7 +591,7 @@ pub fn typecheck_module ['m: Region](
               ()
             },
             err msg => {
-              err <- Optional::make_optional [stl::string] msg;
+              err <- Optional::make_optional [stl::string] (stl::string::from_view (msg.view ()));
             }
           }
         }
@@ -598,14 +602,14 @@ pub fn typecheck_module ['m: Region](
       let tii: i64 = 0;
       for tii < tin && !(err.has_value ()) {
         let ti: IrTraitImpl 'm = f.trait_impls.get tii;
-        let r: Result (IrTraitImpl 'm) stl::string = check_trait_impl_in_ctx (&ctx, &options, &local_types, &ti);
+        let r: Result (IrTraitImpl 'm) (String tc) = check_trait_impl_in_ctx (&ctx, &options, &local_types, &ti);
         match r {
           ok checked_ti => {
             out_trait_impls.push checked_ti;
             ()
           },
           err msg => {
-            err <- Optional::make_optional [stl::string] msg;
+            err <- Optional::make_optional [stl::string] (stl::string::from_view (msg.view ()));
           }
         }
         tii <- tii + 1;

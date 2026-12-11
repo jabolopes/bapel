@@ -186,8 +186,8 @@ fn try_join_region_types(
   t2: &IrType 'm,
   assumed: &Vec 'r (TypePair 'm)
 ) -> Optional (IrType 'm) {
-  let lp: (i64, stl::string, IrType 'm) = extract_region_ptr t1;
-  let rp: (i64, stl::string, IrType 'm) = extract_region_ptr t2;
+  let lp: (i64, StringView, IrType 'm) = extract_region_ptr t1;
+  let rp: (i64, StringView, IrType 'm) = extract_region_ptr t2;
   if lp.0 == 0 || rp.0 == 0 || (lp.0 == rp.0 && lp.1 == rp.1) {
     return Optional::none [IrType 'm] ();
   }
@@ -198,8 +198,8 @@ fn try_join_region_types(
   if !same_family {
     return Optional::none [IrType 'm] ();
   }
-  let lr: String 'm = String::from_view (ctx.mod_reg, lp.1.view ());
-  let rr: String 'm = String::from_view (ctx.mod_reg, rp.1.view ());
+  let lr: String 'm = String::from_view (ctx.mod_reg, lp.1);
+  let rr: String 'm = String::from_view (ctx.mod_reg, rp.1);
   let opt_j: Optional (String 'm) = ctx.region_join (&lr, &rr);
   if !(opt_j.has_value ()) {
     return Optional::none [IrType 'm] ();

@@ -308,197 +308,180 @@ impl ['m: Region] IrTerm 'm {
     (tvars, args, cur)
   }
 
-  fn to_string(self: &Self) -> stl::string {
-    let s: stl::string = match self.data {
+  fn write_compact ['r: Region](self: &Self, sb: &StringBuilder 'r) -> () {
+    let has_t: bool = self.typ.has_value ();
+    if has_t { sb.append "("; () }
+    match self.data {
       app_term c => {
-        let out: stl::string = IrTerm::to_string ['m] (c.fun.as_raw ());
-        out.append " ";
-        let a: stl::string = IrTerm::to_string ['m] (c.arg.as_raw ());
-        out.append (a.view ());
-        out
+        IrTerm::write_compact ['m, 'r] (c.fun.as_raw (), sb);
+        sb.append " ";
+        IrTerm::write_compact ['m, 'r] (c.arg.as_raw (), sb);
       },
       app_type c => {
-        let out: stl::string = IrTerm::to_string ['m] (c.fun.as_raw ());
-        out.append " [";
-        let a: stl::string = c.arg.to_string ();
-        out.append (a.view ());
-        out.append "]";
-        out
+        IrTerm::write_compact ['m, 'r] (c.fun.as_raw (), sb);
+        sb.append " [";
+        ir_type_write ['m, 'r] (sb, &(c.arg));
+        sb.append "]";
+        ()
       },
       assign c => {
-        let out: stl::string = IrTerm::to_string ['m] (c.ret.as_raw ());
-        out.append " <- ";
-        let a: stl::string = IrTerm::to_string ['m] (c.arg.as_raw ());
-        out.append (a.view ());
-        out
+        IrTerm::write_compact ['m, 'r] (c.ret.as_raw (), sb);
+        sb.append " <- ";
+        IrTerm::write_compact ['m, 'r] (c.arg.as_raw (), sb);
       },
       block terms => {
-        let out: stl::string = stl::string::from_view "{\n";
+        sb.append "{\n";
         let n: i64 = terms.size ();
         let i: i64 = 0;
         for i < n {
           let t: IrTerm 'm = terms.get i;
-          out.append "  ";
-          let ts: stl::string = t.to_string ();
-          out.append (ts.view ());
-          out.append "\n";
+          sb.append "  ";
+          t.write_compact sb;
+          sb.append "\n";
           i <- i + 1;
         }
-        out.append "}";
-        out
+        sb.append "}";
+        ()
       },
       const_t lit => match lit {
-        int_lit v => i64_to_string v,
-        float_lit _ => stl::string::from_view "<float>",
-        rune_lit v => v,
-        str_lit v => v
+        int_lit v => {
+          let vs: stl::string = i64_to_string v;
+          sb.append (vs.view ());
+          ()
+        },
+        float_lit _ => { sb.append "<float>"; () },
+        rune_lit v => { sb.append (v.view ()); () },
+        str_lit v => { sb.append (v.view ()); () }
       },
       injection c => {
-        let out: stl::string = stl::string::from_view "variant{";
-        let vt: stl::string = c.variant_type.to_string ();
-        out.append (vt.view ());
-        out.append " ";
-        out.append (c.tag.view ());
-        out.append " = ";
-        let vs: stl::string = IrTerm::to_string ['m] (c.value.as_raw ());
-        out.append (vs.view ());
-        out.append "}";
-        out
+        sb.append "variant{";
+        ir_type_write ['m, 'r] (sb, &(c.variant_type));
+        sb.append " ";
+        sb.append (c.tag.view ());
+        sb.append " = ";
+        IrTerm::write_compact ['m, 'r] (c.value.as_raw (), sb);
+        sb.append "}";
+        ()
       },
       lambda c => {
-        let out: stl::string = stl::string::from_view "\\(";
-        out.append (c.arg.id.view ());
-        out.append ": ";
-        let at: stl::string = c.arg.typ.to_string ();
-        out.append (at.view ());
-        out.append ") -> ";
-        let bs: stl::string = IrTerm::to_string ['m] (c.body.as_raw ());
-        out.append (bs.view ());
-        out
+        sb.append "\\(";
+        sb.append (c.arg.id.view ());
+        sb.append ": ";
+        ir_type_write ['m, 'r] (sb, &(c.arg.typ));
+        sb.append ") -> ";
+        IrTerm::write_compact ['m, 'r] (c.body.as_raw (), sb);
       },
       let_t c => {
-        let out: stl::string = stl::string::from_view "let ";
-        out.append (c.var.view ());
+        sb.append "let ";
+        sb.append (c.var.view ());
         if c.var_type.has_value () {
-          out.append ": ";
+          sb.append ": ";
           let vt: IrType 'm = c.var_type.get_value ();
-          let vts: stl::string = vt.to_string ();
-          out.append (vts.view ());
+          ir_type_write ['m, 'r] (sb, &vt);
         }
-        out.append " = ";
-        let vs: stl::string = IrTerm::to_string ['m] (c.value.as_raw ());
-        out.append (vs.view ());
-        out
+        sb.append " = ";
+        IrTerm::write_compact ['m, 'r] (c.value.as_raw (), sb);
       },
       match_t c => {
-        let out: stl::string = stl::string::from_view "case ";
-        let ts: stl::string = IrTerm::to_string ['m] (c.term.as_raw ());
-        out.append (ts.view ());
-        out.append " {";
+        sb.append "case ";
+        IrTerm::write_compact ['m, 'r] (c.term.as_raw (), sb);
+        sb.append " {";
         let n: i64 = c.arms.size ();
         let i: i64 = 0;
         for i < n {
           let arm: MatchArm 'm (IrTerm 'm) = c.arms.get i;
-          out.append "\n  ";
-          out.append (arm.tag.view ());
-          out.append " ";
-          out.append (arm.arg.view ());
-          out.append " -> ";
-          let bs: stl::string = IrTerm::to_string ['m] (arm.body.as_raw ());
-          out.append (bs.view ());
+          sb.append "\n  ";
+          sb.append (arm.tag.view ());
+          sb.append " ";
+          sb.append (arm.arg.view ());
+          sb.append " -> ";
+          IrTerm::write_compact ['m, 'r] (arm.body.as_raw (), sb);
           i <- i + 1;
         }
-        out.append "}";
-        out
+        sb.append "}";
+        ()
       },
       projection c => {
-        let out: stl::string = IrTerm::to_string ['m] (c.term.as_raw ());
-        out.append ".";
-        out.append (c.label.view ());
-        out
+        IrTerm::write_compact ['m, 'r] (c.term.as_raw (), sb);
+        sb.append ".";
+        sb.append (c.label.view ());
+        ()
       },
       return_t expr => {
-        let out: stl::string = stl::string::from_view "return ";
-        let es: stl::string = IrTerm::to_string ['m] (expr.as_raw ());
-        out.append (es.view ());
-        out
+        sb.append "return ";
+        IrTerm::write_compact ['m, 'r] (expr.as_raw (), sb);
       },
       struct_t values => {
-        let out: stl::string = stl::string::from_view "struct{";
+        sb.append "struct{";
         let n: i64 = values.size ();
         let i: i64 = 0;
         for i < n {
-          if i > 0 { out.append ", "; }
+          if i > 0 { sb.append ", "; () }
           let lv: LabelValue 'm (IrTerm 'm) = values.get i;
-          out.append (lv.label.view ());
-          out.append " = ";
-          let vs: stl::string = IrTerm::to_string ['m] (lv.value.as_raw ());
-          out.append (vs.view ());
+          sb.append (lv.label.view ());
+          sb.append " = ";
+          IrTerm::write_compact ['m, 'r] (lv.value.as_raw (), sb);
           i <- i + 1;
         }
-        out.append "}";
-        out
+        sb.append "}";
+        ()
       },
       tuple_t elems => {
-        let out: stl::string = stl::string::from_view "(";
+        sb.append "(";
         let n: i64 = elems.size ();
         let i: i64 = 0;
         for i < n {
-          if i > 0 { out.append ", "; }
+          if i > 0 { sb.append ", "; () }
           let e: IrTerm 'm = elems.get i;
-          let es: stl::string = e.to_string ();
-          out.append (es.view ());
+          e.write_compact sb;
           i <- i + 1;
         }
-        out.append ")";
-        out
+        sb.append ")";
+        ()
       },
       type_abs c => {
-        let out: stl::string = stl::string::from_view "/\\'";
-        out.append (c.param.var.view ());
-        out.append ". ";
-        let bs: stl::string = IrTerm::to_string ['m] (c.body.as_raw ());
-        out.append (bs.view ());
-        out
+        sb.append "/\\'";
+        sb.append (c.param.var.view ());
+        sb.append ". ";
+        IrTerm::write_compact ['m, 'r] (c.body.as_raw (), sb);
       },
-      var_t id => stl::string::from_view (id.view ()),
+      var_t id => { sb.append (id.view ()); () },
       loop_t b => {
-        let out: stl::string = stl::string::from_view "loop ";
-        let bs: stl::string = IrTerm::to_string ['m] (b.as_raw ());
-        out.append (bs.view ());
-        out
+        sb.append "loop ";
+        IrTerm::write_compact ['m, 'r] (b.as_raw (), sb);
       },
-      break_t _ => stl::string::from_view "break",
-      continue_t _ => stl::string::from_view "continue",
+      break_t _ => { sb.append "break"; () },
+      continue_t _ => { sb.append "continue"; () },
       try_t e => {
-        let out: stl::string = stl::string::from_view "(";
-        let es: stl::string = IrTerm::to_string ['m] (e.as_raw ());
-        out.append (es.view ());
-        out.append ")?";
-        out
+        sb.append "(";
+        IrTerm::write_compact ['m, 'r] (e.as_raw (), sb);
+        sb.append ")?";
+        ()
       },
       region_t r => {
-        let out: stl::string = stl::string::from_view "region ";
-        out.append (r.name.view ());
-        out.append " : ";
-        out.append (r.parent.view ());
-        out.append " ";
-        let bs: stl::string = IrTerm::to_string ['m] (r.body.as_raw ());
-        out.append (bs.view ());
-        out
+        sb.append "region ";
+        sb.append (r.name.view ());
+        sb.append " : ";
+        sb.append (r.parent.view ());
+        sb.append " ";
+        IrTerm::write_compact ['m, 'r] (r.body.as_raw (), sb);
       }
-    };
-    if self.typ.has_value () {
-      let t: IrType 'm = self.typ.get_value ();
-      let ts: stl::string = t.to_string ();
-      let out: stl::string = stl::string::from_view "(";
-      out.append (s.view ());
-      out.append ":";
-      out.append (ts.view ());
-      out.append ")";
-      return out;
     }
-    s
+    if has_t {
+      sb.append ":";
+      let t: IrType 'm = self.typ.get_value ();
+      ir_type_write ['m, 'r] (sb, &t);
+      sb.append ")";
+      ()
+    }
+  }
+
+  fn to_string(self: &Self) -> stl::string {
+    region tmp : Global {
+      let sb: StringBuilder tmp = StringBuilder::mk tmp;
+      self.write_compact &sb;
+      sb.to_string ()
+    }
   }
 
   fn new_loop(reg: RegionHandle 'm, body: IrTerm 'm, typ: Optional (IrType 'm), pos: Pos) -> IrTerm 'm {
