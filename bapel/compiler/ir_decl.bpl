@@ -117,13 +117,13 @@ impl ['m: Region] IrSignature 'm {
   fn write_bpl ['r: Region](sig: &Self, sb: &StringBuilder 'r) -> () {
     sb.append "fn ";
     sb.append (sig.id.view ());
-    let nt: i64 = sig.type_params.size ();
+    let nt = sig.type_params.size ();
     if nt > 0 {
       sb.append " [";
-      let i: i64 = 0;
+      let i = 0;
       for i < nt {
         if i > 0 { sb.append ", "; () }
-        let tp: TypeParam 'm (IrType 'm) = sig.type_params.get i;
+        let tp = sig.type_params.get i;
         sb.append "'";
         sb.append (tp.var.view ());
         i <- i + 1;
@@ -132,11 +132,11 @@ impl ['m: Region] IrSignature 'm {
       ()
     }
     sb.append "(";
-    let na: i64 = sig.args.size ();
-    let j: i64 = 0;
+    let na = sig.args.size ();
+    let j = 0;
     for j < na {
       if j > 0 { sb.append ", "; () }
-      let a: FunctionArg 'm = sig.args.get j;
+      let a = sig.args.get j;
       ir_function_arg_write ['m, 'r] (sb, &a);
       j <- j + 1;
     }
@@ -146,7 +146,7 @@ impl ['m: Region] IrSignature 'm {
 
   fn to_bpl_string(sig: &Self) -> stl::string {
     region tmp : Global {
-      let sb: StringBuilder tmp = StringBuilder::mk tmp;
+      let sb = StringBuilder::mk tmp;
       sig.write_bpl &sb;
       sb.to_string ()
     }
@@ -226,15 +226,15 @@ impl ['m: Region] IrDecl 'm {
       name_decl n => stl::string::from_view (n.id.view ()),
       trait_decl tr => stl::string::from_view (tr.id.view ()),
       impl_decl im => {
-        let s: stl::string = stl::string::from_view "impl:";
+        let s = stl::string::from_view "impl:";
         match im.case_val {
           inherent_impl _ => {
-            let tn: stl::string = im.type_name.to_string ();
+            let tn = im.type_name.to_string ();
             s.append (tn.view ());
           },
           trait_impl _ => {
-            let tt: stl::string = im.trait_type.to_string ();
-            let tn: stl::string = im.type_name.to_string ();
+            let tt = im.trait_type.to_string ();
+            let tn = im.type_name.to_string ();
             s.append (tt.view ());
             s.append ":";
             s.append (tn.view ());
@@ -247,7 +247,7 @@ impl ['m: Region] IrDecl 'm {
 
   fn write_bpl ['r: Region](d: &Self, sb: &StringBuilder 'r, with_pos: bool) -> () {
     if with_pos && !(d.pos.filename.empty ()) {
-      let ps: stl::string = d.pos.to_comment_string true;
+      let ps = d.pos.to_comment_string true;
       sb.append (ps.view ());
       sb.append " ";
       ()
@@ -288,13 +288,13 @@ impl ['m: Region] IrDecl 'm {
       trait_decl tr => {
         sb.append "trait ";
         sb.append (tr.id.view ());
-        let nt: i64 = tr.type_params.size ();
+        let nt = tr.type_params.size ();
         if nt > 0 {
           sb.append " [";
-          let i: i64 = 0;
+          let i = 0;
           for i < nt {
             if i > 0 { sb.append ", "; () }
-            let tp: TypeParam 'm (IrType 'm) = tr.type_params.get i;
+            let tp = tr.type_params.get i;
             sb.append "'";
             sb.append (tp.var.view ());
             i <- i + 1;
@@ -303,10 +303,10 @@ impl ['m: Region] IrDecl 'm {
           ()
         }
         sb.append " {\n";
-        let nm: i64 = tr.methods.size ();
-        let j: i64 = 0;
+        let nm = tr.methods.size ();
+        let j = 0;
         for j < nm {
-          let m: IrSignature 'm = tr.methods.get j;
+          let m = tr.methods.get j;
           sb.append "  ";
           m.write_bpl sb;
           sb.append "\n";
@@ -317,13 +317,13 @@ impl ['m: Region] IrDecl 'm {
       },
       impl_decl im => {
         sb.append "impl";
-        let nt: i64 = im.type_params.size ();
+        let nt = im.type_params.size ();
         if nt > 0 {
           sb.append " [";
-          let i: i64 = 0;
+          let i = 0;
           for i < nt {
             if i > 0 { sb.append ", "; () }
-            let tp: TypeParam 'm (IrType 'm) = im.type_params.get i;
+            let tp = im.type_params.get i;
             sb.append "'";
             sb.append (tp.var.view ());
             i <- i + 1;
@@ -347,10 +347,10 @@ impl ['m: Region] IrDecl 'm {
             ()
           }
         }
-        let nm: i64 = im.methods.size ();
-        let j: i64 = 0;
+        let nm = im.methods.size ();
+        let j = 0;
         for j < nm {
-          let m: IrSignature 'm = im.methods.get j;
+          let m = im.methods.get j;
           sb.append "  ";
           m.write_bpl sb;
           sb.append "\n";
@@ -364,7 +364,7 @@ impl ['m: Region] IrDecl 'm {
 
   fn to_bpl_string(d: &Self, with_pos: bool) -> stl::string {
     region tmp : Global {
-      let sb: StringBuilder tmp = StringBuilder::mk tmp;
+      let sb = StringBuilder::mk tmp;
       d.write_bpl (&sb, with_pos);
       sb.to_string ()
     }
@@ -373,25 +373,25 @@ impl ['m: Region] IrDecl 'm {
 
 impl ['m: Region] IrFunction 'm {
   fn to_decl(f: &Self, reg: RegionHandle 'm) -> IrDecl 'm {
-    let n_args: i64 = f.args.size ();
-    let arg_type: IrType 'm = if n_args == 0 {
+    let n_args = f.args.size ();
+    let arg_type = if n_args == 0 {
       IrType::new_unit ()
     } else if n_args == 1 {
-      let a0: FunctionArg 'm = f.args.get 0;
+      let a0 = f.args.get 0;
       a0.typ
     } else {
-      let elems: Vec 'm (IrType 'm) = Vec::mk ['m, IrType 'm] reg;
-      let i: i64 = 0;
+      let elems = Vec::mk ['m, IrType 'm] reg;
+      let i = 0;
       for i < n_args {
-        let ai: FunctionArg 'm = f.args.get i;
+        let ai = f.args.get i;
         elems.push ai.typ;
         i <- i + 1;
       }
       IrType::new_tuple elems
     };
-    let ft: IrType 'm = IrType::new_fun (reg, arg_type, f.ret_type);
-    let nt: i64 = f.type_params.size ();
-    let ti: i64 = nt - 1;
+    let ft = IrType::new_fun (reg, arg_type, f.ret_type);
+    let nt = f.type_params.size ();
+    let ti = nt - 1;
     for ti >= 0 {
       ft <- IrType::new_forall (reg, f.type_params.get ti, ft);
       ti <- ti - 1;
@@ -401,7 +401,7 @@ impl ['m: Region] IrFunction 'm {
 
   fn write_bpl ['r: Region](f: &Self, reg: RegionHandle 'r, sb: &StringBuilder 'r, with_pos: bool) -> () {
     if with_pos && !(f.pos.filename.empty ()) {
-      let ps: stl::string = f.pos.to_comment_string true;
+      let ps = f.pos.to_comment_string true;
       sb.append (ps.view ());
       ()
     }
@@ -411,13 +411,13 @@ impl ['m: Region] IrFunction 'm {
     }
     sb.append "fn ";
     sb.append (f.id.view ());
-    let nt: i64 = f.type_params.size ();
+    let nt = f.type_params.size ();
     if nt > 0 {
       sb.append "[";
-      let i: i64 = 0;
+      let i = 0;
       for i < nt {
         if i > 0 { sb.append ", "; () }
-        let tp: TypeParam 'm (IrType 'm) = f.type_params.get i;
+        let tp = f.type_params.get i;
         sb.append "'";
         sb.append (tp.var.view ());
         sb.append " ";
@@ -428,11 +428,11 @@ impl ['m: Region] IrFunction 'm {
       ()
     }
     sb.append "(";
-    let na: i64 = f.args.size ();
-    let j: i64 = 0;
+    let na = f.args.size ();
+    let j = 0;
     for j < na {
       if j > 0 { sb.append ", "; () }
-      let a: FunctionArg 'm = f.args.get j;
+      let a = f.args.get j;
       ir_function_arg_write ['m, 'r] (sb, &a);
       j <- j + 1;
     }
@@ -444,7 +444,7 @@ impl ['m: Region] IrFunction 'm {
 
   fn to_bpl_string(f: &Self, with_pos: bool) -> stl::string {
     region tmp : Global {
-      let sb: StringBuilder tmp = StringBuilder::mk tmp;
+      let sb = StringBuilder::mk tmp;
       f.write_bpl (tmp, &sb, with_pos);
       sb.to_string ()
     }
@@ -472,12 +472,12 @@ impl ['m: Region] IrFunction 'm {
 
 impl ['m: Region] IrTraitImpl 'm {
   fn to_decl(ti: &Self, reg: RegionHandle 'm) -> IrDecl 'm {
-    let sigs: Vec 'm (IrSignature 'm) = Vec::mk ['m, IrSignature 'm] reg;
-    let n: i64 = ti.methods.size ();
-    let i: i64 = 0;
+    let sigs = Vec::mk ['m, IrSignature 'm] reg;
+    let n = ti.methods.size ();
+    let i = 0;
     for i < n {
-      let m: IrFunction 'm = ti.methods.get i;
-      let sig: IrSignature 'm = struct {
+      let m = ti.methods.get i;
+      let sig = struct {
         id = m.id,
         type_params = m.type_params,
         args = m.args,
@@ -524,18 +524,18 @@ impl ['m: Region] IrTraitImpl 'm {
 
   fn write_bpl ['r: Region](ti: &Self, reg: RegionHandle 'r, sb: &StringBuilder 'r, with_pos: bool) -> () {
     if with_pos && !(ti.pos.filename.empty ()) {
-      let ps: stl::string = ti.pos.to_comment_string true;
+      let ps = ti.pos.to_comment_string true;
       sb.append (ps.view ());
       ()
     }
     sb.append "impl";
-    let nt: i64 = ti.type_params.size ();
+    let nt = ti.type_params.size ();
     if nt > 0 {
       sb.append " [";
-      let i: i64 = 0;
+      let i = 0;
       for i < nt {
         if i > 0 { sb.append ", "; () }
-        let tp: TypeParam 'm (IrType 'm) = ti.type_params.get i;
+        let tp = ti.type_params.get i;
         sb.append "'";
         sb.append (tp.var.view ());
         i <- i + 1;
@@ -559,10 +559,10 @@ impl ['m: Region] IrTraitImpl 'm {
         ()
       }
     }
-    let nm: i64 = ti.methods.size ();
-    let j: i64 = 0;
+    let nm = ti.methods.size ();
+    let j = 0;
     for j < nm {
-      let m: IrFunction 'm = ti.methods.get j;
+      let m = ti.methods.get j;
       sb.append "  ";
       m.write_bpl (reg, sb, false);
       sb.append "\n";
@@ -574,7 +574,7 @@ impl ['m: Region] IrTraitImpl 'm {
 
   fn to_bpl_string(ti: &Self, with_pos: bool) -> stl::string {
     region tmp : Global {
-      let sb: StringBuilder tmp = StringBuilder::mk tmp;
+      let sb = StringBuilder::mk tmp;
       ti.write_bpl (tmp, &sb, with_pos);
       sb.to_string ()
     }
@@ -583,14 +583,14 @@ impl ['m: Region] IrTraitImpl 'm {
 
 impl IrImport {
   fn new_import(id: ModuleID) -> IrImport {
-    let p: Pos = id.pos;
+    let p = id.pos;
     struct { module_id = id, pos = p }
   }
 }
 
 impl IrImpl {
   fn new_impl(filename: Filename) -> IrImpl {
-    let p: Pos = filename.pos;
+    let p = filename.pos;
     struct { relative_filename = filename, pos = p }
   }
 }
@@ -608,17 +608,17 @@ impl ['m: Region] IrFile 'm {
     sb.append "file \"";
     sb.append (f.filename.value.view ());
     sb.append "\" (";
-    let cs: stl::string = IrFile::case_string f;
+    let cs = IrFile::case_string f;
     sb.append (cs.view ());
     sb.append ") {\n";
-    let ni: i64 = f.file_imports.size ();
+    let ni = f.file_imports.size ();
     if ni > 0 {
       sb.append "  imports {\n";
-      let i: i64 = 0;
+      let i = 0;
       for i < ni {
-        let imp: IrImport = f.file_imports.get i;
+        let imp = f.file_imports.get i;
         sb.append "    ";
-        let ms: stl::string = imp.module_id.to_string with_pos;
+        let ms = imp.module_id.to_string with_pos;
         sb.append (ms.view ());
         sb.append "\n";
         i <- i + 1;
@@ -626,12 +626,12 @@ impl ['m: Region] IrFile 'm {
       sb.append "  }\n";
       ()
     }
-    let nd: i64 = f.decls.size ();
+    let nd = f.decls.size ();
     if nd > 0 {
       sb.append "  decls {\n";
-      let i: i64 = 0;
+      let i = 0;
       for i < nd {
-        let d: IrDecl 'm = f.decls.get i;
+        let d = f.decls.get i;
         sb.append "    ";
         d.write_bpl (sb, with_pos);
         sb.append "\n";
@@ -640,12 +640,12 @@ impl ['m: Region] IrFile 'm {
       sb.append "  }\n";
       ()
     }
-    let nti: i64 = f.trait_impls.size ();
+    let nti = f.trait_impls.size ();
     if nti > 0 {
       sb.append "  traitImpls {\n";
-      let i: i64 = 0;
+      let i = 0;
       for i < nti {
-        let ti: IrTraitImpl 'm = f.trait_impls.get i;
+        let ti = f.trait_impls.get i;
         sb.append "    ";
         ti.write_bpl (reg, sb, with_pos);
         sb.append "\n";
@@ -654,12 +654,12 @@ impl ['m: Region] IrFile 'm {
       sb.append "  }\n";
       ()
     }
-    let nf: i64 = f.functions.size ();
+    let nf = f.functions.size ();
     if nf > 0 {
       sb.append "  functions {\n";
-      let i: i64 = 0;
+      let i = 0;
       for i < nf {
-        let fn_: IrFunction 'm = f.functions.get i;
+        let fn_ = f.functions.get i;
         sb.append "    ";
         fn_.write_bpl (reg, sb, with_pos);
         sb.append "\n";
@@ -674,7 +674,7 @@ impl ['m: Region] IrFile 'm {
 
   fn to_bpl_string(f: &Self, with_pos: bool) -> stl::string {
     region tmp : Global {
-      let sb: StringBuilder tmp = StringBuilder::mk tmp;
+      let sb = StringBuilder::mk tmp;
       f.write_bpl (tmp, &sb, with_pos);
       sb.to_string ()
     }
@@ -684,16 +684,16 @@ impl ['m: Region] IrFile 'm {
 impl ['m: Region] IrModule 'm {
   fn to_bpl_string(m: &Self, with_pos: bool) -> stl::string {
     region tmp : Global {
-    let sb: StringBuilder tmp = StringBuilder::mk tmp;
+    let sb = StringBuilder::mk tmp;
     sb.append "module ";
     sb.append (m.module_id.name.view ());
     sb.append "\n";
-    let ni: i64 = m.mod_imports.size ();
+    let ni = m.mod_imports.size ();
     if ni > 0 {
       sb.append "\nimports {\n";
-      let i: i64 = 0;
+      let i = 0;
       for i < ni {
-        let imp: IrResolvedImport 'm = m.mod_imports.get i;
+        let imp = m.mod_imports.get i;
         sb.append "  ";
         sb.append (imp.module_id.name.view ());
         if !(imp.resolved_filename.value.empty ()) {
@@ -708,12 +708,12 @@ impl ['m: Region] IrModule 'm {
       sb.append "}\n";
       ()
     }
-    let nim: i64 = m.mod_impls.size ();
+    let nim = m.mod_impls.size ();
     if nim > 0 {
       sb.append "\nimpls {\n";
-      let i: i64 = 0;
+      let i = 0;
       for i < nim {
-        let im: IrImpl = m.mod_impls.get i;
+        let im = m.mod_impls.get i;
         sb.append "  \"";
         sb.append (im.relative_filename.value.view ());
         sb.append "\"\n";
@@ -722,12 +722,12 @@ impl ['m: Region] IrModule 'm {
       sb.append "}\n";
       ()
     }
-    let nfl: i64 = m.mod_flags.size ();
+    let nfl = m.mod_flags.size ();
     if nfl > 0 {
       sb.append "\nflags {\n";
-      let i: i64 = 0;
+      let i = 0;
       for i < nfl {
-        let fl: String 'm = m.mod_flags.get i;
+        let fl = m.mod_flags.get i;
         sb.append "  \"";
         sb.append (fl.view ());
         sb.append "\"\n";
@@ -736,12 +736,12 @@ impl ['m: Region] IrModule 'm {
       sb.append "}\n";
       ()
     }
-    let nid: i64 = m.import_decls.size ();
+    let nid = m.import_decls.size ();
     if nid > 0 {
       sb.append "\nimportDecls {\n";
-      let i: i64 = 0;
+      let i = 0;
       for i < nid {
-        let d: IrDecl 'm = m.import_decls.get i;
+        let d = m.import_decls.get i;
         sb.append "  ";
         d.write_bpl (&sb, with_pos);
         sb.append "\n";
@@ -750,10 +750,10 @@ impl ['m: Region] IrModule 'm {
       sb.append "}\n";
       ()
     }
-    let nf: i64 = m.files.size ();
-    let fi: i64 = 0;
+    let nf = m.files.size ();
+    let fi = 0;
     for fi < nf {
-      let f: IrFile 'm = m.files.get fi;
+      let f = m.files.get fi;
       sb.append "\n";
       f.write_bpl (tmp, &sb, with_pos);
       fi <- fi + 1;
@@ -766,16 +766,16 @@ impl ['m: Region] IrModule 'm {
 impl ['m: Region] IrTypedModule 'm {
   fn to_bpl_string(m: &Self, with_pos: bool) -> stl::string {
     region tmp : Global {
-    let sb: StringBuilder tmp = StringBuilder::mk tmp;
+    let sb = StringBuilder::mk tmp;
     sb.append "module ";
     sb.append (m.module_id.name.view ());
     sb.append "\n";
-    let ni: i64 = m.mod_imports.size ();
+    let ni = m.mod_imports.size ();
     if ni > 0 {
       sb.append "\nimports {\n";
-      let i: i64 = 0;
+      let i = 0;
       for i < ni {
-        let imp: IrResolvedImport 'm = m.mod_imports.get i;
+        let imp = m.mod_imports.get i;
         sb.append "  ";
         sb.append (imp.module_id.name.view ());
         sb.append " \"";
@@ -786,12 +786,12 @@ impl ['m: Region] IrTypedModule 'm {
       sb.append "}\n";
       ()
     }
-    let nim: i64 = m.mod_impls.size ();
+    let nim = m.mod_impls.size ();
     if nim > 0 {
       sb.append "\nimpls {\n";
-      let i: i64 = 0;
+      let i = 0;
       for i < nim {
-        let im: IrImpl = m.mod_impls.get i;
+        let im = m.mod_impls.get i;
         sb.append "  \"";
         sb.append (im.relative_filename.value.view ());
         sb.append "\"\n";
@@ -800,12 +800,12 @@ impl ['m: Region] IrTypedModule 'm {
       sb.append "}\n";
       ()
     }
-    let nfl: i64 = m.mod_flags.size ();
+    let nfl = m.mod_flags.size ();
     if nfl > 0 {
       sb.append "\nflags {\n";
-      let i: i64 = 0;
+      let i = 0;
       for i < nfl {
-        let fl: String 'm = m.mod_flags.get i;
+        let fl = m.mod_flags.get i;
         sb.append "  \"";
         sb.append (fl.view ());
         sb.append "\"\n";
@@ -814,12 +814,12 @@ impl ['m: Region] IrTypedModule 'm {
       sb.append "}\n";
       ()
     }
-    let nid: i64 = m.import_decls.size ();
+    let nid = m.import_decls.size ();
     if nid > 0 {
       sb.append "\nimportDecls {\n";
-      let i: i64 = 0;
+      let i = 0;
       for i < nid {
-        let d: IrDecl 'm = m.import_decls.get i;
+        let d = m.import_decls.get i;
         sb.append "  ";
         d.write_bpl (&sb, with_pos);
         sb.append "\n";
@@ -828,12 +828,12 @@ impl ['m: Region] IrTypedModule 'm {
       sb.append "}\n";
       ()
     }
-    let nffi: i64 = m.ffi_decls.size ();
+    let nffi = m.ffi_decls.size ();
     if nffi > 0 {
       sb.append "\nffiDecls {\n";
-      let i: i64 = 0;
+      let i = 0;
       for i < nffi {
-        let d: IrDecl 'm = m.ffi_decls.get i;
+        let d = m.ffi_decls.get i;
         sb.append "  ";
         d.write_bpl (&sb, with_pos);
         sb.append "\n";
@@ -842,12 +842,12 @@ impl ['m: Region] IrTypedModule 'm {
       sb.append "}\n";
       ()
     }
-    let nd: i64 = m.decls.size ();
+    let nd = m.decls.size ();
     if nd > 0 {
       sb.append "\ndecls {\n";
-      let i: i64 = 0;
+      let i = 0;
       for i < nd {
-        let d: IrDecl 'm = m.decls.get i;
+        let d = m.decls.get i;
         sb.append "  ";
         d.write_bpl (&sb, with_pos);
         sb.append "\n";
@@ -856,12 +856,12 @@ impl ['m: Region] IrTypedModule 'm {
       sb.append "}\n";
       ()
     }
-    let nti: i64 = m.trait_impls.size ();
+    let nti = m.trait_impls.size ();
     if nti > 0 {
       sb.append "\ntraitImpls {\n";
-      let i: i64 = 0;
+      let i = 0;
       for i < nti {
-        let ti: IrTraitImpl 'm = m.trait_impls.get i;
+        let ti = m.trait_impls.get i;
         sb.append "  ";
         ti.write_bpl (tmp, &sb, with_pos);
         sb.append "\n";
@@ -870,12 +870,12 @@ impl ['m: Region] IrTypedModule 'm {
       sb.append "}\n";
       ()
     }
-    let nf: i64 = m.functions.size ();
+    let nf = m.functions.size ();
     if nf > 0 {
       sb.append "\nfunctions {\n";
-      let i: i64 = 0;
+      let i = 0;
       for i < nf {
-        let f: IrFunction 'm = m.functions.get i;
+        let f = m.functions.get i;
         sb.append "  ";
         f.write_bpl (tmp, &sb, with_pos);
         sb.append "\n";
@@ -890,14 +890,14 @@ impl ['m: Region] IrTypedModule 'm {
 }
 
 pub fn ir_clean_imports ['m: Region](reg: RegionHandle 'm, imps: Vec 'm IrImport) -> Vec 'm IrImport {
-  let out: Vec 'm IrImport = Vec::mk ['m, IrImport] reg;
+  let out = Vec::mk ['m, IrImport] reg;
   region tmp : Global {
-    let seen: Set tmp stl::string = Set::mk [tmp, stl::string] tmp;
-    let n: i64 = imps.size ();
-    let i: i64 = 0;
+    let seen = Set::mk [tmp, stl::string] tmp;
+    let n = imps.size ();
+    let i = 0;
     for i < n {
-      let imp: IrImport = imps.get i;
-      let norm: stl::string = imp.module_id.to_filename ();
+      let imp = imps.get i;
+      let norm = imp.module_id.to_filename ();
       if !(seen.contains &norm) {
         seen.insert norm;
         out.push imp;
@@ -911,14 +911,14 @@ pub fn ir_clean_imports ['m: Region](reg: RegionHandle 'm, imps: Vec 'm IrImport
 }
 
 pub fn ir_clean_decls ['m: Region](reg: RegionHandle 'm, decls: Vec 'm (IrDecl 'm)) -> Vec 'm (IrDecl 'm) {
-  let out: Vec 'm (IrDecl 'm) = Vec::mk ['m, IrDecl 'm] reg;
+  let out = Vec::mk ['m, IrDecl 'm] reg;
   region tmp : Global {
-    let seen: Set tmp stl::string = Set::mk [tmp, stl::string] tmp;
-    let n: i64 = decls.size ();
-    let i: i64 = 0;
+    let seen = Set::mk [tmp, stl::string] tmp;
+    let n = decls.size ();
+    let i = 0;
     for i < n {
-      let d: IrDecl 'm = decls.get i;
-      let key: stl::string = d.id ();
+      let d = decls.get i;
+      let key = d.id ();
       if !(seen.contains &key) {
         seen.insert key;
         out.push d;
@@ -932,14 +932,14 @@ pub fn ir_clean_decls ['m: Region](reg: RegionHandle 'm, decls: Vec 'm (IrDecl '
 }
 
 pub fn ir_clean_trait_impls ['m: Region](reg: RegionHandle 'm, trait_impls: Vec 'm (IrTraitImpl 'm)) -> Vec 'm (IrTraitImpl 'm) {
-  let out: Vec 'm (IrTraitImpl 'm) = Vec::mk ['m, IrTraitImpl 'm] reg;
+  let out = Vec::mk ['m, IrTraitImpl 'm] reg;
   region tmp : Global {
-    let seen: Set tmp stl::string = Set::mk [tmp, stl::string] tmp;
-    let n: i64 = trait_impls.size ();
-    let i: i64 = 0;
+    let seen = Set::mk [tmp, stl::string] tmp;
+    let n = trait_impls.size ();
+    let i = 0;
     for i < n {
-      let ti: IrTraitImpl 'm = trait_impls.get i;
-      let key: stl::string = ti.to_bpl_string false;
+      let ti = trait_impls.get i;
+      let key = ti.to_bpl_string false;
       if !(seen.contains &key) {
         seen.insert key;
         out.push ti;

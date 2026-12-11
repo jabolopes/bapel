@@ -25,8 +25,8 @@ impl ['m: Region] IrKind 'm {
   }
 
   fn new_arrow(reg: RegionHandle 'm, l: IrKind 'm, r: IrKind 'm) -> IrKind 'm {
-    let lp: 'm.MutPtr (IrKind 'm) = reg.alloc l;
-    let rp: 'm.MutPtr (IrKind 'm) = reg.alloc r;
+    let lp = reg.alloc l;
+    let rp = reg.alloc r;
     variant {
       (IrKind 'm) arrow_kind = struct {
         left = lp.as_ptr (),
@@ -83,7 +83,7 @@ impl ['m: Region] IrKind 'm {
 
   fn to_string(k: &Self) -> stl::string {
     region tmp : Global {
-      let sb: StringBuilder tmp = StringBuilder::mk tmp;
+      let sb = StringBuilder::mk tmp;
       k.write_str &sb;
       sb.to_string ()
     }
@@ -112,7 +112,7 @@ impl ['m: Region] IrKind 'm {
 
   fn to_bpl_string(k: &Self) -> stl::string {
     region tmp : Global {
-      let sb: StringBuilder tmp = StringBuilder::mk tmp;
+      let sb = StringBuilder::mk tmp;
       k.write_bpl &sb;
       sb.to_string ()
     }
@@ -131,10 +131,10 @@ pub fn ir_kind_equals ['m: Region](a: &IrKind 'm, b: &IrKind 'm) -> bool {
     },
     arrow_kind ka => match *b {
       arrow_kind kb => {
-        let kal: IrKind 'm = ka.left.get ();
-        let kbl: IrKind 'm = kb.left.get ();
-        let kar: IrKind 'm = ka.right.get ();
-        let kbr: IrKind 'm = kb.right.get ();
+        let kal = ka.left.get ();
+        let kbl = kb.left.get ();
+        let kar = ka.right.get ();
+        let kbr = kb.right.get ();
         ir_kind_equals ['m] (&kal, &kbl) && ir_kind_equals ['m] (&kar, &kbr)
       },
       _ => false

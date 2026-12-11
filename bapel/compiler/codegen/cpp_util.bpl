@@ -13,8 +13,8 @@ pub type AnonymousType ['m: Region] = struct {
 }
 
 pub fn rfind_colon_colon(s: StringView) -> i64 {
-  let n: i64 = s.size ();
-  let i: i64 = n - 2;
+  let n = s.size ();
+  let i = n - 2;
   for i >= 0 {
     if s.substr (i, 2) == "::" {
       return i;
@@ -25,12 +25,12 @@ pub fn rfind_colon_colon(s: StringView) -> i64 {
 }
 
 pub fn to_header_path ['m: Region](reg: RegionHandle 'm, module_id: &ModuleID) -> String 'm {
-  let out: StringBuilder 'm = StringBuilder::mk reg;
-  let sv: StringView = module_id.name.view ();
-  let n: i64 = sv.size ();
-  let i: i64 = 0;
+  let out = StringBuilder::mk reg;
+  let sv = module_id.name.view ();
+  let n = sv.size ();
+  let i = 0;
   for i < n {
-    let ch: StringView = sv.substr (i, 1);
+    let ch = sv.substr (i, 1);
     if ch == "." {
       out.append "/";
       ()
@@ -45,15 +45,15 @@ pub fn to_header_path ['m: Region](reg: RegionHandle 'm, module_id: &ModuleID) -
 }
 
 pub fn inherent_cpp_name ['m: Region](reg: RegionHandle 'm, bapel_name: StringView) -> String 'm {
-  let pos: i64 = rfind_colon_colon bapel_name;
-  let res: StringBuilder 'm = StringBuilder::mk reg;
+  let pos = rfind_colon_colon bapel_name;
+  let res = StringBuilder::mk reg;
   if pos < 0 {
     res.append "inherents::";
     res.append bapel_name;
     return res.freeze ();
   }
-  let pfx: StringView = bapel_name.substr (0, pos);
-  let name: StringView = bapel_name.substr (pos + 2, bapel_name.size () - (pos + 2));
+  let pfx = bapel_name.substr (0, pos);
+  let name = bapel_name.substr (pos + 2, bapel_name.size () - (pos + 2));
   res.append pfx;
   res.append "::inherents::";
   res.append name;
@@ -61,15 +61,15 @@ pub fn inherent_cpp_name ['m: Region](reg: RegionHandle 'm, bapel_name: StringVi
 }
 
 pub fn trait_cpp_name ['m: Region](reg: RegionHandle 'm, bapel_name: StringView) -> String 'm {
-  let pos: i64 = rfind_colon_colon bapel_name;
-  let res: StringBuilder 'm = StringBuilder::mk reg;
+  let pos = rfind_colon_colon bapel_name;
+  let res = StringBuilder::mk reg;
   if pos < 0 {
     res.append "traits::";
     res.append bapel_name;
     return res.freeze ();
   }
-  let pfx: StringView = bapel_name.substr (0, pos);
-  let name: StringView = bapel_name.substr (pos + 2, bapel_name.size () - (pos + 2));
+  let pfx = bapel_name.substr (0, pos);
+  let name = bapel_name.substr (pos + 2, bapel_name.size () - (pos + 2));
   res.append pfx;
   res.append "::traits::";
   res.append name;
@@ -112,19 +112,19 @@ pub fn is_cpp_statement ['m: Region](term: &IrTerm 'm) -> bool {
     break_t _ => true,
     continue_t _ => true,
     app_term at => {
-      let fun_term: &IrTerm 'm = at.fun.as_raw ();
+      let fun_term = at.fun.as_raw ();
       match fun_term.data {
         var_t v => {
-          let sv: StringView = v.view ();
+          let sv = v.view ();
           if sv == "ifthen" { return true; }
           if sv == "ifelse" { return true; }
           false
         },
         app_type ap => {
-          let inner: &IrTerm 'm = ap.fun.as_raw ();
+          let inner = ap.fun.as_raw ();
           match inner.data {
             var_t v => {
-              let sv: StringView = v.view ();
+              let sv = v.view ();
               if sv == "ifthen" { return true; }
               if sv == "ifelse" { return true; }
               false

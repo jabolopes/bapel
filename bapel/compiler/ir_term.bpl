@@ -256,8 +256,8 @@ impl ['m: Region] IrTerm 'm {
   fn app_types(self: &Self, reg: RegionHandle 'm) -> (IrTerm 'm, Vec 'm (IrType 'm)) {
     match self.data {
       app_type at => {
-        let res: (IrTerm 'm, Vec 'm (IrType 'm)) = IrTerm::app_types ['m] (at.fun.as_raw (), reg);
-        let types: Vec 'm (IrType 'm) = res.1;
+        let res = IrTerm::app_types ['m] (at.fun.as_raw (), reg);
+        let types = res.1;
         types.push at.arg;
         (res.0, types)
       },
@@ -268,7 +268,7 @@ impl ['m: Region] IrTerm 'm {
   fn app_args(self: &Self, reg: RegionHandle 'm) -> (IrTerm 'm, Vec 'm (IrType 'm), IrTerm 'm) {
     match self.data {
       app_term at => {
-        let app_t: (IrTerm 'm, Vec 'm (IrType 'm)) = IrTerm::app_types ['m] (at.fun.as_raw (), reg);
+        let app_t = IrTerm::app_types ['m] (at.fun.as_raw (), reg);
         (app_t.0, app_t.1, *(at.arg.as_raw ()))
       },
       _ => (*self, Vec::empty ['m, IrType 'm] (), IrTerm::new_tuple (Vec::empty ['m, IrTerm 'm] ()))
@@ -276,15 +276,15 @@ impl ['m: Region] IrTerm 'm {
   }
 
   fn to_function(self: &Self, reg: RegionHandle 'm) -> (Vec 'm (TypeParam 'm (IrType 'm)), Vec 'm (FunctionArg 'm), IrTerm 'm) {
-    let tvars: Vec 'm (TypeParam 'm (IrType 'm)) = Vec::mk ['m, TypeParam 'm (IrType 'm)] reg;
-    let args: Vec 'm (FunctionArg 'm) = Vec::mk ['m, FunctionArg 'm] reg;
-    let cur: IrTerm 'm = *self;
-    let peeling_t: bool = true;
+    let tvars = Vec::mk ['m, TypeParam 'm (IrType 'm)] reg;
+    let args = Vec::mk ['m, FunctionArg 'm] reg;
+    let cur = *self;
+    let peeling_t = true;
     for peeling_t {
       match cur.data {
         type_abs ta => {
           tvars.push ta.param;
-          let next: IrTerm 'm = *(ta.body.as_raw ());
+          let next = *(ta.body.as_raw ());
           cur <- next;
         },
         _ => {
@@ -292,12 +292,12 @@ impl ['m: Region] IrTerm 'm {
         }
       }
     }
-    let peeling_l: bool = true;
+    let peeling_l = true;
     for peeling_l {
       match cur.data {
         lambda l => {
           args.push l.arg;
-          let next: IrTerm 'm = *(l.body.as_raw ());
+          let next = *(l.body.as_raw ());
           cur <- next;
         },
         _ => {
@@ -309,7 +309,7 @@ impl ['m: Region] IrTerm 'm {
   }
 
   fn write_compact ['r: Region](self: &Self, sb: &StringBuilder 'r) -> () {
-    let has_t: bool = self.typ.has_value ();
+    let has_t = self.typ.has_value ();
     if has_t { sb.append "("; () }
     match self.data {
       app_term c => {
@@ -331,8 +331,8 @@ impl ['m: Region] IrTerm 'm {
       },
       block terms => {
         sb.append "{\n";
-        let n: i64 = terms.size ();
-        let i: i64 = 0;
+        let n = terms.size ();
+        let i = 0;
         for i < n {
           let t: IrTerm 'm = terms.get i;
           sb.append "  ";
@@ -345,7 +345,7 @@ impl ['m: Region] IrTerm 'm {
       },
       const_t lit => match lit {
         int_lit v => {
-          let vs: stl::string = i64_to_string v;
+          let vs = i64_to_string v;
           sb.append (vs.view ());
           ()
         },
@@ -376,7 +376,7 @@ impl ['m: Region] IrTerm 'm {
         sb.append (c.var.view ());
         if c.var_type.has_value () {
           sb.append ": ";
-          let vt: IrType 'm = c.var_type.get_value ();
+          let vt = c.var_type.get_value ();
           ir_type_write ['m, 'r] (sb, &vt);
         }
         sb.append " = ";
@@ -386,10 +386,10 @@ impl ['m: Region] IrTerm 'm {
         sb.append "case ";
         IrTerm::write_compact ['m, 'r] (c.term.as_raw (), sb);
         sb.append " {";
-        let n: i64 = c.arms.size ();
-        let i: i64 = 0;
+        let n = c.arms.size ();
+        let i = 0;
         for i < n {
-          let arm: MatchArm 'm (IrTerm 'm) = c.arms.get i;
+          let arm = c.arms.get i;
           sb.append "\n  ";
           sb.append (arm.tag.view ());
           sb.append " ";
@@ -413,11 +413,11 @@ impl ['m: Region] IrTerm 'm {
       },
       struct_t values => {
         sb.append "struct{";
-        let n: i64 = values.size ();
-        let i: i64 = 0;
+        let n = values.size ();
+        let i = 0;
         for i < n {
           if i > 0 { sb.append ", "; () }
-          let lv: LabelValue 'm (IrTerm 'm) = values.get i;
+          let lv = values.get i;
           sb.append (lv.label.view ());
           sb.append " = ";
           IrTerm::write_compact ['m, 'r] (lv.value.as_raw (), sb);
@@ -428,8 +428,8 @@ impl ['m: Region] IrTerm 'm {
       },
       tuple_t elems => {
         sb.append "(";
-        let n: i64 = elems.size ();
-        let i: i64 = 0;
+        let n = elems.size ();
+        let i = 0;
         for i < n {
           if i > 0 { sb.append ", "; () }
           let e: IrTerm 'm = elems.get i;
@@ -469,7 +469,7 @@ impl ['m: Region] IrTerm 'm {
     }
     if has_t {
       sb.append ":";
-      let t: IrType 'm = self.typ.get_value ();
+      let t = self.typ.get_value ();
       ir_type_write ['m, 'r] (sb, &t);
       sb.append ")";
       ()
@@ -478,7 +478,7 @@ impl ['m: Region] IrTerm 'm {
 
   fn to_string(self: &Self) -> stl::string {
     region tmp : Global {
-      let sb: StringBuilder tmp = StringBuilder::mk tmp;
+      let sb = StringBuilder::mk tmp;
       self.write_compact &sb;
       sb.to_string ()
     }
@@ -540,15 +540,15 @@ impl ['m: Region] IrTerm 'm {
 
   fn to_bpl_string(self: &Self) -> stl::string {
     region tmp : Global {
-      let sb: StringBuilder tmp = StringBuilder::mk tmp;
+      let sb = StringBuilder::mk tmp;
       self.write_bpl (tmp, &sb);
       sb.to_string ()
     }
   }
 
   fn write_bpl ['r: Region](self: &Self, reg: RegionHandle 'r, sb: &StringBuilder 'r) -> () {
-    let has_typ: bool = self.typ.has_value ();
-    let term_needs_p: bool = if !has_typ {
+    let has_typ = self.typ.has_value ();
+    let term_needs_p = if !has_typ {
       false
     } else {
       match self.data {
@@ -572,7 +572,7 @@ impl ['m: Region] IrTerm 'm {
 
   match self.data {
     app_term at => {
-      let fun_is_lam: bool = if !(at.fun.is_set ()) {
+      let fun_is_lam = if !(at.fun.is_set ()) {
         false
       } else {
         match (*(at.fun.as_raw ())).data {
@@ -580,7 +580,7 @@ impl ['m: Region] IrTerm 'm {
           _ => false
         }
       };
-      let arg_needs_p: bool = if !(at.arg.is_set ()) {
+      let arg_needs_p = if !(at.arg.is_set ()) {
         false
       } else {
         match (*(at.arg.as_raw ())).data {
@@ -623,25 +623,25 @@ impl ['m: Region] IrTerm 'm {
     },
     block terms => {
       sb.append "{\n";
-      let n: i64 = terms.size ();
-      let i: i64 = 0;
+      let n = terms.size ();
+      let i = 0;
       for i < n {
         let t: IrTerm 'm = terms.get i;
-        let tsb: StringBuilder 'r = StringBuilder::mk reg;
+        let tsb = StringBuilder::mk reg;
         t.write_bpl (reg, &tsb);
-        let ts: String 'r = tsb.freeze ();
-        let tlen: i64 = ts.size ();
-        let start: i64 = 0;
+        let ts = tsb.freeze ();
+        let tlen = ts.size ();
+        let start = 0;
         for start < tlen {
-          let pos: i64 = ts.find ("\n", start);
+          let pos = ts.find ("\n", start);
           sb.append "  ";
           if pos < 0 {
-            let rem: String 'r = ts.substr (start, tlen - start);
+            let rem = ts.substr (start, tlen - start);
             sb.append (rem.view ());
             sb.append "\n";
             start <- tlen;
           } else {
-            let line: String 'r = ts.substr (start, pos - start + 1);
+            let line = ts.substr (start, pos - start + 1);
             sb.append (line.view ());
             start <- pos + 1;
           }
@@ -652,12 +652,12 @@ impl ['m: Region] IrTerm 'm {
       ()
     },
     const_t lit => {
-      let ls: stl::string = lit.to_string ();
+      let ls = lit.to_string ();
       sb.append (ls.view ());
       ()
     },
     injection inj => {
-      let type_needs_p: bool = match inj.variant_type.data {
+      let type_needs_p = match inj.variant_type.data {
         app_t _ => true,
         forall_t _ => true,
         fun_t _ => true,
@@ -693,7 +693,7 @@ impl ['m: Region] IrTerm 'm {
       sb.append (lt.var.view ());
       if lt.var_type.has_value () {
         sb.append ": ";
-        let vt: IrType 'm = lt.var_type.get_value ();
+        let vt = lt.var_type.get_value ();
         ir_type_write ['m, 'r] (sb, &vt);
       }
       sb.append " = ";
@@ -708,9 +708,9 @@ impl ['m: Region] IrTerm 'm {
         IrTerm::write_bpl ['m, 'r] (m.term.as_raw (), reg, sb);
       }
       sb.append " {";
-      let n: i64 = m.arms.size ();
+      let n = m.arms.size ();
       if n == 1 {
-        let arm: MatchArm 'm (IrTerm 'm) = m.arms.get 0;
+        let arm = m.arms.get 0;
         sb.append " ";
         if arm.tag.view () == "_" {
           sb.append "_ -> ";
@@ -729,11 +729,11 @@ impl ['m: Region] IrTerm 'm {
         ()
       } else if n > 1 {
         sb.append "\n";
-        let i: i64 = 0;
+        let i = 0;
         for i < n {
           if i > 0 { sb.append "\n"; () }
           sb.append "    ";
-          let arm: MatchArm 'm (IrTerm 'm) = m.arms.get i;
+          let arm = m.arms.get i;
           if arm.tag.view () == "_" {
             sb.append "_ -> ";
             ()
@@ -802,11 +802,11 @@ impl ['m: Region] IrTerm 'm {
     },
     struct_t vals => {
       sb.append "struct{";
-      let n: i64 = vals.size ();
-      let i: i64 = 0;
+      let n = vals.size ();
+      let i = 0;
       for i < n {
         if i > 0 { sb.append ", "; () }
-        let lv: LabelValue 'm (IrTerm 'm) = vals.get i;
+        let lv = vals.get i;
         sb.append (lv.label.view ());
         sb.append " = ";
         if lv.value.is_set () {
@@ -819,8 +819,8 @@ impl ['m: Region] IrTerm 'm {
     },
     tuple_t elems => {
       sb.append "(";
-      let n: i64 = elems.size ();
-      let i: i64 = 0;
+      let n = elems.size ();
+      let i = 0;
       for i < n {
         if i > 0 { sb.append ", "; () }
         let e: IrTerm 'm = elems.get i;
@@ -845,8 +845,8 @@ impl ['m: Region] IrTerm 'm {
   if has_typ {
     if term_needs_p { sb.append ")"; () }
     sb.append ":";
-    let t: IrType 'm = self.typ.get_value ();
-    let type_needs_p: bool = match t.data {
+    let t = self.typ.get_value ();
+    let type_needs_p = match t.data {
       app_t _ => true,
       forall_t _ => true,
       fun_t _ => true,
@@ -870,13 +870,13 @@ fn sub_term_ptr ['m: Region](reg: RegionHandle 'm, p: &'m.MutPtr (IrTerm 'm), so
 }
 
 pub fn ir_substitute_type_in_term ['m: Region](reg: RegionHandle 'm, term: &IrTerm 'm, source: &IrType 'm, target: &IrType 'm) -> IrTerm 'm {
-  let new_typ: Optional (IrType 'm) = if term.typ.has_value () {
-    let t: IrType 'm = term.typ.get_value ();
+  let new_typ = if term.typ.has_value () {
+    let t = term.typ.get_value ();
     Optional::make_optional [IrType 'm] (ir_substitute_type (reg, &t, source, target))
   } else {
     Optional::none [IrType 'm] ()
   };
-  let new_data: IrTermData 'm (IrTerm 'm) = match term.data {
+  let new_data = match term.data {
     app_term at => variant {
       (IrTermData 'm (IrTerm 'm)) app_term = struct {
         fun = sub_term_ptr (reg, &at.fun, source, target),
@@ -896,11 +896,11 @@ pub fn ir_substitute_type_in_term ['m: Region](reg: RegionHandle 'm, term: &IrTe
       }
     },
     block terms => {
-      let out: Vec 'm (IrTerm 'm) = Vec::mk ['m, IrTerm 'm] reg;
-      let n: i64 = terms.size ();
-      let i: i64 = 0;
+      let out = Vec::mk ['m, IrTerm 'm] reg;
+      let n = terms.size ();
+      let i = 0;
       for i < n {
-        let t: IrTerm 'm = terms.get i;
+        let t = terms.get i;
         out.push (ir_substitute_type_in_term (reg, &t, source, target));
         i <- i + 1;
       }
@@ -924,8 +924,8 @@ pub fn ir_substitute_type_in_term ['m: Region](reg: RegionHandle 'm, term: &IrTe
       }
     },
     let_t lt => {
-      let new_vt: Optional (IrType 'm) = if lt.var_type.has_value () {
-        let vt: IrType 'm = lt.var_type.get_value ();
+      let new_vt = if lt.var_type.has_value () {
+        let vt = lt.var_type.get_value ();
         Optional::make_optional [IrType 'm] (ir_substitute_type (reg, &vt, source, target))
       } else {
         Optional::none [IrType 'm] ()
@@ -939,11 +939,11 @@ pub fn ir_substitute_type_in_term ['m: Region](reg: RegionHandle 'm, term: &IrTe
       }
     },
     match_t m => {
-      let new_arms: Vec 'm (MatchArm 'm (IrTerm 'm)) = Vec::mk ['m, MatchArm 'm (IrTerm 'm)] reg;
-      let n: i64 = m.arms.size ();
-      let i: i64 = 0;
+      let new_arms = Vec::mk ['m, MatchArm 'm (IrTerm 'm)] reg;
+      let n = m.arms.size ();
+      let i = 0;
       for i < n {
-        let arm: MatchArm 'm (IrTerm 'm) = m.arms.get i;
+        let arm = m.arms.get i;
         new_arms.push (struct {
           tag = arm.tag,
           arg = arm.arg,
@@ -960,8 +960,8 @@ pub fn ir_substitute_type_in_term ['m: Region](reg: RegionHandle 'm, term: &IrTe
       }
     },
     projection p => {
-      let new_rt: Optional (IrType 'm) = if p.reduced_type.has_value () {
-        let rt: IrType 'm = p.reduced_type.get_value ();
+      let new_rt = if p.reduced_type.has_value () {
+        let rt = p.reduced_type.get_value ();
         Optional::make_optional [IrType 'm] (ir_substitute_type (reg, &rt, source, target))
       } else {
         Optional::none [IrType 'm] ()
@@ -991,11 +991,11 @@ pub fn ir_substitute_type_in_term ['m: Region](reg: RegionHandle 'm, term: &IrTe
       }
     },
     struct_t vals => {
-      let new_vals: Vec 'm (LabelValue 'm (IrTerm 'm)) = Vec::mk ['m, LabelValue 'm (IrTerm 'm)] reg;
-      let n: i64 = vals.size ();
-      let i: i64 = 0;
+      let new_vals = Vec::mk ['m, LabelValue 'm (IrTerm 'm)] reg;
+      let n = vals.size ();
+      let i = 0;
       for i < n {
-        let lv: LabelValue 'm (IrTerm 'm) = vals.get i;
+        let lv = vals.get i;
         new_vals.push (struct {
           label = lv.label,
           value = sub_term_ptr (reg, &lv.value, source, target)
@@ -1005,22 +1005,22 @@ pub fn ir_substitute_type_in_term ['m: Region](reg: RegionHandle 'm, term: &IrTe
       variant { (IrTermData 'm (IrTerm 'm)) struct_t = new_vals }
     },
     tuple_t elems => {
-      let out: Vec 'm (IrTerm 'm) = Vec::mk ['m, IrTerm 'm] reg;
-      let n: i64 = elems.size ();
-      let i: i64 = 0;
+      let out = Vec::mk ['m, IrTerm 'm] reg;
+      let n = elems.size ();
+      let i = 0;
       for i < n {
-        let e: IrTerm 'm = elems.get i;
+        let e = elems.get i;
         out.push (ir_substitute_type_in_term (reg, &e, source, target));
         i <- i + 1;
       }
       variant { (IrTermData 'm (IrTerm 'm)) tuple_t = out }
     },
     type_abs ta => {
-      let new_bounds: Vec 'm (IrType 'm) = Vec::mk ['m, IrType 'm] reg;
-      let n: i64 = ta.param.bounds.size ();
-      let i: i64 = 0;
+      let new_bounds = Vec::mk ['m, IrType 'm] reg;
+      let n = ta.param.bounds.size ();
+      let i = 0;
       for i < n {
-        let b: IrType 'm = ta.param.bounds.get i;
+        let b = ta.param.bounds.get i;
         new_bounds.push (ir_substitute_type (reg, &b, source, target));
         i <- i + 1;
       }

@@ -12,16 +12,16 @@ fn sub_type_params ['m: Region](mod_reg: RegionHandle 'm,
   source: &IrType 'm,
   target: &IrType 'm
 ) -> Vec 'm (TypeParam 'm (IrType 'm)) {
-  let out: Vec 'm (TypeParam 'm (IrType 'm)) = Vec::mk ['m, TypeParam 'm (IrType 'm)] mod_reg;
-  let n: i64 = params.size ();
-  let i: i64 = 0;
+  let out = Vec::mk ['m, TypeParam 'm (IrType 'm)] mod_reg;
+  let n = params.size ();
+  let i = 0;
   for i < n {
-    let tp: TypeParam 'm (IrType 'm) = params.get i;
-    let new_bounds: Vec 'm (IrType 'm) = Vec::mk ['m, IrType 'm] mod_reg;
-    let bn: i64 = tp.bounds.size ();
-    let bi: i64 = 0;
+    let tp = params.get i;
+    let new_bounds = Vec::mk ['m, IrType 'm] mod_reg;
+    let bn = tp.bounds.size ();
+    let bi = 0;
     for bi < bn {
-      let b: IrType 'm = tp.bounds.get bi;
+      let b = tp.bounds.get bi;
       new_bounds.push (ir_substitute_type (mod_reg, &b, source, target));
       bi <- bi + 1;
     }
@@ -40,11 +40,11 @@ fn sub_args ['m: Region](mod_reg: RegionHandle 'm,
   source: &IrType 'm,
   target: &IrType 'm
 ) -> Vec 'm (FunctionArg 'm) {
-  let out: Vec 'm (FunctionArg 'm) = Vec::mk ['m, FunctionArg 'm] mod_reg;
-  let n: i64 = args.size ();
-  let i: i64 = 0;
+  let out = Vec::mk ['m, FunctionArg 'm] mod_reg;
+  let n = args.size ();
+  let i = 0;
   for i < n {
-    let a: FunctionArg 'm = args.get i;
+    let a = args.get i;
     out.push (struct {
       id = a.id,
       typ = ir_substitute_type (mod_reg, &a.typ, source, target)
@@ -55,11 +55,11 @@ fn sub_args ['m: Region](mod_reg: RegionHandle 'm,
 }
 
 pub fn comp_substitute_self_in_function ['m: Region](mod_reg: RegionHandle 'm, fn_: &IrFunction 'm, self_type: &IrType 'm) -> IrFunction 'm {
-  let self_name: IrType 'm = IrType::new_name (String::from_view (mod_reg, "Self"));
-  let new_tps: Vec 'm (TypeParam 'm (IrType 'm)) = sub_type_params (mod_reg, &fn_.type_params, &self_name, self_type);
-  let new_args: Vec 'm (FunctionArg 'm) = sub_args (mod_reg, &fn_.args, &self_name, self_type);
-  let new_ret: IrType 'm = ir_substitute_type (mod_reg, &fn_.ret_type, &self_name, self_type);
-  let new_body: IrTerm 'm = ir_substitute_type_in_term (mod_reg, &fn_.body, &self_name, self_type);
+  let self_name = IrType::new_name (String::from_view (mod_reg, "Self"));
+  let new_tps = sub_type_params (mod_reg, &fn_.type_params, &self_name, self_type);
+  let new_args = sub_args (mod_reg, &fn_.args, &self_name, self_type);
+  let new_ret = ir_substitute_type (mod_reg, &fn_.ret_type, &self_name, self_type);
+  let new_body = ir_substitute_type_in_term (mod_reg, &fn_.body, &self_name, self_type);
   struct {
     id = fn_.id,
     type_params = new_tps,
@@ -74,14 +74,14 @@ pub fn comp_substitute_self_in_function ['m: Region](mod_reg: RegionHandle 'm, f
 pub fn comp_desugar_trait_decl ['m: Region](mod_reg: RegionHandle 'm, d: &IrDecl 'm) -> IrDecl 'm {
   match d.data {
     trait_decl td => {
-      let self_name: IrType 'm = IrType::new_name (String::from_view (mod_reg, "Self"));
-      let self_var: IrType 'm = IrType::new_var (String::from_view (mod_reg, "Self"));
-      let new_tps: Vec 'm (TypeParam 'm (IrType 'm)) = sub_type_params (mod_reg, &td.type_params, &self_name, &self_var);
-      let new_methods: Vec 'm (IrSignature 'm) = Vec::mk ['m, IrSignature 'm] mod_reg;
-      let nm: i64 = td.methods.size ();
-      let i: i64 = 0;
+      let self_name = IrType::new_name (String::from_view (mod_reg, "Self"));
+      let self_var = IrType::new_var (String::from_view (mod_reg, "Self"));
+      let new_tps = sub_type_params (mod_reg, &td.type_params, &self_name, &self_var);
+      let new_methods = Vec::mk ['m, IrSignature 'm] mod_reg;
+      let nm = td.methods.size ();
+      let i = 0;
       for i < nm {
-        let m: IrSignature 'm = td.methods.get i;
+        let m = td.methods.get i;
         new_methods.push (struct {
           id = m.id,
           type_params = sub_type_params (mod_reg, &m.type_params, &self_name, &self_var),
@@ -111,10 +111,10 @@ fn is_inherent_case(c: &ImplCase) -> bool {
 }
 
 fn has_method_name ['m: Region](methods: &Vec 'm (IrFunction 'm), name: &String 'm) -> bool {
-  let n: i64 = methods.size ();
-  let i: i64 = 0;
+  let n = methods.size ();
+  let i = 0;
   for i < n {
-    let m: IrFunction 'm = methods.get i;
+    let m = methods.get i;
     if m.id == *name { return true; }
     i <- i + 1;
   }
@@ -122,10 +122,10 @@ fn has_method_name ['m: Region](methods: &Vec 'm (IrFunction 'm), name: &String 
 }
 
 fn has_sig_name ['m: Region](methods: &Vec 'm (IrSignature 'm), name: &String 'm) -> bool {
-  let n: i64 = methods.size ();
-  let i: i64 = 0;
+  let n = methods.size ();
+  let i = 0;
   for i < n {
-    let m: IrSignature 'm = methods.get i;
+    let m = methods.get i;
     if m.id == *name { return true; }
     i <- i + 1;
   }
@@ -136,22 +136,22 @@ pub fn comp_synthesize_variant_constructors ['m: Region](mod_reg: RegionHandle '
   decls: &Vec 'm (IrDecl 'm),
   trait_impls: &Vec 'm (IrTraitImpl 'm)
 ) -> Vec 'm (IrTraitImpl 'm) {
-  let out_tis: Vec 'm (IrTraitImpl 'm) = Vec::mk ['m, IrTraitImpl 'm] mod_reg;
-  let init_n: i64 = trait_impls.size ();
-  let init_i: i64 = 0;
+  let out_tis = Vec::mk ['m, IrTraitImpl 'm] mod_reg;
+  let init_n = trait_impls.size ();
+  let init_i = 0;
   for init_i < init_n {
     out_tis.push (trait_impls.get init_i);
     init_i <- init_i + 1;
   }
-  let dn: i64 = decls.size ();
-  let di: i64 = 0;
+  let dn = decls.size ();
+  let di = 0;
   for di < dn {
-    let d: IrDecl 'm = decls.get di;
+    let d = decls.get di;
     match d.data {
       alias_decl ad => {
-        let tps: Vec 'm (TypeParam 'm (IrType 'm)) = Vec::mk ['m, TypeParam 'm (IrType 'm)] mod_reg;
-        let curr: IrType 'm = ad.typ;
-        let peeling: bool = true;
+        let tps = Vec::mk ['m, TypeParam 'm (IrType 'm)] mod_reg;
+        let curr = ad.typ;
+        let peeling = true;
         for peeling {
           match curr.data {
             lambda_t lt => {
@@ -165,52 +165,52 @@ pub fn comp_synthesize_variant_constructors ['m: Region](mod_reg: RegionHandle '
         }
         match curr.data {
           variant_t tags => {
-            let self_type: IrType 'm = IrType::new_name ad.id;
-            let tpn: i64 = tps.size ();
-            let tpi: i64 = 0;
+            let self_type = IrType::new_name ad.id;
+            let tpn = tps.size ();
+            let tpi = 0;
             for tpi < tpn {
-              let tp: TypeParam 'm (IrType 'm) = tps.get tpi;
+              let tp = tps.get tpi;
               self_type <- IrType::new_app (mod_reg, self_type, IrType::new_var tp.var);
               tpi <- tpi + 1;
             }
 
-            let existing_idx: i64 = 0 - 1;
-            let tin: i64 = out_tis.size ();
-            let tii: i64 = 0;
+            let existing_idx = 0 - 1;
+            let tin = out_tis.size ();
+            let tii = 0;
             for tii < tin && existing_idx < 0 {
-              let ti: IrTraitImpl 'm = out_tis.get tii;
+              let ti = out_tis.get tii;
               if is_inherent_case (&ti.case_val) && ti.type_name.base_name () == ad.id.view () {
                 existing_idx <- tii;
               }
               tii <- tii + 1;
             }
 
-            let new_methods: Vec 'm (IrFunction 'm) = if existing_idx >= 0 {
-              let ti: IrTraitImpl 'm = out_tis.get existing_idx;
+            let new_methods = if existing_idx >= 0 {
+              let ti = out_tis.get existing_idx;
               ti.methods
             } else {
               Vec::mk ['m, IrFunction 'm] mod_reg
             };
 
-            let added_any: bool = false;
-            let tag_n: i64 = tags.size ();
-            let tag_i: i64 = 0;
+            let added_any = false;
+            let tag_n = tags.size ();
+            let tag_i = 0;
             for tag_i < tag_n {
-              let tag: NamedType 'm (IrType 'm) = tags.get tag_i;
+              let tag = tags.get tag_i;
               let tag_typ: IrType 'm = *(tag.typ.as_raw ());
               if !is_anon_struct_type (&tag_typ) && !has_method_name (&new_methods, &tag.id) {
-                let args: Vec 'm (FunctionArg 'm) = Vec::mk ['m, FunctionArg 'm] mod_reg;
-                let val_term: IrTerm 'm = match tag_typ.data {
+                let args = Vec::mk ['m, FunctionArg 'm] mod_reg;
+                let val_term = match tag_typ.data {
                   tuple_t elems => {
-                    let tuple_vars: Vec 'm (IrTerm 'm) = Vec::mk ['m, IrTerm 'm] mod_reg;
-                    let en: i64 = elems.size ();
-                    let ei: i64 = 0;
+                    let tuple_vars = Vec::mk ['m, IrTerm 'm] mod_reg;
+                    let en = elems.size ();
+                    let ei = 0;
                     for ei < en {
-                      let sb: StringBuilder 'm = StringBuilder::mk mod_reg;
+                      let sb = StringBuilder::mk mod_reg;
                       sb.append "v";
-                      let idx_s: stl::string = i64_to_string ei;
+                      let idx_s = i64_to_string ei;
                       sb.append (idx_s.view ());
-                      let vname_r: String 'm = sb.freeze ();
+                      let vname_r = sb.freeze ();
                       args.push (struct { id = vname_r, typ = elems.get ei });
                       tuple_vars.push (IrTerm::new_var vname_r);
                       ei <- ei + 1;
@@ -218,12 +218,12 @@ pub fn comp_synthesize_variant_constructors ['m: Region](mod_reg: RegionHandle '
                     IrTerm::new_tuple tuple_vars
                   },
                   _ => {
-                    let val_name: String 'm = String::from_view (mod_reg, "val");
+                    let val_name = String::from_view (mod_reg, "val");
                     args.push (struct { id = val_name, typ = tag_typ });
                     IrTerm::new_var val_name
                   }
                 };
-                let inj: IrTerm 'm = IrTerm::new_injection (mod_reg, 
+                let inj = IrTerm::new_injection (mod_reg, 
                   self_type,
                   tag.id,
                   val_term,
@@ -231,10 +231,10 @@ pub fn comp_synthesize_variant_constructors ['m: Region](mod_reg: RegionHandle '
                   Optional::none [IrType 'm] (),
                   d.pos
                 );
-                let body_terms: Vec 'm (IrTerm 'm) = Vec::mk ['m, IrTerm 'm] mod_reg;
+                let body_terms = Vec::mk ['m, IrTerm 'm] mod_reg;
                 body_terms.push inj;
-                let body: IrTerm 'm = IrTerm::new_block (body_terms, Optional::none [IrType 'm] (), d.pos);
-                let ctor: IrFunction 'm = struct {
+                let body = IrTerm::new_block (body_terms, Optional::none [IrType 'm] (), d.pos);
+                let ctor = struct {
                   id = tag.id,
                   type_params = Vec::empty ['m, TypeParam 'm (IrType 'm)] (),
                   args = args,
@@ -251,14 +251,14 @@ pub fn comp_synthesize_variant_constructors ['m: Region](mod_reg: RegionHandle '
 
             if added_any {
               if existing_idx >= 0 {
-                let old_ti: IrTraitImpl 'm = out_tis.get existing_idx;
+                let old_ti = out_tis.get existing_idx;
                 old_ti.methods <- new_methods;
                 out_tis.set (existing_idx, old_ti);
               } else {
-                let new_ti: IrTraitImpl 'm = struct {
+                let new_ti = struct {
                   case_val = variant { ImplCase inherent_impl = () },
                   type_params = tps,
-                  trait_type = IrType::new_unit (),
+                  trait_type = IrType::new_unit ['m] (),
                   type_name = self_type,
                   methods = new_methods,
                   pos = d.pos
@@ -279,23 +279,23 @@ pub fn comp_synthesize_variant_constructors ['m: Region](mod_reg: RegionHandle '
 }
 
 pub fn comp_synthesize_query_variant_constructors ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> Vec 'm (IrDecl 'm) {
-  let out_decls: Vec 'm (IrDecl 'm) = Vec::mk ['m, IrDecl 'm] mod_reg;
-  let init_n: i64 = decls.size ();
-  let init_i: i64 = 0;
+  let out_decls = Vec::mk ['m, IrDecl 'm] mod_reg;
+  let init_n = decls.size ();
+  let init_i = 0;
   for init_i < init_n {
     out_decls.push (decls.get init_i);
     init_i <- init_i + 1;
   }
-  let dn: i64 = decls.size ();
-  let di: i64 = 0;
+  let dn = decls.size ();
+  let di = 0;
   for di < dn {
-    let d: IrDecl 'm = decls.get di;
+    let d = decls.get di;
     if d.export_flag {
       match d.data {
         alias_decl ad => {
-          let tps: Vec 'm (TypeParam 'm (IrType 'm)) = Vec::mk ['m, TypeParam 'm (IrType 'm)] mod_reg;
-          let curr: IrType 'm = ad.typ;
-          let peeling: bool = true;
+          let tps = Vec::mk ['m, TypeParam 'm (IrType 'm)] mod_reg;
+          let curr = ad.typ;
+          let peeling = true;
           for peeling {
             match curr.data {
               lambda_t lt => {
@@ -309,20 +309,20 @@ pub fn comp_synthesize_query_variant_constructors ['m: Region](mod_reg: RegionHa
           }
           match curr.data {
             variant_t tags => {
-              let self_type: IrType 'm = IrType::new_name ad.id;
-              let tpn: i64 = tps.size ();
-              let tpi: i64 = 0;
+              let self_type = IrType::new_name ad.id;
+              let tpn = tps.size ();
+              let tpi = 0;
               for tpi < tpn {
-                let tp: TypeParam 'm (IrType 'm) = tps.get tpi;
+                let tp = tps.get tpi;
                 self_type <- IrType::new_app (mod_reg, self_type, IrType::new_var tp.var);
                 tpi <- tpi + 1;
               }
 
-              let existing_idx: i64 = 0 - 1;
-              let on: i64 = out_decls.size ();
-              let oi: i64 = 0;
+              let existing_idx = 0 - 1;
+              let on = out_decls.size ();
+              let oi = 0;
               for oi < on && existing_idx < 0 {
-                let od: IrDecl 'm = out_decls.get oi;
+                let od = out_decls.get oi;
                 match od.data {
                   impl_decl id => {
                     if is_inherent_case (&id.case_val) && id.type_name.base_name () == ad.id.view () {
@@ -334,31 +334,31 @@ pub fn comp_synthesize_query_variant_constructors ['m: Region](mod_reg: RegionHa
                 oi <- oi + 1;
               }
 
-              let new_sigs: Vec 'm (IrSignature 'm) = Vec::mk ['m, IrSignature 'm] mod_reg;
+              let new_sigs = Vec::mk ['m, IrSignature 'm] mod_reg;
               if existing_idx >= 0 {
-                let od: IrDecl 'm = out_decls.get existing_idx;
+                let od = out_decls.get existing_idx;
                 match od.data {
                   impl_decl id => { new_sigs <- id.methods; () },
                   _ => ()
                 }
               }
 
-              let added_any: bool = false;
-              let tag_n: i64 = tags.size ();
-              let tag_i: i64 = 0;
+              let added_any = false;
+              let tag_n = tags.size ();
+              let tag_i = 0;
               for tag_i < tag_n {
-                let tag: NamedType 'm (IrType 'm) = tags.get tag_i;
+                let tag = tags.get tag_i;
                 let tag_typ: IrType 'm = *(tag.typ.as_raw ());
                 if !is_anon_struct_type (&tag_typ) && !has_sig_name (&new_sigs, &tag.id) {
-                  let args: Vec 'm (FunctionArg 'm) = Vec::mk ['m, FunctionArg 'm] mod_reg;
+                  let args = Vec::mk ['m, FunctionArg 'm] mod_reg;
                   match tag_typ.data {
                     tuple_t elems => {
-                      let en: i64 = elems.size ();
-                      let ei: i64 = 0;
+                      let en = elems.size ();
+                      let ei = 0;
                       for ei < en {
-                        let sb: StringBuilder 'm = StringBuilder::mk mod_reg;
+                        let sb = StringBuilder::mk mod_reg;
                         sb.append "v";
-                        let idx_s: stl::string = i64_to_string ei;
+                        let idx_s = i64_to_string ei;
                         sb.append (idx_s.view ());
                         args.push (struct { id = sb.freeze (), typ = elems.get ei });
                         ei <- ei + 1;
@@ -369,7 +369,7 @@ pub fn comp_synthesize_query_variant_constructors ['m: Region](mod_reg: RegionHa
                       ()
                     }
                   }
-                  let sig: IrSignature 'm = struct {
+                  let sig = struct {
                     id = tag.id,
                     type_params = Vec::empty ['m, TypeParam 'm (IrType 'm)] (),
                     args = args,
@@ -382,7 +382,7 @@ pub fn comp_synthesize_query_variant_constructors ['m: Region](mod_reg: RegionHa
               }
 
               if added_any {
-                let new_decl: IrDecl 'm = IrDecl::new_impl (
+                let new_decl = IrDecl::new_impl (
                   variant { ImplCase inherent_impl = () },
                   tps,
                   IrType::new_unit (),

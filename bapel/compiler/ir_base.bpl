@@ -36,17 +36,17 @@ impl Pos {
     if p.filename.empty () && p.begin_line == 0 {
       return stl::string::from_view "";
     }
-    let s: stl::string = stl::string::from_view "in \"";
+    let s = stl::string::from_view "in \"";
     s.append (p.filename.view ());
     s.append "\" ";
     if p.begin_line == p.end_line {
       s.append "in line ";
-      let ls: stl::string = i64_to_string p.begin_line;
+      let ls = i64_to_string p.begin_line;
       s.append (ls.view ());
     } else {
       s.append "in lines ";
-      let b: stl::string = i64_to_string p.begin_line;
-      let e: stl::string = i64_to_string p.end_line;
+      let b = i64_to_string p.begin_line;
+      let e = i64_to_string p.end_line;
       s.append (b.view ());
       s.append "-";
       s.append (e.view ());
@@ -58,14 +58,14 @@ impl Pos {
     if p.filename.empty () && p.begin_line == 0 {
       return stl::string::from_view "";
     }
-    let s: stl::string = stl::string::from_view "/* ";
+    let s = stl::string::from_view "/* ";
     s.append (p.filename.view ());
     s.append ":";
-    let b: stl::string = i64_to_string p.begin_line;
+    let b = i64_to_string p.begin_line;
     s.append (b.view ());
     if p.begin_line != p.end_line {
       s.append "-";
-      let e: stl::string = i64_to_string p.end_line;
+      let e = i64_to_string p.end_line;
       s.append (e.view ());
     }
     s.append " */";
@@ -84,11 +84,11 @@ impl ModuleID {
   }
 
   fn to_filename(self: &Self) -> stl::string {
-    let s: stl::string = stl::string::from_view "";
-    let n: i64 = self.name.size ();
-    let i: i64 = 0;
+    let s = stl::string::from_view "";
+    let n = self.name.size ();
+    let i = 0;
     for i < n {
-      let c: i8 = self.name.at i;
+      let c = self.name.at i;
       if c == '.' {
         s.push_back '/';
       } else {
@@ -101,7 +101,7 @@ impl ModuleID {
 
   fn to_string(self: &Self, with_pos: bool) -> stl::string {
     if with_pos && !(self.pos.filename.empty ()) {
-      let s: stl::string = self.pos.to_comment_string ();
+      let s = self.pos.to_comment_string ();
       s.append (self.name.view ());
       return s;
     }
@@ -116,9 +116,9 @@ pub type Filename = struct {
 
 impl Filename {
   fn to_string(self: &Self, with_pos: bool) -> stl::string {
-    let s: stl::string = stl::string::from_view "";
+    let s = stl::string::from_view "";
     if with_pos && !(self.pos.filename.empty ()) {
-      let ps: stl::string = self.pos.to_comment_string ();
+      let ps = self.pos.to_comment_string ();
       s.append (ps.view ());
       s.append " ";
     }
@@ -184,20 +184,20 @@ impl IrLiteral {
     match *l {
       int_lit v => i64_to_string v,
       float_lit fl => {
-        let s: stl::string = i64_to_string fl.integer;
+        let s = i64_to_string fl.integer;
         s.append ".";
-        let d: stl::string = i64_to_string fl.decimal;
+        let d = i64_to_string fl.decimal;
         s.append (d.view ());
         s
       },
       rune_lit r => {
-        let s: stl::string = stl::string::from_view "'";
+        let s = stl::string::from_view "'";
         s.append (r.view ());
         s.append "'";
         s
       },
       str_lit st => {
-        let s: stl::string = stl::string::from_view "\"";
+        let s = stl::string::from_view "\"";
         s.append (st.view ());
         s.append "\"";
         s
@@ -221,20 +221,20 @@ pub fn i64_to_string(n: i64) -> stl::string {
   if n == 0 {
     return stl::string::from_view "0"
   }
-  let neg: bool = n < 0;
-  let v: i64 = if neg { 0 - n } else { n };
-  let digits: stl::string = stl::string::from_view "0123456789";
-  let rev: stl::string = stl::string::from_view "";
+  let neg = n < 0;
+  let v = if neg { 0 - n } else { n };
+  let digits = stl::string::from_view "0123456789";
+  let rev = stl::string::from_view "";
   for v > 0 {
-    let d: i64 = v - (v / 10) * 10;
+    let d = v - (v / 10) * 10;
     rev.push_back (digits.at d);
     v <- v / 10;
   }
-  let out: stl::string = stl::string::from_view "";
+  let out = stl::string::from_view "";
   if neg {
     out.push_back '-';
   }
-  let i: i64 = rev.size () - 1;
+  let i = rev.size () - 1;
   for i >= 0 {
     out.push_back (rev.at i);
     i <- i - 1;

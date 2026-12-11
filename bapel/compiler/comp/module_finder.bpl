@@ -36,18 +36,18 @@ impl CompModuleFinder {
   }
 
   fn lookup_module_by_prefix(self: &Self, module_id: &ModuleID) -> Optional stl::string {
-    let name: stl::string = module_id.name;
-    let res: Optional stl::string = Optional::none [stl::string] ();
-    let dot: stl::string = stl::string::from_view ".";
-    let done: bool = false;
+    let name = module_id.name;
+    let res = Optional::none [stl::string] ();
+    let dot = stl::string::from_view ".";
+    let done = false;
     for !done {
-      let idx: i64 = name.rfind (&dot);
+      let idx = name.rfind (&dot);
       if idx < 0 {
         name <- stl::string::from_view "";
       } else {
         name <- name.substr (0, idx);
       }
-      let opt: Optional stl::string = self.modules_by_prefix.get (&name);
+      let opt = self.modules_by_prefix.get (&name);
       if opt.has_value () {
         res <- opt;
         done <- true;
@@ -59,37 +59,37 @@ impl CompModuleFinder {
   }
 
   fn base_source_filename(self: &Self, module_id: &ModuleID) -> Filename {
-    let opt_pkg: Optional stl::string = self.lookup_module_by_name module_id;
+    let opt_pkg = self.lookup_module_by_name module_id;
     if !(opt_pkg.has_value ()) {
       opt_pkg <- self.lookup_module_by_prefix module_id;
     }
-    let pkg: stl::string = if opt_pkg.has_value () { opt_pkg.get_value () } else { stl::string::from_view "" };
-    let to_file: stl::string = module_id.to_filename ();
-    let full_path: stl::string = if pkg.empty () || pkg.view () == "." {
+    let pkg = if opt_pkg.has_value () { opt_pkg.get_value () } else { stl::string::from_view "" };
+    let to_file = module_id.to_filename ();
+    let full_path = if pkg.empty () || pkg.view () == "." {
       to_file
     } else {
-      let p: stl::string = pkg;
+      let p = pkg;
       p.append "/";
       p.append (to_file.view ());
       p
     };
     full_path.append ".bpl";
-    let norm: stl::string = fs::lexically_normal full_path;
+    let norm = fs::lexically_normal full_path;
     struct { value = norm, pos = Pos::empty () }
   }
 
   fn impl_source_filename(self: &Self, base_filename: &Filename, relative_impl_filename: &Filename) -> Filename {
-    let slash: stl::string = stl::string::from_view "/";
-    let idx: i64 = base_filename.value.rfind (&slash);
-    let full_path: stl::string = if idx < 0 {
+    let slash = stl::string::from_view "/";
+    let idx = base_filename.value.rfind (&slash);
+    let full_path = if idx < 0 {
       relative_impl_filename.value
     } else {
-      let dir: stl::string = base_filename.value.substr (0, idx);
+      let dir = base_filename.value.substr (0, idx);
       dir.append "/";
       dir.append (relative_impl_filename.value.view ());
       dir
     };
-    let norm: stl::string = fs::lexically_normal full_path;
+    let norm = fs::lexically_normal full_path;
     struct { value = norm, pos = Pos::empty () }
   }
 }

@@ -9,14 +9,14 @@ imports {
 }
 
 pub fn clean_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> Vec 'm (IrDecl 'm) {
-  let out: Vec 'm (IrDecl 'm) = Vec::mk ['m, IrDecl 'm] mod_reg;
+  let out = Vec::mk ['m, IrDecl 'm] mod_reg;
   region tmp : Global {
-    let seen: Map tmp stl::string bool = Map::mk [tmp, stl::string, bool] tmp;
-    let n: i64 = decls.size ();
-    let i: i64 = 0;
+    let seen = Map::mk [tmp, stl::string, bool] tmp;
+    let n = decls.size ();
+    let i = 0;
     for i < n {
-      let d: IrDecl 'm = decls.get i;
-      let id: stl::string = d.id ();
+      let d = decls.get i;
+      let id = d.id ();
       if !(seen.contains (&id)) {
         seen.insert (id, true);
         out.push d;
@@ -30,7 +30,7 @@ pub fn clean_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl
 }
 
 fn trait_impl_key ['m: Region, 'r: Region](reg: RegionHandle 'r, ti: &IrTraitImpl 'm) -> String 'r {
-  let sb: StringBuilder 'r = StringBuilder::mk reg;
+  let sb = StringBuilder::mk reg;
   match ti.case_val {
     inherent_impl _ => {
       sb.append "inherent:";
@@ -43,10 +43,10 @@ fn trait_impl_key ['m: Region, 'r: Region](reg: RegionHandle 'r, ti: &IrTraitImp
       ir_type_write ['m, 'r] (&sb, &ti.type_name);
     }
   }
-  let n: i64 = ti.methods.size ();
-  let i: i64 = 0;
+  let n = ti.methods.size ();
+  let i = 0;
   for i < n {
-    let m: IrFunction 'm = ti.methods.get i;
+    let m = ti.methods.get i;
     sb.append ":";
     sb.append (m.id.view ());
     i <- i + 1;
@@ -55,14 +55,14 @@ fn trait_impl_key ['m: Region, 'r: Region](reg: RegionHandle 'r, ti: &IrTraitImp
 }
 
 pub fn clean_trait_impls ['m: Region](mod_reg: RegionHandle 'm, tis: &Vec 'm (IrTraitImpl 'm)) -> Vec 'm (IrTraitImpl 'm) {
-  let out: Vec 'm (IrTraitImpl 'm) = Vec::mk ['m, IrTraitImpl 'm] mod_reg;
+  let out = Vec::mk ['m, IrTraitImpl 'm] mod_reg;
   region tmp : Global {
-    let seen: Set tmp (String tmp) = Set::mk [tmp, String tmp] tmp;
-    let n: i64 = tis.size ();
-    let i: i64 = 0;
+    let seen = Set::mk [tmp, String tmp] tmp;
+    let n = tis.size ();
+    let i = 0;
     for i < n {
-      let ti: IrTraitImpl 'm = tis.get i;
-      let key: String tmp = trait_impl_key ['m, tmp] (tmp, &ti);
+      let ti = tis.get i;
+      let key = trait_impl_key ['m, tmp] (tmp, &ti);
       if !(seen.contains &key) {
         seen.insert key;
         out.push ti;
@@ -90,28 +90,28 @@ fn collect_name_types ['m: Region, 'r: Region](t: &IrType 'm, out: &Set 'r (Stri
     lambda_t l => { collect_name_types ['m, 'r] (l.body.as_raw (), out); },
     mu_t m => { collect_name_types ['m, 'r] (m.body.as_raw (), out); },
     struct_t fields => {
-      let n: i64 = fields.size ();
-      let i: i64 = 0;
+      let n = fields.size ();
+      let i = 0;
       for i < n {
-        let f: NamedType 'm (IrType 'm) = fields.get i;
+        let f = fields.get i;
         collect_name_types ['m, 'r] (f.typ.as_raw (), out);
         i <- i + 1;
       }
     },
     tuple_t elems => {
-      let n: i64 = elems.size ();
-      let i: i64 = 0;
+      let n = elems.size ();
+      let i = 0;
       for i < n {
-        let e: IrType 'm = elems.get i;
+        let e = elems.get i;
         collect_name_types ['m, 'r] (&e, out);
         i <- i + 1;
       }
     },
     variant_t tags => {
-      let n: i64 = tags.size ();
-      let i: i64 = 0;
+      let n = tags.size ();
+      let i = 0;
       for i < n {
-        let tag: NamedType 'm (IrType 'm) = tags.get i;
+        let tag = tags.get i;
         collect_name_types ['m, 'r] (tag.typ.as_raw (), out);
         i <- i + 1;
       }
@@ -122,22 +122,22 @@ fn collect_name_types ['m: Region, 'r: Region](t: &IrType 'm, out: &Set 'r (Stri
 }
 
 fn sort_decls_by_id ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> Vec 'm (IrDecl 'm) {
-  let res: Vec 'm (IrDecl 'm) = Vec::mk ['m, IrDecl 'm] mod_reg;
-  let n: i64 = decls.size ();
-  let ci: i64 = 0;
+  let res = Vec::mk ['m, IrDecl 'm] mod_reg;
+  let n = decls.size ();
+  let ci = 0;
   for ci < n {
     res.push (decls.get ci);
     ci <- ci + 1;
   }
-  let i: i64 = 1;
+  let i = 1;
   for i < n {
-    let key: IrDecl 'm = res.get i;
-    let key_id: stl::string = key.id ();
-    let j: i64 = i - 1;
-    let done: bool = false;
+    let key = res.get i;
+    let key_id = key.id ();
+    let j = i - 1;
+    let done = false;
     for j >= 0 && !done {
-      let cur: IrDecl 'm = res.get j;
-      let cur_id: stl::string = cur.id ();
+      let cur = res.get j;
+      let cur_id = cur.id ();
       if cur_id > key_id {
         res.set (j + 1, cur);
         j <- j - 1;
@@ -153,11 +153,11 @@ fn sort_decls_by_id ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDec
 
 fn topo_sort_alias_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> Result (Vec 'm (IrDecl 'm)) stl::string {
   region tmp : Global {
-  let n: i64 = decls.size ();
-  let name_to_id: Map tmp (String 'm) i64 = Map::mk [tmp, String 'm, i64] tmp;
-  let i: i64 = 0;
+  let n = decls.size ();
+  let name_to_id = Map::mk [tmp, String 'm, i64] tmp;
+  let i = 0;
   for i < n {
-    let d: IrDecl 'm = decls.get i;
+    let d = decls.get i;
     match d.data {
       alias_decl a => { name_to_id.insert (a.id, i); () },
       _ => ()
@@ -165,32 +165,32 @@ fn topo_sort_alias_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (
     i <- i + 1;
   }
 
-  let adj: Vec tmp (Vec tmp i64) = Vec::mk [tmp, Vec tmp i64] tmp;
-  let in_deg: Vec tmp i64 = Vec::mk [tmp, i64] tmp;
-  let k: i64 = 0;
+  let adj = Vec::mk [tmp, Vec tmp i64] tmp;
+  let in_deg = Vec::mk [tmp, i64] tmp;
+  let k = 0;
   for k < n {
     adj.push (Vec::mk [tmp, i64] tmp);
     in_deg.push 0;
     k <- k + 1;
   }
 
-  let i2: i64 = 0;
+  let i2 = 0;
   for i2 < n {
-    let d: IrDecl 'm = decls.get i2;
+    let d = decls.get i2;
     match d.data {
       alias_decl a => {
-        let names: Set tmp (String 'm) = Set::mk [tmp, String 'm] tmp;
+        let names = Set::mk [tmp, String 'm] tmp;
         collect_name_types ['m, tmp] (&(a.typ), &names);
-        let keys: Vec tmp (String 'm) = names.values ();
-        let kn: i64 = keys.size ();
-        let ki: i64 = 0;
+        let keys = names.values ();
+        let kn = keys.size ();
+        let ki = 0;
         for ki < kn {
-          let nm: String 'm = keys.get ki;
-          let opt: Optional i64 = name_to_id.get (&nm);
+          let nm = keys.get ki;
+          let opt = name_to_id.get (&nm);
           if opt.has_value () {
-            let dep_idx: i64 = opt.get_value ();
+            let dep_idx = opt.get_value ();
             if dep_idx != i2 {
-              let row: Vec tmp i64 = adj.get dep_idx;
+              let row = adj.get dep_idx;
               row.push i2;
               in_deg.set (i2, in_deg.get i2 + 1);
             }
@@ -203,8 +203,8 @@ fn topo_sort_alias_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (
     i2 <- i2 + 1;
   }
 
-  let queue: Vec tmp i64 = Vec::mk [tmp, i64] tmp;
-  let qi: i64 = 0;
+  let queue = Vec::mk [tmp, i64] tmp;
+  let qi = 0;
   for qi < n {
     if in_deg.get qi == 0 {
       queue.push qi;
@@ -213,17 +213,17 @@ fn topo_sort_alias_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (
     qi <- qi + 1;
   }
 
-  let sorted: Vec 'm (IrDecl 'm) = Vec::mk ['m, IrDecl 'm] mod_reg;
+  let sorted = Vec::mk ['m, IrDecl 'm] mod_reg;
   for queue.size () > 0 {
-    let u: i64 = queue.get (queue.size () - 1);
+    let u = queue.get (queue.size () - 1);
     queue.pop_back ();
     sorted.push (decls.get u);
-    let row: Vec tmp i64 = adj.get u;
-    let rn: i64 = row.size ();
-    let ri: i64 = 0;
+    let row = adj.get u;
+    let rn = row.size ();
+    let ri = 0;
     for ri < rn {
-      let v: i64 = row.get ri;
-      let nd: i64 = in_deg.get v - 1;
+      let v = row.get ri;
+      let nd = in_deg.get v - 1;
       in_deg.set (v, nd);
       if nd == 0 {
         queue.push v;
@@ -241,16 +241,16 @@ fn topo_sort_alias_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (
 }
 
 fn topo_sort_decls_res ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> Result (Vec 'm (IrDecl 'm)) stl::string {
-  let name_decls: Vec 'm (IrDecl 'm) = Vec::mk ['m, IrDecl 'm] mod_reg;
-  let alias_decls: Vec 'm (IrDecl 'm) = Vec::mk ['m, IrDecl 'm] mod_reg;
-  let trait_decls: Vec 'm (IrDecl 'm) = Vec::mk ['m, IrDecl 'm] mod_reg;
-  let term_decls: Vec 'm (IrDecl 'm) = Vec::mk ['m, IrDecl 'm] mod_reg;
-  let impl_decls: Vec 'm (IrDecl 'm) = Vec::mk ['m, IrDecl 'm] mod_reg;
+  let name_decls = Vec::mk ['m, IrDecl 'm] mod_reg;
+  let alias_decls = Vec::mk ['m, IrDecl 'm] mod_reg;
+  let trait_decls = Vec::mk ['m, IrDecl 'm] mod_reg;
+  let term_decls = Vec::mk ['m, IrDecl 'm] mod_reg;
+  let impl_decls = Vec::mk ['m, IrDecl 'm] mod_reg;
 
-  let n: i64 = decls.size ();
-  let i: i64 = 0;
+  let n = decls.size ();
+  let i = 0;
   for i < n {
-    let d: IrDecl 'm = decls.get i;
+    let d = decls.get i;
     match d.data {
       name_decl _ => { name_decls.push d; () },
       alias_decl _ => { alias_decls.push d; () },
@@ -261,23 +261,23 @@ fn topo_sort_decls_res ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (Ir
     i <- i + 1;
   }
 
-  let s_names: Vec 'm (IrDecl 'm) = sort_decls_by_id (mod_reg, &name_decls);
-  let s_traits: Vec 'm (IrDecl 'm) = sort_decls_by_id (mod_reg, &trait_decls);
-  let s_terms: Vec 'm (IrDecl 'm) = sort_decls_by_id (mod_reg, &term_decls);
-  let s_impls: Vec 'm (IrDecl 'm) = sort_decls_by_id (mod_reg, &impl_decls);
+  let s_names = sort_decls_by_id (mod_reg, &name_decls);
+  let s_traits = sort_decls_by_id (mod_reg, &trait_decls);
+  let s_terms = sort_decls_by_id (mod_reg, &term_decls);
+  let s_impls = sort_decls_by_id (mod_reg, &impl_decls);
 
-  let sorted_aliases: Vec 'm (IrDecl 'm) = topo_sort_alias_decls (mod_reg, &alias_decls)?;
+  let sorted_aliases = topo_sort_alias_decls (mod_reg, &alias_decls)?;
 
-  let out: Vec 'm (IrDecl 'm) = Vec::mk ['m, IrDecl 'm] mod_reg;
-  let a: i64 = 0;
+  let out = Vec::mk ['m, IrDecl 'm] mod_reg;
+  let a = 0;
   for a < s_names.size () { out.push (s_names.get a); a <- a + 1; }
-  let b: i64 = 0;
+  let b = 0;
   for b < sorted_aliases.size () { out.push (sorted_aliases.get b); b <- b + 1; }
-  let c: i64 = 0;
+  let c = 0;
   for c < s_traits.size () { out.push (s_traits.get c); c <- c + 1; }
-  let e: i64 = 0;
+  let e = 0;
   for e < s_terms.size () { out.push (s_terms.get e); e <- e + 1; }
-  let f: i64 = 0;
+  let f = 0;
   for f < s_impls.size () { out.push (s_impls.get f); f <- f + 1; }
   Result::ok [Vec 'm (IrDecl 'm), stl::string] out
 }
@@ -290,7 +290,7 @@ pub fn comp_topo_sort_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec '
 }
 
 fn finalize_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> (Optional stl::string, Vec 'm (IrDecl 'm)) {
-  let cleaned: Vec 'm (IrDecl 'm) = clean_decls (mod_reg, decls);
+  let cleaned = clean_decls (mod_reg, decls);
   comp_topo_sort_decls (mod_reg, &cleaned)
 }
 
@@ -299,15 +299,15 @@ pub fn comp_finalize_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm
 }
 
 pub fn operator_type ['m: Region](mod_reg: RegionHandle 'm, op: StringView) -> IrType 'm {
-  let bool_t: IrType 'm = IrType::new_name (String::from_view (mod_reg, "bool"));
-  let a_var: IrType 'm = IrType::new_var (String::from_view (mod_reg, "a"));
+  let bool_t = IrType::new_name (String::from_view (mod_reg, "bool"));
+  let a_var = IrType::new_var (String::from_view (mod_reg, "a"));
   let tp_a: TypeParam 'm (IrType 'm) = struct {
     var = String::from_view (mod_reg, "a"),
     kind = IrKind::new_type (),
     bounds = Vec::mk ['m, IrType 'm] mod_reg
   };
   if op == "||" || op == "&&" {
-    let args: Vec 'm (IrType 'm) = Vec::mk ['m, IrType 'm] mod_reg;
+    let args = Vec::mk ['m, IrType 'm] mod_reg;
     args.push bool_t;
     args.push bool_t;
     return IrType::new_fun (mod_reg, IrType::new_tuple args, bool_t);
@@ -316,13 +316,13 @@ pub fn operator_type ['m: Region](mod_reg: RegionHandle 'm, op: StringView) -> I
     return IrType::new_fun (mod_reg, bool_t, bool_t);
   }
   if op == "!=" || op == "==" || op == ">" || op == ">=" || op == "<" || op == "<=" {
-    let args: Vec 'm (IrType 'm) = Vec::mk ['m, IrType 'm] mod_reg;
+    let args = Vec::mk ['m, IrType 'm] mod_reg;
     args.push a_var;
     args.push a_var;
     return IrType::new_forall (mod_reg, tp_a, IrType::new_fun (mod_reg, IrType::new_tuple args, bool_t));
   }
   if op == "+" || op == "-" || op == "*" || op == "/" {
-    let args: Vec 'm (IrType 'm) = Vec::mk ['m, IrType 'm] mod_reg;
+    let args = Vec::mk ['m, IrType 'm] mod_reg;
     args.push a_var;
     args.push a_var;
     return IrType::new_forall (mod_reg, tp_a, IrType::new_fun (mod_reg, IrType::new_tuple args, a_var));
