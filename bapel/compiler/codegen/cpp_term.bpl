@@ -219,7 +219,7 @@ pub fn print_app_term_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> 
           _ => ()
         }
       }
-      if is_operator (&vname) {
+      if is_operator vv {
         match arg.data {
           tuple_t elems => {
             let en: i64 = elems.size ();
@@ -256,11 +256,12 @@ pub fn print_app_term_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> 
         return ();
       }
 
+      let vname_s: stl::string = stl::string::from_view vv;
       let sep: stl::string = stl::string::from_view "::";
-      let sep_pos: i64 = vname.rfind (&sep);
+      let sep_pos: i64 = vname_s.rfind (&sep);
       if sep_pos >= 0 {
-        let trait_name: stl::string = vname.substr (0, sep_pos);
-        let method_name: stl::string = vname.substr (sep_pos + 2, vname.size () - (sep_pos + 2));
+        let trait_name: stl::string = vname_s.substr (0, sep_pos);
+        let method_name: stl::string = vname_s.substr (sep_pos + 2, vname_s.size () - (sep_pos + 2));
         let opt_td: Optional (IrDecl 'm) = p.find_trait_decl (&trait_name);
         if opt_td.has_value () {
           p.write "::";
@@ -324,7 +325,7 @@ pub fn print_app_term_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> 
   print_term (p, &id);
   match id.data {
     var_t vname => {
-      if !is_operator (&vname) && types.size () > 0 {
+      if !is_operator (vname.view ()) && types.size () > 0 {
         p.write "<";
         print_types_bind (p, &types);
         p.write ">";
@@ -367,14 +368,14 @@ pub fn print_let_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
         print_type (p, &vt);
         p.write " ";
       }
-      p.write_str (&(c.var));
+      p.write (c.var.view ());
       p.auto_type <- old_auto;
       p.position <- old_pos;
 
       if is_cpp_statement val_term {
         let old_dest: stl::string = p.var_destination;
         let old_last: bool = p.last_term;
-        p.var_destination <- c.var;
+        p.var_destination <- stl::string::from_view (c.var.view ());
         p.last_term <- true;
         p.write ";\n";
         print_term (p, val_term);
@@ -473,7 +474,7 @@ pub fn print_match_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () 
             } else {
               p.write "auto &";
             }
-            p.write_str (&(arm.arg));
+            p.write (arm.arg.view ());
             p.write " = std::get<";
             p.write_str (&idx_s);
             p.write ">(";
@@ -503,7 +504,7 @@ pub fn print_match_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () 
   }
 }
 
-fn find_field_name ['m: Region](fields: &Vec 'm (NamedType 'm (IrType 'm)), label: &stl::string) -> stl::string {
+fn find_field_name ['m: Region](fields: &Vec 'm (NamedType 'm (IrType 'm)), label: &String 'm) -> stl::string {
   let n: i64 = fields.size ();
   let i: i64 = 0;
   let found: stl::string = stl::string::from_view "";
@@ -527,7 +528,7 @@ fn find_field_name ['m: Region](fields: &Vec 'm (NamedType 'm (IrType 'm)), labe
   found
 }
 
-fn find_tag_index ['m: Region](tags: &Vec 'm (NamedType 'm (IrType 'm)), label: &stl::string) -> i64 {
+fn find_tag_index ['m: Region](tags: &Vec 'm (NamedType 'm (IrType 'm)), label: &String 'm) -> i64 {
   let n: i64 = tags.size ();
   let i: i64 = 0;
   let found: i64 = 0 - 1;
@@ -599,7 +600,7 @@ pub fn print_projection_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -
       }
 
       p.write "std::get<";
-      p.write_str (&(c.label));
+      p.write (c.label.view ());
       p.write ">(";
       print_term (p, c.term.as_raw ());
       p.write ")";
@@ -871,23 +872,23 @@ pub fn print_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
     },
     region_t r => {
       p.write "{\nstd::pmr::monotonic_buffer_resource __arena_";
-      p.write_str (&(r.name));
+      p.write (r.name.view ());
       p.write "(";
       if r.parent.view () == "Global" {
         p.write "bapel::global_region().alloc";
       } else {
         p.write "__reg_";
-        p.write_str (&(r.parent));
+        p.write (r.parent.view ());
         p.write ".alloc";
       }
       p.write ");\nbapel::Region __reg_";
-      p.write_str (&(r.name));
+      p.write (r.name.view ());
       p.write "(&__arena_";
-      p.write_str (&(r.name));
+      p.write (r.name.view ());
       p.write ");\nbapel::Region* ";
-      p.write_str (&(r.name));
+      p.write (r.name.view ());
       p.write " = &__reg_";
-      p.write_str (&(r.name));
+      p.write (r.name.view ());
       p.write ";\n";
       print_term (p, r.body.as_raw ());
       p.write "\n}";
@@ -931,7 +932,7 @@ pub fn print_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
         if i > 0 { p.write ", "; }
         let lv: LabelValue 'm (IrTerm 'm) = values.get i;
         p.write ".";
-        p.write_str (&(lv.label));
+        p.write (lv.label.view ());
         p.write " = ";
         print_term (p, lv.value.as_raw ());
         i <- i + 1;
@@ -941,7 +942,8 @@ pub fn print_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
     },
     var_t v => {
       let was_last: bool = emit_last_term_prefix p;
-      let cid: stl::string = p.to_id (&v);
+      let vs: stl::string = stl::string::from_view (v.view ());
+      let cid: stl::string = p.to_id (&vs);
       p.write_str (&cid);
       restore_last_term (p, was_last);
     }

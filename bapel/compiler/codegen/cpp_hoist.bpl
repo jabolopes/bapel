@@ -55,9 +55,11 @@ fn hoist_expr(term: &IrTerm 'm,
     let stmt_t: IrTerm 'm = hoist_stmt (mod_reg, term, counter);
     let idx: i64 = *counter;
     Ptr::set (counter, idx + 1);
-    let name: stl::string = stl::string::from_view "__hoist_";
+    let sb: StringBuilder 'm = StringBuilder::mk mod_reg;
+    sb.append "__hoist_";
     let idx_s: stl::string = i64_to_string idx;
-    name.append (idx_s.view ());
+    sb.append (idx_s.view ());
+    let name: String 'm = sb.freeze ();
     let let_term: IrTerm 'm = IrTerm::new_let (mod_reg, 
       name,
       term.typ,

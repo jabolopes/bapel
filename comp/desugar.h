@@ -145,8 +145,8 @@ inline ir::IrTerm desugar_expr(const Expr& expr) {
         std::vector<ir::MatchArm> arms;
         for (const auto& arm : expr.match_data->arms) {
           ir::MatchArm ir_arm;
-          ir_arm.tag = arm.tag;
-          ir_arm.arg = arm.arg;
+          ir_arm.tag = bapel::global_ctx().region->copy_string(arm.tag);
+          ir_arm.arg = bapel::global_ctx().region->copy_string(arm.arg);
           ir_arm.index = arm.index;
           ir_arm.body = Global::alloc<ir::IrTerm>(arm.body ? desugar_expr(*arm.body) : ir::IrTerm{});
           arms.push_back(std::move(ir_arm));
@@ -174,7 +174,7 @@ inline ir::IrTerm desugar_expr(const Expr& expr) {
         std::vector<ir::LabelValue> values;
         for (const auto& lv : expr.struct_data->values) {
           ir::LabelValue ir_lv;
-          ir_lv.label = lv.label;
+          ir_lv.label = bapel::global_ctx().region->copy_string(lv.label);
           ir_lv.value = Global::alloc<ir::IrTerm>(lv.value ? desugar_expr(*lv.value) : ir::IrTerm{});
           values.push_back(std::move(ir_lv));
         }

@@ -7,14 +7,14 @@ imports {
 }
 
 pub type MatchArm ['m: Region, 'e] = struct {
-  tag: stl::string,
-  arg: stl::string,
+  tag: String 'm,
+  arg: String 'm,
   body: 'm.MutPtr 'e,
   index: Optional i64
 }
 
 pub type LabelValue ['m: Region, 'e] = struct {
-  label: stl::string,
+  label: String 'm,
   value: 'm.MutPtr 'e
 }
 
@@ -35,7 +35,7 @@ pub type IrTermData ['m: Region, 'e] = variant {
   const_t IrLiteral,
   injection struct {
     variant_type: IrType 'm,
-    tag: stl::string,
+    tag: String 'm,
     value: 'm.MutPtr 'e,
     tag_index: Optional i64
   },
@@ -44,7 +44,7 @@ pub type IrTermData ['m: Region, 'e] = variant {
     body: 'm.MutPtr 'e
   },
   let_t struct {
-    var: stl::string,
+    var: String 'm,
     var_type: Optional (IrType 'm),
     value: 'm.MutPtr 'e
   },
@@ -54,7 +54,7 @@ pub type IrTermData ['m: Region, 'e] = variant {
   },
   projection struct {
     term: 'm.MutPtr 'e,
-    label: stl::string,
+    label: String 'm,
     reduced_type: Optional (IrType 'm)
   },
   return_t 'm.MutPtr 'e,
@@ -63,8 +63,8 @@ pub type IrTermData ['m: Region, 'e] = variant {
   continue_t (),
   try_t 'm.MutPtr 'e,
   region_t struct {
-    name: stl::string,
-    parent: stl::string,
+    name: String 'm,
+    parent: String 'm,
     body: 'm.MutPtr 'e
   },
   struct_t Vec 'm (LabelValue 'm 'e),
@@ -73,7 +73,7 @@ pub type IrTermData ['m: Region, 'e] = variant {
     param: TypeParam 'm (IrType 'm),
     body: 'm.MutPtr 'e
   },
-  var_t stl::string
+  var_t String 'm
 }
 
 pub type IrTerm ['m: Region] = struct {
@@ -87,7 +87,7 @@ impl ['m: Region] IrTerm 'm {
     struct { data = data, typ = typ, pos = pos }
   }
 
-  fn new_var(id: stl::string) -> IrTerm 'm {
+  fn new_var(id: String 'm) -> IrTerm 'm {
     IrTerm::mk (
       variant { (IrTermData 'm (IrTerm 'm)) var_t = id },
       Optional::none [IrType 'm] (),
@@ -154,7 +154,7 @@ impl ['m: Region] IrTerm 'm {
 
   fn new_injection(reg: RegionHandle 'm, 
     variant_type: IrType 'm,
-    tag: stl::string,
+    tag: String 'm,
     value: IrTerm 'm,
     tag_index: Optional i64,
     typ: Optional (IrType 'm),
@@ -184,7 +184,7 @@ impl ['m: Region] IrTerm 'm {
   }
 
   fn new_let(reg: RegionHandle 'm, 
-    var: stl::string,
+    var: String 'm,
     var_type: Optional (IrType 'm),
     value: IrTerm 'm,
     typ: Optional (IrType 'm),
@@ -214,7 +214,7 @@ impl ['m: Region] IrTerm 'm {
 
   fn new_projection(reg: RegionHandle 'm, 
     term: IrTerm 'm,
-    label: stl::string,
+    label: String 'm,
     reduced_type: Optional (IrType 'm),
     typ: Optional (IrType 'm),
     pos: Pos
@@ -461,7 +461,7 @@ impl ['m: Region] IrTerm 'm {
         out.append (bs.view ());
         out
       },
-      var_t id => id,
+      var_t id => stl::string::from_view (id.view ()),
       loop_t b => {
         let out: stl::string = stl::string::from_view "loop ";
         let bs: stl::string = IrTerm::to_string ['m] (b.as_raw ());
@@ -511,7 +511,7 @@ impl ['m: Region] IrTerm 'm {
     }
   }
 
-  fn new_region(reg: RegionHandle 'm, name: stl::string, parent: stl::string, body: IrTerm 'm, typ: Optional (IrType 'm), pos: Pos) -> IrTerm 'm {
+  fn new_region(reg: RegionHandle 'm, name: String 'm, parent: String 'm, body: IrTerm 'm, typ: Optional (IrType 'm), pos: Pos) -> IrTerm 'm {
     struct {
       data = variant {
         (IrTermData 'm (IrTerm 'm)) region_t = struct {

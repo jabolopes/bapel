@@ -77,10 +77,10 @@ fn resolve_trait_method_app(ctx: &Context 'm 'r, term: &IrTerm 'm) -> (bool, stl
   }
   match curr.data {
     var_t vid => {
-      let sep: stl::string = stl::string::from_view "::";
-      let pos: i64 = vid.find (&sep, 0);
+      let pos: i64 = vid.find ("::", 0);
       if pos >= 0 {
-        let trait_name: stl::string = vid.substr (0, pos);
+        let trait_name_r: String 'm = vid.substr (0, pos);
+        let trait_name: stl::string = stl::string::from_view (trait_name_r.view ());
         if ctx.contains_trait (&trait_name) {
           return (true, trait_name, type_args);
         }
@@ -378,7 +378,8 @@ fn typecheck_term_impl(
       }
 
       let is_wildcard: bool = c.var.view () == "_";
-      if !is_wildcard && ctx.contains_term_def_in_scope (&(c.var)) {
+      let cvar_s: stl::string = stl::string::from_view (c.var.view ());
+      if !is_wildcard && ctx.contains_term_def_in_scope (&cvar_s) {
         let err: stl::string = stl::string::from_view "Context is not wellformed: term \"";
         err.append (c.var.view ());
         err.append "\" is already defined";
@@ -388,7 +389,7 @@ fn typecheck_term_impl(
       let next_ctx: Context 'm 'r = if is_wildcard {
         *ctx
       } else {
-        ctx.add_bind_unchecked (Binding::new_term_def (c.var, var_type))
+        ctx.add_bind_unchecked (Binding::new_term_def (cvar_s, var_type))
       };
       typecheck_term_res (&next_ctx, expect_returns, val_ptr)?;
 
@@ -463,7 +464,7 @@ fn typecheck_term_impl(
               }
               seen.insert idx;
               remaining <- remaining - 1;
-              arm_ctx <- arm_ctx.add_bind_unchecked (Binding::new_term_def (arm.arg, *(tag.typ.as_raw ())));
+              arm_ctx <- arm_ctx.add_bind_unchecked (Binding::new_term_def (stl::string::from_view (arm.arg.view ()), *(tag.typ.as_raw ())));
             }
 
             let ab_ptr: &IrTerm 'm = arm.body.as_raw ();
@@ -527,18 +528,20 @@ fn typecheck_term_impl(
       Result::ok [Context 'm 'r, stl::string] (*ctx)
     },
     region_t r => {
-      if !(ctx.is_region_in_scope (&(r.parent))) {
+      let rname_s: stl::string = stl::string::from_view (r.name.view ());
+      let rparent_s: stl::string = stl::string::from_view (r.parent.view ());
+      if !(ctx.is_region_in_scope (&rparent_s)) {
         let msg: stl::string = stl::string::from_view "unknown parent region \"";
         msg.append (r.parent.view ());
         msg.append "\"";
         return Result::err [Context 'm 'r, stl::string] msg;
       }
-      let reg_ctx: Context 'm 'r = ctx.add_bind_unchecked (Binding::new_region (r.name, r.parent));
+      let reg_ctx: Context 'm 'r = ctx.add_bind_unchecked (Binding::new_region (rname_s, rparent_s));
       let handle_ty: IrType 'm = IrType::new_app (ctx.mod_reg, 
         IrType::new_name (String::from_view (ctx.mod_reg, "RegionHandle")),
-        IrType::new_name (String::from_view (ctx.mod_reg, r.name.view ()))
+        IrType::new_name r.name
       );
-      reg_ctx <- reg_ctx.add_bind_unchecked (Binding::new_term_def (r.name, handle_ty));
+      reg_ctx <- reg_ctx.add_bind_unchecked (Binding::new_term_def (rname_s, handle_ty));
       let body_ptr: &IrTerm 'm = r.body.as_raw ();
       typecheck_term_res (&reg_ctx, expect_returns, body_ptr)?;
       // Escape check: body's result type must be well-formed in the OUTER ctx (cannot mention r.name).
@@ -585,7 +588,8 @@ fn typecheck_term_impl(
       Result::ok [Context 'm 'r, stl::string] (*ctx)
     },
     var_t id => {
-      let opt_t: Optional (IrType 'm) = ctx.lookup_term (&id);
+      let id_s: stl::string = stl::string::from_view (id.view ());
+      let opt_t: Optional (IrType 'm) = ctx.lookup_term (&id_s);
       if opt_t.has_value () {
         if term.typ.has_value () {
           let vt: IrType 'm = opt_t.get_value ();

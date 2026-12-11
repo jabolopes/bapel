@@ -210,21 +210,22 @@ pub fn comp_synthesize_variant_constructors ['m: Region](mod_reg: RegionHandle '
                       let vname: stl::string = stl::string::from_view "v";
                       let idx_s: stl::string = i64_to_string ei;
                       vname.append (idx_s.view ());
-                      args.push (struct { id = String::from_view (mod_reg, vname.view ()), typ = elems.get ei });
-                      tuple_vars.push (IrTerm::new_var vname);
+                      let vname_r: String 'm = String::from_view (mod_reg, vname.view ());
+                      args.push (struct { id = vname_r, typ = elems.get ei });
+                      tuple_vars.push (IrTerm::new_var vname_r);
                       ei <- ei + 1;
                     }
                     IrTerm::new_tuple tuple_vars
                   },
                   _ => {
-                    let val_name: stl::string = stl::string::from_view "val";
-                    args.push (struct { id = String::from_view (mod_reg, "val"), typ = tag_typ });
+                    let val_name: String 'm = String::from_view (mod_reg, "val");
+                    args.push (struct { id = val_name, typ = tag_typ });
                     IrTerm::new_var val_name
                   }
                 };
                 let inj: IrTerm 'm = IrTerm::new_injection (mod_reg, 
                   self_type,
-                  tag_id_s,
+                  tag.id,
                   val_term,
                   Optional::none [i64] (),
                   Optional::none [IrType 'm] (),

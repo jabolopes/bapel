@@ -8,7 +8,7 @@ imports {
 }
 
 
-fn find_tag_idx ['m: Region](vt: &IrType 'm, tag_name: &stl::string) -> Optional i64 {
+fn find_tag_idx ['m: Region](vt: &IrType 'm, tag_name: &String 'm) -> Optional i64 {
   match vt.data {
     variant_t tags => {
       let n: i64 = tags.size ();

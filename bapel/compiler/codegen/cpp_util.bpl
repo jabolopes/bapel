@@ -67,8 +67,7 @@ pub fn trait_cpp_name ['m: Region](reg: RegionHandle 'm, bapel_name: &stl::strin
   res.freeze ()
 }
 
-pub fn is_operator(id: &stl::string) -> bool {
-  let v: StringView = id.view ();
+pub fn is_operator(v: StringView) -> bool {
   if v == "+" { return true; }
   if v == "-" { return true; }
   if v == "*" { return true; }

@@ -9,7 +9,7 @@ using MatchArm = ::MatchArm<::IrTerm>;
 using LabelValue = ::LabelValue<::IrTerm>;
 
 inline bool is_wildcard_arm(const MatchArm& arm) {
-  return arm.tag == "_";
+  return arm.tag.view() == "_";
 }
 
 inline std::pair<IrTerm, std::vector<IrType>> term_app_types(const IrTerm& term) {
@@ -48,7 +48,7 @@ inline std::string term_to_string(const IrTerm& term) {
 }
 
 inline IrTerm new_var_term(const std::string& id) {
-  return ::inherents::IrTerm::new_var(id);
+  return ::inherents::IrTerm::new_var(bapel::global_ctx().region->copy_string(id));
 }
 
 inline IrTerm new_const_term(IrLiteral literal) {
@@ -56,7 +56,8 @@ inline IrTerm new_const_term(IrLiteral literal) {
 }
 
 inline IrTerm new_let_term(std::string var, std::optional<IrType> var_type, IrTerm value) {
-  return ::inherents::IrTerm::new_let(bapel::global_ctx().region, std::move(var), std::move(var_type), std::move(value), std::nullopt, Pos{});
+  auto* r = bapel::global_ctx().region;
+  return ::inherents::IrTerm::new_let(r, r->copy_string(var), std::move(var_type), std::move(value), std::nullopt, Pos{});
 }
 
 inline IrTerm new_assign_term(IrTerm ret, IrTerm arg) {
@@ -89,7 +90,8 @@ inline IrTerm new_struct_term(std::vector<LabelValue> values) {
 }
 
 inline IrTerm new_injection_term(IrType vtype, std::string tag, IrTerm value, std::optional<int64_t> tag_idx = std::nullopt) {
-  return ::inherents::IrTerm::new_injection(bapel::global_ctx().region, std::move(vtype), std::move(tag), std::move(value), tag_idx, std::nullopt, Pos{});
+  auto* r = bapel::global_ctx().region;
+  return ::inherents::IrTerm::new_injection(r, std::move(vtype), r->copy_string(tag), std::move(value), tag_idx, std::nullopt, Pos{});
 }
 
 inline IrTerm new_app_term(IrTerm fun, IrTerm arg) {
@@ -101,7 +103,8 @@ inline IrTerm new_app_type_term(IrTerm fun, IrType arg) {
 }
 
 inline IrTerm new_projection_term(IrTerm term, std::string label) {
-  return ::inherents::IrTerm::new_projection(bapel::global_ctx().region, std::move(term), std::move(label), std::nullopt, std::nullopt, Pos{});
+  auto* r = bapel::global_ctx().region;
+  return ::inherents::IrTerm::new_projection(r, std::move(term), r->copy_string(label), std::nullopt, std::nullopt, Pos{});
 }
 
 inline IrTerm new_lambda_term(FunctionArg arg, IrTerm body) {
@@ -135,7 +138,8 @@ inline IrTerm new_try_term(IrTerm expr) {
 }
 
 inline IrTerm new_region_term(std::string name, std::string parent, IrTerm body) {
-  return ::inherents::IrTerm::new_region(bapel::global_ctx().region, std::move(name), std::move(parent), std::move(body), std::nullopt, Pos{});
+  auto* r = bapel::global_ctx().region;
+  return ::inherents::IrTerm::new_region(r, r->copy_string(name), r->copy_string(parent), std::move(body), std::nullopt, Pos{});
 }
 
 } // namespace ir
