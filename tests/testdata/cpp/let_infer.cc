@@ -1,0 +1,38 @@
+
+#include "bapel/core.h"
+#include "bapel/region.h"
+#include "bapel/stl.h"
+#include "let_infer_private.h"
+
+int64_t test_let_infer() {
+  int64_t i = static_cast<int64_t>(0);
+  double x = static_cast<double>(1.5);
+  (void)(x);
+  {
+    std::pmr::monotonic_buffer_resource __arena_r(bapel::global_region().alloc);
+    bapel::Region __reg_r(&__arena_r);
+    bapel::Region* r = &__reg_r;
+    {
+      ::Vec<int64_t> v = ::inherents::Vec::mk<int64_t>(r);
+      ::inherents::Vec::push<int64_t>(::inherents::Ptr<::Vec<int64_t>>::mk(v),
+                                      static_cast<int64_t>(42));
+      int64_t n = ::inherents::Vec::size<int64_t>(
+          ::inherents::Ptr<::Vec<int64_t>>::mk(v));
+      ::StringBuilder sb = ::inherents::StringBuilder::mk(r);
+      ::inherents::StringBuilder::append(
+          ::inherents::Ptr<::StringBuilder>::mk(sb), "hi");
+      ::String s = ::inherents::StringBuilder::freeze(
+          ::inherents::Ptr<::StringBuilder>::mk(sb));
+      int64_t j = static_cast<int64_t>(0);
+      while (true) {
+        if ((j) < (n)) {
+          j = (j) + (static_cast<int64_t>(1));
+        } else {
+          break;
+          ;
+        };
+      };
+      return ((i) + (j)) + (::inherents::String::size(s));
+    }
+  };
+}

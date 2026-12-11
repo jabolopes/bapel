@@ -585,10 +585,26 @@ fn infer_term_impl(
         out.typ <- Optional::make_optional [IrType 'm] typ;
         return infer_ok (out, *ctx);
       }
-      if !parent_is_app_type && expect_type.has_value () {
-        let et: IrType 'm = expect_type.get_value ();
-        let wrapped: IrTerm 'm = IrTerm::new_app_type (ctx.mod_reg, *term, et, none_t, pos);
-        return infer_term_res (ctx, state, expect_returns, &wrapped, parent_is_app_type, expect_type);
+      if !parent_is_app_type {
+        let def_name: StringView = if lit.is_int () { "i64" } else { "f64" };
+        let def_t: IrType 'm = IrType::new_name (String::from_view (ctx.mod_reg, def_name));
+        let target_t: IrType 'm = if expect_type.has_value () {
+          let et: IrType 'm = expect_type.get_value ();
+          match et.data {
+            exist_var_t eid => {
+              let dm: Map 'm i64 (IrType 'm) = state.defaults;
+              dm.insert (eid, def_t);
+              ()
+            },
+            _ => ()
+          }
+          et
+        } else {
+          state.new_evar_with_default def_t
+        };
+        let wrapped: IrTerm 'm = IrTerm::new_app_type (ctx.mod_reg, *term, target_t, none_t, pos);
+        let opt_t: Optional (IrType 'm) = Optional::make_optional [IrType 'm] target_t;
+        return infer_term_res (ctx, state, expect_returns, &wrapped, parent_is_app_type, &opt_t);
       }
       let tp: TypeParam 'm (IrType 'm) = struct {
         var = String::from_view (ctx.mod_reg, "a"),
@@ -1132,7 +1148,18 @@ pub fn infer_function(ctx: &Context 'm 'r, f: &IrFunction 'm) -> (Optional stl::
   let opt_ret: Optional (IrType 'm) = Optional::make_optional [IrType 'm] f.ret_type;
   match infer_term_res (&fn_ctx, &state, &expect_returns, &(f.body), false, &opt_ret) {
     ok pair => {
+      state.apply_defaults ();
       let solved_body: IrTerm 'm = solve_term (&fn_ctx, &state, &(pair.0));
+      let opt_unsolved: Optional (String 'm) = find_unsolved_let_evar (&solved_body);
+      if opt_unsolved.has_value () {
+        let vname: String 'm = opt_unsolved.get_value ();
+        let err: StringBuilder 'r = StringBuilder::mk ctx.reg;
+        err.append "cannot infer type for let variable \"";
+        err.append (vname.view ());
+        err.append "\"; please add a type annotation";
+        let emsg: String 'r = err.freeze ();
+        return (Optional::make_optional [stl::string] (stl::string::from_view (emsg.view ())), *f, *ctx);
+      }
       let out_fn: IrFunction 'm = *f;
       out_fn.body <- solved_body;
       (Optional::none [stl::string] (), out_fn, out_ctx)

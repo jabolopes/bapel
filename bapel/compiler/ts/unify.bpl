@@ -25,6 +25,7 @@ fn same_named_ids ['m: Region](a: &Vec 'm (NamedType 'm (IrType 'm)), b: &Vec 'm
 pub type UnificationState ['m: Region] = struct {
   mod_reg: RegionHandle 'm,
   solutions: Map 'm i64 (IrType 'm),
+  defaults: Map 'm i64 (IrType 'm),
   evar_gen: i64
 }
 
@@ -33,6 +34,7 @@ impl ['m: Region] UnificationState 'm {
     struct {
       mod_reg = mod_reg,
       solutions = Map::mk ['m, i64, IrType 'm] mod_reg,
+      defaults = Map::mk ['m, i64, IrType 'm] mod_reg,
       evar_gen = 0
     }
   }
@@ -41,6 +43,38 @@ impl ['m: Region] UnificationState 'm {
     let id: i64 = self.evar_gen;
     Ptr::set (&(self.evar_gen), id + 1);
     IrType::new_exist_var id
+  }
+
+  fn new_evar_with_default(self: &Self, default_t: IrType 'm) -> IrType 'm {
+    let id: i64 = self.evar_gen;
+    Ptr::set (&(self.evar_gen), id + 1);
+    let dm: Map 'm i64 (IrType 'm) = self.defaults;
+    dm.insert (id, default_t);
+    IrType::new_exist_var id
+  }
+
+  fn apply_defaults(self: &Self) -> () {
+    let dm: Map 'm i64 (IrType 'm) = self.defaults;
+    let sm: Map 'm i64 (IrType 'm) = self.solutions;
+    let keys: Vec 'm i64 = dm.keys ();
+    let n: i64 = keys.size ();
+    let i: i64 = 0;
+    for i < n {
+      let k: i64 = keys.get i;
+      let ev: IrType 'm = IrType::new_exist_var k;
+      let sol: IrType 'm = self.get_solution (&ev);
+      match sol.data {
+        exist_var_t uid => {
+          let opt_d: Optional (IrType 'm) = dm.get (&k);
+          if opt_d.has_value () {
+            sm.insert (uid, opt_d.get_value ());
+            ()
+          }
+        },
+        _ => ()
+      }
+      i <- i + 1;
+    }
   }
 
   fn is_assigned(self: &Self, tvar: &IrType 'm) -> bool {

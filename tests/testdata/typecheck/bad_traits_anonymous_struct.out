@@ -1,5 +1,5 @@
 in "tests/testdata/in/bad_traits_anonymous_struct.in" in lines 25-28:
-type Ptr struct{x: 'a, y: 'b} has no field or method named "size"
+type Ptr struct{x: ^4, y: ^8} has no field or method named "size"
   inferring Ptr::mk p.size
   inferring Ptr::mk p.size ()
   inferring {

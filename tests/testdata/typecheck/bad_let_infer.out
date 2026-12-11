@@ -1,0 +1,2 @@
+in "tests/testdata/in/bad_let_infer.in" in lines 9-14:
+cannot infer type for let variable "v"; please add a type annotation
