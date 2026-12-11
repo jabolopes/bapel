@@ -184,7 +184,7 @@ fn try_join_region_types(
   state: &UnificationState 'm,
   t1: &IrType 'm,
   t2: &IrType 'm,
-  assumed: &stl::vector (TypePair 'm)
+  assumed: &Vec 'r (TypePair 'm)
 ) -> Optional (IrType 'm) {
   let lp: (i64, stl::string, IrType 'm) = extract_region_ptr t1;
   let rp: (i64, stl::string, IrType 'm) = extract_region_ptr t2;
@@ -227,7 +227,7 @@ fn unify_impl(
   state: &UnificationState 'm,
   left: &IrType 'm,
   right: &IrType 'm,
-  assumed: &stl::vector (TypePair 'm)
+  assumed: &Vec 'r (TypePair 'm)
 ) -> Result () stl::string {
   if state.is_assigned left {
     let sol: IrType 'm = state.get_solution left;
@@ -301,7 +301,7 @@ fn unify_impl(
   match left.data {
     mu_t _ => match right.data {
       mu_t rm => {
-        assumed.push_back (struct { left = *left, right = *right });
+        assumed.push (struct { left = *left, right = *right });
         let res: (Context 'm 'r, TypeParam 'm (IrType 'm), IrType 'm) = ctx.add_fresh_type left;
         let new_ctx: Context 'm 'r = res.0;
         let tp: TypeParam 'm (IrType 'm) = res.1;
@@ -314,7 +314,7 @@ fn unify_impl(
         ()
       },
       _ => {
-        assumed.push_back (struct { left = *left, right = *right });
+        assumed.push (struct { left = *left, right = *right });
         let unfolded: IrType 'm = unfold_mu_type (ctx.mod_reg, left);
         let r: Result () stl::string = unify_impl (ctx, state, &unfolded, right, assumed);
         assumed.pop_back ();
@@ -327,7 +327,7 @@ fn unify_impl(
 
   match right.data {
     mu_t _ => {
-      assumed.push_back (struct { left = *left, right = *right });
+      assumed.push (struct { left = *left, right = *right });
       let unfolded: IrType 'm = unfold_mu_type (ctx.mod_reg, right);
       let r: Result () stl::string = unify_impl (ctx, state, left, &unfolded, assumed);
       assumed.pop_back ();
@@ -506,7 +506,7 @@ fn unify_impl(
 pub fn unify(ctx: &Context 'm 'r, state: &UnificationState 'm, left: &IrType 'm, right: &IrType 'm) -> Result () stl::string {
   is_wellformed_type_res (ctx, left)?;
   is_wellformed_type_res (ctx, right)?;
-  let assumed: stl::vector (TypePair 'm) = stl::vector::mk ();
+  let assumed: Vec 'r (TypePair 'm) = Vec::mk ['r, TypePair 'm] ctx.reg;
   match unify_impl (ctx, state, left, right, &assumed) {
     ok _ => Result::ok (),
     err msg => {

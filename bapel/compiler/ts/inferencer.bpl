@@ -268,7 +268,7 @@ fn auto_deref_term(
 fn infer_projection(
   ctx: &Context 'm 'r,
   state: &UnificationState 'm,
-  expect_returns: &stl::vector (IrType 'm),
+  expect_returns: &Vec 'r (IrType 'm),
   evar: &IrType 'm,
   proj_term: &IrTerm 'm,
   label: stl::string,
@@ -339,7 +339,7 @@ fn infer_projection(
 fn infer_term_res(
   ctx: &Context 'm 'r,
   state: &UnificationState 'm,
-  expect_returns: &stl::vector (IrType 'm),
+  expect_returns: &Vec 'r (IrType 'm),
   term: &IrTerm 'm,
   parent_is_app_type: bool,
   expect_type: &Optional (IrType 'm)
@@ -377,7 +377,7 @@ fn infer_term_res(
 fn infer_term_impl(
   ctx: &Context 'm 'r,
   state: &UnificationState 'm,
-  expect_returns: &stl::vector (IrType 'm),
+  expect_returns: &Vec 'r (IrType 'm),
   evar: &IrType 'm,
   term: &IrTerm 'm,
   parent_is_app_type: bool,
@@ -667,7 +667,7 @@ fn infer_term_impl(
         }
       }
 
-      expect_returns.push_back expect_body;
+      expect_returns.push expect_body;
       let opt_eb: Optional (IrType 'm) = Optional::make_optional [IrType 'm] expect_body;
       let rb: Result (IrTerm 'm, Context 'm 'r) stl::string = infer_term_res (&fn_ctx, state, expect_returns, c.body.as_raw (), false, &opt_eb);
       expect_returns.pop_back ();
@@ -1124,8 +1124,8 @@ pub fn infer_function(ctx: &Context 'm 'r, f: &IrFunction 'm) -> (Optional stl::
   let fn_ctx: Context 'm 'r = out_ctx.enter_function (&(f.type_params), &(f.args));
 
   let state: UnificationState 'm = UnificationState::mk (ctx.mod_reg);
-  let expect_returns: stl::vector (IrType 'm) = stl::vector::mk [IrType 'm] ();
-  expect_returns.push_back f.ret_type;
+  let expect_returns: Vec 'r (IrType 'm) = Vec::mk ['r, IrType 'm] ctx.reg;
+  expect_returns.push f.ret_type;
 
   let opt_ret: Optional (IrType 'm) = Optional::make_optional [IrType 'm] f.ret_type;
   match infer_term_res (&fn_ctx, &state, &expect_returns, &(f.body), false, &opt_ret) {

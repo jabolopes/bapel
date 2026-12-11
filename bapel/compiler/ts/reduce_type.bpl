@@ -50,20 +50,20 @@ scope ['m: Region, 'r: Region] {
 fn predicate_impl(
   ctx: &Context 'm 'r,
   typ: &IrType 'm,
-  tvars: &stl::vector (TypeParam 'm (IrType 'm))
+  tvars: &Vec 'r (TypeParam 'm (IrType 'm))
 ) -> (IrType 'm, Context 'm 'r) {
   match typ.data {
     forall_t _ => {
       let res: (Context 'm 'r, TypeParam 'm (IrType 'm), IrType 'm) = ctx.add_fresh_type typ;
       let new_ctx: Context 'm 'r = res.0;
-      tvars.push_back res.1;
+      tvars.push res.1;
       let body: IrType 'm = res.2;
       predicate_impl (&new_ctx, &body, tvars)
     },
     lambda_t _ => {
       let res: (Context 'm 'r, TypeParam 'm (IrType 'm), IrType 'm) = ctx.add_fresh_type typ;
       let new_ctx: Context 'm 'r = res.0;
-      tvars.push_back res.1;
+      tvars.push res.1;
       let body: IrType 'm = res.2;
       predicate_impl (&new_ctx, &body, tvars)
     },
@@ -138,7 +138,7 @@ fn predicate_impl(
 }
 
 pub fn predicate_type(ctx: &Context 'm 'r, typ: &IrType 'm) -> IrType 'm {
-  let tvars: stl::vector (TypeParam 'm (IrType 'm)) = stl::vector::mk [TypeParam 'm (IrType 'm)] ();
+  let tvars: Vec 'r (TypeParam 'm (IrType 'm)) = Vec::mk ['r, TypeParam 'm (IrType 'm)] ctx.reg;
   let res: (IrType 'm, Context 'm 'r) = predicate_impl (ctx, typ, &tvars);
   let out: IrType 'm = res.0;
   out.pos <- typ.pos;

@@ -95,7 +95,7 @@ type TypePair ['m: Region] = struct {
   right: IrType 'm
 }
 
-fn is_assumed ['m: Region](assumed: &stl::vector (TypePair 'm), left: &IrType 'm, right: &IrType 'm) -> bool {
+fn is_assumed ['m: Region, 'r: Region](assumed: &Vec 'r (TypePair 'm), left: &IrType 'm, right: &IrType 'm) -> bool {
   let n: i64 = assumed.size ();
   let i: i64 = 0;
   let found: bool = false;
@@ -165,7 +165,7 @@ fn subtype_check_impl(
   ctx: &Context 'm 'r,
   left_in: &IrType 'm,
   right_in: &IrType 'm,
-  assumed: &stl::vector (TypePair 'm)
+  assumed: &Vec 'r (TypePair 'm)
 ) -> Result () stl::string {
   if left_in.equals right_in {
     return Result::ok [(), stl::string] ();
@@ -186,7 +186,7 @@ fn subtype_check_impl(
     mu_t lm => {
       match right.data {
         mu_t _ => {
-          assumed.push_back (struct { left = left, right = right });
+          assumed.push (struct { left = left, right = right });
           let res: (Context 'm 'r, TypeParam 'm (IrType 'm), IrType 'm) = ctx.add_fresh_type (&right);
           let new_ctx: Context 'm 'r = res.0;
           let tvar: TypeParam 'm (IrType 'm) = res.1;
@@ -198,7 +198,7 @@ fn subtype_check_impl(
           return r;
         },
         _ => {
-          assumed.push_back (struct { left = left, right = right });
+          assumed.push (struct { left = left, right = right });
           let unfolded: IrType 'm = unfold_mu_type (ctx.mod_reg, &left);
           let r: Result () stl::string = subtype_check_impl (ctx, &unfolded, &right, assumed);
           assumed.pop_back ();
@@ -211,7 +211,7 @@ fn subtype_check_impl(
 
   match right.data {
     mu_t _ => {
-      assumed.push_back (struct { left = left, right = right });
+      assumed.push (struct { left = left, right = right });
       let unfolded: IrType 'm = unfold_mu_type (ctx.mod_reg, &right);
       let r: Result () stl::string = subtype_check_impl (ctx, &left, &unfolded, assumed);
       assumed.pop_back ();
@@ -484,7 +484,7 @@ fn subtype_res(ctx: &Context 'm 'r, left: &IrType 'm, right: &IrType 'm) -> Resu
   if e1.has_value () { return Result::err [(), stl::string] (e1.get_value ()); }
   let e2: Optional stl::string = is_wellformed_type (ctx, right);
   if e2.has_value () { return Result::err [(), stl::string] (e2.get_value ()); }
-  let assumed: stl::vector (TypePair 'm) = stl::vector::mk [TypePair 'm] ();
+  let assumed: Vec 'r (TypePair 'm) = Vec::mk ['r, TypePair 'm] ctx.reg;
   match subtype_check_impl (ctx, left, right, &assumed) {
     ok _ => Result::ok [(), stl::string] (),
     err msg => {

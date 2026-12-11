@@ -37,7 +37,7 @@ fn prepend_pos(pos: &Pos, err: stl::string) -> stl::string {
   s
 }
 
-fn collect_last_terms ['m: Region](term: &IrTerm 'm, out: &stl::vector (IrTerm 'm)) -> () {
+fn collect_last_terms ['m: Region, 'r: Region](term: &IrTerm 'm, out: &Vec 'r (IrTerm 'm)) -> () {
   match term.data {
     block terms => {
       let n: i64 = terms.size ();
@@ -47,20 +47,20 @@ fn collect_last_terms ['m: Region](term: &IrTerm 'm, out: &stl::vector (IrTerm '
       }
     },
     _ => {
-      out.push_back (*term);
+      out.push (*term); ()
     }
   }
 }
 
 scope ['m: Region, 'r: Region] {
-fn resolve_trait_method_app(ctx: &Context 'm 'r, term: &IrTerm 'm) -> (bool, stl::string, stl::vector (IrType 'm)) {
-  let rev_args: stl::vector (IrType 'm) = stl::vector::mk [IrType 'm] ();
+fn resolve_trait_method_app(ctx: &Context 'm 'r, term: &IrTerm 'm) -> (bool, stl::string, Vec 'r (IrType 'm)) {
+  let rev_args: Vec 'r (IrType 'm) = Vec::mk ['r, IrType 'm] ctx.reg;
   let curr: IrTerm 'm = *term;
   let looping: bool = true;
   for looping {
     match curr.data {
       app_type at => {
-        rev_args.push_back at.arg;
+        rev_args.push at.arg;
         curr <- *(at.fun.as_raw ());
       },
       _ => {
@@ -68,11 +68,11 @@ fn resolve_trait_method_app(ctx: &Context 'm 'r, term: &IrTerm 'm) -> (bool, stl
       }
     }
   }
-  let type_args: stl::vector (IrType 'm) = stl::vector::mk [IrType 'm] ();
+  let type_args: Vec 'r (IrType 'm) = Vec::mk ['r, IrType 'm] ctx.reg;
   let n: i64 = rev_args.size ();
   let i: i64 = n - 1;
   for i >= 0 {
-    type_args.push_back (rev_args.get i);
+    type_args.push (rev_args.get i);
     i <- i - 1;
   }
   match curr.data {
@@ -93,7 +93,7 @@ fn resolve_trait_method_app(ctx: &Context 'm 'r, term: &IrTerm 'm) -> (bool, stl
 
 fn typecheck_term_res(
   ctx: &Context 'm 'r,
-  expect_returns: &stl::vector (IrType 'm),
+  expect_returns: &Vec 'r (IrType 'm),
   term: &IrTerm 'm
 ) -> Result (Context 'm 'r) stl::string {
   match typecheck_term_impl (ctx, expect_returns, term) {
@@ -104,7 +104,7 @@ fn typecheck_term_res(
 
 fn typecheck_term_impl(
   ctx: &Context 'm 'r,
-  expect_returns: &stl::vector (IrType 'm),
+  expect_returns: &Vec 'r (IrType 'm),
   term: &IrTerm 'm
 ) -> Result (Context 'm 'r) stl::string {
   match term.data {
@@ -154,13 +154,13 @@ fn typecheck_term_impl(
           let be: Optional stl::string = satisfies_bounds (ctx, &(c.arg), &(forall_type.param.bounds));
           if be.has_value () { return Result::err [Context 'm 'r, stl::string] (be.get_value ()); }
 
-          let tm_res: (bool, stl::string, stl::vector (IrType 'm)) = resolve_trait_method_app (ctx, term);
+          let tm_res: (bool, stl::string, Vec 'r (IrType 'm)) = resolve_trait_method_app (ctx, term);
           if tm_res.0 {
             let opt_tb: Optional (TraitBindData 'm) = ctx.lookup_trait (&(tm_res.1));
             if opt_tb.has_value () {
               let tb: TraitBindData 'm = opt_tb.get_value ();
               let expected_args: i64 = tb.type_params.size () + 1;
-              let targs: stl::vector (IrType 'm) = tm_res.2;
+              let targs: Vec 'r (IrType 'm) = tm_res.2;
               if targs.size () == expected_args {
                 let self_type: IrType 'm = targs.get 0;
                 let trait_type: IrType 'm = IrType::new_name tm_res.1;
@@ -320,12 +320,12 @@ fn typecheck_term_impl(
         lambda_ret <- body_ptr.typ.get_value ();
       }
 
-      expect_returns.push_back lambda_ret;
+      expect_returns.push lambda_ret;
       let r: Result (Context 'm 'r) stl::string = typecheck_term_res (&fn_ctx, expect_returns, body_ptr);
       expect_returns.pop_back ();
       r?;
 
-      let last: stl::vector (IrTerm 'm) = stl::vector::mk [IrTerm 'm] ();
+      let last: Vec 'r (IrTerm 'm) = Vec::mk ['r, IrTerm 'm] ctx.reg;
       collect_last_terms (body_ptr, &last);
       let ln: i64 = last.size ();
       let li: i64 = 0;
@@ -627,12 +627,12 @@ fn typecheck_function_res(ctx: &Context 'm 'r, f: &IrFunction 'm) -> Result (Con
   let out_ctx: Context 'm 'r = ctx.add_bind_unchecked (Binding::new_term_def (f.id, fn_type));
   let fn_ctx: Context 'm 'r = out_ctx.enter_function (&(f.type_params), &(f.args));
 
-  let expect_returns: stl::vector (IrType 'm) = stl::vector::mk [IrType 'm] ();
-  expect_returns.push_back f.ret_type;
+  let expect_returns: Vec 'r (IrType 'm) = Vec::mk ['r, IrType 'm] ctx.reg;
+  expect_returns.push f.ret_type;
 
   typecheck_term_res (&fn_ctx, &expect_returns, &(f.body))?;
 
-  let last: stl::vector (IrTerm 'm) = stl::vector::mk [IrTerm 'm] ();
+  let last: Vec 'r (IrTerm 'm) = Vec::mk ['r, IrTerm 'm] ctx.reg;
   collect_last_terms (&(f.body), &last);
   let ln: i64 = last.size ();
   let li: i64 = 0;

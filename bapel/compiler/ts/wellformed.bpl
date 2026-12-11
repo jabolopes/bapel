@@ -8,7 +8,7 @@ imports {
 }
 
 
-fn has_duplicate_strings(ids: &stl::vector stl::string) -> bool {
+fn has_duplicate_strings ['r: Region](ids: &Vec 'r stl::string) -> bool {
   region tmp : Global {
     let seen: Set tmp stl::string = Set::mk [tmp, stl::string] tmp;
     let n: i64 = ids.size ();
@@ -84,12 +84,12 @@ fn is_wellformed_type_res(ctx: &Context 'm 'r, t: &IrType 'm) -> Result () stl::
       Result::err [(), stl::string] err
     },
     struct_t fields => {
-      let ids: stl::vector stl::string = stl::vector::mk [stl::string] ();
+      let ids: Vec 'r stl::string = Vec::mk ['r, stl::string] ctx.reg;
       let n: i64 = fields.size ();
       let i: i64 = 0;
       for i < n {
         let f: NamedType 'm (IrType 'm) = fields.get i;
-        ids.push_back f.id;
+        ids.push f.id;
         i <- i + 1;
       }
       if has_duplicate_strings (&ids) {
@@ -118,12 +118,12 @@ fn is_wellformed_type_res(ctx: &Context 'm 'r, t: &IrType 'm) -> Result () stl::
       Result::ok [(), stl::string] ()
     },
     variant_t tags => {
-      let ids: stl::vector stl::string = stl::vector::mk [stl::string] ();
+      let ids: Vec 'r stl::string = Vec::mk ['r, stl::string] ctx.reg;
       let n: i64 = tags.size ();
       let i: i64 = 0;
       for i < n {
         let tag: NamedType 'm (IrType 'm) = tags.get i;
-        ids.push_back tag.id;
+        ids.push tag.id;
         i <- i + 1;
       }
       if has_duplicate_strings (&ids) {
@@ -167,12 +167,12 @@ fn is_wellformed_decl_res(ctx: &Context 'm 'r, d: &IrDecl 'm) -> Result () stl::
     name_decl _ => Result::ok [(), stl::string] (),
     term_decl td => is_wellformed_type_res (ctx, &(td.typ)),
     trait_decl td => {
-      let tp_ids: stl::vector stl::string = stl::vector::mk [stl::string] ();
+      let tp_ids: Vec 'r stl::string = Vec::mk ['r, stl::string] ctx.reg;
       let tn: i64 = td.type_params.size ();
       let ti: i64 = 0;
       for ti < tn {
         let tp: TypeParam 'm (IrType 'm) = td.type_params.get ti;
-        tp_ids.push_back tp.var;
+        tp_ids.push tp.var;
         ti <- ti + 1;
       }
       if has_duplicate_strings (&tp_ids) {
@@ -181,12 +181,12 @@ fn is_wellformed_decl_res(ctx: &Context 'm 'r, d: &IrDecl 'm) -> Result () stl::
         err.append "\" contains duplicate type parameters";
         return Result::err [(), stl::string] err;
       }
-      let m_ids: stl::vector stl::string = stl::vector::mk [stl::string] ();
+      let m_ids: Vec 'r stl::string = Vec::mk ['r, stl::string] ctx.reg;
       let mn: i64 = td.methods.size ();
       let mi: i64 = 0;
       for mi < mn {
         let m: IrSignature 'm = td.methods.get mi;
-        m_ids.push_back m.id;
+        m_ids.push m.id;
         mi <- mi + 1;
       }
       if has_duplicate_strings (&m_ids) {
