@@ -120,18 +120,18 @@ fn check_function_in_ctx(
 fn check_trait_impl_in_ctx(
   ctx: &Context 'm 'r,
   options: &TypecheckOptions,
-  local_types: &Map 'r stl::string bool,
+  local_types: &Set 'r (String 'm),
   ti: &IrTraitImpl 'm
 ) -> Result (IrTraitImpl 'm) stl::string {
-  let base_type: stl::string = stl::string::from_view (ti.type_name.base_name ());
-  if base_type.empty () {
+  let bv: StringView = ti.type_name.base_name ();
+  if bv == "" {
     let err: stl::string = ti.pos.to_string ();
     err.append ": invalid type in impl: ";
     let ts: stl::string = ti.type_name.to_string ();
     err.append (ts.view ());
     return Result::err [IrTraitImpl 'm, stl::string] err;
   }
-  let bv: StringView = base_type.view ();
+  let base_type: String 'm = String::from_view (ctx.mod_reg, bv);
   if !(local_types.contains (&base_type)) && bv != "Ptr" && bv != "StringView" {
     let err: stl::string = ti.pos.to_string ();
     err.append ": coherence violation: cannot implement trait for foreign type \"";
@@ -323,7 +323,7 @@ pub fn typecheck_module ['m: Region](
 
   // Step 2: Collect & topologically sort module-local declarations.
   let merged_decls: Vec 'm (IrDecl 'm) = Vec::mk ['m, IrDecl 'm] mod_reg;
-  let local_types: Map tc stl::string bool = Map::mk [tc, stl::string, bool] tc;
+  let local_types: Set tc (String 'm) = Set::mk [tc, String 'm] tc;
   let symbols: Map tc stl::string (SymbolStatus 'm) = Map::mk [tc, stl::string, SymbolStatus 'm] tc;
 
   let nfiles: i64 = mod.files.size ();
@@ -341,8 +341,8 @@ pub fn typecheck_module ['m: Region](
       let d: IrDecl 'm = f.decls.get di;
       merged_decls.push d;
       match d.data {
-        name_decl nd => { local_types.insert (stl::string::from_view (nd.id.view ()), true); () },
-        alias_decl ad => { local_types.insert (stl::string::from_view (ad.id.view ()), true); () },
+        name_decl nd => { local_types.insert nd.id; () },
+        alias_decl ad => { local_types.insert ad.id; () },
         term_decl td => {
           if !is_ffi {
             let td_id_s: stl::string = stl::string::from_view (td.id.view ());
