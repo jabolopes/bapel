@@ -181,7 +181,8 @@ pub fn print_alias_decl ['m: Region](p: &CppPrinter 'm, id: &stl::string, typ: &
 pub fn print_trait_decl ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
   match d.data {
     trait_decl td => {
-      let tname: stl::string = trait_cpp_name (&(td.id));
+      let tname_r: String 'm = trait_cpp_name (p.mod_reg, &(td.id));
+      let tname: stl::string = stl::string::from_view (tname_r.view ());
       let ns_res: (bool, stl::string) = open_namespace (p, &tname);
       let base_id: stl::string = ns_res.1;
       p.write "template <typename Self";
@@ -554,7 +555,8 @@ pub fn print_trait_impl ['m: Region](p: &CppPrinter 'm, ti: &IrTraitImpl 'm) -> 
 
   match ti.case_val {
     inherent_impl _ => {
-      let inh_name: stl::string = inherent_cpp_name (&base_name);
+      let inh_r: String 'm = inherent_cpp_name (p.mod_reg, &base_name);
+      let inh_name: stl::string = stl::string::from_view (inh_r.view ());
       let ns_res: (bool, stl::string) = open_namespace (p, &inh_name);
       let base_id: stl::string = ns_res.1;
       if tn > 0 {
@@ -580,7 +582,8 @@ pub fn print_trait_impl ['m: Region](p: &CppPrinter 'm, ti: &IrTraitImpl 'm) -> 
     },
     trait_impl _ => {
       let trait_name: stl::string = ti.trait_type.base_name ();
-      let tcpp: stl::string = trait_cpp_name (&trait_name);
+      let tcpp_r: String 'm = trait_cpp_name (p.mod_reg, &trait_name);
+      let tcpp: stl::string = stl::string::from_view (tcpp_r.view ());
       let ns_res: (bool, stl::string) = open_namespace (p, &tcpp);
       let base_id: stl::string = ns_res.1;
       if tn > 0 {
@@ -630,18 +633,16 @@ pub fn print_module_top ['m: Region](p: &CppPrinter 'm) -> () {
     },
     mode_private_header _ => {
       p.write "#pragma once\n\n#include \"";
-      let h_path: stl::string = to_header_path (&(mod_ref.module_id));
-      p.write_str (&h_path);
+      let h_path: String 'm = to_header_path (p.mod_reg, &(mod_ref.module_id));
+      p.write (h_path.view ());
       p.write "\"\n\n";
     },
     mode_source _ => {
       p.write "\n#include \"";
-      let h_path: stl::string = to_header_path (&(mod_ref.module_id));
-      let dot_h: stl::string = stl::string::from_view ".h";
-      let pos: i64 = h_path.rfind (&dot_h);
-      let priv_path: stl::string = if pos >= 0 { h_path.substr (0, pos) } else { h_path };
-      priv_path.append "_private.h";
-      p.write_str (&priv_path);
+      let h_path: String 'm = to_header_path (p.mod_reg, &(mod_ref.module_id));
+      let priv_prefix: String 'm = if h_path.ends_with ".h" { h_path.substr (0, h_path.size () - 2) } else { h_path };
+      p.write (priv_prefix.view ());
+      p.write "_private.h";
       p.write "\"\n\n";
     }
   }
@@ -659,8 +660,8 @@ pub fn print_imports ['m: Region](p: &CppPrinter 'm) -> () {
     for i < n {
       let imp: IrResolvedImport 'm = imps.get i;
       p.write "#include \"";
-      let hp: stl::string = to_header_path (&(imp.module_id));
-      p.write_str (&hp);
+      let hp: String 'm = to_header_path (p.mod_reg, &(imp.module_id));
+      p.write (hp.view ());
       p.write "\"\n";
       i <- i + 1;
     }

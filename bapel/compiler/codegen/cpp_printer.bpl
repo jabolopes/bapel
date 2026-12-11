@@ -385,7 +385,7 @@ impl ['m: Region] CppPrinter 'm {
         let d: IrDecl 'm = opt_d.get_value ();
         if is_type_decl (&d) {
           let res: stl::string = stl::string::from_view "::";
-          let inh: stl::string = inherent_cpp_name (&type_pfx);
+          let inh: String 'm = inherent_cpp_name (self.mod_reg, &type_pfx);
           res.append (inh.view ());
           res.append "::";
           res.append (method_name.view ());

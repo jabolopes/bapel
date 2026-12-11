@@ -494,15 +494,14 @@ pub fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
   ()
 }
 
-pub fn sfinae_constraint ['m: Region](p: &CppPrinter 'm, vk_var: &stl::string, bound: &IrType 'm) -> stl::string {
+pub fn sfinae_constraint ['m: Region](p: &CppPrinter 'm, vk_var: &stl::string, bound: &IrType 'm) -> String 'm {
   let trait_name: stl::string = bound.base_name ();
   let args: Vec 'm (IrType 'm) = bound.app_args p.mod_reg;
-  let cpp_name: stl::string = stl::string::from_view "::";
-  let tname: stl::string = trait_cpp_name (&trait_name);
-  cpp_name.append (tname.view ());
+  let tname: String 'm = trait_cpp_name (p.mod_reg, &trait_name);
 
-  let out: stl::string = stl::string::from_view "(sizeof(";
-  out.append (cpp_name.view ());
+  let out: StringBuilder 'm = StringBuilder::mk p.mod_reg;
+  out.append "(sizeof(::";
+  out.append (tname.view ());
   out.append "<";
   out.append (vk_var.view ());
   let an: i64 = args.size ();
@@ -513,12 +512,12 @@ pub fn sfinae_constraint ['m: Region](p: &CppPrinter 'm, vk_var: &stl::string, b
     let a: IrType 'm = args.get ai;
     print_type (&temp, &a);
     let sb: StringBuilder 'm = temp.out;
-    let ts: stl::string = sb.to_string ();
+    let ts: String 'm = sb.freeze ();
     out.append (ts.view ());
     ai <- ai + 1;
   }
   out.append ">) > 0)";
-  out
+  out.freeze ()
 }
 
 pub fn print_template_params ['m: Region](
@@ -549,7 +548,7 @@ pub fn print_template_params ['m: Region](
     i <- i + 1;
   }
 
-  let constraints: Vec 'm stl::string = Vec::mk ['m, stl::string] p.mod_reg;
+  let constraints: Vec 'm (String 'm) = Vec::mk ['m, String 'm] p.mod_reg;
   let j: i64 = 0;
   for j < n {
     let tp: TypeParam 'm (IrType 'm) = non_reg.get j;
@@ -573,8 +572,8 @@ pub fn print_template_params ['m: Region](
       let ci: i64 = 0;
       for ci < cn {
         if ci > 0 { p.write " && "; }
-        let c: stl::string = constraints.get ci;
-        p.write_str (&c);
+        let c: String 'm = constraints.get ci;
+        p.write (c.view ());
         ci <- ci + 1;
       }
       p.write ">";

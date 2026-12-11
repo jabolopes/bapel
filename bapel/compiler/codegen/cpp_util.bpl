@@ -12,54 +12,59 @@ pub type AnonymousType ['m: Region] = struct {
   alias_decl: IrDecl 'm
 }
 
-pub fn to_header_path(module_id: &ModuleID) -> stl::string {
-  let out: stl::string = stl::string::from_view "";
+pub fn to_header_path ['m: Region](reg: RegionHandle 'm, module_id: &ModuleID) -> String 'm {
+  let out: StringBuilder 'm = StringBuilder::mk reg;
   let s: &stl::string = &(module_id.name);
   let n: i64 = s.size ();
   let i: i64 = 0;
   for i < n {
     let c: i8 = s.at i;
     if c == '.' {
-      out.push_back '/';
+      out.append "/";
+      ()
     } else {
-      out.push_back c;
+      let ch: stl::string = s.substr (i, 1);
+      out.append (ch.view ());
+      ()
     }
     i <- i + 1;
   }
   out.append ".h";
-  out
+  out.freeze ()
 }
 
-pub fn inherent_cpp_name(bapel_name: &stl::string) -> stl::string {
+pub fn inherent_cpp_name ['m: Region](reg: RegionHandle 'm, bapel_name: &stl::string) -> String 'm {
   let sep: stl::string = stl::string::from_view "::";
   let pos: i64 = bapel_name.rfind (&sep);
+  let res: StringBuilder 'm = StringBuilder::mk reg;
   if pos < 0 {
-    let res: stl::string = stl::string::from_view "inherents::";
+    res.append "inherents::";
     res.append (bapel_name.view ());
-    return res;
+    return res.freeze ();
   }
   let pfx: stl::string = bapel_name.substr (0, pos);
   let name: stl::string = bapel_name.substr (pos + 2, bapel_name.size () - (pos + 2));
-  let res: stl::string = pfx;
+  res.append (pfx.view ());
   res.append "::inherents::";
   res.append (name.view ());
-  res
+  res.freeze ()
 }
 
-pub fn trait_cpp_name(bapel_name: &stl::string) -> stl::string {
+pub fn trait_cpp_name ['m: Region](reg: RegionHandle 'm, bapel_name: &stl::string) -> String 'm {
   let sep: stl::string = stl::string::from_view "::";
   let pos: i64 = bapel_name.rfind (&sep);
+  let res: StringBuilder 'm = StringBuilder::mk reg;
   if pos < 0 {
-    let res: stl::string = stl::string::from_view "traits::";
+    res.append "traits::";
     res.append (bapel_name.view ());
-    return res;
+    return res.freeze ();
   }
   let pfx: stl::string = bapel_name.substr (0, pos);
   let name: stl::string = bapel_name.substr (pos + 2, bapel_name.size () - (pos + 2));
-  let res: stl::string = pfx;
+  res.append (pfx.view ());
   res.append "::traits::";
   res.append (name.view ());
-  res
+  res.freeze ()
 }
 
 pub fn is_operator(id: &stl::string) -> bool {
