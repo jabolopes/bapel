@@ -148,19 +148,30 @@ fn try_print_generic_struct_in_list ['m: Region](
                   let did: stl::string = IrDecl::id (&d);
                   let cid: String 'm = p.to_id (did.view ());
                   p.write (cid.view ());
-                  p.write "<";
-                  let j: i64 = 0;
+                  let raw_args = Vec::mk ['m, IrType 'm] p.mod_reg;
+                  let j = 0;
                   for j < vn {
-                    if j > 0 { p.write ", "; }
-                    let v: String 'm = lvars.get j;
-                    let opt_sub: Optional (IrType 'm) = subs.get (&v);
+                    let v = lvars.get j;
+                    let opt_sub = subs.get (&v);
                     if opt_sub.has_value () {
-                      let st: IrType 'm = opt_sub.get_value ();
-                      print_type (p, &st);
+                      raw_args.push (opt_sub.get_value ());
+                      ()
                     }
                     j <- j + 1;
                   }
-                  p.write ">";
+                  let filtered = filter_non_region_type_app_args (p, did.view (), &raw_args);
+                  let fn_n = filtered.size ();
+                  if fn_n > 0 {
+                    p.write "<";
+                    let k = 0;
+                    for k < fn_n {
+                      if k > 0 { p.write ", "; }
+                      let st = filtered.get k;
+                      print_type (p, &st);
+                      k <- k + 1;
+                    }
+                    p.write ">";
+                  }
                   matched <- true;
                 }
                 ()
