@@ -12,19 +12,30 @@ pub type AnonymousType ['m: Region] = struct {
   alias_decl: IrDecl 'm
 }
 
+pub fn rfind_colon_colon(s: StringView) -> i64 {
+  let n: i64 = s.size ();
+  let i: i64 = n - 2;
+  for i >= 0 {
+    if s.substr (i, 2) == "::" {
+      return i;
+    }
+    i <- i - 1;
+  }
+  0 - 1
+}
+
 pub fn to_header_path ['m: Region](reg: RegionHandle 'm, module_id: &ModuleID) -> String 'm {
   let out: StringBuilder 'm = StringBuilder::mk reg;
-  let s: &stl::string = &(module_id.name);
-  let n: i64 = s.size ();
+  let sv: StringView = module_id.name.view ();
+  let n: i64 = sv.size ();
   let i: i64 = 0;
   for i < n {
-    let c: i8 = s.at i;
-    if c == '.' {
+    let ch: StringView = sv.substr (i, 1);
+    if ch == "." {
       out.append "/";
       ()
     } else {
-      let ch: stl::string = s.substr (i, 1);
-      out.append (ch.view ());
+      out.append ch;
       ()
     }
     i <- i + 1;
@@ -33,37 +44,35 @@ pub fn to_header_path ['m: Region](reg: RegionHandle 'm, module_id: &ModuleID) -
   out.freeze ()
 }
 
-pub fn inherent_cpp_name ['m: Region](reg: RegionHandle 'm, bapel_name: &stl::string) -> String 'm {
-  let sep: stl::string = stl::string::from_view "::";
-  let pos: i64 = bapel_name.rfind (&sep);
+pub fn inherent_cpp_name ['m: Region](reg: RegionHandle 'm, bapel_name: StringView) -> String 'm {
+  let pos: i64 = rfind_colon_colon bapel_name;
   let res: StringBuilder 'm = StringBuilder::mk reg;
   if pos < 0 {
     res.append "inherents::";
-    res.append (bapel_name.view ());
+    res.append bapel_name;
     return res.freeze ();
   }
-  let pfx: stl::string = bapel_name.substr (0, pos);
-  let name: stl::string = bapel_name.substr (pos + 2, bapel_name.size () - (pos + 2));
-  res.append (pfx.view ());
+  let pfx: StringView = bapel_name.substr (0, pos);
+  let name: StringView = bapel_name.substr (pos + 2, bapel_name.size () - (pos + 2));
+  res.append pfx;
   res.append "::inherents::";
-  res.append (name.view ());
+  res.append name;
   res.freeze ()
 }
 
-pub fn trait_cpp_name ['m: Region](reg: RegionHandle 'm, bapel_name: &stl::string) -> String 'm {
-  let sep: stl::string = stl::string::from_view "::";
-  let pos: i64 = bapel_name.rfind (&sep);
+pub fn trait_cpp_name ['m: Region](reg: RegionHandle 'm, bapel_name: StringView) -> String 'm {
+  let pos: i64 = rfind_colon_colon bapel_name;
   let res: StringBuilder 'm = StringBuilder::mk reg;
   if pos < 0 {
     res.append "traits::";
-    res.append (bapel_name.view ());
+    res.append bapel_name;
     return res.freeze ();
   }
-  let pfx: stl::string = bapel_name.substr (0, pos);
-  let name: stl::string = bapel_name.substr (pos + 2, bapel_name.size () - (pos + 2));
-  res.append (pfx.view ());
+  let pfx: StringView = bapel_name.substr (0, pos);
+  let name: StringView = bapel_name.substr (pos + 2, bapel_name.size () - (pos + 2));
+  res.append pfx;
   res.append "::traits::";
-  res.append (name.view ());
+  res.append name;
   res.freeze ()
 }
 

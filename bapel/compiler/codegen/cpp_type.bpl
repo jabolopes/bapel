@@ -502,9 +502,9 @@ pub fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
 }
 
 pub fn sfinae_constraint ['m: Region](p: &CppPrinter 'm, vk_var: String 'm, bound: &IrType 'm) -> String 'm {
-  let trait_name: stl::string = stl::string::from_view (bound.base_name ());
+  let trait_name: StringView = bound.base_name ();
   let args: Vec 'm (IrType 'm) = bound.app_args p.mod_reg;
-  let tname: String 'm = trait_cpp_name (p.mod_reg, &trait_name);
+  let tname: String 'm = trait_cpp_name (p.mod_reg, trait_name);
 
   let out: StringBuilder 'm = StringBuilder::mk p.mod_reg;
   out.append "(sizeof(::";

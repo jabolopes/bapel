@@ -265,7 +265,7 @@ pub fn print_app_term_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> 
         let opt_td: Optional (IrDecl 'm) = p.find_trait_decl (&trait_name);
         if opt_td.has_value () {
           p.write "::";
-          let tc: String 'm = trait_cpp_name (p.mod_reg, &trait_name);
+          let tc: String 'm = trait_cpp_name (p.mod_reg, trait_name.view ());
           p.write (tc.view ());
           p.write "<";
           print_types_bind (p, &types);
@@ -295,7 +295,7 @@ pub fn print_app_term_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> 
                 method_args.push (types.get ti);
                 ti <- ti + 1;
               }
-              let mapped_type: String 'm = inherent_cpp_name (p.mod_reg, &trait_name);
+              let mapped_type: String 'm = inherent_cpp_name (p.mod_reg, trait_name.view ());
               p.write "::";
               p.write (mapped_type.view ());
               if arity > 0 {
