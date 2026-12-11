@@ -10,7 +10,7 @@ imports {
 pub fn match_type ['m: Region](
   pat: &IrType 'm,
   target: &IrType 'm,
-  vars: &stl::set stl::string,
+  vars: &Set 'm stl::string,
   subs: &Map 'm stl::string (IrType 'm)
 ) -> bool {
   match pat.data {
@@ -135,7 +135,7 @@ fn try_print_generic_struct_in_list ['m: Region](
             match body.data {
               struct_t _ => {
                 let lvars: stl::vector stl::string = ad.typ.lambda_vars ();
-                let var_set: stl::set stl::string = stl::set::mk [stl::string] ();
+                let var_set: Set 'm stl::string = Set::mk ['m, stl::string] p.mod_reg;
                 let vn: i64 = lvars.size ();
                 let vi: i64 = 0;
                 for vi < vn {

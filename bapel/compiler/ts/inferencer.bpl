@@ -741,7 +741,7 @@ fn infer_term_impl(
       match obj_type.data {
         variant_t tags => {
           let tn: i64 = tags.size ();
-          let seen: stl::set i64 = stl::set::mk [i64] ();
+          let seen: Set 'r i64 = Set::mk ['r, i64] ctx.reg;
           let remaining: i64 = tn;
           let has_wildcard: bool = false;
           let match_type: Optional (IrType 'm) = Optional::none [IrType 'm] ();

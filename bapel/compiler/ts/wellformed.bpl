@@ -9,21 +9,23 @@ imports {
 
 
 fn has_duplicate_strings(ids: &stl::vector stl::string) -> bool {
-  let seen: stl::set stl::string = stl::set::mk [stl::string] ();
-  let n: i64 = ids.size ();
-  let i: i64 = 0;
-  let dup: bool = false;
-  for i < n && !dup {
-    let s: stl::string = ids.get i;
-    if seen.contains (&s) {
-      dup <- true;
-    } else {
-      seen.insert s;
-      ()
+  region tmp : Global {
+    let seen: Set tmp stl::string = Set::mk [tmp, stl::string] tmp;
+    let n: i64 = ids.size ();
+    let i: i64 = 0;
+    let dup: bool = false;
+    for i < n && !dup {
+      let s: stl::string = ids.get i;
+      if seen.contains (&s) {
+        dup <- true;
+      } else {
+        seen.insert s;
+        ()
+      }
+      i <- i + 1;
     }
-    i <- i + 1;
+    dup
   }
-  dup
 }
 
 scope ['m: Region, 'r: Region] {

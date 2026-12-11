@@ -11,7 +11,7 @@ pub fn ts_match_type ['m: Region, 'r: Region](
   mod_reg: RegionHandle 'm,
   pattern: &IrType 'm,
   target: &IrType 'm,
-  vars: &stl::set stl::string,
+  vars: &Set 'r stl::string,
   subs: &Map 'r stl::string (IrType 'm)
 ) -> bool {
   match pattern.data {
@@ -405,7 +405,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
     let idx: i64 = v.size () - 1;
     for idx >= 0 {
       let ti: TraitImplBindData 'm = v.get idx;
-      let vars: stl::set stl::string = stl::set::mk [stl::string] ();
+      let vars: Set 'r stl::string = Set::mk ['r, stl::string] self.reg;
       let n: i64 = ti.type_params.size ();
       let i: i64 = 0;
       for i < n {
@@ -643,7 +643,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
     let idx: i64 = v.size () - 1;
     for idx >= 0 {
       let ti: TraitImplBindData 'm = v.get idx;
-      let vars: stl::set stl::string = stl::set::mk [stl::string] ();
+      let vars: Set 'r stl::string = Set::mk ['r, stl::string] self.reg;
       let n: i64 = ti.type_params.size ();
       let i: i64 = 0;
       for i < n {

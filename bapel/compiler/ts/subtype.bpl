@@ -13,7 +13,7 @@ pub fn lookup_mu_alias_name(ctx: &Context 'm 'r, mu_type: &IrType 'm) -> Optiona
   match mu_type.data {
     mu_t _ => {
       let mu_v: Vec 'r (AliasBindData 'm) = ctx.mu_aliases;
-      let empty_vars: stl::set stl::string = stl::set::mk [stl::string] ();
+      let empty_vars: Set 'r stl::string = Set::mk ['r, stl::string] ctx.reg;
       let idx: i64 = mu_v.size () - 1;
       for idx >= 0 {
         let ad: AliasBindData 'm = mu_v.get idx;
