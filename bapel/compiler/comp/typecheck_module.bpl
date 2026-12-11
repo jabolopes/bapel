@@ -179,7 +179,7 @@ fn check_trait_impl_in_ctx(
   }
   let tr: TraitBindData 'm = opt_tr.get_value ();
 
-  let impl_by_name: Map 'r stl::string i64 = Map::mk ['r, stl::string, i64] ctx.reg;
+  let impl_by_name: Map 'r (String 'm) i64 = Map::mk ['r, String 'm, i64] ctx.reg;
   let mn: i64 = ti.methods.size ();
   let mi: i64 = 0;
   for mi < mn {
@@ -342,11 +342,12 @@ pub fn typecheck_module ['m: Region](
       let d: IrDecl 'm = f.decls.get di;
       merged_decls.push d;
       match d.data {
-        name_decl nd => { local_types.insert (nd.id, true); () },
-        alias_decl ad => { local_types.insert (ad.id, true); () },
+        name_decl nd => { local_types.insert (stl::string::from_view (nd.id.view ()), true); () },
+        alias_decl ad => { local_types.insert (stl::string::from_view (ad.id.view ()), true); () },
         term_decl td => {
           if !is_ffi {
-            let opt_s: Optional (SymbolStatus 'm) = symbols.get (&(td.id));
+            let td_id_s: stl::string = stl::string::from_view (td.id.view ());
+            let opt_s: Optional (SymbolStatus 'm) = symbols.get (&td_id_s);
             let already_decl: bool = if opt_s.has_value () {
               let sv: SymbolStatus 'm = opt_s.get_value ();
               sv.declared
@@ -361,7 +362,7 @@ pub fn typecheck_module ['m: Region](
               err <- Optional::make_optional [stl::string] e;
             } else {
               let st: SymbolStatus 'm = struct { sym_decl = d, declared = true, defined = false };
-              symbols.insert (td.id, st);
+              symbols.insert (td_id_s, st);
               ()
             }
           }

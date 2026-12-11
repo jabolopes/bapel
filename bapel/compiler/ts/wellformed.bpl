@@ -203,7 +203,7 @@ fn is_wellformed_decl_res(ctx: &Context 'm 'r, d: &IrDecl 'm) -> Result () stl::
         err.append "\" contains duplicate type parameters";
         return Result::err [(), stl::string] err;
       }
-      let m_ids: Vec 'r stl::string = Vec::mk ['r, stl::string] ctx.reg;
+      let m_ids: Vec 'r (String 'm) = Vec::mk ['r, String 'm] ctx.reg;
       let mn: i64 = td.methods.size ();
       let mi: i64 = 0;
       for mi < mn {
@@ -211,7 +211,7 @@ fn is_wellformed_decl_res(ctx: &Context 'm 'r, d: &IrDecl 'm) -> Result () stl::
         m_ids.push m.id;
         mi <- mi + 1;
       }
-      if has_duplicate_strings (&m_ids) {
+      if has_duplicate_rstrings (&m_ids) {
         let err: stl::string = stl::string::from_view "trait \"";
         err.append (td.id.view ());
         err.append "\" contains duplicate methods";

@@ -206,7 +206,8 @@ fn rewrite_single_decl(d: &IrDecl 'm) -> Result (IrDecl 'm) stl::string {
 
       let names: Set 'm stl::string = Set::mk ['m, stl::string] mod_reg;
       cur.get_free_names (&names);
-      if !(names.contains (&(ad.id))) {
+      let ad_id_s: stl::string = stl::string::from_view (ad.id.view ());
+      if !(names.contains (&ad_id_s)) {
         return Result::ok [IrDecl 'm, stl::string] (*d);
       }
 
@@ -231,7 +232,7 @@ fn rewrite_single_decl(d: &IrDecl 'm) -> Result (IrDecl 'm) stl::string {
         idx <- idx + 1;
       }
 
-      let r: IrType 'm = rewrite_type_self_rec (mod_reg, &cur, &(ad.id), &params, &self_var, &(d.pos))?;
+      let r: IrType 'm = rewrite_type_self_rec (mod_reg, &cur, &ad_id_s, &params, &self_var, &(d.pos))?;
 
       let result: IrType 'm = IrType::new_mu (mod_reg, String::from_view (mod_reg, self_var.view ()), IrKind::new_type (), r);
       let ri: i64 = pn - 1;

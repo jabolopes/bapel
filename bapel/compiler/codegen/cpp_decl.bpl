@@ -7,11 +7,12 @@ imports {
   bapel.compiler.ir
 }
 
-fn open_namespace ['m: Region](p: &CppPrinter 'm, id: &stl::string) -> (bool, stl::string) {
+fn open_namespace ['m: Region](p: &CppPrinter 'm, id_sv: StringView) -> (bool, stl::string) {
+  let id: stl::string = stl::string::from_view id_sv;
   let sep: stl::string = stl::string::from_view "::";
   let pos: i64 = id.rfind (&sep);
   if pos < 0 {
-    return (false, *id);
+    return (false, id);
   }
   let ns: stl::string = id.substr (0, pos);
   let base_id: stl::string = id.substr (pos + 2, id.size () - (pos + 2));
@@ -183,9 +184,9 @@ pub fn print_alias_decl ['m: Region](p: &CppPrinter 'm, id: &stl::string, typ: &
 pub fn print_trait_decl ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
   match d.data {
     trait_decl td => {
-      let tname_r: String 'm = trait_cpp_name (p.mod_reg, &(td.id));
-      let tname: stl::string = stl::string::from_view (tname_r.view ());
-      let ns_res: (bool, stl::string) = open_namespace (p, &tname);
+      let td_id_s: stl::string = stl::string::from_view (td.id.view ());
+      let tname_r: String 'm = trait_cpp_name (p.mod_reg, &td_id_s);
+      let ns_res: (bool, stl::string) = open_namespace (p, tname_r.view ());
       let base_id: stl::string = ns_res.1;
       p.write "template <typename Self";
       let tps: Vec 'm (TypeParam 'm (IrType 'm)) = td.type_params;
@@ -218,7 +219,7 @@ pub fn print_decl ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
     },
     name_decl _ => (),
     alias_decl ad => {
-      let ns_res: (bool, stl::string) = open_namespace (p, &(ad.id));
+      let ns_res: (bool, stl::string) = open_namespace (p, ad.id.view ());
       let base_id: stl::string = ns_res.1;
       match ad.typ.data {
         lambda_t _ => {
@@ -248,20 +249,21 @@ pub fn print_decl ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
       close_namespace (p, ns_res.0);
     },
     term_decl td => {
-      if p.has_function (&(td.id)) { return (); }
+      let td_id_s: stl::string = stl::string::from_view (td.id.view ());
+      if p.has_function (&td_id_s) { return (); }
       let typ: IrType 'm = td.typ;
       match typ.data {
         forall_t _ => {
-          let ns_res: (bool, stl::string) = open_namespace (p, &(td.id));
+          let ns_res: (bool, stl::string) = open_namespace (p, td.id.view ());
           let base_id: stl::string = ns_res.1;
           let tvars: Vec 'm (TypeParam 'm (IrType 'm)) = typ.forall_type_params p.mod_reg;
           print_template_params (p, &tvars, false);
-          let inner_decl: IrDecl 'm = IrDecl::new_term (base_id, typ.forall_body (), d.export_flag, d.pos);
+          let inner_decl: IrDecl 'm = IrDecl::new_term (String::from_view (p.mod_reg, base_id.view ()), typ.forall_body (), d.export_flag, d.pos);
           print_decl (p, &inner_decl);
           close_namespace (p, ns_res.0);
         },
         fun_t fn_t => {
-          let ns_res: (bool, stl::string) = open_namespace (p, &(td.id));
+          let ns_res: (bool, stl::string) = open_namespace (p, td.id.view ());
           let base_id: stl::string = ns_res.1;
           let old_pos: Position = p.position;
           p.position <- variant { Position bind_position = () };
@@ -275,7 +277,7 @@ pub fn print_decl ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
           close_namespace (p, ns_res.0);
         },
         app_t _ => {
-          let ns_res: (bool, stl::string) = open_namespace (p, &(td.id));
+          let ns_res: (bool, stl::string) = open_namespace (p, td.id.view ());
           let base_id: stl::string = ns_res.1;
           let old_pos: Position = p.position;
           p.position <- variant { Position bind_position = () };
@@ -286,7 +288,7 @@ pub fn print_decl ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
           close_namespace (p, ns_res.0);
         },
         array_t _ => {
-          let ns_res: (bool, stl::string) = open_namespace (p, &(td.id));
+          let ns_res: (bool, stl::string) = open_namespace (p, td.id.view ());
           let base_id: stl::string = ns_res.1;
           let old_pos: Position = p.position;
           p.position <- variant { Position bind_position = () };
@@ -297,7 +299,7 @@ pub fn print_decl ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
           close_namespace (p, ns_res.0);
         },
         exist_var_t _ => {
-          let ns_res: (bool, stl::string) = open_namespace (p, &(td.id));
+          let ns_res: (bool, stl::string) = open_namespace (p, td.id.view ());
           let base_id: stl::string = ns_res.1;
           let old_pos: Position = p.position;
           p.position <- variant { Position bind_position = () };
@@ -308,7 +310,7 @@ pub fn print_decl ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
           close_namespace (p, ns_res.0);
         },
         name_t _ => {
-          let ns_res: (bool, stl::string) = open_namespace (p, &(td.id));
+          let ns_res: (bool, stl::string) = open_namespace (p, td.id.view ());
           let base_id: stl::string = ns_res.1;
           let old_pos: Position = p.position;
           p.position <- variant { Position bind_position = () };
@@ -319,7 +321,7 @@ pub fn print_decl ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
           close_namespace (p, ns_res.0);
         },
         tuple_t _ => {
-          let ns_res: (bool, stl::string) = open_namespace (p, &(td.id));
+          let ns_res: (bool, stl::string) = open_namespace (p, td.id.view ());
           let base_id: stl::string = ns_res.1;
           let old_pos: Position = p.position;
           p.position <- variant { Position bind_position = () };
@@ -330,7 +332,7 @@ pub fn print_decl ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
           close_namespace (p, ns_res.0);
         },
         var_t _ => {
-          let ns_res: (bool, stl::string) = open_namespace (p, &(td.id));
+          let ns_res: (bool, stl::string) = open_namespace (p, td.id.view ());
           let base_id: stl::string = ns_res.1;
           let old_pos: Position = p.position;
           p.position <- variant { Position bind_position = () };
@@ -361,16 +363,15 @@ pub fn print_type_def ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
       p.write ";\n";
     },
     alias_decl ad => {
-      let anonym_pfx: stl::string = stl::string::from_view "__anonym_";
-      let is_anonym: bool = ad.id.starts_with (&anonym_pfx);
+      let is_anonym: bool = ad.id.starts_with "__anonym_";
       if is_anonym {
         p.write "#ifndef ";
-        p.write_str (&(ad.id));
+        p.write (ad.id.view ());
         p.write "_DEFINED\n#define ";
-        p.write_str (&(ad.id));
+        p.write (ad.id.view ());
         p.write "_DEFINED\n";
       }
-      let ns_res: (bool, stl::string) = open_namespace (p, &(ad.id));
+      let ns_res: (bool, stl::string) = open_namespace (p, ad.id.view ());
       let base_id: stl::string = ns_res.1;
       let empty_tvars: Vec 'm stl::string = Vec::mk ['m, stl::string] p.mod_reg;
       print_alias_decl (p, &base_id, &(ad.typ), &empty_tvars);
@@ -386,7 +387,7 @@ pub fn print_type_def ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
 }
 
 pub fn print_function_signature ['m: Region](p: &CppPrinter 'm, f: &IrFunction 'm) -> () {
-  let ns_res: (bool, stl::string) = open_namespace (p, &(f.id));
+  let ns_res: (bool, stl::string) = open_namespace (p, f.id.view ());
   let base_id: stl::string = ns_res.1;
   let tps: Vec 'm (TypeParam 'm (IrType 'm)) = f.type_params;
   print_template_params (p, &tps, false);
@@ -462,7 +463,7 @@ fn print_function_body ['m: Region](p: &CppPrinter 'm, body: &IrTerm 'm, ret_typ
 }
 
 pub fn print_function_full ['m: Region](p: &CppPrinter 'm, f: &IrFunction 'm) -> () {
-  let ns_res: (bool, stl::string) = open_namespace (p, &(f.id));
+  let ns_res: (bool, stl::string) = open_namespace (p, f.id.view ());
   let base_id: stl::string = ns_res.1;
   let tps: Vec 'm (TypeParam 'm (IrType 'm)) = f.type_params;
   print_template_params (p, &tps, true);
@@ -503,7 +504,7 @@ fn print_impl_methods ['m: Region](p: &CppPrinter 'm, methods: &Vec 'm (IrFuncti
     print_type (p, &(m.ret_type));
     p.position <- old_pos;
     p.write " ";
-    p.write_str (&(m.id));
+    p.write (m.id.view ());
     p.write "(";
     let margs: Vec 'm (FunctionArg 'm) = m.args;
     let an: i64 = margs.size ();
@@ -558,8 +559,7 @@ pub fn print_trait_impl ['m: Region](p: &CppPrinter 'm, ti: &IrTraitImpl 'm) -> 
   match ti.case_val {
     inherent_impl _ => {
       let inh_r: String 'm = inherent_cpp_name (p.mod_reg, &base_name);
-      let inh_name: stl::string = stl::string::from_view (inh_r.view ());
-      let ns_res: (bool, stl::string) = open_namespace (p, &inh_name);
+      let ns_res: (bool, stl::string) = open_namespace (p, inh_r.view ());
       let base_id: stl::string = ns_res.1;
       if tn > 0 {
         p.write "template <";
@@ -585,8 +585,7 @@ pub fn print_trait_impl ['m: Region](p: &CppPrinter 'm, ti: &IrTraitImpl 'm) -> 
     trait_impl _ => {
       let trait_name: stl::string = ti.trait_type.base_name ();
       let tcpp_r: String 'm = trait_cpp_name (p.mod_reg, &trait_name);
-      let tcpp: stl::string = stl::string::from_view (tcpp_r.view ());
-      let ns_res: (bool, stl::string) = open_namespace (p, &tcpp);
+      let ns_res: (bool, stl::string) = open_namespace (p, tcpp_r.view ());
       let base_id: stl::string = ns_res.1;
       if tn > 0 {
         p.write "template <";

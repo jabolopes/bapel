@@ -92,7 +92,7 @@ struct Trait {
     for (const auto& m : methods) {
       bapel::Vec<ir::FunctionArg> m_args(bapel::global_ctx().region);
       for (const auto& a : m.args) m_args.push(a);
-      ir_methods.push_back(ir::IrSignature{m.id, {}, m_args, m.ret_type});
+      ir_methods.push_back(ir::IrSignature{bapel::global_ctx().region->copy_string(m.id), {}, m_args, m.ret_type});
     }
     ir::IrDecl d = ir::new_trait_decl(id, type_params, ir_methods, export_flag);
     d.pos = pos;

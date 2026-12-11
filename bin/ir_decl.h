@@ -18,15 +18,15 @@ inline std::string decl_id(const IrDecl& d) {
 }
 
 inline IrDecl new_term_decl(std::string id, IrType type, bool export_flag = false) {
-  return ::inherents::IrDecl::new_term(std::move(id), std::move(type), export_flag, Pos{});
+  return ::inherents::IrDecl::new_term(bapel::global_ctx().region->copy_string(id), std::move(type), export_flag, Pos{});
 }
 
 inline IrDecl new_alias_decl(std::string id, IrKind kind, IrType type, bool export_flag = false) {
-  return ::inherents::IrDecl::new_alias(std::move(id), std::move(kind), std::move(type), export_flag);
+  return ::inherents::IrDecl::new_alias(bapel::global_ctx().region->copy_string(id), std::move(kind), std::move(type), export_flag);
 }
 
 inline IrDecl new_name_decl(std::string id, IrKind kind, bool export_flag = false) {
-  return ::inherents::IrDecl::new_name(std::move(id), std::move(kind), export_flag);
+  return ::inherents::IrDecl::new_name(bapel::global_ctx().region->copy_string(id), std::move(kind), export_flag);
 }
 
 inline IrDecl new_trait_decl(std::string id, std::vector<TypeParam> type_params, std::vector<IrSignature> methods, bool export_flag = false) {
@@ -34,7 +34,7 @@ inline IrDecl new_trait_decl(std::string id, std::vector<TypeParam> type_params,
   for (auto& tp : type_params) tpv.push(std::move(tp));
   bapel::Vec<IrSignature> mv(bapel::global_ctx().region);
   for (auto& m : methods) mv.push(std::move(m));
-  return ::inherents::IrDecl::new_trait(std::move(id), tpv, mv, export_flag, Pos{});
+  return ::inherents::IrDecl::new_trait(bapel::global_ctx().region->copy_string(id), tpv, mv, export_flag, Pos{});
 }
 
 inline IrTraitImpl new_trait_impl(std::vector<TypeParam> type_params, IrType trait_type, IrType type_name, std::vector<IrFunction> methods = {}, Pos pos = {}) {

@@ -629,7 +629,7 @@ fn typecheck_function_res(ctx: &Context 'm 'r, f: &IrFunction 'm) -> Result (Con
     ti <- ti - 1;
   }
 
-  let out_ctx: Context 'm 'r = ctx.add_bind_unchecked (Binding::new_term_def (f.id, fn_type));
+  let out_ctx: Context 'm 'r = ctx.add_bind_unchecked (Binding::new_term_def (stl::string::from_view (f.id.view ()), fn_type));
   let fn_ctx: Context 'm 'r = out_ctx.enter_function (&(f.type_params), &(f.args));
 
   let expect_returns: Vec 'r (IrType 'm) = Vec::mk ['r, IrType 'm] ctx.reg;

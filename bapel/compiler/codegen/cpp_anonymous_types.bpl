@@ -110,7 +110,7 @@ pub fn gen_name_type(
       ()
     }
   } else {
-    let new_decl: IrDecl 'm = IrDecl::new_alias (name, decl_kind, decl_type, export_flag);
+    let new_decl: IrDecl 'm = IrDecl::new_alias (String::from_view (mod_reg, name.view ()), decl_kind, decl_type, export_flag);
     anonymous_types.insert (hash, struct {
       name_type = IrType::new_name (String::from_view (mod_reg, name.view ())),
       alias_decl = new_decl
@@ -360,7 +360,7 @@ pub fn topo_sort_alias_decls(decls: &Vec 'm (IrDecl 'm)) -> Vec 'm (IrDecl 'm) {
     let refs: Set 'm stl::string = Set::mk ['m, stl::string] mod_reg;
     match d.data {
       alias_decl ad => {
-        nodes_by_name.insert (ad.id, i);
+        nodes_by_name.insert (stl::string::from_view (ad.id.view ()), i);
         ad.typ.get_free_names (&refs);
       },
       _ => {
@@ -374,13 +374,12 @@ pub fn topo_sort_alias_decls(decls: &Vec 'm (IrDecl 'm)) -> Vec 'm (IrDecl 'm) {
     i <- i + 1;
   }
 
-  let anonym_pfx: stl::string = stl::string::from_view "__anonym_";
   let j: i64 = 0;
   for j < n {
     let d: IrDecl 'm = decls.get j;
     match d.data {
       alias_decl ad => {
-        let is_anonym: bool = ad.id.starts_with (&anonym_pfx);
+        let is_anonym: bool = ad.id.starts_with "__anonym_";
         let refs_set: Set 'm stl::string = decl_refs.get j;
         let ref_names: Vec 'm stl::string = refs_set.values ();
         let rn: i64 = ref_names.size ();
@@ -398,7 +397,8 @@ pub fn topo_sort_alias_decls(decls: &Vec 'm (IrDecl 'm)) -> Vec 'm (IrDecl 'm) {
                   alias_decl tad => {
                     if tad.typ.is_mu_alias () {
                       let target_refs: Set 'm stl::string = decl_refs.get target_idx;
-                      if target_refs.contains (&(ad.id)) {
+                      let ad_id_s: stl::string = stl::string::from_view (ad.id.view ());
+                      if target_refs.contains (&ad_id_s) {
                         skip <- true;
                       }
                     }

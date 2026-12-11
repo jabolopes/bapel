@@ -22,7 +22,7 @@ inline IrFunction new_function(
   bapel::Vec<FunctionArg> av(bapel::global_ctx().region);
   for (auto& a : args) av.push(std::move(a));
   return ::inherents::IrFunction::new_fn(
-      export_flag, std::move(id), tpv, av, std::move(ret_type), std::move(body));
+      export_flag, bapel::global_ctx().region->copy_string(id), tpv, av, std::move(ret_type), std::move(body));
 }
 
 } // namespace ir

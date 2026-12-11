@@ -680,11 +680,11 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
 
   fn add_symbol(self: &Self, d: &IrDecl 'm) -> (Optional stl::string, Context 'm 'r) {
     match d.data {
-      term_decl td => (Optional::none [stl::string] (), self.add_bind_unchecked (Binding::new_term_decl (td.id, td.typ))),
-      alias_decl ad => (Optional::none [stl::string] (), self.add_bind_unchecked (Binding::new_alias (ad.id, ad.typ))),
-      name_decl nd => (Optional::none [stl::string] (), self.add_bind_unchecked (Binding::new_const (nd.id, nd.kind))),
+      term_decl td => (Optional::none [stl::string] (), self.add_bind_unchecked (Binding::new_term_decl (stl::string::from_view (td.id.view ()), td.typ))),
+      alias_decl ad => (Optional::none [stl::string] (), self.add_bind_unchecked (Binding::new_alias (stl::string::from_view (ad.id.view ()), ad.typ))),
+      name_decl nd => (Optional::none [stl::string] (), self.add_bind_unchecked (Binding::new_const (stl::string::from_view (nd.id.view ()), nd.kind))),
       trait_decl td => {
-        let c: Context 'm 'r = self.add_bind_unchecked (Binding::new_trait (td.id, td.type_params, td.methods));
+        let c: Context 'm 'r = self.add_bind_unchecked (Binding::new_trait (stl::string::from_view (td.id.view ()), td.type_params, td.methods));
         let mn: i64 = td.methods.size ();
         let mi: i64 = 0;
         for mi < mn {

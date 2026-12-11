@@ -159,7 +159,7 @@ fn topo_sort_alias_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (
   for i < n {
     let d: IrDecl 'm = decls.get i;
     match d.data {
-      alias_decl a => { name_to_id.insert (a.id, i); () },
+      alias_decl a => { name_to_id.insert (stl::string::from_view (a.id.view ()), i); () },
       _ => ()
     }
     i <- i + 1;

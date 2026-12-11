@@ -73,7 +73,7 @@ pub fn find_mu_name_in_list ['m: Region](mod_reg: RegionHandle 'm, list: &Vec 'm
         match lbody.data {
           mu_t _ => {
             if canonical_mu_hash (mod_reg, &lbody) == *h {
-              return ad.id;
+              return stl::string::from_view (ad.id.view ());
             }
             ()
           },
@@ -162,7 +162,7 @@ pub fn find_trait_decl_in_list ['m: Region](list: &Vec 'm (IrDecl 'm), id: &stl:
     let d: IrDecl 'm = list.get i;
     match d.data {
       trait_decl td => {
-        if td.id == *id {
+        if td.id.view () == id.view () {
           found <- Optional::make_optional [IrDecl 'm] d;
         }
         ()
@@ -367,7 +367,7 @@ impl ['m: Region] CppPrinter 'm {
     let found: bool = false;
     for i < n && !found {
       let f: IrFunction 'm = fns.get i;
-      if f.id == *id {
+      if f.id.view () == id.view () {
         found <- true;
       }
       i <- i + 1;

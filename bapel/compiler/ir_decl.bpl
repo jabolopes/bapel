@@ -7,7 +7,7 @@ imports {
 }
 
 pub type IrFunction ['m: Region] = struct {
-  id: stl::string,
+  id: String 'm,
   type_params: Vec 'm (TypeParam 'm (IrType 'm)),
   args: Vec 'm (FunctionArg 'm),
   ret_type: IrType 'm,
@@ -17,7 +17,7 @@ pub type IrFunction ['m: Region] = struct {
 }
 
 pub type IrSignature ['m: Region] = struct {
-  id: stl::string,
+  id: String 'm,
   type_params: Vec 'm (TypeParam 'm (IrType 'm)),
   args: Vec 'm (FunctionArg 'm),
   ret_type: IrType 'm
@@ -30,20 +30,20 @@ pub type ImplCase = variant {
 
 pub type IrDeclData ['m: Region] = variant {
   term_decl struct {
-    id: stl::string,
+    id: String 'm,
     typ: IrType 'm
   },
   alias_decl struct {
-    id: stl::string,
+    id: String 'm,
     kind: IrKind 'm,
     typ: IrType 'm
   },
   name_decl struct {
-    id: stl::string,
+    id: String 'm,
     kind: IrKind 'm
   },
   trait_decl struct {
-    id: stl::string,
+    id: String 'm,
     type_params: Vec 'm (TypeParam 'm (IrType 'm)),
     methods: Vec 'm (IrSignature 'm)
   },
@@ -154,7 +154,7 @@ impl ['m: Region] IrSignature 'm {
 }
 
 impl ['m: Region] IrDecl 'm {
-  fn new_term(id: stl::string, typ: IrType 'm, export_flag: bool, pos: Pos) -> IrDecl 'm {
+  fn new_term(id: String 'm, typ: IrType 'm, export_flag: bool, pos: Pos) -> IrDecl 'm {
     struct {
       data = variant { (IrDeclData 'm) term_decl = struct {
           id = id,
@@ -166,7 +166,7 @@ impl ['m: Region] IrDecl 'm {
     }
   }
 
-  fn new_alias(id: stl::string, kind: IrKind 'm, typ: IrType 'm, export_flag: bool) -> IrDecl 'm {
+  fn new_alias(id: String 'm, kind: IrKind 'm, typ: IrType 'm, export_flag: bool) -> IrDecl 'm {
     struct {
       data = variant { (IrDeclData 'm) alias_decl = struct {
           id = id,
@@ -179,7 +179,7 @@ impl ['m: Region] IrDecl 'm {
     }
   }
 
-  fn new_trait(id: stl::string, type_params: Vec 'm (TypeParam 'm (IrType 'm)), methods: Vec 'm (IrSignature 'm), export_flag: bool, pos: Pos) -> IrDecl 'm {
+  fn new_trait(id: String 'm, type_params: Vec 'm (TypeParam 'm (IrType 'm)), methods: Vec 'm (IrSignature 'm), export_flag: bool, pos: Pos) -> IrDecl 'm {
     struct {
       data = variant { (IrDeclData 'm) trait_decl = struct {
           id = id,
@@ -192,7 +192,7 @@ impl ['m: Region] IrDecl 'm {
     }
   }
 
-  fn new_name(id: stl::string, kind: IrKind 'm, export_flag: bool) -> IrDecl 'm {
+  fn new_name(id: String 'm, kind: IrKind 'm, export_flag: bool) -> IrDecl 'm {
     struct {
       data = variant { (IrDeclData 'm) name_decl = struct {
           id = id,
@@ -221,10 +221,10 @@ impl ['m: Region] IrDecl 'm {
 
   fn id(d: &Self) -> stl::string {
     match d.data {
-      term_decl t => t.id,
-      alias_decl a => a.id,
-      name_decl n => n.id,
-      trait_decl tr => tr.id,
+      term_decl t => stl::string::from_view (t.id.view ()),
+      alias_decl a => stl::string::from_view (a.id.view ()),
+      name_decl n => stl::string::from_view (n.id.view ()),
+      trait_decl tr => stl::string::from_view (tr.id.view ()),
       impl_decl im => {
         let s: stl::string = stl::string::from_view "impl:";
         match im.case_val {
@@ -452,7 +452,7 @@ impl ['m: Region] IrFunction 'm {
 
   fn new_fn(
     export_flag: bool,
-    id: stl::string,
+    id: String 'm,
     type_params: Vec 'm (TypeParam 'm (IrType 'm)),
     args: Vec 'm (FunctionArg 'm),
     ret_type: IrType 'm,
