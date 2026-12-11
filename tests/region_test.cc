@@ -208,3 +208,34 @@ TEST(RegionTest, SetInsertContainsRemoveAndOom) {
   EXPECT_FALSE(s_oom.insert(1));
   EXPECT_TRUE(r_oom.is_oom());
 }
+
+TEST(RegionTest, StringMethodsAndHashKey) {
+  bapel::ArenaRegion ar;
+  auto s = inherents::String::from_view(&ar.region, "hello_world");
+  EXPECT_FALSE(inherents::String::empty(s));
+  EXPECT_EQ(inherents::String::size(s), 11);
+  EXPECT_EQ(inherents::String::at(s, 0), 'h');
+  EXPECT_EQ(inherents::String::at(s, 5), '_');
+  EXPECT_EQ(inherents::String::substr(s, 0, 5).view(), "hello");
+  EXPECT_EQ(inherents::String::substr(s, 6, -1).view(), "world");
+  EXPECT_EQ(inherents::String::find(s, "world", 0), 6);
+  EXPECT_EQ(inherents::String::find(s, "xyz", 0), -1);
+  EXPECT_TRUE(inherents::String::starts_with(s, "hello"));
+  EXPECT_FALSE(inherents::String::starts_with(s, "world"));
+  EXPECT_TRUE(inherents::String::ends_with(s, "world"));
+  EXPECT_FALSE(inherents::String::ends_with(s, "hello"));
+
+  // Map and Set keyed by RegionString, plus Vec<RegionString>::sort
+  auto a = inherents::String::from_view(&ar.region, "beta");
+  auto b = inherents::String::from_view(&ar.region, "alpha");
+  bapel::Set<bapel::RegionString> set(&ar.region);
+  EXPECT_TRUE(set.insert(a));
+  EXPECT_TRUE(set.insert(b));
+  EXPECT_TRUE(set.contains(a));
+  EXPECT_TRUE(set.contains(bapel::RegionString("alpha")));
+
+  auto vals = set.values();
+  vals.sort();
+  EXPECT_EQ(vals.at(0).view(), "alpha");
+  EXPECT_EQ(vals.at(1).view(), "beta");
+}

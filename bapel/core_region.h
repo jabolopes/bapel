@@ -47,6 +47,10 @@ struct RegionString {
 
   constexpr bool operator==(const RegionString& other) const { return sv == other.sv; }
   constexpr bool operator!=(const RegionString& other) const { return sv != other.sv; }
+  constexpr bool operator<(const RegionString& other) const { return sv < other.sv; }
+  constexpr bool operator>(const RegionString& other) const { return sv > other.sv; }
+  constexpr bool operator<=(const RegionString& other) const { return sv <= other.sv; }
+  constexpr bool operator>=(const RegionString& other) const { return sv >= other.sv; }
 };
 
 struct Region {
@@ -445,6 +449,15 @@ struct RegionScope {
 
 }  // namespace bapel
 
+namespace std {
+template <>
+struct hash<bapel::RegionString> {
+  size_t operator()(const bapel::RegionString& s) const noexcept {
+    return std::hash<std::string_view>{}(s.sv);
+  }
+};
+}  // namespace std
+
 // @bpl: pub type GlobalPtr ['a]
 template <typename A>
 using GlobalPtr = const A*;
@@ -574,14 +587,51 @@ inline bapel::RegionString copy_string(bapel::Region* r, std::string_view sv) {
 // @bpl: pub type String ['r: Region]
 using String = bapel::RegionString;
 
+// @bpl: pub String::from_view: forall ['r: Region] (RegionHandle 'r, StringView) -> String 'r
 // @bpl: pub String::size: forall ['r: Region] String 'r -> i64
+// @bpl: pub String::empty: forall ['r: Region] String 'r -> bool
 // @bpl: pub String::view: forall ['r: Region] String 'r -> StringView
+// @bpl: pub String::at: forall ['r: Region] (String 'r, i64) -> char
+// @bpl: pub String::substr: forall ['r: Region] (String 'r, i64, i64) -> String 'r
+// @bpl: pub String::find: forall ['r: Region] (String 'r, StringView, i64) -> i64
+// @bpl: pub String::starts_with: forall ['r: Region] (String 'r, StringView) -> bool
+// @bpl: pub String::ends_with: forall ['r: Region] (String 'r, StringView) -> bool
 namespace inherents {
 struct String {
   String() = delete;
 
+  static inline ::String from_view(bapel::Region* r, std::string_view sv) {
+    return r->copy_string(sv);
+  }
   static inline int64_t size(::String s) { return s.size(); }
+  static inline bool empty(::String s) { return s.empty(); }
   static inline std::string_view view(::String s) { return s.view(); }
+  static inline char at(::String s, int64_t idx) {
+    return s.sv[static_cast<size_t>(idx)];
+  }
+  static inline ::String substr(::String s, int64_t pos, int64_t len) {
+    if (pos < 0 || static_cast<size_t>(pos) > s.sv.size()) {
+      return ::String{};
+    }
+    if (len < 0) {
+      return ::String{s.sv.substr(static_cast<size_t>(pos))};
+    }
+    return ::String{s.sv.substr(static_cast<size_t>(pos), static_cast<size_t>(len))};
+  }
+  static inline int64_t find(::String s, std::string_view needle, int64_t pos) {
+    if (pos < 0 || static_cast<size_t>(pos) > s.sv.size()) {
+      return -1;
+    }
+    size_t idx = s.sv.find(needle, static_cast<size_t>(pos));
+    return idx == std::string_view::npos ? -1 : static_cast<int64_t>(idx);
+  }
+  static inline bool starts_with(::String s, std::string_view prefix) {
+    return s.sv.size() >= prefix.size() && s.sv.substr(0, prefix.size()) == prefix;
+  }
+  static inline bool ends_with(::String s, std::string_view suffix) {
+    return s.sv.size() >= suffix.size() &&
+           s.sv.substr(s.sv.size() - suffix.size()) == suffix;
+  }
 };
 }  // namespace inherents
 
