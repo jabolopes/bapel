@@ -587,24 +587,29 @@ fn infer_term_impl(
       }
       if !parent_is_app_type {
         let def_name: StringView = if lit.is_int () { "i64" } else { "f64" };
-        let def_t: IrType 'm = IrType::new_name (String::from_view (ctx.mod_reg, def_name));
-        let target_t: IrType 'm = if expect_type.has_value () {
-          let et: IrType 'm = expect_type.get_value ();
-          match et.data {
-            exist_var_t eid => {
-              let dm: Map 'm i64 (IrType 'm) = state.defaults;
-              dm.insert (eid, def_t);
-              ()
-            },
-            _ => ()
-          }
-          et
-        } else {
-          state.new_evar_with_default def_t
-        };
-        let wrapped: IrTerm 'm = IrTerm::new_app_type (ctx.mod_reg, *term, target_t, none_t, pos);
-        let opt_t: Optional (IrType 'm) = Optional::make_optional [IrType 'm] target_t;
-        return infer_term_res (ctx, state, expect_returns, &wrapped, parent_is_app_type, &opt_t);
+        let def_s: String 'm = String::from_view (ctx.mod_reg, def_name);
+        if expect_type.has_value () || ctx.contains_const (&def_s) {
+          let def_t: IrType 'm = IrType::new_name def_s;
+          let target_t: IrType 'm = if expect_type.has_value () {
+            let et: IrType 'm = expect_type.get_value ();
+            if ctx.contains_const (&def_s) {
+              match et.data {
+                exist_var_t eid => {
+                  let dm: Map 'm i64 (IrType 'm) = state.defaults;
+                  dm.insert (eid, def_t);
+                  ()
+                },
+                _ => ()
+              }
+            }
+            et
+          } else {
+            state.new_evar_with_default def_t
+          };
+          let wrapped: IrTerm 'm = IrTerm::new_app_type (ctx.mod_reg, *term, target_t, none_t, pos);
+          let opt_t: Optional (IrType 'm) = Optional::make_optional [IrType 'm] target_t;
+          return infer_term_res (ctx, state, expect_returns, &wrapped, parent_is_app_type, &opt_t);
+        }
       }
       let tp: TypeParam 'm (IrType 'm) = struct {
         var = String::from_view (ctx.mod_reg, "a"),
