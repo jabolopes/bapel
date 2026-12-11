@@ -113,6 +113,46 @@ pub type IrTypedModule ['m: Region] = struct {
   functions: Vec 'm (IrFunction 'm)
 }
 
+impl ['m: Region] IrSignature 'm {
+  fn write_bpl ['r: Region](sig: &Self, sb: &StringBuilder 'r) -> () {
+    sb.append "fn ";
+    sb.append (sig.id.view ());
+    let nt: i64 = sig.type_params.size ();
+    if nt > 0 {
+      sb.append " [";
+      let i: i64 = 0;
+      for i < nt {
+        if i > 0 { sb.append ", "; () }
+        let tp: TypeParam 'm (IrType 'm) = sig.type_params.get i;
+        sb.append "'";
+        sb.append (tp.var.view ());
+        i <- i + 1;
+      }
+      sb.append "]";
+      ()
+    }
+    sb.append "(";
+    let na: i64 = sig.args.size ();
+    let j: i64 = 0;
+    for j < na {
+      if j > 0 { sb.append ", "; () }
+      let a: FunctionArg 'm = sig.args.get j;
+      ir_function_arg_write ['m, 'r] (sb, &a);
+      j <- j + 1;
+    }
+    sb.append ") -> ";
+    ir_type_write ['m, 'r] (sb, &sig.ret_type);
+  }
+
+  fn to_bpl_string(sig: &Self) -> stl::string {
+    region tmp : Global {
+      let sb: StringBuilder tmp = StringBuilder::mk tmp;
+      sig.write_bpl &sb;
+      sb.to_string ()
+    }
+  }
+}
+
 impl ['m: Region] IrDecl 'm {
   fn new_term(id: stl::string, typ: IrType 'm, export_flag: bool, pos: Pos) -> IrDecl 'm {
     struct {
@@ -202,6 +242,131 @@ impl ['m: Region] IrDecl 'm {
         }
         s
       }
+    }
+  }
+
+  fn write_bpl ['r: Region](d: &Self, sb: &StringBuilder 'r, with_pos: bool) -> () {
+    if with_pos && !(d.pos.filename.empty ()) {
+      let ps: stl::string = d.pos.to_comment_string true;
+      sb.append (ps.view ());
+      sb.append " ";
+      ()
+    }
+    if d.export_flag {
+      sb.append "pub ";
+      ()
+    }
+    match d.data {
+      term_decl term => {
+        sb.append (term.id.view ());
+        sb.append ": ";
+        ir_type_write ['m, 'r] (sb, &term.typ);
+      },
+      alias_decl alias => {
+        sb.append "type ";
+        sb.append (alias.id.view ());
+        if alias.kind.is_type_kind () {
+          sb.append " = ";
+          ()
+        } else {
+          sb.append " :: ";
+          alias.kind.write_bpl sb;
+          sb.append " = ";
+          ()
+        }
+        ir_type_write ['m, 'r] (sb, &alias.typ);
+      },
+      name_decl name => {
+        sb.append "type ";
+        sb.append (name.id.view ());
+        if !(name.kind.is_type_kind ()) {
+          sb.append " :: ";
+          name.kind.write_bpl sb;
+        }
+        ()
+      },
+      trait_decl tr => {
+        sb.append "trait ";
+        sb.append (tr.id.view ());
+        let nt: i64 = tr.type_params.size ();
+        if nt > 0 {
+          sb.append " [";
+          let i: i64 = 0;
+          for i < nt {
+            if i > 0 { sb.append ", "; () }
+            let tp: TypeParam 'm (IrType 'm) = tr.type_params.get i;
+            sb.append "'";
+            sb.append (tp.var.view ());
+            i <- i + 1;
+          }
+          sb.append "]";
+          ()
+        }
+        sb.append " {\n";
+        let nm: i64 = tr.methods.size ();
+        let j: i64 = 0;
+        for j < nm {
+          let m: IrSignature 'm = tr.methods.get j;
+          sb.append "  ";
+          m.write_bpl sb;
+          sb.append "\n";
+          j <- j + 1;
+        }
+        sb.append "}";
+        ()
+      },
+      impl_decl im => {
+        sb.append "impl";
+        let nt: i64 = im.type_params.size ();
+        if nt > 0 {
+          sb.append " [";
+          let i: i64 = 0;
+          for i < nt {
+            if i > 0 { sb.append ", "; () }
+            let tp: TypeParam 'm (IrType 'm) = im.type_params.get i;
+            sb.append "'";
+            sb.append (tp.var.view ());
+            i <- i + 1;
+          }
+          sb.append "]";
+          ()
+        }
+        match im.case_val {
+          inherent_impl _ => {
+            sb.append " ";
+            ir_type_write ['m, 'r] (sb, &im.type_name);
+            sb.append " {\n";
+            ()
+          },
+          trait_impl _ => {
+            sb.append " ";
+            ir_type_write ['m, 'r] (sb, &im.trait_type);
+            sb.append " for ";
+            ir_type_write ['m, 'r] (sb, &im.type_name);
+            sb.append " {\n";
+            ()
+          }
+        }
+        let nm: i64 = im.methods.size ();
+        let j: i64 = 0;
+        for j < nm {
+          let m: IrSignature 'm = im.methods.get j;
+          sb.append "  ";
+          m.write_bpl sb;
+          sb.append "\n";
+          j <- j + 1;
+        }
+        sb.append "}";
+        ()
+      }
+    }
+  }
+
+  fn to_bpl_string(d: &Self, with_pos: bool) -> stl::string {
+    region tmp : Global {
+      let sb: StringBuilder tmp = StringBuilder::mk tmp;
+      d.write_bpl (&sb, with_pos);
+      sb.to_string ()
     }
   }
 }
@@ -416,171 +581,6 @@ impl ['m: Region] IrTraitImpl 'm {
   }
 }
 
-impl ['m: Region] IrSignature 'm {
-  fn write_bpl ['r: Region](sig: &Self, sb: &StringBuilder 'r) -> () {
-    sb.append "fn ";
-    sb.append (sig.id.view ());
-    let nt: i64 = sig.type_params.size ();
-    if nt > 0 {
-      sb.append " [";
-      let i: i64 = 0;
-      for i < nt {
-        if i > 0 { sb.append ", "; () }
-        let tp: TypeParam 'm (IrType 'm) = sig.type_params.get i;
-        sb.append "'";
-        sb.append (tp.var.view ());
-        i <- i + 1;
-      }
-      sb.append "]";
-      ()
-    }
-    sb.append "(";
-    let na: i64 = sig.args.size ();
-    let j: i64 = 0;
-    for j < na {
-      if j > 0 { sb.append ", "; () }
-      let a: FunctionArg 'm = sig.args.get j;
-      ir_function_arg_write ['m, 'r] (sb, &a);
-      j <- j + 1;
-    }
-    sb.append ") -> ";
-    ir_type_write ['m, 'r] (sb, &sig.ret_type);
-  }
-
-  fn to_bpl_string(sig: &Self) -> stl::string {
-    region tmp : Global {
-      let sb: StringBuilder tmp = StringBuilder::mk tmp;
-      sig.write_bpl &sb;
-      sb.to_string ()
-    }
-  }
-}
-
-pub fn ir_decl_write_bpl ['m: Region, 'r: Region](sb: &StringBuilder 'r, d: &IrDecl 'm, with_pos: bool) -> () {
-  if with_pos && !(d.pos.filename.empty ()) {
-    let ps: stl::string = d.pos.to_comment_string true;
-    sb.append (ps.view ());
-    sb.append " ";
-    ()
-  }
-  if d.export_flag {
-    sb.append "pub ";
-    ()
-  }
-  match d.data {
-    term_decl term => {
-      sb.append (term.id.view ());
-      sb.append ": ";
-      ir_type_write ['m, 'r] (sb, &term.typ);
-    },
-    alias_decl alias => {
-      sb.append "type ";
-      sb.append (alias.id.view ());
-      if alias.kind.is_type_kind () {
-        sb.append " = ";
-        ()
-      } else {
-        sb.append " :: ";
-        alias.kind.write_bpl sb;
-        sb.append " = ";
-        ()
-      }
-      ir_type_write ['m, 'r] (sb, &alias.typ);
-    },
-    name_decl name => {
-      sb.append "type ";
-      sb.append (name.id.view ());
-      if !(name.kind.is_type_kind ()) {
-        sb.append " :: ";
-        name.kind.write_bpl sb;
-      }
-      ()
-    },
-    trait_decl tr => {
-      sb.append "trait ";
-      sb.append (tr.id.view ());
-      let nt: i64 = tr.type_params.size ();
-      if nt > 0 {
-        sb.append " [";
-        let i: i64 = 0;
-        for i < nt {
-          if i > 0 { sb.append ", "; () }
-          let tp: TypeParam 'm (IrType 'm) = tr.type_params.get i;
-          sb.append "'";
-          sb.append (tp.var.view ());
-          i <- i + 1;
-        }
-        sb.append "]";
-        ()
-      }
-      sb.append " {\n";
-      let nm: i64 = tr.methods.size ();
-      let j: i64 = 0;
-      for j < nm {
-        let m: IrSignature 'm = tr.methods.get j;
-        sb.append "  ";
-        m.write_bpl sb;
-        sb.append "\n";
-        j <- j + 1;
-      }
-      sb.append "}";
-      ()
-    },
-    impl_decl im => {
-      sb.append "impl";
-      let nt: i64 = im.type_params.size ();
-      if nt > 0 {
-        sb.append " [";
-        let i: i64 = 0;
-        for i < nt {
-          if i > 0 { sb.append ", "; () }
-          let tp: TypeParam 'm (IrType 'm) = im.type_params.get i;
-          sb.append "'";
-          sb.append (tp.var.view ());
-          i <- i + 1;
-        }
-        sb.append "]";
-        ()
-      }
-      match im.case_val {
-        inherent_impl _ => {
-          sb.append " ";
-          ir_type_write ['m, 'r] (sb, &im.type_name);
-          sb.append " {\n";
-          ()
-        },
-        trait_impl _ => {
-          sb.append " ";
-          ir_type_write ['m, 'r] (sb, &im.trait_type);
-          sb.append " for ";
-          ir_type_write ['m, 'r] (sb, &im.type_name);
-          sb.append " {\n";
-          ()
-        }
-      }
-      let nm: i64 = im.methods.size ();
-      let j: i64 = 0;
-      for j < nm {
-        let m: IrSignature 'm = im.methods.get j;
-        sb.append "  ";
-        m.write_bpl sb;
-        sb.append "\n";
-        j <- j + 1;
-      }
-      sb.append "}";
-      ()
-    }
-  }
-}
-
-pub fn ir_decl_to_bpl_string ['m: Region](d: &IrDecl 'm, with_pos: bool) -> stl::string {
-  region tmp : Global {
-    let sb: StringBuilder tmp = StringBuilder::mk tmp;
-    ir_decl_write_bpl ['m, tmp] (&sb, d, with_pos);
-    sb.to_string ()
-  }
-}
-
 impl IrImport {
   fn new_import(id: ModuleID) -> IrImport {
     let p: Pos = id.pos;
@@ -633,7 +633,7 @@ impl ['m: Region] IrFile 'm {
       for i < nd {
         let d: IrDecl 'm = f.decls.get i;
         sb.append "    ";
-        ir_decl_write_bpl ['m, 'r] (sb, &d, with_pos);
+        d.write_bpl (sb, with_pos);
         sb.append "\n";
         i <- i + 1;
       }
@@ -743,7 +743,7 @@ impl ['m: Region] IrModule 'm {
       for i < nid {
         let d: IrDecl 'm = m.import_decls.get i;
         sb.append "  ";
-        ir_decl_write_bpl ['m, tmp] (&sb, &d, with_pos);
+        d.write_bpl (&sb, with_pos);
         sb.append "\n";
         i <- i + 1;
       }
@@ -821,7 +821,7 @@ impl ['m: Region] IrTypedModule 'm {
       for i < nid {
         let d: IrDecl 'm = m.import_decls.get i;
         sb.append "  ";
-        ir_decl_write_bpl ['m, tmp] (&sb, &d, with_pos);
+        d.write_bpl (&sb, with_pos);
         sb.append "\n";
         i <- i + 1;
       }
@@ -835,7 +835,7 @@ impl ['m: Region] IrTypedModule 'm {
       for i < nffi {
         let d: IrDecl 'm = m.ffi_decls.get i;
         sb.append "  ";
-        ir_decl_write_bpl ['m, tmp] (&sb, &d, with_pos);
+        d.write_bpl (&sb, with_pos);
         sb.append "\n";
         i <- i + 1;
       }
@@ -849,7 +849,7 @@ impl ['m: Region] IrTypedModule 'm {
       for i < nd {
         let d: IrDecl 'm = m.decls.get i;
         sb.append "  ";
-        ir_decl_write_bpl ['m, tmp] (&sb, &d, with_pos);
+        d.write_bpl (&sb, with_pos);
         sb.append "\n";
         i <- i + 1;
       }

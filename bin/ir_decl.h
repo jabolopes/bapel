@@ -56,7 +56,7 @@ inline IrTraitImpl new_inherent_impl(std::vector<TypeParam> type_params, IrType 
 }
 
 inline std::string decl_to_string(const IrDecl& d, bool with_pos = false) {
-  return ::ir_decl_to_bpl_string(const_cast<IrDecl*>(&d), with_pos);
+  return ::inherents::IrDecl::to_bpl_string(const_cast<IrDecl*>(&d), with_pos);
 }
 
 inline IrDecl trait_impl_decl(const IrTraitImpl& ti) {
