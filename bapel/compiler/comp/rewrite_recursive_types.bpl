@@ -204,14 +204,14 @@ fn rewrite_single_decl(d: &IrDecl 'm) -> Result (IrDecl 'm) stl::string {
         }
       }
 
-      let names: stl::set stl::string = stl::set::mk [stl::string] ();
+      let names: Set 'm stl::string = Set::mk ['m, stl::string] mod_reg;
       cur.get_free_names (&names);
       if !(names.contains (&(ad.id))) {
         return Result::ok [IrDecl 'm, stl::string] (*d);
       }
 
       let bound: stl::vector stl::string = stl::vector::mk [stl::string] ();
-      let used: stl::set stl::string = stl::set::mk [stl::string] ();
+      let used: Set 'm stl::string = Set::mk ['m, stl::string] mod_reg;
       cur.collect_free_vars (&bound, &used);
       let pn: i64 = params.size ();
       let pi: i64 = 0;

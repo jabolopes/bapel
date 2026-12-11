@@ -844,48 +844,60 @@ impl ['m: Region] IrTypedModule 'm {
 
 pub fn ir_clean_imports(imps: stl::vector IrImport) -> stl::vector IrImport {
   let out: stl::vector IrImport = stl::vector::mk [IrImport] ();
-  let seen: stl::set stl::string = stl::set::mk [stl::string] ();
-  let n: i64 = imps.size ();
-  let i: i64 = 0;
-  for i < n {
-    let imp: IrImport = imps.get i;
-    let norm: stl::string = imp.module_id.to_filename ();
-    if seen.insert norm {
-      out.push_back imp;
+  region tmp : Global {
+    let seen: Set tmp stl::string = Set::mk [tmp, stl::string] tmp;
+    let n: i64 = imps.size ();
+    let i: i64 = 0;
+    for i < n {
+      let imp: IrImport = imps.get i;
+      let norm: stl::string = imp.module_id.to_filename ();
+      if !(seen.contains &norm) {
+        seen.insert norm;
+        out.push_back imp;
+      }
+      i <- i + 1;
     }
-    i <- i + 1;
-  }
+    ()
+  };
   out
 }
 
 pub fn ir_clean_decls ['m: Region](decls: stl::vector (IrDecl 'm)) -> stl::vector (IrDecl 'm) {
   let out: stl::vector (IrDecl 'm) = stl::vector::mk [IrDecl 'm] ();
-  let seen: stl::set stl::string = stl::set::mk [stl::string] ();
-  let n: i64 = decls.size ();
-  let i: i64 = 0;
-  for i < n {
-    let d: IrDecl 'm = decls.get i;
-    let key: stl::string = d.id ();
-    if seen.insert key {
-      out.push_back d;
+  region tmp : Global {
+    let seen: Set tmp stl::string = Set::mk [tmp, stl::string] tmp;
+    let n: i64 = decls.size ();
+    let i: i64 = 0;
+    for i < n {
+      let d: IrDecl 'm = decls.get i;
+      let key: stl::string = d.id ();
+      if !(seen.contains &key) {
+        seen.insert key;
+        out.push_back d;
+      }
+      i <- i + 1;
     }
-    i <- i + 1;
-  }
+    ()
+  };
   out
 }
 
 pub fn ir_clean_trait_impls ['m: Region](trait_impls: stl::vector (IrTraitImpl 'm)) -> stl::vector (IrTraitImpl 'm) {
   let out: stl::vector (IrTraitImpl 'm) = stl::vector::mk [IrTraitImpl 'm] ();
-  let seen: stl::set stl::string = stl::set::mk [stl::string] ();
-  let n: i64 = trait_impls.size ();
-  let i: i64 = 0;
-  for i < n {
-    let ti: IrTraitImpl 'm = trait_impls.get i;
-    let key: stl::string = ti.to_bpl_string false;
-    if seen.insert key {
-      out.push_back ti;
+  region tmp : Global {
+    let seen: Set tmp stl::string = Set::mk [tmp, stl::string] tmp;
+    let n: i64 = trait_impls.size ();
+    let i: i64 = 0;
+    for i < n {
+      let ti: IrTraitImpl 'm = trait_impls.get i;
+      let key: stl::string = ti.to_bpl_string false;
+      if !(seen.contains &key) {
+        seen.insert key;
+        out.push_back ti;
+      }
+      i <- i + 1;
     }
-    i <- i + 1;
-  }
+    ()
+  };
   out
 }
