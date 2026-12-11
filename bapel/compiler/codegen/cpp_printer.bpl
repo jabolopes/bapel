@@ -39,8 +39,7 @@ pub fn canonical_mu_hash ['m: Region](mod_reg: RegionHandle 'm, typ: &IrType 'm)
     mu_t m => {
       let mu_name: String 'm = String::from_view (mod_reg, "__mu");
       let target: IrType 'm = IrType::new_var mu_name;
-      let mv: stl::string = stl::string::from_view (m.var.view ());
-      let norm_body: IrType 'm = IrType::substitute_var (m.body.as_raw (), mod_reg, &mv, &target);
+      let norm_body: IrType 'm = IrType::substitute_var (m.body.as_raw (), mod_reg, m.var.view (), &target);
       let norm: IrType 'm = IrType::new_mu (mod_reg, mu_name, m.kind, norm_body);
       hash_type (&norm)
     },

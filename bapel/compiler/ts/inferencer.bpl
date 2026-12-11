@@ -81,10 +81,7 @@ fn has_field_or_elem_or_tag ['m: Region](obj_type: &IrType 'm, label: &String 'm
 
 fn is_ptr_type ['m: Region](t: &IrType 'm) -> bool {
   match t.data {
-    app_t _ => {
-      let bn: stl::string = t.base_name ();
-      bn.view () == "Ptr"
-    },
+    app_t _ => t.base_name () == "Ptr",
     _ => false
   }
 }
@@ -92,8 +89,7 @@ fn is_ptr_type ['m: Region](t: &IrType 'm) -> bool {
 fn unwrap_ptr_inner ['m: Region](t: &IrType 'm) -> Optional (IrType 'm) {
   match t.data {
     app_t a => {
-      let bn: stl::string = t.base_name ();
-      if bn.view () == "Ptr" {
+      if t.base_name () == "Ptr" {
         return Optional::make_optional [IrType 'm] (*(a.arg.as_raw ()));
       }
       Optional::none [IrType 'm] ()
@@ -135,9 +131,9 @@ fn unwrap_region_ptr_inner ['m: Region](t: &IrType 'm) -> (i64, IrType 'm, IrTyp
         app_t inner_app => {
           let ctor: &IrType 'm = inner_app.fun.as_raw ();
           let reg: IrType 'm = *(inner_app.arg.as_raw ());
-          let bn: stl::string = ctor.base_name ();
-          if bn.view () == "RegionPtr" { return (1, reg, elem); }
-          if bn.view () == "RegionMutPtr" { return (2, reg, elem); }
+          let bn: StringView = ctor.base_name ();
+          if bn == "RegionPtr" { return (1, reg, elem); }
+          if bn == "RegionMutPtr" { return (2, reg, elem); }
           (0, unit_t, unit_t)
         },
         _ => (0, unit_t, unit_t)
@@ -527,8 +523,7 @@ fn infer_term_impl(
       let ftyp: IrType 'm = fun_term.typ.get_value ();
       match ftyp.data {
         forall_t fa => {
-          let fav: stl::string = stl::string::from_view (fa.param.var.view ());
-          let typ: IrType 'm = IrType::substitute_var (fa.body.as_raw (), ctx.mod_reg, &fav, &(c.arg));
+          let typ: IrType 'm = IrType::substitute_var (fa.body.as_raw (), ctx.mod_reg, fa.param.var.view (), &(c.arg));
           unify (ctx, state, evar, &typ);
           let out: IrTerm 'm = IrTerm::new_app_type (ctx.mod_reg, fun_term, c.arg, Optional::make_optional [IrType 'm] typ, pos);
           return infer_ok (out, *ctx);
@@ -898,9 +893,9 @@ fn infer_term_impl(
       }
       let ret_type: IrType 'm = expect_returns.get (en - 1);
       let ret_solved: IrType 'm = state.solve_type (&ret_type);
-      let ret_base: stl::string = ret_solved.base_name ();
+      let ret_base: StringView = ret_solved.base_name ();
       let ret_args: Vec 'm (IrType 'm) = ret_solved.app_args ctx.mod_reg;
-      if ret_base != stl::string::from_view "Result" || ret_args.size () != 2 {
+      if ret_base != "Result" || ret_args.size () != 2 {
         let err: stl::string = stl::string::from_view "'?' operator requires enclosing function to return Result, got ";
         let rs: stl::string = ret_solved.to_string ();
         err.append (rs.view ());
@@ -915,9 +910,9 @@ fn infer_term_impl(
       }
       let expr_typ: IrType 'm = expr_term.typ.get_value ();
       let expr_solved: IrType 'm = state.solve_type (&expr_typ);
-      let expr_base: stl::string = expr_solved.base_name ();
+      let expr_base: StringView = expr_solved.base_name ();
       let expr_args: Vec 'm (IrType 'm) = expr_solved.app_args ctx.mod_reg;
-      if expr_base != stl::string::from_view "Result" || expr_args.size () != 2 {
+      if expr_base != "Result" || expr_args.size () != 2 {
         let err: stl::string = stl::string::from_view "'?' operator requires a Result operand, got ";
         let es: stl::string = expr_solved.to_string ();
         err.append (es.view ());

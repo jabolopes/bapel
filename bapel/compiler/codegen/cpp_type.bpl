@@ -135,12 +135,13 @@ fn try_print_generic_struct_in_list ['m: Region](
             let body: IrType 'm = ad.typ.lambda_body ();
             match body.data {
               struct_t _ => {
-                let lvars: Vec 'm stl::string = ad.typ.lambda_vars p.mod_reg;
+                let lvars: Vec 'm (String 'm) = ad.typ.lambda_vars p.mod_reg;
                 let var_set: Set 'm stl::string = Set::mk ['m, stl::string] p.mod_reg;
                 let vn: i64 = lvars.size ();
                 let vi: i64 = 0;
                 for vi < vn {
-                  var_set.insert (lvars.get vi);
+                  let lv: String 'm = lvars.get vi;
+                  var_set.insert (stl::string::from_view (lv.view ()));
                   vi <- vi + 1;
                 }
                 let subs: Map 'm stl::string (IrType 'm) = Map::mk ['m, stl::string, IrType 'm] p.mod_reg;
@@ -153,7 +154,8 @@ fn try_print_generic_struct_in_list ['m: Region](
                   let j: i64 = 0;
                   for j < vn {
                     if j > 0 { p.write ", "; }
-                    let v: stl::string = lvars.get j;
+                    let vr: String 'm = lvars.get j;
+                    let v: stl::string = stl::string::from_view (vr.view ());
                     let opt_sub: Optional (IrType 'm) = subs.get (&v);
                     if opt_sub.has_value () {
                       let st: IrType 'm = opt_sub.get_value ();
@@ -250,16 +252,16 @@ pub fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
     app_t _ => {
       let fun: IrType 'm = typ.app_fun ();
       let args: Vec 'm (IrType 'm) = typ.app_args p.mod_reg;
-      let fun_bn: stl::string = fun.base_name ();
-      if fun_bn.view () == "RegionHandle" && args.size () == 1 {
+      let fun_bn: StringView = fun.base_name ();
+      if fun_bn == "RegionHandle" && args.size () == 1 {
         p.write "bapel::Region*";
         return ();
       }
-      if (fun_bn.view () == "RegionPtr" || fun_bn.view () == "RegionMutPtr") && args.size () == 2 {
+      if (fun_bn == "RegionPtr" || fun_bn == "RegionMutPtr") && args.size () == 2 {
         let elem: IrType 'm = args.get 1;
         let old_pos: Position = p.position;
         p.position <- variant { Position bind_position = () };
-        if fun_bn.view () == "RegionPtr" {
+        if fun_bn == "RegionPtr" {
           p.write "const ";
         }
         print_type (p, &elem);
@@ -268,7 +270,8 @@ pub fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
         return ();
       }
       print_type (p, &fun);
-      let filtered: Vec 'm (IrType 'm) = filter_non_region_type_app_args (p, &fun_bn, &args);
+      let fun_bn_s: stl::string = stl::string::from_view fun_bn;
+      let filtered: Vec 'm (IrType 'm) = filter_non_region_type_app_args (p, &fun_bn_s, &args);
       let n: i64 = filtered.size ();
       if n > 0 {
         let old_pos: Position = p.position;
@@ -499,7 +502,7 @@ pub fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
 }
 
 pub fn sfinae_constraint ['m: Region](p: &CppPrinter 'm, vk_var: String 'm, bound: &IrType 'm) -> String 'm {
-  let trait_name: stl::string = bound.base_name ();
+  let trait_name: stl::string = stl::string::from_view (bound.base_name ());
   let args: Vec 'm (IrType 'm) = bound.app_args p.mod_reg;
   let tname: String 'm = trait_cpp_name (p.mod_reg, &trait_name);
 

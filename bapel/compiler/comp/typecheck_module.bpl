@@ -123,7 +123,7 @@ fn check_trait_impl_in_ctx(
   local_types: &Map 'r stl::string bool,
   ti: &IrTraitImpl 'm
 ) -> Result (IrTraitImpl 'm) stl::string {
-  let base_type: stl::string = ti.type_name.base_name ();
+  let base_type: stl::string = stl::string::from_view (ti.type_name.base_name ());
   if base_type.empty () {
     let err: stl::string = ti.pos.to_string ();
     err.append ": invalid type in impl: ";
@@ -169,12 +169,12 @@ fn check_trait_impl_in_ctx(
     return Result::ok [IrTraitImpl 'm, stl::string] out_ti;
   }
 
-  let trait_name: stl::string = ti.trait_type.base_name ();
-  let trait_name_r: String 'm = String::from_view (ctx.mod_reg, trait_name.view ());
+  let trait_name: StringView = ti.trait_type.base_name ();
+  let trait_name_r: String 'm = String::from_view (ctx.mod_reg, trait_name);
   let opt_tr: Optional (TraitBindData 'm) = ctx.lookup_trait (&trait_name_r);
   if !(opt_tr.has_value ()) {
     let err: stl::string = stl::string::from_view "trait \"";
-    err.append (trait_name.view ());
+    err.append trait_name;
     err.append "\" not found";
     return Result::err [IrTraitImpl 'm, stl::string] err;
   }
@@ -217,25 +217,23 @@ fn check_trait_impl_in_ctx(
     let eai: i64 = 0;
     for eai < ean {
       let a: FunctionArg 'm = tm.args.get eai;
-      let st: IrType 'm = IrType::substitute_var (&(a.typ), ctx.mod_reg, &self_var, &(ti.type_name));
+      let st: IrType 'm = IrType::substitute_var (&(a.typ), ctx.mod_reg, "Self", &(ti.type_name));
       let k: i64 = 0;
       for k < tr.type_params.size () && k < trait_args.size () {
         let tp: TypeParam 'm (IrType 'm) = tr.type_params.get k;
         let ta: IrType 'm = trait_args.get k;
-        let tpv: stl::string = stl::string::from_view (tp.var.view ());
-        st <- IrType::substitute_var (&st, ctx.mod_reg, &tpv, &ta);
+        st <- IrType::substitute_var (&st, ctx.mod_reg, tp.var.view (), &ta);
         k <- k + 1;
       }
       exp_args.push st;
       eai <- eai + 1;
     }
-    let exp_ret: IrType 'm = IrType::substitute_var (&(tm.ret_type), ctx.mod_reg, &self_var, &(ti.type_name));
+    let exp_ret: IrType 'm = IrType::substitute_var (&(tm.ret_type), ctx.mod_reg, "Self", &(ti.type_name));
     let rk: i64 = 0;
     for rk < tr.type_params.size () && rk < trait_args.size () {
       let tp: TypeParam 'm (IrType 'm) = tr.type_params.get rk;
       let ta: IrType 'm = trait_args.get rk;
-      let tpv: stl::string = stl::string::from_view (tp.var.view ());
-      exp_ret <- IrType::substitute_var (&exp_ret, ctx.mod_reg, &tpv, &ta);
+      exp_ret <- IrType::substitute_var (&exp_ret, ctx.mod_reg, tp.var.view (), &ta);
       rk <- rk + 1;
     }
     let exp_arg_t: IrType 'm = if ean == 1 { exp_args.get 0 } else { IrType::new_tuple exp_args };

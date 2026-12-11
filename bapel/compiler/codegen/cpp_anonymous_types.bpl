@@ -7,16 +7,16 @@ imports {
   bapel.compiler.ir
 }
 
-fn collect_region_vars ['m: Region](mod_reg: RegionHandle 'm, typ: &IrType 'm, out: &Set 'm stl::string) -> () {
+fn collect_region_vars ['m: Region](mod_reg: RegionHandle 'm, typ: &IrType 'm, out: &Set 'm (String 'm)) -> () {
   match typ.data {
     app_t a => {
       let fun: IrType 'm = typ.app_fun ();
       let args: Vec 'm (IrType 'm) = typ.app_args mod_reg;
-      let bn: stl::string = fun.base_name ();
-      if (bn.view () == "RegionPtr" || bn.view () == "RegionMutPtr" || bn.view () == "RegionHandle") && args.size () >= 1 {
+      let bn: StringView = fun.base_name ();
+      if (bn == "RegionPtr" || bn == "RegionMutPtr" || bn == "RegionHandle") && args.size () >= 1 {
         let r0: IrType 'm = args.get 0;
         match r0.data {
-          var_t rv => { out.insert (stl::string::from_view (rv.view ())); () },
+          var_t rv => { out.insert rv; () },
           _ => ()
         }
       }
@@ -69,12 +69,12 @@ pub fn gen_name_type(
   anonymous_types: &Map 'm stl::string (AnonymousType 'm),
   outer_reg_vars: &Set 'm stl::string
 ) -> IrType 'm {
-  let bound: Vec 'm stl::string = Vec::mk ['m, stl::string] mod_reg;
-  let free_set: Set 'm stl::string = Set::mk ['m, stl::string] mod_reg;
+  let bound: Vec 'm (String 'm) = Vec::mk ['m, String 'm] mod_reg;
+  let free_set: Set 'm (String 'm) = Set::mk ['m, String 'm] mod_reg;
   typ.collect_free_vars (&bound, &free_set);
-  let free_vars: Vec 'm stl::string = free_set.values ();
+  let free_vars: Vec 'm (String 'm) = free_set.values ();
   free_vars.sort ();
-  let reg_vars: Set 'm stl::string = Set::mk ['m, stl::string] mod_reg;
+  let reg_vars: Set 'm (String 'm) = Set::mk ['m, String 'm] mod_reg;
   collect_region_vars ['m] (mod_reg,&typ, &reg_vars);
 
   let decl_type: IrType 'm = typ;
@@ -82,9 +82,10 @@ pub fn gen_name_type(
   let n: i64 = free_vars.size ();
   let i: i64 = n - 1;
   for i >= 0 {
-    let fv: stl::string = free_vars.get i;
-    let fk: IrKind 'm = if reg_vars.contains &fv || outer_reg_vars.contains &fv { IrKind::new_region () } else { IrKind::new_type () };
-    decl_type <- IrType::new_lambda (mod_reg, String::from_view (mod_reg, fv.view ()), fk, decl_type);
+    let fv: String 'm = free_vars.get i;
+    let fv_s: stl::string = stl::string::from_view (fv.view ());
+    let fk: IrKind 'm = if reg_vars.contains &fv || outer_reg_vars.contains &fv_s { IrKind::new_region () } else { IrKind::new_type () };
+    decl_type <- IrType::new_lambda (mod_reg, fv, fk, decl_type);
     decl_kind <- IrKind::new_arrow (mod_reg, fk, decl_kind);
     i <- i - 1;
   }
@@ -121,8 +122,8 @@ pub fn gen_name_type(
   let ref_t: IrType 'm = IrType::new_name (String::from_view (mod_reg, name.view ()));
   let j: i64 = 0;
   for j < n {
-    let fv: stl::string = free_vars.get j;
-    ref_t <- IrType::new_app (mod_reg, ref_t, IrType::new_var (String::from_view (mod_reg, fv.view ())));
+    let fv: String 'm = free_vars.get j;
+    ref_t <- IrType::new_app (mod_reg, ref_t, IrType::new_var fv);
     j <- j + 1;
   }
   ref_t
@@ -235,7 +236,7 @@ pub fn record_anonymous_types(typ: &IrType 'm,
         let opt_t: Optional (IrType 'm) = mu_subst.get (&k);
         if opt_t.has_value () {
           let target: IrType 'm = opt_t.get_value ();
-          mapped <- mapped.substitute_var (mod_reg, &k, &target);
+          mapped <- mapped.substitute_var (mod_reg, k.view (), &target);
         }
         ki <- ki + 1;
       }
@@ -349,22 +350,22 @@ pub fn record_anonymous_types_in_alias(
 
 pub fn topo_sort_alias_decls(decls: &Vec 'm (IrDecl 'm)) -> Vec 'm (IrDecl 'm) {
   let n: i64 = decls.size ();
-  let nodes_by_name: Map 'm stl::string i64 = Map::mk ['m, stl::string, i64] mod_reg;
-  let decl_refs: Vec 'm (Set 'm stl::string) = Vec::mk ['m, Set 'm stl::string] mod_reg;
+  let nodes_by_name: Map 'm (String 'm) i64 = Map::mk ['m, String 'm, i64] mod_reg;
+  let decl_refs: Vec 'm (Set 'm (String 'm)) = Vec::mk ['m, Set 'm (String 'm)] mod_reg;
   let adj: Vec 'm (Vec 'm i64) = Vec::mk ['m, Vec 'm i64] mod_reg;
   let in_degree: Vec 'm i64 = Vec::mk ['m, i64] mod_reg;
 
   let i: i64 = 0;
   for i < n {
     let d: IrDecl 'm = decls.get i;
-    let refs: Set 'm stl::string = Set::mk ['m, stl::string] mod_reg;
+    let refs: Set 'm (String 'm) = Set::mk ['m, String 'm] mod_reg;
     match d.data {
       alias_decl ad => {
-        nodes_by_name.insert (stl::string::from_view (ad.id.view ()), i);
+        nodes_by_name.insert (ad.id, i);
         ad.typ.get_free_names (&refs);
       },
       _ => {
-        nodes_by_name.insert (stl::string::from_view "", i);
+        nodes_by_name.insert (String::from_view (mod_reg, ""), i);
         ()
       }
     }
@@ -380,12 +381,12 @@ pub fn topo_sort_alias_decls(decls: &Vec 'm (IrDecl 'm)) -> Vec 'm (IrDecl 'm) {
     match d.data {
       alias_decl ad => {
         let is_anonym: bool = ad.id.starts_with "__anonym_";
-        let refs_set: Set 'm stl::string = decl_refs.get j;
-        let ref_names: Vec 'm stl::string = refs_set.values ();
+        let refs_set: Set 'm (String 'm) = decl_refs.get j;
+        let ref_names: Vec 'm (String 'm) = refs_set.values ();
         let rn: i64 = ref_names.size ();
         let ri: i64 = 0;
         for ri < rn {
-          let ref_name: stl::string = ref_names.get ri;
+          let ref_name: String 'm = ref_names.get ri;
           let opt_idx: Optional i64 = nodes_by_name.get (&ref_name);
           if opt_idx.has_value () {
             let target_idx: i64 = opt_idx.get_value ();
@@ -396,9 +397,8 @@ pub fn topo_sort_alias_decls(decls: &Vec 'm (IrDecl 'm)) -> Vec 'm (IrDecl 'm) {
                 match target_decl.data {
                   alias_decl tad => {
                     if tad.typ.is_mu_alias () {
-                      let target_refs: Set 'm stl::string = decl_refs.get target_idx;
-                      let ad_id_s: stl::string = stl::string::from_view (ad.id.view ());
-                      if target_refs.contains (&ad_id_s) {
+                      let target_refs: Set 'm (String 'm) = decl_refs.get target_idx;
+                      if target_refs.contains (&(ad.id)) {
                         skip <- true;
                       }
                     }

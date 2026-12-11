@@ -96,7 +96,7 @@ pub type IrModule ['m: Region] = struct {
   module_id: ModuleID,
   mod_imports: Vec 'm (IrResolvedImport 'm),
   mod_impls: Vec 'm IrImpl,
-  mod_flags: Vec 'm stl::string,
+  mod_flags: Vec 'm (String 'm),
   import_decls: Vec 'm (IrDecl 'm),
   files: Vec 'm (IrFile 'm)
 }
@@ -105,7 +105,7 @@ pub type IrTypedModule ['m: Region] = struct {
   module_id: ModuleID,
   mod_imports: Vec 'm (IrResolvedImport 'm),
   mod_impls: Vec 'm IrImpl,
-  mod_flags: Vec 'm stl::string,
+  mod_flags: Vec 'm (String 'm),
   import_decls: Vec 'm (IrDecl 'm),
   ffi_decls: Vec 'm (IrDecl 'm),
   decls: Vec 'm (IrDecl 'm),
@@ -727,7 +727,7 @@ impl ['m: Region] IrModule 'm {
       sb.append "\nflags {\n";
       let i: i64 = 0;
       for i < nfl {
-        let fl: stl::string = m.mod_flags.get i;
+        let fl: String 'm = m.mod_flags.get i;
         sb.append "  \"";
         sb.append (fl.view ());
         sb.append "\"\n";
@@ -805,7 +805,7 @@ impl ['m: Region] IrTypedModule 'm {
       sb.append "\nflags {\n";
       let i: i64 = 0;
       for i < nfl {
-        let fl: stl::string = m.mod_flags.get i;
+        let fl: String 'm = m.mod_flags.get i;
         sb.append "  \"";
         sb.append (fl.view ());
         sb.append "\"\n";

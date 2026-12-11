@@ -15,8 +15,7 @@ pub fn reduce_whnf(ctx: &Context 'm 'r, typ: &IrType 'm) -> IrType 'm {
       let fun: IrType 'm = reduce_whnf (ctx, a.fun.as_raw ());
       match fun.data {
         lambda_t l => {
-          let lv: stl::string = stl::string::from_view (l.var.view ());
-          let sub: IrType 'm = IrType::substitute_var (l.body.as_raw (), ctx.mod_reg, &lv, a.arg.as_raw ());
+          let sub: IrType 'm = IrType::substitute_var (l.body.as_raw (), ctx.mod_reg, l.var.view (), a.arg.as_raw ());
           reduce_whnf (ctx, &sub)
         },
         _ => IrType::new_app (ctx.mod_reg, fun, *(a.arg.as_raw ()))
@@ -39,8 +38,7 @@ pub fn reduce_whnf(ctx: &Context 'm 'r, typ: &IrType 'm) -> IrType 'm {
 pub fn unfold_mu_type ['m: Region](mod_reg: RegionHandle 'm, typ: &IrType 'm) -> IrType 'm {
   match typ.data {
     mu_t m => {
-      let mv: stl::string = stl::string::from_view (m.var.view ());
-      let unfolded: IrType 'm = IrType::substitute_var (m.body.as_raw (), mod_reg, &mv, typ);
+      let unfolded: IrType 'm = IrType::substitute_var (m.body.as_raw (), mod_reg, m.var.view (), typ);
       unfolded.pos <- typ.pos;
       unfolded
     },

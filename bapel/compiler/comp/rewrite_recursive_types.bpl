@@ -204,37 +204,39 @@ fn rewrite_single_decl(d: &IrDecl 'm) -> Result (IrDecl 'm) stl::string {
         }
       }
 
-      let names: Set 'm stl::string = Set::mk ['m, stl::string] mod_reg;
+      let names: Set 'm (String 'm) = Set::mk ['m, String 'm] mod_reg;
       cur.get_free_names (&names);
-      let ad_id_s: stl::string = stl::string::from_view (ad.id.view ());
-      if !(names.contains (&ad_id_s)) {
+      if !(names.contains (&(ad.id))) {
         return Result::ok [IrDecl 'm, stl::string] (*d);
       }
 
-      let bound: Vec 'm stl::string = Vec::mk ['m, stl::string] mod_reg;
-      let used: Set 'm stl::string = Set::mk ['m, stl::string] mod_reg;
+      let bound: Vec 'm (String 'm) = Vec::mk ['m, String 'm] mod_reg;
+      let used: Set 'm (String 'm) = Set::mk ['m, String 'm] mod_reg;
       cur.collect_free_vars (&bound, &used);
       let pn: i64 = params.size ();
       let pi: i64 = 0;
       for pi < pn {
         let p: ParamInfo 'm = params.get pi;
-        used.insert p.name;
+        used.insert (String::from_view (mod_reg, p.name.view ()));
         pi <- pi + 1;
       }
 
-      let self_var: stl::string = stl::string::from_view "self";
+      let self_var: String 'm = String::from_view (mod_reg, "self");
       let idx: i64 = 0;
       for used.contains (&self_var) {
-        let cand: stl::string = stl::string::from_view "self";
+        let sb: StringBuilder 'm = StringBuilder::mk mod_reg;
+        sb.append "self";
         let is_str: stl::string = i64_to_string idx;
-        cand.append (is_str.view ());
-        self_var <- cand;
+        sb.append (is_str.view ());
+        self_var <- sb.freeze ();
         idx <- idx + 1;
       }
 
-      let r: IrType 'm = rewrite_type_self_rec (mod_reg, &cur, &ad_id_s, &params, &self_var, &(d.pos))?;
+      let ad_id_s: stl::string = stl::string::from_view (ad.id.view ());
+      let self_var_s: stl::string = stl::string::from_view (self_var.view ());
+      let r: IrType 'm = rewrite_type_self_rec (mod_reg, &cur, &ad_id_s, &params, &self_var_s, &(d.pos))?;
 
-      let result: IrType 'm = IrType::new_mu (mod_reg, String::from_view (mod_reg, self_var.view ()), IrKind::new_type (), r);
+      let result: IrType 'm = IrType::new_mu (mod_reg, self_var, IrKind::new_type (), r);
       let ri: i64 = pn - 1;
       for ri >= 0 {
         let p: ParamInfo 'm = params.get ri;

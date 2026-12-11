@@ -33,7 +33,7 @@ pub fn filter_exported_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 
       let d: IrDecl 'm = decls.get j;
       let keep: bool = match d.data {
         impl_decl im => {
-          let head_name: stl::string = im.type_name.base_name ();
+          let head_name: stl::string = stl::string::from_view (im.type_name.base_name ());
           !(head_name.empty ()) && exported_types.contains (&head_name)
         },
         _ => d.export_flag

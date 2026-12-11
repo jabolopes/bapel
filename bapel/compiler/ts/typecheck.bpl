@@ -174,8 +174,7 @@ fn typecheck_term_impl(
             }
           }
 
-          let fav: stl::string = stl::string::from_view (forall_type.param.var.view ());
-          let typ: IrType 'm = IrType::substitute_var (forall_type.body.as_raw (), ctx.mod_reg, &fav, &(c.arg));
+          let typ: IrType 'm = IrType::substitute_var (forall_type.body.as_raw (), ctx.mod_reg, forall_type.param.var.view (), &(c.arg));
           if term.typ.has_value () {
             let tt: IrType 'm = term.typ.get_value ();
             subtype_res (ctx, &typ, &tt)?;

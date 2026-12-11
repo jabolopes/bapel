@@ -187,25 +187,25 @@ impl ['m: Region] IrType 'm {
     }
   }
 
-  fn base_name(self: &Self) -> stl::string {
+  fn base_name(self: &Self) -> StringView {
     match self.data {
-      name_t n => stl::string::from_view (n.view ()),
+      name_t n => n.view (),
       app_t _ => {
         let fun: IrType 'm = IrType::app_fun self;
         IrType::base_name (&fun)
       },
-      _ => stl::string::from_view ""
+      _ => ""
     }
   }
 
-  fn forall_vars(self: &Self, reg: RegionHandle 'm) -> Vec 'm stl::string {
-    let out: Vec 'm stl::string = Vec::mk ['m, stl::string] reg;
+  fn forall_vars(self: &Self, reg: RegionHandle 'm) -> Vec 'm (String 'm) {
+    let out: Vec 'm (String 'm) = Vec::mk ['m, String 'm] reg;
     let cur: IrType 'm = *self;
     let running: bool = true;
     for running {
       match cur.data {
         forall_t fa => {
-          out.push (stl::string::from_view (fa.param.var.view ()));
+          out.push fa.param.var;
           let next: IrType 'm = *(fa.body.as_raw ());
           cur <- next;
         },
@@ -243,14 +243,14 @@ impl ['m: Region] IrType 'm {
     }
   }
 
-  fn lambda_vars(self: &Self, reg: RegionHandle 'm) -> Vec 'm stl::string {
-    let out: Vec 'm stl::string = Vec::mk ['m, stl::string] reg;
+  fn lambda_vars(self: &Self, reg: RegionHandle 'm) -> Vec 'm (String 'm) {
+    let out: Vec 'm (String 'm) = Vec::mk ['m, String 'm] reg;
     let cur: IrType 'm = *self;
     let running: bool = true;
     for running {
       match cur.data {
         lambda_t l => {
-          out.push (stl::string::from_view (l.var.view ()));
+          out.push l.var;
           let next: IrType 'm = *(l.body.as_raw ());
           cur <- next;
         },
@@ -284,12 +284,11 @@ impl ['m: Region] IrType 'm {
     }
   }
 
-  fn collect_free_vars(self: &Self, bound: &Vec 'm stl::string, out: &Set 'm stl::string) -> () {
+  fn collect_free_vars(self: &Self, bound: &Vec 'm (String 'm), out: &Set 'm (String 'm)) -> () {
     match self.data {
       var_t v => {
-        let vs: stl::string = stl::string::from_view (v.view ());
-        if !ir_vec_contains_str (bound, &vs) {
-          out.insert vs;
+        if !ir_vec_contains_str (bound, &v) {
+          out.insert v;
           ()
         }
         ()
@@ -306,7 +305,7 @@ impl ['m: Region] IrType 'm {
         IrType::collect_free_vars ['m] (fn_t.ret.as_raw (), bound, out);
       },
       forall_t fa => {
-        bound.push (stl::string::from_view (fa.param.var.view ()));
+        bound.push fa.param.var;
         let bn: i64 = fa.param.bounds.size ();
         let bi: i64 = 0;
         for bi < bn {
@@ -318,12 +317,12 @@ impl ['m: Region] IrType 'm {
         bound.pop_back ();
       },
       lambda_t l => {
-        bound.push (stl::string::from_view (l.var.view ()));
+        bound.push l.var;
         IrType::collect_free_vars ['m] (l.body.as_raw (), bound, out);
         bound.pop_back ();
       },
       mu_t m => {
-        bound.push (stl::string::from_view (m.var.view ()));
+        bound.push m.var;
         IrType::collect_free_vars ['m] (m.body.as_raw (), bound, out);
         bound.pop_back ();
       },
@@ -359,10 +358,10 @@ impl ['m: Region] IrType 'm {
     ()
   }
 
-  fn substitute_var(self: &Self, reg: RegionHandle 'm, var_name: &stl::string, target: &IrType 'm) -> IrType 'm {
+  fn substitute_var(self: &Self, reg: RegionHandle 'm, var_name: StringView, target: &IrType 'm) -> IrType 'm {
     match self.data {
       var_t v => {
-        if v.view () == var_name.view () {
+        if v.view () == var_name {
           return *target;
         }
         *self
@@ -380,29 +379,31 @@ impl ['m: Region] IrType 'm {
         IrType::substitute_var ['m] (fn_t.ret.as_raw (), reg, var_name, target)
       ),
       forall_t fa => {
-        if fa.param.var.view () == var_name.view () {
+        if fa.param.var.view () == var_name {
           return *self;
         }
         let target_captures: bool = match target.data {
           var_t tv => tv.view () == fa.param.var.view (),
           _ => false
         };
-        let p_var: stl::string = stl::string::from_view (fa.param.var.view ());
+        let p_var: String 'm = fa.param.var;
         let p_bounds: Vec 'm (IrType 'm) = fa.param.bounds;
         let body_t: IrType 'm = *(fa.body.as_raw ());
         if target_captures {
-          let renamed: stl::string = stl::string::from_view (p_var.view ());
-          renamed.append "_";
-          let renamed_var: IrType 'm = IrType::new_var (String::from_view (reg, renamed.view ()));
+          let sb: StringBuilder 'm = StringBuilder::mk reg;
+          sb.append (p_var.view ());
+          sb.append "_";
+          let renamed: String 'm = sb.freeze ();
+          let renamed_var: IrType 'm = IrType::new_var renamed;
           let rb: Vec 'm (IrType 'm) = Vec::mk ['m, IrType 'm] reg;
           let rbn: i64 = p_bounds.size ();
           let rbi: i64 = 0;
           for rbi < rbn {
             let b: IrType 'm = p_bounds.get rbi;
-            rb.push (IrType::substitute_var (&b, reg, &p_var, &renamed_var));
+            rb.push (IrType::substitute_var (&b, reg, p_var.view (), &renamed_var));
             rbi <- rbi + 1;
           }
-          body_t <- IrType::substitute_var (&body_t, reg, &p_var, &renamed_var);
+          body_t <- IrType::substitute_var (&body_t, reg, p_var.view (), &renamed_var);
           p_var <- renamed;
           p_bounds <- rb;
         }
@@ -415,20 +416,20 @@ impl ['m: Region] IrType 'm {
           bi <- bi + 1;
         }
         let new_param: TypeParam 'm (IrType 'm) = struct {
-          var = String::from_view (reg, p_var.view ()),
+          var = p_var,
           kind = fa.param.kind,
           bounds = new_bounds
         };
         IrType::new_forall (reg, new_param, IrType::substitute_var (&body_t, reg, var_name, target))
       },
       lambda_t l => {
-        if l.var.view () == var_name.view () {
+        if l.var.view () == var_name {
           return *self;
         }
         IrType::new_lambda ['m] (reg, l.var, l.kind, IrType::substitute_var (l.body.as_raw (), reg, var_name, target))
       },
       mu_t m => {
-        if m.var.view () == var_name.view () {
+        if m.var.view () == var_name {
           return *self;
         }
         IrType::new_mu ['m] (reg, m.var, m.kind, IrType::substitute_var (m.body.as_raw (), reg, var_name, target))
@@ -476,10 +477,10 @@ impl ['m: Region] IrType 'm {
     }
   }
 
-  fn get_free_names(self: &Self, out: &Set 'm stl::string) -> () {
+  fn get_free_names(self: &Self, out: &Set 'm (String 'm)) -> () {
     match self.data {
       name_t n => {
-        out.insert (stl::string::from_view (n.view ()));
+        out.insert n;
         ()
       },
       app_t a => {
@@ -925,12 +926,12 @@ pub fn count_type_vars ['m: Region](kind: &IrKind 'm) -> i64 {
   }
 }
 
-pub fn ir_vec_contains_str ['r: Region](v: &Vec 'r stl::string, target: &stl::string) -> bool {
+pub fn ir_vec_contains_str ['r: Region, 'm: Region](v: &Vec 'r (String 'm), target: &String 'm) -> bool {
   let n: i64 = v.size ();
   let i: i64 = 0;
   let found: bool = false;
   for i < n && !found {
-    let s: stl::string = v.get i;
+    let s: String 'm = v.get i;
     if s == *target {
       found <- true;
     }
@@ -1312,7 +1313,7 @@ pub fn ir_quantify_type ['m: Region](reg: RegionHandle 'm, t: IrType 'm) -> IrTy
   ir_forall_vars (reg, &free_vars, t)
 }
 
-pub fn ir_operator_type ['m: Region](reg: RegionHandle 'm, id: &stl::string) -> IrType 'm {
+pub fn ir_operator_type ['m: Region](reg: RegionHandle 'm, id: StringView) -> IrType 'm {
   let tv_a: IrType 'm = IrType::new_var (String::from_view (reg, "a"));
   let tp_a: TypeParam 'm (IrType 'm) = struct {
     var = String::from_view (reg, "a"),
@@ -1327,19 +1328,19 @@ pub fn ir_operator_type ['m: Region](reg: RegionHandle 'm, id: &stl::string) -> 
   pair_bool.push bool_t;
   pair_bool.push bool_t;
 
-  if *id == stl::string::from_view "||" || *id == stl::string::from_view "&&" {
+  if id == "||" || id == "&&" {
     return IrType::new_fun (reg, IrType::new_tuple pair_bool, bool_t)
   }
-  if *id == stl::string::from_view "!=" || *id == stl::string::from_view "==" ||
-     *id == stl::string::from_view ">" || *id == stl::string::from_view ">=" ||
-     *id == stl::string::from_view "<" || *id == stl::string::from_view "<=" {
+  if id == "!=" || id == "==" ||
+     id == ">" || id == ">=" ||
+     id == "<" || id == "<=" {
     return IrType::new_forall (reg, tp_a, IrType::new_fun (reg, IrType::new_tuple pair_a, bool_t))
   }
-  if *id == stl::string::from_view "+" || *id == stl::string::from_view "-" ||
-     *id == stl::string::from_view "*" || *id == stl::string::from_view "/" {
+  if id == "+" || id == "-" ||
+     id == "*" || id == "/" {
     return IrType::new_forall (reg, tp_a, IrType::new_fun (reg, IrType::new_tuple pair_a, tv_a))
   }
-  if *id == stl::string::from_view "!" {
+  if id == "!" {
     return IrType::new_fun (reg, bool_t, bool_t)
   }
   IrType::new_unit ()

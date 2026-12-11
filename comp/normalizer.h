@@ -26,8 +26,8 @@ inline bool normalize_module(const Querier& querier, const std::string& base_fil
   out_module = ir::IrModule{};
   out_module.module_id = std::move(base.module_id);
   out_module.mod_imports = bapel::Vec<ir::IrResolvedImport>(r);
-  out_module.mod_flags = bapel::Vec<std::string>(r);
-  for (auto& fl : base.flags) out_module.mod_flags.push(std::move(fl));
+  out_module.mod_flags = bapel::Vec<bapel::RegionString>(r);
+  for (auto& fl : base.flags) out_module.mod_flags.push(r->copy_string(fl));
   out_module.mod_impls = bapel::Vec<ir::IrImpl>(r);
   for (auto& im : base.impls) out_module.mod_impls.push(std::move(im));
   out_module.import_decls = bapel::Vec<ir::IrDecl>(r);

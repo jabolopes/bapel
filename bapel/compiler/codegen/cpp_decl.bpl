@@ -527,7 +527,7 @@ fn print_impl_methods ['m: Region](p: &CppPrinter 'm, methods: &Vec 'm (IrFuncti
 
 pub fn print_trait_impl ['m: Region](p: &CppPrinter 'm, ti: &IrTraitImpl 'm) -> () {
   let exported: bool = false;
-  let base_name: stl::string = ti.type_name.base_name ();
+  let base_name: stl::string = stl::string::from_view (ti.type_name.base_name ());
   if !(base_name.empty ()) {
     let opt_d: Optional (IrDecl 'm) = p.find_decl (&base_name);
     if opt_d.has_value () {
@@ -583,7 +583,7 @@ pub fn print_trait_impl ['m: Region](p: &CppPrinter 'm, ti: &IrTraitImpl 'm) -> 
       close_namespace (p, ns_res.0);
     },
     trait_impl _ => {
-      let trait_name: stl::string = ti.trait_type.base_name ();
+      let trait_name: stl::string = stl::string::from_view (ti.trait_type.base_name ());
       let tcpp_r: String 'm = trait_cpp_name (p.mod_reg, &trait_name);
       let ns_res: (bool, stl::string) = open_namespace (p, tcpp_r.view ());
       let base_id: stl::string = ns_res.1;

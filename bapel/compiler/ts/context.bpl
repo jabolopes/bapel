@@ -39,10 +39,8 @@ pub fn ts_match_type ['m: Region, 'r: Region](
         if !ir_kind_equals (&(pm.kind), &(tm.kind)) { return false; }
         let mu_name: stl::string = stl::string::from_view "__mu";
         let mu_var: IrType 'm = IrType::new_var (String::from_view (mod_reg, "__mu"));
-        let pmv: stl::string = stl::string::from_view (pm.var.view ());
-        let tmv: stl::string = stl::string::from_view (tm.var.view ());
-        let p_body: IrType 'm = IrType::substitute_var (pm.body.as_raw (), mod_reg, &pmv, &mu_var);
-        let t_body: IrType 'm = IrType::substitute_var (tm.body.as_raw (), mod_reg, &tmv, &mu_var);
+        let p_body: IrType 'm = IrType::substitute_var (pm.body.as_raw (), mod_reg, pm.var.view (), &mu_var);
+        let t_body: IrType 'm = IrType::substitute_var (tm.body.as_raw (), mod_reg, tm.var.view (), &mu_var);
         ts_match_type ['m] (mod_reg, &p_body, &t_body, vars, subs)
       },
       _ => false
@@ -485,13 +483,12 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
         sb.append (gs.view ());
         let fresh_name: String 'm = sb.freeze ();
         let fresh_var: IrType 'm = IrType::new_var fresh_name;
-        let fav: stl::string = stl::string::from_view (fa.param.var.view ());
         let new_bounds: Vec 'm (IrType 'm) = Vec::mk ['m, IrType 'm] self.mod_reg;
         let bn: i64 = fa.param.bounds.size ();
         let bi: i64 = 0;
         for bi < bn {
           let b: IrType 'm = fa.param.bounds.get bi;
-          new_bounds.push (b.substitute_var (self.mod_reg, &fav, &fresh_var));
+          new_bounds.push (b.substitute_var (self.mod_reg, fa.param.var.view (), &fresh_var));
           bi <- bi + 1;
         }
         let tp: TypeParam 'm (IrType 'm) = struct {
@@ -499,7 +496,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
           kind = fa.param.kind,
           bounds = new_bounds
         };
-        let body: IrType 'm = IrType::substitute_var (fa.body.as_raw (), self.mod_reg, &fav, &fresh_var);
+        let body: IrType 'm = IrType::substitute_var (fa.body.as_raw (), self.mod_reg, fa.param.var.view (), &fresh_var);
         let next_ctx: Context 'm 'r = self.add_bind_unchecked (Binding::new_type_param (tp.var, tp.kind, tp.bounds));
         let next_ctx2: Context 'm 'r = next_ctx;
         next_ctx2.tvar_gen <- gen + 1;
@@ -515,13 +512,12 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
         let fres: (String 'm, i64) = self.gen_fresh_var_name ();
         let fresh_name: String 'm = fres.0;
         let fresh_var: IrType 'm = IrType::new_var fresh_name;
-        let fav: stl::string = stl::string::from_view (fa.param.var.view ());
         let new_bounds: Vec 'm (IrType 'm) = Vec::mk ['m, IrType 'm] self.mod_reg;
         let bn: i64 = fa.param.bounds.size ();
         let bi: i64 = 0;
         for bi < bn {
           let b: IrType 'm = fa.param.bounds.get bi;
-          new_bounds.push (b.substitute_var (self.mod_reg, &fav, &fresh_var));
+          new_bounds.push (b.substitute_var (self.mod_reg, fa.param.var.view (), &fresh_var));
           bi <- bi + 1;
         }
         let tp: TypeParam 'm (IrType 'm) = struct {
@@ -529,7 +525,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
           kind = fa.param.kind,
           bounds = new_bounds
         };
-        let body: IrType 'm = IrType::substitute_var (fa.body.as_raw (), self.mod_reg, &fav, &fresh_var);
+        let body: IrType 'm = IrType::substitute_var (fa.body.as_raw (), self.mod_reg, fa.param.var.view (), &fresh_var);
         let next_ctx: Context 'm 'r = self.add_bind_unchecked (Binding::new_type_param (tp.var, tp.kind, tp.bounds));
         let next_ctx2: Context 'm 'r = next_ctx;
         next_ctx2.tvar_gen <- fres.1;
@@ -544,8 +540,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
           kind = l.kind,
           bounds = Vec::mk ['m, IrType 'm] self.mod_reg
         };
-        let lv: stl::string = stl::string::from_view (l.var.view ());
-        let body: IrType 'm = IrType::substitute_var (l.body.as_raw (), self.mod_reg, &lv, &fresh_var);
+        let body: IrType 'm = IrType::substitute_var (l.body.as_raw (), self.mod_reg, l.var.view (), &fresh_var);
         let next_ctx: Context 'm 'r = self.add_bind_unchecked (Binding::new_type_param (tp.var, tp.kind, tp.bounds));
         let next_ctx2: Context 'm 'r = next_ctx;
         next_ctx2.tvar_gen <- fres.1;
@@ -560,8 +555,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
           kind = m.kind,
           bounds = Vec::mk ['m, IrType 'm] self.mod_reg
         };
-        let mv: stl::string = stl::string::from_view (m.var.view ());
-        let body: IrType 'm = IrType::substitute_var (m.body.as_raw (), self.mod_reg, &mv, &fresh_var);
+        let body: IrType 'm = IrType::substitute_var (m.body.as_raw (), self.mod_reg, m.var.view (), &fresh_var);
         let next_ctx: Context 'm 'r = self.add_bind_unchecked (Binding::new_type_param (tp.var, tp.kind, tp.bounds));
         let next_ctx2: Context 'm 'r = next_ctx;
         next_ctx2.tvar_gen <- fres.1;
@@ -585,8 +579,8 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
     for peeling {
       let is_ptr: bool = match value_type.data {
         app_t a => {
-          let bn: stl::string = value_type.base_name ();
-          if bn.view () == "Ptr" {
+          let bn: StringView = value_type.base_name ();
+          if bn == "Ptr" {
             value_type <- *(a.arg.as_raw ());
             true
           } else {
@@ -603,10 +597,10 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
       value_type <- IrType::new_name (opt_mu.get_value ());
     }
 
-    let base_name: stl::string = value_type.base_name ();
-    if !(base_name.empty ()) {
+    let base_name: StringView = value_type.base_name ();
+    if base_name != "" {
       let sb: StringBuilder 'm = StringBuilder::mk self.mod_reg;
-      sb.append (base_name.view ());
+      sb.append base_name;
       sb.append "::";
       sb.append (method_name.view ());
       let inh_name: String 'm = sb.freeze ();
@@ -628,10 +622,10 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
           let found_type: IrType 'm = empty_t;
           for bi < bn && !found {
             let b: IrType 'm = tp.bounds.get bi;
-            let tname: stl::string = b.base_name ();
-            if !(tname.empty ()) {
+            let tname: StringView = b.base_name ();
+            if tname != "" {
               let sb: StringBuilder 'm = StringBuilder::mk self.mod_reg;
-              sb.append (tname.view ());
+              sb.append tname;
               sb.append "::";
               sb.append (method_name.view ());
               let tm_name: String 'm = sb.freeze ();
@@ -666,10 +660,10 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
       }
       let subs: Map 'r (String 'm) (IrType 'm) = Map::mk ['r, String 'm, IrType 'm] self.reg;
       if ts_match_type ['m, 'r] (self.mod_reg, &(ti.type_name), &value_type, &vars, &subs) {
-        let tname: stl::string = ti.trait_type.base_name ();
-        if !(tname.empty ()) {
+        let tname: StringView = ti.trait_type.base_name ();
+        if tname != "" {
           let sb: StringBuilder 'm = StringBuilder::mk self.mod_reg;
-          sb.append (tname.view ());
+          sb.append tname;
           sb.append "::";
           sb.append (method_name.view ());
           let tm_name: String 'm = sb.freeze ();
@@ -732,8 +726,8 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
           trait_impl _ => false
         };
         if is_inherent {
-          let bn: stl::string = im.type_name.base_name ();
-          if bn.empty () {
+          let bn: StringView = im.type_name.base_name ();
+          if bn == "" {
             let err: stl::string = stl::string::from_view "invalid type for inherent impl: ";
             let ts: stl::string = im.type_name.to_string ();
             err.append (ts.view ());
@@ -745,7 +739,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
           for mi < mn {
             let m: IrSignature 'm = im.methods.get mi;
             let sb: StringBuilder 'm = StringBuilder::mk self.mod_reg;
-            sb.append (bn.view ());
+            sb.append bn;
             sb.append "::";
             sb.append (m.id.view ());
             let mname: String 'm = sb.freeze ();

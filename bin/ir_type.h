@@ -65,7 +65,7 @@ inline std::vector<std::string> type_lambda_vars(const IrType& typ) {
   auto v = ::inherents::IrType::lambda_vars(const_cast<IrType*>(&typ), bapel::global_ctx().region);
   std::vector<std::string> out;
   out.reserve(static_cast<size_t>(v.size()));
-  for (int64_t i = 0; i < v.size(); ++i) out.push_back(v.at(i));
+  for (int64_t i = 0; i < v.size(); ++i) out.emplace_back(v.at(i).view());
   return out;
 }
 
@@ -85,7 +85,7 @@ inline std::vector<std::string> type_forall_vars(const IrType& typ) {
   auto v = ::inherents::IrType::forall_vars(const_cast<IrType*>(&typ), bapel::global_ctx().region);
   std::vector<std::string> out;
   out.reserve(static_cast<size_t>(v.size()));
-  for (int64_t i = 0; i < v.size(); ++i) out.push_back(v.at(i));
+  for (int64_t i = 0; i < v.size(); ++i) out.emplace_back(v.at(i).view());
   return out;
 }
 
@@ -94,7 +94,7 @@ inline IrType type_forall_body(const IrType& typ) {
 }
 
 inline std::string type_trait_name(const IrType& typ) {
-  return ::inherents::IrType::base_name(const_cast<IrType*>(&typ));
+  return std::string(::inherents::IrType::base_name(const_cast<IrType*>(&typ)));
 }
 
 inline std::string struct_field_to_string(const StructField& f) {
@@ -218,7 +218,7 @@ inline bool equals_named_type(const StructField& f1, const StructField& f2) {
 }
 
 inline IrType operator_type(const std::string& id) {
-  return ::ir_operator_type(bapel::global_ctx().region, const_cast<std::string*>(&id));
+  return ::ir_operator_type(bapel::global_ctx().region, std::string_view(id));
 }
 
 } // namespace ir

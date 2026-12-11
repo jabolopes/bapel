@@ -179,8 +179,7 @@ pub fn comp_synthesize_variant_constructors ['m: Region](mod_reg: RegionHandle '
             let tii: i64 = 0;
             for tii < tin && existing_idx < 0 {
               let ti: IrTraitImpl 'm = out_tis.get tii;
-              let bn: stl::string = ti.type_name.base_name ();
-              if is_inherent_case (&ti.case_val) && bn.view () == ad.id.view () {
+              if is_inherent_case (&ti.case_val) && ti.type_name.base_name () == ad.id.view () {
                 existing_idx <- tii;
               }
               tii <- tii + 1;
@@ -325,8 +324,7 @@ pub fn comp_synthesize_query_variant_constructors ['m: Region](mod_reg: RegionHa
                 let od: IrDecl 'm = out_decls.get oi;
                 match od.data {
                   impl_decl id => {
-                    let bn: stl::string = id.type_name.base_name ();
-                    if is_inherent_case (&id.case_val) && bn.view () == ad.id.view () {
+                    if is_inherent_case (&id.case_val) && id.type_name.base_name () == ad.id.view () {
                       existing_idx <- oi;
                     }
                   },

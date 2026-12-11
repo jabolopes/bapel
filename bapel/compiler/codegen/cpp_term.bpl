@@ -766,14 +766,14 @@ pub fn print_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
           let tag_type: IrType 'm = IrType::new_name (String::from_view (p.mod_reg, ""));
           let found_tag_type: bool = false;
           if inj.tag_index.has_value () {
-            let vname: stl::string = inj.variant_type.base_name ();
+            let vname: stl::string = stl::string::from_view (inj.variant_type.base_name ());
             if !(vname.empty ()) {
               let opt_vd: Optional (IrDecl 'm) = p.find_decl (&vname);
               if opt_vd.has_value () {
                 let vd: IrDecl 'm = opt_vd.get_value ();
                 match vd.data {
                   alias_decl ad => {
-                    let vparams: Vec 'm stl::string = ad.typ.lambda_vars p.mod_reg;
+                    let vparams: Vec 'm (String 'm) = ad.typ.lambda_vars p.mod_reg;
                     let vbody: IrType 'm = ad.typ.lambda_body ();
                     match vbody.data {
                       mu_t m => {
@@ -792,9 +792,9 @@ pub fn print_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
                           let an: i64 = vargs.size ();
                           let pi: i64 = 0;
                           for pi < pn && pi < an {
-                            let vp: stl::string = vparams.get pi;
+                            let vp: String 'm = vparams.get pi;
                             let va: IrType 'm = vargs.get pi;
-                            tag_type <- tag_type.substitute_var (p.mod_reg, &vp, &va);
+                            tag_type <- tag_type.substitute_var (p.mod_reg, vp.view (), &va);
                             pi <- pi + 1;
                           }
                           found_tag_type <- true;
