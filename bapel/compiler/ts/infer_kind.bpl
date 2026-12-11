@@ -91,13 +91,12 @@ pub fn infer_kind(ctx: &Context 'm 'r, typ: &IrType 'm) -> (Optional (IrKind 'm)
       (Optional::make_optional [IrKind 'm] bk, stl::string::from_view "")
     },
     name_t name => {
-      let ns: stl::string = stl::string::from_view (name.view ());
-      let opt_a: Optional (AliasBindData 'm) = ctx.lookup_alias (&ns);
+      let opt_a: Optional (AliasBindData 'm) = ctx.lookup_alias (&name);
       if opt_a.has_value () {
         let ad: AliasBindData 'm = opt_a.get_value ();
         return infer_kind (ctx, &(ad.typ));
       }
-      let opt_c: Optional (ConstBindData 'm) = ctx.lookup_const (&ns);
+      let opt_c: Optional (ConstBindData 'm) = ctx.lookup_const (&name);
       if opt_c.has_value () {
         let cd: ConstBindData 'm = opt_c.get_value ();
         return (Optional::make_optional [IrKind 'm] cd.kind, stl::string::from_view "");
@@ -111,8 +110,7 @@ pub fn infer_kind(ctx: &Context 'm 'r, typ: &IrType 'm) -> (Optional (IrKind 'm)
     tuple_t _ => (Optional::make_optional [IrKind 'm] (IrKind::new_type ()), stl::string::from_view ""),
     variant_t _ => (Optional::make_optional [IrKind 'm] (IrKind::new_type ()), stl::string::from_view ""),
     var_t v => {
-      let vs: stl::string = stl::string::from_view (v.view ());
-      let opt_tp: Optional (TypeParamBindData 'm) = ctx.lookup_type_param (&vs);
+      let opt_tp: Optional (TypeParamBindData 'm) = ctx.lookup_type_param (&v);
       if opt_tp.has_value () {
         let tp: TypeParamBindData 'm = opt_tp.get_value ();
         return (Optional::make_optional [IrKind 'm] tp.kind, stl::string::from_view "");

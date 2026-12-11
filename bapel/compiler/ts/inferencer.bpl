@@ -301,10 +301,9 @@ fn infer_projection(
   }
 
   let resolved_raw: IrType 'm = state.solve_type (&obj_raw);
-  let label_s: stl::string = stl::string::from_view (label.view ());
-  let lm: (bool, stl::string, IrType 'm) = ctx.lookup_method (&resolved_raw, &label_s);
+  let lm: (bool, String 'm, IrType 'm) = ctx.lookup_method (&resolved_raw, &label);
   if lm.0 {
-    let method_name: stl::string = lm.1;
+    let method_name: String 'm = lm.1;
     let method_type: IrType 'm = lm.2;
     let ft: IrType 'm = strip_forall (&method_type);
     match ft.data {
@@ -318,7 +317,7 @@ fn infer_projection(
           let expects_ptr: bool = is_ptr_type farg;
           let is_ptr: bool = is_ptr_type (&obj_type);
           let adj: IrTerm 'm = adjust_receiver (ctx.mod_reg, &obj_term, expects_ptr, is_ptr);
-          let new_fun: IrTerm 'm = IrTerm::new_var (String::from_view (ctx.mod_reg, method_name.view ()));
+          let new_fun: IrTerm 'm = IrTerm::new_var method_name;
           new_fun.pos <- pos;
           let rewritten: IrTerm 'm = IrTerm::new_app_term (ctx.mod_reg, new_fun, adj, none_t, pos);
           return infer_term_res (ctx, state, expect_returns, &rewritten, parent_is_app_type, expect_type);
@@ -406,10 +405,9 @@ fn infer_term_impl(
               let obj_type: IrType 'm = reduce_and_predicate_type (ctx, &rtt);
               if !has_field_or_elem_or_tag (&obj_type, &(proj.label)) {
                 let resolved_rtt: IrType 'm = state.solve_type (&rtt);
-                let plabel_s: stl::string = stl::string::from_view (proj.label.view ());
-                let lm: (bool, stl::string, IrType 'm) = ctx.lookup_method (&resolved_rtt, &plabel_s);
+                let lm: (bool, String 'm, IrType 'm) = ctx.lookup_method (&resolved_rtt, &(proj.label));
                 if lm.0 {
-                  let method_name: stl::string = lm.1;
+                  let method_name: String 'm = lm.1;
                   let method_type: IrType 'm = lm.2;
                   let ft: IrType 'm = strip_forall (&method_type);
                   match ft.data {
@@ -463,7 +461,7 @@ fn infer_term_impl(
                         tup.pos <- arg_ptr.pos;
                         new_arg <- tup;
                       }
-                      let new_fun: IrTerm 'm = IrTerm::new_var (String::from_view (ctx.mod_reg, method_name.view ()));
+                      let new_fun: IrTerm 'm = IrTerm::new_var method_name;
                       new_fun.pos <- fun_ptr.pos;
                       let rewritten: IrTerm 'm = IrTerm::new_app_term (ctx.mod_reg, new_fun, new_arg, none_t, pos);
                       return infer_term_res (ctx, state, expect_returns, &rewritten, parent_is_app_type, expect_type);
@@ -702,7 +700,7 @@ fn infer_term_impl(
         let next_ctx: Context 'm 'r = if c.var.view () == "_" {
           *ctx
         } else {
-          ctx.add_bind_unchecked (Binding::new_term_def (stl::string::from_view (c.var.view ()), var_type))
+          ctx.add_bind_unchecked (Binding::new_term_def (c.var, var_type))
         };
         unify (&next_ctx, state, evar, &var_type);
         let out: IrTerm 'm = IrTerm::new_let (ctx.mod_reg, 
@@ -718,7 +716,7 @@ fn infer_term_impl(
       let next_ctx: Context 'm 'r = if c.var.view () == "_" {
         *ctx
       } else {
-        ctx.add_bind_unchecked (Binding::new_term_def (stl::string::from_view (c.var.view ()), var_type))
+        ctx.add_bind_unchecked (Binding::new_term_def (c.var, var_type))
       };
       let opt_vt: Optional (IrType 'm) = Optional::make_optional [IrType 'm] var_type;
       let rv: (IrTerm 'm, Context 'm 'r) = infer_term_res (&next_ctx, state, expect_returns, c.value.as_raw (), false, &opt_vt)?;
@@ -790,7 +788,7 @@ fn infer_term_impl(
               seen.insert found_idx;
               remaining <- remaining - 1;
               arm_idx <- Optional::make_optional [i64] found_idx;
-              arm_ctx <- arm_ctx.add_bind_unchecked (Binding::new_term_def (stl::string::from_view (arm.arg.view ()), tag_type));
+              arm_ctx <- arm_ctx.add_bind_unchecked (Binding::new_term_def (arm.arg, tag_type));
             }
 
             let expect_arm: Optional (IrType 'm) = if match_type.has_value () { match_type } else { *expect_type };
@@ -866,20 +864,18 @@ fn infer_term_impl(
       infer_ok (out, *ctx)
     },
     region_t r => {
-      let rname_s: stl::string = stl::string::from_view (r.name.view ());
-      let rparent_s: stl::string = stl::string::from_view (r.parent.view ());
-      if !(ctx.is_region_in_scope (&rparent_s)) {
+      if !(ctx.is_region_in_scope (&(r.parent))) {
         let msg: stl::string = stl::string::from_view "unknown parent region \"";
         msg.append (r.parent.view ());
         msg.append "\"";
         return infer_err msg;
       }
-      let reg_ctx: Context 'm 'r = ctx.add_bind_unchecked (Binding::new_region (rname_s, rparent_s));
+      let reg_ctx: Context 'm 'r = ctx.add_bind_unchecked (Binding::new_region (r.name, r.parent));
       let handle_ty: IrType 'm = IrType::new_app (ctx.mod_reg, 
         IrType::new_name (String::from_view (ctx.mod_reg, "RegionHandle")),
         IrType::new_name r.name
       );
-      reg_ctx <- reg_ctx.add_bind_unchecked (Binding::new_term_def (rname_s, handle_ty));
+      reg_ctx <- reg_ctx.add_bind_unchecked (Binding::new_term_def (r.name, handle_ty));
       let rb: (IrTerm 'm, Context 'm 'r) = infer_term_res (&reg_ctx, state, expect_returns, r.body.as_raw (), false, expect_type)?;
       let out_typ: Optional (IrType 'm) = rb.0.typ;
       if out_typ.has_value () {
@@ -1086,8 +1082,7 @@ fn infer_term_impl(
       infer_ok (out, *ctx)
     },
     var_t id => {
-      let id_s: stl::string = stl::string::from_view (id.view ());
-      let opt_t: Optional (IrType 'm) = ctx.lookup_term (&id_s);
+      let opt_t: Optional (IrType 'm) = ctx.lookup_term (&id);
       if opt_t.has_value () {
         let vt: IrType 'm = opt_t.get_value ();
         unify (ctx, state, evar, &vt);
@@ -1126,7 +1121,7 @@ pub fn infer_function(ctx: &Context 'm 'r, f: &IrFunction 'm) -> (Optional stl::
     ti <- ti - 1;
   }
 
-  let out_ctx: Context 'm 'r = ctx.add_bind_unchecked (Binding::new_term_def (stl::string::from_view (f.id.view ()), fn_type));
+  let out_ctx: Context 'm 'r = ctx.add_bind_unchecked (Binding::new_term_def (f.id, fn_type));
   let fn_ctx: Context 'm 'r = out_ctx.enter_function (&(f.type_params), &(f.args));
 
   let state: UnificationState 'm = UnificationState::mk (ctx.mod_reg);

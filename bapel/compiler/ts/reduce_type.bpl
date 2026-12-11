@@ -23,8 +23,7 @@ pub fn reduce_whnf(ctx: &Context 'm 'r, typ: &IrType 'm) -> IrType 'm {
       }
     },
     name_t name => {
-      let ns: stl::string = stl::string::from_view (name.view ());
-      let opt_a: Optional (AliasBindData 'm) = ctx.lookup_alias (&ns);
+      let opt_a: Optional (AliasBindData 'm) = ctx.lookup_alias (&name);
       if opt_a.has_value () {
         let ad: AliasBindData 'm = opt_a.get_value ();
         return reduce_whnf (ctx, &(ad.typ));

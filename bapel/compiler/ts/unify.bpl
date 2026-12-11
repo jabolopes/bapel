@@ -198,12 +198,13 @@ fn try_join_region_types(
   if !same_family {
     return Optional::none [IrType 'm] ();
   }
-  let opt_j: Optional stl::string = ctx.region_join (&(lp.1), &(rp.1));
+  let lr: String 'm = String::from_view (ctx.mod_reg, lp.1.view ());
+  let rr: String 'm = String::from_view (ctx.mod_reg, rp.1.view ());
+  let opt_j: Optional (String 'm) = ctx.region_join (&lr, &rr);
   if !(opt_j.has_value ()) {
     return Optional::none [IrType 'm] ();
   }
-  let jn: stl::string = opt_j.get_value ();
-  let jreg: IrType 'm = IrType::new_name (String::from_view (ctx.mod_reg, jn.view ()));
+  let jreg: IrType 'm = IrType::new_name (opt_j.get_value ());
   if lp.0 == 5 {
     let jty: IrType 'm = IrType::new_app (ctx.mod_reg, IrType::new_name (String::from_view (ctx.mod_reg, "String")), jreg);
     return Optional::make_optional [IrType 'm] jty;
@@ -342,8 +343,7 @@ fn unify_impl(
 
   match left.data {
     name_t ln => {
-      let lns: stl::string = stl::string::from_view (ln.view ());
-      let opt_a: Optional (AliasBindData 'm) = ctx.lookup_alias (&lns);
+      let opt_a: Optional (AliasBindData 'm) = ctx.lookup_alias (&ln);
       if opt_a.has_value () {
         let ad: AliasBindData 'm = opt_a.get_value ();
         return unify_impl (ctx, state, &(ad.typ), right, assumed);
@@ -354,8 +354,7 @@ fn unify_impl(
 
   match right.data {
     name_t rn => {
-      let rns: stl::string = stl::string::from_view (rn.view ());
-      let opt_a: Optional (AliasBindData 'm) = ctx.lookup_alias (&rns);
+      let opt_a: Optional (AliasBindData 'm) = ctx.lookup_alias (&rn);
       if opt_a.has_value () {
         let ad: AliasBindData 'm = opt_a.get_value ();
         return unify_impl (ctx, state, left, &(ad.typ), assumed);
@@ -485,8 +484,7 @@ fn unify_impl(
     },
     name_t ln => match right.data {
       name_t rn => {
-        let lns: stl::string = stl::string::from_view (ln.view ());
-        if ln == rn && ctx.contains_const (&lns) {
+        if ln == rn && ctx.contains_const (&ln) {
           return Result::ok [(), stl::string] ();
         }
       },

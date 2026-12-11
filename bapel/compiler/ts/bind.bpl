@@ -8,12 +8,12 @@ imports {
 }
 
 pub type AliasBindData ['m: Region] = struct {
-  name: stl::string,
+  name: String 'm,
   typ: IrType 'm
 }
 
 pub type ConstBindData ['m: Region] = struct {
-  name: stl::string,
+  name: String 'm,
   kind: IrKind 'm
 }
 
@@ -22,23 +22,23 @@ pub type ScopeBindData = struct {
 }
 
 pub type TermDeclBindData ['m: Region] = struct {
-  name: stl::string,
+  name: String 'm,
   typ: IrType 'm
 }
 
 pub type TermDefBindData ['m: Region] = struct {
-  name: stl::string,
+  name: String 'm,
   typ: IrType 'm
 }
 
 pub type TypeParamBindData ['m: Region] = struct {
-  name: stl::string,
+  name: String 'm,
   kind: IrKind 'm,
   bounds: Vec 'm (IrType 'm)
 }
 
 pub type TraitBindData ['m: Region] = struct {
-  name: stl::string,
+  name: String 'm,
   type_params: Vec 'm (TypeParam 'm (IrType 'm)),
   methods: Vec 'm (IrSignature 'm)
 }
@@ -50,15 +50,15 @@ pub type TraitImplBindData ['m: Region] = struct {
   methods: Vec 'm (IrFunction 'm)
 }
 
-pub type RegionBindData = struct {
-  name: stl::string,
-  parent: stl::string
+pub type RegionBindData ['m: Region] = struct {
+  name: String 'm,
+  parent: String 'm
 }
 
 pub type Binding ['m: Region] = variant {
   alias_bind AliasBindData 'm,
   const_bind ConstBindData 'm,
-  region_bind RegionBindData,
+  region_bind RegionBindData 'm,
   scope_bind ScopeBindData,
   term_decl_bind TermDeclBindData 'm,
   term_def_bind TermDefBindData 'm,
@@ -68,15 +68,15 @@ pub type Binding ['m: Region] = variant {
 }
 
 impl ['m: Region] Binding 'm {
-  fn new_alias(name: stl::string, typ: IrType 'm) -> Binding 'm {
+  fn new_alias(name: String 'm, typ: IrType 'm) -> Binding 'm {
     variant { (Binding 'm) alias_bind = struct { name = name, typ = typ } }
   }
 
-  fn new_const(name: stl::string, kind: IrKind 'm) -> Binding 'm {
+  fn new_const(name: String 'm, kind: IrKind 'm) -> Binding 'm {
     variant { (Binding 'm) const_bind = struct { name = name, kind = kind } }
   }
 
-  fn new_region(name: stl::string, parent: stl::string) -> Binding 'm {
+  fn new_region(name: String 'm, parent: String 'm) -> Binding 'm {
     variant { (Binding 'm) region_bind = struct { name = name, parent = parent } }
   }
 
@@ -84,23 +84,23 @@ impl ['m: Region] Binding 'm {
     variant { (Binding 'm) scope_bind = struct { level = level } }
   }
 
-  fn new_term_decl(name: stl::string, typ: IrType 'm) -> Binding 'm {
+  fn new_term_decl(name: String 'm, typ: IrType 'm) -> Binding 'm {
     variant { (Binding 'm) term_decl_bind = struct { name = name, typ = typ } }
   }
 
-  fn new_term_def(name: stl::string, typ: IrType 'm) -> Binding 'm {
+  fn new_term_def(name: String 'm, typ: IrType 'm) -> Binding 'm {
     variant { (Binding 'm) term_def_bind = struct { name = name, typ = typ } }
   }
 
-  fn new_type_param(name: stl::string, kind: IrKind 'm, bounds: Vec 'm (IrType 'm)) -> Binding 'm {
+  fn new_type_param(name: String 'm, kind: IrKind 'm, bounds: Vec 'm (IrType 'm)) -> Binding 'm {
     variant { (Binding 'm) type_param_bind = struct { name = name, kind = kind, bounds = bounds } }
   }
 
-  fn new_tvar(reg: RegionHandle 'm, name: stl::string) -> Binding 'm {
+  fn new_tvar(reg: RegionHandle 'm, name: String 'm) -> Binding 'm {
     Binding::new_type_param (name, IrKind::new_type (), Vec::mk ['m, IrType 'm] reg)
   }
 
-  fn new_trait(name: stl::string, type_params: Vec 'm (TypeParam 'm (IrType 'm)), methods: Vec 'm (IrSignature 'm)) -> Binding 'm {
+  fn new_trait(name: String 'm, type_params: Vec 'm (TypeParam 'm (IrType 'm)), methods: Vec 'm (IrSignature 'm)) -> Binding 'm {
     variant { (Binding 'm) trait_bind = struct { name = name, type_params = type_params, methods = methods } }
   }
 

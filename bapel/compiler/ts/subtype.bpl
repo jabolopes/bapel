@@ -9,31 +9,30 @@ imports {
 
 
 scope ['m: Region, 'r: Region] {
-pub fn lookup_mu_alias_name(ctx: &Context 'm 'r, mu_type: &IrType 'm) -> Optional stl::string {
+pub fn lookup_mu_alias_name(ctx: &Context 'm 'r, mu_type: &IrType 'm) -> Optional (String 'm) {
   match mu_type.data {
     mu_t _ => {
       let mu_v: Vec 'r (AliasBindData 'm) = ctx.mu_aliases;
-      let empty_vars: Set 'r stl::string = Set::mk ['r, stl::string] ctx.reg;
+      let empty_vars: Set 'r (String 'm) = Set::mk ['r, String 'm] ctx.reg;
       let idx: i64 = mu_v.size () - 1;
       for idx >= 0 {
         let ad: AliasBindData 'm = mu_v.get idx;
-        let empty_subs: Map 'r stl::string (IrType 'm) = Map::mk ['r, stl::string, IrType 'm] ctx.reg;
+        let empty_subs: Map 'r (String 'm) (IrType 'm) = Map::mk ['r, String 'm, IrType 'm] ctx.reg;
         if ts_match_type ['m, 'r] (ctx.mod_reg, &(ad.typ), mu_type, &empty_vars, &empty_subs) {
-          return Optional::make_optional [stl::string] ad.name;
+          return Optional::make_optional [String 'm] ad.name;
         }
         idx <- idx - 1;
       }
-      Optional::none [stl::string] ()
+      Optional::none [String 'm] ()
     },
-    _ => Optional::none [stl::string] ()
+    _ => Optional::none [String 'm] ()
   }
 }
 
 pub fn satisfies_bound(ctx: &Context 'm 'r, self_type: &IrType 'm, bound: &IrType 'm) -> Optional stl::string {
   match self_type.data {
     var_t v => {
-      let vs: stl::string = stl::string::from_view (v.view ());
-      let opt_tp: Optional (TypeParamBindData 'm) = ctx.lookup_type_param (&vs);
+      let opt_tp: Optional (TypeParamBindData 'm) = ctx.lookup_type_param (&v);
       if opt_tp.has_value () {
         let tp: TypeParamBindData 'm = opt_tp.get_value ();
         let n: i64 = tp.bounds.size ();
@@ -59,10 +58,9 @@ pub fn satisfies_bound(ctx: &Context 'm 'r, self_type: &IrType 'm, bound: &IrTyp
     return Optional::none [stl::string] ();
   }
 
-  let opt_alias: Optional stl::string = lookup_mu_alias_name (ctx, self_type);
+  let opt_alias: Optional (String 'm) = lookup_mu_alias_name (ctx, self_type);
   if opt_alias.has_value () {
-    let aname: stl::string = opt_alias.get_value ();
-    let alias_type: IrType 'm = IrType::new_name (String::from_view (ctx.mod_reg, aname.view ()));
+    let alias_type: IrType 'm = IrType::new_name (opt_alias.get_value ());
     let opt_impl2: Optional (TraitImplBindData 'm) = ctx.lookup_trait_impl (bound, &alias_type);
     if opt_impl2.has_value () {
       return Optional::none [stl::string] ();
@@ -237,7 +235,9 @@ fn subtype_check_impl(
     if same_family {
       if rp.0 == 1 || rp.0 == 3 || rp.0 == 5 {
         // Expected read-only (RegionPtr / Slice / String).
-        if !(ctx.region_outlives (&(lp.1), &(rp.1))) {
+        let lr: String 'm = String::from_view (ctx.mod_reg, lp.1.view ());
+        let rr: String 'm = String::from_view (ctx.mod_reg, rp.1.view ());
+        if !(ctx.region_outlives (&lr, &rr)) {
           let msg: stl::string = stl::string::from_view "region ";
           msg.append (lp.1.view ());
           msg.append " does not outlive region ";
@@ -467,8 +467,7 @@ fn subtype_check_impl(
     },
     name_t ln => match right.data {
       name_t rn => {
-        let lns: stl::string = stl::string::from_view (ln.view ());
-        if ln == rn && ctx.contains_const (&lns) {
+        if ln == rn && ctx.contains_const (&ln) {
           return Result::ok [(), stl::string] ();
         }
       },

@@ -95,8 +95,7 @@ fn is_wellformed_type_res(ctx: &Context 'm 'r, t: &IrType 'm) -> Result () stl::
       is_wellformed_type_res (&new_ctx, &body)
     },
     name_t name => {
-      let ns: stl::string = stl::string::from_view (name.view ());
-      if ctx.contains_alias (&ns) || ctx.contains_const (&ns) || ctx.contains_trait (&ns) {
+      if ctx.contains_alias (&name) || ctx.contains_const (&name) || ctx.contains_trait (&name) {
         return Result::ok [(), stl::string] ();
       }
       let err: stl::string = stl::string::from_view "type \"";
@@ -163,8 +162,7 @@ fn is_wellformed_type_res(ctx: &Context 'm 'r, t: &IrType 'm) -> Result () stl::
       Result::ok [(), stl::string] ()
     },
     var_t v => {
-      let vs: stl::string = stl::string::from_view (v.view ());
-      if ctx.contains_type_param (&vs) {
+      if ctx.contains_type_param (&v) {
         return Result::ok [(), stl::string] ();
       }
       let err: stl::string = stl::string::from_view "\"";
@@ -218,11 +216,11 @@ fn is_wellformed_decl_res(ctx: &Context 'm 'r, d: &IrDecl 'm) -> Result () stl::
         return Result::err [(), stl::string] err;
       }
       let trait_ctx: Context 'm 'r = ctx.enter_scope ();
-      trait_ctx <- trait_ctx.add_tvar (stl::string::from_view "Self");
+      trait_ctx <- trait_ctx.add_tvar (String::from_view (ctx.mod_reg, "Self"));
       let ti2: i64 = 0;
       for ti2 < tn {
         let tp: TypeParam 'm (IrType 'm) = td.type_params.get ti2;
-        trait_ctx <- trait_ctx.add_bind_unchecked (Binding::new_type_param (stl::string::from_view (tp.var.view ()), tp.kind, tp.bounds));
+        trait_ctx <- trait_ctx.add_bind_unchecked (Binding::new_type_param (tp.var, tp.kind, tp.bounds));
         ti2 <- ti2 + 1;
       }
       let mi2: i64 = 0;
