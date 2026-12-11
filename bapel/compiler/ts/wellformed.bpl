@@ -28,6 +28,26 @@ fn has_duplicate_strings ['r: Region](ids: &Vec 'r stl::string) -> bool {
   }
 }
 
+fn has_duplicate_rstrings ['m: Region, 'r: Region](ids: &Vec 'r (String 'm)) -> bool {
+  region tmp : Global {
+    let seen: Set tmp (String 'm) = Set::mk [tmp, String 'm] tmp;
+    let n: i64 = ids.size ();
+    let i: i64 = 0;
+    let dup: bool = false;
+    for i < n && !dup {
+      let s: String 'm = ids.get i;
+      if seen.contains (&s) {
+        dup <- true;
+      } else {
+        seen.insert s;
+        ()
+      }
+      i <- i + 1;
+    }
+    dup
+  }
+}
+
 scope ['m: Region, 'r: Region] {
 fn is_wellformed_type_res(ctx: &Context 'm 'r, t: &IrType 'm) -> Result () stl::string {
   match t.data {
@@ -84,7 +104,7 @@ fn is_wellformed_type_res(ctx: &Context 'm 'r, t: &IrType 'm) -> Result () stl::
       Result::err [(), stl::string] err
     },
     struct_t fields => {
-      let ids: Vec 'r stl::string = Vec::mk ['r, stl::string] ctx.reg;
+      let ids: Vec 'r (String 'm) = Vec::mk ['r, String 'm] ctx.reg;
       let n: i64 = fields.size ();
       let i: i64 = 0;
       for i < n {
@@ -92,7 +112,7 @@ fn is_wellformed_type_res(ctx: &Context 'm 'r, t: &IrType 'm) -> Result () stl::
         ids.push f.id;
         i <- i + 1;
       }
-      if has_duplicate_strings (&ids) {
+      if has_duplicate_rstrings (&ids) {
         let err: stl::string = stl::string::from_view "struct type ";
         let ts: stl::string = t.to_string ();
         err.append (ts.view ());
@@ -118,7 +138,7 @@ fn is_wellformed_type_res(ctx: &Context 'm 'r, t: &IrType 'm) -> Result () stl::
       Result::ok [(), stl::string] ()
     },
     variant_t tags => {
-      let ids: Vec 'r stl::string = Vec::mk ['r, stl::string] ctx.reg;
+      let ids: Vec 'r (String 'm) = Vec::mk ['r, String 'm] ctx.reg;
       let n: i64 = tags.size ();
       let i: i64 = 0;
       for i < n {
@@ -126,7 +146,7 @@ fn is_wellformed_type_res(ctx: &Context 'm 'r, t: &IrType 'm) -> Result () stl::
         ids.push tag.id;
         i <- i + 1;
       }
-      if has_duplicate_strings (&ids) {
+      if has_duplicate_rstrings (&ids) {
         let err: stl::string = stl::string::from_view "variant type ";
         let ts: stl::string = t.to_string ();
         err.append (ts.view ());

@@ -198,7 +198,8 @@ pub fn comp_synthesize_variant_constructors ['m: Region](mod_reg: RegionHandle '
             for tag_i < tag_n {
               let tag: NamedType 'm (IrType 'm) = tags.get tag_i;
               let tag_typ: IrType 'm = *(tag.typ.as_raw ());
-              if !is_anon_struct_type (&tag_typ) && !has_method_name (&new_methods, &tag.id) {
+              let tag_id_s: stl::string = stl::string::from_view (tag.id.view ());
+              if !is_anon_struct_type (&tag_typ) && !has_method_name (&new_methods, &tag_id_s) {
                 let args: Vec 'm (FunctionArg 'm) = Vec::mk ['m, FunctionArg 'm] mod_reg;
                 let val_term: IrTerm 'm = match tag_typ.data {
                   tuple_t elems => {
@@ -223,7 +224,7 @@ pub fn comp_synthesize_variant_constructors ['m: Region](mod_reg: RegionHandle '
                 };
                 let inj: IrTerm 'm = IrTerm::new_injection (mod_reg, 
                   self_type,
-                  tag.id,
+                  tag_id_s,
                   val_term,
                   Optional::none [i64] (),
                   Optional::none [IrType 'm] (),
@@ -233,7 +234,7 @@ pub fn comp_synthesize_variant_constructors ['m: Region](mod_reg: RegionHandle '
                 body_terms.push inj;
                 let body: IrTerm 'm = IrTerm::new_block (body_terms, Optional::none [IrType 'm] (), d.pos);
                 let ctor: IrFunction 'm = struct {
-                  id = tag.id,
+                  id = tag_id_s,
                   type_params = Vec::empty ['m, TypeParam 'm (IrType 'm)] (),
                   args = args,
                   ret_type = self_type,
@@ -347,7 +348,8 @@ pub fn comp_synthesize_query_variant_constructors ['m: Region](mod_reg: RegionHa
               for tag_i < tag_n {
                 let tag: NamedType 'm (IrType 'm) = tags.get tag_i;
                 let tag_typ: IrType 'm = *(tag.typ.as_raw ());
-                if !is_anon_struct_type (&tag_typ) && !has_sig_name (&new_sigs, &tag.id) {
+                let tag_id_s: stl::string = stl::string::from_view (tag.id.view ());
+                if !is_anon_struct_type (&tag_typ) && !has_sig_name (&new_sigs, &tag_id_s) {
                   let args: Vec 'm (FunctionArg 'm) = Vec::mk ['m, FunctionArg 'm] mod_reg;
                   match tag_typ.data {
                     tuple_t elems => {
@@ -367,7 +369,7 @@ pub fn comp_synthesize_query_variant_constructors ['m: Region](mod_reg: RegionHa
                     }
                   }
                   let sig: IrSignature 'm = struct {
-                    id = tag.id,
+                    id = tag_id_s,
                     type_params = Vec::empty ['m, TypeParam 'm (IrType 'm)] (),
                     args = args,
                     ret_type = self_type

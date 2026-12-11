@@ -396,7 +396,7 @@ pub fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
         let f: NamedType 'm (IrType 'm) = fields.get fi;
         print_type (p, f.typ.as_raw ());
         p.write " ";
-        p.write_str (&(f.id));
+        p.write (f.id.view ());
         p.write ";";
         fi <- fi + 1;
       }
@@ -459,7 +459,8 @@ pub fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
         print_type (p, tag.typ.as_raw ());
         p.position <- old_pos;
         p.write "/* ";
-        let cid: stl::string = p.to_id (&(tag.id));
+        let tag_s: stl::string = stl::string::from_view (tag.id.view ());
+        let cid: stl::string = p.to_id (&tag_s);
         p.write_str (&cid);
         p.write " */";
         ti <- ti + 1;

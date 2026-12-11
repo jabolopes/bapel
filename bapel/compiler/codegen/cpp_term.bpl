@@ -509,8 +509,8 @@ fn find_field_name ['m: Region](fields: &Vec 'm (NamedType 'm (IrType 'm)), labe
   let found: stl::string = stl::string::from_view "";
   for i < n && found.empty () {
     let f: NamedType 'm (IrType 'm) = fields.get i;
-    if f.id == *label {
-      found <- f.id;
+    if f.id.view () == label.view () {
+      found <- stl::string::from_view (f.id.view ());
     }
     i <- i + 1;
   }
@@ -520,7 +520,7 @@ fn find_field_name ['m: Region](fields: &Vec 'm (NamedType 'm (IrType 'm)), labe
       let idx: i64 = opt_idx.get_value ();
       if idx >= 0 && idx < n {
         let f: NamedType 'm (IrType 'm) = fields.get idx;
-        found <- f.id;
+        found <- stl::string::from_view (f.id.view ());
       }
     }
   }
@@ -533,7 +533,7 @@ fn find_tag_index ['m: Region](tags: &Vec 'm (NamedType 'm (IrType 'm)), label: 
   let found: i64 = 0 - 1;
   for i < n && found < 0 {
     let tag: NamedType 'm (IrType 'm) = tags.get i;
-    if tag.id == *label {
+    if tag.id.view () == label.view () {
       found <- i;
     }
     i <- i + 1;

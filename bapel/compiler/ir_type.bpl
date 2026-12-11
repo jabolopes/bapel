@@ -13,7 +13,7 @@ pub type TypeParam ['m: Region, 't] = struct {
 }
 
 pub type NamedType ['m: Region, 't] = struct {
-  id: stl::string,
+  id: String 'm,
   typ: 'm.MutPtr 't
 }
 
@@ -1222,9 +1222,9 @@ pub fn ir_type_tags ['m: Region](t: &IrType 'm) -> Vec 'm (NamedType 'm (IrType 
   }
 }
 
-pub fn ir_type_field_ids ['m: Region](reg: RegionHandle 'm, t: &IrType 'm) -> Vec 'm stl::string {
+pub fn ir_type_field_ids ['m: Region](reg: RegionHandle 'm, t: &IrType 'm) -> Vec 'm (String 'm) {
   let fields: Vec 'm (NamedType 'm (IrType 'm)) = ir_type_fields t;
-  let out: Vec 'm stl::string = Vec::mk ['m, stl::string] reg;
+  let out: Vec 'm (String 'm) = Vec::mk ['m, String 'm] reg;
   let n: i64 = fields.size ();
   let i: i64 = 0;
   for i < n {
@@ -1235,9 +1235,9 @@ pub fn ir_type_field_ids ['m: Region](reg: RegionHandle 'm, t: &IrType 'm) -> Ve
   out
 }
 
-pub fn ir_type_tag_ids ['m: Region](reg: RegionHandle 'm, t: &IrType 'm) -> Vec 'm stl::string {
+pub fn ir_type_tag_ids ['m: Region](reg: RegionHandle 'm, t: &IrType 'm) -> Vec 'm (String 'm) {
   let tags: Vec 'm (NamedType 'm (IrType 'm)) = ir_type_tags t;
-  let out: Vec 'm stl::string = Vec::mk ['m, stl::string] reg;
+  let out: Vec 'm (String 'm) = Vec::mk ['m, String 'm] reg;
   let n: i64 = tags.size ();
   let i: i64 = 0;
   for i < n {

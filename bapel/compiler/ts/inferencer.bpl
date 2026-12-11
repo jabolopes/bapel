@@ -13,7 +13,7 @@ fn find_struct_field_by_label ['m: Region](fields: &Vec 'm (NamedType 'm (IrType
   let i: i64 = 0;
   for i < n {
     let f: NamedType 'm (IrType 'm) = fields.get i;
-    if f.id == *label {
+    if f.id.view () == label.view () {
       return Optional::make_optional (*(f.typ.as_raw ()));
     }
     i <- i + 1;
@@ -45,7 +45,7 @@ fn find_variant_tag_by_label ['m: Region](tags: &Vec 'm (NamedType 'm (IrType 'm
   let i: i64 = 0;
   for i < n {
     let t: NamedType 'm (IrType 'm) = tags.get i;
-    if t.id == *label {
+    if t.id.view () == label.view () {
       return Optional::make_optional (*(t.typ.as_raw ()));
     }
     i <- i + 1;
@@ -613,7 +613,7 @@ fn infer_term_impl(
           let tag_type: IrType 'm = IrType::new_unit ();
           for ti < tn && found_idx < 0 {
             let tag: NamedType 'm (IrType 'm) = tags.get ti;
-            if tag.id == c.tag {
+            if tag.id.view () == c.tag.view () {
               found_idx <- ti;
               tag_type <- *(tag.typ.as_raw ());
             }
@@ -764,7 +764,7 @@ fn infer_term_impl(
               let ti: i64 = 0;
               for ti < tn && found_idx < 0 {
                 let tag: NamedType 'm (IrType 'm) = tags.get ti;
-                if tag.id == arm.tag {
+                if tag.id.view () == arm.tag.view () {
                   found_idx <- ti;
                   tag_type <- *(tag.typ.as_raw ());
                 }
@@ -1011,7 +1011,7 @@ fn infer_term_impl(
         let vt: IrTerm 'm = rv.0;
         new_vals.push (struct { label = lv.label, value = ctx.mod_reg.alloc vt });
         let ftyp: IrType 'm = if vt.typ.has_value () { vt.typ.get_value () } else { IrType::new_unit () };
-        result_fields.push (struct { id = lv.label, typ = ctx.mod_reg.alloc ftyp });
+        result_fields.push (struct { id = String::from_view (ctx.mod_reg, lv.label.view ()), typ = ctx.mod_reg.alloc ftyp });
         i <- i + 1;
       }
       let final_t: IrType 'm = if struct_type.has_value () {

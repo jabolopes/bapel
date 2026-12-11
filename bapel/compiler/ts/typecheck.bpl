@@ -263,7 +263,7 @@ fn typecheck_term_impl(
           let i: i64 = 0;
           for i < n && !found {
             let tag: NamedType 'm (IrType 'm) = tags.get i;
-            if tag.id == c.tag {
+            if tag.id.view () == c.tag.view () {
               tag_type <- *(tag.typ.as_raw ());
               found <- true;
             }
@@ -448,7 +448,7 @@ fn typecheck_term_impl(
                 return Result::err [Context 'm 'r, stl::string] msg;
               }
               let tag: NamedType 'm (IrType 'm) = tags.get idx;
-              if tag.id != arm.tag {
+              if tag.id.view () != arm.tag.view () {
                 let msg: stl::string = stl::string::from_view "invalid tag index for match arm \"";
                 msg.append (arm.tag.view ());
                 msg.append "\"";

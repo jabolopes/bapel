@@ -132,7 +132,7 @@ pub fn print_alias_decl ['m: Region](p: &CppPrinter 'm, id: &stl::string, typ: &
         let f: NamedType 'm (IrType 'm) = fields.get i;
         print_type (p, f.typ.as_raw ());
         p.write " ";
-        p.write_str (&(f.id));
+        p.write (f.id.view ());
         p.write ";\n";
         i <- i + 1;
       }
@@ -162,7 +162,8 @@ pub fn print_alias_decl ['m: Region](p: &CppPrinter 'm, id: &stl::string, typ: &
       for i < n {
         let tag: NamedType 'm (IrType 'm) = tags.get i;
         p.write ", (";
-        let tid: stl::string = p.to_id (&(tag.id));
+        let tag_s: stl::string = stl::string::from_view (tag.id.view ());
+        let tid: stl::string = p.to_id (&tag_s);
         p.write_str (&tid);
         p.write ", (";
         let old_pos: Position = p.position;

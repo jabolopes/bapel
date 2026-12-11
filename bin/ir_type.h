@@ -49,7 +49,7 @@ inline std::vector<std::string> type_field_ids(const IrType& typ) {
   auto v = ::ir_type_field_ids(bapel::global_ctx().region, const_cast<IrType*>(&typ));
   std::vector<std::string> out;
   out.reserve(static_cast<size_t>(v.size()));
-  for (int64_t i = 0; i < v.size(); ++i) out.push_back(v.at(i));
+  for (int64_t i = 0; i < v.size(); ++i) out.emplace_back(v.at(i).view());
   return out;
 }
 
@@ -57,7 +57,7 @@ inline std::vector<std::string> type_tag_ids(const IrType& typ) {
   auto v = ::ir_type_tag_ids(bapel::global_ctx().region, const_cast<IrType*>(&typ));
   std::vector<std::string> out;
   out.reserve(static_cast<size_t>(v.size()));
-  for (int64_t i = 0; i < v.size(); ++i) out.push_back(v.at(i));
+  for (int64_t i = 0; i < v.size(); ++i) out.emplace_back(v.at(i).view());
   return out;
 }
 

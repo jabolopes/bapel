@@ -16,7 +16,7 @@ fn find_tag_idx ['m: Region](vt: &IrType 'm, tag_name: &stl::string) -> Optional
       let found: Optional i64 = Optional::none [i64] ();
       for i < n && !(found.has_value ()) {
         let t: NamedType 'm (IrType 'm) = tags.get i;
-        if t.id == *tag_name {
+        if t.id.view () == tag_name.view () {
           found <- Optional::make_optional [i64] i;
         }
         i <- i + 1;
