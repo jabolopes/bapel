@@ -1249,15 +1249,9 @@ pub fn ir_get_free_type_vars ['m: Region](reg: RegionHandle 'm, t: &IrType 'm) -
   let free: Set 'm stl::string = Set::mk ['m, stl::string] reg;
   collect_free_type_vars ['m] (t, &bound, &free);
   let out: stl::vector (TypeParam 'm (IrType 'm)) = stl::vector::mk [TypeParam 'm (IrType 'm)] ();
-  let raw_keys: Vec 'm stl::string = free.values ();
-  let keys: stl::vector stl::string = stl::vector::mk [stl::string] ();
-  let n: i64 = raw_keys.size ();
-  let ki: i64 = 0;
-  for ki < n {
-    keys.push_back (raw_keys.get ki);
-    ki <- ki + 1;
-  }
+  let keys: Vec 'm stl::string = free.values ();
   keys.sort ();
+  let n: i64 = keys.size ();
   let i: i64 = 0;
   for i < n {
     let v: stl::string = keys.get i;

@@ -161,12 +161,12 @@ fn topo_sort_alias_decls ['m: Region](decls: &stl::vector (IrDecl 'm)) -> Result
     i <- i + 1;
   }
 
-  let adj: stl::vector (stl::vector i64) = stl::vector::mk [stl::vector i64] ();
-  let in_deg: stl::vector i64 = stl::vector::mk [i64] ();
+  let adj: Vec tmp (Vec tmp i64) = Vec::mk [tmp, Vec tmp i64] tmp;
+  let in_deg: Vec tmp i64 = Vec::mk [tmp, i64] tmp;
   let k: i64 = 0;
   for k < n {
-    adj.push_back (stl::vector::mk [i64] ());
-    in_deg.push_back 0;
+    adj.push (Vec::mk [tmp, i64] tmp);
+    in_deg.push 0;
     k <- k + 1;
   }
 
@@ -186,10 +186,9 @@ fn topo_sort_alias_decls ['m: Region](decls: &stl::vector (IrDecl 'm)) -> Result
           if opt.has_value () {
             let dep_idx: i64 = opt.get_value ();
             if dep_idx != i2 {
-              let row: stl::vector i64 = adj.get dep_idx;
-              row.push_back i2;
-              adj.set_at (dep_idx, row);
-              in_deg.set_at (i2, in_deg.get i2 + 1);
+              let row: Vec tmp i64 = adj.get dep_idx;
+              row.push i2;
+              in_deg.set (i2, in_deg.get i2 + 1);
             }
           }
           ki <- ki + 1;
@@ -200,11 +199,12 @@ fn topo_sort_alias_decls ['m: Region](decls: &stl::vector (IrDecl 'm)) -> Result
     i2 <- i2 + 1;
   }
 
-  let queue: stl::vector i64 = stl::vector::mk [i64] ();
+  let queue: Vec tmp i64 = Vec::mk [tmp, i64] tmp;
   let qi: i64 = 0;
   for qi < n {
     if in_deg.get qi == 0 {
-      queue.push_back qi;
+      queue.push qi;
+      ()
     }
     qi <- qi + 1;
   }
@@ -214,15 +214,16 @@ fn topo_sort_alias_decls ['m: Region](decls: &stl::vector (IrDecl 'm)) -> Result
     let u: i64 = queue.get (queue.size () - 1);
     queue.pop_back ();
     sorted.push_back (decls.get u);
-    let row: stl::vector i64 = adj.get u;
+    let row: Vec tmp i64 = adj.get u;
     let rn: i64 = row.size ();
     let ri: i64 = 0;
     for ri < rn {
       let v: i64 = row.get ri;
       let nd: i64 = in_deg.get v - 1;
-      in_deg.set_at (v, nd);
+      in_deg.set (v, nd);
       if nd == 0 {
-        queue.push_back v;
+        queue.push v;
+        ()
       }
       ri <- ri + 1;
     }
