@@ -556,300 +556,20 @@ impl ['m: Region] IrTerm 'm {
   }
 
   fn to_bpl_string(self: &Self) -> stl::string {
-    let inner: stl::string = match self.data {
-      app_term at => {
-        let fun_is_lam: bool = if !(at.fun.is_set ()) {
-          false
-        } else {
-          match (*(at.fun.as_raw ())).data {
-            lambda _ => true,
-            _ => false
-          }
-        };
-        let arg_needs_p: bool = if !(at.arg.is_set ()) {
-          false
-        } else {
-          match (*(at.arg.as_raw ())).data {
-            app_term _ => true,
-            lambda _ => true,
-            _ => false
-          }
-        };
-        let out: stl::string = stl::string::from_view "";
-        if fun_is_lam { out.append "("; }
-        if at.fun.is_set () {
-          let fs: stl::string = IrTerm::to_bpl_string ['m] (at.fun.as_raw ());
-          out.append (fs.view ());
-        }
-        if fun_is_lam { out.append ")"; }
-        out.append " ";
-        if arg_needs_p { out.append "("; }
-        if at.arg.is_set () {
-          let as_: stl::string = IrTerm::to_bpl_string ['m] (at.arg.as_raw ());
-          out.append (as_.view ());
-        }
-        if arg_needs_p { out.append ")"; }
-        out
-      },
-      app_type at => {
-        let out: stl::string = if !(at.fun.is_set ()) {
-          stl::string::from_view ""
-        } else {
-          IrTerm::to_bpl_string ['m] (at.fun.as_raw ())
-        };
-        out.append " [";
-        let as_: stl::string = ir_type_to_string (&at.arg);
-        out.append (as_.view ());
-        out.append "]";
-        out
-      },
-      assign a => {
-        let out: stl::string = if !(a.ret.is_set ()) {
-          stl::string::from_view ""
-        } else {
-          IrTerm::to_bpl_string ['m] (a.ret.as_raw ())
-        };
-        out.append " <- ";
-        if a.arg.is_set () {
-          let as_: stl::string = IrTerm::to_bpl_string ['m] (a.arg.as_raw ());
-          out.append (as_.view ());
-        }
-        out
-      },
-      block terms => {
-        let out: stl::string = stl::string::from_view "{\n";
-        let n: i64 = terms.size ();
-        let i: i64 = 0;
-        let nl: stl::string = stl::string::from_view "\n";
-        for i < n {
-          let t: IrTerm 'm = terms.get i;
-          let ts: stl::string = IrTerm::to_bpl_string (&t);
-          let tlen: i64 = ts.size ();
-          let start: i64 = 0;
-          let sub: StringView = ts.view ();
-          for start < tlen {
-            let pos: i64 = ts.find (&nl, start);
-            out.append "  ";
-            if pos < 0 {
-              let rem: StringView = sub.substr (start, tlen - start);
-              out.append rem;
-              out.append "\n";
-              start <- tlen;
-            } else {
-              let line: StringView = sub.substr (start, pos - start + 1);
-              out.append line;
-              start <- pos + 1;
-            }
-          }
-          i <- i + 1;
-        }
-        out.append "}";
-        out
-      },
-      const_t lit => lit.to_string (),
-      injection inj => {
-        let type_needs_p: bool = match inj.variant_type.data {
-          app_t _ => true,
-          forall_t _ => true,
-          fun_t _ => true,
-          lambda_t _ => true,
-          _ => false
-        };
-        let out: stl::string = stl::string::from_view "variant{";
-        if type_needs_p { out.append "("; }
-        let vt: stl::string = ir_type_to_string (&inj.variant_type);
-        out.append (vt.view ());
-        if type_needs_p { out.append ")"; }
-        out.append " ";
-        out.append (inj.tag.view ());
-        out.append " = ";
-        if inj.value.is_set () {
-          let vs: stl::string = IrTerm::to_bpl_string ['m] (inj.value.as_raw ());
-          out.append (vs.view ());
-        }
-        out.append "}";
-        out
-      },
-      lambda l => {
-        let out: stl::string = stl::string::from_view "\\(";
-        out.append (l.arg.id.view ());
-        out.append ": ";
-        let at: stl::string = ir_type_to_string (&l.arg.typ);
-        out.append (at.view ());
-        out.append ") -> ";
-        if l.body.is_set () {
-          let bs: stl::string = IrTerm::to_bpl_string ['m] (l.body.as_raw ());
-          out.append (bs.view ());
-        }
-        out
-      },
-      let_t lt => {
-        let out: stl::string = stl::string::from_view "let ";
-        out.append (lt.var.view ());
-        if lt.var_type.has_value () {
-          out.append ": ";
-          let vt: IrType 'm = lt.var_type.get_value ();
-          let vts: stl::string = ir_type_to_string (&vt);
-          out.append (vts.view ());
-        }
-        out.append " = ";
-        if lt.value.is_set () {
-          let vs: stl::string = IrTerm::to_bpl_string ['m] (lt.value.as_raw ());
-          out.append (vs.view ());
-        }
-        out
-      },
-      match_t m => {
-        let out: stl::string = stl::string::from_view "case ";
-        if m.term.is_set () {
-          let ts: stl::string = IrTerm::to_bpl_string ['m] (m.term.as_raw ());
-          out.append (ts.view ());
-        }
-        out.append " {";
-        let n: i64 = m.arms.size ();
-        if n == 1 {
-          let arm: MatchArm 'm (IrTerm 'm) = m.arms.get 0;
-          out.append " ";
-          if arm.tag == stl::string::from_view "_" {
-            out.append "_ -> ";
-          } else {
-            out.append (arm.tag.view ());
-            out.append " ";
-            out.append (arm.arg.view ());
-            out.append " -> ";
-          }
-          if arm.body.is_set () {
-            let bs: stl::string = IrTerm::to_bpl_string ['m] (arm.body.as_raw ());
-            out.append (bs.view ());
-          }
-          out.append " }";
-        } else if n > 1 {
-          out.append "\n";
-          let i: i64 = 0;
-          for i < n {
-            if i > 0 { out.append "\n"; }
-            out.append "    ";
-            let arm: MatchArm 'm (IrTerm 'm) = m.arms.get i;
-            if arm.tag == stl::string::from_view "_" {
-              out.append "_ -> ";
-            } else {
-              out.append (arm.tag.view ());
-              out.append " ";
-              out.append (arm.arg.view ());
-              out.append " -> ";
-            }
-            if arm.body.is_set () {
-              let bs: stl::string = IrTerm::to_bpl_string ['m] (arm.body.as_raw ());
-              out.append (bs.view ());
-            }
-            i <- i + 1;
-          }
-          out.append "}";
-        } else {
-          out.append "}";
-        }
-        out
-      },
-      projection p => {
-        let out: stl::string = if !(p.term.is_set ()) {
-          stl::string::from_view ""
-        } else {
-          IrTerm::to_bpl_string ['m] (p.term.as_raw ())
-        };
-        out.append ".";
-        out.append (p.label.view ());
-        out
-      },
-      return_t r => {
-        let out: stl::string = stl::string::from_view "return ";
-        if r.is_set () {
-          let rs: stl::string = IrTerm::to_bpl_string ['m] (r.as_raw ());
-          out.append (rs.view ());
-        }
-        out
-      },
-      loop_t b => {
-        let out: stl::string = stl::string::from_view "for ";
-        if b.is_set () {
-          let bs: stl::string = IrTerm::to_bpl_string ['m] (b.as_raw ());
-          out.append (bs.view ());
-        }
-        out
-      },
-      break_t _ => stl::string::from_view "break",
-      continue_t _ => stl::string::from_view "continue",
-      try_t e => {
-        let out: stl::string = stl::string::from_view "(";
-        if e.is_set () {
-          let es: stl::string = IrTerm::to_bpl_string ['m] (e.as_raw ());
-          out.append (es.view ());
-        }
-        out.append ")?";
-        out
-      },
-      region_t r => {
-        let out: stl::string = stl::string::from_view "region ";
-        out.append (r.name.view ());
-        out.append " : ";
-        out.append (r.parent.view ());
-        out.append " ";
-        if r.body.is_set () {
-          let bs: stl::string = IrTerm::to_bpl_string ['m] (r.body.as_raw ());
-          out.append (bs.view ());
-        }
-        out
-      },
-      struct_t vals => {
-        let out: stl::string = stl::string::from_view "struct{";
-        let n: i64 = vals.size ();
-        let i: i64 = 0;
-        for i < n {
-          if i > 0 { out.append ", "; }
-          let lv: LabelValue 'm (IrTerm 'm) = vals.get i;
-          out.append (lv.label.view ());
-          out.append " = ";
-          if lv.value.is_set () {
-            let vs: stl::string = IrTerm::to_bpl_string ['m] (lv.value.as_raw ());
-            out.append (vs.view ());
-          }
-          i <- i + 1;
-        }
-        out.append "}";
-        out
-      },
-      tuple_t elems => {
-        let out: stl::string = stl::string::from_view "(";
-        let n: i64 = elems.size ();
-        let i: i64 = 0;
-        for i < n {
-          if i > 0 { out.append ", "; }
-          let e: IrTerm 'm = elems.get i;
-          let es: stl::string = IrTerm::to_bpl_string (&e);
-          out.append (es.view ());
-          i <- i + 1;
-        }
-        out.append ")";
-        out
-      },
-      type_abs ta => {
-        let out: stl::string = stl::string::from_view "Λ";
-        let tps: stl::string = ir_type_param_to_string (&ta.param);
-        out.append (tps.view ());
-        out.append ". ";
-        if ta.body.is_set () {
-          let bs: stl::string = IrTerm::to_bpl_string ['m] (ta.body.as_raw ());
-          out.append (bs.view ());
-        }
-        out
-      },
-      var_t v => v
-    };
-
-    if !(self.typ.has_value ()) {
-      return inner
+    region tmp : Global {
+      let sb: StringBuilder tmp = StringBuilder::mk tmp;
+      ir_term_write ['m, tmp] (tmp, &sb, self);
+      sb.to_string ()
     }
+  }
+}
 
-    let term_needs_p: bool = match self.data {
+pub fn ir_term_write ['m: Region, 'r: Region](reg: RegionHandle 'r, sb: &StringBuilder 'r, term: &IrTerm 'm) -> () {
+  let has_typ: bool = term.typ.has_value ();
+  let term_needs_p: bool = if !has_typ {
+    false
+  } else {
+    match term.data {
       app_term _ => true,
       app_type _ => true,
       assign _ => true,
@@ -861,8 +581,289 @@ impl ['m: Region] IrTerm 'm {
       return_t _ => true,
       type_abs _ => true,
       _ => false
-    };
-    let t: IrType 'm = self.typ.get_value ();
+    }
+  };
+  if term_needs_p {
+    sb.append "(";
+    ()
+  }
+
+  match term.data {
+    app_term at => {
+      let fun_is_lam: bool = if !(at.fun.is_set ()) {
+        false
+      } else {
+        match (*(at.fun.as_raw ())).data {
+          lambda _ => true,
+          _ => false
+        }
+      };
+      let arg_needs_p: bool = if !(at.arg.is_set ()) {
+        false
+      } else {
+        match (*(at.arg.as_raw ())).data {
+          app_term _ => true,
+          lambda _ => true,
+          _ => false
+        }
+      };
+      if fun_is_lam { sb.append "("; () }
+      if at.fun.is_set () {
+        ir_term_write ['m, 'r] (reg, sb, at.fun.as_raw ());
+      }
+      if fun_is_lam { sb.append ")"; () }
+      sb.append " ";
+      if arg_needs_p { sb.append "("; () }
+      if at.arg.is_set () {
+        ir_term_write ['m, 'r] (reg, sb, at.arg.as_raw ());
+      }
+      if arg_needs_p { sb.append ")"; () }
+      ()
+    },
+    app_type at => {
+      if at.fun.is_set () {
+        ir_term_write ['m, 'r] (reg, sb, at.fun.as_raw ());
+      }
+      sb.append " [";
+      ir_type_write ['m, 'r] (sb, &at.arg);
+      sb.append "]";
+      ()
+    },
+    assign a => {
+      if a.ret.is_set () {
+        ir_term_write ['m, 'r] (reg, sb, a.ret.as_raw ());
+      }
+      sb.append " <- ";
+      if a.arg.is_set () {
+        ir_term_write ['m, 'r] (reg, sb, a.arg.as_raw ());
+      }
+      ()
+    },
+    block terms => {
+      sb.append "{\n";
+      let n: i64 = terms.size ();
+      let i: i64 = 0;
+      for i < n {
+        let t: IrTerm 'm = terms.get i;
+        let tsb: StringBuilder 'r = StringBuilder::mk reg;
+        ir_term_write ['m, 'r] (reg, &tsb, &t);
+        let ts: String 'r = tsb.freeze ();
+        let tlen: i64 = ts.size ();
+        let start: i64 = 0;
+        for start < tlen {
+          let pos: i64 = ts.find ("\n", start);
+          sb.append "  ";
+          if pos < 0 {
+            let rem: String 'r = ts.substr (start, tlen - start);
+            sb.append (rem.view ());
+            sb.append "\n";
+            start <- tlen;
+          } else {
+            let line: String 'r = ts.substr (start, pos - start + 1);
+            sb.append (line.view ());
+            start <- pos + 1;
+          }
+        }
+        i <- i + 1;
+      }
+      sb.append "}";
+      ()
+    },
+    const_t lit => {
+      let ls: stl::string = lit.to_string ();
+      sb.append (ls.view ());
+      ()
+    },
+    injection inj => {
+      let type_needs_p: bool = match inj.variant_type.data {
+        app_t _ => true,
+        forall_t _ => true,
+        fun_t _ => true,
+        lambda_t _ => true,
+        _ => false
+      };
+      sb.append "variant{";
+      if type_needs_p { sb.append "("; () }
+      ir_type_write ['m, 'r] (sb, &inj.variant_type);
+      if type_needs_p { sb.append ")"; () }
+      sb.append " ";
+      sb.append (inj.tag.view ());
+      sb.append " = ";
+      if inj.value.is_set () {
+        ir_term_write ['m, 'r] (reg, sb, inj.value.as_raw ());
+      }
+      sb.append "}";
+      ()
+    },
+    lambda l => {
+      sb.append "\\(";
+      sb.append (l.arg.id.view ());
+      sb.append ": ";
+      ir_type_write ['m, 'r] (sb, &l.arg.typ);
+      sb.append ") -> ";
+      if l.body.is_set () {
+        ir_term_write ['m, 'r] (reg, sb, l.body.as_raw ());
+      }
+      ()
+    },
+    let_t lt => {
+      sb.append "let ";
+      sb.append (lt.var.view ());
+      if lt.var_type.has_value () {
+        sb.append ": ";
+        let vt: IrType 'm = lt.var_type.get_value ();
+        ir_type_write ['m, 'r] (sb, &vt);
+      }
+      sb.append " = ";
+      if lt.value.is_set () {
+        ir_term_write ['m, 'r] (reg, sb, lt.value.as_raw ());
+      }
+      ()
+    },
+    match_t m => {
+      sb.append "case ";
+      if m.term.is_set () {
+        ir_term_write ['m, 'r] (reg, sb, m.term.as_raw ());
+      }
+      sb.append " {";
+      let n: i64 = m.arms.size ();
+      if n == 1 {
+        let arm: MatchArm 'm (IrTerm 'm) = m.arms.get 0;
+        sb.append " ";
+        if arm.tag.view () == "_" {
+          sb.append "_ -> ";
+          ()
+        } else {
+          sb.append (arm.tag.view ());
+          sb.append " ";
+          sb.append (arm.arg.view ());
+          sb.append " -> ";
+          ()
+        }
+        if arm.body.is_set () {
+          ir_term_write ['m, 'r] (reg, sb, arm.body.as_raw ());
+        }
+        sb.append " }";
+        ()
+      } else if n > 1 {
+        sb.append "\n";
+        let i: i64 = 0;
+        for i < n {
+          if i > 0 { sb.append "\n"; () }
+          sb.append "    ";
+          let arm: MatchArm 'm (IrTerm 'm) = m.arms.get i;
+          if arm.tag.view () == "_" {
+            sb.append "_ -> ";
+            ()
+          } else {
+            sb.append (arm.tag.view ());
+            sb.append " ";
+            sb.append (arm.arg.view ());
+            sb.append " -> ";
+            ()
+          }
+          if arm.body.is_set () {
+            ir_term_write ['m, 'r] (reg, sb, arm.body.as_raw ());
+          }
+          i <- i + 1;
+        }
+        sb.append "}";
+        ()
+      } else {
+        sb.append "}";
+        ()
+      }
+      ()
+    },
+    projection p => {
+      if p.term.is_set () {
+        ir_term_write ['m, 'r] (reg, sb, p.term.as_raw ());
+      }
+      sb.append ".";
+      sb.append (p.label.view ());
+      ()
+    },
+    return_t r => {
+      sb.append "return ";
+      if r.is_set () {
+        ir_term_write ['m, 'r] (reg, sb, r.as_raw ());
+      }
+      ()
+    },
+    loop_t b => {
+      sb.append "for ";
+      if b.is_set () {
+        ir_term_write ['m, 'r] (reg, sb, b.as_raw ());
+      }
+      ()
+    },
+    break_t _ => { sb.append "break"; () },
+    continue_t _ => { sb.append "continue"; () },
+    try_t e => {
+      sb.append "(";
+      if e.is_set () {
+        ir_term_write ['m, 'r] (reg, sb, e.as_raw ());
+      }
+      sb.append ")?";
+      ()
+    },
+    region_t r => {
+      sb.append "region ";
+      sb.append (r.name.view ());
+      sb.append " : ";
+      sb.append (r.parent.view ());
+      sb.append " ";
+      if r.body.is_set () {
+        ir_term_write ['m, 'r] (reg, sb, r.body.as_raw ());
+      }
+      ()
+    },
+    struct_t vals => {
+      sb.append "struct{";
+      let n: i64 = vals.size ();
+      let i: i64 = 0;
+      for i < n {
+        if i > 0 { sb.append ", "; () }
+        let lv: LabelValue 'm (IrTerm 'm) = vals.get i;
+        sb.append (lv.label.view ());
+        sb.append " = ";
+        if lv.value.is_set () {
+          ir_term_write ['m, 'r] (reg, sb, lv.value.as_raw ());
+        }
+        i <- i + 1;
+      }
+      sb.append "}";
+      ()
+    },
+    tuple_t elems => {
+      sb.append "(";
+      let n: i64 = elems.size ();
+      let i: i64 = 0;
+      for i < n {
+        if i > 0 { sb.append ", "; () }
+        let e: IrTerm 'm = elems.get i;
+        ir_term_write ['m, 'r] (reg, sb, &e);
+        i <- i + 1;
+      }
+      sb.append ")";
+      ()
+    },
+    type_abs ta => {
+      sb.append "Λ";
+      ir_type_param_write ['m, 'r] (sb, &ta.param);
+      sb.append ". ";
+      if ta.body.is_set () {
+        ir_term_write ['m, 'r] (reg, sb, ta.body.as_raw ());
+      }
+      ()
+    },
+    var_t v => { sb.append (v.view ()); () }
+  }
+
+  if has_typ {
+    if term_needs_p { sb.append ")"; () }
+    sb.append ":";
+    let t: IrType 'm = term.typ.get_value ();
     let type_needs_p: bool = match t.data {
       app_t _ => true,
       forall_t _ => true,
@@ -870,17 +871,11 @@ impl ['m: Region] IrTerm 'm {
       lambda_t _ => true,
       _ => false
     };
-    let res: stl::string = stl::string::from_view "";
-    if term_needs_p { res.append "("; }
-    res.append (inner.view ());
-    if term_needs_p { res.append ")"; }
-    res.append ":";
-    if type_needs_p { res.append "("; }
-    let ts: stl::string = ir_type_to_string (&t);
-    res.append (ts.view ());
-    if type_needs_p { res.append ")"; }
-    res
+    if type_needs_p { sb.append "("; () }
+    ir_type_write ['m, 'r] (sb, &t);
+    if type_needs_p { sb.append ")"; () }
   }
+  ()
 }
 
 fn sub_term_ptr ['m: Region](reg: RegionHandle 'm, p: &'m.MutPtr (IrTerm 'm), source: &IrType 'm, target: &IrType 'm) -> 'm.MutPtr (IrTerm 'm) {
