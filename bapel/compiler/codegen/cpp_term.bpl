@@ -86,23 +86,6 @@ fn print_arg_terms_for_callee ['m: Region](p: &CppPrinter 'm, id: &IrTerm 'm, ar
   }
 }
 
-fn print_arg_terms ['m: Region](p: &CppPrinter 'm, arg: &IrTerm 'm) -> () {
-  match arg.data {
-    tuple_t elems => {
-      let n: i64 = elems.size ();
-      let i: i64 = 0;
-      for i < n {
-        if i > 0 { p.write ", "; }
-        let e: IrTerm 'm = elems.get i;
-        print_term (p, &e);
-        i <- i + 1;
-      }
-      ()
-    },
-    _ => print_term (p, arg)
-  }
-}
-
 fn decl_arity ['m: Region](d: &IrDecl 'm) -> i64 {
   match d.data {
     name_decl nd => count_type_vars (&(nd.kind)),

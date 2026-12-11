@@ -374,20 +374,6 @@ fn infer_term_res(
   }
 }
 
-pub fn infer_term(
-  ctx: &Context 'm 'r,
-  state: &UnificationState 'm,
-  expect_returns: &stl::vector (IrType 'm),
-  term: &IrTerm 'm,
-  parent_is_app_type: bool,
-  expect_type: &Optional (IrType 'm)
-) -> (Optional stl::string, IrTerm 'm, Context 'm 'r) {
-  match infer_term_res (ctx, state, expect_returns, term, parent_is_app_type, expect_type) {
-    ok pair => (Optional::none [stl::string] (), pair.0, pair.1),
-    err msg => (Optional::make_optional [stl::string] msg, *term, *ctx)
-  }
-}
-
 fn infer_term_impl(
   ctx: &Context 'm 'r,
   state: &UnificationState 'm,

@@ -102,17 +102,6 @@ fn typecheck_term_res(
   }
 }
 
-pub fn typecheck_term(
-  ctx: &Context 'm 'r,
-  expect_returns: &stl::vector (IrType 'm),
-  term: &IrTerm 'm
-) -> (Optional stl::string, Context 'm 'r) {
-  match typecheck_term_res (ctx, expect_returns, term) {
-    ok out_ctx => (Optional::none [stl::string] (), out_ctx),
-    err msg => (Optional::make_optional [stl::string] msg, *ctx)
-  }
-}
-
 fn typecheck_term_impl(
   ctx: &Context 'm 'r,
   expect_returns: &stl::vector (IrType 'm),
