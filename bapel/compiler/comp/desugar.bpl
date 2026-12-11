@@ -206,10 +206,11 @@ pub fn comp_synthesize_variant_constructors ['m: Region](mod_reg: RegionHandle '
                     let en: i64 = elems.size ();
                     let ei: i64 = 0;
                     for ei < en {
-                      let vname: stl::string = stl::string::from_view "v";
+                      let sb: StringBuilder 'm = StringBuilder::mk mod_reg;
+                      sb.append "v";
                       let idx_s: stl::string = i64_to_string ei;
-                      vname.append (idx_s.view ());
-                      let vname_r: String 'm = String::from_view (mod_reg, vname.view ());
+                      sb.append (idx_s.view ());
+                      let vname_r: String 'm = sb.freeze ();
                       args.push (struct { id = vname_r, typ = elems.get ei });
                       tuple_vars.push (IrTerm::new_var vname_r);
                       ei <- ei + 1;
@@ -355,10 +356,11 @@ pub fn comp_synthesize_query_variant_constructors ['m: Region](mod_reg: RegionHa
                       let en: i64 = elems.size ();
                       let ei: i64 = 0;
                       for ei < en {
-                        let vname: stl::string = stl::string::from_view "v";
+                        let sb: StringBuilder 'm = StringBuilder::mk mod_reg;
+                        sb.append "v";
                         let idx_s: stl::string = i64_to_string ei;
-                        vname.append (idx_s.view ());
-                        args.push (struct { id = String::from_view (mod_reg, vname.view ()), typ = elems.get ei });
+                        sb.append (idx_s.view ());
+                        args.push (struct { id = sb.freeze (), typ = elems.get ei });
                         ei <- ei + 1;
                       }
                     },

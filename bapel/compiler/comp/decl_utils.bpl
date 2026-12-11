@@ -75,9 +75,9 @@ pub fn clean_trait_impls ['m: Region](mod_reg: RegionHandle 'm, tis: &Vec 'm (Ir
   out
 }
 
-fn collect_name_types ['m: Region, 'r: Region](t: &IrType 'm, out: &Map 'r stl::string bool) -> () {
+fn collect_name_types ['m: Region, 'r: Region](t: &IrType 'm, out: &Set 'r (String 'm)) -> () {
   match t.data {
-    name_t name => { out.insert (stl::string::from_view (name.view ()), true); () },
+    name_t name => { out.insert name; () },
     app_t a => {
       collect_name_types ['m, 'r] (a.fun.as_raw (), out);
       collect_name_types ['m, 'r] (a.arg.as_raw (), out);
@@ -154,12 +154,12 @@ fn sort_decls_by_id ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDec
 fn topo_sort_alias_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> Result (Vec 'm (IrDecl 'm)) stl::string {
   region tmp : Global {
   let n: i64 = decls.size ();
-  let name_to_id: Map tmp stl::string i64 = Map::mk [tmp, stl::string, i64] tmp;
+  let name_to_id: Map tmp (String 'm) i64 = Map::mk [tmp, String 'm, i64] tmp;
   let i: i64 = 0;
   for i < n {
     let d: IrDecl 'm = decls.get i;
     match d.data {
-      alias_decl a => { name_to_id.insert (stl::string::from_view (a.id.view ()), i); () },
+      alias_decl a => { name_to_id.insert (a.id, i); () },
       _ => ()
     }
     i <- i + 1;
@@ -179,13 +179,13 @@ fn topo_sort_alias_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (
     let d: IrDecl 'm = decls.get i2;
     match d.data {
       alias_decl a => {
-        let names: Map tmp stl::string bool = Map::mk [tmp, stl::string, bool] tmp;
+        let names: Set tmp (String 'm) = Set::mk [tmp, String 'm] tmp;
         collect_name_types ['m, tmp] (&(a.typ), &names);
-        let keys: Vec tmp stl::string = names.keys ();
+        let keys: Vec tmp (String 'm) = names.values ();
         let kn: i64 = keys.size ();
         let ki: i64 = 0;
         for ki < kn {
-          let nm: stl::string = keys.get ki;
+          let nm: String 'm = keys.get ki;
           let opt: Optional i64 = name_to_id.get (&nm);
           if opt.has_value () {
             let dep_idx: i64 = opt.get_value ();

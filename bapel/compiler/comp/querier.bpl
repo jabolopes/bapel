@@ -10,9 +10,9 @@ imports {
 pub fn filter_exported_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> Vec 'm (IrDecl 'm) {
   let out: Vec 'm (IrDecl 'm) = Vec::mk ['m, IrDecl 'm] mod_reg;
   region tmp : Global {
-    let exported_types: Map tmp stl::string bool = Map::mk [tmp, stl::string, bool] tmp;
-    exported_types.insert (stl::string::from_view "Ptr", true);
-    exported_types.insert (stl::string::from_view "StringView", true);
+    let exported_types: Set tmp (String tmp) = Set::mk [tmp, String tmp] tmp;
+    exported_types.insert (String::from_view (tmp, "Ptr"));
+    exported_types.insert (String::from_view (tmp, "StringView"));
 
     let n: i64 = decls.size ();
     let i: i64 = 0;
@@ -20,8 +20,8 @@ pub fn filter_exported_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 
       let d: IrDecl 'm = decls.get i;
       if d.export_flag {
         match d.data {
-          name_decl _ => { exported_types.insert (d.id (), true); () },
-          alias_decl _ => { exported_types.insert (d.id (), true); () },
+          name_decl nd => { exported_types.insert (String::from_view (tmp, nd.id.view ())); () },
+          alias_decl ad => { exported_types.insert (String::from_view (tmp, ad.id.view ())); () },
           _ => ()
         }
       }
@@ -33,7 +33,7 @@ pub fn filter_exported_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 
       let d: IrDecl 'm = decls.get j;
       let keep: bool = match d.data {
         impl_decl im => {
-          let head_name: stl::string = stl::string::from_view (im.type_name.base_name ());
+          let head_name: String tmp = String::from_view (tmp, im.type_name.base_name ());
           !(head_name.empty ()) && exported_types.contains (&head_name)
         },
         _ => d.export_flag
