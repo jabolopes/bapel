@@ -253,37 +253,37 @@ impl ['m: Region] IrTerm 'm {
     )
   }
 
-  fn app_types(self: &Self) -> (IrTerm 'm, stl::vector (IrType 'm)) {
+  fn app_types(self: &Self, reg: RegionHandle 'm) -> (IrTerm 'm, Vec 'm (IrType 'm)) {
     match self.data {
       app_type at => {
-        let res: (IrTerm 'm, stl::vector (IrType 'm)) = IrTerm::app_types ['m] (at.fun.as_raw ());
-        let types: stl::vector (IrType 'm) = res.1;
-        types.push_back at.arg;
+        let res: (IrTerm 'm, Vec 'm (IrType 'm)) = IrTerm::app_types ['m] (at.fun.as_raw (), reg);
+        let types: Vec 'm (IrType 'm) = res.1;
+        types.push at.arg;
         (res.0, types)
       },
-      _ => (*self, stl::vector::mk [IrType 'm] ())
+      _ => (*self, Vec::mk ['m, IrType 'm] reg)
     }
   }
 
-  fn app_args(self: &Self) -> (IrTerm 'm, stl::vector (IrType 'm), IrTerm 'm) {
+  fn app_args(self: &Self, reg: RegionHandle 'm) -> (IrTerm 'm, Vec 'm (IrType 'm), IrTerm 'm) {
     match self.data {
       app_term at => {
-        let app_t: (IrTerm 'm, stl::vector (IrType 'm)) = IrTerm::app_types ['m] (at.fun.as_raw ());
+        let app_t: (IrTerm 'm, Vec 'm (IrType 'm)) = IrTerm::app_types ['m] (at.fun.as_raw (), reg);
         (app_t.0, app_t.1, *(at.arg.as_raw ()))
       },
-      _ => (*self, stl::vector::mk [IrType 'm] (), IrTerm::new_tuple (Vec::empty ['m, IrTerm 'm] ()))
+      _ => (*self, Vec::empty ['m, IrType 'm] (), IrTerm::new_tuple (Vec::empty ['m, IrTerm 'm] ()))
     }
   }
 
-  fn to_function(self: &Self) -> (stl::vector (TypeParam 'm (IrType 'm)), stl::vector (FunctionArg 'm), IrTerm 'm) {
-    let tvars: stl::vector (TypeParam 'm (IrType 'm)) = stl::vector::mk [TypeParam 'm (IrType 'm)] ();
-    let args: stl::vector (FunctionArg 'm) = stl::vector::mk [FunctionArg 'm] ();
+  fn to_function(self: &Self, reg: RegionHandle 'm) -> (Vec 'm (TypeParam 'm (IrType 'm)), Vec 'm (FunctionArg 'm), IrTerm 'm) {
+    let tvars: Vec 'm (TypeParam 'm (IrType 'm)) = Vec::mk ['m, TypeParam 'm (IrType 'm)] reg;
+    let args: Vec 'm (FunctionArg 'm) = Vec::mk ['m, FunctionArg 'm] reg;
     let cur: IrTerm 'm = *self;
     let peeling_t: bool = true;
     for peeling_t {
       match cur.data {
         type_abs ta => {
-          tvars.push_back ta.param;
+          tvars.push ta.param;
           let next: IrTerm 'm = *(ta.body.as_raw ());
           cur <- next;
         },
@@ -296,7 +296,7 @@ impl ['m: Region] IrTerm 'm {
     for peeling_l {
       match cur.data {
         lambda l => {
-          args.push_back l.arg;
+          args.push l.arg;
           let next: IrTerm 'm = *(l.body.as_raw ());
           cur <- next;
         },

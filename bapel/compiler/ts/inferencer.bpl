@@ -898,7 +898,7 @@ fn infer_term_impl(
       let ret_type: IrType 'm = expect_returns.get (en - 1);
       let ret_solved: IrType 'm = state.solve_type (&ret_type);
       let ret_base: stl::string = ret_solved.base_name ();
-      let ret_args: stl::vector (IrType 'm) = ret_solved.app_args ();
+      let ret_args: Vec 'm (IrType 'm) = ret_solved.app_args ctx.mod_reg;
       if ret_base != stl::string::from_view "Result" || ret_args.size () != 2 {
         let err: stl::string = stl::string::from_view "'?' operator requires enclosing function to return Result, got ";
         let rs: stl::string = ret_solved.to_string ();
@@ -915,7 +915,7 @@ fn infer_term_impl(
       let expr_typ: IrType 'm = expr_term.typ.get_value ();
       let expr_solved: IrType 'm = state.solve_type (&expr_typ);
       let expr_base: stl::string = expr_solved.base_name ();
-      let expr_args: stl::vector (IrType 'm) = expr_solved.app_args ();
+      let expr_args: Vec 'm (IrType 'm) = expr_solved.app_args ctx.mod_reg;
       if expr_base != stl::string::from_view "Result" || expr_args.size () != 2 {
         let err: stl::string = stl::string::from_view "'?' operator requires a Result operand, got ";
         let es: stl::string = expr_solved.to_string ();

@@ -69,7 +69,7 @@ fn rewrite_type_self_rec(
         _ => false
       };
       if is_self_app {
-        let args: stl::vector (IrType 'm) = typ.app_args ();
+        let args: Vec 'm (IrType 'm) = typ.app_args mod_reg;
         let pn: i64 = params.size ();
         let an: i64 = args.size ();
         let matches: bool = an == pn;

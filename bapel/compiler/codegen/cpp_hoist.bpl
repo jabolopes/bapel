@@ -12,7 +12,7 @@ scope ['m: Region](mod_reg: RegionHandle 'm) {
 fn is_if_app_term(term: &IrTerm 'm) -> bool {
   match term.data {
     app_term _ => {
-      let app_res: (IrTerm 'm, stl::vector (IrType 'm), IrTerm 'm) = term.app_args ();
+      let app_res: (IrTerm 'm, Vec 'm (IrType 'm), IrTerm 'm) = term.app_args mod_reg;
       let id: IrTerm 'm = app_res.0;
       match id.data {
         var_t vname => {

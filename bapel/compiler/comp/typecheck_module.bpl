@@ -189,7 +189,7 @@ fn check_trait_impl_in_ctx(
   }
 
   let new_methods: Vec 'm (IrFunction 'm) = ti.methods;
-  let trait_args: stl::vector (IrType 'm) = ti.trait_type.app_args ();
+  let trait_args: Vec 'm (IrType 'm) = ti.trait_type.app_args ctx.mod_reg;
   let self_var: stl::string = stl::string::from_view "Self";
 
   let tmn: i64 = tr.methods.size ();

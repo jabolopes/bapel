@@ -14,7 +14,11 @@ inline IrType type_app_fun(const IrType& typ) {
 }
 
 inline std::vector<IrType> type_app_args(const IrType& typ) {
-  return ::inherents::IrType::app_args(const_cast<IrType*>(&typ));
+  auto v = ::inherents::IrType::app_args(const_cast<IrType*>(&typ), bapel::global_ctx().region);
+  std::vector<IrType> out;
+  out.reserve(static_cast<size_t>(v.size()));
+  for (int64_t i = 0; i < v.size(); ++i) out.push_back(v.at(i));
+  return out;
 }
 
 inline std::vector<StructField> type_fields(const IrType& typ) {
@@ -58,7 +62,11 @@ inline IrType type_lambda_body(const IrType& typ) {
 }
 
 inline std::vector<TypeParam> type_forall_type_params(const IrType& typ) {
-  return ::inherents::IrType::forall_type_params(const_cast<IrType*>(&typ));
+  auto v = ::inherents::IrType::forall_type_params(const_cast<IrType*>(&typ), bapel::global_ctx().region);
+  std::vector<TypeParam> out;
+  out.reserve(static_cast<size_t>(v.size()));
+  for (int64_t i = 0; i < v.size(); ++i) out.push_back(v.at(i));
+  return out;
 }
 
 inline std::vector<std::string> type_forall_vars(const IrType& typ) {

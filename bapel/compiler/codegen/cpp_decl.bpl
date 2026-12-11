@@ -250,8 +250,8 @@ pub fn print_decl ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
         forall_t _ => {
           let ns_res: (bool, stl::string) = open_namespace (p, &(td.id));
           let base_id: stl::string = ns_res.1;
-          let tvars: stl::vector (TypeParam 'm (IrType 'm)) = typ.forall_type_params ();
-          print_template_params_stl (p, &tvars, false);
+          let tvars: Vec 'm (TypeParam 'm (IrType 'm)) = typ.forall_type_params p.mod_reg;
+          print_template_params (p, &tvars, false);
           let inner_decl: IrDecl 'm = IrDecl::new_term (base_id, typ.forall_body (), d.export_flag, d.pos);
           print_decl (p, &inner_decl);
           close_namespace (p, ns_res.0);
@@ -602,7 +602,7 @@ pub fn print_trait_impl ['m: Region](p: &CppPrinter 'm, ti: &IrTraitImpl 'm) -> 
       let old_pos: Position = p.position;
       p.position <- variant { Position bind_position = () };
       print_type (p, &(ti.type_name));
-      let targs: stl::vector (IrType 'm) = ti.trait_type.app_args ();
+      let targs: Vec 'm (IrType 'm) = ti.trait_type.app_args p.mod_reg;
       let an: i64 = targs.size ();
       let ai: i64 = 0;
       for ai < an {

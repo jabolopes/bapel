@@ -29,7 +29,7 @@ fn restore_last_term ['m: Region](p: &CppPrinter 'm, was_last: bool) -> () {
   ()
 }
 
-fn print_types_bind ['m: Region](p: &CppPrinter 'm, types: &stl::vector (IrType 'm)) -> () {
+fn print_types_bind ['m: Region](p: &CppPrinter 'm, types: &Vec 'm (IrType 'm)) -> () {
   let old_pos: Position = p.position;
   p.position <- variant { Position bind_position = () };
   let n: i64 = types.size ();
@@ -101,8 +101,8 @@ fn is_type_abs_term ['m: Region](t: &IrTerm 'm) -> bool {
   }
 }
 
-fn filter_non_region_type_args ['m: Region](fun_term: &IrTerm 'm, types: &stl::vector (IrType 'm)) -> stl::vector (IrType 'm) {
-  let out: stl::vector (IrType 'm) = stl::vector::mk [IrType 'm] ();
+fn filter_non_region_type_args ['m: Region](mod_reg: RegionHandle 'm, fun_term: &IrTerm 'm, types: &Vec 'm (IrType 'm)) -> Vec 'm (IrType 'm) {
+  let out: Vec 'm (IrType 'm) = Vec::mk ['m, IrType 'm] mod_reg;
   let n: i64 = types.size ();
   if !(fun_term.typ.has_value ()) {
     return *types;
@@ -119,7 +119,8 @@ fn filter_non_region_type_args ['m: Region](fun_term: &IrTerm 'm, types: &stl::v
       _ => false
     };
     if !is_reg {
-      out.push_back (types.get i);
+      out.push (types.get i);
+      ()
     }
     i <- i + 1;
   }
@@ -127,9 +128,9 @@ fn filter_non_region_type_args ['m: Region](fun_term: &IrTerm 'm, types: &stl::v
 }
 
 pub fn print_app_type_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
-  let app_res: (IrTerm 'm, stl::vector (IrType 'm)) = term.app_types ();
+  let app_res: (IrTerm 'm, Vec 'm (IrType 'm)) = term.app_types p.mod_reg;
   let arg: IrTerm 'm = app_res.0;
-  let types: stl::vector (IrType 'm) = app_res.1;
+  let types: Vec 'm (IrType 'm) = app_res.1;
   match arg.data {
     const_t _ => {
       p.write "static_cast<";
@@ -142,7 +143,7 @@ pub fn print_app_type_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> 
     _ => ()
   }
   print_term (p, &arg);
-  let filtered: stl::vector (IrType 'm) = filter_non_region_type_args (&arg, &types);
+  let filtered: Vec 'm (IrType 'm) = filter_non_region_type_args (p.mod_reg, &arg, &types);
   if filtered.size () > 0 {
     p.write "<";
     print_types_bind (p, &filtered);
@@ -151,9 +152,9 @@ pub fn print_app_type_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> 
 }
 
 pub fn print_app_term_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
-  let app_res: (IrTerm 'm, stl::vector (IrType 'm), IrTerm 'm) = term.app_args ();
+  let app_res: (IrTerm 'm, Vec 'm (IrType 'm), IrTerm 'm) = term.app_args p.mod_reg;
   let id: IrTerm 'm = app_res.0;
-  let types: stl::vector (IrType 'm) = filter_non_region_type_args (&id, &(app_res.1));
+  let types: Vec 'm (IrType 'm) = filter_non_region_type_args (p.mod_reg, &id, &(app_res.1));
   let arg: IrTerm 'm = app_res.2;
 
   match id.data {
@@ -282,15 +283,15 @@ pub fn print_app_term_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> 
             let arity: i64 = decl_arity (&d);
             let tn: i64 = types.size ();
             if tn >= arity {
-              let type_args: stl::vector (IrType 'm) = stl::vector::mk [IrType 'm] ();
-              let method_args: stl::vector (IrType 'm) = stl::vector::mk [IrType 'm] ();
+              let type_args: Vec 'm (IrType 'm) = Vec::mk ['m, IrType 'm] p.mod_reg;
+              let method_args: Vec 'm (IrType 'm) = Vec::mk ['m, IrType 'm] p.mod_reg;
               let ti: i64 = 0;
               for ti < arity {
-                type_args.push_back (types.get ti);
+                type_args.push (types.get ti);
                 ti <- ti + 1;
               }
               for ti < tn {
-                method_args.push_back (types.get ti);
+                method_args.push (types.get ti);
                 ti <- ti + 1;
               }
               let mapped_type: stl::string = inherent_cpp_name (&trait_name);
@@ -392,14 +393,19 @@ fn is_pure_lvalue_path ['m: Region](term: &IrTerm 'm) -> bool {
   match term.data {
     var_t _ => true,
     projection pr => is_pure_lvalue_path ['m] (pr.term.as_raw ()),
-    app_term _ => {
-      let app_res: (IrTerm 'm, stl::vector (IrType 'm), IrTerm 'm) = term.app_args ();
-      let id: IrTerm 'm = app_res.0;
-      match id.data {
+    app_term at => {
+      let cur: IrTerm 'm = *(at.fun.as_raw ());
+      let peeling: bool = true;
+      for peeling {
+        match cur.data {
+          app_type ta => { cur <- *(ta.fun.as_raw ()); },
+          _ => { peeling <- false; }
+        }
+      }
+      match cur.data {
         var_t vname => {
           if vname.view () == "Ptr::get" {
-            let arg: IrTerm 'm = app_res.2;
-            return is_pure_lvalue_path (&arg);
+            return is_pure_lvalue_path ['m] (at.arg.as_raw ());
           }
           false
         },
@@ -603,9 +609,9 @@ pub fn print_projection_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -
 }
 
 pub fn print_lambda_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
-  let fn_res: (stl::vector (TypeParam 'm (IrType 'm)), stl::vector (FunctionArg 'm), IrTerm 'm) = term.to_function ();
-  let tvars: stl::vector (TypeParam 'm (IrType 'm)) = fn_res.0;
-  let args: stl::vector (FunctionArg 'm) = fn_res.1;
+  let fn_res: (Vec 'm (TypeParam 'm (IrType 'm)), Vec 'm (FunctionArg 'm), IrTerm 'm) = term.to_function p.mod_reg;
+  let tvars: Vec 'm (TypeParam 'm (IrType 'm)) = fn_res.0;
+  let args: Vec 'm (FunctionArg 'm) = fn_res.1;
   let body: IrTerm 'm = fn_res.2;
 
   p.write "[&]";
@@ -779,7 +785,7 @@ pub fn print_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
                         if idx >= 0 && idx < tags.size () {
                           let tag: NamedType 'm (IrType 'm) = tags.get idx;
                           tag_type <- *(tag.typ.as_raw ());
-                          let vargs: stl::vector (IrType 'm) = inj.variant_type.app_args ();
+                          let vargs: Vec 'm (IrType 'm) = inj.variant_type.app_args p.mod_reg;
                           let pn: i64 = vparams.size ();
                           let an: i64 = vargs.size ();
                           let pi: i64 = 0;

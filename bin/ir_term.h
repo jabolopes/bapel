@@ -13,16 +13,34 @@ inline bool is_wildcard_arm(const MatchArm& arm) {
 }
 
 inline std::pair<IrTerm, std::vector<IrType>> term_app_types(const IrTerm& term) {
-  auto res = ::inherents::IrTerm::app_types(const_cast<IrTerm*>(&term));
-  return {std::move(std::get<0>(res)), std::move(std::get<1>(res))};
+  auto res = ::inherents::IrTerm::app_types(const_cast<IrTerm*>(&term), bapel::global_ctx().region);
+  auto& v = std::get<1>(res);
+  std::vector<IrType> out;
+  out.reserve(static_cast<size_t>(v.size()));
+  for (int64_t i = 0; i < v.size(); ++i) out.push_back(v.at(i));
+  return {std::move(std::get<0>(res)), std::move(out)};
 }
 
 inline std::tuple<IrTerm, std::vector<IrType>, IrTerm> term_app_args(const IrTerm& term) {
-  return ::inherents::IrTerm::app_args(const_cast<IrTerm*>(&term));
+  auto res = ::inherents::IrTerm::app_args(const_cast<IrTerm*>(&term), bapel::global_ctx().region);
+  auto& v = std::get<1>(res);
+  std::vector<IrType> out;
+  out.reserve(static_cast<size_t>(v.size()));
+  for (int64_t i = 0; i < v.size(); ++i) out.push_back(v.at(i));
+  return {std::move(std::get<0>(res)), std::move(out), std::move(std::get<2>(res))};
 }
 
 inline std::tuple<std::vector<TypeParam>, std::vector<FunctionArg>, IrTerm> term_to_function(const IrTerm& term) {
-  return ::inherents::IrTerm::to_function(const_cast<IrTerm*>(&term));
+  auto res = ::inherents::IrTerm::to_function(const_cast<IrTerm*>(&term), bapel::global_ctx().region);
+  auto& tps = std::get<0>(res);
+  auto& args = std::get<1>(res);
+  std::vector<TypeParam> out_tps;
+  out_tps.reserve(static_cast<size_t>(tps.size()));
+  for (int64_t i = 0; i < tps.size(); ++i) out_tps.push_back(tps.at(i));
+  std::vector<FunctionArg> out_args;
+  out_args.reserve(static_cast<size_t>(args.size()));
+  for (int64_t i = 0; i < args.size(); ++i) out_args.push_back(args.at(i));
+  return {std::move(out_tps), std::move(out_args), std::move(std::get<2>(res))};
 }
 
 inline std::string term_to_string(const IrTerm& term) {

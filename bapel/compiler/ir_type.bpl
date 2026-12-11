@@ -176,14 +176,14 @@ impl ['m: Region] IrType 'm {
     }
   }
 
-  fn app_args(self: &Self) -> stl::vector (IrType 'm) {
+  fn app_args(self: &Self, reg: RegionHandle 'm) -> Vec 'm (IrType 'm) {
     match self.data {
       app_t a => {
-        let args: stl::vector (IrType 'm) = IrType::app_args ['m] (a.fun.as_raw ());
-        args.push_back (*(a.arg.as_raw ()));
+        let args: Vec 'm (IrType 'm) = IrType::app_args ['m] (a.fun.as_raw (), reg);
+        args.push (*(a.arg.as_raw ()));
         args
       },
-      _ => stl::vector::mk [IrType 'm] ()
+      _ => Vec::mk ['m, IrType 'm] reg
     }
   }
 
@@ -217,14 +217,14 @@ impl ['m: Region] IrType 'm {
     out
   }
 
-  fn forall_type_params(self: &Self) -> stl::vector (TypeParam 'm (IrType 'm)) {
-    let out: stl::vector (TypeParam 'm (IrType 'm)) = stl::vector::mk [TypeParam 'm (IrType 'm)] ();
+  fn forall_type_params(self: &Self, reg: RegionHandle 'm) -> Vec 'm (TypeParam 'm (IrType 'm)) {
+    let out: Vec 'm (TypeParam 'm (IrType 'm)) = Vec::mk ['m, TypeParam 'm (IrType 'm)] reg;
     let cur: IrType 'm = *self;
     let running: bool = true;
     for running {
       match cur.data {
         forall_t fa => {
-          out.push_back fa.param;
+          out.push fa.param;
           let next: IrType 'm = *(fa.body.as_raw ());
           cur <- next;
         },
@@ -722,21 +722,27 @@ pub fn ir_type_to_string ['m: Region](t: &IrType 'm) -> stl::string {
     },
     forall_t _ => {
       let s: stl::string = stl::string::from_view "forall [";
-      let tps: stl::vector (TypeParam 'm (IrType 'm)) = IrType::forall_type_params t;
-      let n: i64 = tps.size ();
-      let i: i64 = 0;
-      for i < n {
-        if i > 0 {
-          s.append ", ";
+      let cur: IrType 'm = *t;
+      let first: bool = true;
+      let running: bool = true;
+      for running {
+        match cur.data {
+          forall_t fa => {
+            if !first {
+              s.append ", ";
+            }
+            first <- false;
+            let tps_str: stl::string = ir_type_param_to_string (&fa.param);
+            s.append (tps_str.view ());
+            cur <- *(fa.body.as_raw ());
+          },
+          _ => {
+            running <- false;
+          }
         }
-        let tp: TypeParam 'm (IrType 'm) = tps.get i;
-        let tps_str: stl::string = ir_type_param_to_string (&tp);
-        s.append (tps_str.view ());
-        i <- i + 1;
       }
       s.append "] ";
-      let body: IrType 'm = IrType::forall_body t;
-      let bs: stl::string = ir_type_to_string ['m] (&body);
+      let bs: stl::string = ir_type_to_string ['m] (&cur);
       s.append (bs.view ());
       s
     },

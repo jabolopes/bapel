@@ -181,8 +181,8 @@ fn try_print_generic_struct_in_list ['m: Region](
 fn filter_non_region_type_app_args ['m: Region](
   p: &CppPrinter 'm,
   fun_bn: &stl::string,
-  args: &stl::vector (IrType 'm)
-) -> stl::vector (IrType 'm) {
+  args: &Vec 'm (IrType 'm)
+) -> Vec 'm (IrType 'm) {
   let n: i64 = args.size ();
   if fun_bn.empty () || n == 0 {
     return *args;
@@ -192,7 +192,7 @@ fn filter_non_region_type_app_args ['m: Region](
     return *args;
   }
   let d: IrDecl 'm = opt_d.get_value ();
-  let out: stl::vector (IrType 'm) = stl::vector::mk [IrType 'm] ();
+  let out: Vec 'm (IrType 'm) = Vec::mk ['m, IrType 'm] p.mod_reg;
   match d.data {
     alias_decl ad => {
       let cur: IrType 'm = ad.typ;
@@ -207,7 +207,8 @@ fn filter_non_region_type_app_args ['m: Region](
           _ => false
         };
         if !is_reg {
-          out.push_back (args.get i);
+          out.push (args.get i);
+          ()
         }
         i <- i + 1;
       }
@@ -227,7 +228,8 @@ fn filter_non_region_type_app_args ['m: Region](
           _ => false
         };
         if !is_reg {
-          out.push_back (args.get i);
+          out.push (args.get i);
+          ()
         }
         i <- i + 1;
       }
@@ -246,7 +248,7 @@ pub fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
   match typ.data {
     app_t _ => {
       let fun: IrType 'm = typ.app_fun ();
-      let args: stl::vector (IrType 'm) = typ.app_args ();
+      let args: Vec 'm (IrType 'm) = typ.app_args p.mod_reg;
       let fun_bn: stl::string = fun.base_name ();
       if fun_bn.view () == "RegionHandle" && args.size () == 1 {
         p.write "bapel::Region*";
@@ -265,7 +267,7 @@ pub fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
         return ();
       }
       print_type (p, &fun);
-      let filtered: stl::vector (IrType 'm) = filter_non_region_type_app_args (p, &fun_bn, &args);
+      let filtered: Vec 'm (IrType 'm) = filter_non_region_type_app_args (p, &fun_bn, &args);
       let n: i64 = filtered.size ();
       if n > 0 {
         let old_pos: Position = p.position;
@@ -493,7 +495,7 @@ pub fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
 
 pub fn sfinae_constraint ['m: Region](p: &CppPrinter 'm, vk_var: &stl::string, bound: &IrType 'm) -> stl::string {
   let trait_name: stl::string = bound.base_name ();
-  let args: stl::vector (IrType 'm) = bound.app_args ();
+  let args: Vec 'm (IrType 'm) = bound.app_args p.mod_reg;
   let cpp_name: stl::string = stl::string::from_view "::";
   let tname: stl::string = trait_cpp_name (&trait_name);
   cpp_name.append (tname.view ());
@@ -516,21 +518,6 @@ pub fn sfinae_constraint ['m: Region](p: &CppPrinter 'm, vk_var: &stl::string, b
   }
   out.append ">) > 0)";
   out
-}
-
-pub fn print_template_params_stl ['m: Region](
-  p: &CppPrinter 'm,
-  tvars: &stl::vector (TypeParam 'm (IrType 'm)),
-  is_definition: bool
-) -> () {
-  let v: Vec 'm (TypeParam 'm (IrType 'm)) = Vec::mk ['m, TypeParam 'm (IrType 'm)] p.mod_reg;
-  let n: i64 = tvars.size ();
-  let i: i64 = 0;
-  for i < n {
-    v.push (tvars.get i);
-    i <- i + 1;
-  }
-  print_template_params (p, &v, is_definition)
 }
 
 pub fn print_template_params ['m: Region](

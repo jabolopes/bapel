@@ -7,11 +7,11 @@ imports {
   bapel.compiler.ir
 }
 
-fn collect_region_vars ['m: Region](typ: &IrType 'm, out: &Set 'm stl::string) -> () {
+fn collect_region_vars ['m: Region](mod_reg: RegionHandle 'm, typ: &IrType 'm, out: &Set 'm stl::string) -> () {
   match typ.data {
     app_t a => {
       let fun: IrType 'm = typ.app_fun ();
-      let args: stl::vector (IrType 'm) = typ.app_args ();
+      let args: Vec 'm (IrType 'm) = typ.app_args mod_reg;
       let bn: stl::string = fun.base_name ();
       if (bn.view () == "RegionPtr" || bn.view () == "RegionMutPtr" || bn.view () == "RegionHandle") && args.size () >= 1 {
         let r0: IrType 'm = args.get 0;
@@ -20,23 +20,23 @@ fn collect_region_vars ['m: Region](typ: &IrType 'm, out: &Set 'm stl::string) -
           _ => ()
         }
       }
-      collect_region_vars ['m] (a.fun.as_raw (), out);
-      collect_region_vars ['m] (a.arg.as_raw (), out);
+      collect_region_vars ['m] (mod_reg,a.fun.as_raw (), out);
+      collect_region_vars ['m] (mod_reg,a.arg.as_raw (), out);
     },
-    array_t arr => collect_region_vars ['m] (arr.elem.as_raw (), out),
+    array_t arr => collect_region_vars ['m] (mod_reg,arr.elem.as_raw (), out),
     fun_t f => {
-      collect_region_vars ['m] (f.arg.as_raw (), out);
-      collect_region_vars ['m] (f.ret.as_raw (), out);
+      collect_region_vars ['m] (mod_reg,f.arg.as_raw (), out);
+      collect_region_vars ['m] (mod_reg,f.ret.as_raw (), out);
     },
-    forall_t fa => collect_region_vars ['m] (fa.body.as_raw (), out),
-    lambda_t l => collect_region_vars ['m] (l.body.as_raw (), out),
-    mu_t m => collect_region_vars ['m] (m.body.as_raw (), out),
+    forall_t fa => collect_region_vars ['m] (mod_reg,fa.body.as_raw (), out),
+    lambda_t l => collect_region_vars ['m] (mod_reg,l.body.as_raw (), out),
+    mu_t m => collect_region_vars ['m] (mod_reg,m.body.as_raw (), out),
     struct_t fields => {
       let n: i64 = fields.size ();
       let i: i64 = 0;
       for i < n {
         let f: NamedType 'm (IrType 'm) = fields.get i;
-        collect_region_vars ['m] (f.typ.as_raw (), out);
+        collect_region_vars ['m] (mod_reg,f.typ.as_raw (), out);
         i <- i + 1;
       }
     },
@@ -45,7 +45,7 @@ fn collect_region_vars ['m: Region](typ: &IrType 'm, out: &Set 'm stl::string) -
       let i: i64 = 0;
       for i < n {
         let e: IrType 'm = elems.get i;
-        collect_region_vars ['m] (&e, out);
+        collect_region_vars ['m] (mod_reg,&e, out);
         i <- i + 1;
       }
     },
@@ -54,7 +54,7 @@ fn collect_region_vars ['m: Region](typ: &IrType 'm, out: &Set 'm stl::string) -
       let i: i64 = 0;
       for i < n {
         let tag: NamedType 'm (IrType 'm) = tags.get i;
-        collect_region_vars ['m] (tag.typ.as_raw (), out);
+        collect_region_vars ['m] (mod_reg,tag.typ.as_raw (), out);
         i <- i + 1;
       }
     },
@@ -75,7 +75,7 @@ pub fn gen_name_type(
   let free_vars: Vec 'm stl::string = free_set.values ();
   free_vars.sort ();
   let reg_vars: Set 'm stl::string = Set::mk ['m, stl::string] mod_reg;
-  collect_region_vars ['m] (&typ, &reg_vars);
+  collect_region_vars ['m] (mod_reg,&typ, &reg_vars);
 
   let decl_type: IrType 'm = typ;
   let decl_kind: IrKind 'm = IrKind::new_type ();
