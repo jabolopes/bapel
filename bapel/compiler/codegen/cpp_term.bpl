@@ -652,7 +652,8 @@ pub fn print_lambda_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> ()
       let a: FunctionArg 'm = args.get ai;
       print_type (p, &(a.typ));
       p.write " ";
-      let cid: stl::string = p.to_id (&(a.id));
+      let aid_s: stl::string = stl::string::from_view (a.id.view ());
+      let cid: stl::string = p.to_id (&aid_s);
       p.write_str (&cid);
       ai <- ai + 1;
     }

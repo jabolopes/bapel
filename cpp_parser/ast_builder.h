@@ -386,7 +386,7 @@ public:
   antlrcpp::Any visitArg(bapelParser::ArgContext *ctx) override {
     std::string id_text = ctx->IDENTIFIER()->getText();
     ir::IrType typ = ctx->type_()->accept(this).as<ir::IrType>();
-    return ir::FunctionArg{std::move(id_text), std::move(typ)};
+    return ir::FunctionArg{bapel::global_ctx().region->copy_string(id_text), std::move(typ)};
   }
 
   antlrcpp::Any visitDecl(bapelParser::DeclContext *ctx) override {

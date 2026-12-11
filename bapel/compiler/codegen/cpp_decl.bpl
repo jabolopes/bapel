@@ -403,7 +403,7 @@ pub fn print_function_signature ['m: Region](p: &CppPrinter 'm, f: &IrFunction '
     let a: FunctionArg 'm = args.get i;
     print_type (p, &(a.typ));
     p.write " ";
-    p.write_str (&(a.id));
+    p.write (a.id.view ());
     i <- i + 1;
   }
   p.write ");\n";
@@ -479,7 +479,7 @@ pub fn print_function_full ['m: Region](p: &CppPrinter 'm, f: &IrFunction 'm) ->
     let a: FunctionArg 'm = args.get i;
     print_type (p, &(a.typ));
     p.write " ";
-    p.write_str (&(a.id));
+    p.write (a.id.view ());
     i <- i + 1;
   }
   p.write ")\n";
@@ -511,7 +511,7 @@ fn print_impl_methods ['m: Region](p: &CppPrinter 'm, methods: &Vec 'm (IrFuncti
       let a: FunctionArg 'm = margs.get ai;
       print_type (p, &(a.typ));
       p.write " ";
-      p.write_str (&(a.id));
+      p.write (a.id.view ());
       ai <- ai + 1;
     }
     p.write ") ";

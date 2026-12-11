@@ -209,7 +209,7 @@ pub fn comp_synthesize_variant_constructors ['m: Region](mod_reg: RegionHandle '
                       let vname: stl::string = stl::string::from_view "v";
                       let idx_s: stl::string = i64_to_string ei;
                       vname.append (idx_s.view ());
-                      args.push (struct { id = vname, typ = elems.get ei });
+                      args.push (struct { id = String::from_view (mod_reg, vname.view ()), typ = elems.get ei });
                       tuple_vars.push (IrTerm::new_var vname);
                       ei <- ei + 1;
                     }
@@ -217,7 +217,7 @@ pub fn comp_synthesize_variant_constructors ['m: Region](mod_reg: RegionHandle '
                   },
                   _ => {
                     let val_name: stl::string = stl::string::from_view "val";
-                    args.push (struct { id = val_name, typ = tag_typ });
+                    args.push (struct { id = String::from_view (mod_reg, "val"), typ = tag_typ });
                     IrTerm::new_var val_name
                   }
                 };
@@ -357,12 +357,12 @@ pub fn comp_synthesize_query_variant_constructors ['m: Region](mod_reg: RegionHa
                         let vname: stl::string = stl::string::from_view "v";
                         let idx_s: stl::string = i64_to_string ei;
                         vname.append (idx_s.view ());
-                        args.push (struct { id = vname, typ = elems.get ei });
+                        args.push (struct { id = String::from_view (mod_reg, vname.view ()), typ = elems.get ei });
                         ei <- ei + 1;
                       }
                     },
                     _ => {
-                      args.push (struct { id = stl::string::from_view "val", typ = tag_typ });
+                      args.push (struct { id = String::from_view (mod_reg, "val"), typ = tag_typ });
                       ()
                     }
                   }

@@ -445,7 +445,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
     let ai: i64 = 0;
     for ai < an {
       let a: FunctionArg 'm = args.get ai;
-      c <- c.add_bind_unchecked (Binding::new_term_def (a.id, a.typ));
+      c <- c.add_bind_unchecked (Binding::new_term_def (stl::string::from_view (a.id.view ()), a.typ));
       ai <- ai + 1;
     }
     c

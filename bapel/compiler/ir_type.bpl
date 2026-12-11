@@ -58,7 +58,7 @@ pub type IrType ['m: Region] = struct {
 }
 
 pub type FunctionArg ['m: Region] = struct {
-  id: stl::string,
+  id: String 'm,
   typ: IrType 'm
 }
 
