@@ -72,14 +72,7 @@ pub fn gen_name_type(
   let bound: stl::vector stl::string = stl::vector::mk [stl::string] ();
   let free_set: Set 'm stl::string = Set::mk ['m, stl::string] mod_reg;
   typ.collect_free_vars (&bound, &free_set);
-  let raw_free_vars: Vec 'm stl::string = free_set.values ();
-  let free_vars: stl::vector stl::string = stl::vector::mk [stl::string] ();
-  let fn_len: i64 = raw_free_vars.size ();
-  let fvi: i64 = 0;
-  for fvi < fn_len {
-    free_vars.push_back (raw_free_vars.get fvi);
-    fvi <- fvi + 1;
-  }
+  let free_vars: Vec 'm stl::string = free_set.values ();
   free_vars.sort ();
   let reg_vars: Set 'm stl::string = Set::mk ['m, stl::string] mod_reg;
   collect_region_vars ['m] (&typ, &reg_vars);
@@ -258,15 +251,15 @@ pub fn record_anonymous_types_in_alias(
 ) -> IrDecl 'm {
   match d.data {
     alias_decl ad => {
-      let lambda_vars: stl::vector stl::string = stl::vector::mk [stl::string] ();
-      let lambda_kinds: stl::vector (IrKind 'm) = stl::vector::mk [IrKind 'm] ();
+      let lambda_vars: Vec 'm stl::string = Vec::mk ['m, stl::string] mod_reg;
+      let lambda_kinds: Vec 'm (IrKind 'm) = Vec::mk ['m, IrKind 'm] mod_reg;
       let cur: IrType 'm = ad.typ;
       let peeling: bool = true;
       for peeling {
         match cur.data {
           lambda_t l => {
-            lambda_vars.push_back l.var;
-            lambda_kinds.push_back l.kind;
+            lambda_vars.push l.var;
+            lambda_kinds.push l.kind;
             cur <- *(l.body.as_raw ());
           },
           _ => {
@@ -358,8 +351,8 @@ pub fn topo_sort_alias_decls(decls: &stl::vector (IrDecl 'm)) -> stl::vector (Ir
   let n: i64 = decls.size ();
   let nodes_by_name: Map 'm stl::string i64 = Map::mk ['m, stl::string, i64] mod_reg;
   let decl_refs: Vec 'm (Set 'm stl::string) = Vec::mk ['m, Set 'm stl::string] mod_reg;
-  let adj: stl::vector (stl::vector i64) = stl::vector::mk [stl::vector i64] ();
-  let in_degree: stl::vector i64 = stl::vector::mk [i64] ();
+  let adj: Vec 'm (Vec 'm i64) = Vec::mk ['m, Vec 'm i64] mod_reg;
+  let in_degree: Vec 'm i64 = Vec::mk ['m, i64] mod_reg;
 
   let i: i64 = 0;
   for i < n {
@@ -376,8 +369,8 @@ pub fn topo_sort_alias_decls(decls: &stl::vector (IrDecl 'm)) -> stl::vector (Ir
       }
     }
     decl_refs.push refs;
-    adj.push_back (stl::vector::mk [i64] ());
-    in_degree.push_back 0;
+    adj.push (Vec::mk ['m, i64] mod_reg);
+    in_degree.push 0;
     i <- i + 1;
   }
 
@@ -415,10 +408,9 @@ pub fn topo_sort_alias_decls(decls: &stl::vector (IrDecl 'm)) -> stl::vector (Ir
                 }
               }
               if !skip {
-                let target_adj: stl::vector i64 = adj.get target_idx;
-                target_adj.push_back j;
-                VectorImpl::set (&adj, target_idx, target_adj);
-                VectorImpl::set (&in_degree, j, in_degree.get j + 1);
+                let target_adj: Vec 'm i64 = adj.get target_idx;
+                target_adj.push j;
+                in_degree.set (j, in_degree.get j + 1);
               }
             }
           }
@@ -430,11 +422,12 @@ pub fn topo_sort_alias_decls(decls: &stl::vector (IrDecl 'm)) -> stl::vector (Ir
     j <- j + 1;
   }
 
-  let zero_queue: stl::vector i64 = stl::vector::mk [i64] ();
+  let zero_queue: Vec 'm i64 = Vec::mk ['m, i64] mod_reg;
   let k: i64 = 0;
   for k < n {
     if in_degree.get k == 0 {
-      zero_queue.push_back k;
+      zero_queue.push k;
+      ()
     }
     k <- k + 1;
   }
@@ -445,18 +438,19 @@ pub fn topo_sort_alias_decls(decls: &stl::vector (IrDecl 'm)) -> stl::vector (Ir
     q_len <- q_len - 1;
     let u: i64 = zero_queue.get q_len;
     sorted.push_back (decls.get u);
-    let neighbors: stl::vector i64 = adj.get u;
+    let neighbors: Vec 'm i64 = adj.get u;
     let nn: i64 = neighbors.size ();
     let ni: i64 = 0;
     for ni < nn {
       let v: i64 = neighbors.get ni;
       let deg: i64 = in_degree.get v - 1;
-      VectorImpl::set (&in_degree, v, deg);
+      in_degree.set (v, deg);
       if deg == 0 {
         if q_len < zero_queue.size () {
-          VectorImpl::set (&zero_queue, q_len, v);
+          zero_queue.set (q_len, v);
         } else {
-          zero_queue.push_back v;
+          zero_queue.push v;
+          ()
         }
         q_len <- q_len + 1;
       }
@@ -657,15 +651,9 @@ pub fn record_anonymous_types_from_module(mod_in: &IrTypedModule 'm) -> IrTypedM
     tii <- tii + 1;
   }
 
-  let anon_keys_raw: Vec 'm stl::string = anonymous_types.keys ();
-  let anon_keys: stl::vector stl::string = stl::vector::mk [stl::string] ();
-  let akn: i64 = anon_keys_raw.size ();
-  let rki: i64 = 0;
-  for rki < akn {
-    anon_keys.push_back (anon_keys_raw.get rki);
-    rki <- rki + 1;
-  }
+  let anon_keys: Vec 'm stl::string = anonymous_types.keys ();
   anon_keys.sort ();
+  let akn: i64 = anon_keys.size ();
   let aki: i64 = 0;
   for aki < akn {
     let k: stl::string = anon_keys.get aki;
