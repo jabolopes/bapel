@@ -76,26 +76,26 @@ pub fn clean_trait_impls ['m: Region](tis: &stl::vector (IrTraitImpl 'm)) -> stl
   out
 }
 
-fn collect_name_types ['m: Region](t: &IrType 'm, out: &stl::map stl::string bool) -> () {
+fn collect_name_types ['m: Region, 'r: Region](t: &IrType 'm, out: &Map 'r stl::string bool) -> () {
   match t.data {
-    name_t name => { out.insert (name, true); },
+    name_t name => { out.insert (name, true); () },
     app_t a => {
-      collect_name_types ['m] (a.fun.as_raw (), out);
-      collect_name_types ['m] (a.arg.as_raw (), out);
+      collect_name_types ['m, 'r] (a.fun.as_raw (), out);
+      collect_name_types ['m, 'r] (a.arg.as_raw (), out);
     },
     fun_t f => {
-      collect_name_types ['m] (f.arg.as_raw (), out);
-      collect_name_types ['m] (f.ret.as_raw (), out);
+      collect_name_types ['m, 'r] (f.arg.as_raw (), out);
+      collect_name_types ['m, 'r] (f.ret.as_raw (), out);
     },
-    forall_t fa => { collect_name_types ['m] (fa.body.as_raw (), out); },
-    lambda_t l => { collect_name_types ['m] (l.body.as_raw (), out); },
-    mu_t m => { collect_name_types ['m] (m.body.as_raw (), out); },
+    forall_t fa => { collect_name_types ['m, 'r] (fa.body.as_raw (), out); },
+    lambda_t l => { collect_name_types ['m, 'r] (l.body.as_raw (), out); },
+    mu_t m => { collect_name_types ['m, 'r] (m.body.as_raw (), out); },
     struct_t fields => {
       let n: i64 = fields.size ();
       let i: i64 = 0;
       for i < n {
         let f: NamedType 'm (IrType 'm) = fields.get i;
-        collect_name_types ['m] (f.typ.as_raw (), out);
+        collect_name_types ['m, 'r] (f.typ.as_raw (), out);
         i <- i + 1;
       }
     },
@@ -104,7 +104,7 @@ fn collect_name_types ['m: Region](t: &IrType 'm, out: &stl::map stl::string boo
       let i: i64 = 0;
       for i < n {
         let e: IrType 'm = elems.get i;
-        collect_name_types ['m] (&e, out);
+        collect_name_types ['m, 'r] (&e, out);
         i <- i + 1;
       }
     },
@@ -113,11 +113,11 @@ fn collect_name_types ['m: Region](t: &IrType 'm, out: &stl::map stl::string boo
       let i: i64 = 0;
       for i < n {
         let tag: NamedType 'm (IrType 'm) = tags.get i;
-        collect_name_types ['m] (tag.typ.as_raw (), out);
+        collect_name_types ['m, 'r] (tag.typ.as_raw (), out);
         i <- i + 1;
       }
     },
-    array_t arr => { collect_name_types ['m] (arr.elem.as_raw (), out); },
+    array_t arr => { collect_name_types ['m, 'r] (arr.elem.as_raw (), out); },
     _ => ()
   }
 }
@@ -148,13 +148,14 @@ fn sort_decls_by_id ['m: Region](decls: &stl::vector (IrDecl 'm)) -> stl::vector
 }
 
 fn topo_sort_alias_decls ['m: Region](decls: &stl::vector (IrDecl 'm)) -> Result (stl::vector (IrDecl 'm)) stl::string {
+  region tmp : Global {
   let n: i64 = decls.size ();
-  let name_to_id: stl::map stl::string i64 = stl::map::mk [stl::string, i64] ();
+  let name_to_id: Map tmp stl::string i64 = Map::mk [tmp, stl::string, i64] tmp;
   let i: i64 = 0;
   for i < n {
     let d: IrDecl 'm = decls.get i;
     match d.data {
-      alias_decl a => { name_to_id.insert (a.id, i); },
+      alias_decl a => { name_to_id.insert (a.id, i); () },
       _ => ()
     }
     i <- i + 1;
@@ -174,9 +175,9 @@ fn topo_sort_alias_decls ['m: Region](decls: &stl::vector (IrDecl 'm)) -> Result
     let d: IrDecl 'm = decls.get i2;
     match d.data {
       alias_decl a => {
-        let names: stl::map stl::string bool = stl::map::mk [stl::string, bool] ();
-        collect_name_types ['m] (&(a.typ), &names);
-        let keys: stl::vector stl::string = names.keys ();
+        let names: Map tmp stl::string bool = Map::mk [tmp, stl::string, bool] tmp;
+        collect_name_types ['m, tmp] (&(a.typ), &names);
+        let keys: Vec tmp stl::string = names.keys ();
         let kn: i64 = keys.size ();
         let ki: i64 = 0;
         for ki < kn {
@@ -231,6 +232,7 @@ fn topo_sort_alias_decls ['m: Region](decls: &stl::vector (IrDecl 'm)) -> Result
     return Result::err [stl::vector (IrDecl 'm), stl::string] (stl::string::from_view "cyclic dependency between type declarations");
   }
   Result::ok [stl::vector (IrDecl 'm), stl::string] sorted
+  }
 }
 
 fn topo_sort_decls_res ['m: Region](decls: &stl::vector (IrDecl 'm)) -> Result (stl::vector (IrDecl 'm)) stl::string {

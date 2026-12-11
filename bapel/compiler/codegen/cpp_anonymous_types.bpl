@@ -66,7 +66,7 @@ scope ['m: Region](mod_reg: RegionHandle 'm) {
 pub fn gen_name_type(
   typ: IrType 'm,
   export_flag: bool,
-  anonymous_types: &stl::map stl::string (AnonymousType 'm),
+  anonymous_types: &Map 'm stl::string (AnonymousType 'm),
   outer_reg_vars: &stl::set stl::string
 ) -> IrType 'm {
   let bound: stl::vector stl::string = stl::vector::mk [stl::string] ();
@@ -106,6 +106,7 @@ pub fn gen_name_type(
         name_type = cur.name_type,
         alias_decl = updated_decl
       });
+      ()
     }
   } else {
     let new_decl: IrDecl 'm = IrDecl::new_alias (name, decl_kind, decl_type, export_flag);
@@ -113,6 +114,7 @@ pub fn gen_name_type(
       name_type = IrType::new_name name,
       alias_decl = new_decl
     });
+    ()
   }
 
   let ref_t: IrType 'm = IrType::new_name name;
@@ -128,7 +130,7 @@ pub fn gen_name_type(
 fn map_type_for_anonym(
   typ: &IrType 'm,
   export_flag: bool,
-  anonymous_types: &stl::map stl::string (AnonymousType 'm),
+  anonymous_types: &Map 'm stl::string (AnonymousType 'm),
   mu_subst: &Map 'm stl::string (IrType 'm),
   reg_vars: &stl::set stl::string
 ) -> IrType 'm {
@@ -216,7 +218,7 @@ fn map_type_for_anonym(
 
 pub fn record_anonymous_types(typ: &IrType 'm,
   export_flag: bool,
-  anonymous_types: &stl::map stl::string (AnonymousType 'm),
+  anonymous_types: &Map 'm stl::string (AnonymousType 'm),
   mu_subst: &Map 'm stl::string (IrType 'm),
   reg_vars: &stl::set stl::string
 ) -> IrType 'm {
@@ -244,7 +246,7 @@ pub fn record_anonymous_types(typ: &IrType 'm,
 
 pub fn record_anonymous_types_in_alias(
   d: &IrDecl 'm,
-  anonymous_types: &stl::map stl::string (AnonymousType 'm)
+  anonymous_types: &Map 'm stl::string (AnonymousType 'm)
 ) -> IrDecl 'm {
   match d.data {
     alias_decl ad => {
@@ -507,7 +509,7 @@ pub fn topo_sort_decls(decls: &stl::vector (IrDecl 'm)) -> stl::vector (IrDecl '
 
 fn rewrite_decl_for_anonym(
   d: &IrDecl 'm,
-  anonymous_types: &stl::map stl::string (AnonymousType 'm),
+  anonymous_types: &Map 'm stl::string (AnonymousType 'm),
   empty_mu: &Map 'm stl::string (IrType 'm)
 ) -> IrDecl 'm {
   match d.data {
@@ -556,7 +558,7 @@ fn rewrite_decl_for_anonym(
 }
 
 pub fn record_anonymous_types_from_module(mod_in: &IrTypedModule 'm) -> IrTypedModule 'm {
-  let anonymous_types: stl::map stl::string (AnonymousType 'm) = stl::map::mk [stl::string, AnonymousType 'm] ();
+  let anonymous_types: Map 'm stl::string (AnonymousType 'm) = Map::mk ['m, stl::string, AnonymousType 'm] mod_reg;
   let empty_mu: Map 'm stl::string (IrType 'm) = Map::mk ['m, stl::string, IrType 'm] mod_reg;
 
   let new_decls: stl::vector (IrDecl 'm) = stl::vector::mk [IrDecl 'm] ();
@@ -647,8 +649,15 @@ pub fn record_anonymous_types_from_module(mod_in: &IrTypedModule 'm) -> IrTypedM
     tii <- tii + 1;
   }
 
-  let anon_keys: stl::vector stl::string = anonymous_types.keys ();
-  let akn: i64 = anon_keys.size ();
+  let anon_keys_raw: Vec 'm stl::string = anonymous_types.keys ();
+  let anon_keys: stl::vector stl::string = stl::vector::mk [stl::string] ();
+  let akn: i64 = anon_keys_raw.size ();
+  let rki: i64 = 0;
+  for rki < akn {
+    anon_keys.push_back (anon_keys_raw.get rki);
+    rki <- rki + 1;
+  }
+  anon_keys.sort ();
   let aki: i64 = 0;
   for aki < akn {
     let k: stl::string = anon_keys.get aki;

@@ -8,57 +8,63 @@ imports {
 }
 
 pub fn filter_exported_decls ['m: Region](decls: &stl::vector (IrDecl 'm)) -> stl::vector (IrDecl 'm) {
-  let exported_types: stl::map stl::string bool = stl::map::mk [stl::string, bool] ();
-  exported_types.insert (stl::string::from_view "Ptr", true);
-  exported_types.insert (stl::string::from_view "StringView", true);
-
-  let n: i64 = decls.size ();
-  let i: i64 = 0;
-  for i < n {
-    let d: IrDecl 'm = decls.get i;
-    if d.export_flag {
-      match d.data {
-        name_decl _ => { exported_types.insert (d.id (), true); },
-        alias_decl _ => { exported_types.insert (d.id (), true); },
-        _ => ()
-      }
-    }
-    i <- i + 1;
-  }
-
   let out: stl::vector (IrDecl 'm) = stl::vector::mk [IrDecl 'm] ();
-  let j: i64 = 0;
-  for j < n {
-    let d: IrDecl 'm = decls.get j;
-    let keep: bool = match d.data {
-      impl_decl im => {
-        let head_name: stl::string = im.type_name.base_name ();
-        !(head_name.empty ()) && exported_types.contains (&head_name)
-      },
-      _ => d.export_flag
-    };
-    if keep {
-      out.push_back d;
+  region tmp : Global {
+    let exported_types: Map tmp stl::string bool = Map::mk [tmp, stl::string, bool] tmp;
+    exported_types.insert (stl::string::from_view "Ptr", true);
+    exported_types.insert (stl::string::from_view "StringView", true);
+
+    let n: i64 = decls.size ();
+    let i: i64 = 0;
+    for i < n {
+      let d: IrDecl 'm = decls.get i;
+      if d.export_flag {
+        match d.data {
+          name_decl _ => { exported_types.insert (d.id (), true); () },
+          alias_decl _ => { exported_types.insert (d.id (), true); () },
+          _ => ()
+        }
+      }
+      i <- i + 1;
     }
-    j <- j + 1;
-  }
+
+    let j: i64 = 0;
+    for j < n {
+      let d: IrDecl 'm = decls.get j;
+      let keep: bool = match d.data {
+        impl_decl im => {
+          let head_name: stl::string = im.type_name.base_name ();
+          !(head_name.empty ()) && exported_types.contains (&head_name)
+        },
+        _ => d.export_flag
+      };
+      if keep {
+        out.push_back d;
+      }
+      j <- j + 1;
+    }
+    ()
+  };
   out
 }
 
 pub fn clean_imports(imps: &stl::vector IrImport) -> stl::vector IrImport {
   let out: stl::vector IrImport = stl::vector::mk [IrImport] ();
-  let seen: stl::map stl::string bool = stl::map::mk [stl::string, bool] ();
-  let n: i64 = imps.size ();
-  let i: i64 = 0;
-  for i < n {
-    let imp: IrImport = imps.get i;
-    let norm: stl::string = imp.module_id.to_filename ();
-    if !(seen.contains (&norm)) {
-      seen.insert (norm, true);
-      out.push_back imp;
+  region tmp : Global {
+    let seen: Map tmp stl::string bool = Map::mk [tmp, stl::string, bool] tmp;
+    let n: i64 = imps.size ();
+    let i: i64 = 0;
+    for i < n {
+      let imp: IrImport = imps.get i;
+      let norm: stl::string = imp.module_id.to_filename ();
+      if !(seen.contains (&norm)) {
+        seen.insert (norm, true);
+        out.push_back imp;
+      }
+      i <- i + 1;
     }
-    i <- i + 1;
-  }
+    ()
+  };
   out
 }
 

@@ -179,7 +179,7 @@ fn check_trait_impl_in_ctx(
   }
   let tr: TraitBindData 'm = opt_tr.get_value ();
 
-  let impl_by_name: stl::map stl::string i64 = stl::map::mk [stl::string, i64] ();
+  let impl_by_name: Map 'r stl::string i64 = Map::mk ['r, stl::string, i64] ctx.reg;
   let mn: i64 = ti.methods.size ();
   let mi: i64 = 0;
   for mi < mn {
