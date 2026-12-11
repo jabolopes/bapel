@@ -29,45 +29,42 @@ pub fn clean_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl
   out
 }
 
-fn trait_impl_key ['m: Region](ti: &IrTraitImpl 'm) -> stl::string {
-  let s: stl::string = stl::string::from_view "";
+fn trait_impl_key ['m: Region, 'r: Region](reg: RegionHandle 'r, ti: &IrTraitImpl 'm) -> String 'r {
+  let sb: StringBuilder 'r = StringBuilder::mk reg;
   match ti.case_val {
     inherent_impl _ => {
-      s.append "inherent:";
-      let tn: stl::string = ti.type_name.to_string ();
-      s.append (tn.view ());
+      sb.append "inherent:";
+      ir_type_write ['m, 'r] (&sb, &ti.type_name);
     },
     trait_impl _ => {
-      s.append "trait:";
-      let tt: stl::string = ti.trait_type.to_string ();
-      let tn: stl::string = ti.type_name.to_string ();
-      s.append (tt.view ());
-      s.append ":";
-      s.append (tn.view ());
+      sb.append "trait:";
+      ir_type_write ['m, 'r] (&sb, &ti.trait_type);
+      sb.append ":";
+      ir_type_write ['m, 'r] (&sb, &ti.type_name);
     }
   }
   let n: i64 = ti.methods.size ();
   let i: i64 = 0;
   for i < n {
     let m: IrFunction 'm = ti.methods.get i;
-    s.append ":";
-    s.append (m.id.view ());
+    sb.append ":";
+    sb.append (m.id.view ());
     i <- i + 1;
   }
-  s
+  sb.freeze ()
 }
 
 pub fn clean_trait_impls ['m: Region](mod_reg: RegionHandle 'm, tis: &Vec 'm (IrTraitImpl 'm)) -> Vec 'm (IrTraitImpl 'm) {
   let out: Vec 'm (IrTraitImpl 'm) = Vec::mk ['m, IrTraitImpl 'm] mod_reg;
   region tmp : Global {
-    let seen: Map tmp stl::string bool = Map::mk [tmp, stl::string, bool] tmp;
+    let seen: Set tmp (String tmp) = Set::mk [tmp, String tmp] tmp;
     let n: i64 = tis.size ();
     let i: i64 = 0;
     for i < n {
       let ti: IrTraitImpl 'm = tis.get i;
-      let key: stl::string = trait_impl_key (&ti);
-      if !(seen.contains (&key)) {
-        seen.insert (key, true);
+      let key: String tmp = trait_impl_key ['m, tmp] (tmp, &ti);
+      if !(seen.contains &key) {
+        seen.insert key;
         out.push ti;
         ()
       }

@@ -127,24 +127,25 @@ pub fn prepare_file_decls ['m: Region](mod_reg: RegionHandle 'm, f: &IrFile 'm) 
   (Optional::none [stl::string] (), out_f)
 }
 
-fn replace_all(src: &stl::string, from: StringView, to: StringView) -> stl::string {
-  let res: stl::string = *src;
-  let from_s: stl::string = stl::string::from_view from;
-  let to_s: stl::string = stl::string::from_view to;
-  let from_len: i64 = from_s.size ();
-  let to_len: i64 = to_s.size ();
+fn replace_all ['r: Region](reg: RegionHandle 'r, src: String 'r, from: StringView, to: StringView) -> String 'r {
+  let sb: StringBuilder 'r = StringBuilder::mk reg;
+  let from_len: i64 = from.size ();
+  let slen: i64 = src.size ();
   let pos: i64 = 0;
-  let done: bool = false;
-  for !done {
-    let idx: i64 = res.find (&from_s, pos);
+  for pos < slen {
+    let idx: i64 = src.find (from, pos);
     if idx < 0 {
-      done <- true;
+      let rem: String 'r = src.substr (pos, slen - pos);
+      sb.append (rem.view ());
+      pos <- slen;
     } else {
-      res <- res.replace (idx, from_len, &to_s);
-      pos <- idx + to_len;
+      let chunk: String 'r = src.substr (pos, idx - pos);
+      sb.append (chunk.view ());
+      sb.append to;
+      pos <- idx + from_len;
     }
   }
-  res
+  sb.freeze ()
 }
 
 pub fn normalize_annotation_decl(raw: &stl::string) -> Optional stl::string {
@@ -156,16 +157,19 @@ pub fn normalize_annotation_decl(raw: &stl::string) -> Optional stl::string {
   if first >= n {
     return Optional::none [stl::string] ();
   }
-  let s: stl::string = raw.substr (first, n - first);
-  let exp_pref: stl::string = stl::string::from_view "export ";
-  if s.starts_with (&exp_pref) {
-    let rest: stl::string = s.substr (7, s.size () - 7);
-    let pub_s: stl::string = stl::string::from_view "pub ";
-    pub_s.append (rest.view ());
-    s <- pub_s;
+  region tmp : Global {
+    let raw_s: String tmp = String::from_view (tmp, raw.view ());
+    let s: String tmp = raw_s.substr (first, n - first);
+    if s.starts_with "export " {
+      let rest: String tmp = s.substr (7, s.size () - 7);
+      let sb: StringBuilder tmp = StringBuilder::mk tmp;
+      sb.append "pub ";
+      sb.append (rest.view ());
+      s <- sb.freeze ();
+    }
+    s <- replace_all [tmp] (tmp, s, "∗", "*");
+    s <- replace_all [tmp] (tmp, s, ":: * -> * -> *", "['a, 'b]");
+    s <- replace_all [tmp] (tmp, s, ":: * -> *", "['a]");
+    Optional::make_optional [stl::string] (stl::string::from_view (s.view ()))
   }
-  s <- replace_all (&s, "∗", "*");
-  s <- replace_all (&s, ":: * -> * -> *", "['a, 'b]");
-  s <- replace_all (&s, ":: * -> *", "['a]");
-  Optional::make_optional [stl::string] s
 }
