@@ -97,7 +97,15 @@ inline bool query_source_file(const std::string& filename, SourceFileQuery& out_
         break;
     }
   }
-  out_query.decls = ::comp_synthesize_query_variant_constructors(bapel::global_ctx().region, &out_query.decls);
+  {
+    auto* r = bapel::global_ctx().region;
+    bapel::Vec<ir::IrDecl> v(r);
+    for (auto& d : out_query.decls) v.push(std::move(d));
+    auto res = ::comp_synthesize_query_variant_constructors(r, &v);
+    out_query.decls.clear();
+    out_query.decls.reserve(static_cast<size_t>(res.size()));
+    for (int64_t i = 0; i < res.size(); ++i) out_query.decls.push_back(res.at(i));
+  }
   return true;
 }
 

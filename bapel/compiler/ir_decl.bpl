@@ -77,10 +77,10 @@ pub type IrFileCase = variant {
   file_ffi ()
 }
 
-pub type IrResolvedImport = struct {
+pub type IrResolvedImport ['m: Region] = struct {
   module_id: ModuleID,
   resolved_filename: Filename,
-  deps: stl::vector ModuleID
+  deps: Vec 'm ModuleID
 }
 
 pub type IrFile ['m: Region] = struct {
@@ -94,7 +94,7 @@ pub type IrFile ['m: Region] = struct {
 
 pub type IrModule ['m: Region] = struct {
   module_id: ModuleID,
-  mod_imports: Vec 'm IrResolvedImport,
+  mod_imports: Vec 'm (IrResolvedImport 'm),
   mod_impls: Vec 'm IrImpl,
   mod_flags: Vec 'm stl::string,
   import_decls: Vec 'm (IrDecl 'm),
@@ -103,7 +103,7 @@ pub type IrModule ['m: Region] = struct {
 
 pub type IrTypedModule ['m: Region] = struct {
   module_id: ModuleID,
-  mod_imports: Vec 'm IrResolvedImport,
+  mod_imports: Vec 'm (IrResolvedImport 'm),
   mod_impls: Vec 'm IrImpl,
   mod_flags: Vec 'm stl::string,
   import_decls: Vec 'm (IrDecl 'm),
@@ -656,7 +656,7 @@ impl ['m: Region] IrModule 'm {
       s.append "\nimports {\n";
       let i: i64 = 0;
       for i < ni {
-        let imp: IrResolvedImport = m.mod_imports.get i;
+        let imp: IrResolvedImport 'm = m.mod_imports.get i;
         s.append "  ";
         s.append (imp.module_id.name.view ());
         if !(imp.resolved_filename.value.empty ()) {
@@ -732,7 +732,7 @@ impl ['m: Region] IrTypedModule 'm {
       s.append "\nimports {\n";
       let i: i64 = 0;
       for i < ni {
-        let imp: IrResolvedImport = m.mod_imports.get i;
+        let imp: IrResolvedImport 'm = m.mod_imports.get i;
         s.append "  ";
         s.append (imp.module_id.name.view ());
         s.append " \"";

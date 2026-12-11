@@ -146,7 +146,10 @@ class Resolver {
     }
 
     ir::Filename imp_fn = querier_.base_source_filename(module_id);
-    mod.mod_imports.push(ir::IrResolvedImport{module_id, imp_fn, module_query.imports});
+    auto* r = bapel::global_ctx().region;
+    bapel::Vec<ir::ModuleID> deps(r);
+    for (const auto& dep : module_query.imports) deps.push(dep);
+    mod.mod_imports.push(ir::IrResolvedImport{module_id, imp_fn, deps});
 
     for (const auto& dep : module_query.imports) {
       if (!resolve_module_import(dep, mod, err)) {

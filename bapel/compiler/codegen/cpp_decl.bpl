@@ -49,15 +49,16 @@ fn is_mode_source(mode: &PrinterMode) -> bool {
   }
 }
 
-fn non_region_lambda_vars ['m: Region](typ: &IrType 'm) -> stl::vector stl::string {
-  let out: stl::vector stl::string = stl::vector::mk [stl::string] ();
+fn non_region_lambda_vars ['m: Region](reg: RegionHandle 'm, typ: &IrType 'm) -> Vec 'm stl::string {
+  let out: Vec 'm stl::string = Vec::mk ['m, stl::string] reg;
   let cur: IrType 'm = *typ;
   let running: bool = true;
   for running {
     match cur.data {
       lambda_t l => {
         if !(l.kind.is_region_kind ()) {
-          out.push_back l.var;
+          out.push l.var;
+          ()
         }
         cur <- *(l.body.as_raw ());
       },
@@ -67,10 +68,10 @@ fn non_region_lambda_vars ['m: Region](typ: &IrType 'm) -> stl::vector stl::stri
   out
 }
 
-pub fn print_alias_decl ['m: Region](p: &CppPrinter 'm, id: &stl::string, typ: &IrType 'm, tvars: &stl::vector stl::string) -> () {
+pub fn print_alias_decl ['m: Region](p: &CppPrinter 'm, id: &stl::string, typ: &IrType 'm, tvars: &Vec 'm stl::string) -> () {
   match typ.data {
     lambda_t _ => {
-      let lvars: stl::vector stl::string = non_region_lambda_vars typ;
+      let lvars: Vec 'm stl::string = non_region_lambda_vars (p.mod_reg, typ);
       let n: i64 = lvars.size ();
       if n > 0 {
         p.write "template <";
@@ -218,7 +219,7 @@ pub fn print_decl ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
       let base_id: stl::string = ns_res.1;
       match ad.typ.data {
         lambda_t _ => {
-          let tvars: stl::vector stl::string = non_region_lambda_vars (&(ad.typ));
+          let tvars: Vec 'm stl::string = non_region_lambda_vars (p.mod_reg, &(ad.typ));
           let n: i64 = tvars.size ();
           if n > 0 {
             p.write "template <";
@@ -368,7 +369,7 @@ pub fn print_type_def ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
       }
       let ns_res: (bool, stl::string) = open_namespace (p, &(ad.id));
       let base_id: stl::string = ns_res.1;
-      let empty_tvars: stl::vector stl::string = stl::vector::mk [stl::string] ();
+      let empty_tvars: Vec 'm stl::string = Vec::mk ['m, stl::string] p.mod_reg;
       print_alias_decl (p, &base_id, &(ad.typ), &empty_tvars);
       p.write ";\n";
       close_namespace (p, ns_res.0);
@@ -651,12 +652,12 @@ pub fn print_imports ['m: Region](p: &CppPrinter 'm) -> () {
   let m: PrinterMode = p.mode;
   if is_mode_public (&m) || is_mode_source (&m) {
     let mod_ref: &IrTypedModule 'm = p.mod;
-    let imps: Vec 'm IrResolvedImport = mod_ref.mod_imports;
+    let imps: Vec 'm (IrResolvedImport 'm) = mod_ref.mod_imports;
     p.write "\n";
     let n: i64 = imps.size ();
     let i: i64 = 0;
     for i < n {
-      let imp: IrResolvedImport = imps.get i;
+      let imp: IrResolvedImport 'm = imps.get i;
       p.write "#include \"";
       let hp: stl::string = to_header_path (&(imp.module_id));
       p.write_str (&hp);

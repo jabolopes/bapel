@@ -276,8 +276,14 @@ pub fn comp_synthesize_variant_constructors ['m: Region](mod_reg: RegionHandle '
   out_tis
 }
 
-pub fn comp_synthesize_query_variant_constructors ['m: Region](mod_reg: RegionHandle 'm, decls: &stl::vector (IrDecl 'm)) -> stl::vector (IrDecl 'm) {
-  let out_decls: stl::vector (IrDecl 'm) = *decls;
+pub fn comp_synthesize_query_variant_constructors ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> Vec 'm (IrDecl 'm) {
+  let out_decls: Vec 'm (IrDecl 'm) = Vec::mk ['m, IrDecl 'm] mod_reg;
+  let init_n: i64 = decls.size ();
+  let init_i: i64 = 0;
+  for init_i < init_n {
+    out_decls.push (decls.get init_i);
+    init_i <- init_i + 1;
+  }
   let dn: i64 = decls.size ();
   let di: i64 = 0;
   for di < dn {
@@ -383,9 +389,10 @@ pub fn comp_synthesize_query_variant_constructors ['m: Region](mod_reg: RegionHa
                 );
                 new_decl.export_flag <- true;
                 if existing_idx >= 0 {
-                  out_decls.set_at (existing_idx, new_decl);
+                  out_decls.set (existing_idx, new_decl);
                 } else {
-                  out_decls.push_back new_decl;
+                  out_decls.push new_decl;
+                  ()
                 }
               }
             },

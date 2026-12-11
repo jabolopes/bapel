@@ -311,11 +311,11 @@ pub fn typecheck_module ['m: Region](
     ini <- ini + 1;
   }
 
-  let deps_by_mod: Map tc stl::string (stl::vector ModuleID) = Map::mk [tc, stl::string, stl::vector ModuleID] tc;
+  let deps_by_mod: Map tc stl::string (Vec 'm ModuleID) = Map::mk [tc, stl::string, Vec 'm ModuleID] tc;
   let nimp: i64 = mod.mod_imports.size ();
   let impi: i64 = 0;
   for impi < nimp {
-    let im: IrResolvedImport = mod.mod_imports.get impi;
+    let im: IrResolvedImport 'm = mod.mod_imports.get impi;
     deps_by_mod.insert (im.module_id.name, im.deps);
     impi <- impi + 1;
   }
@@ -413,9 +413,9 @@ pub fn typecheck_module ['m: Region](
         let cur: stl::string = stack.get (stack.size () - 1);
         stack.pop_back ();
         order.push cur;
-        let opt_deps: Optional (stl::vector ModuleID) = deps_by_mod.get (&cur);
+        let opt_deps: Optional (Vec 'm ModuleID) = deps_by_mod.get (&cur);
         if opt_deps.has_value () {
-          let deps: stl::vector ModuleID = opt_deps.get_value ();
+          let deps: Vec 'm ModuleID = opt_deps.get_value ();
           let dn: i64 = deps.size ();
           let di: i64 = 0;
           for di < dn {

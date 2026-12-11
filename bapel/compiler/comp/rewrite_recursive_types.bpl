@@ -46,7 +46,7 @@ scope ['m: Region](mod_reg: RegionHandle 'm) {
 fn rewrite_type_self_rec(
   typ: &IrType 'm,
   alias_id: &stl::string,
-  params: &stl::vector (ParamInfo 'm),
+  params: &Vec 'm (ParamInfo 'm),
   self_var: &stl::string,
   pos: &Pos
 ) -> Result (IrType 'm) stl::string {
@@ -189,13 +189,13 @@ fn rewrite_type_self_rec(
 fn rewrite_single_decl(d: &IrDecl 'm) -> Result (IrDecl 'm) stl::string {
   match d.data {
     alias_decl ad => {
-      let params: stl::vector (ParamInfo 'm) = stl::vector::mk [ParamInfo 'm] ();
+      let params: Vec 'm (ParamInfo 'm) = Vec::mk ['m, ParamInfo 'm] mod_reg;
       let cur: IrType 'm = ad.typ;
       let peeling: bool = true;
       for peeling {
         match cur.data {
           lambda_t l => {
-            params.push_back (struct { name = l.var, kind = l.kind });
+            params.push (struct { name = l.var, kind = l.kind });
             cur <- *(l.body.as_raw ());
           },
           _ => {
@@ -210,7 +210,7 @@ fn rewrite_single_decl(d: &IrDecl 'm) -> Result (IrDecl 'm) stl::string {
         return Result::ok [IrDecl 'm, stl::string] (*d);
       }
 
-      let bound: stl::vector stl::string = stl::vector::mk [stl::string] ();
+      let bound: Vec 'm stl::string = Vec::mk ['m, stl::string] mod_reg;
       let used: Set 'm stl::string = Set::mk ['m, stl::string] mod_reg;
       cur.collect_free_vars (&bound, &used);
       let pn: i64 = params.size ();

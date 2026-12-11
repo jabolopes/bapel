@@ -69,7 +69,7 @@ pub fn gen_name_type(
   anonymous_types: &Map 'm stl::string (AnonymousType 'm),
   outer_reg_vars: &Set 'm stl::string
 ) -> IrType 'm {
-  let bound: stl::vector stl::string = stl::vector::mk [stl::string] ();
+  let bound: Vec 'm stl::string = Vec::mk ['m, stl::string] mod_reg;
   let free_set: Set 'm stl::string = Set::mk ['m, stl::string] mod_reg;
   typ.collect_free_vars (&bound, &free_set);
   let free_vars: Vec 'm stl::string = free_set.values ();

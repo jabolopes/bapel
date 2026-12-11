@@ -134,7 +134,7 @@ fn try_print_generic_struct_in_list ['m: Region](
             let body: IrType 'm = ad.typ.lambda_body ();
             match body.data {
               struct_t _ => {
-                let lvars: stl::vector stl::string = ad.typ.lambda_vars ();
+                let lvars: Vec 'm stl::string = ad.typ.lambda_vars p.mod_reg;
                 let var_set: Set 'm stl::string = Set::mk ['m, stl::string] p.mod_reg;
                 let vn: i64 = lvars.size ();
                 let vi: i64 = 0;
@@ -297,13 +297,14 @@ pub fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
       p.write_str (&s);
     },
     forall_t _ => {
-      let non_reg_vars: stl::vector stl::string = stl::vector::mk [stl::string] ();
+      let non_reg_vars: Vec 'm stl::string = Vec::mk ['m, stl::string] p.mod_reg;
       let cur: IrType 'm = *typ;
       for {
         match cur.data {
           forall_t fa => {
             if !(fa.param.kind.is_region_kind ()) {
-              non_reg_vars.push_back fa.param.var;
+              non_reg_vars.push fa.param.var;
+              ()
             }
             cur <- *(fa.body.as_raw ());
           },
@@ -548,7 +549,7 @@ pub fn print_template_params ['m: Region](
     i <- i + 1;
   }
 
-  let constraints: stl::vector stl::string = stl::vector::mk [stl::string] ();
+  let constraints: Vec 'm stl::string = Vec::mk ['m, stl::string] p.mod_reg;
   let j: i64 = 0;
   for j < n {
     let tp: TypeParam 'm (IrType 'm) = non_reg.get j;
@@ -557,7 +558,7 @@ pub fn print_template_params ['m: Region](
     let bi: i64 = 0;
     for bi < bn {
       let b: IrType 'm = bounds.get bi;
-      constraints.push_back (sfinae_constraint (p, &(tp.var), &b));
+      constraints.push (sfinae_constraint (p, &(tp.var), &b));
       bi <- bi + 1;
     }
     j <- j + 1;

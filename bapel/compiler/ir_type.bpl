@@ -198,14 +198,14 @@ impl ['m: Region] IrType 'm {
     }
   }
 
-  fn forall_vars(self: &Self) -> stl::vector stl::string {
-    let out: stl::vector stl::string = stl::vector::mk [stl::string] ();
+  fn forall_vars(self: &Self, reg: RegionHandle 'm) -> Vec 'm stl::string {
+    let out: Vec 'm stl::string = Vec::mk ['m, stl::string] reg;
     let cur: IrType 'm = *self;
     let running: bool = true;
     for running {
       match cur.data {
         forall_t fa => {
-          out.push_back fa.param.var;
+          out.push fa.param.var;
           let next: IrType 'm = *(fa.body.as_raw ());
           cur <- next;
         },
@@ -243,14 +243,14 @@ impl ['m: Region] IrType 'm {
     }
   }
 
-  fn lambda_vars(self: &Self) -> stl::vector stl::string {
-    let out: stl::vector stl::string = stl::vector::mk [stl::string] ();
+  fn lambda_vars(self: &Self, reg: RegionHandle 'm) -> Vec 'm stl::string {
+    let out: Vec 'm stl::string = Vec::mk ['m, stl::string] reg;
     let cur: IrType 'm = *self;
     let running: bool = true;
     for running {
       match cur.data {
         lambda_t l => {
-          out.push_back l.var;
+          out.push l.var;
           let next: IrType 'm = *(l.body.as_raw ());
           cur <- next;
         },
@@ -284,7 +284,7 @@ impl ['m: Region] IrType 'm {
     }
   }
 
-  fn collect_free_vars(self: &Self, bound: &stl::vector stl::string, out: &Set 'm stl::string) -> () {
+  fn collect_free_vars(self: &Self, bound: &Vec 'm stl::string, out: &Set 'm stl::string) -> () {
     match self.data {
       var_t v => {
         if !ir_vec_contains_str (bound, &v) {
@@ -305,26 +305,26 @@ impl ['m: Region] IrType 'm {
         IrType::collect_free_vars ['m] (fn_t.ret.as_raw (), bound, out);
       },
       forall_t fa => {
-        let next_bound: stl::vector stl::string = *bound;
-        next_bound.push_back fa.param.var;
+        bound.push fa.param.var;
         let bn: i64 = fa.param.bounds.size ();
         let bi: i64 = 0;
         for bi < bn {
           let b: IrType 'm = fa.param.bounds.get bi;
-          IrType::collect_free_vars (&b, &next_bound, out);
+          IrType::collect_free_vars (&b, bound, out);
           bi <- bi + 1;
         }
-        IrType::collect_free_vars ['m] (fa.body.as_raw (), &next_bound, out);
+        IrType::collect_free_vars ['m] (fa.body.as_raw (), bound, out);
+        bound.pop_back ();
       },
       lambda_t l => {
-        let next_bound: stl::vector stl::string = *bound;
-        next_bound.push_back l.var;
-        IrType::collect_free_vars ['m] (l.body.as_raw (), &next_bound, out);
+        bound.push l.var;
+        IrType::collect_free_vars ['m] (l.body.as_raw (), bound, out);
+        bound.pop_back ();
       },
       mu_t m => {
-        let next_bound: stl::vector stl::string = *bound;
-        next_bound.push_back m.var;
-        IrType::collect_free_vars ['m] (m.body.as_raw (), &next_bound, out);
+        bound.push m.var;
+        IrType::collect_free_vars ['m] (m.body.as_raw (), bound, out);
+        bound.pop_back ();
       },
       struct_t fields => {
         let n: i64 = fields.size ();
@@ -892,7 +892,7 @@ pub fn count_type_vars ['m: Region](kind: &IrKind 'm) -> i64 {
   }
 }
 
-pub fn ir_vec_contains_str(v: &stl::vector stl::string, target: &stl::string) -> bool {
+pub fn ir_vec_contains_str ['r: Region](v: &Vec 'r stl::string, target: &stl::string) -> bool {
   let n: i64 = v.size ();
   let i: i64 = 0;
   let found: bool = false;
@@ -1190,33 +1190,33 @@ pub fn ir_type_tags ['m: Region](t: &IrType 'm) -> Vec 'm (NamedType 'm (IrType 
   }
 }
 
-pub fn ir_type_field_ids ['m: Region](t: &IrType 'm) -> stl::vector stl::string {
+pub fn ir_type_field_ids ['m: Region](reg: RegionHandle 'm, t: &IrType 'm) -> Vec 'm stl::string {
   let fields: Vec 'm (NamedType 'm (IrType 'm)) = ir_type_fields t;
-  let out: stl::vector stl::string = stl::vector::mk [stl::string] ();
+  let out: Vec 'm stl::string = Vec::mk ['m, stl::string] reg;
   let n: i64 = fields.size ();
   let i: i64 = 0;
   for i < n {
     let f: NamedType 'm (IrType 'm) = fields.get i;
-    out.push_back f.id;
+    out.push f.id;
     i <- i + 1;
   }
   out
 }
 
-pub fn ir_type_tag_ids ['m: Region](t: &IrType 'm) -> stl::vector stl::string {
+pub fn ir_type_tag_ids ['m: Region](reg: RegionHandle 'm, t: &IrType 'm) -> Vec 'm stl::string {
   let tags: Vec 'm (NamedType 'm (IrType 'm)) = ir_type_tags t;
-  let out: stl::vector stl::string = stl::vector::mk [stl::string] ();
+  let out: Vec 'm stl::string = Vec::mk ['m, stl::string] reg;
   let n: i64 = tags.size ();
   let i: i64 = 0;
   for i < n {
     let tag: NamedType 'm (IrType 'm) = tags.get i;
-    out.push_back tag.id;
+    out.push tag.id;
     i <- i + 1;
   }
   out
 }
 
-pub fn ir_apply_types ['m: Region](reg: RegionHandle 'm, fun: IrType 'm, args: &stl::vector (IrType 'm)) -> IrType 'm {
+pub fn ir_apply_types ['m: Region](reg: RegionHandle 'm, fun: IrType 'm, args: &Vec 'm (IrType 'm)) -> IrType 'm {
   let res: IrType 'm = fun;
   let n: i64 = args.size ();
   let i: i64 = 0;
@@ -1228,7 +1228,7 @@ pub fn ir_apply_types ['m: Region](reg: RegionHandle 'm, fun: IrType 'm, args: &
   res
 }
 
-pub fn ir_forall_vars ['m: Region](reg: RegionHandle 'm, params: &stl::vector (TypeParam 'm (IrType 'm)), body: IrType 'm) -> IrType 'm {
+pub fn ir_forall_vars ['m: Region](reg: RegionHandle 'm, params: &Vec 'm (TypeParam 'm (IrType 'm)), body: IrType 'm) -> IrType 'm {
   let res: IrType 'm = body;
   let i: i64 = params.size () - 1;
   for i >= 0 {
@@ -1239,7 +1239,7 @@ pub fn ir_forall_vars ['m: Region](reg: RegionHandle 'm, params: &stl::vector (T
   res
 }
 
-pub fn ir_lambda_vars ['m: Region](reg: RegionHandle 'm, params: &stl::vector (TypeParam 'm (IrType 'm)), body: IrType 'm) -> IrType 'm {
+pub fn ir_lambda_vars ['m: Region](reg: RegionHandle 'm, params: &Vec 'm (TypeParam 'm (IrType 'm)), body: IrType 'm) -> IrType 'm {
   let res: IrType 'm = body;
   let i: i64 = params.size () - 1;
   for i >= 0 {
@@ -1250,18 +1250,18 @@ pub fn ir_lambda_vars ['m: Region](reg: RegionHandle 'm, params: &stl::vector (T
   res
 }
 
-pub fn ir_get_free_type_vars ['m: Region](reg: RegionHandle 'm, t: &IrType 'm) -> stl::vector (TypeParam 'm (IrType 'm)) {
+pub fn ir_get_free_type_vars ['m: Region](reg: RegionHandle 'm, t: &IrType 'm) -> Vec 'm (TypeParam 'm (IrType 'm)) {
   let bound: Set 'm stl::string = Set::mk ['m, stl::string] reg;
   let free: Set 'm stl::string = Set::mk ['m, stl::string] reg;
   collect_free_type_vars ['m] (t, &bound, &free);
-  let out: stl::vector (TypeParam 'm (IrType 'm)) = stl::vector::mk [TypeParam 'm (IrType 'm)] ();
+  let out: Vec 'm (TypeParam 'm (IrType 'm)) = Vec::mk ['m, TypeParam 'm (IrType 'm)] reg;
   let keys: Vec 'm stl::string = free.values ();
   keys.sort ();
   let n: i64 = keys.size ();
   let i: i64 = 0;
   for i < n {
     let v: stl::string = keys.get i;
-    out.push_back (struct {
+    out.push (struct {
       var = v,
       kind = IrKind::new_type (),
       bounds = Vec::mk ['m, IrType 'm] reg
@@ -1272,7 +1272,7 @@ pub fn ir_get_free_type_vars ['m: Region](reg: RegionHandle 'm, t: &IrType 'm) -
 }
 
 pub fn ir_quantify_type ['m: Region](reg: RegionHandle 'm, t: IrType 'm) -> IrType 'm {
-  let free_vars: stl::vector (TypeParam 'm (IrType 'm)) = ir_get_free_type_vars (reg, &t);
+  let free_vars: Vec 'm (TypeParam 'm (IrType 'm)) = ir_get_free_type_vars (reg, &t);
   ir_forall_vars (reg, &free_vars, t)
 }
 

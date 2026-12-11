@@ -70,8 +70,8 @@ pub fn clean_imports ['m: Region](mod_reg: RegionHandle 'm, imps: &Vec 'm IrImpo
   out
 }
 
-pub fn sort_resolved_imports ['m: Region](mod_reg: RegionHandle 'm, imps: &Vec 'm IrResolvedImport) -> Vec 'm IrResolvedImport {
-  let res: Vec 'm IrResolvedImport = Vec::mk ['m, IrResolvedImport] mod_reg;
+pub fn sort_resolved_imports ['m: Region](mod_reg: RegionHandle 'm, imps: &Vec 'm (IrResolvedImport 'm)) -> Vec 'm (IrResolvedImport 'm) {
+  let res: Vec 'm (IrResolvedImport 'm) = Vec::mk ['m, IrResolvedImport 'm] mod_reg;
   let n: i64 = imps.size ();
   let ci: i64 = 0;
   for ci < n {
@@ -80,11 +80,11 @@ pub fn sort_resolved_imports ['m: Region](mod_reg: RegionHandle 'm, imps: &Vec '
   }
   let i: i64 = 1;
   for i < n {
-    let key: IrResolvedImport = res.get i;
+    let key: IrResolvedImport 'm = res.get i;
     let j: i64 = i - 1;
     let done: bool = false;
     for j >= 0 && !done {
-      let cur: IrResolvedImport = res.get j;
+      let cur: IrResolvedImport 'm = res.get j;
       if cur.module_id.name > key.module_id.name {
         res.set (j + 1, cur);
         j <- j - 1;

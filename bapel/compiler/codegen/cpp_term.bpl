@@ -771,7 +771,7 @@ pub fn print_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
                 let vd: IrDecl 'm = opt_vd.get_value ();
                 match vd.data {
                   alias_decl ad => {
-                    let vparams: stl::vector stl::string = ad.typ.lambda_vars ();
+                    let vparams: Vec 'm stl::string = ad.typ.lambda_vars p.mod_reg;
                     let vbody: IrType 'm = ad.typ.lambda_body ();
                     match vbody.data {
                       mu_t m => {
