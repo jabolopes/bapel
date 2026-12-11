@@ -223,13 +223,13 @@ fn lookup_projection_field ['m: Region](deref_type: &IrType 'm, label: &String '
 }
 
 scope ['m: Region, 'r: Region] {
-fn infer_ok(t: IrTerm 'm, c: Context 'm 'r) -> Result (IrTerm 'm, Context 'm 'r) stl::string {
+fn infer_ok(t: IrTerm 'm, c: Context 'm 'r) -> Result (IrTerm 'm, Context 'm 'r) (String 'r) {
   let pair: (IrTerm 'm, Context 'm 'r) = (t, c);
-  Result::ok [(IrTerm 'm, Context 'm 'r), stl::string] pair
+  Result::ok [(IrTerm 'm, Context 'm 'r), String 'r] pair
 }
 
-fn infer_err(msg: stl::string) -> Result (IrTerm 'm, Context 'm 'r) stl::string {
-  Result::err [(IrTerm 'm, Context 'm 'r), stl::string] msg
+fn infer_err(msg: String 'r) -> Result (IrTerm 'm, Context 'm 'r) (String 'r) {
+  Result::err [(IrTerm 'm, Context 'm 'r), String 'r] msg
 }
 
 fn auto_deref_term(
@@ -273,7 +273,7 @@ fn infer_projection(
   parent_is_app_type: bool,
   expect_type: &Optional (IrType 'm),
   pos: Pos
-) -> Result (IrTerm 'm, Context 'm 'r) stl::string {
+) -> Result (IrTerm 'm, Context 'm 'r) (String 'r) {
   let none_t: Optional (IrType 'm) = Optional::none [IrType 'm] ();
   let rt: (IrTerm 'm, Context 'm 'r) = infer_term_res (ctx, state, expect_returns, proj_term, false, &none_t)?;
   let obj_term: IrTerm 'm = rt.0;
@@ -323,13 +323,13 @@ fn infer_projection(
     }
   }
 
-  let err: stl::string = stl::string::from_view "type ";
-  let ots: stl::string = obj_type.to_string ();
-  err.append (ots.view ());
+  let err: StringBuilder 'r = StringBuilder::mk ctx.reg;
+  err.append "type ";
+  ir_type_write ['m, 'r] (&err, &obj_type);
   err.append " has no field or method named \"";
   err.append (label.view ());
   err.append "\"";
-  infer_err err
+  infer_err (err.freeze ())
 }
 
 fn infer_term_res(
@@ -339,7 +339,7 @@ fn infer_term_res(
   term: &IrTerm 'm,
   parent_is_app_type: bool,
   expect_type: &Optional (IrType 'm)
-) -> Result (IrTerm 'm, Context 'm 'r) stl::string {
+) -> Result (IrTerm 'm, Context 'm 'r) (String 'r) {
   let evar: IrType 'm = state.new_evar ();
   let solved_expect: Optional (IrType 'm) = if expect_type.has_value () {
     let et: IrType 'm = expect_type.get_value ();
@@ -362,10 +362,12 @@ fn infer_term_res(
       infer_ok (out_term, pair.1)
     },
     err msg => {
-      msg.append "\n  inferring ";
+      let err: StringBuilder 'r = StringBuilder::mk ctx.reg;
+      err.append (msg.view ());
+      err.append "\n  inferring ";
       let ts: stl::string = term.to_string ();
-      msg.append (ts.view ());
-      infer_err msg
+      err.append (ts.view ());
+      infer_err (err.freeze ())
     }
   }
 }
@@ -378,7 +380,7 @@ fn infer_term_impl(
   term: &IrTerm 'm,
   parent_is_app_type: bool,
   expect_type: &Optional (IrType 'm)
-) -> Result (IrTerm 'm, Context 'm 'r) stl::string {
+) -> Result (IrTerm 'm, Context 'm 'r) (String 'r) {
   let pos: Pos = term.pos;
   let none_t: Optional (IrType 'm) = Optional::none [IrType 'm] ();
 
@@ -431,10 +433,11 @@ fn infer_term_impl(
                           _ => false
                         };
                         if bad_args {
-                          let err: stl::string = stl::string::from_view "method ";
+                          let err: StringBuilder 'r = StringBuilder::mk ctx.reg;
+                          err.append "method ";
                           err.append (method_name.view ());
                           err.append " takes no arguments, but was called with arguments";
-                          return infer_err err;
+                          return infer_err (err.freeze ());
                         }
                       } else {
                         let new_elems: Vec 'm (IrTerm 'm) = Vec::mk ['m, IrTerm 'm] ctx.mod_reg;
@@ -616,12 +619,12 @@ fn infer_term_impl(
             ti <- ti + 1;
           }
           if found_idx < 0 {
-            let err: stl::string = stl::string::from_view "tag ";
+            let err: StringBuilder 'r = StringBuilder::mk ctx.reg;
+            err.append "tag ";
             err.append (c.tag.view ());
             err.append " is not a valid tag in variant type ";
-            let vts: stl::string = vt.to_string ();
-            err.append (vts.view ());
-            return infer_err err;
+            ir_type_write ['m, 'r] (&err, &vt);
+            return infer_err (err.freeze ());
           }
           let opt_tt: Optional (IrType 'm) = Optional::make_optional [IrType 'm] tag_type;
           let rv: (IrTerm 'm, Context 'm 'r) = infer_term_res (ctx, state, expect_returns, c.value.as_raw (), false, &opt_tt)?;
@@ -637,10 +640,10 @@ fn infer_term_impl(
           infer_ok (out, *ctx)
         },
         _ => {
-          let err: stl::string = stl::string::from_view "expected variant type; got ";
-          let vts: stl::string = vt.to_string ();
-          err.append (vts.view ());
-          infer_err err
+          let err: StringBuilder 'r = StringBuilder::mk ctx.reg;
+          err.append "expected variant type; got ";
+          ir_type_write ['m, 'r] (&err, &vt);
+          infer_err (err.freeze ())
         }
       }
     },
@@ -665,7 +668,7 @@ fn infer_term_impl(
 
       expect_returns.push expect_body;
       let opt_eb: Optional (IrType 'm) = Optional::make_optional [IrType 'm] expect_body;
-      let rb: Result (IrTerm 'm, Context 'm 'r) stl::string = infer_term_res (&fn_ctx, state, expect_returns, c.body.as_raw (), false, &opt_eb);
+      let rb: Result (IrTerm 'm, Context 'm 'r) (String 'r) = infer_term_res (&fn_ctx, state, expect_returns, c.body.as_raw (), false, &opt_eb);
       expect_returns.pop_back ();
       let body_pair: (IrTerm 'm, Context 'm 'r) = rb?;
 
@@ -685,10 +688,11 @@ fn infer_term_impl(
         let rv: (IrTerm 'm, Context 'm 'r) = infer_term_res (ctx, state, expect_returns, c.value.as_raw (), false, &none_t)?;
         let val_term: IrTerm 'm = rv.0;
         if !(val_term.typ.has_value ()) {
-          let err: stl::string = stl::string::from_view "failed to infer type for let variable ";
+          let err: StringBuilder 'r = StringBuilder::mk ctx.reg;
+          err.append "failed to infer type for let variable ";
           err.append (c.var.view ());
           err.append "; please add a type annotation";
-          return infer_err err;
+          return infer_err (err.freeze ());
         }
         let raw_vt: IrType 'm = val_term.typ.get_value ();
         let var_type: IrType 'm = predicate_type (ctx, &raw_vt);
@@ -748,7 +752,7 @@ fn infer_term_impl(
           for ai < an {
             let arm: MatchArm 'm (IrTerm 'm) = c.arms.get ai;
             if has_wildcard {
-              return infer_err (stl::string::from_view "unreachable match arm after wildcard \"_\"");
+              return infer_err (String::from_view (ctx.reg, "unreachable match arm after wildcard \"_\""));
             }
             let arm_ctx: Context 'm 'r = *ctx;
             let arm_idx: Optional i64 = Optional::none [i64] ();
@@ -767,18 +771,19 @@ fn infer_term_impl(
                 ti <- ti + 1;
               }
               if found_idx < 0 {
-                let msg: stl::string = stl::string::from_view "tag ";
+                let msg: StringBuilder 'r = StringBuilder::mk ctx.reg;
+                msg.append "tag ";
                 msg.append (arm.tag.view ());
                 msg.append " is not a valid tag of variant type ";
-                let ots: stl::string = obj_type.to_string ();
-                msg.append (ots.view ());
-                return infer_err msg;
+                ir_type_write ['m, 'r] (&msg, &obj_type);
+                return infer_err (msg.freeze ());
               }
               if seen.contains (&found_idx) {
-                let msg: stl::string = stl::string::from_view "duplicate match arm for tag \"";
+                let msg: StringBuilder 'r = StringBuilder::mk ctx.reg;
+                msg.append "duplicate match arm for tag \"";
                 msg.append (arm.tag.view ());
                 msg.append "\"";
-                return infer_err msg;
+                return infer_err (msg.freeze ());
               }
               seen.insert found_idx;
               remaining <- remaining - 1;
@@ -806,12 +811,12 @@ fn infer_term_impl(
             for ti < tn {
               if !(seen.contains (&ti)) {
                 let tag: NamedType 'm (IrType 'm) = tags.get ti;
-                let msg: stl::string = stl::string::from_view "non-exhaustive match: missing tag \"";
+                let msg: StringBuilder 'r = StringBuilder::mk ctx.reg;
+                msg.append "non-exhaustive match: missing tag \"";
                 msg.append (tag.id.view ());
                 msg.append "\" of variant type ";
-                let ots: stl::string = obj_type.to_string ();
-                msg.append (ots.view ());
-                return infer_err msg;
+                ir_type_write ['m, 'r] (&msg, &obj_type);
+                return infer_err (msg.freeze ());
               }
               ti <- ti + 1;
             }
@@ -838,7 +843,7 @@ fn infer_term_impl(
     return_t expr => {
       let en: i64 = expect_returns.size ();
       if en == 0 {
-        return infer_err (stl::string::from_view "return statement must be inside a function or lambda");
+        return infer_err (String::from_view (ctx.reg, "return statement must be inside a function or lambda"));
       }
       let ret_type: IrType 'm = expect_returns.get (en - 1);
       let opt_rt: Optional (IrType 'm) = Optional::make_optional [IrType 'm] ret_type;
@@ -860,10 +865,11 @@ fn infer_term_impl(
     },
     region_t r => {
       if !(ctx.is_region_in_scope (&(r.parent))) {
-        let msg: stl::string = stl::string::from_view "unknown parent region \"";
+        let msg: StringBuilder 'r = StringBuilder::mk ctx.reg;
+        msg.append "unknown parent region \"";
         msg.append (r.parent.view ());
         msg.append "\"";
-        return infer_err msg;
+        return infer_err (msg.freeze ());
       }
       let reg_ctx: Context 'm 'r = ctx.add_bind_unchecked (Binding::new_region (r.name, r.parent));
       let handle_ty: IrType 'm = IrType::new_app (ctx.mod_reg, 
@@ -889,34 +895,34 @@ fn infer_term_impl(
     try_t expr => {
       let en: i64 = expect_returns.size ();
       if en == 0 {
-        return infer_err (stl::string::from_view "'?' operator must be inside a function or lambda");
+        return infer_err (String::from_view (ctx.reg, "'?' operator must be inside a function or lambda"));
       }
       let ret_type: IrType 'm = expect_returns.get (en - 1);
       let ret_solved: IrType 'm = state.solve_type (&ret_type);
       let ret_base: StringView = ret_solved.base_name ();
       let ret_args: Vec 'm (IrType 'm) = ret_solved.app_args ctx.mod_reg;
       if ret_base != "Result" || ret_args.size () != 2 {
-        let err: stl::string = stl::string::from_view "'?' operator requires enclosing function to return Result, got ";
-        let rs: stl::string = ret_solved.to_string ();
-        err.append (rs.view ());
-        return infer_err err;
+        let err: StringBuilder 'r = StringBuilder::mk ctx.reg;
+        err.append "'?' operator requires enclosing function to return Result, got ";
+        ir_type_write ['m, 'r] (&err, &ret_solved);
+        return infer_err (err.freeze ());
       }
       let ret_err_type: IrType 'm = ret_args.get 1;
 
       let re: (IrTerm 'm, Context 'm 'r) = infer_term_res (ctx, state, expect_returns, expr.as_raw (), false, &none_t)?;
       let expr_term: IrTerm 'm = re.0;
       if !(expr_term.typ.has_value ()) {
-        return infer_err (stl::string::from_view "'?' operator operand has no type");
+        return infer_err (String::from_view (ctx.reg, "'?' operator operand has no type"));
       }
       let expr_typ: IrType 'm = expr_term.typ.get_value ();
       let expr_solved: IrType 'm = state.solve_type (&expr_typ);
       let expr_base: StringView = expr_solved.base_name ();
       let expr_args: Vec 'm (IrType 'm) = expr_solved.app_args ctx.mod_reg;
       if expr_base != "Result" || expr_args.size () != 2 {
-        let err: stl::string = stl::string::from_view "'?' operator requires a Result operand, got ";
-        let es: stl::string = expr_solved.to_string ();
-        err.append (es.view ());
-        return infer_err err;
+        let err: StringBuilder 'r = StringBuilder::mk ctx.reg;
+        err.append "'?' operator requires a Result operand, got ";
+        ir_type_write ['m, 'r] (&err, &expr_solved);
+        return infer_err (err.freeze ());
       }
       let ok_type: IrType 'm = expr_args.get 0;
       let err_type: IrType 'm = expr_args.get 1;
@@ -1085,10 +1091,11 @@ fn infer_term_impl(
         out.typ <- opt_t;
         return infer_ok (out, *ctx);
       }
-      let err: stl::string = stl::string::from_view "term variable \"";
+      let err: StringBuilder 'r = StringBuilder::mk ctx.reg;
+      err.append "term variable \"";
       err.append (id.view ());
       err.append "\" is undefined";
-      infer_err err
+      infer_err (err.freeze ())
     }
   }
 }
@@ -1131,7 +1138,7 @@ pub fn infer_function(ctx: &Context 'm 'r, f: &IrFunction 'm) -> (Optional stl::
       out_fn.body <- solved_body;
       (Optional::none [stl::string] (), out_fn, out_ctx)
     },
-    err msg => (Optional::make_optional [stl::string] msg, *f, *ctx)
+    err msg => (Optional::make_optional [stl::string] (stl::string::from_view (msg.view ())), *f, *ctx)
   }
 }
 }

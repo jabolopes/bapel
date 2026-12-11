@@ -8,26 +8,6 @@ imports {
 }
 
 
-fn has_duplicate_strings ['r: Region](ids: &Vec 'r stl::string) -> bool {
-  region tmp : Global {
-    let seen: Set tmp stl::string = Set::mk [tmp, stl::string] tmp;
-    let n: i64 = ids.size ();
-    let i: i64 = 0;
-    let dup: bool = false;
-    for i < n && !dup {
-      let s: stl::string = ids.get i;
-      if seen.contains (&s) {
-        dup <- true;
-      } else {
-        seen.insert s;
-        ()
-      }
-      i <- i + 1;
-    }
-    dup
-  }
-}
-
 fn has_duplicate_rstrings ['m: Region, 'r: Region](ids: &Vec 'r (String 'm)) -> bool {
   region tmp : Global {
     let seen: Set tmp (String 'm) = Set::mk [tmp, String 'm] tmp;
@@ -49,14 +29,14 @@ fn has_duplicate_rstrings ['m: Region, 'r: Region](ids: &Vec 'r (String 'm)) -> 
 }
 
 scope ['m: Region, 'r: Region] {
-fn is_wellformed_type_res(ctx: &Context 'm 'r, t: &IrType 'm) -> Result () stl::string {
+fn is_wellformed_type_res(ctx: &Context 'm 'r, t: &IrType 'm) -> Result () (String 'r) {
   match t.data {
     app_t a => {
       is_wellformed_type_res (ctx, a.fun.as_raw ())?;
       is_wellformed_type_res (ctx, a.arg.as_raw ())
     },
     array_t arr => is_wellformed_type_res (ctx, arr.elem.as_raw ()),
-    exist_var_t _ => Result::ok [(), stl::string] (),
+    exist_var_t _ => Result::ok [(), String 'r] (),
     forall_t _ => {
       let res: (Context 'm 'r, TypeParam 'm (IrType 'm), IrType 'm) = ctx.add_fresh_type t;
       let new_ctx: Context 'm 'r = res.0;
@@ -75,16 +55,16 @@ fn is_wellformed_type_res(ctx: &Context 'm 'r, t: &IrType 'm) -> Result () stl::
     },
     mu_t m => {
       if !(m.kind.is_type_kind ()) {
-        return Result::err [(), stl::string] (stl::string::from_view "recursive mu type must have kind *");
+        return Result::err [(), String 'r] (String::from_view (ctx.reg, "recursive mu type must have kind *"));
       }
       let body_ptr: &IrType 'm = m.body.as_raw ();
       match body_ptr.data {
         var_t v => {
           if v == m.var {
-            let err: stl::string = stl::string::from_view "non-contractive recursive type: ";
-            let ts: stl::string = t.to_string ();
-            err.append (ts.view ());
-            return Result::err [(), stl::string] err;
+            let err: StringBuilder 'r = StringBuilder::mk ctx.reg;
+            err.append "non-contractive recursive type: ";
+            ir_type_write ['m, 'r] (&err, t);
+            return Result::err [(), String 'r] (err.freeze ());
           }
         },
         _ => ()
@@ -96,12 +76,13 @@ fn is_wellformed_type_res(ctx: &Context 'm 'r, t: &IrType 'm) -> Result () stl::
     },
     name_t name => {
       if ctx.contains_alias (&name) || ctx.contains_const (&name) || ctx.contains_trait (&name) {
-        return Result::ok [(), stl::string] ();
+        return Result::ok [(), String 'r] ();
       }
-      let err: stl::string = stl::string::from_view "type \"";
+      let err: StringBuilder 'r = StringBuilder::mk ctx.reg;
+      err.append "type \"";
       err.append (name.view ());
       err.append "\" is undefined";
-      Result::err [(), stl::string] err
+      Result::err [(), String 'r] (err.freeze ())
     },
     struct_t fields => {
       let ids: Vec 'r (String 'm) = Vec::mk ['r, String 'm] ctx.reg;
@@ -113,11 +94,11 @@ fn is_wellformed_type_res(ctx: &Context 'm 'r, t: &IrType 'm) -> Result () stl::
         i <- i + 1;
       }
       if has_duplicate_rstrings (&ids) {
-        let err: stl::string = stl::string::from_view "struct type ";
-        let ts: stl::string = t.to_string ();
-        err.append (ts.view ());
+        let err: StringBuilder 'r = StringBuilder::mk ctx.reg;
+        err.append "struct type ";
+        ir_type_write ['m, 'r] (&err, t);
         err.append " contains duplicate fields";
-        return Result::err [(), stl::string] err;
+        return Result::err [(), String 'r] (err.freeze ());
       }
       let j: i64 = 0;
       for j < n {
@@ -125,7 +106,7 @@ fn is_wellformed_type_res(ctx: &Context 'm 'r, t: &IrType 'm) -> Result () stl::
         is_wellformed_type_res (ctx, f.typ.as_raw ())?;
         j <- j + 1;
       }
-      Result::ok [(), stl::string] ()
+      Result::ok [(), String 'r] ()
     },
     tuple_t elems => {
       let n: i64 = elems.size ();
@@ -135,7 +116,7 @@ fn is_wellformed_type_res(ctx: &Context 'm 'r, t: &IrType 'm) -> Result () stl::
         is_wellformed_type_res (ctx, &elem)?;
         i <- i + 1;
       }
-      Result::ok [(), stl::string] ()
+      Result::ok [(), String 'r] ()
     },
     variant_t tags => {
       let ids: Vec 'r (String 'm) = Vec::mk ['r, String 'm] ctx.reg;
@@ -147,11 +128,11 @@ fn is_wellformed_type_res(ctx: &Context 'm 'r, t: &IrType 'm) -> Result () stl::
         i <- i + 1;
       }
       if has_duplicate_rstrings (&ids) {
-        let err: stl::string = stl::string::from_view "variant type ";
-        let ts: stl::string = t.to_string ();
-        err.append (ts.view ());
+        let err: StringBuilder 'r = StringBuilder::mk ctx.reg;
+        err.append "variant type ";
+        ir_type_write ['m, 'r] (&err, t);
         err.append " contains duplicate tags";
-        return Result::err [(), stl::string] err;
+        return Result::err [(), String 'r] (err.freeze ());
       }
       let j: i64 = 0;
       for j < n {
@@ -159,17 +140,17 @@ fn is_wellformed_type_res(ctx: &Context 'm 'r, t: &IrType 'm) -> Result () stl::
         is_wellformed_type_res (ctx, tag.typ.as_raw ())?;
         j <- j + 1;
       }
-      Result::ok [(), stl::string] ()
+      Result::ok [(), String 'r] ()
     },
     var_t v => {
       if ctx.contains_type_param (&v) {
-        return Result::ok [(), stl::string] ();
+        return Result::ok [(), String 'r] ();
       }
-      let err: stl::string = stl::string::from_view "\"";
-      let ts: stl::string = t.to_string ();
-      err.append (ts.view ());
+      let err: StringBuilder 'r = StringBuilder::mk ctx.reg;
+      err.append "\"";
+      ir_type_write ['m, 'r] (&err, t);
       err.append "\" is undefined";
-      Result::err [(), stl::string] err
+      Result::err [(), String 'r] (err.freeze ())
     }
   }
 }
@@ -177,14 +158,14 @@ fn is_wellformed_type_res(ctx: &Context 'm 'r, t: &IrType 'm) -> Result () stl::
 pub fn is_wellformed_type(ctx: &Context 'm 'r, t: &IrType 'm) -> Optional stl::string {
   match is_wellformed_type_res (ctx, t) {
     ok _ => Optional::none [stl::string] (),
-    err msg => Optional::make_optional [stl::string] msg
+    err msg => Optional::make_optional [stl::string] (stl::string::from_view (msg.view ()))
   }
 }
 
-fn is_wellformed_decl_res(ctx: &Context 'm 'r, d: &IrDecl 'm) -> Result () stl::string {
+fn is_wellformed_decl_res(ctx: &Context 'm 'r, d: &IrDecl 'm) -> Result () (String 'r) {
   match d.data {
     alias_decl ad => is_wellformed_type_res (ctx, &(ad.typ)),
-    name_decl _ => Result::ok [(), stl::string] (),
+    name_decl _ => Result::ok [(), String 'r] (),
     term_decl td => is_wellformed_type_res (ctx, &(td.typ)),
     trait_decl td => {
       let tp_ids: Vec 'r (String 'm) = Vec::mk ['r, String 'm] ctx.reg;
@@ -196,10 +177,11 @@ fn is_wellformed_decl_res(ctx: &Context 'm 'r, d: &IrDecl 'm) -> Result () stl::
         ti <- ti + 1;
       }
       if has_duplicate_rstrings (&tp_ids) {
-        let err: stl::string = stl::string::from_view "trait \"";
+        let err: StringBuilder 'r = StringBuilder::mk ctx.reg;
+        err.append "trait \"";
         err.append (td.id.view ());
         err.append "\" contains duplicate type parameters";
-        return Result::err [(), stl::string] err;
+        return Result::err [(), String 'r] (err.freeze ());
       }
       let m_ids: Vec 'r (String 'm) = Vec::mk ['r, String 'm] ctx.reg;
       let mn: i64 = td.methods.size ();
@@ -210,10 +192,11 @@ fn is_wellformed_decl_res(ctx: &Context 'm 'r, d: &IrDecl 'm) -> Result () stl::
         mi <- mi + 1;
       }
       if has_duplicate_rstrings (&m_ids) {
-        let err: stl::string = stl::string::from_view "trait \"";
+        let err: StringBuilder 'r = StringBuilder::mk ctx.reg;
+        err.append "trait \"";
         err.append (td.id.view ());
         err.append "\" contains duplicate methods";
-        return Result::err [(), stl::string] err;
+        return Result::err [(), String 'r] (err.freeze ());
       }
       let trait_ctx: Context 'm 'r = ctx.enter_scope ();
       trait_ctx <- trait_ctx.add_tvar (String::from_view (ctx.mod_reg, "Self"));
@@ -236,16 +219,16 @@ fn is_wellformed_decl_res(ctx: &Context 'm 'r, d: &IrDecl 'm) -> Result () stl::
         is_wellformed_type_res (&trait_ctx, &(m.ret_type))?;
         mi2 <- mi2 + 1;
       }
-      Result::ok [(), stl::string] ()
+      Result::ok [(), String 'r] ()
     },
-    impl_decl _ => Result::ok [(), stl::string] ()
+    impl_decl _ => Result::ok [(), String 'r] ()
   }
 }
 
 pub fn is_wellformed_decl(ctx: &Context 'm 'r, d: &IrDecl 'm) -> Optional stl::string {
   match is_wellformed_decl_res (ctx, d) {
     ok _ => Optional::none [stl::string] (),
-    err msg => Optional::make_optional [stl::string] msg
+    err msg => Optional::make_optional [stl::string] (stl::string::from_view (msg.view ()))
   }
 }
 }
