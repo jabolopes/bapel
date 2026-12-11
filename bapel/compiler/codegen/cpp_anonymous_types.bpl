@@ -347,7 +347,7 @@ pub fn record_anonymous_types_in_alias(
   }
 }
 
-pub fn topo_sort_alias_decls(decls: &stl::vector (IrDecl 'm)) -> stl::vector (IrDecl 'm) {
+pub fn topo_sort_alias_decls(decls: &Vec 'm (IrDecl 'm)) -> Vec 'm (IrDecl 'm) {
   let n: i64 = decls.size ();
   let nodes_by_name: Map 'm stl::string i64 = Map::mk ['m, stl::string, i64] mod_reg;
   let decl_refs: Vec 'm (Set 'm stl::string) = Vec::mk ['m, Set 'm stl::string] mod_reg;
@@ -432,12 +432,12 @@ pub fn topo_sort_alias_decls(decls: &stl::vector (IrDecl 'm)) -> stl::vector (Ir
     k <- k + 1;
   }
 
-  let sorted: stl::vector (IrDecl 'm) = stl::vector::mk [IrDecl 'm] ();
+  let sorted: Vec 'm (IrDecl 'm) = Vec::mk ['m, IrDecl 'm] mod_reg;
   let q_len: i64 = zero_queue.size ();
   for q_len > 0 {
     q_len <- q_len - 1;
     let u: i64 = zero_queue.get q_len;
-    sorted.push_back (decls.get u);
+    sorted.push (decls.get u);
     let neighbors: Vec 'm i64 = adj.get u;
     let nn: i64 = neighbors.size ();
     let ni: i64 = 0;
@@ -464,46 +464,46 @@ pub fn topo_sort_alias_decls(decls: &stl::vector (IrDecl 'm)) -> stl::vector (Ir
   sorted
 }
 
-pub fn topo_sort_decls(decls: &stl::vector (IrDecl 'm)) -> stl::vector (IrDecl 'm) {
-  let name_decls: stl::vector (IrDecl 'm) = stl::vector::mk [IrDecl 'm] ();
-  let alias_decls: stl::vector (IrDecl 'm) = stl::vector::mk [IrDecl 'm] ();
-  let trait_decls: stl::vector (IrDecl 'm) = stl::vector::mk [IrDecl 'm] ();
-  let term_decls: stl::vector (IrDecl 'm) = stl::vector::mk [IrDecl 'm] ();
+pub fn topo_sort_decls(decls: &Vec 'm (IrDecl 'm)) -> Vec 'm (IrDecl 'm) {
+  let name_decls: Vec 'm (IrDecl 'm) = Vec::mk ['m, IrDecl 'm] mod_reg;
+  let alias_decls: Vec 'm (IrDecl 'm) = Vec::mk ['m, IrDecl 'm] mod_reg;
+  let trait_decls: Vec 'm (IrDecl 'm) = Vec::mk ['m, IrDecl 'm] mod_reg;
+  let term_decls: Vec 'm (IrDecl 'm) = Vec::mk ['m, IrDecl 'm] mod_reg;
 
   let n: i64 = decls.size ();
   let i: i64 = 0;
   for i < n {
     let d: IrDecl 'm = decls.get i;
     match d.data {
-      name_decl _ => name_decls.push_back d,
-      alias_decl _ => alias_decls.push_back d,
-      trait_decl _ => trait_decls.push_back d,
-      term_decl _ => term_decls.push_back d,
+      name_decl _ => { name_decls.push d; () },
+      alias_decl _ => { alias_decls.push d; () },
+      trait_decl _ => { trait_decls.push d; () },
+      term_decl _ => { term_decls.push d; () },
       impl_decl _ => ()
     }
     i <- i + 1;
   }
 
-  let sorted_aliases: stl::vector (IrDecl 'm) = topo_sort_alias_decls (mod_reg, &alias_decls);
-  let out: stl::vector (IrDecl 'm) = stl::vector::mk [IrDecl 'm] ();
+  let sorted_aliases: Vec 'm (IrDecl 'm) = topo_sort_alias_decls (mod_reg, &alias_decls);
+  let out: Vec 'm (IrDecl 'm) = Vec::mk ['m, IrDecl 'm] mod_reg;
   let idx: i64 = 0;
   for idx < name_decls.size () {
-    out.push_back (name_decls.get idx);
+    out.push (name_decls.get idx);
     idx <- idx + 1;
   }
   idx <- 0;
   for idx < sorted_aliases.size () {
-    out.push_back (sorted_aliases.get idx);
+    out.push (sorted_aliases.get idx);
     idx <- idx + 1;
   }
   idx <- 0;
   for idx < trait_decls.size () {
-    out.push_back (trait_decls.get idx);
+    out.push (trait_decls.get idx);
     idx <- idx + 1;
   }
   idx <- 0;
   for idx < term_decls.size () {
-    out.push_back (term_decls.get idx);
+    out.push (term_decls.get idx);
     idx <- idx + 1;
   }
   out
@@ -563,18 +563,18 @@ pub fn record_anonymous_types_from_module(mod_in: &IrTypedModule 'm) -> IrTypedM
   let anonymous_types: Map 'm stl::string (AnonymousType 'm) = Map::mk ['m, stl::string, AnonymousType 'm] mod_reg;
   let empty_mu: Map 'm stl::string (IrType 'm) = Map::mk ['m, stl::string, IrType 'm] mod_reg;
 
-  let new_decls: stl::vector (IrDecl 'm) = stl::vector::mk [IrDecl 'm] ();
-  let mod_decls: stl::vector (IrDecl 'm) = mod_in.decls;
+  let new_decls: Vec 'm (IrDecl 'm) = Vec::mk ['m, IrDecl 'm] mod_reg;
+  let mod_decls: Vec 'm (IrDecl 'm) = mod_in.decls;
   let dn: i64 = mod_decls.size ();
   let di: i64 = 0;
   for di < dn {
     let d: IrDecl 'm = mod_decls.get di;
-    new_decls.push_back (rewrite_decl_for_anonym (mod_reg, &d, &anonymous_types, &empty_mu));
+    new_decls.push (rewrite_decl_for_anonym (mod_reg, &d, &anonymous_types, &empty_mu));
     di <- di + 1;
   }
 
-  let new_functions: stl::vector (IrFunction 'm) = stl::vector::mk [IrFunction 'm] ();
-  let mod_functions: stl::vector (IrFunction 'm) = mod_in.functions;
+  let new_functions: Vec 'm (IrFunction 'm) = Vec::mk ['m, IrFunction 'm] mod_reg;
+  let mod_functions: Vec 'm (IrFunction 'm) = mod_in.functions;
   let fn_len: i64 = mod_functions.size ();
   let fi: i64 = 0;
   for fi < fn_len {
@@ -592,7 +592,7 @@ pub fn record_anonymous_types_from_module(mod_in: &IrTypedModule 'm) -> IrTypedM
       ai <- ai + 1;
     }
     let new_ret: IrType 'm = record_anonymous_types (mod_reg, &(f.ret_type), f.export_flag, &anonymous_types, &empty_mu, &(Set::mk ['m, stl::string] mod_reg));
-    new_functions.push_back (struct {
+    new_functions.push (struct {
       id = f.id,
       type_params = f.type_params,
       args = new_args,
@@ -604,8 +604,8 @@ pub fn record_anonymous_types_from_module(mod_in: &IrTypedModule 'm) -> IrTypedM
     fi <- fi + 1;
   }
 
-  let new_trait_impls: stl::vector (IrTraitImpl 'm) = stl::vector::mk [IrTraitImpl 'm] ();
-  let mod_trait_impls: stl::vector (IrTraitImpl 'm) = mod_in.trait_impls;
+  let new_trait_impls: Vec 'm (IrTraitImpl 'm) = Vec::mk ['m, IrTraitImpl 'm] mod_reg;
+  let mod_trait_impls: Vec 'm (IrTraitImpl 'm) = mod_in.trait_impls;
   let tin: i64 = mod_trait_impls.size ();
   let tii: i64 = 0;
   for tii < tin {
@@ -640,7 +640,7 @@ pub fn record_anonymous_types_from_module(mod_in: &IrTypedModule 'm) -> IrTypedM
       });
       mi <- mi + 1;
     }
-    new_trait_impls.push_back (struct {
+    new_trait_impls.push (struct {
       case_val = ti.case_val,
       type_params = ti.type_params,
       trait_type = ti.trait_type,
@@ -660,12 +660,13 @@ pub fn record_anonymous_types_from_module(mod_in: &IrTypedModule 'm) -> IrTypedM
     let opt_a: Optional (AnonymousType 'm) = anonymous_types.get (&k);
     if opt_a.has_value () {
       let a: AnonymousType 'm = opt_a.get_value ();
-      new_decls.push_back a.alias_decl;
+      new_decls.push a.alias_decl;
+      ()
     }
     aki <- aki + 1;
   }
 
-  let sorted_decls: stl::vector (IrDecl 'm) = topo_sort_decls (mod_reg, &new_decls);
+  let sorted_decls: Vec 'm (IrDecl 'm) = topo_sort_decls (mod_reg, &new_decls);
   struct {
     module_id = mod_in.module_id,
     mod_imports = mod_in.mod_imports,

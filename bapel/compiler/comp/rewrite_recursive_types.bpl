@@ -248,36 +248,36 @@ fn rewrite_single_decl(d: &IrDecl 'm) -> Result (IrDecl 'm) stl::string {
   }
 }
 
-fn rewrite_self_recursive_decls_res(decls: &stl::vector (IrDecl 'm)) -> Result (stl::vector (IrDecl 'm)) stl::string {
-  let out: stl::vector (IrDecl 'm) = stl::vector::mk [IrDecl 'm] ();
+fn rewrite_self_recursive_decls_res(decls: &Vec 'm (IrDecl 'm)) -> Result (Vec 'm (IrDecl 'm)) stl::string {
+  let out: Vec 'm (IrDecl 'm) = Vec::mk ['m, IrDecl 'm] mod_reg;
   let n: i64 = decls.size ();
   let i: i64 = 0;
   for i < n {
     let d: IrDecl 'm = decls.get i;
-    out.push_back (rewrite_single_decl (mod_reg, &d)?);
+    out.push (rewrite_single_decl (mod_reg, &d)?);
     i <- i + 1;
   }
-  Result::ok [stl::vector (IrDecl 'm), stl::string] out
+  Result::ok [Vec 'm (IrDecl 'm), stl::string] out
 }
 
-pub fn rewrite_self_recursive_decls(decls: &stl::vector (IrDecl 'm)) -> (Optional stl::string, stl::vector (IrDecl 'm)) {
+pub fn rewrite_self_recursive_decls(decls: &Vec 'm (IrDecl 'm)) -> (Optional stl::string, Vec 'm (IrDecl 'm)) {
   match rewrite_self_recursive_decls_res (mod_reg, decls) {
     ok out => (Optional::none [stl::string] (), out),
-    err msg => (Optional::make_optional [stl::string] msg, stl::vector::mk [IrDecl 'm] ())
+    err msg => (Optional::make_optional [stl::string] msg, Vec::mk ['m, IrDecl 'm] mod_reg)
   }
 }
 
 fn rewrite_self_recursive_module_res(mod_in: &IrModule 'm) -> Result (IrModule 'm) stl::string {
-  let new_imp: stl::vector (IrDecl 'm) = rewrite_self_recursive_decls_res (mod_reg, &(mod_in.import_decls))?;
+  let new_imp: Vec 'm (IrDecl 'm) = rewrite_self_recursive_decls_res (mod_reg, &(mod_in.import_decls))?;
 
-  let new_files: stl::vector (IrFile 'm) = stl::vector::mk [IrFile 'm] ();
+  let new_files: Vec 'm (IrFile 'm) = Vec::mk ['m, IrFile 'm] mod_reg;
   let fn_len: i64 = mod_in.files.size ();
   let fi: i64 = 0;
   for fi < fn_len {
     let f: IrFile 'm = mod_in.files.get fi;
-    let rf: stl::vector (IrDecl 'm) = rewrite_self_recursive_decls_res (mod_reg, &(f.decls))?;
+    let rf: Vec 'm (IrDecl 'm) = rewrite_self_recursive_decls_res (mod_reg, &(f.decls))?;
     f.decls <- rf;
-    new_files.push_back f;
+    new_files.push f;
     fi <- fi + 1;
   }
 

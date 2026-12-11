@@ -284,10 +284,10 @@ pub fn typecheck_module ['m: Region](
     mod_impls = mod.mod_impls,
     mod_flags = mod.mod_flags,
     import_decls = mod.import_decls,
-    ffi_decls = stl::vector::mk [IrDecl 'm] (),
-    decls = stl::vector::mk [IrDecl 'm] (),
-    trait_impls = stl::vector::mk [IrTraitImpl 'm] (),
-    functions = stl::vector::mk [IrFunction 'm] ()
+    ffi_decls = Vec::mk ['m, IrDecl 'm] mod_reg,
+    decls = Vec::mk ['m, IrDecl 'm] mod_reg,
+    trait_impls = Vec::mk ['m, IrTraitImpl 'm] mod_reg,
+    functions = Vec::mk ['m, IrFunction 'm] mod_reg
   };
 
   region tc : Global {
@@ -298,15 +298,15 @@ pub fn typecheck_module ['m: Region](
   };
 
   // Step 1: Index cached imports by ModuleID.
-  let decls_by_mod: Map tc stl::string (stl::vector (IrDecl 'm)) = Map::mk [tc, stl::string, stl::vector (IrDecl 'm)] tc;
+  let decls_by_mod: Map tc stl::string (Vec tc (IrDecl 'm)) = Map::mk [tc, stl::string, Vec tc (IrDecl 'm)] tc;
   let nin: i64 = mod.import_decls.size ();
   let ini: i64 = 0;
   for ini < nin {
     let d: IrDecl 'm = mod.import_decls.get ini;
     let fn_key: stl::string = d.pos.filename;
-    let opt_v: Optional (stl::vector (IrDecl 'm)) = decls_by_mod.get (&fn_key);
-    let v: stl::vector (IrDecl 'm) = if opt_v.has_value () { opt_v.get_value () } else { stl::vector::mk [IrDecl 'm] () };
-    v.push_back d;
+    let opt_v: Optional (Vec tc (IrDecl 'm)) = decls_by_mod.get (&fn_key);
+    let v: Vec tc (IrDecl 'm) = if opt_v.has_value () { opt_v.get_value () } else { Vec::mk [tc, IrDecl 'm] tc };
+    v.push d;
     decls_by_mod.insert (fn_key, v);
     ini <- ini + 1;
   }
@@ -321,7 +321,7 @@ pub fn typecheck_module ['m: Region](
   }
 
   // Step 2: Collect & topologically sort module-local declarations.
-  let merged_decls: stl::vector (IrDecl 'm) = stl::vector::mk [IrDecl 'm] ();
+  let merged_decls: Vec 'm (IrDecl 'm) = Vec::mk ['m, IrDecl 'm] mod_reg;
   let local_types: Map tc stl::string bool = Map::mk [tc, stl::string, bool] tc;
   let symbols: Map tc stl::string (SymbolStatus 'm) = Map::mk [tc, stl::string, SymbolStatus 'm] tc;
 
@@ -338,7 +338,7 @@ pub fn typecheck_module ['m: Region](
     let di: i64 = 0;
     for di < dn && !(err.has_value ()) {
       let d: IrDecl 'm = f.decls.get di;
-      merged_decls.push_back d;
+      merged_decls.push d;
       match d.data {
         name_decl nd => { local_types.insert (nd.id, true); () },
         alias_decl ad => { local_types.insert (ad.id, true); () },
@@ -374,14 +374,14 @@ pub fn typecheck_module ['m: Region](
     return (err, empty_typed);
   }
 
-  let sort_res: (Optional stl::string, stl::vector (IrDecl 'm)) = comp_topo_sort_decls (&merged_decls);
+  let sort_res: (Optional stl::string, Vec 'm (IrDecl 'm)) = comp_topo_sort_decls (mod_reg, &merged_decls);
   if sort_res.0.has_value () {
     return (sort_res.0, empty_typed);
   }
-  let sorted_decls: stl::vector (IrDecl 'm) = sort_res.1;
+  let sorted_decls: Vec 'm (IrDecl 'm) = sort_res.1;
 
   // Step 3: Build per-file checking contexts.
-  let file_ctxs: stl::vector (Context 'm tc) = stl::vector::mk [Context 'm tc] ();
+  let file_ctxs: Vec tc (Context 'm tc) = Vec::mk [tc, Context 'm tc] tc;
   let ci: i64 = 0;
   for ci < nfiles && !(err.has_value ()) {
     let f: IrFile 'm = mod.files.get ci;
@@ -390,27 +390,29 @@ pub fn typecheck_module ['m: Region](
       _ => false
     };
     if is_ffi {
-      file_ctxs.push_back (Context::empty ['m, tc] (mod_reg, tc));
+      file_ctxs.push (Context::empty ['m, tc] (mod_reg, tc));
+      ()
     } else {
       let ctx: Context 'm tc = base_ctx;
       // Reachable imports DFS
-      let order: stl::vector stl::string = stl::vector::mk [stl::string] ();
+      let order: Vec tc stl::string = Vec::mk [tc, stl::string] tc;
       let visited: Map tc stl::string bool = Map::mk [tc, stl::string, bool] tc;
-      let stack: stl::vector stl::string = stl::vector::mk [stl::string] ();
+      let stack: Vec tc stl::string = Vec::mk [tc, stl::string] tc;
       let fin: i64 = f.file_imports.size ();
       let fii: i64 = 0;
       for fii < fin {
         let imp: IrImport = f.file_imports.get fii;
         if !(visited.contains (&(imp.module_id.name))) {
           visited.insert (imp.module_id.name, true);
-          stack.push_back imp.module_id.name;
+          stack.push imp.module_id.name;
+          ()
         }
         fii <- fii + 1;
       }
       for stack.size () > 0 {
         let cur: stl::string = stack.get (stack.size () - 1);
         stack.pop_back ();
-        order.push_back cur;
+        order.push cur;
         let opt_deps: Optional (stl::vector ModuleID) = deps_by_mod.get (&cur);
         if opt_deps.has_value () {
           let deps: stl::vector ModuleID = opt_deps.get_value ();
@@ -420,36 +422,37 @@ pub fn typecheck_module ['m: Region](
             let dep: ModuleID = deps.get di;
             if !(visited.contains (&(dep.name))) {
               visited.insert (dep.name, true);
-              stack.push_back dep.name;
+              stack.push dep.name;
+              ()
             }
             di <- di + 1;
           }
         }
       }
 
-      let file_import_decls: stl::vector (IrDecl 'm) = stl::vector::mk [IrDecl 'm] ();
+      let file_import_decls: Vec 'm (IrDecl 'm) = Vec::mk ['m, IrDecl 'm] mod_reg;
       let on: i64 = order.size ();
       let oi: i64 = 0;
       for oi < on {
         let mname: stl::string = order.get oi;
-        let opt_md: Optional (stl::vector (IrDecl 'm)) = decls_by_mod.get (&mname);
+        let opt_md: Optional (Vec tc (IrDecl 'm)) = decls_by_mod.get (&mname);
         if opt_md.has_value () {
-          let md: stl::vector (IrDecl 'm) = opt_md.get_value ();
+          let md: Vec tc (IrDecl 'm) = opt_md.get_value ();
           let mdn: i64 = md.size ();
           let mdi: i64 = 0;
           for mdi < mdn {
-            file_import_decls.push_back (md.get mdi);
+            file_import_decls.push (md.get mdi);
             mdi <- mdi + 1;
           }
         }
         oi <- oi + 1;
       }
 
-      let fin_res: (Optional stl::string, stl::vector (IrDecl 'm)) = finalize_decls (&file_import_decls);
+      let fin_res: (Optional stl::string, Vec 'm (IrDecl 'm)) = finalize_decls (mod_reg, &file_import_decls);
       if fin_res.0.has_value () {
         err <- fin_res.0;
       } else {
-        let fid: stl::vector (IrDecl 'm) = fin_res.1;
+        let fid: Vec 'm (IrDecl 'm) = fin_res.1;
         let fidn: i64 = fid.size ();
         let fidi: i64 = 0;
         for fidi < fidn && !(err.has_value ()) {
@@ -507,7 +510,8 @@ pub fn typecheck_module ['m: Region](
             fdi <- fdi + 1;
           }
         }
-        file_ctxs.push_back ctx;
+        file_ctxs.push ctx;
+        ()
       }
     }
     ci <- ci + 1;
@@ -517,10 +521,10 @@ pub fn typecheck_module ['m: Region](
   }
 
   // Step 4: Infer & verify bodies per file.
-  let out_ffi_decls: stl::vector (IrDecl 'm) = stl::vector::mk [IrDecl 'm] ();
-  let out_decls: stl::vector (IrDecl 'm) = stl::vector::mk [IrDecl 'm] ();
-  let out_trait_impls: stl::vector (IrTraitImpl 'm) = stl::vector::mk [IrTraitImpl 'm] ();
-  let out_functions: stl::vector (IrFunction 'm) = stl::vector::mk [IrFunction 'm] ();
+  let out_ffi_decls: Vec 'm (IrDecl 'm) = Vec::mk ['m, IrDecl 'm] mod_reg;
+  let out_decls: Vec 'm (IrDecl 'm) = Vec::mk ['m, IrDecl 'm] mod_reg;
+  let out_trait_impls: Vec 'm (IrTraitImpl 'm) = Vec::mk ['m, IrTraitImpl 'm] mod_reg;
+  let out_functions: Vec 'm (IrFunction 'm) = Vec::mk ['m, IrFunction 'm] mod_reg;
 
   let bi: i64 = 0;
   for bi < nfiles && !(err.has_value ()) {
@@ -533,14 +537,14 @@ pub fn typecheck_module ['m: Region](
       let dn: i64 = f.decls.size ();
       let di: i64 = 0;
       for di < dn {
-        out_ffi_decls.push_back (f.decls.get di);
+        out_ffi_decls.push (f.decls.get di);
         di <- di + 1;
       }
     } else {
       let dn: i64 = f.decls.size ();
       let di: i64 = 0;
       for di < dn {
-        out_decls.push_back (f.decls.get di);
+        out_decls.push (f.decls.get di);
         di <- di + 1;
       }
 
@@ -577,7 +581,7 @@ pub fn typecheck_module ['m: Region](
           match r {
             ok pair => {
               ctx <- pair.1;
-              out_functions.push_back pair.0;
+              out_functions.push pair.0;
               ()
             },
             err msg => {
@@ -595,7 +599,7 @@ pub fn typecheck_module ['m: Region](
         let r: Result (IrTraitImpl 'm) stl::string = check_trait_impl_in_ctx (&ctx, &options, &local_types, &ti);
         match r {
           ok checked_ti => {
-            out_trait_impls.push_back checked_ti;
+            out_trait_impls.push checked_ti;
             ()
           },
           err msg => {
@@ -635,12 +639,12 @@ pub fn typecheck_module ['m: Region](
   }
 
   // Step 6: Clean & sort declarations into IrTypedModule 'm.
-  let cleaned_ffi: stl::vector (IrDecl 'm) = clean_decls (&out_ffi_decls);
-  let fin_decls: (Optional stl::string, stl::vector (IrDecl 'm)) = finalize_decls (&out_decls);
+  let cleaned_ffi: Vec 'm (IrDecl 'm) = clean_decls (mod_reg, &out_ffi_decls);
+  let fin_decls: (Optional stl::string, Vec 'm (IrDecl 'm)) = finalize_decls (mod_reg, &out_decls);
   if fin_decls.0.has_value () {
     return (fin_decls.0, empty_typed);
   }
-  let cleaned_impls: stl::vector (IrTraitImpl 'm) = clean_trait_impls (&out_trait_impls);
+  let cleaned_impls: Vec 'm (IrTraitImpl 'm) = clean_trait_impls (mod_reg, &out_trait_impls);
 
   let typed: IrTypedModule 'm = struct {
     module_id = mod.module_id,

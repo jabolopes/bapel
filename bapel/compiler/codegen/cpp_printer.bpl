@@ -47,7 +47,7 @@ pub fn canonical_mu_hash ['m: Region](mod_reg: RegionHandle 'm, typ: &IrType 'm)
   }
 }
 
-pub fn find_decl_in_list ['m: Region](list: &stl::vector (IrDecl 'm), id: &stl::string) -> Optional (IrDecl 'm) {
+pub fn find_decl_in_list ['m: Region](list: &Vec 'm (IrDecl 'm), id: &stl::string) -> Optional (IrDecl 'm) {
   let n: i64 = list.size ();
   let i: i64 = 0;
   for i < n {
@@ -61,7 +61,7 @@ pub fn find_decl_in_list ['m: Region](list: &stl::vector (IrDecl 'm), id: &stl::
   Optional::none [IrDecl 'm] ()
 }
 
-pub fn find_mu_name_in_list ['m: Region](mod_reg: RegionHandle 'm, list: &stl::vector (IrDecl 'm), h: &stl::string) -> stl::string {
+pub fn find_mu_name_in_list ['m: Region](mod_reg: RegionHandle 'm, list: &Vec 'm (IrDecl 'm), h: &stl::string) -> stl::string {
   let n: i64 = list.size ();
   let i: i64 = 0;
   for i < n {
@@ -105,7 +105,7 @@ fn named_ids_equal ['m: Region](a: &Vec 'm (NamedType 'm (IrType 'm)), b: &Vec '
   ok
 }
 
-pub fn match_mu_shape_in_list ['m: Region](list: &stl::vector (IrDecl 'm), tbody: &IrType 'm) -> Optional (IrDecl 'm) {
+pub fn match_mu_shape_in_list ['m: Region](list: &Vec 'm (IrDecl 'm), tbody: &IrType 'm) -> Optional (IrDecl 'm) {
   let n: i64 = list.size ();
   let i: i64 = 0;
   let found: Optional (IrDecl 'm) = Optional::none [IrDecl 'm] ();
@@ -153,7 +153,7 @@ pub fn match_mu_shape_in_list ['m: Region](list: &stl::vector (IrDecl 'm), tbody
   found
 }
 
-pub fn find_trait_decl_in_list ['m: Region](list: &stl::vector (IrDecl 'm), id: &stl::string) -> Optional (IrDecl 'm) {
+pub fn find_trait_decl_in_list ['m: Region](list: &Vec 'm (IrDecl 'm), id: &stl::string) -> Optional (IrDecl 'm) {
   let n: i64 = list.size ();
   let i: i64 = 0;
   let found: Optional (IrDecl 'm) = Optional::none [IrDecl 'm] ();
@@ -304,7 +304,7 @@ impl ['m: Region] CppPrinter 'm {
     }
   }
 
-  fn find_decl_for_hash_in_list(self: &Self, list: &stl::vector (IrDecl 'm), target_hash: &stl::string) -> Optional (IrDecl 'm) {
+  fn find_decl_for_hash_in_list(self: &Self, list: &Vec 'm (IrDecl 'm), target_hash: &stl::string) -> Optional (IrDecl 'm) {
     let n: i64 = list.size ();
     let i: i64 = 0;
     for i < n {
@@ -348,19 +348,19 @@ impl ['m: Region] CppPrinter 'm {
 
   fn find_trait_decl(self: &Self, id: &stl::string) -> Optional (IrDecl 'm) {
     let m: &IrTypedModule 'm = self.mod;
-    let decls: stl::vector (IrDecl 'm) = m.decls;
+    let decls: Vec 'm (IrDecl 'm) = m.decls;
     let r1: Optional (IrDecl 'm) = find_trait_decl_in_list (&decls, id);
     if r1.has_value () { return r1; }
-    let import_decls: stl::vector (IrDecl 'm) = m.import_decls;
+    let import_decls: Vec 'm (IrDecl 'm) = m.import_decls;
     let r2: Optional (IrDecl 'm) = find_trait_decl_in_list (&import_decls, id);
     if r2.has_value () { return r2; }
-    let ffi_decls: stl::vector (IrDecl 'm) = m.ffi_decls;
+    let ffi_decls: Vec 'm (IrDecl 'm) = m.ffi_decls;
     find_trait_decl_in_list (&ffi_decls, id)
   }
 
   fn has_function(self: &Self, id: &stl::string) -> bool {
     let m: &IrTypedModule 'm = self.mod;
-    let fns: stl::vector (IrFunction 'm) = m.functions;
+    let fns: Vec 'm (IrFunction 'm) = m.functions;
     let n: i64 = fns.size ();
     let i: i64 = 0;
     let found: bool = false;

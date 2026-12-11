@@ -133,10 +133,16 @@ fn has_sig_name ['m: Region](methods: &Vec 'm (IrSignature 'm), name: &stl::stri
 }
 
 pub fn comp_synthesize_variant_constructors ['m: Region](mod_reg: RegionHandle 'm, 
-  decls: &stl::vector (IrDecl 'm),
-  trait_impls: &stl::vector (IrTraitImpl 'm)
-) -> stl::vector (IrTraitImpl 'm) {
-  let out_tis: stl::vector (IrTraitImpl 'm) = *trait_impls;
+  decls: &Vec 'm (IrDecl 'm),
+  trait_impls: &Vec 'm (IrTraitImpl 'm)
+) -> Vec 'm (IrTraitImpl 'm) {
+  let out_tis: Vec 'm (IrTraitImpl 'm) = Vec::mk ['m, IrTraitImpl 'm] mod_reg;
+  let init_n: i64 = trait_impls.size ();
+  let init_i: i64 = 0;
+  for init_i < init_n {
+    out_tis.push (trait_impls.get init_i);
+    init_i <- init_i + 1;
+  }
   let dn: i64 = decls.size ();
   let di: i64 = 0;
   for di < dn {
@@ -245,7 +251,7 @@ pub fn comp_synthesize_variant_constructors ['m: Region](mod_reg: RegionHandle '
               if existing_idx >= 0 {
                 let old_ti: IrTraitImpl 'm = out_tis.get existing_idx;
                 old_ti.methods <- new_methods;
-                out_tis.set_at (existing_idx, old_ti);
+                out_tis.set (existing_idx, old_ti);
               } else {
                 let new_ti: IrTraitImpl 'm = struct {
                   case_val = variant { ImplCase inherent_impl = () },
@@ -255,7 +261,8 @@ pub fn comp_synthesize_variant_constructors ['m: Region](mod_reg: RegionHandle '
                   methods = new_methods,
                   pos = d.pos
                 };
-                out_tis.push_back new_ti;
+                out_tis.push new_ti;
+                ()
               }
             }
           },

@@ -651,7 +651,7 @@ pub fn print_imports ['m: Region](p: &CppPrinter 'm) -> () {
   let m: PrinterMode = p.mode;
   if is_mode_public (&m) || is_mode_source (&m) {
     let mod_ref: &IrTypedModule 'm = p.mod;
-    let imps: stl::vector IrResolvedImport = mod_ref.mod_imports;
+    let imps: Vec 'm IrResolvedImport = mod_ref.mod_imports;
     p.write "\n";
     let n: i64 = imps.size ();
     let i: i64 = 0;
@@ -672,7 +672,7 @@ pub fn print_impls ['m: Region](p: &CppPrinter 'm) -> () {
   let m: PrinterMode = p.mode;
   if !is_mode_public (&m) { return (); }
   let mod_ref: &IrTypedModule 'm = p.mod;
-  let mod_impls: stl::vector IrImpl = mod_ref.mod_impls;
+  let mod_impls: Vec 'm IrImpl = mod_ref.mod_impls;
   let dot_h: stl::string = stl::string::from_view ".h";
   p.write "\n";
   let n: i64 = mod_impls.size ();
@@ -690,7 +690,7 @@ pub fn print_impls ['m: Region](p: &CppPrinter 'm) -> () {
   p.write "\n";
 }
 
-pub fn print_decls ['m: Region](p: &CppPrinter 'm, decls: &stl::vector (IrDecl 'm)) -> () {
+pub fn print_decls ['m: Region](p: &CppPrinter 'm, decls: &Vec 'm (IrDecl 'm)) -> () {
   let n: i64 = decls.size ();
   let i: i64 = 0;
   for i < n {
@@ -736,11 +736,11 @@ pub fn print_module_content ['m: Region](p: &CppPrinter 'm) -> () {
   print_impls p;
   print_imports p;
 
-  let decls: stl::vector (IrDecl 'm) = mod_ref.decls;
+  let decls: Vec 'm (IrDecl 'm) = mod_ref.decls;
   print_decls (p, &decls);
 
   let m: PrinterMode = p.mode;
-  let fns: stl::vector (IrFunction 'm) = mod_ref.functions;
+  let fns: Vec 'm (IrFunction 'm) = mod_ref.functions;
   let fn_len: i64 = fns.size ();
 
   if is_mode_public (&m) || is_mode_private (&m) {
@@ -777,7 +777,7 @@ pub fn print_module_content ['m: Region](p: &CppPrinter 'm) -> () {
     return ();
   }
 
-  let tis: stl::vector (IrTraitImpl 'm) = mod_ref.trait_impls;
+  let tis: Vec 'm (IrTraitImpl 'm) = mod_ref.trait_impls;
   let tin: i64 = tis.size ();
   let ti: i64 = 0;
   for ti < tin {

@@ -31,15 +31,36 @@ inline std::string module_to_bpl_string(const IrModule& m, bool with_pos = true)
 }
 
 inline std::vector<IrImport> clean_imports(std::vector<IrImport> imports) {
-  return ::ir_clean_imports(std::move(imports));
+  auto* r = bapel::global_ctx().region;
+  bapel::Vec<IrImport> v(r);
+  for (auto& x : imports) v.push(std::move(x));
+  auto res = ::ir_clean_imports(r, v);
+  std::vector<IrImport> out;
+  out.reserve(static_cast<size_t>(res.size()));
+  for (int64_t i = 0; i < res.size(); ++i) out.push_back(res.at(i));
+  return out;
 }
 
 inline std::vector<IrDecl> clean_decls(std::vector<IrDecl> decls) {
-  return ::ir_clean_decls(std::move(decls));
+  auto* r = bapel::global_ctx().region;
+  bapel::Vec<IrDecl> v(r);
+  for (auto& x : decls) v.push(std::move(x));
+  auto res = ::ir_clean_decls(r, v);
+  std::vector<IrDecl> out;
+  out.reserve(static_cast<size_t>(res.size()));
+  for (int64_t i = 0; i < res.size(); ++i) out.push_back(res.at(i));
+  return out;
 }
 
 inline std::vector<IrTraitImpl> clean_trait_impls(std::vector<IrTraitImpl> trait_impls) {
-  return ::ir_clean_trait_impls(std::move(trait_impls));
+  auto* r = bapel::global_ctx().region;
+  bapel::Vec<IrTraitImpl> v(r);
+  for (auto& x : trait_impls) v.push(std::move(x));
+  auto res = ::ir_clean_trait_impls(r, v);
+  std::vector<IrTraitImpl> out;
+  out.reserve(static_cast<size_t>(res.size()));
+  for (int64_t i = 0; i < res.size(); ++i) out.push_back(res.at(i));
+  return out;
 }
 
 } // namespace ir

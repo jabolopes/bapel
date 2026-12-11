@@ -111,13 +111,16 @@ inline std::tuple<int64_t, std::string> run(comp::Session* session, const std::v
     out << "MODULE " << mod.module_id.name << "\n";
     out << "CASE base\n";
 
-    for (const auto& imp : mod.mod_imports) {
+    for (int64_t i = 0; i < mod.mod_imports.size(); ++i) {
+      const auto& imp = mod.mod_imports.at(i);
       out << "IMPORT " << imp.module_id.name << "\n";
     }
-    for (const auto& impl : mod.mod_impls) {
+    for (int64_t i = 0; i < mod.mod_impls.size(); ++i) {
+      const auto& impl = mod.mod_impls.at(i);
       out << "IMPL " << impl.relative_filename.value << "\n";
     }
-    for (const auto& decl : mod.decls) {
+    for (int64_t i = 0; i < mod.decls.size(); ++i) {
+      const auto& decl = mod.decls.at(i);
       std::string s = ir::decl_to_string(decl);
       std::string escaped_s = s;
       comp::replace_all_str(escaped_s, "\n", "\\n");
@@ -125,7 +128,8 @@ inline std::tuple<int64_t, std::string> run(comp::Session* session, const std::v
       std::string export_str = decl.export_flag ? "1" : "0";
       out << "DECL_DEF " << export_str << " " << ir::decl_id(decl) << " " << escaped_s << "\n";
     }
-    for (const auto& trait_impl : mod.trait_impls) {
+    for (int64_t i = 0; i < mod.trait_impls.size(); ++i) {
+      const auto& trait_impl = mod.trait_impls.at(i);
       std::string s = ir::trait_impl_to_string(trait_impl);
       std::string escaped_s = s;
       comp::replace_all_str(escaped_s, "\n", "\\n");
@@ -136,7 +140,8 @@ inline std::tuple<int64_t, std::string> run(comp::Session* session, const std::v
       comp::replace_all_str(type_name_str, "\n", "\\n");
       out << "TRAIT_DEF " << trait_type_str << " " << type_name_str << " " << escaped_s << "\n";
     }
-    for (const auto& fn : mod.functions) {
+    for (int64_t i = 0; i < mod.functions.size(); ++i) {
+      const auto& fn = mod.functions.at(i);
       std::string s = ir::function_to_string(fn);
       std::string escaped_s = s;
       comp::replace_all_str(escaped_s, "\n", "\\n");

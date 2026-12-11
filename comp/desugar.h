@@ -249,13 +249,18 @@ struct DesugaredFile {
 };
 
 inline DesugaredFile desugar_source_file(const SourceFile& sf) {
+  auto* r = bapel::global_ctx().region;
   DesugaredFile out;
   out.module_id = sf.header.module_id;
   out.file.case_val = sf.header.is(SourceFileCase::BaseSourceFile) ? ir::IrFileCase::mk_file_base() : ir::IrFileCase::mk_file_impl();
   out.file.filename = sf.header.filename;
+  out.file.file_imports = bapel::Vec<ir::IrImport>(r);
+  out.file.decls = bapel::Vec<ir::IrDecl>(r);
+  out.file.trait_impls = bapel::Vec<ir::IrTraitImpl>(r);
+  out.file.functions = bapel::Vec<ir::IrFunction>(r);
 
   for (const auto& id : sf.imports.ids) {
-    out.file.file_imports.push_back(ir::new_import(id));
+    out.file.file_imports.push(ir::new_import(id));
   }
 
   for (const auto& fn : sf.impls.filenames) {
@@ -270,22 +275,22 @@ inline DesugaredFile desugar_source_file(const SourceFile& sf) {
     switch (s.case_val) {
       case SourceCase::DeclSource:
         if (s.decl_data) {
-          out.file.decls.push_back(*s.decl_data);
+          out.file.decls.push(*s.decl_data);
         }
         break;
       case SourceCase::FunctionSource:
         if (s.function_data) {
-          out.file.functions.push_back(desugar_function(*s.function_data));
+          out.file.functions.push(desugar_function(*s.function_data));
         }
         break;
       case SourceCase::TraitSource:
         if (s.trait_data) {
-          out.file.decls.push_back(desugar_trait(*s.trait_data));
+          out.file.decls.push(desugar_trait(*s.trait_data));
         }
         break;
       case SourceCase::ImplSource:
         if (s.impl_data) {
-          out.file.trait_impls.push_back(desugar_impl(*s.impl_data));
+          out.file.trait_impls.push(desugar_impl(*s.impl_data));
         }
         break;
     }

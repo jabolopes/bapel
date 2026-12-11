@@ -8,8 +8,8 @@ imports {
   bapel.compiler.ts
 }
 
-pub fn clean_decls ['m: Region](decls: &stl::vector (IrDecl 'm)) -> stl::vector (IrDecl 'm) {
-  let out: stl::vector (IrDecl 'm) = stl::vector::mk [IrDecl 'm] ();
+pub fn clean_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> Vec 'm (IrDecl 'm) {
+  let out: Vec 'm (IrDecl 'm) = Vec::mk ['m, IrDecl 'm] mod_reg;
   region tmp : Global {
     let seen: Map tmp stl::string bool = Map::mk [tmp, stl::string, bool] tmp;
     let n: i64 = decls.size ();
@@ -19,7 +19,8 @@ pub fn clean_decls ['m: Region](decls: &stl::vector (IrDecl 'm)) -> stl::vector 
       let id: stl::string = d.id ();
       if !(seen.contains (&id)) {
         seen.insert (id, true);
-        out.push_back d;
+        out.push d;
+        ()
       }
       i <- i + 1;
     }
@@ -56,8 +57,8 @@ fn trait_impl_key ['m: Region](ti: &IrTraitImpl 'm) -> stl::string {
   s
 }
 
-pub fn clean_trait_impls ['m: Region](tis: &stl::vector (IrTraitImpl 'm)) -> stl::vector (IrTraitImpl 'm) {
-  let out: stl::vector (IrTraitImpl 'm) = stl::vector::mk [IrTraitImpl 'm] ();
+pub fn clean_trait_impls ['m: Region](mod_reg: RegionHandle 'm, tis: &Vec 'm (IrTraitImpl 'm)) -> Vec 'm (IrTraitImpl 'm) {
+  let out: Vec 'm (IrTraitImpl 'm) = Vec::mk ['m, IrTraitImpl 'm] mod_reg;
   region tmp : Global {
     let seen: Map tmp stl::string bool = Map::mk [tmp, stl::string, bool] tmp;
     let n: i64 = tis.size ();
@@ -67,7 +68,8 @@ pub fn clean_trait_impls ['m: Region](tis: &stl::vector (IrTraitImpl 'm)) -> stl
       let key: stl::string = trait_impl_key (&ti);
       if !(seen.contains (&key)) {
         seen.insert (key, true);
-        out.push_back ti;
+        out.push ti;
+        ()
       }
       i <- i + 1;
     }
@@ -122,9 +124,14 @@ fn collect_name_types ['m: Region, 'r: Region](t: &IrType 'm, out: &Map 'r stl::
   }
 }
 
-fn sort_decls_by_id ['m: Region](decls: &stl::vector (IrDecl 'm)) -> stl::vector (IrDecl 'm) {
-  let res: stl::vector (IrDecl 'm) = *decls;
-  let n: i64 = res.size ();
+fn sort_decls_by_id ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> Vec 'm (IrDecl 'm) {
+  let res: Vec 'm (IrDecl 'm) = Vec::mk ['m, IrDecl 'm] mod_reg;
+  let n: i64 = decls.size ();
+  let ci: i64 = 0;
+  for ci < n {
+    res.push (decls.get ci);
+    ci <- ci + 1;
+  }
   let i: i64 = 1;
   for i < n {
     let key: IrDecl 'm = res.get i;
@@ -135,19 +142,19 @@ fn sort_decls_by_id ['m: Region](decls: &stl::vector (IrDecl 'm)) -> stl::vector
       let cur: IrDecl 'm = res.get j;
       let cur_id: stl::string = cur.id ();
       if cur_id > key_id {
-        res.set_at (j + 1, cur);
+        res.set (j + 1, cur);
         j <- j - 1;
       } else {
         done <- true;
       }
     }
-    res.set_at (j + 1, key);
+    res.set (j + 1, key);
     i <- i + 1;
   }
   res
 }
 
-fn topo_sort_alias_decls ['m: Region](decls: &stl::vector (IrDecl 'm)) -> Result (stl::vector (IrDecl 'm)) stl::string {
+fn topo_sort_alias_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> Result (Vec 'm (IrDecl 'm)) stl::string {
   region tmp : Global {
   let n: i64 = decls.size ();
   let name_to_id: Map tmp stl::string i64 = Map::mk [tmp, stl::string, i64] tmp;
@@ -209,11 +216,11 @@ fn topo_sort_alias_decls ['m: Region](decls: &stl::vector (IrDecl 'm)) -> Result
     qi <- qi + 1;
   }
 
-  let sorted: stl::vector (IrDecl 'm) = stl::vector::mk [IrDecl 'm] ();
+  let sorted: Vec 'm (IrDecl 'm) = Vec::mk ['m, IrDecl 'm] mod_reg;
   for queue.size () > 0 {
     let u: i64 = queue.get (queue.size () - 1);
     queue.pop_back ();
-    sorted.push_back (decls.get u);
+    sorted.push (decls.get u);
     let row: Vec tmp i64 = adj.get u;
     let rn: i64 = row.size ();
     let ri: i64 = 0;
@@ -230,68 +237,68 @@ fn topo_sort_alias_decls ['m: Region](decls: &stl::vector (IrDecl 'm)) -> Result
   }
 
   if sorted.size () != n {
-    return Result::err [stl::vector (IrDecl 'm), stl::string] (stl::string::from_view "cyclic dependency between type declarations");
+    return Result::err [Vec 'm (IrDecl 'm), stl::string] (stl::string::from_view "cyclic dependency between type declarations");
   }
-  Result::ok [stl::vector (IrDecl 'm), stl::string] sorted
+  Result::ok [Vec 'm (IrDecl 'm), stl::string] sorted
   }
 }
 
-fn topo_sort_decls_res ['m: Region](decls: &stl::vector (IrDecl 'm)) -> Result (stl::vector (IrDecl 'm)) stl::string {
-  let name_decls: stl::vector (IrDecl 'm) = stl::vector::mk [IrDecl 'm] ();
-  let alias_decls: stl::vector (IrDecl 'm) = stl::vector::mk [IrDecl 'm] ();
-  let trait_decls: stl::vector (IrDecl 'm) = stl::vector::mk [IrDecl 'm] ();
-  let term_decls: stl::vector (IrDecl 'm) = stl::vector::mk [IrDecl 'm] ();
-  let impl_decls: stl::vector (IrDecl 'm) = stl::vector::mk [IrDecl 'm] ();
+fn topo_sort_decls_res ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> Result (Vec 'm (IrDecl 'm)) stl::string {
+  let name_decls: Vec 'm (IrDecl 'm) = Vec::mk ['m, IrDecl 'm] mod_reg;
+  let alias_decls: Vec 'm (IrDecl 'm) = Vec::mk ['m, IrDecl 'm] mod_reg;
+  let trait_decls: Vec 'm (IrDecl 'm) = Vec::mk ['m, IrDecl 'm] mod_reg;
+  let term_decls: Vec 'm (IrDecl 'm) = Vec::mk ['m, IrDecl 'm] mod_reg;
+  let impl_decls: Vec 'm (IrDecl 'm) = Vec::mk ['m, IrDecl 'm] mod_reg;
 
   let n: i64 = decls.size ();
   let i: i64 = 0;
   for i < n {
     let d: IrDecl 'm = decls.get i;
     match d.data {
-      name_decl _ => { name_decls.push_back d; },
-      alias_decl _ => { alias_decls.push_back d; },
-      trait_decl _ => { trait_decls.push_back d; },
-      term_decl _ => { term_decls.push_back d; },
-      impl_decl _ => { impl_decls.push_back d; }
+      name_decl _ => { name_decls.push d; () },
+      alias_decl _ => { alias_decls.push d; () },
+      trait_decl _ => { trait_decls.push d; () },
+      term_decl _ => { term_decls.push d; () },
+      impl_decl _ => { impl_decls.push d; () }
     }
     i <- i + 1;
   }
 
-  let s_names: stl::vector (IrDecl 'm) = sort_decls_by_id (&name_decls);
-  let s_traits: stl::vector (IrDecl 'm) = sort_decls_by_id (&trait_decls);
-  let s_terms: stl::vector (IrDecl 'm) = sort_decls_by_id (&term_decls);
-  let s_impls: stl::vector (IrDecl 'm) = sort_decls_by_id (&impl_decls);
+  let s_names: Vec 'm (IrDecl 'm) = sort_decls_by_id (mod_reg, &name_decls);
+  let s_traits: Vec 'm (IrDecl 'm) = sort_decls_by_id (mod_reg, &trait_decls);
+  let s_terms: Vec 'm (IrDecl 'm) = sort_decls_by_id (mod_reg, &term_decls);
+  let s_impls: Vec 'm (IrDecl 'm) = sort_decls_by_id (mod_reg, &impl_decls);
 
-  let sorted_aliases: stl::vector (IrDecl 'm) = topo_sort_alias_decls (&alias_decls)?;
+  let sorted_aliases: Vec 'm (IrDecl 'm) = topo_sort_alias_decls (mod_reg, &alias_decls)?;
 
-  let out: stl::vector (IrDecl 'm) = stl::vector::mk [IrDecl 'm] ();
+  let out: Vec 'm (IrDecl 'm) = Vec::mk ['m, IrDecl 'm] mod_reg;
   let a: i64 = 0;
-  for a < s_names.size () { out.push_back (s_names.get a); a <- a + 1; }
+  for a < s_names.size () { out.push (s_names.get a); a <- a + 1; }
   let b: i64 = 0;
-  for b < sorted_aliases.size () { out.push_back (sorted_aliases.get b); b <- b + 1; }
+  for b < sorted_aliases.size () { out.push (sorted_aliases.get b); b <- b + 1; }
   let c: i64 = 0;
-  for c < s_traits.size () { out.push_back (s_traits.get c); c <- c + 1; }
+  for c < s_traits.size () { out.push (s_traits.get c); c <- c + 1; }
   let e: i64 = 0;
-  for e < s_terms.size () { out.push_back (s_terms.get e); e <- e + 1; }
+  for e < s_terms.size () { out.push (s_terms.get e); e <- e + 1; }
   let f: i64 = 0;
-  for f < s_impls.size () { out.push_back (s_impls.get f); f <- f + 1; }
-  Result::ok [stl::vector (IrDecl 'm), stl::string] out
+  for f < s_impls.size () { out.push (s_impls.get f); f <- f + 1; }
+  Result::ok [Vec 'm (IrDecl 'm), stl::string] out
 }
 
-pub fn comp_topo_sort_decls ['m: Region](decls: &stl::vector (IrDecl 'm)) -> (Optional stl::string, stl::vector (IrDecl 'm)) {
-  match topo_sort_decls_res decls {
+pub fn comp_topo_sort_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> (Optional stl::string, Vec 'm (IrDecl 'm)) {
+  match topo_sort_decls_res (mod_reg, decls) {
     ok sorted => (Optional::none [stl::string] (), sorted),
-    err msg => (Optional::make_optional [stl::string] msg, stl::vector::mk [IrDecl 'm] ())
+    err msg => (Optional::make_optional [stl::string] msg, Vec::mk ['m, IrDecl 'm] mod_reg)
   }
 }
 
-fn finalize_decls ['m: Region](decls: &stl::vector (IrDecl 'm)) -> (Optional stl::string, stl::vector (IrDecl 'm)) {
-  let cleaned: stl::vector (IrDecl 'm) = clean_decls decls;
-  comp_topo_sort_decls (&cleaned)
+fn finalize_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> (Optional stl::string, Vec 'm (IrDecl 'm)) {
+  let cleaned: Vec 'm (IrDecl 'm) = clean_decls (mod_reg, decls);
+  comp_topo_sort_decls (mod_reg, &cleaned)
 }
 
-pub fn comp_finalize_decls ['m: Region](decls: &stl::vector (IrDecl 'm)) -> (Optional stl::string, stl::vector (IrDecl 'm)) {
-  finalize_decls decls
+pub fn comp_finalize_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> (Optional stl::string, Vec 'm (IrDecl 'm)) {
+  finalize_decls (mod_reg, decls)
 }
 
 pub fn operator_type ['m: Region](mod_reg: RegionHandle 'm, op: StringView) -> IrType 'm {

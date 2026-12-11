@@ -86,31 +86,31 @@ pub type IrResolvedImport = struct {
 pub type IrFile ['m: Region] = struct {
   case_val: IrFileCase,
   filename: Filename,
-  file_imports: stl::vector IrImport,
-  decls: stl::vector (IrDecl 'm),
-  trait_impls: stl::vector (IrTraitImpl 'm),
-  functions: stl::vector (IrFunction 'm)
+  file_imports: Vec 'm IrImport,
+  decls: Vec 'm (IrDecl 'm),
+  trait_impls: Vec 'm (IrTraitImpl 'm),
+  functions: Vec 'm (IrFunction 'm)
 }
 
 pub type IrModule ['m: Region] = struct {
   module_id: ModuleID,
-  mod_imports: stl::vector IrResolvedImport,
-  mod_impls: stl::vector IrImpl,
-  mod_flags: stl::vector stl::string,
-  import_decls: stl::vector (IrDecl 'm),
-  files: stl::vector (IrFile 'm)
+  mod_imports: Vec 'm IrResolvedImport,
+  mod_impls: Vec 'm IrImpl,
+  mod_flags: Vec 'm stl::string,
+  import_decls: Vec 'm (IrDecl 'm),
+  files: Vec 'm (IrFile 'm)
 }
 
 pub type IrTypedModule ['m: Region] = struct {
   module_id: ModuleID,
-  mod_imports: stl::vector IrResolvedImport,
-  mod_impls: stl::vector IrImpl,
-  mod_flags: stl::vector stl::string,
-  import_decls: stl::vector (IrDecl 'm),
-  ffi_decls: stl::vector (IrDecl 'm),
-  decls: stl::vector (IrDecl 'm),
-  trait_impls: stl::vector (IrTraitImpl 'm),
-  functions: stl::vector (IrFunction 'm)
+  mod_imports: Vec 'm IrResolvedImport,
+  mod_impls: Vec 'm IrImpl,
+  mod_flags: Vec 'm stl::string,
+  import_decls: Vec 'm (IrDecl 'm),
+  ffi_decls: Vec 'm (IrDecl 'm),
+  decls: Vec 'm (IrDecl 'm),
+  trait_impls: Vec 'm (IrTraitImpl 'm),
+  functions: Vec 'm (IrFunction 'm)
 }
 
 impl ['m: Region] IrDecl 'm {
@@ -842,8 +842,8 @@ impl ['m: Region] IrTypedModule 'm {
   }
 }
 
-pub fn ir_clean_imports(imps: stl::vector IrImport) -> stl::vector IrImport {
-  let out: stl::vector IrImport = stl::vector::mk [IrImport] ();
+pub fn ir_clean_imports ['m: Region](reg: RegionHandle 'm, imps: Vec 'm IrImport) -> Vec 'm IrImport {
+  let out: Vec 'm IrImport = Vec::mk ['m, IrImport] reg;
   region tmp : Global {
     let seen: Set tmp stl::string = Set::mk [tmp, stl::string] tmp;
     let n: i64 = imps.size ();
@@ -853,7 +853,8 @@ pub fn ir_clean_imports(imps: stl::vector IrImport) -> stl::vector IrImport {
       let norm: stl::string = imp.module_id.to_filename ();
       if !(seen.contains &norm) {
         seen.insert norm;
-        out.push_back imp;
+        out.push imp;
+        ()
       }
       i <- i + 1;
     }
@@ -862,8 +863,8 @@ pub fn ir_clean_imports(imps: stl::vector IrImport) -> stl::vector IrImport {
   out
 }
 
-pub fn ir_clean_decls ['m: Region](decls: stl::vector (IrDecl 'm)) -> stl::vector (IrDecl 'm) {
-  let out: stl::vector (IrDecl 'm) = stl::vector::mk [IrDecl 'm] ();
+pub fn ir_clean_decls ['m: Region](reg: RegionHandle 'm, decls: Vec 'm (IrDecl 'm)) -> Vec 'm (IrDecl 'm) {
+  let out: Vec 'm (IrDecl 'm) = Vec::mk ['m, IrDecl 'm] reg;
   region tmp : Global {
     let seen: Set tmp stl::string = Set::mk [tmp, stl::string] tmp;
     let n: i64 = decls.size ();
@@ -873,7 +874,8 @@ pub fn ir_clean_decls ['m: Region](decls: stl::vector (IrDecl 'm)) -> stl::vecto
       let key: stl::string = d.id ();
       if !(seen.contains &key) {
         seen.insert key;
-        out.push_back d;
+        out.push d;
+        ()
       }
       i <- i + 1;
     }
@@ -882,8 +884,8 @@ pub fn ir_clean_decls ['m: Region](decls: stl::vector (IrDecl 'm)) -> stl::vecto
   out
 }
 
-pub fn ir_clean_trait_impls ['m: Region](trait_impls: stl::vector (IrTraitImpl 'm)) -> stl::vector (IrTraitImpl 'm) {
-  let out: stl::vector (IrTraitImpl 'm) = stl::vector::mk [IrTraitImpl 'm] ();
+pub fn ir_clean_trait_impls ['m: Region](reg: RegionHandle 'm, trait_impls: Vec 'm (IrTraitImpl 'm)) -> Vec 'm (IrTraitImpl 'm) {
+  let out: Vec 'm (IrTraitImpl 'm) = Vec::mk ['m, IrTraitImpl 'm] reg;
   region tmp : Global {
     let seen: Set tmp stl::string = Set::mk [tmp, stl::string] tmp;
     let n: i64 = trait_impls.size ();
@@ -893,7 +895,8 @@ pub fn ir_clean_trait_impls ['m: Region](trait_impls: stl::vector (IrTraitImpl '
       let key: stl::string = ti.to_bpl_string false;
       if !(seen.contains &key) {
         seen.insert key;
-        out.push_back ti;
+        out.push ti;
+        ()
       }
       i <- i + 1;
     }

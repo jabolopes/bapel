@@ -119,7 +119,7 @@ pub fn match_type ['m: Region](
 
 fn try_print_generic_struct_in_list ['m: Region](
   p: &CppPrinter 'm,
-  list: &stl::vector (IrDecl 'm),
+  list: &Vec 'm (IrDecl 'm),
   typ: &IrType 'm
 ) -> bool {
   let n: i64 = list.size ();
@@ -380,11 +380,11 @@ pub fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
         return ();
       }
       let m: &IrTypedModule 'm = p.mod;
-      let decls: stl::vector (IrDecl 'm) = m.decls;
+      let decls: Vec 'm (IrDecl 'm) = m.decls;
       if try_print_generic_struct_in_list (p, &decls, typ) { return (); }
-      let import_decls: stl::vector (IrDecl 'm) = m.import_decls;
+      let import_decls: Vec 'm (IrDecl 'm) = m.import_decls;
       if try_print_generic_struct_in_list (p, &import_decls, typ) { return (); }
-      let ffi_decls: stl::vector (IrDecl 'm) = m.ffi_decls;
+      let ffi_decls: Vec 'm (IrDecl 'm) = m.ffi_decls;
       if try_print_generic_struct_in_list (p, &ffi_decls, typ) { return (); }
 
       p.write "struct {";

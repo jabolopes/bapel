@@ -22,12 +22,18 @@ inline bool normalize_module(const Querier& querier, const std::string& base_fil
   }
   comp::DesugaredFile base = comp::desugar_source_file(res.value);
 
+  auto* r = bapel::global_ctx().region;
   out_module = ir::IrModule{};
   out_module.module_id = std::move(base.module_id);
-  out_module.mod_flags = std::move(base.flags);
-  out_module.mod_impls = std::move(base.impls);
+  out_module.mod_imports = bapel::Vec<ir::IrResolvedImport>(r);
+  out_module.mod_flags = bapel::Vec<std::string>(r);
+  for (auto& fl : base.flags) out_module.mod_flags.push(std::move(fl));
+  out_module.mod_impls = bapel::Vec<ir::IrImpl>(r);
+  for (auto& im : base.impls) out_module.mod_impls.push(std::move(im));
+  out_module.import_decls = bapel::Vec<ir::IrDecl>(r);
+  out_module.files = bapel::Vec<ir::IrFile>(r);
   base.file.case_val = ir::IrFileCase::mk_file_base();
-  out_module.files.push_back(std::move(base.file));
+  out_module.files.push(std::move(base.file));
 
   if (!resolve_module(querier, out_module, err)) {
     return false;

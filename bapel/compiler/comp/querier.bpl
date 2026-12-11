@@ -7,8 +7,8 @@ imports {
   bapel.compiler.ir
 }
 
-pub fn filter_exported_decls ['m: Region](decls: &stl::vector (IrDecl 'm)) -> stl::vector (IrDecl 'm) {
-  let out: stl::vector (IrDecl 'm) = stl::vector::mk [IrDecl 'm] ();
+pub fn filter_exported_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> Vec 'm (IrDecl 'm) {
+  let out: Vec 'm (IrDecl 'm) = Vec::mk ['m, IrDecl 'm] mod_reg;
   region tmp : Global {
     let exported_types: Map tmp stl::string bool = Map::mk [tmp, stl::string, bool] tmp;
     exported_types.insert (stl::string::from_view "Ptr", true);
@@ -39,7 +39,8 @@ pub fn filter_exported_decls ['m: Region](decls: &stl::vector (IrDecl 'm)) -> st
         _ => d.export_flag
       };
       if keep {
-        out.push_back d;
+        out.push d;
+        ()
       }
       j <- j + 1;
     }
@@ -48,8 +49,8 @@ pub fn filter_exported_decls ['m: Region](decls: &stl::vector (IrDecl 'm)) -> st
   out
 }
 
-pub fn clean_imports(imps: &stl::vector IrImport) -> stl::vector IrImport {
-  let out: stl::vector IrImport = stl::vector::mk [IrImport] ();
+pub fn clean_imports ['m: Region](mod_reg: RegionHandle 'm, imps: &Vec 'm IrImport) -> Vec 'm IrImport {
+  let out: Vec 'm IrImport = Vec::mk ['m, IrImport] mod_reg;
   region tmp : Global {
     let seen: Map tmp stl::string bool = Map::mk [tmp, stl::string, bool] tmp;
     let n: i64 = imps.size ();
@@ -59,7 +60,8 @@ pub fn clean_imports(imps: &stl::vector IrImport) -> stl::vector IrImport {
       let norm: stl::string = imp.module_id.to_filename ();
       if !(seen.contains (&norm)) {
         seen.insert (norm, true);
-        out.push_back imp;
+        out.push imp;
+        ()
       }
       i <- i + 1;
     }
@@ -68,9 +70,14 @@ pub fn clean_imports(imps: &stl::vector IrImport) -> stl::vector IrImport {
   out
 }
 
-pub fn sort_resolved_imports ['m: Region](imps: &stl::vector IrResolvedImport) -> stl::vector IrResolvedImport {
-  let res: stl::vector IrResolvedImport = *imps;
-  let n: i64 = res.size ();
+pub fn sort_resolved_imports ['m: Region](mod_reg: RegionHandle 'm, imps: &Vec 'm IrResolvedImport) -> Vec 'm IrResolvedImport {
+  let res: Vec 'm IrResolvedImport = Vec::mk ['m, IrResolvedImport] mod_reg;
+  let n: i64 = imps.size ();
+  let ci: i64 = 0;
+  for ci < n {
+    res.push (imps.get ci);
+    ci <- ci + 1;
+  }
   let i: i64 = 1;
   for i < n {
     let key: IrResolvedImport = res.get i;
@@ -79,31 +86,37 @@ pub fn sort_resolved_imports ['m: Region](imps: &stl::vector IrResolvedImport) -
     for j >= 0 && !done {
       let cur: IrResolvedImport = res.get j;
       if cur.module_id.name > key.module_id.name {
-        res.set_at (j + 1, cur);
+        res.set (j + 1, cur);
         j <- j - 1;
       } else {
         done <- true;
       }
     }
-    res.set_at (j + 1, key);
+    res.set (j + 1, key);
     i <- i + 1;
   }
   res
 }
 
 pub fn prepare_file_decls ['m: Region](mod_reg: RegionHandle 'm, f: &IrFile 'm) -> (Optional stl::string, IrFile 'm) {
-  let decls: stl::vector (IrDecl 'm) = f.decls;
+  let decls: Vec 'm (IrDecl 'm) = Vec::mk ['m, IrDecl 'm] mod_reg;
+  let dn: i64 = f.decls.size ();
+  let di: i64 = 0;
+  for di < dn {
+    decls.push (f.decls.get di);
+    di <- di + 1;
+  }
   let fn_n: i64 = f.functions.size ();
   let fi: i64 = 0;
   for fi < fn_n {
     let fn_val: IrFunction 'm = f.functions.get fi;
-    decls.push_back (fn_val.to_decl mod_reg);
+    decls.push (fn_val.to_decl mod_reg);
     fi <- fi + 1;
   }
-  let cleaned_imps: stl::vector IrImport = clean_imports (&(f.file_imports));
-  let cleaned_tis: stl::vector (IrTraitImpl 'm) = clean_trait_impls (&(f.trait_impls));
-  let synth_tis: stl::vector (IrTraitImpl 'm) = comp_synthesize_variant_constructors (mod_reg, &decls, &cleaned_tis);
-  let fin_res: (Optional stl::string, stl::vector (IrDecl 'm)) = finalize_decls (&decls);
+  let cleaned_imps: Vec 'm IrImport = clean_imports (mod_reg, &(f.file_imports));
+  let cleaned_tis: Vec 'm (IrTraitImpl 'm) = clean_trait_impls (mod_reg, &(f.trait_impls));
+  let synth_tis: Vec 'm (IrTraitImpl 'm) = comp_synthesize_variant_constructors (mod_reg, &decls, &cleaned_tis);
+  let fin_res: (Optional stl::string, Vec 'm (IrDecl 'm)) = finalize_decls (mod_reg, &decls);
   if fin_res.0.has_value () {
     return (fin_res.0, *f);
   }
