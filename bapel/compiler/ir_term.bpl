@@ -558,18 +558,17 @@ impl ['m: Region] IrTerm 'm {
   fn to_bpl_string(self: &Self) -> stl::string {
     region tmp : Global {
       let sb: StringBuilder tmp = StringBuilder::mk tmp;
-      ir_term_write ['m, tmp] (tmp, &sb, self);
+      self.write_bpl (tmp, &sb);
       sb.to_string ()
     }
   }
-}
 
-pub fn ir_term_write ['m: Region, 'r: Region](reg: RegionHandle 'r, sb: &StringBuilder 'r, term: &IrTerm 'm) -> () {
-  let has_typ: bool = term.typ.has_value ();
-  let term_needs_p: bool = if !has_typ {
-    false
-  } else {
-    match term.data {
+  fn write_bpl ['r: Region](self: &Self, reg: RegionHandle 'r, sb: &StringBuilder 'r) -> () {
+    let has_typ: bool = self.typ.has_value ();
+    let term_needs_p: bool = if !has_typ {
+      false
+    } else {
+      match self.data {
       app_term _ => true,
       app_type _ => true,
       assign _ => true,
@@ -588,7 +587,7 @@ pub fn ir_term_write ['m: Region, 'r: Region](reg: RegionHandle 'r, sb: &StringB
     ()
   }
 
-  match term.data {
+  match self.data {
     app_term at => {
       let fun_is_lam: bool = if !(at.fun.is_set ()) {
         false
@@ -609,20 +608,20 @@ pub fn ir_term_write ['m: Region, 'r: Region](reg: RegionHandle 'r, sb: &StringB
       };
       if fun_is_lam { sb.append "("; () }
       if at.fun.is_set () {
-        ir_term_write ['m, 'r] (reg, sb, at.fun.as_raw ());
+        IrTerm::write_bpl ['m, 'r] (at.fun.as_raw (), reg, sb);
       }
       if fun_is_lam { sb.append ")"; () }
       sb.append " ";
       if arg_needs_p { sb.append "("; () }
       if at.arg.is_set () {
-        ir_term_write ['m, 'r] (reg, sb, at.arg.as_raw ());
+        IrTerm::write_bpl ['m, 'r] (at.arg.as_raw (), reg, sb);
       }
       if arg_needs_p { sb.append ")"; () }
       ()
     },
     app_type at => {
       if at.fun.is_set () {
-        ir_term_write ['m, 'r] (reg, sb, at.fun.as_raw ());
+        IrTerm::write_bpl ['m, 'r] (at.fun.as_raw (), reg, sb);
       }
       sb.append " [";
       ir_type_write ['m, 'r] (sb, &at.arg);
@@ -631,11 +630,11 @@ pub fn ir_term_write ['m: Region, 'r: Region](reg: RegionHandle 'r, sb: &StringB
     },
     assign a => {
       if a.ret.is_set () {
-        ir_term_write ['m, 'r] (reg, sb, a.ret.as_raw ());
+        IrTerm::write_bpl ['m, 'r] (a.ret.as_raw (), reg, sb);
       }
       sb.append " <- ";
       if a.arg.is_set () {
-        ir_term_write ['m, 'r] (reg, sb, a.arg.as_raw ());
+        IrTerm::write_bpl ['m, 'r] (a.arg.as_raw (), reg, sb);
       }
       ()
     },
@@ -646,7 +645,7 @@ pub fn ir_term_write ['m: Region, 'r: Region](reg: RegionHandle 'r, sb: &StringB
       for i < n {
         let t: IrTerm 'm = terms.get i;
         let tsb: StringBuilder 'r = StringBuilder::mk reg;
-        ir_term_write ['m, 'r] (reg, &tsb, &t);
+        t.write_bpl (reg, &tsb);
         let ts: String 'r = tsb.freeze ();
         let tlen: i64 = ts.size ();
         let start: i64 = 0;
@@ -690,7 +689,7 @@ pub fn ir_term_write ['m: Region, 'r: Region](reg: RegionHandle 'r, sb: &StringB
       sb.append (inj.tag.view ());
       sb.append " = ";
       if inj.value.is_set () {
-        ir_term_write ['m, 'r] (reg, sb, inj.value.as_raw ());
+        IrTerm::write_bpl ['m, 'r] (inj.value.as_raw (), reg, sb);
       }
       sb.append "}";
       ()
@@ -702,7 +701,7 @@ pub fn ir_term_write ['m: Region, 'r: Region](reg: RegionHandle 'r, sb: &StringB
       ir_type_write ['m, 'r] (sb, &l.arg.typ);
       sb.append ") -> ";
       if l.body.is_set () {
-        ir_term_write ['m, 'r] (reg, sb, l.body.as_raw ());
+        IrTerm::write_bpl ['m, 'r] (l.body.as_raw (), reg, sb);
       }
       ()
     },
@@ -716,14 +715,14 @@ pub fn ir_term_write ['m: Region, 'r: Region](reg: RegionHandle 'r, sb: &StringB
       }
       sb.append " = ";
       if lt.value.is_set () {
-        ir_term_write ['m, 'r] (reg, sb, lt.value.as_raw ());
+        IrTerm::write_bpl ['m, 'r] (lt.value.as_raw (), reg, sb);
       }
       ()
     },
     match_t m => {
       sb.append "case ";
       if m.term.is_set () {
-        ir_term_write ['m, 'r] (reg, sb, m.term.as_raw ());
+        IrTerm::write_bpl ['m, 'r] (m.term.as_raw (), reg, sb);
       }
       sb.append " {";
       let n: i64 = m.arms.size ();
@@ -741,7 +740,7 @@ pub fn ir_term_write ['m: Region, 'r: Region](reg: RegionHandle 'r, sb: &StringB
           ()
         }
         if arm.body.is_set () {
-          ir_term_write ['m, 'r] (reg, sb, arm.body.as_raw ());
+          IrTerm::write_bpl ['m, 'r] (arm.body.as_raw (), reg, sb);
         }
         sb.append " }";
         ()
@@ -763,7 +762,7 @@ pub fn ir_term_write ['m: Region, 'r: Region](reg: RegionHandle 'r, sb: &StringB
             ()
           }
           if arm.body.is_set () {
-            ir_term_write ['m, 'r] (reg, sb, arm.body.as_raw ());
+            IrTerm::write_bpl ['m, 'r] (arm.body.as_raw (), reg, sb);
           }
           i <- i + 1;
         }
@@ -777,7 +776,7 @@ pub fn ir_term_write ['m: Region, 'r: Region](reg: RegionHandle 'r, sb: &StringB
     },
     projection p => {
       if p.term.is_set () {
-        ir_term_write ['m, 'r] (reg, sb, p.term.as_raw ());
+        IrTerm::write_bpl ['m, 'r] (p.term.as_raw (), reg, sb);
       }
       sb.append ".";
       sb.append (p.label.view ());
@@ -786,14 +785,14 @@ pub fn ir_term_write ['m: Region, 'r: Region](reg: RegionHandle 'r, sb: &StringB
     return_t r => {
       sb.append "return ";
       if r.is_set () {
-        ir_term_write ['m, 'r] (reg, sb, r.as_raw ());
+        IrTerm::write_bpl ['m, 'r] (r.as_raw (), reg, sb);
       }
       ()
     },
     loop_t b => {
       sb.append "for ";
       if b.is_set () {
-        ir_term_write ['m, 'r] (reg, sb, b.as_raw ());
+        IrTerm::write_bpl ['m, 'r] (b.as_raw (), reg, sb);
       }
       ()
     },
@@ -802,7 +801,7 @@ pub fn ir_term_write ['m: Region, 'r: Region](reg: RegionHandle 'r, sb: &StringB
     try_t e => {
       sb.append "(";
       if e.is_set () {
-        ir_term_write ['m, 'r] (reg, sb, e.as_raw ());
+        IrTerm::write_bpl ['m, 'r] (e.as_raw (), reg, sb);
       }
       sb.append ")?";
       ()
@@ -814,7 +813,7 @@ pub fn ir_term_write ['m: Region, 'r: Region](reg: RegionHandle 'r, sb: &StringB
       sb.append (r.parent.view ());
       sb.append " ";
       if r.body.is_set () {
-        ir_term_write ['m, 'r] (reg, sb, r.body.as_raw ());
+        IrTerm::write_bpl ['m, 'r] (r.body.as_raw (), reg, sb);
       }
       ()
     },
@@ -828,7 +827,7 @@ pub fn ir_term_write ['m: Region, 'r: Region](reg: RegionHandle 'r, sb: &StringB
         sb.append (lv.label.view ());
         sb.append " = ";
         if lv.value.is_set () {
-          ir_term_write ['m, 'r] (reg, sb, lv.value.as_raw ());
+          IrTerm::write_bpl ['m, 'r] (lv.value.as_raw (), reg, sb);
         }
         i <- i + 1;
       }
@@ -842,7 +841,7 @@ pub fn ir_term_write ['m: Region, 'r: Region](reg: RegionHandle 'r, sb: &StringB
       for i < n {
         if i > 0 { sb.append ", "; () }
         let e: IrTerm 'm = elems.get i;
-        ir_term_write ['m, 'r] (reg, sb, &e);
+        e.write_bpl (reg, sb);
         i <- i + 1;
       }
       sb.append ")";
@@ -853,7 +852,7 @@ pub fn ir_term_write ['m: Region, 'r: Region](reg: RegionHandle 'r, sb: &StringB
       ir_type_param_write ['m, 'r] (sb, &ta.param);
       sb.append ". ";
       if ta.body.is_set () {
-        ir_term_write ['m, 'r] (reg, sb, ta.body.as_raw ());
+        IrTerm::write_bpl ['m, 'r] (ta.body.as_raw (), reg, sb);
       }
       ()
     },
@@ -863,7 +862,7 @@ pub fn ir_term_write ['m: Region, 'r: Region](reg: RegionHandle 'r, sb: &StringB
   if has_typ {
     if term_needs_p { sb.append ")"; () }
     sb.append ":";
-    let t: IrType 'm = term.typ.get_value ();
+    let t: IrType 'm = self.typ.get_value ();
     let type_needs_p: bool = match t.data {
       app_t _ => true,
       forall_t _ => true,
@@ -876,6 +875,7 @@ pub fn ir_term_write ['m: Region, 'r: Region](reg: RegionHandle 'r, sb: &StringB
     if type_needs_p { sb.append ")"; () }
   }
   ()
+}
 }
 
 fn sub_term_ptr ['m: Region](reg: RegionHandle 'm, p: &'m.MutPtr (IrTerm 'm), source: &IrType 'm, target: &IrType 'm) -> 'm.MutPtr (IrTerm 'm) {
