@@ -193,7 +193,7 @@ pub fn print_trait_decl ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
       for i < n {
         let tp: TypeParam 'm (IrType 'm) = tps.get i;
         p.write ", typename ";
-        p.write_str (&(tp.var));
+        p.write (tp.var.view ());
         i <- i + 1;
       }
       p.write ">\nstruct ";
@@ -567,7 +567,7 @@ pub fn print_trait_impl ['m: Region](p: &CppPrinter 'm, ti: &IrTraitImpl 'm) -> 
           if i > 0 { p.write ", "; }
           let tp: TypeParam 'm (IrType 'm) = tps.get i;
           p.write "typename ";
-          p.write_str (&(tp.var));
+          p.write (tp.var.view ());
           i <- i + 1;
         }
         p.write ">\n";
@@ -594,7 +594,7 @@ pub fn print_trait_impl ['m: Region](p: &CppPrinter 'm, ti: &IrTraitImpl 'm) -> 
           if i > 0 { p.write ", "; }
           let tp: TypeParam 'm (IrType 'm) = tps.get i;
           p.write "typename ";
-          p.write_str (&(tp.var));
+          p.write (tp.var.view ());
           i <- i + 1;
         }
         p.write ">\n";

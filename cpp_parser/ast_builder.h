@@ -477,7 +477,7 @@ public:
 
   antlrcpp::Any visitTvar(bapelParser::TvarContext *ctx) override {
     std::string id_text = ctx->IDENTIFIER()->getText();
-    return ir::TypeParam{std::move(id_text), ir::new_type_kind(), bapel::Vec<ir::IrType>(bapel::global_ctx().region)};
+    return ir::TypeParam{bapel::global_ctx().region->copy_string(id_text), ir::new_type_kind(), bapel::Vec<ir::IrType>(bapel::global_ctx().region)};
   }
 
   antlrcpp::Any visitType_(bapelParser::Type_Context *ctx) override {

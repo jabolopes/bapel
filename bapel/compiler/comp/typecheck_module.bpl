@@ -53,7 +53,7 @@ pub fn new_default_context(mod_reg: RegionHandle 'm, reg: RegionHandle 'r) -> Co
   ctx <- ctx.add_bind_unchecked (Binding::new_term_decl (stl::string::from_view "!", operator_type (mod_reg, "!")));
 
   let tp_a: TypeParam 'm (IrType 'm) = struct {
-    var = stl::string::from_view "a",
+    var = String::from_view (mod_reg, "a"),
     kind = k,
     bounds = Vec::mk ['m, IrType 'm] ctx.mod_reg
   };
@@ -145,7 +145,7 @@ fn check_trait_impl_in_ctx(
   let tpi: i64 = 0;
   for tpi < ntp {
     let tp: TypeParam 'm (IrType 'm) = ti.type_params.get tpi;
-    method_ctx <- method_ctx.add_bind_unchecked (Binding::new_type_param (tp.var, tp.kind, tp.bounds));
+    method_ctx <- method_ctx.add_bind_unchecked (Binding::new_type_param (stl::string::from_view (tp.var.view ()), tp.kind, tp.bounds));
     tpi <- tpi + 1;
   }
 
@@ -221,7 +221,8 @@ fn check_trait_impl_in_ctx(
       for k < tr.type_params.size () && k < trait_args.size () {
         let tp: TypeParam 'm (IrType 'm) = tr.type_params.get k;
         let ta: IrType 'm = trait_args.get k;
-        st <- IrType::substitute_var (&st, ctx.mod_reg, &(tp.var), &ta);
+        let tpv: stl::string = stl::string::from_view (tp.var.view ());
+        st <- IrType::substitute_var (&st, ctx.mod_reg, &tpv, &ta);
         k <- k + 1;
       }
       exp_args.push st;
@@ -232,7 +233,8 @@ fn check_trait_impl_in_ctx(
     for rk < tr.type_params.size () && rk < trait_args.size () {
       let tp: TypeParam 'm (IrType 'm) = tr.type_params.get rk;
       let ta: IrType 'm = trait_args.get rk;
-      exp_ret <- IrType::substitute_var (&exp_ret, ctx.mod_reg, &(tp.var), &ta);
+      let tpv: stl::string = stl::string::from_view (tp.var.view ());
+      exp_ret <- IrType::substitute_var (&exp_ret, ctx.mod_reg, &tpv, &ta);
       rk <- rk + 1;
     }
     let exp_arg_t: IrType 'm = if ean == 1 { exp_args.get 0 } else { IrType::new_tuple exp_args };

@@ -191,7 +191,7 @@ fn subtype_check_impl(
           let new_ctx: Context 'm 'r = res.0;
           let tvar: TypeParam 'm (IrType 'm) = res.1;
           let right_body: IrType 'm = res.2;
-          let fresh_v: IrType 'm = IrType::new_var tvar.var;
+          let fresh_v: IrType 'm = IrType::new_var (stl::string::from_view (tvar.var.view ()));
           let left_body: IrType 'm = IrType::substitute_var (lm.body.as_raw (), ctx.mod_reg, &(lm.var), &fresh_v);
           let r: Result () stl::string = subtype_check_impl (&new_ctx, &left_body, &right_body, assumed);
           assumed.pop_back ();
@@ -316,7 +316,7 @@ fn subtype_check_impl(
         let new_ctx: Context 'm 'r = res.0;
         let tvar: TypeParam 'm (IrType 'm) = res.1;
         let right_body: IrType 'm = res.2;
-        let fresh_v: IrType 'm = IrType::new_var tvar.var;
+        let fresh_v: IrType 'm = IrType::new_var (stl::string::from_view (tvar.var.view ()));
 
         let lbn: i64 = lf.param.bounds.size ();
         let rbn: i64 = tvar.bounds.size ();
@@ -324,7 +324,8 @@ fn subtype_check_impl(
         let i: i64 = 0;
         for i < lbn && bounds_ok {
           let lb_raw: IrType 'm = lf.param.bounds.get i;
-          let lb: IrType 'm = lb_raw.substitute_var (ctx.mod_reg, &(lf.param.var), &fresh_v);
+          let lfv: stl::string = stl::string::from_view (lf.param.var.view ());
+          let lb: IrType 'm = lb_raw.substitute_var (ctx.mod_reg, &lfv, &fresh_v);
           let found: bool = false;
           let j: i64 = 0;
           for j < rbn && !found {
@@ -343,7 +344,8 @@ fn subtype_check_impl(
           return Result::err [(), stl::string] (stl::string::from_view "bounds mismatch: right bounds do not satisfy left bounds");
         }
 
-        let left_body: IrType 'm = IrType::substitute_var (lf.body.as_raw (), ctx.mod_reg, &(lf.param.var), &fresh_v);
+        let lfv: stl::string = stl::string::from_view (lf.param.var.view ());
+        let left_body: IrType 'm = IrType::substitute_var (lf.body.as_raw (), ctx.mod_reg, &lfv, &fresh_v);
         return subtype_check_impl (&new_ctx, &left_body, &right_body, assumed);
       },
       _ => ()
@@ -354,7 +356,7 @@ fn subtype_check_impl(
         let new_ctx: Context 'm 'r = res.0;
         let tvar: TypeParam 'm (IrType 'm) = res.1;
         let right_body: IrType 'm = res.2;
-        let fresh_v: IrType 'm = IrType::new_var tvar.var;
+        let fresh_v: IrType 'm = IrType::new_var (stl::string::from_view (tvar.var.view ()));
         let left_body: IrType 'm = IrType::substitute_var (ll.body.as_raw (), ctx.mod_reg, &(ll.var), &fresh_v);
         return subtype_check_impl (&new_ctx, &left_body, &right_body, assumed);
       },

@@ -7,6 +7,7 @@
 #include <memory_resource>
 #include <new>
 #include <optional>
+#include <ostream>
 #include <span>
 #include <string>
 #include <string_view>
@@ -52,6 +53,10 @@ struct RegionString {
   constexpr bool operator<=(const RegionString& other) const { return sv <= other.sv; }
   constexpr bool operator>=(const RegionString& other) const { return sv >= other.sv; }
 };
+
+inline std::ostream& operator<<(std::ostream& os, const RegionString& s) {
+  return os << s.sv;
+}
 
 struct Region {
   std::pmr::memory_resource* alloc = nullptr;

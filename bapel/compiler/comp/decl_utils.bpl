@@ -302,7 +302,7 @@ pub fn operator_type ['m: Region](mod_reg: RegionHandle 'm, op: StringView) -> I
   let bool_t: IrType 'm = IrType::new_name (stl::string::from_view "bool");
   let a_var: IrType 'm = IrType::new_var (stl::string::from_view "a");
   let tp_a: TypeParam 'm (IrType 'm) = struct {
-    var = stl::string::from_view "a",
+    var = String::from_view (mod_reg, "a"),
     kind = IrKind::new_type (),
     bounds = Vec::mk ['m, IrType 'm] mod_reg
   };

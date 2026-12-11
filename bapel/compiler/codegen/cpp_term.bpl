@@ -623,7 +623,7 @@ pub fn print_lambda_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> ()
       if ti > 0 { p.write ", "; }
       let tp: TypeParam 'm (IrType 'm) = tvars.get ti;
       p.write "typename ";
-      p.write_str (&(tp.var));
+      p.write (tp.var.view ());
       ti <- ti + 1;
     }
     p.write ">";

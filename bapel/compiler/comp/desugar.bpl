@@ -155,7 +155,7 @@ pub fn comp_synthesize_variant_constructors ['m: Region](mod_reg: RegionHandle '
         for peeling {
           match curr.data {
             lambda_t lt => {
-              tps.push (struct { var = lt.var, kind = lt.kind, bounds = Vec::mk ['m, IrType 'm] mod_reg });
+              tps.push (struct { var = String::from_view (mod_reg, lt.var.view ()), kind = lt.kind, bounds = Vec::mk ['m, IrType 'm] mod_reg });
               curr <- *(lt.body.as_raw ());
             },
             _ => {
@@ -170,7 +170,7 @@ pub fn comp_synthesize_variant_constructors ['m: Region](mod_reg: RegionHandle '
             let tpi: i64 = 0;
             for tpi < tpn {
               let tp: TypeParam 'm (IrType 'm) = tps.get tpi;
-              self_type <- IrType::new_app (mod_reg, self_type, IrType::new_var tp.var);
+              self_type <- IrType::new_app (mod_reg, self_type, IrType::new_var (stl::string::from_view (tp.var.view ())));
               tpi <- tpi + 1;
             }
 
@@ -298,7 +298,7 @@ pub fn comp_synthesize_query_variant_constructors ['m: Region](mod_reg: RegionHa
           for peeling {
             match curr.data {
               lambda_t lt => {
-                tps.push (struct { var = lt.var, kind = lt.kind, bounds = Vec::mk ['m, IrType 'm] mod_reg });
+                tps.push (struct { var = String::from_view (mod_reg, lt.var.view ()), kind = lt.kind, bounds = Vec::mk ['m, IrType 'm] mod_reg });
                 curr <- *(lt.body.as_raw ());
               },
               _ => {
@@ -313,7 +313,7 @@ pub fn comp_synthesize_query_variant_constructors ['m: Region](mod_reg: RegionHa
               let tpi: i64 = 0;
               for tpi < tpn {
                 let tp: TypeParam 'm (IrType 'm) = tps.get tpi;
-                self_type <- IrType::new_app (mod_reg, self_type, IrType::new_var tp.var);
+                self_type <- IrType::new_app (mod_reg, self_type, IrType::new_var (stl::string::from_view (tp.var.view ())));
                 tpi <- tpi + 1;
               }
 

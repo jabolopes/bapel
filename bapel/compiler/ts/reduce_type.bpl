@@ -73,7 +73,7 @@ fn predicate_impl(
       let tp: TypeParam 'm (IrType 'm) = res.1;
       let body: IrType 'm = res.2;
       let pr: (IrType 'm, Context 'm 'r) = predicate_impl (&new_ctx, &body, tvars);
-      (IrType::new_mu (ctx.mod_reg, tp.var, tp.kind, pr.0), *ctx)
+      (IrType::new_mu (ctx.mod_reg, stl::string::from_view (tp.var.view ()), tp.kind, pr.0), *ctx)
     },
     app_t a => {
       let r1: (IrType 'm, Context 'm 'r) = predicate_impl (ctx, a.fun.as_raw (), tvars);

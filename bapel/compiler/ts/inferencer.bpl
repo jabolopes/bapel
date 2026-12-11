@@ -106,7 +106,7 @@ fn wrap_ptr_get ['m: Region](mod_reg: RegionHandle 'm, cur_term: IrTerm 'm, inne
   let a_var: IrType 'm = IrType::new_var (stl::string::from_view "a");
   let ptr_a: IrType 'm = IrType::new_app (mod_reg, IrType::new_name (stl::string::from_view "Ptr"), a_var);
   let tp_a: TypeParam 'm (IrType 'm) = struct {
-    var = stl::string::from_view "a",
+    var = String::from_view (mod_reg, "a"),
     kind = IrKind::new_type (),
     bounds = Vec::mk ['m, IrType 'm] mod_reg
   };
@@ -154,12 +154,12 @@ fn wrap_region_ptr_get ['m: Region](mod_reg: RegionHandle 'm, cur_term: IrTerm '
   let a_var: IrType 'm = IrType::new_var (stl::string::from_view "a");
   let rptr_ra: IrType 'm = IrType::new_app (mod_reg, IrType::new_app (mod_reg, IrType::new_name ctor_name, r_var), a_var);
   let tp_r: TypeParam 'm (IrType 'm) = struct {
-    var = stl::string::from_view "r",
+    var = String::from_view (mod_reg, "r"),
     kind = IrKind::new_region (),
     bounds = Vec::mk ['m, IrType 'm] mod_reg
   };
   let tp_a: TypeParam 'm (IrType 'm) = struct {
-    var = stl::string::from_view "a",
+    var = String::from_view (mod_reg, "a"),
     kind = IrKind::new_type (),
     bounds = Vec::mk ['m, IrType 'm] mod_reg
   };
@@ -527,7 +527,8 @@ fn infer_term_impl(
       let ftyp: IrType 'm = fun_term.typ.get_value ();
       match ftyp.data {
         forall_t fa => {
-          let typ: IrType 'm = IrType::substitute_var (fa.body.as_raw (), ctx.mod_reg, &(fa.param.var), &(c.arg));
+          let fav: stl::string = stl::string::from_view (fa.param.var.view ());
+          let typ: IrType 'm = IrType::substitute_var (fa.body.as_raw (), ctx.mod_reg, &fav, &(c.arg));
           unify (ctx, state, evar, &typ);
           let out: IrTerm 'm = IrTerm::new_app_type (ctx.mod_reg, fun_term, c.arg, Optional::make_optional [IrType 'm] typ, pos);
           return infer_ok (out, *ctx);
@@ -593,7 +594,7 @@ fn infer_term_impl(
         return infer_term_res (ctx, state, expect_returns, &wrapped, parent_is_app_type, expect_type);
       }
       let tp: TypeParam 'm (IrType 'm) = struct {
-        var = stl::string::from_view "a",
+        var = String::from_view (ctx.mod_reg, "a"),
         kind = IrKind::new_type (),
         bounds = Vec::mk ['m, IrType 'm] ctx.mod_reg
       };

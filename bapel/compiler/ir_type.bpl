@@ -7,7 +7,7 @@ imports {
 }
 
 pub type TypeParam ['m: Region, 't] = struct {
-  var: stl::string,
+  var: String 'm,
   kind: IrKind 'm,
   bounds: Vec 'm 't
 }
@@ -205,7 +205,7 @@ impl ['m: Region] IrType 'm {
     for running {
       match cur.data {
         forall_t fa => {
-          out.push fa.param.var;
+          out.push (stl::string::from_view (fa.param.var.view ()));
           let next: IrType 'm = *(fa.body.as_raw ());
           cur <- next;
         },
@@ -305,7 +305,7 @@ impl ['m: Region] IrType 'm {
         IrType::collect_free_vars ['m] (fn_t.ret.as_raw (), bound, out);
       },
       forall_t fa => {
-        bound.push fa.param.var;
+        bound.push (stl::string::from_view (fa.param.var.view ()));
         let bn: i64 = fa.param.bounds.size ();
         let bi: i64 = 0;
         for bi < bn {
@@ -379,14 +379,14 @@ impl ['m: Region] IrType 'm {
         IrType::substitute_var ['m] (fn_t.ret.as_raw (), reg, var_name, target)
       ),
       forall_t fa => {
-        if fa.param.var == *var_name {
+        if fa.param.var.view () == var_name.view () {
           return *self;
         }
         let target_captures: bool = match target.data {
-          var_t tv => tv == fa.param.var,
+          var_t tv => tv.view () == fa.param.var.view (),
           _ => false
         };
-        let p_var: stl::string = fa.param.var;
+        let p_var: stl::string = stl::string::from_view (fa.param.var.view ());
         let p_bounds: Vec 'm (IrType 'm) = fa.param.bounds;
         let body_t: IrType 'm = *(fa.body.as_raw ());
         if target_captures {
@@ -414,7 +414,7 @@ impl ['m: Region] IrType 'm {
           bi <- bi + 1;
         }
         let new_param: TypeParam 'm (IrType 'm) = struct {
-          var = p_var,
+          var = String::from_view (reg, p_var.view ()),
           kind = fa.param.kind,
           bounds = new_bounds
         };
@@ -962,10 +962,11 @@ fn collect_free_type_vars ['m: Region](t: &IrType 'm, bound: &Set 'm stl::string
         collect_free_type_vars ['m] (&b, bound, out);
         bi <- bi + 1;
       }
-      let had: bool = bound.contains &fa.param.var;
-      bound.insert fa.param.var;
+      let pv: stl::string = stl::string::from_view (fa.param.var.view ());
+      let had: bool = bound.contains &pv;
+      bound.insert pv;
       collect_free_type_vars ['m] (fa.body.as_raw (), bound, out);
-      if !had { bound.remove &fa.param.var; () }
+      if !had { bound.remove &pv; () }
     },
     lambda_t l => {
       let had: bool = bound.contains &l.var;
@@ -1050,7 +1051,7 @@ pub fn ir_substitute_type ['m: Region](reg: RegionHandle 'm, t: &IrType 'm, sour
   }
   match t.data {
     forall_t fa => {
-      let v: stl::string = fa.param.var;
+      let v: stl::string = stl::string::from_view (fa.param.var.view ());
       let is_same: bool = match source.data {
         var_t sv => sv == v,
         _ => false
@@ -1064,7 +1065,7 @@ pub fn ir_substitute_type ['m: Region](reg: RegionHandle 'm, t: &IrType 'm, sour
           new_bounds.push (ir_substitute_type ['m] (reg, &b, source, target));
           bi <- bi + 1;
         }
-        let tp: TypeParam 'm (IrType 'm) = struct { var = v, kind = fa.param.kind, bounds = new_bounds };
+        let tp: TypeParam 'm (IrType 'm) = struct { var = fa.param.var, kind = fa.param.kind, bounds = new_bounds };
         return IrType::new_forall ['m] (reg, tp, *(fa.body.as_raw ()));
       }
       let target_free: Set 'm stl::string = Set::mk ['m, stl::string] reg;
@@ -1084,7 +1085,7 @@ pub fn ir_substitute_type ['m: Region](reg: RegionHandle 'm, t: &IrType 'm, sour
           bi <- bi + 1;
         }
         let renamed_body: IrType 'm = ir_substitute_type ['m] (reg, fa.body.as_raw (), &v_type, &f_type);
-        let tp: TypeParam 'm (IrType 'm) = struct { var = fresh, kind = fa.param.kind, bounds = final_bounds };
+        let tp: TypeParam 'm (IrType 'm) = struct { var = String::from_view (reg, fresh.view ()), kind = fa.param.kind, bounds = final_bounds };
         return IrType::new_forall (reg, tp, ir_substitute_type ['m] (reg, &renamed_body, source, target));
       }
       let new_bounds: Vec 'm (IrType 'm) = Vec::mk ['m, IrType 'm] reg;
@@ -1095,7 +1096,7 @@ pub fn ir_substitute_type ['m: Region](reg: RegionHandle 'm, t: &IrType 'm, sour
         new_bounds.push (ir_substitute_type ['m] (reg, &b, source, target));
         bi <- bi + 1;
       }
-      let tp: TypeParam 'm (IrType 'm) = struct { var = v, kind = fa.param.kind, bounds = new_bounds };
+      let tp: TypeParam 'm (IrType 'm) = struct { var = fa.param.var, kind = fa.param.kind, bounds = new_bounds };
       IrType::new_forall ['m] (reg, tp, ir_substitute_type ['m] (reg, fa.body.as_raw (), source, target))
     },
     lambda_t l => {
@@ -1276,7 +1277,7 @@ pub fn ir_lambda_vars ['m: Region](reg: RegionHandle 'm, params: &Vec 'm (TypePa
   let i: i64 = params.size () - 1;
   for i >= 0 {
     let p: TypeParam 'm (IrType 'm) = params.get i;
-    res <- IrType::new_lambda (reg, p.var, p.kind, res);
+    res <- IrType::new_lambda (reg, stl::string::from_view (p.var.view ()), p.kind, res);
     i <- i - 1;
   }
   res
@@ -1294,7 +1295,7 @@ pub fn ir_get_free_type_vars ['m: Region](reg: RegionHandle 'm, t: &IrType 'm) -
   for i < n {
     let v: stl::string = keys.get i;
     out.push (struct {
-      var = v,
+      var = String::from_view (reg, v.view ()),
       kind = IrKind::new_type (),
       bounds = Vec::mk ['m, IrType 'm] reg
     });
@@ -1311,7 +1312,7 @@ pub fn ir_quantify_type ['m: Region](reg: RegionHandle 'm, t: IrType 'm) -> IrTy
 pub fn ir_operator_type ['m: Region](reg: RegionHandle 'm, id: &stl::string) -> IrType 'm {
   let tv_a: IrType 'm = IrType::new_var (stl::string::from_view "a");
   let tp_a: TypeParam 'm (IrType 'm) = struct {
-    var = stl::string::from_view "a",
+    var = String::from_view (reg, "a"),
     kind = IrKind::new_type (),
     bounds = Vec::mk ['m, IrType 'm] reg
   };

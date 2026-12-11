@@ -187,7 +187,7 @@ fn is_wellformed_decl_res(ctx: &Context 'm 'r, d: &IrDecl 'm) -> Result () stl::
     name_decl _ => Result::ok [(), stl::string] (),
     term_decl td => is_wellformed_type_res (ctx, &(td.typ)),
     trait_decl td => {
-      let tp_ids: Vec 'r stl::string = Vec::mk ['r, stl::string] ctx.reg;
+      let tp_ids: Vec 'r (String 'm) = Vec::mk ['r, String 'm] ctx.reg;
       let tn: i64 = td.type_params.size ();
       let ti: i64 = 0;
       for ti < tn {
@@ -195,7 +195,7 @@ fn is_wellformed_decl_res(ctx: &Context 'm 'r, d: &IrDecl 'm) -> Result () stl::
         tp_ids.push tp.var;
         ti <- ti + 1;
       }
-      if has_duplicate_strings (&tp_ids) {
+      if has_duplicate_rstrings (&tp_ids) {
         let err: stl::string = stl::string::from_view "trait \"";
         err.append (td.id.view ());
         err.append "\" contains duplicate type parameters";
@@ -220,7 +220,7 @@ fn is_wellformed_decl_res(ctx: &Context 'm 'r, d: &IrDecl 'm) -> Result () stl::
       let ti2: i64 = 0;
       for ti2 < tn {
         let tp: TypeParam 'm (IrType 'm) = td.type_params.get ti2;
-        trait_ctx <- trait_ctx.add_bind_unchecked (Binding::new_type_param (tp.var, tp.kind, tp.bounds));
+        trait_ctx <- trait_ctx.add_bind_unchecked (Binding::new_type_param (stl::string::from_view (tp.var.view ()), tp.kind, tp.bounds));
         ti2 <- ti2 + 1;
       }
       let mi2: i64 = 0;

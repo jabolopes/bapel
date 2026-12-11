@@ -291,7 +291,8 @@ fn unify_impl(
   match left.data {
     forall_t lf => {
       let evar: IrType 'm = state.new_evar ();
-      let new_body: IrType 'm = IrType::substitute_var (lf.body.as_raw (), ctx.mod_reg, &(lf.param.var), &evar);
+      let lfv: stl::string = stl::string::from_view (lf.param.var.view ());
+      let new_body: IrType 'm = IrType::substitute_var (lf.body.as_raw (), ctx.mod_reg, &lfv, &evar);
       return unify_impl (ctx, state, &new_body, right, assumed);
       ()
     },
@@ -306,7 +307,7 @@ fn unify_impl(
         let new_ctx: Context 'm 'r = res.0;
         let tp: TypeParam 'm (IrType 'm) = res.1;
         let body: IrType 'm = res.2;
-        let fresh_v: IrType 'm = IrType::new_var tp.var;
+        let fresh_v: IrType 'm = IrType::new_var (stl::string::from_view (tp.var.view ()));
         let right_body: IrType 'm = IrType::substitute_var (rm.body.as_raw (), ctx.mod_reg, &(rm.var), &fresh_v);
         let r: Result () stl::string = unify_impl (&new_ctx, state, &body, &right_body, assumed);
         assumed.pop_back ();
@@ -414,7 +415,7 @@ fn unify_impl(
         let new_ctx: Context 'm 'r = res.0;
         let tp: TypeParam 'm (IrType 'm) = res.1;
         let body: IrType 'm = res.2;
-        let fresh_v: IrType 'm = IrType::new_var tp.var;
+        let fresh_v: IrType 'm = IrType::new_var (stl::string::from_view (tp.var.view ()));
         let right_body: IrType 'm = IrType::substitute_var (rl.body.as_raw (), ctx.mod_reg, &(rl.var), &fresh_v);
         return unify_impl (&new_ctx, state, &body, &right_body, assumed);
         ()

@@ -297,7 +297,7 @@ pub fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
       p.write_str (&s);
     },
     forall_t _ => {
-      let non_reg_vars: Vec 'm stl::string = Vec::mk ['m, stl::string] p.mod_reg;
+      let non_reg_vars: Vec 'm (String 'm) = Vec::mk ['m, String 'm] p.mod_reg;
       let cur: IrType 'm = *typ;
       for {
         match cur.data {
@@ -318,8 +318,8 @@ pub fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
         for i < n {
           if i > 0 { p.write ", "; }
           p.write "typename ";
-          let tv: stl::string = non_reg_vars.get i;
-          p.write_str (&tv);
+          let tv: String 'm = non_reg_vars.get i;
+          p.write (tv.view ());
           i <- i + 1;
         }
         p.write "> ";
@@ -495,7 +495,7 @@ pub fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
   ()
 }
 
-pub fn sfinae_constraint ['m: Region](p: &CppPrinter 'm, vk_var: &stl::string, bound: &IrType 'm) -> String 'm {
+pub fn sfinae_constraint ['m: Region](p: &CppPrinter 'm, vk_var: String 'm, bound: &IrType 'm) -> String 'm {
   let trait_name: stl::string = bound.base_name ();
   let args: Vec 'm (IrType 'm) = bound.app_args p.mod_reg;
   let tname: String 'm = trait_cpp_name (p.mod_reg, &trait_name);
@@ -545,7 +545,7 @@ pub fn print_template_params ['m: Region](
     if i > 0 { p.write ", "; }
     let tp: TypeParam 'm (IrType 'm) = non_reg.get i;
     p.write "typename ";
-    p.write_str (&(tp.var));
+    p.write (tp.var.view ());
     i <- i + 1;
   }
 
@@ -558,7 +558,7 @@ pub fn print_template_params ['m: Region](
     let bi: i64 = 0;
     for bi < bn {
       let b: IrType 'm = bounds.get bi;
-      constraints.push (sfinae_constraint (p, &(tp.var), &b));
+      constraints.push (sfinae_constraint (p, tp.var, &b));
       bi <- bi + 1;
     }
     j <- j + 1;
