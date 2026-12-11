@@ -37,9 +37,10 @@ pub fn hash_type ['m: Region](typ: &IrType 'm) -> stl::string {
 pub fn canonical_mu_hash ['m: Region](mod_reg: RegionHandle 'm, typ: &IrType 'm) -> stl::string {
   match typ.data {
     mu_t m => {
-      let mu_name: stl::string = stl::string::from_view "__mu";
+      let mu_name: String 'm = String::from_view (mod_reg, "__mu");
       let target: IrType 'm = IrType::new_var mu_name;
-      let norm_body: IrType 'm = IrType::substitute_var (m.body.as_raw (), mod_reg, &(m.var), &target);
+      let mv: stl::string = stl::string::from_view (m.var.view ());
+      let norm_body: IrType 'm = IrType::substitute_var (m.body.as_raw (), mod_reg, &mv, &target);
       let norm: IrType 'm = IrType::new_mu (mod_reg, mu_name, m.kind, norm_body);
       hash_type (&norm)
     },
@@ -235,7 +236,7 @@ impl ['m: Region] CppPrinter 'm {
           name <- find_mu_name_in_list (self.mod_reg, &(m.ffi_decls), &h);
         }
         if !(name.empty ()) {
-          return IrType::new_name name;
+          return IrType::new_name (String::from_view (self.mod_reg, name.view ()));
         }
         *typ
       },

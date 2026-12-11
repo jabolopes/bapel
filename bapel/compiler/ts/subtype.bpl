@@ -32,7 +32,8 @@ pub fn lookup_mu_alias_name(ctx: &Context 'm 'r, mu_type: &IrType 'm) -> Optiona
 pub fn satisfies_bound(ctx: &Context 'm 'r, self_type: &IrType 'm, bound: &IrType 'm) -> Optional stl::string {
   match self_type.data {
     var_t v => {
-      let opt_tp: Optional (TypeParamBindData 'm) = ctx.lookup_type_param (&v);
+      let vs: stl::string = stl::string::from_view (v.view ());
+      let opt_tp: Optional (TypeParamBindData 'm) = ctx.lookup_type_param (&vs);
       if opt_tp.has_value () {
         let tp: TypeParamBindData 'm = opt_tp.get_value ();
         let n: i64 = tp.bounds.size ();
@@ -60,7 +61,8 @@ pub fn satisfies_bound(ctx: &Context 'm 'r, self_type: &IrType 'm, bound: &IrTyp
 
   let opt_alias: Optional stl::string = lookup_mu_alias_name (ctx, self_type);
   if opt_alias.has_value () {
-    let alias_type: IrType 'm = IrType::new_name (opt_alias.get_value ());
+    let aname: stl::string = opt_alias.get_value ();
+    let alias_type: IrType 'm = IrType::new_name (String::from_view (ctx.mod_reg, aname.view ()));
     let opt_impl2: Optional (TraitImplBindData 'm) = ctx.lookup_trait_impl (bound, &alias_type);
     if opt_impl2.has_value () {
       return Optional::none [stl::string] ();
@@ -121,8 +123,8 @@ fn extract_region_ptr ['m: Region](t: &IrType 'm) -> (i64, stl::string, IrType '
         name_t cn => {
           if cn.view () == "String" {
             let reg_name: stl::string = match elem.data {
-              name_t rn => rn,
-              var_t rv => rv,
+              name_t rn => stl::string::from_view (rn.view ()),
+              var_t rv => stl::string::from_view (rv.view ()),
               _ => empty
             };
             if !(reg_name.empty ()) {
@@ -146,8 +148,8 @@ fn extract_region_ptr ['m: Region](t: &IrType 'm) -> (i64, stl::string, IrType '
           };
           if kind_id == 0 { return (0, empty, unit_t); }
           let reg_name: stl::string = match reg.data {
-            name_t rn => rn,
-            var_t rv => rv,
+            name_t rn => stl::string::from_view (rn.view ()),
+            var_t rv => stl::string::from_view (rv.view ()),
             _ => empty
           };
           if reg_name.empty () { return (0, empty, unit_t); }
@@ -191,8 +193,9 @@ fn subtype_check_impl(
           let new_ctx: Context 'm 'r = res.0;
           let tvar: TypeParam 'm (IrType 'm) = res.1;
           let right_body: IrType 'm = res.2;
-          let fresh_v: IrType 'm = IrType::new_var (stl::string::from_view (tvar.var.view ()));
-          let left_body: IrType 'm = IrType::substitute_var (lm.body.as_raw (), ctx.mod_reg, &(lm.var), &fresh_v);
+          let fresh_v: IrType 'm = IrType::new_var tvar.var;
+          let lmv: stl::string = stl::string::from_view (lm.var.view ());
+          let left_body: IrType 'm = IrType::substitute_var (lm.body.as_raw (), ctx.mod_reg, &lmv, &fresh_v);
           let r: Result () stl::string = subtype_check_impl (&new_ctx, &left_body, &right_body, assumed);
           assumed.pop_back ();
           return r;
@@ -316,7 +319,7 @@ fn subtype_check_impl(
         let new_ctx: Context 'm 'r = res.0;
         let tvar: TypeParam 'm (IrType 'm) = res.1;
         let right_body: IrType 'm = res.2;
-        let fresh_v: IrType 'm = IrType::new_var (stl::string::from_view (tvar.var.view ()));
+        let fresh_v: IrType 'm = IrType::new_var tvar.var;
 
         let lbn: i64 = lf.param.bounds.size ();
         let rbn: i64 = tvar.bounds.size ();
@@ -356,8 +359,9 @@ fn subtype_check_impl(
         let new_ctx: Context 'm 'r = res.0;
         let tvar: TypeParam 'm (IrType 'm) = res.1;
         let right_body: IrType 'm = res.2;
-        let fresh_v: IrType 'm = IrType::new_var (stl::string::from_view (tvar.var.view ()));
-        let left_body: IrType 'm = IrType::substitute_var (ll.body.as_raw (), ctx.mod_reg, &(ll.var), &fresh_v);
+        let fresh_v: IrType 'm = IrType::new_var tvar.var;
+        let llv: stl::string = stl::string::from_view (ll.var.view ());
+        let left_body: IrType 'm = IrType::substitute_var (ll.body.as_raw (), ctx.mod_reg, &llv, &fresh_v);
         return subtype_check_impl (&new_ctx, &left_body, &right_body, assumed);
       },
       _ => ()
@@ -463,7 +467,8 @@ fn subtype_check_impl(
     },
     name_t ln => match right.data {
       name_t rn => {
-        if ln == rn && ctx.contains_const (&ln) {
+        let lns: stl::string = stl::string::from_view (ln.view ());
+        if ln == rn && ctx.contains_const (&lns) {
           return Result::ok [(), stl::string] ();
         }
       },

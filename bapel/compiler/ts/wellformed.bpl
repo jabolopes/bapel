@@ -95,7 +95,8 @@ fn is_wellformed_type_res(ctx: &Context 'm 'r, t: &IrType 'm) -> Result () stl::
       is_wellformed_type_res (&new_ctx, &body)
     },
     name_t name => {
-      if ctx.contains_alias (&name) || ctx.contains_const (&name) || ctx.contains_trait (&name) {
+      let ns: stl::string = stl::string::from_view (name.view ());
+      if ctx.contains_alias (&ns) || ctx.contains_const (&ns) || ctx.contains_trait (&ns) {
         return Result::ok [(), stl::string] ();
       }
       let err: stl::string = stl::string::from_view "type \"";
@@ -162,7 +163,8 @@ fn is_wellformed_type_res(ctx: &Context 'm 'r, t: &IrType 'm) -> Result () stl::
       Result::ok [(), stl::string] ()
     },
     var_t v => {
-      if ctx.contains_type_param (&v) {
+      let vs: stl::string = stl::string::from_view (v.view ());
+      if ctx.contains_type_param (&vs) {
         return Result::ok [(), stl::string] ();
       }
       let err: stl::string = stl::string::from_view "\"";

@@ -57,7 +57,7 @@ fn non_region_lambda_vars ['m: Region](reg: RegionHandle 'm, typ: &IrType 'm) ->
     match cur.data {
       lambda_t l => {
         if !(l.kind.is_region_kind ()) {
-          out.push l.var;
+          out.push (stl::string::from_view (l.var.view ()));
           ()
         }
         cur <- *(l.body.as_raw ());
@@ -105,14 +105,15 @@ pub fn print_alias_decl ['m: Region](p: &CppPrinter 'm, id: &stl::string, typ: &
         self_name.append ">";
       }
       let cur_map: Map 'm stl::string stl::string = p.mu_self_names;
-      let prev: Optional stl::string = cur_map.get (&(m.var));
-      cur_map.insert (m.var, self_name);
+      let mv: stl::string = stl::string::from_view (m.var.view ());
+      let prev: Optional stl::string = cur_map.get (&mv);
+      cur_map.insert (mv, self_name);
       print_alias_decl (p, id, m.body.as_raw (), tvars);
       if prev.has_value () {
-        cur_map.insert (m.var, prev.get_value ());
+        cur_map.insert (mv, prev.get_value ());
         ()
       } else {
-        cur_map.remove (&(m.var));
+        cur_map.remove (&mv);
         ()
       }
     },
@@ -355,7 +356,7 @@ pub fn print_type_def ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
 
   match d.data {
     name_decl nd => {
-      let nt: IrType 'm = IrType::new_name nd.id;
+      let nt: IrType 'm = IrType::new_name (String::from_view (p.mod_reg, nd.id.view ()));
       print_type (p, &nt);
       p.write ";\n";
     },

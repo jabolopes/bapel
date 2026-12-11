@@ -163,7 +163,7 @@ fn typecheck_term_impl(
               let targs: Vec 'r (IrType 'm) = tm_res.2;
               if targs.size () == expected_args {
                 let self_type: IrType 'm = targs.get 0;
-                let trait_type: IrType 'm = IrType::new_name tm_res.1;
+                let trait_type: IrType 'm = IrType::new_name (String::from_view (ctx.mod_reg, tm_res.1.view ()));
                 let i: i64 = 1;
                 for i < expected_args {
                   trait_type <- IrType::new_app (ctx.mod_reg, trait_type, targs.get i);
@@ -220,13 +220,13 @@ fn typecheck_term_impl(
     const_t lit => {
       if lit.is_rune () {
         if term.typ.has_value () {
-          let typ: IrType 'm = IrType::new_name (stl::string::from_view "i8");
+          let typ: IrType 'm = IrType::new_name (String::from_view (ctx.mod_reg, "i8"));
           let tt: IrType 'm = term.typ.get_value ();
           subtype_res (ctx, &typ, &tt)?;
         }
       } else if lit.is_str () {
         if term.typ.has_value () {
-          let typ: IrType 'm = IrType::new_name (stl::string::from_view "StringView");
+          let typ: IrType 'm = IrType::new_name (String::from_view (ctx.mod_reg, "StringView"));
           let tt: IrType 'm = term.typ.get_value ();
           subtype_res (ctx, &typ, &tt)?;
         }
@@ -259,7 +259,7 @@ fn typecheck_term_impl(
             return Result::err [Context 'm 'r, stl::string] (stl::string::from_view "expected variant type to have kind *");
           }
           let found: bool = false;
-          let tag_type: IrType 'm = IrType::new_name (stl::string::from_view "");
+          let tag_type: IrType 'm = IrType::new_name (String::from_view (ctx.mod_reg, ""));
           let n: i64 = tags.size ();
           let i: i64 = 0;
           for i < n && !found {
@@ -535,8 +535,8 @@ fn typecheck_term_impl(
       }
       let reg_ctx: Context 'm 'r = ctx.add_bind_unchecked (Binding::new_region (r.name, r.parent));
       let handle_ty: IrType 'm = IrType::new_app (ctx.mod_reg, 
-        IrType::new_name (stl::string::from_view "RegionHandle"),
-        IrType::new_name r.name
+        IrType::new_name (String::from_view (ctx.mod_reg, "RegionHandle")),
+        IrType::new_name (String::from_view (ctx.mod_reg, r.name.view ()))
       );
       reg_ctx <- reg_ctx.add_bind_unchecked (Binding::new_term_def (r.name, handle_ty));
       let body_ptr: &IrTerm 'm = r.body.as_raw ();

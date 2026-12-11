@@ -16,13 +16,14 @@ pub fn ts_match_type ['m: Region, 'r: Region](
 ) -> bool {
   match pattern.data {
     var_t pv => {
-      if vars.contains (&pv) {
-        let opt_s: Optional (IrType 'm) = subs.get (&pv);
+      let pvs: stl::string = stl::string::from_view (pv.view ());
+      if vars.contains (&pvs) {
+        let opt_s: Optional (IrType 'm) = subs.get (&pvs);
         if opt_s.has_value () {
           let existing: IrType 'm = opt_s.get_value ();
           return existing.equals target;
         }
-        subs.insert (pv, *target);
+        subs.insert (pvs, *target);
         return true;
       }
       match target.data {
@@ -38,9 +39,11 @@ pub fn ts_match_type ['m: Region, 'r: Region](
       mu_t tm => {
         if !ir_kind_equals (&(pm.kind), &(tm.kind)) { return false; }
         let mu_name: stl::string = stl::string::from_view "__mu";
-        let mu_var: IrType 'm = IrType::new_var mu_name;
-        let p_body: IrType 'm = IrType::substitute_var (pm.body.as_raw (), mod_reg, &(pm.var), &mu_var);
-        let t_body: IrType 'm = IrType::substitute_var (tm.body.as_raw (), mod_reg, &(tm.var), &mu_var);
+        let mu_var: IrType 'm = IrType::new_var (String::from_view (mod_reg, "__mu"));
+        let pmv: stl::string = stl::string::from_view (pm.var.view ());
+        let tmv: stl::string = stl::string::from_view (tm.var.view ());
+        let p_body: IrType 'm = IrType::substitute_var (pm.body.as_raw (), mod_reg, &pmv, &mu_var);
+        let t_body: IrType 'm = IrType::substitute_var (tm.body.as_raw (), mod_reg, &tmv, &mu_var);
         ts_match_type ['m] (mod_reg, &p_body, &t_body, vars, subs)
       },
       _ => false
@@ -479,7 +482,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
         let fresh_name: stl::string = stl::string::from_view "ꞇ";
         let gs: stl::string = i64_to_string gen;
         fresh_name.append (gs.view ());
-        let fresh_var: IrType 'm = IrType::new_var fresh_name;
+        let fresh_var: IrType 'm = IrType::new_var (String::from_view (self.mod_reg, fresh_name.view ()));
         let fav: stl::string = stl::string::from_view (fa.param.var.view ());
         let new_bounds: Vec 'm (IrType 'm) = Vec::mk ['m, IrType 'm] self.mod_reg;
         let bn: i64 = fa.param.bounds.size ();
@@ -509,7 +512,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
       forall_t fa => {
         let fres: (stl::string, i64) = self.gen_fresh_var_name ();
         let fresh_name: stl::string = fres.0;
-        let fresh_var: IrType 'm = IrType::new_var fresh_name;
+        let fresh_var: IrType 'm = IrType::new_var (String::from_view (self.mod_reg, fresh_name.view ()));
         let fav: stl::string = stl::string::from_view (fa.param.var.view ());
         let new_bounds: Vec 'm (IrType 'm) = Vec::mk ['m, IrType 'm] self.mod_reg;
         let bn: i64 = fa.param.bounds.size ();
@@ -533,13 +536,14 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
       lambda_t l => {
         let fres: (stl::string, i64) = self.gen_fresh_var_name ();
         let fresh_name: stl::string = fres.0;
-        let fresh_var: IrType 'm = IrType::new_var fresh_name;
+        let fresh_var: IrType 'm = IrType::new_var (String::from_view (self.mod_reg, fresh_name.view ()));
         let tp: TypeParam 'm (IrType 'm) = struct {
           var = String::from_view (self.mod_reg, fresh_name.view ()),
           kind = l.kind,
           bounds = Vec::mk ['m, IrType 'm] self.mod_reg
         };
-        let body: IrType 'm = IrType::substitute_var (l.body.as_raw (), self.mod_reg, &(l.var), &fresh_var);
+        let lv: stl::string = stl::string::from_view (l.var.view ());
+        let body: IrType 'm = IrType::substitute_var (l.body.as_raw (), self.mod_reg, &lv, &fresh_var);
         let next_ctx: Context 'm 'r = self.add_bind_unchecked (Binding::new_type_param (stl::string::from_view (tp.var.view ()), tp.kind, tp.bounds));
         let next_ctx2: Context 'm 'r = next_ctx;
         next_ctx2.tvar_gen <- fres.1;
@@ -548,13 +552,14 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
       mu_t m => {
         let fres: (stl::string, i64) = self.gen_fresh_var_name ();
         let fresh_name: stl::string = fres.0;
-        let fresh_var: IrType 'm = IrType::new_var fresh_name;
+        let fresh_var: IrType 'm = IrType::new_var (String::from_view (self.mod_reg, fresh_name.view ()));
         let tp: TypeParam 'm (IrType 'm) = struct {
           var = String::from_view (self.mod_reg, fresh_name.view ()),
           kind = m.kind,
           bounds = Vec::mk ['m, IrType 'm] self.mod_reg
         };
-        let body: IrType 'm = IrType::substitute_var (m.body.as_raw (), self.mod_reg, &(m.var), &fresh_var);
+        let mv: stl::string = stl::string::from_view (m.var.view ());
+        let body: IrType 'm = IrType::substitute_var (m.body.as_raw (), self.mod_reg, &mv, &fresh_var);
         let next_ctx: Context 'm 'r = self.add_bind_unchecked (Binding::new_type_param (stl::string::from_view (tp.var.view ()), tp.kind, tp.bounds));
         let next_ctx2: Context 'm 'r = next_ctx;
         next_ctx2.tvar_gen <- fres.1;
@@ -593,7 +598,8 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
 
     let opt_mu: Optional stl::string = lookup_mu_alias_name (self, &value_type);
     if opt_mu.has_value () {
-      value_type <- IrType::new_name (opt_mu.get_value ());
+      let mu_n: stl::string = opt_mu.get_value ();
+      value_type <- IrType::new_name (String::from_view (self.mod_reg, mu_n.view ()));
     }
 
     let base_name: stl::string = value_type.base_name ();
@@ -609,7 +615,8 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
 
     match value_type.data {
       var_t v => {
-        let opt_tp: Optional (TypeParamBindData 'm) = self.lookup_type_param (&v);
+        let vs: stl::string = stl::string::from_view (v.view ());
+        let opt_tp: Optional (TypeParamBindData 'm) = self.lookup_type_param (&vs);
         if opt_tp.has_value () {
           let tp: TypeParamBindData 'm = opt_tp.get_value ();
           let bn: i64 = tp.bounds.size ();

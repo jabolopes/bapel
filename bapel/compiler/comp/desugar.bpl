@@ -55,7 +55,7 @@ fn sub_args ['m: Region](mod_reg: RegionHandle 'm,
 }
 
 pub fn comp_substitute_self_in_function ['m: Region](mod_reg: RegionHandle 'm, fn_: &IrFunction 'm, self_type: &IrType 'm) -> IrFunction 'm {
-  let self_name: IrType 'm = IrType::new_name (stl::string::from_view "Self");
+  let self_name: IrType 'm = IrType::new_name (String::from_view (mod_reg, "Self"));
   let new_tps: Vec 'm (TypeParam 'm (IrType 'm)) = sub_type_params (mod_reg, &fn_.type_params, &self_name, self_type);
   let new_args: Vec 'm (FunctionArg 'm) = sub_args (mod_reg, &fn_.args, &self_name, self_type);
   let new_ret: IrType 'm = ir_substitute_type (mod_reg, &fn_.ret_type, &self_name, self_type);
@@ -74,8 +74,8 @@ pub fn comp_substitute_self_in_function ['m: Region](mod_reg: RegionHandle 'm, f
 pub fn comp_desugar_trait_decl ['m: Region](mod_reg: RegionHandle 'm, d: &IrDecl 'm) -> IrDecl 'm {
   match d.data {
     trait_decl td => {
-      let self_name: IrType 'm = IrType::new_name (stl::string::from_view "Self");
-      let self_var: IrType 'm = IrType::new_var (stl::string::from_view "Self");
+      let self_name: IrType 'm = IrType::new_name (String::from_view (mod_reg, "Self"));
+      let self_var: IrType 'm = IrType::new_var (String::from_view (mod_reg, "Self"));
       let new_tps: Vec 'm (TypeParam 'm (IrType 'm)) = sub_type_params (mod_reg, &td.type_params, &self_name, &self_var);
       let new_methods: Vec 'm (IrSignature 'm) = Vec::mk ['m, IrSignature 'm] mod_reg;
       let nm: i64 = td.methods.size ();
@@ -155,7 +155,7 @@ pub fn comp_synthesize_variant_constructors ['m: Region](mod_reg: RegionHandle '
         for peeling {
           match curr.data {
             lambda_t lt => {
-              tps.push (struct { var = String::from_view (mod_reg, lt.var.view ()), kind = lt.kind, bounds = Vec::mk ['m, IrType 'm] mod_reg });
+              tps.push (struct { var = lt.var, kind = lt.kind, bounds = Vec::mk ['m, IrType 'm] mod_reg });
               curr <- *(lt.body.as_raw ());
             },
             _ => {
@@ -165,12 +165,12 @@ pub fn comp_synthesize_variant_constructors ['m: Region](mod_reg: RegionHandle '
         }
         match curr.data {
           variant_t tags => {
-            let self_type: IrType 'm = IrType::new_name ad.id;
+            let self_type: IrType 'm = IrType::new_name (String::from_view (mod_reg, ad.id.view ()));
             let tpn: i64 = tps.size ();
             let tpi: i64 = 0;
             for tpi < tpn {
               let tp: TypeParam 'm (IrType 'm) = tps.get tpi;
-              self_type <- IrType::new_app (mod_reg, self_type, IrType::new_var (stl::string::from_view (tp.var.view ())));
+              self_type <- IrType::new_app (mod_reg, self_type, IrType::new_var tp.var);
               tpi <- tpi + 1;
             }
 
@@ -298,7 +298,7 @@ pub fn comp_synthesize_query_variant_constructors ['m: Region](mod_reg: RegionHa
           for peeling {
             match curr.data {
               lambda_t lt => {
-                tps.push (struct { var = String::from_view (mod_reg, lt.var.view ()), kind = lt.kind, bounds = Vec::mk ['m, IrType 'm] mod_reg });
+                tps.push (struct { var = lt.var, kind = lt.kind, bounds = Vec::mk ['m, IrType 'm] mod_reg });
                 curr <- *(lt.body.as_raw ());
               },
               _ => {
@@ -308,12 +308,12 @@ pub fn comp_synthesize_query_variant_constructors ['m: Region](mod_reg: RegionHa
           }
           match curr.data {
             variant_t tags => {
-              let self_type: IrType 'm = IrType::new_name ad.id;
+              let self_type: IrType 'm = IrType::new_name (String::from_view (mod_reg, ad.id.view ()));
               let tpn: i64 = tps.size ();
               let tpi: i64 = 0;
               for tpi < tpn {
                 let tp: TypeParam 'm (IrType 'm) = tps.get tpi;
-                self_type <- IrType::new_app (mod_reg, self_type, IrType::new_var (stl::string::from_view (tp.var.view ())));
+                self_type <- IrType::new_app (mod_reg, self_type, IrType::new_var tp.var);
                 tpi <- tpi + 1;
               }
 

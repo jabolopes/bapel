@@ -549,7 +549,7 @@ pub fn print_projection_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -
       } else if term.typ.has_value () {
         term.typ.get_value ()
       } else {
-        IrType::new_name (stl::string::from_view "")
+        IrType::new_name (String::from_view (p.mod_reg, ""))
       };
       match obj_type.data {
         mu_t m => {
@@ -762,7 +762,7 @@ pub fn print_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
       let val_term: &IrTerm 'm = inj.value.as_raw ();
       match val_term.data {
         struct_t _ => {
-          let tag_type: IrType 'm = IrType::new_name (stl::string::from_view "");
+          let tag_type: IrType 'm = IrType::new_name (String::from_view (p.mod_reg, ""));
           let found_tag_type: bool = false;
           if inj.tag_index.has_value () {
             let vname: stl::string = inj.variant_type.base_name ();

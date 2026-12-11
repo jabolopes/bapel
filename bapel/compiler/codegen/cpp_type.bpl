@@ -15,13 +15,14 @@ pub fn match_type ['m: Region](
 ) -> bool {
   match pat.data {
     var_t v => {
-      if vars.contains (&v) {
-        let opt_existing: Optional (IrType 'm) = subs.get (&v);
+      let vs: stl::string = stl::string::from_view (v.view ());
+      if vars.contains (&vs) {
+        let opt_existing: Optional (IrType 'm) = subs.get (&vs);
         if opt_existing.has_value () {
           let ex: IrType 'm = opt_existing.get_value ();
           return ir_type_equals (&ex, target);
         }
-        subs.insert (v, *target);
+        subs.insert (vs, *target);
         return true;
       }
       ir_type_equals (pat, target)
@@ -354,14 +355,15 @@ pub fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
         p.write "float";
       } else if nv == "f64" {
         p.write "double";
-      } else if n.starts_with (&anonym_pfx) {
-        p.write_str (&n);
+      } else if n.starts_with "__anonym_" {
+        p.write nv;
       } else {
-        let opt_d: Optional (IrDecl 'm) = p.find_decl (&n);
-        if n.find (&sep, 0) < 0 && opt_d.has_value () {
+        let ns: stl::string = stl::string::from_view nv;
+        let opt_d: Optional (IrDecl 'm) = p.find_decl (&ns);
+        if n.find ("::", 0) < 0 && opt_d.has_value () {
           p.write "::";
         }
-        let cid: stl::string = p.to_id (&n);
+        let cid: stl::string = p.to_id (&ns);
         p.write_str (&cid);
       }
     },
@@ -482,12 +484,13 @@ pub fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
     },
     var_t v => {
       let self_names: Map 'm stl::string stl::string = p.mu_self_names;
-      let opt_s: Optional stl::string = self_names.get (&v);
+      let vs: stl::string = stl::string::from_view (v.view ());
+      let opt_s: Optional stl::string = self_names.get (&vs);
       if opt_s.has_value () {
         let s: stl::string = opt_s.get_value ();
         p.write_str (&s);
       } else {
-        p.write_str (&v);
+        p.write (v.view ());
       }
     },
     _ => ()

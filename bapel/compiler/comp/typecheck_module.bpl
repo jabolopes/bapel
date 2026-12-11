@@ -34,7 +34,7 @@ pub fn new_default_context(mod_reg: RegionHandle 'm, reg: RegionHandle 'r) -> Co
   ctx <- ctx.add_bind_unchecked (Binding::new_const (stl::string::from_view "f64", k));
   ctx <- ctx.add_bind_unchecked (Binding::new_const (stl::string::from_view "void", k));
 
-  let bool_t: IrType 'm = IrType::new_name (stl::string::from_view "bool");
+  let bool_t: IrType 'm = IrType::new_name (String::from_view (mod_reg, "bool"));
   ctx <- ctx.add_bind_unchecked (Binding::new_term_decl (stl::string::from_view "true", bool_t));
   ctx <- ctx.add_bind_unchecked (Binding::new_term_decl (stl::string::from_view "false", bool_t));
 
@@ -57,7 +57,7 @@ pub fn new_default_context(mod_reg: RegionHandle 'm, reg: RegionHandle 'r) -> Co
     kind = k,
     bounds = Vec::mk ['m, IrType 'm] ctx.mod_reg
   };
-  let a_var: IrType 'm = IrType::new_var (stl::string::from_view "a");
+  let a_var: IrType 'm = IrType::new_var (String::from_view (mod_reg, "a"));
   let unit_t: IrType 'm = IrType::new_unit ();
 
   // ifthen: forall ['a] (bool, 'a) -> ()

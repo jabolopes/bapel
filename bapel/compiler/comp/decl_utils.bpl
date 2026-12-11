@@ -77,7 +77,7 @@ pub fn clean_trait_impls ['m: Region](mod_reg: RegionHandle 'm, tis: &Vec 'm (Ir
 
 fn collect_name_types ['m: Region, 'r: Region](t: &IrType 'm, out: &Map 'r stl::string bool) -> () {
   match t.data {
-    name_t name => { out.insert (name, true); () },
+    name_t name => { out.insert (stl::string::from_view (name.view ()), true); () },
     app_t a => {
       collect_name_types ['m, 'r] (a.fun.as_raw (), out);
       collect_name_types ['m, 'r] (a.arg.as_raw (), out);
@@ -299,8 +299,8 @@ pub fn comp_finalize_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm
 }
 
 pub fn operator_type ['m: Region](mod_reg: RegionHandle 'm, op: StringView) -> IrType 'm {
-  let bool_t: IrType 'm = IrType::new_name (stl::string::from_view "bool");
-  let a_var: IrType 'm = IrType::new_var (stl::string::from_view "a");
+  let bool_t: IrType 'm = IrType::new_name (String::from_view (mod_reg, "bool"));
+  let a_var: IrType 'm = IrType::new_var (String::from_view (mod_reg, "a"));
   let tp_a: TypeParam 'm (IrType 'm) = struct {
     var = String::from_view (mod_reg, "a"),
     kind = IrKind::new_type (),

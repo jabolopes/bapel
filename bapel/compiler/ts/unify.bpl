@@ -202,9 +202,10 @@ fn try_join_region_types(
   if !(opt_j.has_value ()) {
     return Optional::none [IrType 'm] ();
   }
-  let jreg: IrType 'm = IrType::new_name (opt_j.get_value ());
+  let jn: stl::string = opt_j.get_value ();
+  let jreg: IrType 'm = IrType::new_name (String::from_view (ctx.mod_reg, jn.view ()));
   if lp.0 == 5 {
-    let jty: IrType 'm = IrType::new_app (ctx.mod_reg, IrType::new_name (stl::string::from_view "String"), jreg);
+    let jty: IrType 'm = IrType::new_app (ctx.mod_reg, IrType::new_name (String::from_view (ctx.mod_reg, "String")), jreg);
     return Optional::make_optional [IrType 'm] jty;
   }
   match unify_impl (ctx, state, &(lp.2), &(rp.2), assumed) {
@@ -213,7 +214,7 @@ fn try_join_region_types(
       let ctor_name: stl::string = if lp.0 <= 2 { stl::string::from_view "RegionPtr" } else { stl::string::from_view "Slice" };
       let jty: IrType 'm = IrType::new_app (
         ctx.mod_reg,
-        IrType::new_app (ctx.mod_reg, IrType::new_name ctor_name, jreg),
+        IrType::new_app (ctx.mod_reg, IrType::new_name (String::from_view (ctx.mod_reg, ctor_name.view ())), jreg),
         jelem
       );
       Optional::make_optional [IrType 'm] jty
@@ -307,8 +308,9 @@ fn unify_impl(
         let new_ctx: Context 'm 'r = res.0;
         let tp: TypeParam 'm (IrType 'm) = res.1;
         let body: IrType 'm = res.2;
-        let fresh_v: IrType 'm = IrType::new_var (stl::string::from_view (tp.var.view ()));
-        let right_body: IrType 'm = IrType::substitute_var (rm.body.as_raw (), ctx.mod_reg, &(rm.var), &fresh_v);
+        let fresh_v: IrType 'm = IrType::new_var tp.var;
+        let rmv: stl::string = stl::string::from_view (rm.var.view ());
+        let right_body: IrType 'm = IrType::substitute_var (rm.body.as_raw (), ctx.mod_reg, &rmv, &fresh_v);
         let r: Result () stl::string = unify_impl (&new_ctx, state, &body, &right_body, assumed);
         assumed.pop_back ();
         return r;
@@ -340,7 +342,8 @@ fn unify_impl(
 
   match left.data {
     name_t ln => {
-      let opt_a: Optional (AliasBindData 'm) = ctx.lookup_alias (&ln);
+      let lns: stl::string = stl::string::from_view (ln.view ());
+      let opt_a: Optional (AliasBindData 'm) = ctx.lookup_alias (&lns);
       if opt_a.has_value () {
         let ad: AliasBindData 'm = opt_a.get_value ();
         return unify_impl (ctx, state, &(ad.typ), right, assumed);
@@ -351,7 +354,8 @@ fn unify_impl(
 
   match right.data {
     name_t rn => {
-      let opt_a: Optional (AliasBindData 'm) = ctx.lookup_alias (&rn);
+      let rns: stl::string = stl::string::from_view (rn.view ());
+      let opt_a: Optional (AliasBindData 'm) = ctx.lookup_alias (&rns);
       if opt_a.has_value () {
         let ad: AliasBindData 'm = opt_a.get_value ();
         return unify_impl (ctx, state, left, &(ad.typ), assumed);
@@ -415,8 +419,9 @@ fn unify_impl(
         let new_ctx: Context 'm 'r = res.0;
         let tp: TypeParam 'm (IrType 'm) = res.1;
         let body: IrType 'm = res.2;
-        let fresh_v: IrType 'm = IrType::new_var (stl::string::from_view (tp.var.view ()));
-        let right_body: IrType 'm = IrType::substitute_var (rl.body.as_raw (), ctx.mod_reg, &(rl.var), &fresh_v);
+        let fresh_v: IrType 'm = IrType::new_var tp.var;
+        let rlv: stl::string = stl::string::from_view (rl.var.view ());
+        let right_body: IrType 'm = IrType::substitute_var (rl.body.as_raw (), ctx.mod_reg, &rlv, &fresh_v);
         return unify_impl (&new_ctx, state, &body, &right_body, assumed);
         ()
       },
@@ -480,7 +485,8 @@ fn unify_impl(
     },
     name_t ln => match right.data {
       name_t rn => {
-        if ln == rn && ctx.contains_const (&ln) {
+        let lns: stl::string = stl::string::from_view (ln.view ());
+        if ln == rn && ctx.contains_const (&lns) {
           return Result::ok [(), stl::string] ();
         }
       },

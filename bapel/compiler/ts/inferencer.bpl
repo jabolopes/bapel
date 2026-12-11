@@ -103,8 +103,8 @@ fn unwrap_ptr_inner ['m: Region](t: &IrType 'm) -> Optional (IrType 'm) {
 }
 
 fn wrap_ptr_get ['m: Region](mod_reg: RegionHandle 'm, cur_term: IrTerm 'm, inner: IrType 'm, pos: Pos) -> IrTerm 'm {
-  let a_var: IrType 'm = IrType::new_var (stl::string::from_view "a");
-  let ptr_a: IrType 'm = IrType::new_app (mod_reg, IrType::new_name (stl::string::from_view "Ptr"), a_var);
+  let a_var: IrType 'm = IrType::new_var (String::from_view (mod_reg, "a"));
+  let ptr_a: IrType 'm = IrType::new_app (mod_reg, IrType::new_name (String::from_view (mod_reg, "Ptr")), a_var);
   let tp_a: TypeParam 'm (IrType 'm) = struct {
     var = String::from_view (mod_reg, "a"),
     kind = IrKind::new_type (),
@@ -112,9 +112,9 @@ fn wrap_ptr_get ['m: Region](mod_reg: RegionHandle 'm, cur_term: IrTerm 'm, inne
   };
   let ptr_get_ty: IrType 'm = IrType::new_forall (mod_reg, 
     tp_a,
-    IrType::new_fun (mod_reg, ptr_a, IrType::new_var (stl::string::from_view "a"))
+    IrType::new_fun (mod_reg, ptr_a, IrType::new_var (String::from_view (mod_reg, "a")))
   );
-  let ptr_inner: IrType 'm = IrType::new_app (mod_reg, IrType::new_name (stl::string::from_view "Ptr"), inner);
+  let ptr_inner: IrType 'm = IrType::new_app (mod_reg, IrType::new_name (String::from_view (mod_reg, "Ptr")), inner);
   let inst_ty: IrType 'm = IrType::new_fun (mod_reg, ptr_inner, inner);
   let var_term: IrTerm 'm = struct {
     data = variant { (IrTermData 'm (IrTerm 'm)) var_t = stl::string::from_view "Ptr::get" },
@@ -150,9 +150,9 @@ fn unwrap_region_ptr_inner ['m: Region](t: &IrType 'm) -> (i64, IrType 'm, IrTyp
 fn wrap_region_ptr_get ['m: Region](mod_reg: RegionHandle 'm, cur_term: IrTerm 'm, kind_id: i64, reg: IrType 'm, inner: IrType 'm, pos: Pos) -> IrTerm 'm {
   let ctor_name: stl::string = if kind_id == 1 { stl::string::from_view "RegionPtr" } else { stl::string::from_view "RegionMutPtr" };
   let fn_name: stl::string = if kind_id == 1 { stl::string::from_view "RegionPtr::get" } else { stl::string::from_view "RegionMutPtr::get" };
-  let r_var: IrType 'm = IrType::new_var (stl::string::from_view "r");
-  let a_var: IrType 'm = IrType::new_var (stl::string::from_view "a");
-  let rptr_ra: IrType 'm = IrType::new_app (mod_reg, IrType::new_app (mod_reg, IrType::new_name ctor_name, r_var), a_var);
+  let r_var: IrType 'm = IrType::new_var (String::from_view (mod_reg, "r"));
+  let a_var: IrType 'm = IrType::new_var (String::from_view (mod_reg, "a"));
+  let rptr_ra: IrType 'm = IrType::new_app (mod_reg, IrType::new_app (mod_reg, IrType::new_name (String::from_view (mod_reg, ctor_name.view ())), r_var), a_var);
   let tp_r: TypeParam 'm (IrType 'm) = struct {
     var = String::from_view (mod_reg, "r"),
     kind = IrKind::new_region (),
@@ -165,11 +165,11 @@ fn wrap_region_ptr_get ['m: Region](mod_reg: RegionHandle 'm, cur_term: IrTerm '
   };
   let fn_ty: IrType 'm = IrType::new_forall (mod_reg, 
     tp_r,
-    IrType::new_forall (mod_reg, tp_a, IrType::new_fun (mod_reg, rptr_ra, IrType::new_var (stl::string::from_view "a")))
+    IrType::new_forall (mod_reg, tp_a, IrType::new_fun (mod_reg, rptr_ra, IrType::new_var (String::from_view (mod_reg, "a"))))
   );
-  let rptr_reg_a: IrType 'm = IrType::new_app (mod_reg, IrType::new_app (mod_reg, IrType::new_name ctor_name, reg), IrType::new_var (stl::string::from_view "a"));
-  let inst1_ty: IrType 'm = IrType::new_forall (mod_reg, tp_a, IrType::new_fun (mod_reg, rptr_reg_a, IrType::new_var (stl::string::from_view "a")));
-  let rptr_reg_inner: IrType 'm = IrType::new_app (mod_reg, IrType::new_app (mod_reg, IrType::new_name ctor_name, reg), inner);
+  let rptr_reg_a: IrType 'm = IrType::new_app (mod_reg, IrType::new_app (mod_reg, IrType::new_name (String::from_view (mod_reg, ctor_name.view ())), reg), IrType::new_var (String::from_view (mod_reg, "a")));
+  let inst1_ty: IrType 'm = IrType::new_forall (mod_reg, tp_a, IrType::new_fun (mod_reg, rptr_reg_a, IrType::new_var (String::from_view (mod_reg, "a"))));
+  let rptr_reg_inner: IrType 'm = IrType::new_app (mod_reg, IrType::new_app (mod_reg, IrType::new_name (String::from_view (mod_reg, ctor_name.view ())), reg), inner);
   let inst2_ty: IrType 'm = IrType::new_fun (mod_reg, rptr_reg_inner, inner);
   let var_term: IrTerm 'm = struct {
     data = variant { (IrTermData 'm (IrTerm 'm)) var_t = fn_name },
@@ -575,14 +575,14 @@ fn infer_term_impl(
     },
     const_t lit => {
       if lit.is_rune () {
-        let typ: IrType 'm = IrType::new_name (stl::string::from_view "i8");
+        let typ: IrType 'm = IrType::new_name (String::from_view (ctx.mod_reg, "i8"));
         unify (ctx, state, evar, &typ);
         let out: IrTerm 'm = *term;
         out.typ <- Optional::make_optional [IrType 'm] typ;
         return infer_ok (out, *ctx);
       }
       if lit.is_str () {
-        let typ: IrType 'm = IrType::new_name (stl::string::from_view "StringView");
+        let typ: IrType 'm = IrType::new_name (String::from_view (ctx.mod_reg, "StringView"));
         unify (ctx, state, evar, &typ);
         let out: IrTerm 'm = *term;
         out.typ <- Optional::make_optional [IrType 'm] typ;
@@ -598,7 +598,7 @@ fn infer_term_impl(
         kind = IrKind::new_type (),
         bounds = Vec::mk ['m, IrType 'm] ctx.mod_reg
       };
-      let typ: IrType 'm = IrType::new_forall (ctx.mod_reg, tp, IrType::new_var (stl::string::from_view "a"));
+      let typ: IrType 'm = IrType::new_forall (ctx.mod_reg, tp, IrType::new_var (String::from_view (ctx.mod_reg, "a")));
       unify (ctx, state, evar, &typ);
       let out: IrTerm 'm = *term;
       out.typ <- Optional::make_optional [IrType 'm] typ;
@@ -872,8 +872,8 @@ fn infer_term_impl(
       }
       let reg_ctx: Context 'm 'r = ctx.add_bind_unchecked (Binding::new_region (r.name, r.parent));
       let handle_ty: IrType 'm = IrType::new_app (ctx.mod_reg, 
-        IrType::new_name (stl::string::from_view "RegionHandle"),
-        IrType::new_name r.name
+        IrType::new_name (String::from_view (ctx.mod_reg, "RegionHandle")),
+        IrType::new_name (String::from_view (ctx.mod_reg, r.name.view ()))
       );
       reg_ctx <- reg_ctx.add_bind_unchecked (Binding::new_term_def (r.name, handle_ty));
       let rb: (IrTerm 'm, Context 'm 'r) = infer_term_res (&reg_ctx, state, expect_returns, r.body.as_raw (), false, expect_type)?;

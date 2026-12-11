@@ -118,11 +118,11 @@ inline std::string type_to_string(const IrType& typ) {
 }
 
 inline IrType new_name_type(const std::string& name) {
-  return ::inherents::IrType::new_name(name);
+  return ::inherents::IrType::new_name(bapel::global_ctx().region->copy_string(name));
 }
 
 inline IrType new_var_type(const std::string& var) {
-  return ::inherents::IrType::new_var(var);
+  return ::inherents::IrType::new_var(bapel::global_ctx().region->copy_string(var));
 }
 
 inline IrType new_exist_var_type(int64_t evar) {
@@ -167,11 +167,13 @@ inline IrType new_forall_type(TypeParam tp, IrType body) {
 }
 
 inline IrType new_lambda_type(std::string var, IrKind kind, IrType body) {
-  return ::inherents::IrType::new_lambda(bapel::global_ctx().region, std::move(var), std::move(kind), std::move(body));
+  auto* r = bapel::global_ctx().region;
+  return ::inherents::IrType::new_lambda(r, r->copy_string(var), std::move(kind), std::move(body));
 }
 
 inline IrType new_mu_type(std::string var, IrKind kind, IrType body) {
-  return ::inherents::IrType::new_mu(bapel::global_ctx().region, std::move(var), std::move(kind), std::move(body));
+  auto* r = bapel::global_ctx().region;
+  return ::inherents::IrType::new_mu(r, r->copy_string(var), std::move(kind), std::move(body));
 }
 
 inline IrType apply_types(IrType fun, const std::vector<IrType>& args) {

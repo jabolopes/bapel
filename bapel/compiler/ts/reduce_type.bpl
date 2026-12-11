@@ -15,14 +15,16 @@ pub fn reduce_whnf(ctx: &Context 'm 'r, typ: &IrType 'm) -> IrType 'm {
       let fun: IrType 'm = reduce_whnf (ctx, a.fun.as_raw ());
       match fun.data {
         lambda_t l => {
-          let sub: IrType 'm = IrType::substitute_var (l.body.as_raw (), ctx.mod_reg, &(l.var), a.arg.as_raw ());
+          let lv: stl::string = stl::string::from_view (l.var.view ());
+          let sub: IrType 'm = IrType::substitute_var (l.body.as_raw (), ctx.mod_reg, &lv, a.arg.as_raw ());
           reduce_whnf (ctx, &sub)
         },
         _ => IrType::new_app (ctx.mod_reg, fun, *(a.arg.as_raw ()))
       }
     },
     name_t name => {
-      let opt_a: Optional (AliasBindData 'm) = ctx.lookup_alias (&name);
+      let ns: stl::string = stl::string::from_view (name.view ());
+      let opt_a: Optional (AliasBindData 'm) = ctx.lookup_alias (&ns);
       if opt_a.has_value () {
         let ad: AliasBindData 'm = opt_a.get_value ();
         return reduce_whnf (ctx, &(ad.typ));
@@ -38,7 +40,8 @@ pub fn reduce_whnf(ctx: &Context 'm 'r, typ: &IrType 'm) -> IrType 'm {
 pub fn unfold_mu_type ['m: Region](mod_reg: RegionHandle 'm, typ: &IrType 'm) -> IrType 'm {
   match typ.data {
     mu_t m => {
-      let unfolded: IrType 'm = IrType::substitute_var (m.body.as_raw (), mod_reg, &(m.var), typ);
+      let mv: stl::string = stl::string::from_view (m.var.view ());
+      let unfolded: IrType 'm = IrType::substitute_var (m.body.as_raw (), mod_reg, &mv, typ);
       unfolded.pos <- typ.pos;
       unfolded
     },
@@ -73,7 +76,7 @@ fn predicate_impl(
       let tp: TypeParam 'm (IrType 'm) = res.1;
       let body: IrType 'm = res.2;
       let pr: (IrType 'm, Context 'm 'r) = predicate_impl (&new_ctx, &body, tvars);
-      (IrType::new_mu (ctx.mod_reg, stl::string::from_view (tp.var.view ()), tp.kind, pr.0), *ctx)
+      (IrType::new_mu (ctx.mod_reg, tp.var, tp.kind, pr.0), *ctx)
     },
     app_t a => {
       let r1: (IrType 'm, Context 'm 'r) = predicate_impl (ctx, a.fun.as_raw (), tvars);

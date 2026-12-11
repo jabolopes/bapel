@@ -16,7 +16,7 @@ fn collect_region_vars ['m: Region](mod_reg: RegionHandle 'm, typ: &IrType 'm, o
       if (bn.view () == "RegionPtr" || bn.view () == "RegionMutPtr" || bn.view () == "RegionHandle") && args.size () >= 1 {
         let r0: IrType 'm = args.get 0;
         match r0.data {
-          var_t rv => { out.insert rv; () },
+          var_t rv => { out.insert (stl::string::from_view (rv.view ())); () },
           _ => ()
         }
       }
@@ -84,7 +84,7 @@ pub fn gen_name_type(
   for i >= 0 {
     let fv: stl::string = free_vars.get i;
     let fk: IrKind 'm = if reg_vars.contains &fv || outer_reg_vars.contains &fv { IrKind::new_region () } else { IrKind::new_type () };
-    decl_type <- IrType::new_lambda (mod_reg, fv, fk, decl_type);
+    decl_type <- IrType::new_lambda (mod_reg, String::from_view (mod_reg, fv.view ()), fk, decl_type);
     decl_kind <- IrKind::new_arrow (mod_reg, fk, decl_kind);
     i <- i - 1;
   }
@@ -112,17 +112,17 @@ pub fn gen_name_type(
   } else {
     let new_decl: IrDecl 'm = IrDecl::new_alias (name, decl_kind, decl_type, export_flag);
     anonymous_types.insert (hash, struct {
-      name_type = IrType::new_name name,
+      name_type = IrType::new_name (String::from_view (mod_reg, name.view ())),
       alias_decl = new_decl
     });
     ()
   }
 
-  let ref_t: IrType 'm = IrType::new_name name;
+  let ref_t: IrType 'm = IrType::new_name (String::from_view (mod_reg, name.view ()));
   let j: i64 = 0;
   for j < n {
     let fv: stl::string = free_vars.get j;
-    ref_t <- IrType::new_app (mod_reg, ref_t, IrType::new_var fv);
+    ref_t <- IrType::new_app (mod_reg, ref_t, IrType::new_var (String::from_view (mod_reg, fv.view ())));
     j <- j + 1;
   }
   ref_t
@@ -258,7 +258,7 @@ pub fn record_anonymous_types_in_alias(
       for peeling {
         match cur.data {
           lambda_t l => {
-            lambda_vars.push l.var;
+            lambda_vars.push (stl::string::from_view (l.var.view ()));
             lambda_kinds.push l.kind;
             cur <- *(l.body.as_raw ());
           },
@@ -268,12 +268,12 @@ pub fn record_anonymous_types_in_alias(
         }
       }
 
-      let self_type: IrType 'm = IrType::new_name ad.id;
+      let self_type: IrType 'm = IrType::new_name (String::from_view (mod_reg, ad.id.view ()));
       let ln: i64 = lambda_vars.size ();
       let li: i64 = 0;
       for li < ln {
         let lv: stl::string = lambda_vars.get li;
-        self_type <- IrType::new_app (mod_reg, self_type, IrType::new_var lv);
+        self_type <- IrType::new_app (mod_reg, self_type, IrType::new_var (String::from_view (mod_reg, lv.view ())));
         li <- li + 1;
       }
 
@@ -294,9 +294,9 @@ pub fn record_anonymous_types_in_alias(
       match cur.data {
         mu_t m => {
           has_mu <- true;
-          mu_var <- m.var;
+          mu_var <- stl::string::from_view (m.var.view ());
           mu_kind <- m.kind;
-          mu_subst.insert (m.var, self_type);
+          mu_subst.insert (stl::string::from_view (m.var.view ()), self_type);
           cur <- *(m.body.as_raw ());
         },
         _ => ()
@@ -324,13 +324,13 @@ pub fn record_anonymous_types_in_alias(
       }
 
       if has_mu {
-        cur <- IrType::new_mu (mod_reg, mu_var, mu_kind, cur);
+        cur <- IrType::new_mu (mod_reg, String::from_view (mod_reg, mu_var.view ()), mu_kind, cur);
       }
       let ri: i64 = ln - 1;
       for ri >= 0 {
         let lv: stl::string = lambda_vars.get ri;
         let lk: IrKind 'm = lambda_kinds.get ri;
-        cur <- IrType::new_lambda (mod_reg, lv, lk, cur);
+        cur <- IrType::new_lambda (mod_reg, String::from_view (mod_reg, lv.view ()), lk, cur);
         ri <- ri - 1;
       }
       let updated: IrDecl 'm = IrDecl::new_alias (ad.id, ad.kind, cur, d.export_flag);

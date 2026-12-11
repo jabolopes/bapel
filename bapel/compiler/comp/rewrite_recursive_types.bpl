@@ -52,9 +52,9 @@ fn rewrite_type_self_rec(
 ) -> Result (IrType 'm) stl::string {
   match typ.data {
     name_t n => {
-      if n == *alias_id {
+      if n.view () == alias_id.view () {
         if params.size () == 0 {
-          let v: IrType 'm = IrType::new_var (*self_var);
+          let v: IrType 'm = IrType::new_var (String::from_view (mod_reg, self_var.view ()));
           v.pos <- typ.pos;
           return Result::ok [IrType 'm, stl::string] v;
         }
@@ -65,7 +65,7 @@ fn rewrite_type_self_rec(
     app_t a => {
       let head: IrType 'm = typ.app_fun ();
       let is_self_app: bool = match head.data {
-        name_t n => n == *alias_id,
+        name_t n => n.view () == alias_id.view (),
         _ => false
       };
       if is_self_app {
@@ -78,14 +78,14 @@ fn rewrite_type_self_rec(
           let arg: IrType 'm = args.get i;
           let p: ParamInfo 'm = params.get i;
           let ok: bool = match arg.data {
-            var_t v => v == p.name,
+            var_t v => v.view () == p.name.view (),
             _ => false
           };
           if !ok { matches <- false; }
           i <- i + 1;
         }
         if matches {
-          let v: IrType 'm = IrType::new_var (*self_var);
+          let v: IrType 'm = IrType::new_var (String::from_view (mod_reg, self_var.view ()));
           v.pos <- typ.pos;
           return Result::ok [IrType 'm, stl::string] v;
         }
@@ -195,7 +195,7 @@ fn rewrite_single_decl(d: &IrDecl 'm) -> Result (IrDecl 'm) stl::string {
       for peeling {
         match cur.data {
           lambda_t l => {
-            params.push (struct { name = l.var, kind = l.kind });
+            params.push (struct { name = stl::string::from_view (l.var.view ()), kind = l.kind });
             cur <- *(l.body.as_raw ());
           },
           _ => {
@@ -233,11 +233,11 @@ fn rewrite_single_decl(d: &IrDecl 'm) -> Result (IrDecl 'm) stl::string {
 
       let r: IrType 'm = rewrite_type_self_rec (mod_reg, &cur, &(ad.id), &params, &self_var, &(d.pos))?;
 
-      let result: IrType 'm = IrType::new_mu (mod_reg, self_var, IrKind::new_type (), r);
+      let result: IrType 'm = IrType::new_mu (mod_reg, String::from_view (mod_reg, self_var.view ()), IrKind::new_type (), r);
       let ri: i64 = pn - 1;
       for ri >= 0 {
         let p: ParamInfo 'm = params.get ri;
-        result <- IrType::new_lambda (mod_reg, p.name, p.kind, result);
+        result <- IrType::new_lambda (mod_reg, String::from_view (mod_reg, p.name.view ()), p.kind, result);
         ri <- ri - 1;
       }
       let new_d: IrDecl 'm = IrDecl::new_alias (ad.id, ad.kind, result, d.export_flag);

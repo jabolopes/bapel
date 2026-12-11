@@ -596,7 +596,7 @@ using String = bapel::RegionString;
 // @bpl: pub String::size: forall ['r: Region] String 'r -> i64
 // @bpl: pub String::empty: forall ['r: Region] String 'r -> bool
 // @bpl: pub String::view: forall ['r: Region] String 'r -> StringView
-// @bpl: pub String::at: forall ['r: Region] (String 'r, i64) -> char
+// @bpl: pub String::at: forall ['r: Region] (String 'r, i64) -> i8
 // @bpl: pub String::substr: forall ['r: Region] (String 'r, i64, i64) -> String 'r
 // @bpl: pub String::find: forall ['r: Region] (String 'r, StringView, i64) -> i64
 // @bpl: pub String::starts_with: forall ['r: Region] (String 'r, StringView) -> bool
