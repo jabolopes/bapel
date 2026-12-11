@@ -2,4 +2,6 @@
 /bpl
 out/
 tests/test_runner
+tests/test_runner_san
 tests/.obj/
+tests/.obj-san/

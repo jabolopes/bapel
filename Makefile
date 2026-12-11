@@ -47,6 +47,14 @@ test:
 	$(MAKE) -j$$(nproc) tests/test_runner
 	./tests/test_runner
 
+.PHONY: san
+san:
+	$(MAKE) -j$$(nproc) TEST_OBJ_DIR=tests/.obj-san CXXFLAGS="-O1 -g -std=c++20 -Wno-deprecated-declarations -fsanitize=address,undefined -fno-omit-frame-pointer \$$(PARSER_INCLUDES)" LDFLAGS="-fsanitize=address,undefined" tests/test_runner_san
+	./tests/test_runner_san
+
+tests/test_runner_san: $(ALL_TEST_OBJS)
+	$(CXX) $(LDFLAGS) $(ALL_TEST_OBJS) -lantlr4-runtime -o $@
+
 .PHONY: regen
 regen: tests/test_runner
 	rm -f tests/testdata/parser/* tests/testdata/normalize/* tests/testdata/typecheck/* tests/testdata/cpp/* tests/testdata/stlc/*.out
@@ -60,7 +68,14 @@ bpl: bootstrap/bpl
 
 .PHONY: bootstrap
 bootstrap: bpl
-	cp bpl bootstrap/bpl
+	cp bpl out/bpl.stage1
+	./out/bpl.stage1 build bin.main
+	cp out/bin.main out/bpl.stage2
+	./out/bpl.stage2 build bin.main
+	cmp out/bpl.stage2 out/bin.main
+	cp out/bin.main bootstrap/bpl
+	rm -f bpl out/bpl.stage1 out/bpl.stage2
+	cp out/bin.main bpl
 
 .PHONY: query
 query: bpl
@@ -70,7 +85,7 @@ query: bpl
 
 .PHONY: clean
 clean:
-	rm -rf out/ bpl tests/test_runner $(TEST_OBJ_DIR)
+	rm -rf out/ bpl tests/test_runner tests/test_runner_san $(TEST_OBJ_DIR) tests/.obj-san
 
 .PHONY: gen-parser
 gen-parser:
