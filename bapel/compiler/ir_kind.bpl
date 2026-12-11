@@ -60,53 +60,61 @@ impl ['m: Region] IrKind 'm {
     ir_kind_equals ['m] (a, b)
   }
 
-  fn to_string(k: &Self) -> stl::string {
+  fn write_str ['r: Region](k: &Self, sb: &StringBuilder 'r) -> () {
     match *k {
-      type_kind u => stl::string::from_view "*",
-      region_kind _ => stl::string::from_view "Region",
+      type_kind _ => { sb.append "*"; () },
+      region_kind _ => { sb.append "Region"; () },
       arrow_kind a => {
-        let s: stl::string = stl::string::from_view "";
         let lk: IrKind 'm = a.left.get ();
         let rk: IrKind 'm = a.right.get ();
         if lk.is_arrow_kind () {
-          s.append "(";
-          let ls: stl::string = lk.to_string ();
-          s.append (ls.view ());
-          s.append ")";
+          sb.append "(";
+          lk.write_str sb;
+          sb.append ")";
+          ()
         } else {
-          let ls: stl::string = lk.to_string ();
-          s.append (ls.view ());
+          lk.write_str sb;
         }
-        s.append " -> ";
-        let rs: stl::string = rk.to_string ();
-        s.append (rs.view ());
-        s
+        sb.append " -> ";
+        rk.write_str sb;
+      }
+    }
+  }
+
+  fn to_string(k: &Self) -> stl::string {
+    region tmp : Global {
+      let sb: StringBuilder tmp = StringBuilder::mk tmp;
+      k.write_str &sb;
+      sb.to_string ()
+    }
+  }
+
+  fn write_bpl ['r: Region](k: &Self, sb: &StringBuilder 'r) -> () {
+    match *k {
+      type_kind _ => { sb.append "∗"; () },
+      region_kind _ => { sb.append "Region"; () },
+      arrow_kind a => {
+        let lk: IrKind 'm = a.left.get ();
+        let rk: IrKind 'm = a.right.get ();
+        if lk.is_arrow_kind () {
+          sb.append "(";
+          lk.write_bpl sb;
+          sb.append ")";
+          ()
+        } else {
+          lk.write_bpl sb;
+        }
+        sb.append " -> ";
+        rk.write_bpl sb;
       }
     }
   }
 
   fn to_bpl_string(k: &Self) -> stl::string {
-    match *k {
-      type_kind _ => stl::string::from_view "∗",
-      region_kind _ => stl::string::from_view "Region",
-      arrow_kind a => {
-        let s: stl::string = stl::string::from_view "";
-        let lk: IrKind 'm = a.left.get ();
-        let rk: IrKind 'm = a.right.get ();
-        if lk.is_arrow_kind () {
-          s.append "(";
-          let ls: stl::string = lk.to_bpl_string ();
-          s.append (ls.view ());
-          s.append ")";
-        } else {
-          let ls: stl::string = lk.to_bpl_string ();
-          s.append (ls.view ());
-        }
-        s.append " -> ";
-        let rs: stl::string = rk.to_bpl_string ();
-        s.append (rs.view ());
-        s
-      }
+    region tmp : Global {
+      let sb: StringBuilder tmp = StringBuilder::mk tmp;
+      k.write_bpl &sb;
+      sb.to_string ()
     }
   }
 }
