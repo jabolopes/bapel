@@ -231,9 +231,20 @@ Global (Dynamic)                          // Entire `bpl` process
 
 ## 8. Future Ergonomics & Follow-Ups
 
-1. **Local `let` type inference:** Allow `let x = expr;` without repeating the full type annotation on every local binding.
-2. **Call-site type-argument inference:** Extend bidirectional inference so constructors like `Vec::mk mod_reg`, `Map::mk mod_reg`, `Optional::none ()`, and `Result::ok val` infer their type arguments from context.
+1. ~~**Local `let` type inference:**~~ Resolved — `let x = expr;` infers types via unconstrained existentials + `i64`/`f64` numeric literal defaulting + unsolved `let` diagnostics, and `bapel/compiler/` has been migrated (~2,915 annotations removed).
+2. ~~**Call-site type-argument inference:**~~ Resolved — verified bidirectional call-site inference for `Vec::mk`, `Vec::empty`, `Map::mk`, `Set::mk`, `Optional::none`, `Optional::make_optional`, `Result::ok`, and `Result::err` (`call_infer.in`), and removed ~595 redundant `[...]` annotations in `bapel/compiler/`.
 3. **Ambient region / scoped type aliases in `scope ['m: Region]`:** Allow a default region inside `scope` (or local `type` aliases) so nested region-indexed types like `Vec 'm (TypeParam 'm (IrType 'm))` can be written concisely.
 4. **Inferred `variant { tag = val }` types:** Infer the variant type from expected type (matching `struct { ... }`).
 5. **String literals as `String Global`:** Migrate string literals from `StringView` to `String Global` (`bapel::RegionString`), eliminating `stl::string::from_view "..."` boilerplate.
 6. ~~**Drop `'r.MutPtr` wrappers around handle collections:**~~ Resolved — removed `'r.MutPtr` / `'m.MutPtr` indirection around `Vec`, `Map`, and `StringBuilder` handles in `Context`, `UnificationState`, and `CppPrinter`.
+7. **Closure / anonymous function lifetimes (`A ->['r] B`):**
+   - A lambda's lifetime is determined by its captures:
+     - No captures (or only region-free plain values): lifetime is `Static` (identical to a top-level `fn`).
+     - Captures referencing regions `'r1, 'r2, ...`: lifetime is the innermost (shortest-lived) region among all captures (`meet('r1, 'r2, ...)`).
+   - Because `Static :> Global :> parent :> child`, `A ->[Static] B` is automatically a subtype of `A ->['r] B` for any `'r`.
+   - Returning a closure that captures `r` from `region r : p { ... }` is automatically rejected by the existing escape check because `r` appears in `A ->[r] B`.
+   - Capturing raw stack `Ptr T` (`&x`) must either be disallowed in escaping closures or unified with region-tracked stack borrows.
+8. **Second-class (non-escaping) `Ptr T` (`&T`) + `RegionPtr` coercion:**
+   - Restrict `Ptr T` (`&T`) to downward borrows only: allowed as function/method parameters and local borrows, but **disallowed** as function return types, struct/variant/tuple/collection fields, or captures in escaping closures.
+   - Anything that needs to be stored or returned uses `RegionPtr 'r T` / `RegionMutPtr 'r T`.
+   - Auto-coerce `RegionPtr 'r T` (and `RegionMutPtr 'r T`) to `&T` at call sites to eliminate `.as_raw ()` boilerplate while keeping function signatures free of extra borrow lifetime parameters.
