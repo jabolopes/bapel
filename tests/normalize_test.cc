@@ -1,5 +1,4 @@
 #include "tests/test_util.h"
-#include "comp/normalizer.h"
 #include "comp/session.h"
 #include "comp/module_finder.h"
 

@@ -15,7 +15,6 @@ imports {
 impls {
   "codegen_impl.h"
   "../comp/module_finder.h"
-  "../comp/normalizer.h"
   "../comp/session.h"
   "query.bpl"
 }
