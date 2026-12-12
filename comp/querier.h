@@ -61,16 +61,19 @@ inline bool query_source_file(const std::string& filename, SourceFileQuery& out_
 
 class Querier {
  public:
-  Querier() = default;
+  Querier() : session_arena_(std::make_shared<bapel::ArenaRegion>()),
+              inner_(::inherents::CompQuerier::mk(&session_arena_->region, finder_.inner())) {}
   explicit Querier(ModuleFinder finder)
       : finder_(std::move(finder)),
-        session_arena_(std::make_shared<bapel::ArenaRegion>()) {}
+        session_arena_(std::make_shared<bapel::ArenaRegion>()),
+        inner_(::inherents::CompQuerier::mk(&session_arena_->region, finder_.inner())) {}
 
   bapel::Region* session_region() const {
-    if (!session_arena_) {
-      session_arena_ = std::make_shared<bapel::ArenaRegion>();
-    }
     return &session_arena_->region;
+  }
+
+  ::CompQuerier* comp_querier() const {
+    return &inner_;
   }
 
   ir::Filename base_source_filename(const ir::ModuleID& module_id) const {
@@ -82,70 +85,64 @@ class Querier {
   }
 
   bool query_module(const ir::ModuleID& module_id, ModuleQuery& out_query, std::string& err) const {
-    auto it = cached_modules_.find(module_id.name);
-    if (it != cached_modules_.end()) {
-      out_query = it->second;
-      return true;
-    }
-
     bapel::RegionScope session_scope(session_region());
-
-    ir::Filename base_fn = finder_.base_source_filename(module_id);
-    if (base_fn.value.empty()) {
-      err = "could not find module " + module_id.name;
+    auto res = ::inherents::CompQuerier::query_module(&inner_, const_cast<ir::ModuleID*>(&module_id));
+    if (::inherents::Result<::CompSourceFileQuery, bapel::RegionString>::is_err(&res)) {
+      err = std::string(std::get<1>(res).view());
       return false;
     }
-
-    SourceFileQuery base_query;
-    if (!query_source_file(base_fn.value, base_query, err)) {
-      return false;
-    }
-
-    out_query.imports = base_query.imports;
-    out_query.impls = base_query.impls;
-    out_query.flags = base_query.flags;
-    out_query.decls = base_query.decls;
-
-    for (const auto& rel_impl : base_query.impls) {
-      ir::Filename impl_fn = finder_.impl_source_filename(base_fn, rel_impl);
-      SourceFileQuery impl_query;
-      if (query_source_file(impl_fn.value, impl_query, err)) {
-        out_query.decls.insert(out_query.decls.end(), impl_query.decls.begin(), impl_query.decls.end());
-      }
-    }
-
-    for (auto& d : out_query.decls) {
-      d.pos.filename = module_id.name;
-    }
-
-    cached_modules_[module_id.name] = out_query;
+    const auto& q = std::get<0>(res);
+    out_query.imports.clear();
+    out_query.impls.clear();
+    out_query.flags.clear();
+    out_query.decls.clear();
+    for (int64_t i = 0; i < q.file_imports.size(); ++i) out_query.imports.push_back(q.file_imports.at(i));
+    for (int64_t i = 0; i < q.file_impls.size(); ++i) out_query.impls.push_back(q.file_impls.at(i));
+    for (int64_t i = 0; i < q.file_flags.size(); ++i) out_query.flags.push_back(q.file_flags.at(i));
+    for (int64_t i = 0; i < q.decls.size(); ++i) out_query.decls.push_back(q.decls.at(i));
     return true;
   }
 
   bool query_module_exports(const ir::ModuleID& module_id, ModuleQuery& out_query, std::string& err) const {
-    if (!query_module(module_id, out_query, err)) {
+    bapel::RegionScope session_scope(session_region());
+    auto res = ::inherents::CompQuerier::query_module_exports(&inner_, const_cast<ir::ModuleID*>(&module_id));
+    if (::inherents::Result<::CompSourceFileQuery, bapel::RegionString>::is_err(&res)) {
+      err = std::string(std::get<1>(res).view());
       return false;
     }
-    auto* r = bapel::global_ctx().region;
-    bapel::Vec<ir::IrDecl> v(r);
-    for (auto& d : out_query.decls) v.push(std::move(d));
-    auto res = ::filter_exported_decls(r, &v);
+    const auto& q = std::get<0>(res);
+    out_query.imports.clear();
+    out_query.impls.clear();
+    out_query.flags.clear();
     out_query.decls.clear();
-    out_query.decls.reserve(static_cast<size_t>(res.size()));
-    for (int64_t i = 0; i < res.size(); ++i) out_query.decls.push_back(res.at(i));
+    for (int64_t i = 0; i < q.file_imports.size(); ++i) out_query.imports.push_back(q.file_imports.at(i));
+    for (int64_t i = 0; i < q.file_impls.size(); ++i) out_query.impls.push_back(q.file_impls.at(i));
+    for (int64_t i = 0; i < q.file_flags.size(); ++i) out_query.flags.push_back(q.file_flags.at(i));
+    for (int64_t i = 0; i < q.decls.size(); ++i) out_query.decls.push_back(q.decls.at(i));
     return true;
   }
 
   void register_module(const std::string& name, ModuleQuery query) {
-    cached_modules_[name] = std::move(query);
+    auto* r = session_region();
+    ::CompSourceFileQuery q{
+        .file_imports = bapel::Vec<::ModuleID>(r),
+        .file_impls = bapel::Vec<::Filename>(r),
+        .file_flags = bapel::Vec<::Filename>(r),
+        .decls = bapel::Vec<::IrDecl>(r),
+    };
+    for (const auto& imp : query.imports) q.file_imports.push(imp);
+    for (const auto& im : query.impls) q.file_impls.push(im);
+    for (const auto& fl : query.flags) q.file_flags.push(fl);
+    for (const auto& d : query.decls) q.decls.push(d);
+    ::inherents::CompQuerier::register_module(&inner_, std::string_view(name), std::move(q));
   }
 
   const ModuleFinder& finder() const { return finder_; }
 
  private:
   ModuleFinder finder_;
-  mutable std::map<std::string, ModuleQuery> cached_modules_;
   mutable std::shared_ptr<bapel::ArenaRegion> session_arena_;
+  mutable ::CompQuerier inner_;
 };
 
 } // namespace comp

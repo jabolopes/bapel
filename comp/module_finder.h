@@ -55,6 +55,8 @@ class ModuleFinder {
     ::inherents::CompModuleFinder::add_prefix(&inner_, prefix, pkg);
   }
 
+  const ::CompModuleFinder& inner() const { return inner_; }
+
  private:
   ::CompModuleFinder inner_;
 };
