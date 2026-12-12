@@ -196,24 +196,6 @@ In large multi-file modules (such as `bapel.compiler.codegen.cpp` with `CppPrint
 
 ---
 
-## 15. In-Place Field Assignment (`s.field <- val` and `(*p).field <- val`)
-
-**Status:** Deferred (currently worked around using `Ptr::set (p, set (*p) { field = val })`).
-
-### Problem
-
-While `Ptr::get` already returns `A&` (so `(*p).field.method(...)` mutates `p->field` in place without copying), the assignment operator `<-` currently only accepts a plain variable identifier on the left-hand side (`x <- val`), not a field projection (`s.field <- val` or `(*p).field <- val`).
-
-As a result, updating a single field of a struct through a pointer (e.g. `idgen`, `last_term`, `position` in `CppPrinter`, or `evar_gen` in `UnificationState`) requires `Ptr::set (&((*self).field), val)` or copying the entire struct via `Ptr::set (p, set (*p) { field = val })` (~73 `Ptr::set` sites across `bapel/compiler/`). In `UnificationState::new_evar`, the struct-copy workaround accidentally deep-copied the entire `solutions: Map i64 IrType` on every `new_evar` call, causing an $O(N^2)$ performance regression.
-
-### Proposed Design
-
-- Extend the assignment grammar and typechecker to accept field projections on the LHS (`s.field <- val` and `(*p).field <- val`), lowering directly to `s.field = val` / `(*p).field = val` in C++.
-- Once supported, replace `Ptr::set (p, set (*p) { ... })` updates in `bapel/compiler/codegen/cpp_*.bpl` with direct field assignments.
-
-
----
-
 ## 16. [Bug] Cross-Module Construction of `variant` Tags with Anonymous-Struct Payloads
 
 **Status:** Open (currently worked around by defining constructor methods inside the defining module, e.g. `IrType::new_*` and `IrDecl::new_*` in `bapel.compiler.ir`).
@@ -249,37 +231,17 @@ The language grammar is maintained declaratively in `cpp_parser/bapel.g4` and co
 
 ---
 
-## 19. Native Loops with `break`, `continue`, `return`, and Collection Iteration (`for x in vec`)
+## 19. Collection Iteration (`for x in vec`)
 
-**Status:** Partially implemented (native `for`, `break`, `continue`, `return` are implemented; `for x in vec` collection iteration remains proposed).
+**Status:** Proposed (native `for`, `break`, `continue`, and `return` are already implemented).
 
 ### Problem
 
-Because `for cond { body }` currently desugars to a lambda (`core::for(cond, fn () { body })`), `return` cannot be used inside a loop, and there is no `break` or `continue`. Across `bapel/compiler/`, this forces ~76 guarded loops (`for i < n && !done` / `&& !(err.has_value ())`) with nested `if / else` blocks, plus hundreds of manual index loops (`let n: i64 = v.size (); let i: i64 = 0; for i < n { let x: T = v.get i; ... i <- i + 1; }`).
+Iterating over a `Vec` currently requires manual index loops (`let n = v.size (); let i = 0; for i < n { let x = v.get i; ... i <- i + 1; }`).
 
 ### Proposed Design
 
-- Lower `for` loops natively to C++ `while` / `for` statements instead of `core::for` lambdas, enabling `break`, `continue`, and early `return` inside loops.
 - Add `for elem in collection { ... }` (backed by a simple `Iterable` / index protocol) to eliminate manual index boilerplate.
-
----
-
-## 20. Bidirectional Type-Argument Inference on Constructors & `let` Bindings
-
-**Status:** Implemented (expected-type propagation for `let`, returns, struct fields, and call arguments is done; default `i64` fallback for unconstrained integer literals like `let i = 0;` remains future work).
-
-### Problem
-
-Across `bapel/compiler/`, there are ~198 `Vector::mk [T] ()` / `Map::mk [K, V] ()` / `Set::mk [T] ()` calls (plus `Optional::none [T] ()`, `SharedPtr::make_shared [T] (...)`) where type arguments must be repeated on both the `let` annotation and the constructor:
-```bpl
-let fields: Vector (NamedType IrType) = Vector::mk [NamedType IrType] ();
-let err: Optional String = Optional::none [String] ();
-```
-
-### Proposed Design
-
-- Propagate expected types from `let` annotations, function return types, struct fields, and call arguments into polymorphic constructor calls so `Vector::mk ()` and `Optional::none ()` infer their type arguments automatically.
-- Improve `let x = expr;` inference so redundant LHS annotations can be omitted when the RHS type is already known.
 
 ---
 
@@ -309,27 +271,6 @@ As new expression forms (such as postfix `?`) are added to `cpp_parser/bapel.g4`
 ### Proposed Design
 
 - Add a dedicated parser golden test (e.g., `tests/testdata/in/precedence.in`) that lists representative expressions across all precedence tiers side-by-side with their fully parenthesized parsed output, serving as both a human-readable precedence reference and a regression test for `bapel.g4`.
-
----
-
-## 24. Auto-Generated Inherent Constructor Methods for Variant Tags
-
-**Status:** Implemented (non-anonymous-struct variant tags; anonymous-struct payloads deferred until §16).
-
-### Problem
-
-Constructing variant values currently requires repeating the full variant type at every site:
-```bpl
-variant { (Result i64 String) ok = 42 }
-variant { ErrorCode not_found = () }
-```
-This forces types like `Result` to manually write boilerplate `ok`/`err` constructor methods in an `impl` block.
-
-### Proposed Design
-
-- For every named `variant` type alias (e.g. `type Result ['t, 'e] = variant { ok 't, err 'e }`, `type ErrorCode = variant { ok (), not_found (), ... }`), automatically generate inherent constructor methods for each tag (`Result::ok`, `Result::err`, `ErrorCode::not_found`, etc.).
-- Allow explicit user-defined inherent methods with the same name to override (or reject with a clear duplicate-method diagnostic).
-- Combines naturally with Section 20 (bidirectional constructor type-argument inference) so `Result::ok 42` works without explicit `[i64, String]`.
 
 ---
 

@@ -310,4 +310,3 @@ C++ STL containers (`std::vector`, `std::string`, `std::unordered_map`) are desi
 
 1. **Eliding Unused `ctx` Parameters:** The compiler can omit `Context*` in C++20 for functions that never allocate or call `defer`.
 2. **Explicit `using (r: Region)` Clauses:** If allocation visibility in function signatures becomes important later, `Context` can be refined into explicit `using` parameters.
-3. **C++ FFI (`extern`):** External C++ functions omit the implicit `Context*` parameter.

@@ -217,34 +217,19 @@ Global (Dynamic)                          // Entire `bpl` process
 
 ---
 
-## 7. Technical Debt
+## 7. Future Ergonomics & Follow-Ups
 
-1. ~~**Eliminate synthetic `__region_alloc_<r>` / `__region_is_oom_<r>` / `__region_defer_<r>` names:**~~ Resolved — replaced with first-class `RegionHandle 'r` (`bapel::Region*`) and ordinary FFI methods `RegionHandle::alloc`, `RegionHandle::is_oom`, `RegionHandle::defer`; `region r : p { ... }` binds both region `r` and term `r: RegionHandle r`.
-2. ~~**Region-only polymorphic functions in headers:**~~ Resolved — `cpp_decl.bpl` now checks `has_non_region_type_params`, emitting prototypes in `.h`/`_private.h` and definitions in `.cc` for region-only polymorphic functions.
-3. ~~**Move IR nodes from `GlobalPtr` to `Module : Session` (`'m.Ptr`):**~~ Resolved — all IR types (`IrKind 'm`, `IrType 'm`, `IrTerm 'm`, `IrDecl 'm`, `IrFunction 'm`, `IrTraitImpl 'm`, `IrFile 'm`, `IrModule 'm`, `IrTypedModule 'm`) and compiler passes (`ts/`, `comp/`, `codegen/`) are now statically parameterized over `'m: Region` with `RegionHandle 'm` (zero `GlobalPtr` / `GlobalMutPtr` / `SharedPtr` in `bapel/compiler/`).
-4. ~~**First-class Bapel collections & `stl::` demotion:**~~ Resolved — Bapel's region-backed collections are now first-class (`Vec 'r 'a`, `Map 'r 'k 'v`, `String 'r`, `StringBuilder 'r`, `Slice 'r 'a`, `MutSlice 'r 'a`) and STL collections live under `stl::` (`stl::vector`, `stl::map`, `stl::unordered_map`, `stl::set`, `stl::unordered_set`, `stl::deque`, `stl::string`). *(String literals remain `StringView` for now.)*
-5. ~~**Region variance / coercion (`'r1 : 'r2`):**~~ Resolved — extended `subtype_check_impl` (`ts/subtype.bpl`) and `try_join_region_types` (`ts/unify.bpl`) to support covariance and lattice joins for `RegionPtr`, `Slice` (including `MutSlice` downgrade), and `RegionString`, tested in `tests/testdata/in/region_lattice.in`.
-6. ~~**Migrate remaining IR/compiler STL collections:**~~ Resolved — made `Vec`, `Map`, and `StringBuilder` region-owned copyable handles, migrated all scratch `stl::map`s in `ts/`, `comp/`, and `codegen/` to `Map`, and migrated all vector fields in `IrType`, `IrTerm`, `IrDecl`, `IrSignature`, `IrFunction`, `IrTraitImpl`, and `ts/bind.bpl` to `Vec 'm` (zero `stl::vector` fields in IR AST/type/decl/function nodes).
-7. ~~**Refactor `inferencer.bpl`:**~~ Resolved — extracted `auto_deref_term`, `lookup_projection_field`, and `infer_projection` helpers from the `projection` match arm in `bapel/compiler/ts/inferencer.bpl`.
-
----
-
-## 8. Future Ergonomics & Follow-Ups
-
-1. ~~**Local `let` type inference:**~~ Resolved — `let x = expr;` infers types via unconstrained existentials + `i64`/`f64` numeric literal defaulting + unsolved `let` diagnostics, and `bapel/compiler/` has been migrated (~2,915 annotations removed).
-2. ~~**Call-site type-argument inference:**~~ Resolved — verified bidirectional call-site inference for `Vec::mk`, `Vec::empty`, `Map::mk`, `Set::mk`, `Optional::none`, `Optional::make_optional`, `Result::ok`, and `Result::err` (`call_infer.in`), and removed ~595 redundant `[...]` annotations in `bapel/compiler/`.
-3. **Ambient region / scoped type aliases in `scope ['m: Region]`:** Allow a default region inside `scope` (or local `type` aliases) so nested region-indexed types like `Vec 'm (TypeParam 'm (IrType 'm))` can be written concisely.
-4. **Inferred `variant { tag = val }` types:** Infer the variant type from expected type (matching `struct { ... }`).
-5. **String literals as `String Global`:** Migrate string literals from `StringView` to `String Global` (`bapel::RegionString`), eliminating `stl::string::from_view "..."` boilerplate.
-6. ~~**Drop `'r.MutPtr` wrappers around handle collections:**~~ Resolved — removed `'r.MutPtr` / `'m.MutPtr` indirection around `Vec`, `Map`, and `StringBuilder` handles in `Context`, `UnificationState`, and `CppPrinter`.
-7. **Closure / anonymous function lifetimes (`A ->['r] B`):**
+1. **Ambient region / scoped type aliases in `scope ['m: Region]`:** Allow a default region inside `scope` (or local `type` aliases) so nested region-indexed types like `Vec 'm (TypeParam 'm (IrType 'm))` can be written concisely.
+2. **Inferred `variant { tag = val }` types:** Infer the variant type from expected type (matching `struct { ... }`).
+3. **String literals as `String Global`:** Migrate string literals from `StringView` to `String Global` (`bapel::RegionString`), eliminating `stl::string::from_view "..."` boilerplate.
+4. **Closure / anonymous function lifetimes (`A ->['r] B`):**
    - A lambda's lifetime is determined by its captures:
      - No captures (or only region-free plain values): lifetime is `Static` (identical to a top-level `fn`).
      - Captures referencing regions `'r1, 'r2, ...`: lifetime is the innermost (shortest-lived) region among all captures (`meet('r1, 'r2, ...)`).
    - Because `Static :> Global :> parent :> child`, `A ->[Static] B` is automatically a subtype of `A ->['r] B` for any `'r`.
    - Returning a closure that captures `r` from `region r : p { ... }` is automatically rejected by the existing escape check because `r` appears in `A ->[r] B`.
    - Capturing raw stack `Ptr T` (`&x`) must either be disallowed in escaping closures or unified with region-tracked stack borrows.
-8. **Second-class (non-escaping) `Ptr T` (`&T`) + `RegionPtr` coercion:**
+5. **Second-class (non-escaping) `Ptr T` (`&T`) + `RegionPtr` coercion:**
    - Restrict `Ptr T` (`&T`) to downward borrows only: allowed as function/method parameters and local borrows, but **disallowed** as function return types, struct/variant/tuple/collection fields, or captures in escaping closures.
    - Anything that needs to be stored or returned uses `RegionPtr 'r T` / `RegionMutPtr 'r T`.
    - Auto-coerce `RegionPtr 'r T` (and `RegionMutPtr 'r T`) to `&T` at call sites to eliminate `.as_raw ()` boilerplate while keeping function signatures free of extra borrow lifetime parameters.
