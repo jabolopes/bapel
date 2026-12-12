@@ -436,7 +436,7 @@ fn parse_bool_str(s: &stl::string) -> bool {
   *s == "1".to_string
 }
 
-fn query_typechecked_module(session: &comp::Session, path: &stl::string) -> QueryIrModule {
+fn query_typechecked_module ['s: Region](session: &CompQuerier 's, path: &stl::string) -> QueryIrModule {
   let module_id: stl::string = "".to_string;
   let import_modules: stl::vector stl::string = stl::vector::mk [stl::string] ();
   let impl_files: stl::vector stl::string = stl::vector::mk [stl::string] ();
@@ -447,7 +447,7 @@ fn query_typechecked_module(session: &comp::Session, path: &stl::string) -> Quer
   let args: stl::vector stl::string = stl::vector::mk [stl::string] ();
   stl::vector::push_back [stl::string] (&args, "-format=flat".to_string);
   stl::vector::push_back [stl::string] (&args, *path);
-  let res: (i64, stl::string) = typechecker::run (session, args);
+  let res: (i64, stl::string) = typechecker_run (session, args);
   if res.0 == 0 {
     let flat_text: stl::string = res.1;
     let iss: IStringStream = IStringStream::mk flat_text;

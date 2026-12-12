@@ -9,12 +9,12 @@ imports {
   bapel.compiler.ts
   bapel.core
   bapel.os
+  bapel.region
   bapel.stl
 }
 
 impls {
-  "codegen_impl.h"
-  "../comp/session.h"
+  "codegen.bpl"
   "query.bpl"
 }
 
@@ -163,8 +163,8 @@ fn buildImpls(
   buildImpls (implFiles, moduleID, baseFileDir, index + 1, srcs, hdrs)
 }
 
-fn buildImports(
-    session: &comp::Session,
+fn buildImports ['s: Region](
+    session: &CompQuerier 's,
     importModules: &stl::vector stl::string,
     builtModules: &stl::vector stl::string,
     deps: &stl::vector stl::string,
@@ -191,8 +191,8 @@ fn buildImports(
   buildImports (session, importModules, builtModules, deps, index + 1, targets)
 }
 
-fn buildModule(
-    session: &comp::Session,
+fn buildModule ['s: Region](
+    session: &CompQuerier 's,
     moduleID: &stl::string,
     builtModules: &stl::vector stl::string,
     isRoot: bool,
@@ -231,7 +231,7 @@ fn buildModule(
      core::print [stl::string] (("Failed to create directory: ".to_string).concat &(fs::parent_path outHeader));
      return 1
   }
-  let ccRes: i64 = codegen::compile_module (session, baseFile, outPath);
+  let ccRes: i64 = compile_module (session, baseFile, outPath);
    if ccRes != 0 {
       core::print [stl::string] (("Failed to compile: ".to_string).concat &baseFile);
       return ccRes
@@ -386,10 +386,12 @@ fn build(moduleID: &stl::string) -> i64 {
      return 1
   }
   
-  let session: comp::Session = comp::mk_session ();
   let builtModules: stl::vector stl::string = stl::vector::mk [stl::string] ();
   let targets: stl::vector BazelTarget = stl::vector::mk [BazelTarget] ();
-  let err: i64 = buildModule (&session, moduleID, &builtModules, true, &targets);
+  let err: i64 = region session_reg : Global {
+    let session = mk_session_querier session_reg;
+    buildModule (&session, moduleID, &builtModules, true, &targets)
+  };
   if err != 0 {
      return err
   }
@@ -461,9 +463,11 @@ pub fn main(argc: args::Argc, argv: args::Argv) -> i32 {
   let command: stl::string = args.get 1;
   
   if command == "cc".to_string {
-     let session: comp::Session = comp::mk_session ();
      let subArgs: stl::vector stl::string = getSubArgs (&args, 2);
-     let res: (i64, stl::string) = typechecker::run (&session, subArgs);
+     let res: (i64, stl::string) = region session_reg : Global {
+       let session = mk_session_querier session_reg;
+       typechecker_run (&session, subArgs)
+     };
      core::print [stl::string] res.1;
      return core::i64_to_i32 res.0
   }
