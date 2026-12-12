@@ -60,26 +60,25 @@ class Resolver {
       const std::string& path = impl_fn.value;
       bool is_bpl = (path.size() >= 4 && path.substr(path.size() - 4) == ".bpl");
       if (is_bpl) {
-        auto res = parser::parse_source_file_from_file(path);
-        if (!res.ok) {
-          err = res.error().empty() ? ("failed to parse implementation file: " + path) : res.error();
+        auto res = ::comp_parse_and_desugar_file(r, std::string_view(path), false);
+        if (::inherents::Result<::CompDesugaredFile, bapel::RegionString>::is_err(&res)) {
+          err = std::string(std::get<1>(res).view());
           return false;
         }
-        comp::DesugaredFile impl_desugared = comp::desugar_source_file(res.value);
+        auto impl_desugared = std::move(std::get<0>(res));
         if (impl_desugared.module_id.name != mod.module_id.name) {
           err = "implementation file \"" + path + "\" declares module \"" + impl_desugared.module_id.name +
                 "\", expected \"" + mod.module_id.name + "\"";
           return false;
         }
-        if (!impl_desugared.impls.empty()) {
+        if (impl_desugared.mod_impls.size() > 0) {
           err = "implementation file \"" + path + "\" cannot declare an impls section (only the base file may)";
           return false;
         }
-        if (!impl_desugared.flags.empty()) {
+        if (impl_desugared.mod_flags.size() > 0) {
           err = "implementation file \"" + path + "\" cannot declare a flags section (only the base file may)";
           return false;
         }
-        impl_desugared.file.case_val = ir::IrFileCase::mk_file_impl();
         impl_desugared.file.filename = impl_fn;
         mod.files.push(std::move(impl_desugared.file));
       } else {

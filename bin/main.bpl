@@ -14,7 +14,6 @@ imports {
 
 impls {
   "codegen_impl.h"
-  "../comp/desugar.h"
   "../comp/rewrite_recursive_types.h"
   "../comp/module_finder.h"
   "../comp/normalizer.h"

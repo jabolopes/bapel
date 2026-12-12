@@ -287,3 +287,102 @@ pub fn comp_query_source_file ['m: Region](
   };
   Result::ok q
 }
+
+pub type CompDesugaredFile ['m: Region] = struct {
+  module_id: ModuleID,
+  mod_impls: Vec 'm IrImpl,
+  mod_flags: Vec 'm (String 'm),
+  file: IrFile 'm
+}
+
+pub fn comp_parse_and_desugar_file ['m: Region](
+  mod_reg: RegionHandle 'm,
+  filename: StringView,
+  is_base: bool
+) -> Result (CompDesugaredFile 'm) (String 'm) {
+  let pf = (parser_ffi::parse_file (mod_reg, filename))?;
+
+  let mod_impls = Vec::mk ['m, IrImpl] mod_reg;
+  let imn = pf.file_impls.size ();
+  let imi = 0;
+  for imi < imn {
+    let rel = pf.file_impls.get imi;
+    mod_impls.push (struct { relative_filename = rel });
+    imi <- imi + 1;
+  }
+
+  let mod_flags = Vec::mk mod_reg;
+  let fln = pf.file_flags.size ();
+  let fli = 0;
+  for fli < fln {
+    let fl = pf.file_flags.get fli;
+    mod_flags.push (String::from_view (mod_reg, fl.value.view ()));
+    fli <- fli + 1;
+  }
+
+  let file_imports = Vec::mk ['m, IrImport] mod_reg;
+  let in_n = pf.file_imports.size ();
+  let ii = 0;
+  for ii < in_n {
+    let mid = pf.file_imports.get ii;
+    file_imports.push (struct { module_id = mid });
+    ii <- ii + 1;
+  }
+
+  let decls = Vec::mk mod_reg;
+  let dn = pf.decls.size ();
+  let di = 0;
+  for di < dn {
+    let d = pf.decls.get di;
+    let is_trait = match d.data { trait_decl _ => true, _ => false };
+    if is_trait {
+      decls.push (comp_desugar_trait_decl (mod_reg, &d));
+    } else {
+      decls.push d;
+    }
+    di <- di + 1;
+  }
+
+  let trait_impls = Vec::mk mod_reg;
+  let tin = pf.trait_impls.size ();
+  let tii = 0;
+  for tii < tin {
+    let ti = pf.trait_impls.get tii;
+    let new_methods = Vec::mk mod_reg;
+    let mn = ti.methods.size ();
+    let mi = 0;
+    for mi < mn {
+      let m = ti.methods.get mi;
+      new_methods.push (comp_substitute_self_in_function (mod_reg, &m, &(ti.type_name)));
+      mi <- mi + 1;
+    }
+    ti.methods <- new_methods;
+    trait_impls.push ti;
+    tii <- tii + 1;
+  }
+
+  let fn_val: Filename = struct {
+    value = stl::string::from_view filename,
+    pos = Pos::empty ()
+  };
+  let f: IrFile 'm = struct {
+    case_val = if is_base {
+      variant { IrFileCase file_base = () }
+    } else {
+      variant { IrFileCase file_impl = () }
+    },
+    filename = fn_val,
+    file_imports = file_imports,
+    decls = decls,
+    trait_impls = trait_impls,
+    functions = pf.functions
+  };
+
+  let out: CompDesugaredFile 'm = struct {
+    module_id = pf.module_id,
+    mod_impls = mod_impls,
+    mod_flags = mod_flags,
+    file = f
+  };
+  Result::ok out
+}

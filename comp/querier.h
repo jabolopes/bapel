@@ -1,7 +1,6 @@
 #pragma once
 
 #include "ast/ast_decl.h"
-#include "comp/desugar.h"
 #include "ast/ast_source_file.h"
 #include "bin/ir_base.h"
 #include "bin/ir_decl.h"
