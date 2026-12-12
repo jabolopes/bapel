@@ -5,6 +5,7 @@ imports {
   bapel.compiler.codegen.cpp
   bapel.compiler.comp
   bapel.compiler.ir
+  bapel.compiler.parser
   bapel.compiler.ts
   bapel.core
   bapel.os
@@ -13,20 +14,7 @@ imports {
 
 impls {
   "codegen_impl.h"
-  "ir_base.h"
-  "ir_decl.h"
-  "ir_function.h"
-  "ir_substitute_type.h"
-  "ir_term.h"
-  "ir_type.h"
-  "ir_typed_module.h"
-  "ir_module.h"
-  "../ast/ast.h"
-  "../ast/ast_decl.h"
   "../comp/desugar.h"
-  "../ast/ast_expr.h"
-  "../ast/ast_pos.h"
-  "../ast/ast_source_file.h"
   "../comp/rewrite_recursive_types.h"
   "../comp/module_finder.h"
   "../comp/normalizer.h"
@@ -34,17 +22,6 @@ impls {
   "../comp/resolver.h"
   "../comp/session.h"
   "../comp/typecheck_module.h"
-  "../cpp_parser/ast_builder.h"
-  "../cpp_parser/error_listener.h"
-  "../cpp_parser/parser.h"
-  "../cpp_parser/generated/bapelBaseVisitor.cpp"
-  "../cpp_parser/generated/bapelBaseVisitor.h"
-  "../cpp_parser/generated/bapelLexer.cpp"
-  "../cpp_parser/generated/bapelLexer.h"
-  "../cpp_parser/generated/bapelParser.cpp"
-  "../cpp_parser/generated/bapelParser.h"
-  "../cpp_parser/generated/bapelVisitor.cpp"
-  "../cpp_parser/generated/bapelVisitor.h"
   "query.bpl"
 }
 

@@ -83,6 +83,16 @@ pub type IrResolvedImport ['m: Region] = struct {
   deps: Vec 'm ModuleID
 }
 
+pub type ParsedFile ['m: Region] = struct {
+  module_id: ModuleID,
+  file_imports: Vec 'm ModuleID,
+  file_impls: Vec 'm Filename,
+  file_flags: Vec 'm Filename,
+  decls: Vec 'm (IrDecl 'm),
+  trait_impls: Vec 'm (IrTraitImpl 'm),
+  functions: Vec 'm (IrFunction 'm)
+}
+
 pub type IrFile ['m: Region] = struct {
   case_val: IrFileCase,
   filename: Filename,
