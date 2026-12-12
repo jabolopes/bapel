@@ -27,7 +27,6 @@ impls {
   "../ast/ast_expr.h"
   "../ast/ast_pos.h"
   "../ast/ast_source_file.h"
-  "../ast/ast_workspace.h"
   "../comp/rewrite_recursive_types.h"
   "../comp/module_finder.h"
   "../comp/normalizer.h"

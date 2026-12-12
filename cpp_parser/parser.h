@@ -78,55 +78,6 @@ inline ParseResult<ast::SourceFile> parse_source_file_from_file(const std::strin
   return parse_source_file(buffer.str(), filepath);
 }
 
-inline ParseResult<ast::Workspace> parse_workspace(const std::string& input_code,
-                                                   const std::string& filename = "<inline>") {
-  ParseResult<ast::Workspace> result;
-  antlr4::ANTLRInputStream stream(input_code);
-  bapelLexer lexer(&stream);
-  ast::BapelErrorListener error_listener(filename);
-  lexer.removeErrorListeners();
-  lexer.addErrorListener(&error_listener);
-
-  antlr4::CommonTokenStream tokens(&lexer);
-  bapelParser parser(&tokens);
-  parser.removeErrorListeners();
-  parser.addErrorListener(&error_listener);
-
-  auto* tree = parser.workspace();
-  if (error_listener.has_errors()) {
-    result.ok = false;
-    result.errors = error_listener.errors();
-    return result;
-  }
-
-  ast::AstBuilder builder(filename);
-  ast::Workspace ws = tree->accept(&builder).as<ast::Workspace>();
-
-  std::vector<std::string> val_errors;
-  if (!ast::validate_workspace(ws, val_errors)) {
-    result.ok = false;
-    result.errors = std::move(val_errors);
-    return result;
-  }
-
-  result.ok = true;
-  result.value = std::move(ws);
-  return result;
-}
-
-inline ParseResult<ast::Workspace> parse_workspace_from_file(const std::string& filepath) {
-  std::ifstream file(filepath);
-  if (!file.is_open()) {
-    ParseResult<ast::Workspace> result;
-    result.ok = false;
-    result.errors = {"failed to open file: " + filepath};
-    return result;
-  }
-  std::stringstream buffer;
-  buffer << file.rdbuf();
-  return parse_workspace(buffer.str(), filepath);
-}
-
 inline ParseResult<ir::IrDecl> parse_decl(const std::string& input_code,
                                           const std::string& filename = "<inline>") {
   ParseResult<ir::IrDecl> result;
@@ -198,8 +149,6 @@ inline std::tuple<int64_t, std::string> run(const std::vector<std::string>& args
       filename = arg.substr(10);
     } else if (arg == "--filename" || arg == "-filename") {
       if (i + 1 < args.size()) filename = args[++i];
-    } else if (arg == "--workspace" || arg == "-workspace") {
-      symbol = "Workspace";
     } else if (arg.rfind("-", 0) != 0) {
       if (input_path.empty()) {
         input_path = arg;
@@ -282,30 +231,6 @@ inline std::tuple<int64_t, std::string> run(const std::vector<std::string>& args
     }
 
     out << sf.to_string(with_pos) << "\n";
-    return {0, out.str()};
-  } else if (symbol == "Workspace") {
-    auto res = parser::parse_workspace(input_code, filename);
-    if (!res.ok) {
-      std::string err_out;
-      for (const auto& err : res.errors) {
-        err_out += err + "\n";
-      }
-      return {1, err_out};
-    }
-    const auto& ws = res.value;
-
-    if (format == "flat") {
-      for (const auto& pkg : ws.packages.packages) {
-        if (pkg.case_val == ast::PackageCase::PrefixPackage) {
-          out << "PREFIX " << pkg.module_id.name << " " << pkg.filename.value << "\n";
-        } else if (pkg.case_val == ast::PackageCase::ModulePackage) {
-          out << "MODULE " << pkg.module_id.name << " " << pkg.filename.value << "\n";
-        }
-      }
-      return {0, out.str()};
-    }
-
-    out << ws.to_string(with_pos) << "\n";
     return {0, out.str()};
   } else if (symbol == "Decl") {
     auto res = parser::parse_decl(input_code, filename);

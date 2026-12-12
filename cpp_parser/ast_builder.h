@@ -187,34 +187,6 @@ public:
     return h;
   }
 
-  antlrcpp::Any visitWorkspace(bapelParser::WorkspaceContext *ctx) override {
-    Packages pkgs = ctx->packagesSection()->accept(this).as<Packages>();
-    Workspace ws;
-    ws.packages = std::move(pkgs);
-    return ws;
-  }
-
-  antlrcpp::Any visitPackagesSection(bapelParser::PackagesSectionContext *ctx) override {
-    std::vector<Package> pkgs;
-    for (auto* rule : ctx->packageRule()) {
-      pkgs.push_back(rule->accept(this).as<Package>());
-    }
-    Packages p;
-    p.packages = std::move(pkgs);
-    p.pos = pos_from_context(filename_, ctx);
-    return p;
-  }
-
-  antlrcpp::Any visitPackageRule(bapelParser::PackageRuleContext *ctx) override {
-    ir::ModuleID mid = ctx->moduleID()->accept(this).as<ir::ModuleID>();
-    ir::Filename fn = ctx->filename()->accept(this).as<ir::Filename>();
-    Pos pos = pos_from_context(filename_, ctx);
-    if (ctx->getStart()->getText() == "prefix") {
-      return new_prefix_package(std::move(mid), std::move(fn), pos);
-    }
-    return new_module_package(std::move(mid), std::move(fn), pos);
-  }
-
   antlrcpp::Any visitImportsSection(bapelParser::ImportsSectionContext *ctx) override {
     std::vector<ir::ModuleID> ids;
     for (auto* mid : ctx->moduleID()) {
