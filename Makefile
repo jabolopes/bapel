@@ -68,6 +68,7 @@ bpl: bootstrap/bpl
 
 .PHONY: bootstrap
 bootstrap: bpl
+	rm -f out/bpl.stage1 out/bpl.stage2
 	cp bpl out/bpl.stage1
 	./out/bpl.stage1 build bin.main
 	cp out/bin.main out/bpl.stage2

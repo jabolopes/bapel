@@ -89,18 +89,25 @@ fn compile_module ['s: Region](
 }
 
 fn escape_newlines ['r: Region](reg: RegionHandle 'r, s: StringView) -> String 'r {
+  let src = String::from_view (reg, s);
   let sb = StringBuilder::mk reg;
-  let n = s.size ();
-  let i = 0;
-  for i < n {
-    let ch = s.at i;
-    if ch == '\n' {
-      sb.append "\\n";
+  let slen = src.size ();
+  let pos = 0;
+  for pos < slen {
+    let idx = src.find ("\n", pos);
+    if idx < 0 {
+      let rem = src.substr (pos, slen - pos);
+      sb.append (rem.view ());
+      pos <- slen;
     } else {
-      let cs = stl::string::from_char ch;
-      sb.append (cs.view ());
+      if idx > pos {
+        let chunk = src.substr (pos, idx - pos);
+        sb.append (chunk.view ());
+        ()
+      }
+      sb.append "\\n";
+      pos <- idx + 1;
     }
-    i <- i + 1;
   }
   sb.freeze ()
 }
