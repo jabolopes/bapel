@@ -2,6 +2,7 @@ module bapel.compiler.comp
 
 imports {
   bapel.compiler.ir
+  bapel.compiler.parser
   bapel.compiler.ts
 }
 

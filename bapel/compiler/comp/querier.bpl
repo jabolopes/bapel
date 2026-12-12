@@ -5,6 +5,7 @@ imports {
   bapel.region
   bapel.stl
   bapel.compiler.ir
+  bapel.compiler.parser
 }
 
 pub fn filter_exported_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> Vec 'm (IrDecl 'm) {
@@ -172,4 +173,117 @@ pub fn normalize_annotation_decl(raw: &stl::string) -> Optional stl::string {
     s <- replace_all [tmp] (tmp, s, ":: * -> *", "['a]");
     Optional::make_optional (stl::string::from_view (s.view ()))
   }
+}
+
+pub type CompSourceFileQuery ['m: Region] = struct {
+  file_imports: Vec 'm ModuleID,
+  file_impls: Vec 'm Filename,
+  file_flags: Vec 'm Filename,
+  decls: Vec 'm (IrDecl 'm)
+}
+
+pub fn comp_query_source_file ['m: Region](
+  mod_reg: RegionHandle 'm,
+  filename: StringView
+) -> Result (CompSourceFileQuery 'm) (String 'm) {
+  let empty_q: CompSourceFileQuery 'm = struct {
+    file_imports = Vec::mk mod_reg,
+    file_impls = Vec::mk mod_reg,
+    file_flags = Vec::mk mod_reg,
+    decls = Vec::mk mod_reg
+  };
+  if filename.ends_with ".cc" || filename.ends_with ".cpp" ||
+     filename.ends_with ".cxx" || filename.ends_with ".c" {
+    return Result::ok empty_q;
+  }
+  if filename.ends_with ".h" {
+    let fn_s = stl::string::from_view filename;
+    let opt_content = fs::read_file (&fn_s);
+    if !(opt_content.has_value ()) {
+      let sb = StringBuilder::mk mod_reg;
+      sb.append "failed to open header file: ";
+      sb.append filename;
+      return Result::err (sb.freeze ());
+    }
+    let content = opt_content.get_value ();
+    let decls = Vec::mk mod_reg;
+    region tmp : Global {
+      let cs = String::from_view (tmp, content.view ());
+      let clen = cs.size ();
+      let pos = 0;
+      for pos < clen {
+        let nl = cs.find ("\n", pos);
+        let line_end = if nl < 0 { clen } else { nl };
+        let line = cs.substr (pos, line_end - pos);
+        let idx = line.find ("@bpl:", 0);
+        if idx >= 0 {
+          let raw_v = line.substr (idx + 5, line.size () - (idx + 5));
+          let raw_s = stl::string::from_view (raw_v.view ());
+          let opt_decl = normalize_annotation_decl (&raw_s);
+          if opt_decl.has_value () {
+            let ds = opt_decl.get_value ();
+            match parser_ffi::parse_decl (mod_reg, ds.view (), "<stdin>") {
+              ok d => { decls.push d; () },
+              err _ => ()
+            }
+          }
+        }
+        pos <- if nl < 0 { clen } else { nl + 1 };
+      }
+      ()
+    };
+    let q: CompSourceFileQuery 'm = struct {
+      file_imports = Vec::mk mod_reg,
+      file_impls = Vec::mk mod_reg,
+      file_flags = Vec::mk mod_reg,
+      decls = decls
+    };
+    return Result::ok q;
+  }
+
+  let pf = (parser_ffi::parse_file (mod_reg, filename))?;
+  let decls = Vec::mk mod_reg;
+  let dn = pf.decls.size ();
+  let di = 0;
+  for di < dn {
+    let d = pf.decls.get di;
+    let is_trait = match d.data { trait_decl _ => true, _ => false };
+    if is_trait {
+      decls.push (comp_desugar_trait_decl (mod_reg, &d));
+    } else {
+      decls.push d;
+    }
+    di <- di + 1;
+  }
+  let fnn = pf.functions.size ();
+  let fni = 0;
+  for fni < fnn {
+    let f = pf.functions.get fni;
+    decls.push (f.to_decl mod_reg);
+    fni <- fni + 1;
+  }
+  let tin = pf.trait_impls.size ();
+  let tii = 0;
+  for tii < tin {
+    let ti = pf.trait_impls.get tii;
+    let new_methods = Vec::mk mod_reg;
+    let mn = ti.methods.size ();
+    let mi = 0;
+    for mi < mn {
+      let m = ti.methods.get mi;
+      new_methods.push (comp_substitute_self_in_function (mod_reg, &m, &(ti.type_name)));
+      mi <- mi + 1;
+    }
+    ti.methods <- new_methods;
+    decls.push (ti.to_decl mod_reg);
+    tii <- tii + 1;
+  }
+  let synth_decls = comp_synthesize_query_variant_constructors (mod_reg, &decls);
+  let q: CompSourceFileQuery 'm = struct {
+    file_imports = pf.file_imports,
+    file_impls = pf.file_impls,
+    file_flags = pf.file_flags,
+    decls = synth_decls
+  };
+  Result::ok q
 }

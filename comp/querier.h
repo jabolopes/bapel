@@ -42,70 +42,21 @@ inline void replace_all_str(std::string& str, const std::string& from, const std
 }
 
 inline bool query_source_file(const std::string& filename, SourceFileQuery& out_query, std::string& err) {
-  if ((filename.size() >= 3 && filename.substr(filename.size() - 3) == ".cc") ||
-      (filename.size() >= 4 && filename.substr(filename.size() - 4) == ".cpp") ||
-      (filename.size() >= 4 && filename.substr(filename.size() - 4) == ".cxx") ||
-      (filename.size() >= 2 && filename.substr(filename.size() - 2) == ".c")) {
-    return true;
-  }
-  if (filename.size() >= 2 && filename.substr(filename.size() - 2) == ".h") {
-    std::ifstream ifs(filename);
-    if (!ifs) {
-      err = "failed to open header file: " + filename;
-      return false;
-    }
-    std::string line;
-    while (std::getline(ifs, line)) {
-      auto idx = line.find("@bpl:");
-      if (idx == std::string::npos) continue;
-      std::string raw_decl = line.substr(idx + 5);
-      auto opt_decl = ::normalize_annotation_decl(&raw_decl);
-      if (!opt_decl.has_value()) continue;
-      auto res = parser::parse_decl(*opt_decl, "<stdin>");
-      if (res.ok) {
-        out_query.decls.push_back(std::move(res.value));
-      }
-    }
-    return true;
-  }
-
-  // Parse .bpl file via parser
-  auto res = parser::parse_source_file_from_file(filename);
-  if (!res.ok) {
-    err = res.error().empty() ? ("failed to parse source file: " + filename) : res.error();
+  auto* r = bapel::global_ctx().region;
+  auto res = ::comp_query_source_file(r, std::string_view(filename));
+  if (::inherents::Result<::CompSourceFileQuery, bapel::RegionString>::is_err(&res)) {
+    err = std::string(std::get<1>(res).view());
     return false;
   }
-
-  const ast::SourceFile& sf = res.value;
-  out_query.imports = sf.imports.ids;
-  out_query.impls = sf.impls.filenames;
-  out_query.flags = sf.flags.filenames;
-
-  for (const auto& s : sf.body) {
-    switch (s.case_val) {
-      case ast::SourceCase::DeclSource:
-        if (s.decl_data) out_query.decls.push_back(*s.decl_data);
-        break;
-      case ast::SourceCase::FunctionSource:
-        if (s.function_data) out_query.decls.push_back(s.function_data->decl());
-        break;
-      case ast::SourceCase::TraitSource:
-        if (s.trait_data) out_query.decls.push_back(comp::desugar_trait(*s.trait_data));
-        break;
-      case ast::SourceCase::ImplSource:
-        if (s.impl_data) out_query.decls.push_back(ir::trait_impl_decl(comp::desugar_impl(*s.impl_data)));
-        break;
-    }
-  }
-  {
-    auto* r = bapel::global_ctx().region;
-    bapel::Vec<ir::IrDecl> v(r);
-    for (auto& d : out_query.decls) v.push(std::move(d));
-    auto res = ::comp_synthesize_query_variant_constructors(r, &v);
-    out_query.decls.clear();
-    out_query.decls.reserve(static_cast<size_t>(res.size()));
-    for (int64_t i = 0; i < res.size(); ++i) out_query.decls.push_back(res.at(i));
-  }
+  const auto& q = std::get<0>(res);
+  out_query.imports.reserve(static_cast<size_t>(q.file_imports.size()));
+  for (int64_t i = 0; i < q.file_imports.size(); ++i) out_query.imports.push_back(q.file_imports.at(i));
+  out_query.impls.reserve(static_cast<size_t>(q.file_impls.size()));
+  for (int64_t i = 0; i < q.file_impls.size(); ++i) out_query.impls.push_back(q.file_impls.at(i));
+  out_query.flags.reserve(static_cast<size_t>(q.file_flags.size()));
+  for (int64_t i = 0; i < q.file_flags.size(); ++i) out_query.flags.push_back(q.file_flags.at(i));
+  out_query.decls.reserve(static_cast<size_t>(q.decls.size()));
+  for (int64_t i = 0; i < q.decls.size(); ++i) out_query.decls.push_back(q.decls.at(i));
   return true;
 }
 
