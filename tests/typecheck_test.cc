@@ -1,6 +1,5 @@
 #include "tests/test_util.h"
 #include "comp/session.h"
-#include "comp/module_finder.h"
 
 #include <filesystem>
 #include <fstream>

@@ -1,11 +1,23 @@
 #pragma once
 
 #include "bapel/compiler/comp.h"
-#include "comp/module_finder.h"
 
+#include <map>
 #include <memory>
+#include <string>
 
 namespace comp {
+
+class ModuleFinder {
+ public:
+  ModuleFinder() : inner_(::inherents::CompModuleFinder::empty()) {}
+  ModuleFinder(std::map<std::string, std::string> by_name, std::map<std::string, std::string> by_prefix)
+      : inner_(::inherents::CompModuleFinder::mk(std::move(by_name), std::move(by_prefix))) {}
+  const ::CompModuleFinder& inner() const { return inner_; }
+
+ private:
+  ::CompModuleFinder inner_;
+};
 
 class Querier {
  public:

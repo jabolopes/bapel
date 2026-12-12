@@ -13,7 +13,6 @@ inline void replace_all_str(std::string& str, const std::string& from, const std
   }
 }
 }  // namespace comp
-#include "comp/module_finder.h"
 #include <cstdlib>
 #include <fstream>
 #include <iostream>
