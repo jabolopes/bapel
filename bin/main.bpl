@@ -17,7 +17,6 @@ impls {
   "../comp/rewrite_recursive_types.h"
   "../comp/module_finder.h"
   "../comp/normalizer.h"
-  "../comp/querier.h"
   "../comp/resolver.h"
   "../comp/session.h"
   "../comp/typecheck_module.h"

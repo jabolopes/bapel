@@ -1,6 +1,6 @@
 #pragma once
 
-#include "comp/querier.h"
+#include "comp/session.h"
 
 #include <string>
 

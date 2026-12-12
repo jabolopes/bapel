@@ -3,7 +3,7 @@
 #include "bapel/compiler/comp.h"
 #include "bin/ir_typed_module.h"
 #include "comp/normalizer.h"
-#include "comp/querier.h"
+#include "comp/session.h"
 
 #include <string>
 

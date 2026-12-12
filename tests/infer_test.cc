@@ -1,6 +1,6 @@
 #include "tests/test_util.h"
 #include "comp/typecheck_module.h"
-#include "comp/querier.h"
+#include "comp/session.h"
 #include "comp/module_finder.h"
 
 #include <string>
