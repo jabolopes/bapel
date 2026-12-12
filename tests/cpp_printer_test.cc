@@ -1,5 +1,5 @@
 #include "tests/test_util.h"
-#include "bin/codegen_impl.h"
+#include "tests/comp_session.h"
 
 #include <chrono>
 #include <cstdlib>

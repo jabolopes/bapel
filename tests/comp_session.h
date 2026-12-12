@@ -1,7 +1,11 @@
 #pragma once
 
+#include "bapel/compiler/codegen/cpp.h"
 #include "bapel/compiler/comp.h"
 
+#include <cstdlib>
+#include <fstream>
+#include <iostream>
 #include <map>
 #include <memory>
 #include <string>
@@ -85,3 +89,36 @@ inline bool normalize_module(const Querier& querier, const std::string& base_fil
 }
 
 }  // namespace comp
+
+namespace codegen {
+
+inline bool print_module_to_file(bapel::Region* reg, ir::IrTypedModule& mod, ::PrinterMode mode, const std::string& filename) {
+  std::ofstream f(filename);
+  if (!f.is_open()) return false;
+  f << ::print_module_to_string(reg, &mod, mode);
+  f.close();
+  std::string cmd = "clang-format -i " + filename + " 2>/dev/null";
+  std::system(cmd.c_str());
+  return true;
+}
+
+inline int64_t compile_module(comp::Session* session, const std::string& base_file, const std::string& output_base) {
+  comp::TypecheckOptions options;
+  ir::IrTypedModule mod;
+  std::string err;
+  if (!comp::typecheck_module_from_file(session->querier, options, base_file, mod, err)) {
+    std::cerr << "Typecheck error in " << base_file << ":\n" << err << "\n";
+    return 1;
+  }
+  auto* r = session->querier.session_region();
+  mod = ::record_anonymous_types_from_module(r, &mod);
+  std::string base = output_base;
+  auto dot = base.rfind('.');
+  if (dot != std::string::npos) base = base.substr(0, dot);
+  if (!print_module_to_file(r, mod, ::PrinterMode::mk_mode_public_header(), base + ".h")) return 1;
+  if (!print_module_to_file(r, mod, ::PrinterMode::mk_mode_private_header(), base + "_private.h")) return 1;
+  if (!print_module_to_file(r, mod, ::PrinterMode::mk_mode_source(), base + ".cc")) return 1;
+  return 0;
+}
+
+}  // namespace codegen

@@ -16,7 +16,7 @@
 #include <utility>
 #include <vector>
 
-#include "comp/session.h"
+#include "tests/comp_session.h"
 
 template <typename T>
 inline std::ostream& operator<<(std::ostream& os, const std::vector<T>& vec) {

@@ -1,5 +1,5 @@
 #include "tests/test_util.h"
-#include "comp/session.h"
+#include "tests/comp_session.h"
 
 #include <filesystem>
 #include <fstream>
