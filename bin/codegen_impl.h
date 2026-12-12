@@ -1,7 +1,6 @@
 #pragma once
 
 #include "bapel/compiler/codegen/cpp.h"
-#include "comp/typecheck_module.h"
 #include "comp/session.h"
 #include "comp/session.h"
 

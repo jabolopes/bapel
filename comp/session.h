@@ -39,4 +39,26 @@ inline Session mk_session() {
   return Session();
 }
 
+struct TypecheckOptions {
+  bool skip_default_context = false;
+  bool skip_term_typechecker = false;
+  bool skip_undefined_term_checks = false;
+};
+
+inline bool typecheck_module_from_file(const Querier& querier, TypecheckOptions options, const std::string& base_filename, ir::IrTypedModule& out_typed, std::string& err) {
+  bapel::RegionScope session_scope(querier.session_region());
+  ::TypecheckOptions bpl_opts{
+      options.skip_default_context,
+      options.skip_term_typechecker,
+      options.skip_undefined_term_checks,
+  };
+  auto res = ::comp_typecheck_module_from_file(querier.comp_querier(), bpl_opts, std::string_view(base_filename));
+  if (::inherents::Result<::IrTypedModule, bapel::RegionString>::is_err(&res)) {
+    err = std::string(std::get<1>(res).view());
+    return false;
+  }
+  out_typed = std::move(std::get<0>(res));
+  return true;
+}
+
 }  // namespace comp

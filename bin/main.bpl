@@ -19,7 +19,6 @@ impls {
   "../comp/normalizer.h"
   "../comp/resolver.h"
   "../comp/session.h"
-  "../comp/typecheck_module.h"
   "query.bpl"
 }
 

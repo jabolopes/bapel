@@ -666,3 +666,17 @@ pub fn typecheck_module ['m: Region](
   (Optional::none (), typed)
   }
 }
+
+pub fn comp_typecheck_module_from_file ['s: Region](
+  q: &CompQuerier 's,
+  options: TypecheckOptions,
+  base_filename: StringView
+) -> Result (IrTypedModule 's) (String 's) {
+  let mod = (comp_normalize_module (q, base_filename))?;
+  let res = typecheck_module (q.reg, options, &mod);
+  if res.0.has_value () {
+    let e = res.0.get_value ();
+    return Result::err (String::from_view (q.reg, e.view ()));
+  }
+  Result::ok res.1
+}
