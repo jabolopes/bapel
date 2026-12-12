@@ -92,7 +92,7 @@ fn predicate_impl(
       (IrType::new_fun (ctx.mod_reg, r1.0, r2.0), r2.1)
     },
     struct_t fields => {
-      let nf = Vec::mk ['m, NamedType 'm (IrType 'm)] ctx.mod_reg;
+      let nf = Vec::mk ctx.mod_reg;
       let cur_ctx = *ctx;
       let n = fields.size ();
       let i = 0;
@@ -106,7 +106,7 @@ fn predicate_impl(
       (IrType::new_struct nf, cur_ctx)
     },
     tuple_t elems => {
-      let ne = Vec::mk ['m, IrType 'm] ctx.mod_reg;
+      let ne = Vec::mk ctx.mod_reg;
       let cur_ctx = *ctx;
       let n = elems.size ();
       let i = 0;
@@ -120,7 +120,7 @@ fn predicate_impl(
       (IrType::new_tuple ne, cur_ctx)
     },
     variant_t tags => {
-      let nt = Vec::mk ['m, NamedType 'm (IrType 'm)] ctx.mod_reg;
+      let nt = Vec::mk ctx.mod_reg;
       let cur_ctx = *ctx;
       let n = tags.size ();
       let i = 0;
@@ -138,7 +138,7 @@ fn predicate_impl(
 }
 
 pub fn predicate_type(ctx: &Context 'm 'r, typ: &IrType 'm) -> IrType 'm {
-  let tvars = Vec::mk ['r, TypeParam 'm (IrType 'm)] ctx.reg;
+  let tvars = Vec::mk ctx.reg;
   let res = predicate_impl (ctx, typ, &tvars);
   let out = res.0;
   out.pos <- typ.pos;

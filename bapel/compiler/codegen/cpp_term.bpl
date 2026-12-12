@@ -102,7 +102,7 @@ fn is_type_abs_term ['m: Region](t: &IrTerm 'm) -> bool {
 }
 
 fn filter_non_region_type_args ['m: Region](mod_reg: RegionHandle 'm, fun_term: &IrTerm 'm, types: &Vec 'm (IrType 'm)) -> Vec 'm (IrType 'm) {
-  let out = Vec::mk ['m, IrType 'm] mod_reg;
+  let out = Vec::mk mod_reg;
   let n = types.size ();
   if !(fun_term.typ.has_value ()) {
     return *types;
@@ -234,7 +234,7 @@ pub fn print_app_term_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> 
                 let e1 = elems.get 1;
                 print_term (p, &e1);
               } else {
-                let rest = Vec::mk ['m, IrTerm 'm] p.mod_reg;
+                let rest = Vec::mk p.mod_reg;
                 let i = 1;
                 for i < en {
                   rest.push (elems.get i);
@@ -282,8 +282,8 @@ pub fn print_app_term_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> 
             let arity = decl_arity (&d);
             let tn = types.size ();
             if tn >= arity {
-              let type_args = Vec::mk ['m, IrType 'm] p.mod_reg;
-              let method_args = Vec::mk ['m, IrType 'm] p.mod_reg;
+              let type_args = Vec::mk p.mod_reg;
+              let method_args = Vec::mk p.mod_reg;
               let ti = 0;
               for ti < arity {
                 type_args.push (types.get ti);

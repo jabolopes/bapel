@@ -61,7 +61,7 @@ pub fn new_default_context(mod_reg: RegionHandle 'm, reg: RegionHandle 'r) -> Co
   let unit_t = IrType::new_unit ();
 
   // ifthen: forall ['a] (bool, 'a) -> ()
-  let ifthen_args = Vec::mk ['m, IrType 'm] mod_reg;
+  let ifthen_args = Vec::mk mod_reg;
   ifthen_args.push bool_t;
   ifthen_args.push a_var;
   ctx <- ctx.add_bind_unchecked (Binding::new_term_decl (
@@ -70,7 +70,7 @@ pub fn new_default_context(mod_reg: RegionHandle 'm, reg: RegionHandle 'r) -> Co
   ));
 
   // ifelse: forall ['a] (bool, 'a, 'a) -> 'a
-  let ifelse_args = Vec::mk ['m, IrType 'm] mod_reg;
+  let ifelse_args = Vec::mk mod_reg;
   ifelse_args.push bool_t;
   ifelse_args.push a_var;
   ifelse_args.push a_var;
@@ -105,19 +105,19 @@ fn check_function_in_ctx(
     e.append ":\n";
     let msg = ri.0.get_value ();
     e.append (msg.view ());
-    return Result::err [(IrFunction 'm, Context 'm 'r), String 'r] (e.freeze ());
+    return Result::err (e.freeze ());
   }
   if options.skip_term_typechecker {
     let pair = (ri.1, ri.2);
-    return Result::ok [(IrFunction 'm, Context 'm 'r), String 'r] pair;
+    return Result::ok pair;
   }
   let rt = typecheck_function (ctx, &(ri.1));
   if rt.0.has_value () {
     let rtm = rt.0.get_value ();
-    return Result::err [(IrFunction 'm, Context 'm 'r), String 'r] (String::from_view (ctx.reg, rtm.view ()));
+    return Result::err (String::from_view (ctx.reg, rtm.view ()));
   }
   let pair = (ri.1, rt.1);
-  Result::ok [(IrFunction 'm, Context 'm 'r), String 'r] pair
+  Result::ok pair
 }
 
 fn check_trait_impl_in_ctx(
@@ -133,7 +133,7 @@ fn check_trait_impl_in_ctx(
     err.append (ps.view ());
     err.append ": invalid type in impl: ";
     ir_type_write ['m, 'r] (&err, &(ti.type_name));
-    return Result::err [IrTraitImpl 'm, String 'r] (err.freeze ());
+    return Result::err (err.freeze ());
   }
   let base_type = String::from_view (ctx.mod_reg, bv);
   if !(local_types.contains (&base_type)) && bv != "Ptr" && bv != "StringView" {
@@ -143,7 +143,7 @@ fn check_trait_impl_in_ctx(
     err.append ": coherence violation: cannot implement trait for foreign type \"";
     err.append bv;
     err.append "\"";
-    return Result::err [IrTraitImpl 'm, String 'r] (err.freeze ());
+    return Result::err (err.freeze ());
   }
 
   let method_ctx = *ctx;
@@ -161,7 +161,7 @@ fn check_trait_impl_in_ctx(
   };
 
   if is_inherent {
-    let new_methods = Vec::mk ['m, IrFunction 'm] ctx.mod_reg;
+    let new_methods = Vec::mk ctx.mod_reg;
     let mn = ti.methods.size ();
     let mi = 0;
     for mi < mn {
@@ -172,7 +172,7 @@ fn check_trait_impl_in_ctx(
     }
     let out_ti = *ti;
     out_ti.methods <- new_methods;
-    return Result::ok [IrTraitImpl 'm, String 'r] out_ti;
+    return Result::ok out_ti;
   }
 
   let trait_name = ti.trait_type.base_name ();
@@ -183,11 +183,11 @@ fn check_trait_impl_in_ctx(
     err.append "trait \"";
     err.append trait_name;
     err.append "\" not found";
-    return Result::err [IrTraitImpl 'm, String 'r] (err.freeze ());
+    return Result::err (err.freeze ());
   }
   let tr = opt_tr.get_value ();
 
-  let impl_by_name = Map::mk ['r, String 'm, i64] ctx.reg;
+  let impl_by_name = Map::mk ctx.reg;
   let mn = ti.methods.size ();
   let mi = 0;
   for mi < mn {
@@ -212,12 +212,12 @@ fn check_trait_impl_in_ctx(
       ir_type_write ['m, 'r] (&e, &(ti.trait_type));
       e.append " is not implemented for ";
       ir_type_write ['m, 'r] (&e, &(ti.type_name));
-      return Result::err [IrTraitImpl 'm, String 'r] (e.freeze ());
+      return Result::err (e.freeze ());
     }
     let idx = opt_idx.get_value ();
     let impl_m = new_methods.get idx;
 
-    let exp_args = Vec::mk ['m, IrType 'm] ctx.mod_reg;
+    let exp_args = Vec::mk ctx.mod_reg;
     let ean = tm.args.size ();
     let eai = 0;
     for eai < ean {
@@ -244,7 +244,7 @@ fn check_trait_impl_in_ctx(
     let exp_arg_t = if ean == 1 { exp_args.get 0 } else { IrType::new_tuple exp_args };
     let exp_type = IrType::new_fun (ctx.mod_reg, exp_arg_t, exp_ret);
 
-    let act_args = Vec::mk ['m, IrType 'm] ctx.mod_reg;
+    let act_args = Vec::mk ctx.mod_reg;
     let aan = impl_m.args.size ();
     let aai = 0;
     for aai < aan {
@@ -265,7 +265,7 @@ fn check_trait_impl_in_ctx(
       ir_type_write ['m, 'r] (&e, &act_type);
       e.append " that does not match trait signature ";
       ir_type_write ['m, 'r] (&e, &exp_type);
-      return Result::err [IrTraitImpl 'm, String 'r] (e.freeze ());
+      return Result::err (e.freeze ());
     }
     let r = check_function_in_ctx (&method_ctx, options, &impl_m)?;
     new_methods.set (idx, r.0);
@@ -274,7 +274,7 @@ fn check_trait_impl_in_ctx(
 
   let out_ti = *ti;
   out_ti.methods <- new_methods;
-  Result::ok [IrTraitImpl 'm, String 'r] out_ti
+  Result::ok out_ti
 }
 }
 
@@ -289,10 +289,10 @@ pub fn typecheck_module ['m: Region](
     mod_impls = mod.mod_impls,
     mod_flags = mod.mod_flags,
     import_decls = mod.import_decls,
-    ffi_decls = Vec::mk ['m, IrDecl 'm] mod_reg,
-    decls = Vec::mk ['m, IrDecl 'm] mod_reg,
-    trait_impls = Vec::mk ['m, IrTraitImpl 'm] mod_reg,
-    functions = Vec::mk ['m, IrFunction 'm] mod_reg
+    ffi_decls = Vec::mk mod_reg,
+    decls = Vec::mk mod_reg,
+    trait_impls = Vec::mk mod_reg,
+    functions = Vec::mk mod_reg
   };
 
   region tc : Global {
@@ -303,20 +303,20 @@ pub fn typecheck_module ['m: Region](
   };
 
   // Step 1: Index cached imports by ModuleID.
-  let decls_by_mod = Map::mk [tc, stl::string, Vec tc (IrDecl 'm)] tc;
+  let decls_by_mod = Map::mk tc;
   let nin = mod.import_decls.size ();
   let ini = 0;
   for ini < nin {
     let d = mod.import_decls.get ini;
     let fn_key = d.pos.filename;
     let opt_v = decls_by_mod.get (&fn_key);
-    let v = if opt_v.has_value () { opt_v.get_value () } else { Vec::mk [tc, IrDecl 'm] tc };
+    let v = if opt_v.has_value () { opt_v.get_value () } else { Vec::mk tc };
     v.push d;
     decls_by_mod.insert (fn_key, v);
     ini <- ini + 1;
   }
 
-  let deps_by_mod = Map::mk [tc, stl::string, Vec 'm ModuleID] tc;
+  let deps_by_mod = Map::mk tc;
   let nimp = mod.mod_imports.size ();
   let impi = 0;
   for impi < nimp {
@@ -326,13 +326,13 @@ pub fn typecheck_module ['m: Region](
   }
 
   // Step 2: Collect & topologically sort module-local declarations.
-  let merged_decls = Vec::mk ['m, IrDecl 'm] mod_reg;
-  let local_types = Set::mk [tc, String 'm] tc;
+  let merged_decls = Vec::mk mod_reg;
+  let local_types = Set::mk tc;
   let symbols = Map::mk [tc, stl::string, SymbolStatus 'm] tc;
 
   let nfiles = mod.files.size ();
   let fi = 0;
-  let err = Optional::none [stl::string] ();
+  let err = Optional::none ();
   for fi < nfiles && !(err.has_value ()) {
     let f = mod.files.get fi;
     let is_ffi = match f.case_val {
@@ -362,7 +362,7 @@ pub fn typecheck_module ['m: Region](
               e.append ": symbol \"";
               e.append (td.id.view ());
               e.append "\" already declared";
-              err <- Optional::make_optional [stl::string] e;
+              err <- Optional::make_optional e;
             } else {
               let st = struct { sym_decl = d, declared = true, defined = false };
               symbols.insert (td_id_s, st);
@@ -387,7 +387,7 @@ pub fn typecheck_module ['m: Region](
   let sorted_decls = sort_res.1;
 
   // Step 3: Build per-file checking contexts.
-  let file_ctxs = Vec::mk [tc, Context 'm tc] tc;
+  let file_ctxs = Vec::mk tc;
   let ci = 0;
   for ci < nfiles && !(err.has_value ()) {
     let f = mod.files.get ci;
@@ -401,9 +401,9 @@ pub fn typecheck_module ['m: Region](
     } else {
       let ctx = base_ctx;
       // Reachable imports DFS
-      let order = Vec::mk [tc, stl::string] tc;
-      let visited = Map::mk [tc, stl::string, bool] tc;
-      let stack = Vec::mk [tc, stl::string] tc;
+      let order = Vec::mk tc;
+      let visited = Map::mk tc;
+      let stack = Vec::mk tc;
       let fin = f.file_imports.size ();
       let fii = 0;
       for fii < fin {
@@ -436,7 +436,7 @@ pub fn typecheck_module ['m: Region](
         }
       }
 
-      let file_import_decls = Vec::mk ['m, IrDecl 'm] mod_reg;
+      let file_import_decls = Vec::mk mod_reg;
       let on = order.size ();
       let oi = 0;
       for oi < on {
@@ -511,7 +511,7 @@ pub fn typecheck_module ['m: Region](
               e.append ": ";
               let wfs = wf.get_value ();
               e.append (wfs.view ());
-              err <- Optional::make_optional [stl::string] e;
+              err <- Optional::make_optional e;
             }
             fdi <- fdi + 1;
           }
@@ -527,10 +527,10 @@ pub fn typecheck_module ['m: Region](
   }
 
   // Step 4: Infer & verify bodies per file.
-  let out_ffi_decls = Vec::mk ['m, IrDecl 'm] mod_reg;
-  let out_decls = Vec::mk ['m, IrDecl 'm] mod_reg;
-  let out_trait_impls = Vec::mk ['m, IrTraitImpl 'm] mod_reg;
-  let out_functions = Vec::mk ['m, IrFunction 'm] mod_reg;
+  let out_ffi_decls = Vec::mk mod_reg;
+  let out_decls = Vec::mk mod_reg;
+  let out_trait_impls = Vec::mk mod_reg;
+  let out_functions = Vec::mk mod_reg;
 
   let bi = 0;
   for bi < nfiles && !(err.has_value ()) {
@@ -579,7 +579,7 @@ pub fn typecheck_module ['m: Region](
           e.append ": symbol \"";
           e.append (id.view ());
           e.append "\" already defined";
-          err <- Optional::make_optional [stl::string] e;
+          err <- Optional::make_optional e;
         } else {
           let st = struct { sym_decl = d, declared = was_declared, defined = true };
           symbols.insert (id, st);
@@ -591,7 +591,7 @@ pub fn typecheck_module ['m: Region](
               ()
             },
             err msg => {
-              err <- Optional::make_optional [stl::string] (stl::string::from_view (msg.view ()));
+              err <- Optional::make_optional (stl::string::from_view (msg.view ()));
             }
           }
         }
@@ -609,7 +609,7 @@ pub fn typecheck_module ['m: Region](
             ()
           },
           err msg => {
-            err <- Optional::make_optional [stl::string] (stl::string::from_view (msg.view ()));
+            err <- Optional::make_optional (stl::string::from_view (msg.view ()));
           }
         }
         tii <- tii + 1;
@@ -635,7 +635,7 @@ pub fn typecheck_module ['m: Region](
         e.append ": symbol \"";
         e.append (k.view ());
         e.append "\" is declared but not defined";
-        err <- Optional::make_optional [stl::string] e;
+        err <- Optional::make_optional e;
       }
       ski <- ski + 1;
     }
@@ -663,6 +663,6 @@ pub fn typecheck_module ['m: Region](
     trait_impls = cleaned_impls,
     functions = out_functions
   };
-  (Optional::none [stl::string] (), typed)
+  (Optional::none (), typed)
   }
 }

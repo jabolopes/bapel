@@ -33,8 +33,8 @@ impl ['m: Region] UnificationState 'm {
   fn mk(mod_reg: RegionHandle 'm) -> UnificationState 'm {
     struct {
       mod_reg = mod_reg,
-      solutions = Map::mk ['m, i64, IrType 'm] mod_reg,
-      defaults = Map::mk ['m, i64, IrType 'm] mod_reg,
+      solutions = Map::mk mod_reg,
+      defaults = Map::mk mod_reg,
       evar_gen = 0
     }
   }
@@ -175,7 +175,7 @@ impl ['m: Region] UnificationState 'm {
         self.solve_type (m.body.as_raw ())
       ),
       struct_t fields => {
-        let nf = Vec::mk ['m, NamedType 'm (IrType 'm)] self.mod_reg;
+        let nf = Vec::mk self.mod_reg;
         let n = fields.size ();
         let i = 0;
         for i < n {
@@ -186,7 +186,7 @@ impl ['m: Region] UnificationState 'm {
         IrType::new_struct nf
       },
       tuple_t elems => {
-        let ne = Vec::mk ['m, IrType 'm] self.mod_reg;
+        let ne = Vec::mk self.mod_reg;
         let n = elems.size ();
         let i = 0;
         for i < n {
@@ -197,7 +197,7 @@ impl ['m: Region] UnificationState 'm {
         IrType::new_tuple ne
       },
       variant_t tags => {
-        let nt = Vec::mk ['m, NamedType 'm (IrType 'm)] self.mod_reg;
+        let nt = Vec::mk self.mod_reg;
         let n = tags.size ();
         let i = 0;
         for i < n {
@@ -223,25 +223,25 @@ fn try_join_region_types(
   let lp = extract_region_ptr t1;
   let rp = extract_region_ptr t2;
   if lp.0 == 0 || rp.0 == 0 || (lp.0 == rp.0 && lp.1 == rp.1) {
-    return Optional::none [IrType 'm] ();
+    return Optional::none ();
   }
   let same_family =
     (lp.0 <= 2 && rp.0 <= 2) ||
     ((lp.0 == 3 || lp.0 == 4) && (rp.0 == 3 || rp.0 == 4)) ||
     (lp.0 == 5 && rp.0 == 5);
   if !same_family {
-    return Optional::none [IrType 'm] ();
+    return Optional::none ();
   }
   let lr = String::from_view (ctx.mod_reg, lp.1);
   let rr = String::from_view (ctx.mod_reg, rp.1);
   let opt_j = ctx.region_join (&lr, &rr);
   if !(opt_j.has_value ()) {
-    return Optional::none [IrType 'm] ();
+    return Optional::none ();
   }
   let jreg = IrType::new_name (opt_j.get_value ());
   if lp.0 == 5 {
     let jty = IrType::new_app (ctx.mod_reg, IrType::new_name (String::from_view (ctx.mod_reg, "String")), jreg);
-    return Optional::make_optional [IrType 'm] jty;
+    return Optional::make_optional jty;
   }
   match unify_impl (ctx, state, &(lp.2), &(rp.2), assumed) {
     ok _ => {
@@ -252,9 +252,9 @@ fn try_join_region_types(
         IrType::new_app (ctx.mod_reg, IrType::new_name (String::from_view (ctx.mod_reg, ctor_name.view ())), jreg),
         jelem
       );
-      Optional::make_optional [IrType 'm] jty
+      Optional::make_optional jty
     },
-    err _ => Optional::none [IrType 'm] ()
+    err _ => Optional::none ()
   }
 }
 
@@ -271,7 +271,7 @@ fn unify_impl(
     let opt_jty = try_join_region_types (ctx, state, &sol, &rsol, assumed);
     if opt_jty.has_value () {
       state.solve_evar (left, opt_jty.get_value ());
-      return Result::ok [(), String 'r] ();
+      return Result::ok ();
     }
     return unify_impl (ctx, state, &sol, right, assumed);
   }
@@ -281,7 +281,7 @@ fn unify_impl(
     let opt_jty = try_join_region_types (ctx, state, &lsol, &sol, assumed);
     if opt_jty.has_value () {
       state.solve_evar (right, opt_jty.get_value ());
-      return Result::ok [(), String 'r] ();
+      return Result::ok ();
     }
     return unify_impl (ctx, state, left, &sol, assumed);
   }
@@ -289,7 +289,7 @@ fn unify_impl(
   match left.data {
     exist_var_t lid => match right.data {
       exist_var_t rid => {
-        if lid == rid { return Result::ok [(), String 'r] (); }
+        if lid == rid { return Result::ok (); }
       },
       _ => ()
     },
@@ -298,19 +298,19 @@ fn unify_impl(
 
   if state.is_unassigned left && UnificationState::can_assign (left, right) {
     state.solve_evar (left, *right);
-    return Result::ok [(), String 'r] ();
+    return Result::ok ();
   }
   if state.is_unassigned right && UnificationState::can_assign (right, left) {
     state.solve_evar (right, *left);
-    return Result::ok [(), String 'r] ();
+    return Result::ok ();
   }
 
   if left.equals right {
-    return Result::ok [(), String 'r] ();
+    return Result::ok ();
   }
 
   if is_assumed (assumed, left, right) {
-    return Result::ok [(), String 'r] ();
+    return Result::ok ();
   }
 
   match right.data {
@@ -404,7 +404,7 @@ fn unify_impl(
             let err = StringBuilder::mk ctx.reg;
             err.append "mismatch in function types: ";
             err.append (e1s.view ());
-            return Result::err [(), String 'r] (err.freeze ());
+            return Result::err (err.freeze ());
           }
         }
         match unify_impl (ctx, state, la.arg.as_raw (), ra.arg.as_raw (), assumed) {
@@ -413,10 +413,10 @@ fn unify_impl(
             let err = StringBuilder::mk ctx.reg;
             err.append "mismatch in argument types: ";
             err.append (e2s.view ());
-            return Result::err [(), String 'r] (err.freeze ());
+            return Result::err (err.freeze ());
           }
         }
-        return Result::ok [(), String 'r] ();
+        return Result::ok ();
         ()
       },
       _ => ()
@@ -429,7 +429,7 @@ fn unify_impl(
             let err = StringBuilder::mk ctx.reg;
             err.append "mismatch in array element types: ";
             err.append (e1s.view ());
-            return Result::err [(), String 'r] (err.freeze ());
+            return Result::err (err.freeze ());
           }
         }
         if la.size != ra.size {
@@ -441,9 +441,9 @@ fn unify_impl(
           let rs = i64_to_string ra.size;
           err.append (rs.view ());
           err.append " elements";
-          return Result::err [(), String 'r] (err.freeze ());
+          return Result::err (err.freeze ());
         }
-        return Result::ok [(), String 'r] ();
+        return Result::ok ();
         ()
       },
       _ => ()
@@ -480,7 +480,7 @@ fn unify_impl(
             unify_impl (ctx, state, a.typ.as_raw (), b.typ.as_raw (), assumed)?;
             i <- i + 1;
           }
-          return Result::ok [(), String 'r] ();
+          return Result::ok ();
         }
       },
       _ => ()
@@ -496,7 +496,7 @@ fn unify_impl(
             unify_impl (ctx, state, &a, &b, assumed)?;
             i <- i + 1;
           }
-          return Result::ok [(), String 'r] ();
+          return Result::ok ();
         }
       },
       _ => ()
@@ -512,7 +512,7 @@ fn unify_impl(
             unify_impl (ctx, state, a.typ.as_raw (), b.typ.as_raw (), assumed)?;
             i <- i + 1;
           }
-          return Result::ok [(), String 'r] ();
+          return Result::ok ();
         }
       },
       _ => ()
@@ -520,14 +520,14 @@ fn unify_impl(
     name_t ln => match right.data {
       name_t rn => {
         if ln == rn && ctx.contains_const (&ln) {
-          return Result::ok [(), String 'r] ();
+          return Result::ok ();
         }
       },
       _ => ()
     },
     var_t lv => match right.data {
       var_t rv => {
-        if lv == rv { return Result::ok [(), String 'r] (); }
+        if lv == rv { return Result::ok (); }
       },
       _ => ()
     },
@@ -539,13 +539,13 @@ fn unify_impl(
   ir_type_write ['m, 'r] (&err, left);
   err.append "; got ";
   ir_type_write ['m, 'r] (&err, right);
-  Result::err [(), String 'r] (err.freeze ())
+  Result::err (err.freeze ())
 }
 
 pub fn unify(ctx: &Context 'm 'r, state: &UnificationState 'm, left: &IrType 'm, right: &IrType 'm) -> Result () (String 'r) {
   is_wellformed_type_res (ctx, left)?;
   is_wellformed_type_res (ctx, right)?;
-  let assumed = Vec::mk ['r, TypePair 'm] ctx.reg;
+  let assumed = Vec::mk ctx.reg;
   match unify_impl (ctx, state, left, right, &assumed) {
     ok _ => Result::ok (),
     err msg => {

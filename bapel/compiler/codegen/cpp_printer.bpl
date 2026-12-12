@@ -54,11 +54,11 @@ pub fn find_decl_in_list ['m: Region](list: &Vec 'm (IrDecl 'm), id: StringView)
     let d = list.get_ptr i;
     let did = IrDecl::id d;
     if did.view () == id {
-      return Optional::make_optional [IrDecl 'm] (*d);
+      return Optional::make_optional (*d);
     }
     i <- i + 1;
   }
-  Optional::none [IrDecl 'm] ()
+  Optional::none ()
 }
 
 pub fn find_mu_name_in_list ['m: Region](mod_reg: RegionHandle 'm, list: &Vec 'm (IrDecl 'm), h: &stl::string) -> String 'm {
@@ -108,7 +108,7 @@ fn named_ids_equal ['m: Region](a: &Vec 'm (NamedType 'm (IrType 'm)), b: &Vec '
 pub fn match_mu_shape_in_list ['m: Region](list: &Vec 'm (IrDecl 'm), tbody: &IrType 'm) -> Optional (IrDecl 'm) {
   let n = list.size ();
   let i = 0;
-  let found = Optional::none [IrDecl 'm] ();
+  let found = Optional::none ();
   for i < n && !(found.has_value ()) {
     let d = list.get i;
     match d.data {
@@ -122,7 +122,7 @@ pub fn match_mu_shape_in_list ['m: Region](list: &Vec 'm (IrDecl 'm), tbody: &Ir
                 match dbody.data {
                   struct_t dfields => {
                     if named_ids_equal (&tfields, &dfields) {
-                      found <- Optional::make_optional [IrDecl 'm] d;
+                      found <- Optional::make_optional d;
                     }
                     ()
                   },
@@ -133,7 +133,7 @@ pub fn match_mu_shape_in_list ['m: Region](list: &Vec 'm (IrDecl 'm), tbody: &Ir
                 match dbody.data {
                   variant_t dtags => {
                     if named_ids_equal (&ttags, &dtags) {
-                      found <- Optional::make_optional [IrDecl 'm] d;
+                      found <- Optional::make_optional d;
                     }
                     ()
                   },
@@ -156,13 +156,13 @@ pub fn match_mu_shape_in_list ['m: Region](list: &Vec 'm (IrDecl 'm), tbody: &Ir
 pub fn find_trait_decl_in_list ['m: Region](list: &Vec 'm (IrDecl 'm), id: StringView) -> Optional (IrDecl 'm) {
   let n = list.size ();
   let i = 0;
-  let found = Optional::none [IrDecl 'm] ();
+  let found = Optional::none ();
   for i < n && !(found.has_value ()) {
     let d = list.get i;
     match d.data {
       trait_decl td => {
         if td.id.view () == id {
-          found <- Optional::make_optional [IrDecl 'm] d;
+          found <- Optional::make_optional d;
         }
         ()
       },
@@ -184,7 +184,7 @@ impl ['m: Region] CppPrinter 'm {
       auto_type = false,
       last_term = false,
       var_destination = String::from_view (mod_reg, ""),
-      mu_self_names = Map::mk ['m, String 'm, String 'm] mod_reg,
+      mu_self_names = Map::mk mod_reg,
       in_variant_base = false,
       mod = mod
     }
@@ -253,7 +253,7 @@ impl ['m: Region] CppPrinter 'm {
         CppPrinter::normalize_mu_refs (self, fn_t.ret.as_raw ())
       ),
       struct_t fields => {
-        let new_fields = Vec::mk ['m, NamedType 'm (IrType 'm)] self.mod_reg;
+        let new_fields = Vec::mk self.mod_reg;
         let n = fields.size ();
         let i = 0;
         for i < n {
@@ -267,7 +267,7 @@ impl ['m: Region] CppPrinter 'm {
         IrType::new_struct new_fields
       },
       tuple_t elems => {
-        let new_elems = Vec::mk ['m, IrType 'm] self.mod_reg;
+        let new_elems = Vec::mk self.mod_reg;
         let n = elems.size ();
         let i = 0;
         for i < n {
@@ -278,7 +278,7 @@ impl ['m: Region] CppPrinter 'm {
         IrType::new_tuple new_elems
       },
       variant_t tags => {
-        let new_tags = Vec::mk ['m, NamedType 'm (IrType 'm)] self.mod_reg;
+        let new_tags = Vec::mk self.mod_reg;
         let n = tags.size ();
         let i = 0;
         for i < n {
@@ -313,7 +313,7 @@ impl ['m: Region] CppPrinter 'm {
       match d.data {
         alias_decl ad => {
           if CppPrinter::canonical_hash_type (self, &(ad.typ)) == *target_hash {
-            return Optional::make_optional [IrDecl 'm] (*d);
+            return Optional::make_optional (*d);
           }
           ()
         },
@@ -321,7 +321,7 @@ impl ['m: Region] CppPrinter 'm {
       }
       i <- i + 1;
     }
-    Optional::none [IrDecl 'm] ()
+    Optional::none ()
   }
 
   fn find_decl_for_type(self: &Self, typ: &IrType 'm) -> Optional (IrDecl 'm) {
@@ -343,7 +343,7 @@ impl ['m: Region] CppPrinter 'm {
         if m2.has_value () { return m2; }
         match_mu_shape_in_list (&(m.ffi_decls), tbody)
       },
-      _ => Optional::none [IrDecl 'm] ()
+      _ => Optional::none ()
     }
   }
 

@@ -97,7 +97,7 @@ impl ['m: Region] Binding 'm {
   }
 
   fn new_tvar(reg: RegionHandle 'm, name: String 'm) -> Binding 'm {
-    Binding::new_type_param (name, IrKind::new_type (), Vec::mk ['m, IrType 'm] reg)
+    Binding::new_type_param (name, IrKind::new_type (), Vec::mk reg)
   }
 
   fn new_trait(name: String 'm, type_params: Vec 'm (TypeParam 'm (IrType 'm)), methods: Vec 'm (IrSignature 'm)) -> Binding 'm {

@@ -29,18 +29,18 @@ pub fn infer_kind(ctx: &Context 'm 'r, typ: &IrType 'm) -> (Optional (IrKind 'm)
             err.append ") to match function argument (";
             lk.write_bpl &err;
             err.append ")";
-            return (Optional::none [IrKind 'm] (), err.freeze ());
+            return (Optional::none (), err.freeze ());
           }
-          (Optional::make_optional [IrKind 'm] (arr.right.get ()), empty_s)
+          (Optional::make_optional (arr.right.get ()), empty_s)
         },
         _ => (
-          Optional::none [IrKind 'm] (),
+          Optional::none (),
           String::from_view (ctx.reg, "expected arrow kind (∗ -> ∗) in type application")
         )
       }
     },
-    array_t _ => (Optional::make_optional [IrKind 'm] (IrKind::new_type ()), empty_s),
-    exist_var_t _ => (Optional::make_optional [IrKind 'm] (IrKind::new_type ()), empty_s),
+    array_t _ => (Optional::make_optional (IrKind::new_type ()), empty_s),
+    exist_var_t _ => (Optional::make_optional (IrKind::new_type ()), empty_s),
     forall_t _ => {
       let res = ctx.add_fresh_type typ;
       let new_ctx = res.0;
@@ -54,11 +54,11 @@ pub fn infer_kind(ctx: &Context 'm 'r, typ: &IrType 'm) -> (Optional (IrKind 'm)
         ir_type_write ['m, 'r] (&err, typ);
         err.append " to have kind ∗, but got kind ";
         bk.write_bpl &err;
-        return (Optional::none [IrKind 'm] (), err.freeze ());
+        return (Optional::none (), err.freeze ());
       }
-      (Optional::make_optional [IrKind 'm] bk, empty_s)
+      (Optional::make_optional bk, empty_s)
     },
-    fun_t _ => (Optional::make_optional [IrKind 'm] (IrKind::new_type ()), empty_s),
+    fun_t _ => (Optional::make_optional (IrKind::new_type ()), empty_s),
     lambda_t l => {
       let res = ctx.add_fresh_type typ;
       let new_ctx = res.0;
@@ -66,11 +66,11 @@ pub fn infer_kind(ctx: &Context 'm 'r, typ: &IrType 'm) -> (Optional (IrKind 'm)
       let b_res = infer_kind (&new_ctx, &body);
       if !(b_res.0.has_value ()) { return b_res; }
       let rk = b_res.0.get_value ();
-      (Optional::make_optional [IrKind 'm] (IrKind::new_arrow (ctx.mod_reg, l.kind, rk)), empty_s)
+      (Optional::make_optional (IrKind::new_arrow (ctx.mod_reg, l.kind, rk)), empty_s)
     },
     mu_t m => {
       if !(m.kind.is_type_kind ()) {
-        return (Optional::none [IrKind 'm] (), String::from_view (ctx.reg, "recursive mu type must have kind *"));
+        return (Optional::none (), String::from_view (ctx.reg, "recursive mu type must have kind *"));
       }
       let res = ctx.add_fresh_type typ;
       let new_ctx = res.0;
@@ -84,9 +84,9 @@ pub fn infer_kind(ctx: &Context 'm 'r, typ: &IrType 'm) -> (Optional (IrKind 'm)
         ir_type_write ['m, 'r] (&err, typ);
         err.append " to have kind ∗, but got kind ";
         bk.write_bpl &err;
-        return (Optional::none [IrKind 'm] (), err.freeze ());
+        return (Optional::none (), err.freeze ());
       }
-      (Optional::make_optional [IrKind 'm] bk, empty_s)
+      (Optional::make_optional bk, empty_s)
     },
     name_t name => {
       let opt_a = ctx.lookup_alias (&name);
@@ -97,28 +97,28 @@ pub fn infer_kind(ctx: &Context 'm 'r, typ: &IrType 'm) -> (Optional (IrKind 'm)
       let opt_c = ctx.lookup_const (&name);
       if opt_c.has_value () {
         let cd = opt_c.get_value ();
-        return (Optional::make_optional [IrKind 'm] cd.kind, empty_s);
+        return (Optional::make_optional cd.kind, empty_s);
       }
       let err = StringBuilder::mk ctx.reg;
       err.append "type \"";
       err.append (name.view ());
       err.append "\" is undefined";
-      (Optional::none [IrKind 'm] (), err.freeze ())
+      (Optional::none (), err.freeze ())
     },
-    struct_t _ => (Optional::make_optional [IrKind 'm] (IrKind::new_type ()), empty_s),
-    tuple_t _ => (Optional::make_optional [IrKind 'm] (IrKind::new_type ()), empty_s),
-    variant_t _ => (Optional::make_optional [IrKind 'm] (IrKind::new_type ()), empty_s),
+    struct_t _ => (Optional::make_optional (IrKind::new_type ()), empty_s),
+    tuple_t _ => (Optional::make_optional (IrKind::new_type ()), empty_s),
+    variant_t _ => (Optional::make_optional (IrKind::new_type ()), empty_s),
     var_t v => {
       let opt_tp = ctx.lookup_type_param (&v);
       if opt_tp.has_value () {
         let tp = opt_tp.get_value ();
-        return (Optional::make_optional [IrKind 'm] tp.kind, empty_s);
+        return (Optional::make_optional tp.kind, empty_s);
       }
       let err = StringBuilder::mk ctx.reg;
       err.append "type parameter \"";
       err.append (v.view ());
       err.append "\" is undefined";
-      (Optional::none [IrKind 'm] (), err.freeze ())
+      (Optional::none (), err.freeze ())
     }
   }
 }

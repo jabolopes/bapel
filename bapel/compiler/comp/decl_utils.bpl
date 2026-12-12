@@ -9,9 +9,9 @@ imports {
 }
 
 pub fn clean_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> Vec 'm (IrDecl 'm) {
-  let out = Vec::mk ['m, IrDecl 'm] mod_reg;
+  let out = Vec::mk mod_reg;
   region tmp : Global {
-    let seen = Map::mk [tmp, stl::string, bool] tmp;
+    let seen = Map::mk tmp;
     let n = decls.size ();
     let i = 0;
     for i < n {
@@ -55,9 +55,9 @@ fn trait_impl_key ['m: Region, 'r: Region](reg: RegionHandle 'r, ti: &IrTraitImp
 }
 
 pub fn clean_trait_impls ['m: Region](mod_reg: RegionHandle 'm, tis: &Vec 'm (IrTraitImpl 'm)) -> Vec 'm (IrTraitImpl 'm) {
-  let out = Vec::mk ['m, IrTraitImpl 'm] mod_reg;
+  let out = Vec::mk mod_reg;
   region tmp : Global {
-    let seen = Set::mk [tmp, String tmp] tmp;
+    let seen = Set::mk tmp;
     let n = tis.size ();
     let i = 0;
     for i < n {
@@ -122,7 +122,7 @@ fn collect_name_types ['m: Region, 'r: Region](t: &IrType 'm, out: &Set 'r (Stri
 }
 
 fn sort_decls_by_id ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> Vec 'm (IrDecl 'm) {
-  let res = Vec::mk ['m, IrDecl 'm] mod_reg;
+  let res = Vec::mk mod_reg;
   let n = decls.size ();
   let ci = 0;
   for ci < n {
@@ -154,7 +154,7 @@ fn sort_decls_by_id ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDec
 fn topo_sort_alias_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> Result (Vec 'm (IrDecl 'm)) stl::string {
   region tmp : Global {
   let n = decls.size ();
-  let name_to_id = Map::mk [tmp, String 'm, i64] tmp;
+  let name_to_id = Map::mk tmp;
   let i = 0;
   for i < n {
     let d = decls.get i;
@@ -165,11 +165,11 @@ fn topo_sort_alias_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (
     i <- i + 1;
   }
 
-  let adj = Vec::mk [tmp, Vec tmp i64] tmp;
-  let in_deg = Vec::mk [tmp, i64] tmp;
+  let adj = Vec::mk tmp;
+  let in_deg = Vec::mk tmp;
   let k = 0;
   for k < n {
-    adj.push (Vec::mk [tmp, i64] tmp);
+    adj.push (Vec::mk tmp);
     in_deg.push 0;
     k <- k + 1;
   }
@@ -179,7 +179,7 @@ fn topo_sort_alias_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (
     let d = decls.get i2;
     match d.data {
       alias_decl a => {
-        let names = Set::mk [tmp, String 'm] tmp;
+        let names = Set::mk tmp;
         collect_name_types ['m, tmp] (&(a.typ), &names);
         let keys = names.values ();
         let kn = keys.size ();
@@ -203,7 +203,7 @@ fn topo_sort_alias_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (
     i2 <- i2 + 1;
   }
 
-  let queue = Vec::mk [tmp, i64] tmp;
+  let queue = Vec::mk tmp;
   let qi = 0;
   for qi < n {
     if in_deg.get qi == 0 {
@@ -213,7 +213,7 @@ fn topo_sort_alias_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (
     qi <- qi + 1;
   }
 
-  let sorted = Vec::mk ['m, IrDecl 'm] mod_reg;
+  let sorted = Vec::mk mod_reg;
   for queue.size () > 0 {
     let u = queue.get (queue.size () - 1);
     queue.pop_back ();
@@ -234,18 +234,18 @@ fn topo_sort_alias_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (
   }
 
   if sorted.size () != n {
-    return Result::err [Vec 'm (IrDecl 'm), stl::string] (stl::string::from_view "cyclic dependency between type declarations");
+    return Result::err (stl::string::from_view "cyclic dependency between type declarations");
   }
-  Result::ok [Vec 'm (IrDecl 'm), stl::string] sorted
+  Result::ok sorted
   }
 }
 
 fn topo_sort_decls_res ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> Result (Vec 'm (IrDecl 'm)) stl::string {
-  let name_decls = Vec::mk ['m, IrDecl 'm] mod_reg;
-  let alias_decls = Vec::mk ['m, IrDecl 'm] mod_reg;
-  let trait_decls = Vec::mk ['m, IrDecl 'm] mod_reg;
-  let term_decls = Vec::mk ['m, IrDecl 'm] mod_reg;
-  let impl_decls = Vec::mk ['m, IrDecl 'm] mod_reg;
+  let name_decls = Vec::mk mod_reg;
+  let alias_decls = Vec::mk mod_reg;
+  let trait_decls = Vec::mk mod_reg;
+  let term_decls = Vec::mk mod_reg;
+  let impl_decls = Vec::mk mod_reg;
 
   let n = decls.size ();
   let i = 0;
@@ -268,7 +268,7 @@ fn topo_sort_decls_res ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (Ir
 
   let sorted_aliases = topo_sort_alias_decls (mod_reg, &alias_decls)?;
 
-  let out = Vec::mk ['m, IrDecl 'm] mod_reg;
+  let out = Vec::mk mod_reg;
   let a = 0;
   for a < s_names.size () { out.push (s_names.get a); a <- a + 1; }
   let b = 0;
@@ -279,13 +279,13 @@ fn topo_sort_decls_res ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (Ir
   for e < s_terms.size () { out.push (s_terms.get e); e <- e + 1; }
   let f = 0;
   for f < s_impls.size () { out.push (s_impls.get f); f <- f + 1; }
-  Result::ok [Vec 'm (IrDecl 'm), stl::string] out
+  Result::ok out
 }
 
 pub fn comp_topo_sort_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> (Optional stl::string, Vec 'm (IrDecl 'm)) {
   match topo_sort_decls_res (mod_reg, decls) {
-    ok sorted => (Optional::none [stl::string] (), sorted),
-    err msg => (Optional::make_optional [stl::string] msg, Vec::mk ['m, IrDecl 'm] mod_reg)
+    ok sorted => (Optional::none (), sorted),
+    err msg => (Optional::make_optional msg, Vec::mk mod_reg)
   }
 }
 
@@ -304,10 +304,10 @@ pub fn operator_type ['m: Region](mod_reg: RegionHandle 'm, op: StringView) -> I
   let tp_a: TypeParam 'm (IrType 'm) = struct {
     var = String::from_view (mod_reg, "a"),
     kind = IrKind::new_type (),
-    bounds = Vec::mk ['m, IrType 'm] mod_reg
+    bounds = Vec::mk mod_reg
   };
   if op == "||" || op == "&&" {
-    let args = Vec::mk ['m, IrType 'm] mod_reg;
+    let args = Vec::mk mod_reg;
     args.push bool_t;
     args.push bool_t;
     return IrType::new_fun (mod_reg, IrType::new_tuple args, bool_t);
@@ -316,13 +316,13 @@ pub fn operator_type ['m: Region](mod_reg: RegionHandle 'm, op: StringView) -> I
     return IrType::new_fun (mod_reg, bool_t, bool_t);
   }
   if op == "!=" || op == "==" || op == ">" || op == ">=" || op == "<" || op == "<=" {
-    let args = Vec::mk ['m, IrType 'm] mod_reg;
+    let args = Vec::mk mod_reg;
     args.push a_var;
     args.push a_var;
     return IrType::new_forall (mod_reg, tp_a, IrType::new_fun (mod_reg, IrType::new_tuple args, bool_t));
   }
   if op == "+" || op == "-" || op == "*" || op == "/" {
-    let args = Vec::mk ['m, IrType 'm] mod_reg;
+    let args = Vec::mk mod_reg;
     args.push a_var;
     args.push a_var;
     return IrType::new_forall (mod_reg, tp_a, IrType::new_fun (mod_reg, IrType::new_tuple args, a_var));

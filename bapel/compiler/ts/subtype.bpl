@@ -13,19 +13,19 @@ pub fn lookup_mu_alias_name(ctx: &Context 'm 'r, mu_type: &IrType 'm) -> Optiona
   match mu_type.data {
     mu_t _ => {
       let mu_v = ctx.mu_aliases;
-      let empty_vars = Set::mk ['r, String 'm] ctx.reg;
+      let empty_vars = Set::mk ctx.reg;
       let idx = mu_v.size () - 1;
       for idx >= 0 {
         let ad = mu_v.get idx;
-        let empty_subs = Map::mk ['r, String 'm, IrType 'm] ctx.reg;
+        let empty_subs = Map::mk ctx.reg;
         if ts_match_type ['m, 'r] (ctx.mod_reg, &(ad.typ), mu_type, &empty_vars, &empty_subs) {
-          return Optional::make_optional [String 'm] ad.name;
+          return Optional::make_optional ad.name;
         }
         idx <- idx - 1;
       }
-      Optional::none [String 'm] ()
+      Optional::none ()
     },
-    _ => Optional::none [String 'm] ()
+    _ => Optional::none ()
   }
 }
 
@@ -46,7 +46,7 @@ pub fn satisfies_bound(ctx: &Context 'm 'r, self_type: &IrType 'm, bound: &IrTyp
           i <- i + 1;
         }
         if matched {
-          return Optional::none [String 'r] ();
+          return Optional::none ();
         }
       }
     },
@@ -55,7 +55,7 @@ pub fn satisfies_bound(ctx: &Context 'm 'r, self_type: &IrType 'm, bound: &IrTyp
 
   let opt_impl = ctx.lookup_trait_impl (bound, self_type);
   if opt_impl.has_value () {
-    return Optional::none [String 'r] ();
+    return Optional::none ();
   }
 
   let opt_alias = lookup_mu_alias_name (ctx, self_type);
@@ -63,7 +63,7 @@ pub fn satisfies_bound(ctx: &Context 'm 'r, self_type: &IrType 'm, bound: &IrTyp
     let alias_type = IrType::new_name (opt_alias.get_value ());
     let opt_impl2 = ctx.lookup_trait_impl (bound, &alias_type);
     if opt_impl2.has_value () {
-      return Optional::none [String 'r] ();
+      return Optional::none ();
     }
   }
 
@@ -72,13 +72,13 @@ pub fn satisfies_bound(ctx: &Context 'm 'r, self_type: &IrType 'm, bound: &IrTyp
   ir_type_write ['m, 'r] (&err, self_type);
   err.append " does not implement trait ";
   ir_type_write ['m, 'r] (&err, bound);
-  Optional::make_optional [String 'r] (err.freeze ())
+  Optional::make_optional (err.freeze ())
 }
 
 pub fn satisfies_bounds(ctx: &Context 'm 'r, self_type: &IrType 'm, bounds: &Vec 'm (IrType 'm)) -> Optional (String 'r) {
   let n = bounds.size ();
   let i = 0;
-  let err = Optional::none [String 'r] ();
+  let err = Optional::none ();
   for i < n && !(err.has_value ()) {
     let b = bounds.get i;
     err <- satisfies_bound (ctx, self_type, &b);
@@ -167,18 +167,18 @@ fn subtype_check_impl(
   assumed: &Vec 'r (TypePair 'm)
 ) -> Result () (String 'r) {
   if left_in.equals right_in {
-    return Result::ok [(), String 'r] ();
+    return Result::ok ();
   }
 
   let left = reduce_whnf (ctx, left_in);
   let right = reduce_whnf (ctx, right_in);
 
   if left.equals (&right) {
-    return Result::ok [(), String 'r] ();
+    return Result::ok ();
   }
 
   if is_assumed (assumed, &left, &right) {
-    return Result::ok [(), String 'r] ();
+    return Result::ok ();
   }
 
   match left.data {
@@ -241,16 +241,16 @@ fn subtype_check_impl(
           msg.append lp.1;
           msg.append " does not outlive region ";
           msg.append rp.1;
-          return Result::err [(), String 'r] (msg.freeze ());
+          return Result::err (msg.freeze ());
         }
         if rp.0 == 5 {
-          return Result::ok [(), String 'r] ();
+          return Result::ok ();
         }
         return subtype_check_impl (ctx, &(lp.2), &(rp.2), assumed);
       } else {
         // Expected mutable (RegionMutPtr / MutSlice): invariant in region and element.
         if lp.0 != rp.0 {
-          return Result::err [(), String 'r] (String::from_view (ctx.reg, "cannot convert read-only region pointer/slice to mutable"));
+          return Result::err (String::from_view (ctx.reg, "cannot convert read-only region pointer/slice to mutable"));
         }
         if lp.1 != rp.1 {
           let msg = StringBuilder::mk ctx.reg;
@@ -258,7 +258,7 @@ fn subtype_check_impl(
           msg.append rp.1;
           msg.append ", got ";
           msg.append lp.1;
-          return Result::err [(), String 'r] (msg.freeze ());
+          return Result::err (msg.freeze ());
         }
         subtype_check_impl (ctx, &(lp.2), &(rp.2), assumed)?;
         return subtype_check_impl (ctx, &(rp.2), &(lp.2), assumed);
@@ -275,7 +275,7 @@ fn subtype_check_impl(
             let err = StringBuilder::mk ctx.reg;
             err.append "mismatch in function types: ";
             err.append (e1s.view ());
-            return Result::err [(), String 'r] (err.freeze ());
+            return Result::err (err.freeze ());
           }
         }
         match subtype_check_impl (ctx, la.arg.as_raw (), ra.arg.as_raw (), assumed) {
@@ -284,10 +284,10 @@ fn subtype_check_impl(
             let err = StringBuilder::mk ctx.reg;
             err.append "mismatch in argument types: ";
             err.append (e2s.view ());
-            return Result::err [(), String 'r] (err.freeze ());
+            return Result::err (err.freeze ());
           }
         }
-        return Result::ok [(), String 'r] ();
+        return Result::ok ();
       },
       _ => ()
     },
@@ -299,7 +299,7 @@ fn subtype_check_impl(
             let err = StringBuilder::mk ctx.reg;
             err.append "mismatch in array element types: ";
             err.append (e1s.view ());
-            return Result::err [(), String 'r] (err.freeze ());
+            return Result::err (err.freeze ());
           }
         }
         if la.size != ra.size {
@@ -311,9 +311,9 @@ fn subtype_check_impl(
           let rs = i64_to_string ra.size;
           err.append (rs.view ());
           err.append " elements";
-          return Result::err [(), String 'r] (err.freeze ());
+          return Result::err (err.freeze ());
         }
-        return Result::ok [(), String 'r] ();
+        return Result::ok ();
       },
       _ => ()
     },
@@ -347,7 +347,7 @@ fn subtype_check_impl(
           i <- i + 1;
         }
         if !bounds_ok {
-          return Result::err [(), String 'r] (String::from_view (ctx.reg, "bounds mismatch: right bounds do not satisfy left bounds"));
+          return Result::err (String::from_view (ctx.reg, "bounds mismatch: right bounds do not satisfy left bounds"));
         }
 
         let left_body = IrType::substitute_var (lf.body.as_raw (), ctx.mod_reg, lf.param.var.view (), &fresh_v);
@@ -386,7 +386,7 @@ fn subtype_check_impl(
           err.append " fields; got ";
           let rs = i64_to_string rn;
           err.append (rs.view ());
-          return Result::err [(), String 'r] (err.freeze ());
+          return Result::err (err.freeze ());
         }
         let i = 0;
         for i < ln {
@@ -398,12 +398,12 @@ fn subtype_check_impl(
             msg.append (a.id.view ());
             msg.append " != ";
             msg.append (b.id.view ());
-            return Result::err [(), String 'r] (msg.freeze ());
+            return Result::err (msg.freeze ());
           }
           subtype_check_impl (ctx, a.typ.as_raw (), b.typ.as_raw (), assumed)?;
           i <- i + 1;
         }
-        return Result::ok [(), String 'r] ();
+        return Result::ok ();
       },
       _ => ()
     },
@@ -419,7 +419,7 @@ fn subtype_check_impl(
           err.append " elements; got ";
           let rs = i64_to_string rn;
           err.append (rs.view ());
-          return Result::err [(), String 'r] (err.freeze ());
+          return Result::err (err.freeze ());
         }
         let i = 0;
         for i < ln {
@@ -428,7 +428,7 @@ fn subtype_check_impl(
           subtype_check_impl (ctx, &a, &b, assumed)?;
           i <- i + 1;
         }
-        return Result::ok [(), String 'r] ();
+        return Result::ok ();
       },
       _ => ()
     },
@@ -444,7 +444,7 @@ fn subtype_check_impl(
           err.append " tags; got ";
           let rs = i64_to_string rn;
           err.append (rs.view ());
-          return Result::err [(), String 'r] (err.freeze ());
+          return Result::err (err.freeze ());
         }
         let i = 0;
         for i < ln {
@@ -456,25 +456,25 @@ fn subtype_check_impl(
             msg.append (a.id.view ());
             msg.append " != ";
             msg.append (b.id.view ());
-            return Result::err [(), String 'r] (msg.freeze ());
+            return Result::err (msg.freeze ());
           }
           subtype_check_impl (ctx, a.typ.as_raw (), b.typ.as_raw (), assumed)?;
           i <- i + 1;
         }
-        return Result::ok [(), String 'r] ();
+        return Result::ok ();
       },
       _ => ()
     },
     var_t lv => match right.data {
       var_t rv => {
-        if lv == rv { return Result::ok [(), String 'r] (); }
+        if lv == rv { return Result::ok (); }
       },
       _ => ()
     },
     name_t ln => match right.data {
       name_t rn => {
         if ln == rn && ctx.contains_const (&ln) {
-          return Result::ok [(), String 'r] ();
+          return Result::ok ();
         }
       },
       _ => ()
@@ -487,15 +487,15 @@ fn subtype_check_impl(
   ir_type_write ['m, 'r] (&err, &left);
   err.append "; got ";
   ir_type_write ['m, 'r] (&err, &right);
-  Result::err [(), String 'r] (err.freeze ())
+  Result::err (err.freeze ())
 }
 
 fn subtype_res(ctx: &Context 'm 'r, left: &IrType 'm, right: &IrType 'm) -> Result () (String 'r) {
   is_wellformed_type_res (ctx, left)?;
   is_wellformed_type_res (ctx, right)?;
-  let assumed = Vec::mk ['r, TypePair 'm] ctx.reg;
+  let assumed = Vec::mk ctx.reg;
   match subtype_check_impl (ctx, left, right, &assumed) {
-    ok _ => Result::ok [(), String 'r] (),
+    ok _ => Result::ok (),
     err msg => {
       let err = StringBuilder::mk ctx.reg;
       err.append (msg.view ());
@@ -503,15 +503,15 @@ fn subtype_res(ctx: &Context 'm 'r, left: &IrType 'm, right: &IrType 'm) -> Resu
       ir_type_write ['m, 'r] (&err, left);
       err.append " and ";
       ir_type_write ['m, 'r] (&err, right);
-      Result::err [(), String 'r] (err.freeze ())
+      Result::err (err.freeze ())
     }
   }
 }
 
 pub fn subtype(ctx: &Context 'm 'r, left: &IrType 'm, right: &IrType 'm) -> Optional stl::string {
   match subtype_res (ctx, left, right) {
-    ok _ => Optional::none [stl::string] (),
-    err msg => Optional::make_optional [stl::string] (stl::string::from_view (msg.view ()))
+    ok _ => Optional::none (),
+    err msg => Optional::make_optional (stl::string::from_view (msg.view ()))
   }
 }
 }

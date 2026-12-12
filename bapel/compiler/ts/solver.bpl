@@ -13,17 +13,17 @@ fn find_tag_idx ['m: Region](vt: &IrType 'm, tag_name: &String 'm) -> Optional i
     variant_t tags => {
       let n = tags.size ();
       let i = 0;
-      let found = Optional::none [i64] ();
+      let found = Optional::none ();
       for i < n && !(found.has_value ()) {
         let t = tags.get i;
         if t.id.view () == tag_name.view () {
-          found <- Optional::make_optional [i64] i;
+          found <- Optional::make_optional i;
         }
         i <- i + 1;
       }
       found
     },
-    _ => Optional::none [i64] ()
+    _ => Optional::none ()
   }
 }
 
@@ -31,9 +31,9 @@ scope ['m: Region, 'r: Region] {
 pub fn solve_term(ctx: &Context 'm 'r, state: &UnificationState 'm, term: &IrTerm 'm) -> IrTerm 'm {
   let new_typ = if term.typ.has_value () {
     let t = term.typ.get_value ();
-    Optional::make_optional [IrType 'm] (state.solve_type (&t))
+    Optional::make_optional (state.solve_type (&t))
   } else {
-    Optional::none [IrType 'm] ()
+    Optional::none ()
   };
   let pos = term.pos;
 
@@ -57,7 +57,7 @@ pub fn solve_term(ctx: &Context 'm 'r, state: &UnificationState 'm, term: &IrTer
       pos
     ),
     block terms => {
-      let nt = Vec::mk ['m, IrTerm 'm] ctx.mod_reg;
+      let nt = Vec::mk ctx.mod_reg;
       let n = terms.size ();
       let i = 0;
       for i < n {
@@ -90,9 +90,9 @@ pub fn solve_term(ctx: &Context 'm 'r, state: &UnificationState 'm, term: &IrTer
     let_t c => {
       let new_vt = if c.var_type.has_value () {
         let vt = c.var_type.get_value ();
-        Optional::make_optional [IrType 'm] (state.solve_type (&vt))
+        Optional::make_optional (state.solve_type (&vt))
       } else {
-        Optional::none [IrType 'm] ()
+        Optional::none ()
       };
       IrTerm::new_let (ctx.mod_reg, c.var, new_vt, solve_term (ctx, state, c.value.as_raw ()), new_typ, pos)
     },
@@ -105,7 +105,7 @@ pub fn solve_term(ctx: &Context 'm 'r, state: &UnificationState 'm, term: &IrTer
       } else {
         IrType::new_unit ()
       };
-      let new_arms = Vec::mk ['m, MatchArm 'm (IrTerm 'm)] ctx.mod_reg;
+      let new_arms = Vec::mk ctx.mod_reg;
       let n = c.arms.size ();
       let i = 0;
       for i < n {
@@ -128,7 +128,7 @@ pub fn solve_term(ctx: &Context 'm 'r, state: &UnificationState 'm, term: &IrTer
       let rtype = if st.typ.has_value () {
         let stt = st.typ.get_value ();
         let red = reduce_whnf (ctx, &stt);
-        Optional::make_optional [IrType 'm] (unfold_mu_type (ctx.mod_reg, &red))
+        Optional::make_optional (unfold_mu_type (ctx.mod_reg, &red))
       } else {
         c.reduced_type
       };
@@ -141,7 +141,7 @@ pub fn solve_term(ctx: &Context 'm 'r, state: &UnificationState 'm, term: &IrTer
     break_t _ => IrTerm::new_break (new_typ, pos),
     continue_t _ => IrTerm::new_continue (new_typ, pos),
     struct_t values => {
-      let nvals = Vec::mk ['m, LabelValue 'm (IrTerm 'm)] ctx.mod_reg;
+      let nvals = Vec::mk ctx.mod_reg;
       let n = values.size ();
       let i = 0;
       for i < n {
@@ -153,7 +153,7 @@ pub fn solve_term(ctx: &Context 'm 'r, state: &UnificationState 'm, term: &IrTer
       IrTerm::new_struct (nvals, new_typ, pos)
     },
     tuple_t elems => {
-      let ne = Vec::mk ['m, IrTerm 'm] ctx.mod_reg;
+      let ne = Vec::mk ctx.mod_reg;
       let n = elems.size ();
       let i = 0;
       for i < n {
@@ -220,13 +220,13 @@ pub fn type_has_evar ['m: Region](t: &IrType 'm) -> bool {
 }
 
 pub fn find_unsolved_let_evar ['m: Region](term: &IrTerm 'm) -> Optional (String 'm) {
-  let none_s = Optional::none [String 'm] ();
+  let none_s = Optional::none ();
   match term.data {
     let_t c => {
       if c.var_type.has_value () {
         let vt = c.var_type.get_value ();
         if type_has_evar ['m] (&vt) {
-          return Optional::make_optional [String 'm] c.var;
+          return Optional::make_optional c.var;
         }
       }
       find_unsolved_let_evar ['m] (c.value.as_raw ())

@@ -64,7 +64,7 @@ fn hoist_expr(term: &IrTerm 'm,
       name,
       term.typ,
       stmt_t,
-      Optional::none [IrType 'm] (),
+      Optional::none (),
       term.pos
     );
     stmts.push let_term;
@@ -111,7 +111,7 @@ fn hoist_expr(term: &IrTerm 'm,
       IrTerm::new_return (mod_reg, e, term.typ, term.pos)
     },
     struct_t vals => {
-      let new_vals = Vec::mk ['m, LabelValue 'm (IrTerm 'm)] mod_reg;
+      let new_vals = Vec::mk mod_reg;
       let n = vals.size ();
       let i = 0;
       for i < n {
@@ -125,7 +125,7 @@ fn hoist_expr(term: &IrTerm 'm,
       IrTerm::new_struct (new_vals, term.typ, term.pos)
     },
     tuple_t elems => {
-      let out = Vec::mk ['m, IrTerm 'm] mod_reg;
+      let out = Vec::mk mod_reg;
       let n = elems.size ();
       let i = 0;
       for i < n {
@@ -151,7 +151,7 @@ fn hoist_if_stmt(
         tuple_t elems => {
           let n = elems.size ();
           if n >= 2 {
-            let new_elems = Vec::mk ['m, IrTerm 'm] mod_reg;
+            let new_elems = Vec::mk mod_reg;
             let cond = elems.get 0;
             new_elems.push (hoist_expr (mod_reg, &cond, stmts, counter));
             let i = 1;
@@ -179,12 +179,12 @@ fn hoist_if_stmt(
 fn hoist_stmt(term: &IrTerm 'm, counter: &i64) -> IrTerm 'm {
   match term.data {
     block terms => {
-      let new_terms = Vec::mk ['m, IrTerm 'm] mod_reg;
+      let new_terms = Vec::mk mod_reg;
       let n = terms.size ();
       let i = 0;
       for i < n {
         let e: IrTerm 'm = terms.get i;
-        let stmts = Vec::mk ['m, IrTerm 'm] mod_reg;
+        let stmts = Vec::mk mod_reg;
         let rewritten = match e.data {
           let_t lt => {
             let new_val = if !(lt.value.is_set ()) {
@@ -221,9 +221,9 @@ fn hoist_stmt(term: &IrTerm 'm, counter: &i64) -> IrTerm 'm {
       IrTerm::new_block (new_terms, term.typ, term.pos)
     },
     match_t m => {
-      let stmts = Vec::mk ['m, IrTerm 'm] mod_reg;
+      let stmts = Vec::mk mod_reg;
       let new_scrut = if !(m.term.is_set ()) { IrTerm::new_unit () } else { hoist_expr (mod_reg, m.term.as_raw (), &stmts, counter) };
-      let new_arms = Vec::mk ['m, MatchArm 'm (IrTerm 'm)] mod_reg;
+      let new_arms = Vec::mk mod_reg;
       let n = m.arms.size ();
       let i = 0;
       for i < n {
@@ -261,7 +261,7 @@ fn hoist_stmt(term: &IrTerm 'm, counter: &i64) -> IrTerm 'm {
       IrTerm::new_type_abs (mod_reg, ta.param, b, term.typ, term.pos)
     },
     return_t r => {
-      let stmts = Vec::mk ['m, IrTerm 'm] mod_reg;
+      let stmts = Vec::mk mod_reg;
       let e = if !(r.is_set ()) { IrTerm::new_unit () } else { hoist_expr (mod_reg, r.as_raw (), &stmts, counter) };
       let new_r = IrTerm::new_return (mod_reg, e, term.typ, term.pos);
       if stmts.size () == 0 {
@@ -272,7 +272,7 @@ fn hoist_stmt(term: &IrTerm 'm, counter: &i64) -> IrTerm 'm {
       }
     },
     let_t lt => {
-      let stmts = Vec::mk ['m, IrTerm 'm] mod_reg;
+      let stmts = Vec::mk mod_reg;
       let new_val = if !(lt.value.is_set ()) {
         IrTerm::new_unit ()
       } else if is_cpp_statement ['m] (lt.value.as_raw ()) {
@@ -291,7 +291,7 @@ fn hoist_stmt(term: &IrTerm 'm, counter: &i64) -> IrTerm 'm {
     break_t _ => *term,
     continue_t _ => *term,
     _ => {
-      let stmts = Vec::mk ['m, IrTerm 'm] mod_reg;
+      let stmts = Vec::mk mod_reg;
       let rewritten = if is_if_app_term (mod_reg, term) {
         hoist_if_stmt (mod_reg, term, &stmts, counter)
       } else if is_cpp_statement term {

@@ -380,7 +380,7 @@ impl ['m: Region] IrFunction 'm {
       let a0 = f.args.get 0;
       a0.typ
     } else {
-      let elems = Vec::mk ['m, IrType 'm] reg;
+      let elems = Vec::mk reg;
       let i = 0;
       for i < n_args {
         let ai = f.args.get i;
@@ -472,7 +472,7 @@ impl ['m: Region] IrFunction 'm {
 
 impl ['m: Region] IrTraitImpl 'm {
   fn to_decl(ti: &Self, reg: RegionHandle 'm) -> IrDecl 'm {
-    let sigs = Vec::mk ['m, IrSignature 'm] reg;
+    let sigs = Vec::mk reg;
     let n = ti.methods.size ();
     let i = 0;
     for i < n {
@@ -890,9 +890,9 @@ impl ['m: Region] IrTypedModule 'm {
 }
 
 pub fn ir_clean_imports ['m: Region](reg: RegionHandle 'm, imps: Vec 'm IrImport) -> Vec 'm IrImport {
-  let out = Vec::mk ['m, IrImport] reg;
+  let out = Vec::mk reg;
   region tmp : Global {
-    let seen = Set::mk [tmp, stl::string] tmp;
+    let seen = Set::mk tmp;
     let n = imps.size ();
     let i = 0;
     for i < n {
@@ -911,9 +911,9 @@ pub fn ir_clean_imports ['m: Region](reg: RegionHandle 'm, imps: Vec 'm IrImport
 }
 
 pub fn ir_clean_decls ['m: Region](reg: RegionHandle 'm, decls: Vec 'm (IrDecl 'm)) -> Vec 'm (IrDecl 'm) {
-  let out = Vec::mk ['m, IrDecl 'm] reg;
+  let out = Vec::mk reg;
   region tmp : Global {
-    let seen = Set::mk [tmp, stl::string] tmp;
+    let seen = Set::mk tmp;
     let n = decls.size ();
     let i = 0;
     for i < n {
@@ -932,9 +932,9 @@ pub fn ir_clean_decls ['m: Region](reg: RegionHandle 'm, decls: Vec 'm (IrDecl '
 }
 
 pub fn ir_clean_trait_impls ['m: Region](reg: RegionHandle 'm, trait_impls: Vec 'm (IrTraitImpl 'm)) -> Vec 'm (IrTraitImpl 'm) {
-  let out = Vec::mk ['m, IrTraitImpl 'm] reg;
+  let out = Vec::mk reg;
   region tmp : Global {
-    let seen = Set::mk [tmp, stl::string] tmp;
+    let seen = Set::mk tmp;
     let n = trait_impls.size ();
     let i = 0;
     for i < n {

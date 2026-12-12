@@ -69,12 +69,12 @@ pub fn gen_name_type(
   anonymous_types: &Map 'm (String 'm) (AnonymousType 'm),
   outer_reg_vars: &Set 'm (String 'm)
 ) -> IrType 'm {
-  let bound = Vec::mk ['m, String 'm] mod_reg;
-  let free_set = Set::mk ['m, String 'm] mod_reg;
+  let bound = Vec::mk mod_reg;
+  let free_set = Set::mk mod_reg;
   typ.collect_free_vars (&bound, &free_set);
   let free_vars = free_set.values ();
   free_vars.sort ();
-  let reg_vars = Set::mk ['m, String 'm] mod_reg;
+  let reg_vars = Set::mk mod_reg;
   collect_region_vars ['m] (mod_reg,&typ, &reg_vars);
 
   let decl_type = typ;
@@ -152,7 +152,7 @@ fn map_type_for_anonym(
       record_anonymous_types (mod_reg, fn_t.ret.as_raw (), export_flag, anonymous_types, mu_subst, reg_vars)
     ),
     forall_t fa => {
-      let new_bounds = Vec::mk ['m, IrType 'm] mod_reg;
+      let new_bounds = Vec::mk mod_reg;
       let bn = fa.param.bounds.size ();
       let bi = 0;
       for bi < bn {
@@ -178,7 +178,7 @@ fn map_type_for_anonym(
       record_anonymous_types (mod_reg, m.body.as_raw (), export_flag, anonymous_types, mu_subst, reg_vars)
     ),
     struct_t fields => {
-      let new_fields = Vec::mk ['m, NamedType 'm (IrType 'm)] mod_reg;
+      let new_fields = Vec::mk mod_reg;
       let n = fields.size ();
       let i = 0;
       for i < n {
@@ -192,7 +192,7 @@ fn map_type_for_anonym(
       IrType::new_struct new_fields
     },
     tuple_t elems => {
-      let new_elems = Vec::mk ['m, IrType 'm] mod_reg;
+      let new_elems = Vec::mk mod_reg;
       let n = elems.size ();
       let i = 0;
       for i < n {
@@ -203,7 +203,7 @@ fn map_type_for_anonym(
       IrType::new_tuple new_elems
     },
     variant_t tags => {
-      let new_tags = Vec::mk ['m, NamedType 'm (IrType 'm)] mod_reg;
+      let new_tags = Vec::mk mod_reg;
       let n = tags.size ();
       let i = 0;
       for i < n {
@@ -254,8 +254,8 @@ pub fn record_anonymous_types_in_alias(
 ) -> IrDecl 'm {
   match d.data {
     alias_decl ad => {
-      let lambda_vars = Vec::mk ['m, String 'm] mod_reg;
-      let lambda_kinds = Vec::mk ['m, IrKind 'm] mod_reg;
+      let lambda_vars = Vec::mk mod_reg;
+      let lambda_kinds = Vec::mk mod_reg;
       let cur = ad.typ;
       let peeling = true;
       for peeling {
@@ -280,7 +280,7 @@ pub fn record_anonymous_types_in_alias(
         li <- li + 1;
       }
 
-      let reg_vars = Set::mk ['m, String 'm] mod_reg;
+      let reg_vars = Set::mk mod_reg;
       let rli = 0;
       for rli < ln {
         let lk = lambda_kinds.get rli;
@@ -290,7 +290,7 @@ pub fn record_anonymous_types_in_alias(
         }
         rli <- rli + 1;
       }
-      let mu_subst = Map::mk ['m, String 'm, IrType 'm] mod_reg;
+      let mu_subst = Map::mk mod_reg;
       let has_mu = false;
       let mu_var = String::from_view (mod_reg, "");
       let mu_kind = IrKind::new_type ();
@@ -307,7 +307,7 @@ pub fn record_anonymous_types_in_alias(
 
       match cur.data {
         struct_t fields => {
-          let new_fields = Vec::mk ['m, NamedType 'm (IrType 'm)] mod_reg;
+          let new_fields = Vec::mk mod_reg;
           let fn_len = fields.size ();
           let fi = 0;
           for fi < fn_len {
@@ -352,15 +352,15 @@ pub fn record_anonymous_types_in_alias(
 
 pub fn topo_sort_alias_decls(decls: &Vec 'm (IrDecl 'm)) -> Vec 'm (IrDecl 'm) {
   let n = decls.size ();
-  let nodes_by_name = Map::mk ['m, String 'm, i64] mod_reg;
-  let decl_refs = Vec::mk ['m, Set 'm (String 'm)] mod_reg;
-  let adj = Vec::mk ['m, Vec 'm i64] mod_reg;
-  let in_degree = Vec::mk ['m, i64] mod_reg;
+  let nodes_by_name = Map::mk mod_reg;
+  let decl_refs = Vec::mk mod_reg;
+  let adj = Vec::mk mod_reg;
+  let in_degree = Vec::mk mod_reg;
 
   let i = 0;
   for i < n {
     let d = decls.get i;
-    let refs = Set::mk ['m, String 'm] mod_reg;
+    let refs = Set::mk mod_reg;
     match d.data {
       alias_decl ad => {
         nodes_by_name.insert (ad.id, i);
@@ -372,7 +372,7 @@ pub fn topo_sort_alias_decls(decls: &Vec 'm (IrDecl 'm)) -> Vec 'm (IrDecl 'm) {
       }
     }
     decl_refs.push refs;
-    adj.push (Vec::mk ['m, i64] mod_reg);
+    adj.push (Vec::mk mod_reg);
     in_degree.push 0;
     i <- i + 1;
   }
@@ -424,7 +424,7 @@ pub fn topo_sort_alias_decls(decls: &Vec 'm (IrDecl 'm)) -> Vec 'm (IrDecl 'm) {
     j <- j + 1;
   }
 
-  let zero_queue = Vec::mk ['m, i64] mod_reg;
+  let zero_queue = Vec::mk mod_reg;
   let k = 0;
   for k < n {
     if in_degree.get k == 0 {
@@ -434,7 +434,7 @@ pub fn topo_sort_alias_decls(decls: &Vec 'm (IrDecl 'm)) -> Vec 'm (IrDecl 'm) {
     k <- k + 1;
   }
 
-  let sorted = Vec::mk ['m, IrDecl 'm] mod_reg;
+  let sorted = Vec::mk mod_reg;
   let q_len = zero_queue.size ();
   for q_len > 0 {
     q_len <- q_len - 1;
@@ -467,10 +467,10 @@ pub fn topo_sort_alias_decls(decls: &Vec 'm (IrDecl 'm)) -> Vec 'm (IrDecl 'm) {
 }
 
 pub fn topo_sort_decls(decls: &Vec 'm (IrDecl 'm)) -> Vec 'm (IrDecl 'm) {
-  let name_decls = Vec::mk ['m, IrDecl 'm] mod_reg;
-  let alias_decls = Vec::mk ['m, IrDecl 'm] mod_reg;
-  let trait_decls = Vec::mk ['m, IrDecl 'm] mod_reg;
-  let term_decls = Vec::mk ['m, IrDecl 'm] mod_reg;
+  let name_decls = Vec::mk mod_reg;
+  let alias_decls = Vec::mk mod_reg;
+  let trait_decls = Vec::mk mod_reg;
+  let term_decls = Vec::mk mod_reg;
 
   let n = decls.size ();
   let i = 0;
@@ -487,7 +487,7 @@ pub fn topo_sort_decls(decls: &Vec 'm (IrDecl 'm)) -> Vec 'm (IrDecl 'm) {
   }
 
   let sorted_aliases = topo_sort_alias_decls (mod_reg, &alias_decls);
-  let out = Vec::mk ['m, IrDecl 'm] mod_reg;
+  let out = Vec::mk mod_reg;
   let idx = 0;
   for idx < name_decls.size () {
     out.push (name_decls.get idx);
@@ -519,7 +519,7 @@ fn rewrite_decl_for_anonym(
   match d.data {
     term_decl td => IrDecl::new_term (
       td.id,
-      record_anonymous_types (mod_reg, &(td.typ), d.export_flag, anonymous_types, empty_mu, &(Set::mk ['m, String 'm] mod_reg)),
+      record_anonymous_types (mod_reg, &(td.typ), d.export_flag, anonymous_types, empty_mu, &(Set::mk mod_reg)),
       d.export_flag,
       d.pos
     ),
@@ -531,7 +531,7 @@ fn rewrite_decl_for_anonym(
       let mi = 0;
       for mi < mn {
         let m = td_methods.get mi;
-        let new_args = Vec::mk ['m, FunctionArg 'm] mod_reg;
+        let new_args = Vec::mk mod_reg;
         let m_args = m.args;
         let an = m_args.size ();
         let ai = 0;
@@ -539,11 +539,11 @@ fn rewrite_decl_for_anonym(
           let a = m_args.get ai;
           new_args.push (struct {
             id = a.id,
-            typ = record_anonymous_types (mod_reg, &(a.typ), d.export_flag, anonymous_types, empty_mu, &(Set::mk ['m, String 'm] mod_reg))
+            typ = record_anonymous_types (mod_reg, &(a.typ), d.export_flag, anonymous_types, empty_mu, &(Set::mk mod_reg))
           });
           ai <- ai + 1;
         }
-        let new_ret = record_anonymous_types (mod_reg, &(m.ret_type), d.export_flag, anonymous_types, empty_mu, &(Set::mk ['m, String 'm] mod_reg));
+        let new_ret = record_anonymous_types (mod_reg, &(m.ret_type), d.export_flag, anonymous_types, empty_mu, &(Set::mk mod_reg));
         new_methods.push (struct {
           id = m.id,
           type_params = m.type_params,
@@ -562,10 +562,10 @@ fn rewrite_decl_for_anonym(
 }
 
 pub fn record_anonymous_types_from_module(mod_in: &IrTypedModule 'm) -> IrTypedModule 'm {
-  let anonymous_types = Map::mk ['m, String 'm, AnonymousType 'm] mod_reg;
-  let empty_mu = Map::mk ['m, String 'm, IrType 'm] mod_reg;
+  let anonymous_types = Map::mk mod_reg;
+  let empty_mu = Map::mk mod_reg;
 
-  let new_decls = Vec::mk ['m, IrDecl 'm] mod_reg;
+  let new_decls = Vec::mk mod_reg;
   let mod_decls = mod_in.decls;
   let dn = mod_decls.size ();
   let di = 0;
@@ -581,7 +581,7 @@ pub fn record_anonymous_types_from_module(mod_in: &IrTypedModule 'm) -> IrTypedM
   let fi = 0;
   for fi < fn_len {
     let f = mod_functions.get fi;
-    let new_args = Vec::mk ['m, FunctionArg 'm] mod_reg;
+    let new_args = Vec::mk mod_reg;
     let f_args = f.args;
     let an = f_args.size ();
     let ai = 0;
@@ -589,11 +589,11 @@ pub fn record_anonymous_types_from_module(mod_in: &IrTypedModule 'm) -> IrTypedM
       let a = f_args.get ai;
       new_args.push (struct {
         id = a.id,
-        typ = record_anonymous_types (mod_reg, &(a.typ), f.export_flag, &anonymous_types, &empty_mu, &(Set::mk ['m, String 'm] mod_reg))
+        typ = record_anonymous_types (mod_reg, &(a.typ), f.export_flag, &anonymous_types, &empty_mu, &(Set::mk mod_reg))
       });
       ai <- ai + 1;
     }
-    let new_ret = record_anonymous_types (mod_reg, &(f.ret_type), f.export_flag, &anonymous_types, &empty_mu, &(Set::mk ['m, String 'm] mod_reg));
+    let new_ret = record_anonymous_types (mod_reg, &(f.ret_type), f.export_flag, &anonymous_types, &empty_mu, &(Set::mk mod_reg));
     new_functions.push (struct {
       id = f.id,
       type_params = f.type_params,
@@ -618,7 +618,7 @@ pub fn record_anonymous_types_from_module(mod_in: &IrTypedModule 'm) -> IrTypedM
     let mi = 0;
     for mi < mn {
       let m = ti_methods.get mi;
-      let new_args = Vec::mk ['m, FunctionArg 'm] mod_reg;
+      let new_args = Vec::mk mod_reg;
       let m_args = m.args;
       let an = m_args.size ();
       let ai = 0;
@@ -626,11 +626,11 @@ pub fn record_anonymous_types_from_module(mod_in: &IrTypedModule 'm) -> IrTypedM
         let a = m_args.get ai;
         new_args.push (struct {
           id = a.id,
-          typ = record_anonymous_types (mod_reg, &(a.typ), m.export_flag, &anonymous_types, &empty_mu, &(Set::mk ['m, String 'm] mod_reg))
+          typ = record_anonymous_types (mod_reg, &(a.typ), m.export_flag, &anonymous_types, &empty_mu, &(Set::mk mod_reg))
         });
         ai <- ai + 1;
       }
-      let new_ret = record_anonymous_types (mod_reg, &(m.ret_type), m.export_flag, &anonymous_types, &empty_mu, &(Set::mk ['m, String 'm] mod_reg));
+      let new_ret = record_anonymous_types (mod_reg, &(m.ret_type), m.export_flag, &anonymous_types, &empty_mu, &(Set::mk mod_reg));
       new_methods.push (struct {
         id = m.id,
         type_params = m.type_params,

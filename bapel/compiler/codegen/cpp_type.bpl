@@ -135,20 +135,20 @@ fn try_print_generic_struct_in_list ['m: Region](
             match body.data {
               struct_t _ => {
                 let lvars = ad.typ.lambda_vars p.mod_reg;
-                let var_set = Set::mk ['m, String 'm] p.mod_reg;
+                let var_set = Set::mk p.mod_reg;
                 let vn = lvars.size ();
                 let vi = 0;
                 for vi < vn {
                   var_set.insert (lvars.get vi);
                   vi <- vi + 1;
                 }
-                let subs = Map::mk ['m, String 'm, IrType 'm] p.mod_reg;
+                let subs = Map::mk p.mod_reg;
                 if match_type (&body, typ, &var_set, &subs) && subs.size () == vn {
                   p.write "::";
                   let did = IrDecl::id (&d);
                   let cid = p.to_id (did.view ());
                   p.write (cid.view ());
-                  let raw_args = Vec::mk ['m, IrType 'm] p.mod_reg;
+                  let raw_args = Vec::mk p.mod_reg;
                   let j = 0;
                   for j < vn {
                     let v = lvars.get j;
@@ -203,7 +203,7 @@ fn filter_non_region_type_app_args ['m: Region](
     return *args;
   }
   let d = opt_d.get_value ();
-  let out = Vec::mk ['m, IrType 'm] p.mod_reg;
+  let out = Vec::mk p.mod_reg;
   match d.data {
     alias_decl ad => {
       let cur = ad.typ;
@@ -308,7 +308,7 @@ pub fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
       p.write_str (&s);
     },
     forall_t _ => {
-      let non_reg_vars = Vec::mk ['m, String 'm] p.mod_reg;
+      let non_reg_vars = Vec::mk p.mod_reg;
       let cur = *typ;
       for {
         match cur.data {
@@ -536,7 +536,7 @@ pub fn print_template_params ['m: Region](
   tvars: &Vec 'm (TypeParam 'm (IrType 'm)),
   is_definition: bool
 ) -> () {
-  let non_reg = Vec::mk ['m, TypeParam 'm (IrType 'm)] p.mod_reg;
+  let non_reg = Vec::mk p.mod_reg;
   let raw_n = tvars.size ();
   let ri = 0;
   for ri < raw_n {
@@ -559,7 +559,7 @@ pub fn print_template_params ['m: Region](
     i <- i + 1;
   }
 
-  let constraints = Vec::mk ['m, String 'm] p.mod_reg;
+  let constraints = Vec::mk p.mod_reg;
   let j = 0;
   for j < n {
     let tp = non_reg.get j;

@@ -49,7 +49,7 @@ fn is_mode_source(mode: &PrinterMode) -> bool {
 }
 
 fn non_region_lambda_vars ['m: Region](reg: RegionHandle 'm, typ: &IrType 'm) -> Vec 'm (String 'm) {
-  let out = Vec::mk ['m, String 'm] reg;
+  let out = Vec::mk reg;
   let cur = *typ;
   let running = true;
   for running {
@@ -369,7 +369,7 @@ pub fn print_type_def ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
       }
       let ns_res = open_namespace (p, ad.id.view ());
       let base_id = ns_res.1;
-      let empty_tvars = Vec::mk ['m, String 'm] p.mod_reg;
+      let empty_tvars = Vec::mk p.mod_reg;
       print_alias_decl (p, base_id, &(ad.typ), &empty_tvars);
       p.write ";\n";
       close_namespace (p, ns_res.0);
@@ -538,7 +538,7 @@ pub fn print_trait_impl ['m: Region](p: &CppPrinter 'm, ti: &IrTraitImpl 'm) -> 
   if is_mode_private (&m) && exported { return (); }
 
   let tps_raw = ti.type_params;
-  let tps = Vec::mk ['m, TypeParam 'm (IrType 'm)] p.mod_reg;
+  let tps = Vec::mk p.mod_reg;
   let raw_n = tps_raw.size ();
   let ri = 0;
   for ri < raw_n {

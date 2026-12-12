@@ -8,9 +8,9 @@ imports {
 }
 
 pub fn filter_exported_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> Vec 'm (IrDecl 'm) {
-  let out = Vec::mk ['m, IrDecl 'm] mod_reg;
+  let out = Vec::mk mod_reg;
   region tmp : Global {
-    let exported_types = Set::mk [tmp, String tmp] tmp;
+    let exported_types = Set::mk tmp;
     exported_types.insert (String::from_view (tmp, "Ptr"));
     exported_types.insert (String::from_view (tmp, "StringView"));
 
@@ -50,9 +50,9 @@ pub fn filter_exported_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 
 }
 
 pub fn clean_imports ['m: Region](mod_reg: RegionHandle 'm, imps: &Vec 'm IrImport) -> Vec 'm IrImport {
-  let out = Vec::mk ['m, IrImport] mod_reg;
+  let out = Vec::mk mod_reg;
   region tmp : Global {
-    let seen = Map::mk [tmp, stl::string, bool] tmp;
+    let seen = Map::mk tmp;
     let n = imps.size ();
     let i = 0;
     for i < n {
@@ -71,7 +71,7 @@ pub fn clean_imports ['m: Region](mod_reg: RegionHandle 'm, imps: &Vec 'm IrImpo
 }
 
 pub fn sort_resolved_imports ['m: Region](mod_reg: RegionHandle 'm, imps: &Vec 'm (IrResolvedImport 'm)) -> Vec 'm (IrResolvedImport 'm) {
-  let res = Vec::mk ['m, IrResolvedImport 'm] mod_reg;
+  let res = Vec::mk mod_reg;
   let n = imps.size ();
   let ci = 0;
   for ci < n {
@@ -99,7 +99,7 @@ pub fn sort_resolved_imports ['m: Region](mod_reg: RegionHandle 'm, imps: &Vec '
 }
 
 pub fn prepare_file_decls ['m: Region](mod_reg: RegionHandle 'm, f: &IrFile 'm) -> (Optional stl::string, IrFile 'm) {
-  let decls = Vec::mk ['m, IrDecl 'm] mod_reg;
+  let decls = Vec::mk mod_reg;
   let dn = f.decls.size ();
   let di = 0;
   for di < dn {
@@ -124,7 +124,7 @@ pub fn prepare_file_decls ['m: Region](mod_reg: RegionHandle 'm, f: &IrFile 'm) 
   out_f.file_imports <- cleaned_imps;
   out_f.decls <- fin_res.1;
   out_f.trait_impls <- synth_tis;
-  (Optional::none [stl::string] (), out_f)
+  (Optional::none (), out_f)
 }
 
 fn replace_all ['r: Region](reg: RegionHandle 'r, src: String 'r, from: StringView, to: StringView) -> String 'r {
@@ -155,7 +155,7 @@ pub fn normalize_annotation_decl(raw: &stl::string) -> Optional stl::string {
     first <- first + 1;
   }
   if first >= n {
-    return Optional::none [stl::string] ();
+    return Optional::none ();
   }
   region tmp : Global {
     let raw_s = String::from_view (tmp, raw.view ());
@@ -170,6 +170,6 @@ pub fn normalize_annotation_decl(raw: &stl::string) -> Optional stl::string {
     s <- replace_all [tmp] (tmp, s, "∗", "*");
     s <- replace_all [tmp] (tmp, s, ":: * -> * -> *", "['a, 'b]");
     s <- replace_all [tmp] (tmp, s, ":: * -> *", "['a]");
-    Optional::make_optional [stl::string] (stl::string::from_view (s.view ()))
+    Optional::make_optional (stl::string::from_view (s.view ()))
   }
 }

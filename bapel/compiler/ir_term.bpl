@@ -90,7 +90,7 @@ impl ['m: Region] IrTerm 'm {
   fn new_var(id: String 'm) -> IrTerm 'm {
     IrTerm::mk (
       variant { (IrTermData 'm (IrTerm 'm)) var_t = id },
-      Optional::none [IrType 'm] (),
+      Optional::none (),
       Pos::empty ()
     )
   }
@@ -98,7 +98,7 @@ impl ['m: Region] IrTerm 'm {
   fn new_const(lit: IrLiteral) -> IrTerm 'm {
     IrTerm::mk (
       variant { (IrTermData 'm (IrTerm 'm)) const_t = lit },
-      Optional::none [IrType 'm] (),
+      Optional::none (),
       Pos::empty ()
     )
   }
@@ -106,13 +106,13 @@ impl ['m: Region] IrTerm 'm {
   fn new_tuple(elems: Vec 'm (IrTerm 'm)) -> IrTerm 'm {
     IrTerm::mk (
       variant { (IrTermData 'm (IrTerm 'm)) tuple_t = elems },
-      Optional::none [IrType 'm] (),
+      Optional::none (),
       Pos::empty ()
     )
   }
 
   fn new_unit() -> IrTerm 'm {
-    IrTerm::new_tuple (Vec::empty ['m, IrTerm 'm] ())
+    IrTerm::new_tuple (Vec::empty ())
   }
 
   fn new_app_term(reg: RegionHandle 'm, fun: IrTerm 'm, arg: IrTerm 'm, typ: Optional (IrType 'm), pos: Pos) -> IrTerm 'm {
@@ -261,7 +261,7 @@ impl ['m: Region] IrTerm 'm {
         types.push at.arg;
         (res.0, types)
       },
-      _ => (*self, Vec::mk ['m, IrType 'm] reg)
+      _ => (*self, Vec::mk reg)
     }
   }
 
@@ -271,13 +271,13 @@ impl ['m: Region] IrTerm 'm {
         let app_t = IrTerm::app_types ['m] (at.fun.as_raw (), reg);
         (app_t.0, app_t.1, *(at.arg.as_raw ()))
       },
-      _ => (*self, Vec::empty ['m, IrType 'm] (), IrTerm::new_tuple (Vec::empty ['m, IrTerm 'm] ()))
+      _ => (*self, Vec::empty (), IrTerm::new_tuple (Vec::empty ()))
     }
   }
 
   fn to_function(self: &Self, reg: RegionHandle 'm) -> (Vec 'm (TypeParam 'm (IrType 'm)), Vec 'm (FunctionArg 'm), IrTerm 'm) {
-    let tvars = Vec::mk ['m, TypeParam 'm (IrType 'm)] reg;
-    let args = Vec::mk ['m, FunctionArg 'm] reg;
+    let tvars = Vec::mk reg;
+    let args = Vec::mk reg;
     let cur = *self;
     let peeling_t = true;
     for peeling_t {
@@ -872,9 +872,9 @@ fn sub_term_ptr ['m: Region](reg: RegionHandle 'm, p: &'m.MutPtr (IrTerm 'm), so
 pub fn ir_substitute_type_in_term ['m: Region](reg: RegionHandle 'm, term: &IrTerm 'm, source: &IrType 'm, target: &IrType 'm) -> IrTerm 'm {
   let new_typ = if term.typ.has_value () {
     let t = term.typ.get_value ();
-    Optional::make_optional [IrType 'm] (ir_substitute_type (reg, &t, source, target))
+    Optional::make_optional (ir_substitute_type (reg, &t, source, target))
   } else {
-    Optional::none [IrType 'm] ()
+    Optional::none ()
   };
   let new_data = match term.data {
     app_term at => variant {
@@ -896,7 +896,7 @@ pub fn ir_substitute_type_in_term ['m: Region](reg: RegionHandle 'm, term: &IrTe
       }
     },
     block terms => {
-      let out = Vec::mk ['m, IrTerm 'm] reg;
+      let out = Vec::mk reg;
       let n = terms.size ();
       let i = 0;
       for i < n {
@@ -926,9 +926,9 @@ pub fn ir_substitute_type_in_term ['m: Region](reg: RegionHandle 'm, term: &IrTe
     let_t lt => {
       let new_vt = if lt.var_type.has_value () {
         let vt = lt.var_type.get_value ();
-        Optional::make_optional [IrType 'm] (ir_substitute_type (reg, &vt, source, target))
+        Optional::make_optional (ir_substitute_type (reg, &vt, source, target))
       } else {
-        Optional::none [IrType 'm] ()
+        Optional::none ()
       };
       variant {
         (IrTermData 'm (IrTerm 'm)) let_t = struct {
@@ -939,7 +939,7 @@ pub fn ir_substitute_type_in_term ['m: Region](reg: RegionHandle 'm, term: &IrTe
       }
     },
     match_t m => {
-      let new_arms = Vec::mk ['m, MatchArm 'm (IrTerm 'm)] reg;
+      let new_arms = Vec::mk reg;
       let n = m.arms.size ();
       let i = 0;
       for i < n {
@@ -962,9 +962,9 @@ pub fn ir_substitute_type_in_term ['m: Region](reg: RegionHandle 'm, term: &IrTe
     projection p => {
       let new_rt = if p.reduced_type.has_value () {
         let rt = p.reduced_type.get_value ();
-        Optional::make_optional [IrType 'm] (ir_substitute_type (reg, &rt, source, target))
+        Optional::make_optional (ir_substitute_type (reg, &rt, source, target))
       } else {
-        Optional::none [IrType 'm] ()
+        Optional::none ()
       };
       variant {
         (IrTermData 'm (IrTerm 'm)) projection = struct {
@@ -991,7 +991,7 @@ pub fn ir_substitute_type_in_term ['m: Region](reg: RegionHandle 'm, term: &IrTe
       }
     },
     struct_t vals => {
-      let new_vals = Vec::mk ['m, LabelValue 'm (IrTerm 'm)] reg;
+      let new_vals = Vec::mk reg;
       let n = vals.size ();
       let i = 0;
       for i < n {
@@ -1005,7 +1005,7 @@ pub fn ir_substitute_type_in_term ['m: Region](reg: RegionHandle 'm, term: &IrTe
       variant { (IrTermData 'm (IrTerm 'm)) struct_t = new_vals }
     },
     tuple_t elems => {
-      let out = Vec::mk ['m, IrTerm 'm] reg;
+      let out = Vec::mk reg;
       let n = elems.size ();
       let i = 0;
       for i < n {
@@ -1016,7 +1016,7 @@ pub fn ir_substitute_type_in_term ['m: Region](reg: RegionHandle 'm, term: &IrTe
       variant { (IrTermData 'm (IrTerm 'm)) tuple_t = out }
     },
     type_abs ta => {
-      let new_bounds = Vec::mk ['m, IrType 'm] reg;
+      let new_bounds = Vec::mk reg;
       let n = ta.param.bounds.size ();
       let i = 0;
       for i < n {

@@ -37,7 +37,7 @@ impl CompModuleFinder {
 
   fn lookup_module_by_prefix(self: &Self, module_id: &ModuleID) -> Optional stl::string {
     let name = module_id.name;
-    let res = Optional::none [stl::string] ();
+    let res = Optional::none ();
     let dot = stl::string::from_view ".";
     let done = false;
     for !done {
