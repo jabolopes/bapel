@@ -15,38 +15,6 @@ imports {
 
 impls {
   "codegen.bpl"
-  "query.bpl"
-}
-
-type QueryIrDecl = struct {
-  id: stl::string,
-  is_export: bool,
-  decl_kind: stl::string
-}
-
-type QueryIrTraitImpl = struct {
-  trait_name: stl::string,
-  type_name: stl::string,
-  type_params: stl::vector stl::string,
-  methods: stl::vector stl::string
-}
-
-type QueryIrFunction = struct {
-  name: stl::string,
-  ret_type: stl::string,
-  params: stl::vector stl::string,
-  type_params: stl::vector stl::string,
-  body: stl::string,
-  is_export: bool
-}
-
-type QueryIrModule = struct {
-  module_id: stl::string,
-  import_modules: stl::vector stl::string,
-  impl_files: stl::vector stl::string,
-  decls: stl::vector QueryIrDecl,
-  functions: stl::vector QueryIrFunction,
-  trait_impls: stl::vector QueryIrTraitImpl
 }
 
 
@@ -201,17 +169,49 @@ fn buildModule ['s: Region](
      return 0
   }
   
-  let finder: ModuleFinder = mk_module_finder ();
-  let baseFile: stl::string = base_filename (&finder, moduleID);
+  let mid: ModuleID = struct { name = *moduleID, pos = Pos::empty () };
+  let baseFn = session.finder.base_source_filename (&mid);
+  let baseFile: stl::string = baseFn.value;
   if !fs::exists baseFile {
      core::print [stl::string] (("File not found: ".to_string).concat &baseFile);
      return 1
   }
   let baseFileDir: stl::string = fs::parent_path baseFile;
-  
-  let mod: QueryIrModule = query_typechecked_module (session, &baseFile);
-  let importsList: stl::vector stl::string = mod.import_modules;
-  let implsList: stl::vector stl::string = mod.impl_files;
+
+  let opts: TypecheckOptions = struct {
+    skip_default_context = false,
+    skip_term_typechecker = false,
+    skip_undefined_term_checks = false
+  };
+  let typed = match comp_typecheck_module_from_file (session, opts, baseFile.view ()) {
+    ok m => m,
+    err e => {
+      let msg = stl::string::from_view "Typecheck error in ";
+      msg.append (baseFile.view ());
+      msg.append ":\n";
+      msg.append (e.view ());
+      msg.append "\n";
+      core::eprint [stl::string] msg;
+      return 1;
+    }
+  };
+
+  let importsList: stl::vector stl::string = stl::vector::mk [stl::string] ();
+  let imn = typed.mod_imports.size ();
+  let imi = 0;
+  for imi < imn {
+    let imp = typed.mod_imports.get imi;
+    importsList.push_back imp.module_id.name;
+    imi <- imi + 1;
+  }
+  let implsList: stl::vector stl::string = stl::vector::mk [stl::string] ();
+  let inn = typed.mod_impls.size ();
+  let ini = 0;
+  for ini < inn {
+    let im = typed.mod_impls.get ini;
+    implsList.push_back im.relative_filename.value;
+    ini <- ini + 1;
+  }
   
   let deps: stl::vector stl::string = stl::vector::mk [stl::string] ();
   let err: i64 = buildImports (session, &importsList, builtModules, &deps, 0, targets);
@@ -231,7 +231,7 @@ fn buildModule ['s: Region](
      core::print [stl::string] (("Failed to create directory: ".to_string).concat &(fs::parent_path outHeader));
      return 1
   }
-  let ccRes: i64 = compile_module (session, baseFile, outPath);
+  let ccRes: i64 = compile_typed_module (session.reg, &typed, outPath);
    if ccRes != 0 {
       core::print [stl::string] (("Failed to compile: ".to_string).concat &baseFile);
       return ccRes
@@ -488,27 +488,24 @@ pub fn main(argc: args::Argc, argv: args::Argv) -> i32 {
         return 1
      }
      let input: stl::string = args.get 2;
-     if fs::exists input {
-        let res: SourceFileQuery = query_source_file &input;
-        print_query (&res.import_modules, &res.impl_files, &res.flag_files, &res.declarations, &res.trait_implementations, &res.functions);
-        return 0
+     let iv = input.view ();
+     let is_file = fs::exists input || iv.starts_with "./" || iv.ends_with ".bpl";
+     let rc: i32 = region qreg : Global {
+       if is_file {
+         match comp_query_source_file (qreg, iv) {
+           ok res => { print_query_result (&res); 0 },
+           err e => { core::eprint [stl::string] (stl::string::from_view (e.view ())); 1 }
+         }
+       } else {
+         let session = mk_session_querier qreg;
+         let mid: ModuleID = struct { name = input, pos = Pos::empty () };
+         match session.query_module (&mid) {
+           ok res => { print_query_result (&res); 0 },
+           err e => { core::eprint [stl::string] (stl::string::from_view (e.view ())); 1 }
+         }
+       }
      };
-     let dot_slash: stl::string = "./".to_string;
-     let dot_bpl: stl::string = ".bpl".to_string;
-     if stl::string::starts_with (&input, &dot_slash) {
-        let res: SourceFileQuery = query_source_file &input;
-        print_query (&res.import_modules, &res.impl_files, &res.flag_files, &res.declarations, &res.trait_implementations, &res.functions);
-        return 0
-     };
-     if stl::string::ends_with (&input, &dot_bpl) {
-        let res: SourceFileQuery = query_source_file &input;
-        print_query (&res.import_modules, &res.impl_files, &res.flag_files, &res.declarations, &res.trait_implementations, &res.functions);
-        return 0
-     };
-     let finder: ModuleFinder = mk_module_finder ();
-     let res: ModuleQuery = query_module (&finder, &input);
-     print_query (&res.import_modules, &res.impl_files, &res.flag_files, &res.declarations, &res.trait_implementations, &res.functions);
-     return 0
+     return rc
   }
   
   if command == "parse".to_string {
