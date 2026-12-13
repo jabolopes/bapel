@@ -35,17 +35,6 @@ pub fn reduce_whnf(ctx: &Context 'm 'r, typ: &IrType 'm) -> IrType 'm {
 
 }
 
-pub fn unfold_mu_type ['m: Region](mod_reg: RegionHandle 'm, typ: &IrType 'm) -> IrType 'm {
-  match typ.data {
-    mu_t m => {
-      let unfolded = IrType::substitute_var (m.body.as_raw (), mod_reg, m.var.view (), typ);
-      unfolded.pos <- typ.pos;
-      unfolded
-    },
-    _ => *typ
-  }
-}
-
 scope ['m: Region, 'r: Region] {
 fn predicate_impl(
   ctx: &Context 'm 'r,
@@ -155,6 +144,6 @@ pub fn predicate_type(ctx: &Context 'm 'r, typ: &IrType 'm) -> IrType 'm {
 pub fn reduce_and_predicate_type(ctx: &Context 'm 'r, typ: &IrType 'm) -> IrType 'm {
   let red = reduce_whnf (ctx, typ);
   let pred = predicate_type (ctx, &red);
-  unfold_mu_type (ctx.mod_reg, &pred)
+  pred.unfold_mu ctx.mod_reg
 }
 }

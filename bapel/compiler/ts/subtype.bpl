@@ -9,26 +9,6 @@ imports {
 
 
 scope ['m: Region, 'r: Region] {
-pub fn lookup_mu_alias_name(ctx: &Context 'm 'r, mu_type: &IrType 'm) -> Optional (String 'm) {
-  match mu_type.data {
-    mu_t _ => {
-      let mu_v = ctx.mu_aliases;
-      let empty_vars = Set::mk ctx.reg;
-      let idx = mu_v.size () - 1;
-      for idx >= 0 {
-        let ad = mu_v.get idx;
-        let empty_subs = Map::mk ctx.reg;
-        if ts_match_type ['m, 'r] (ctx.mod_reg, &(ad.typ), mu_type, &empty_vars, &empty_subs) {
-          return Optional::make_optional ad.name;
-        }
-        idx <- idx - 1;
-      }
-      Optional::none ()
-    },
-    _ => Optional::none ()
-  }
-}
-
 pub fn satisfies_bound(ctx: &Context 'm 'r, self_type: &IrType 'm, bound: &IrType 'm) -> Optional (String 'r) {
   match self_type.data {
     var_t v => {
@@ -58,7 +38,7 @@ pub fn satisfies_bound(ctx: &Context 'm 'r, self_type: &IrType 'm, bound: &IrTyp
     return Optional::none ();
   }
 
-  let opt_alias = lookup_mu_alias_name (ctx, self_type);
+  let opt_alias = ctx.lookup_mu_alias_name self_type;
   if opt_alias.has_value () {
     let alias_type = IrType::new_name (opt_alias.get_value ());
     let opt_impl2 = ctx.lookup_trait_impl (bound, &alias_type);
@@ -198,7 +178,7 @@ fn subtype_check_impl(
         },
         _ => {
           assumed.push (struct { left = left, right = right });
-          let unfolded = unfold_mu_type (ctx.mod_reg, &left);
+          let unfolded = left.unfold_mu ctx.mod_reg;
           let r = subtype_check_impl (ctx, &unfolded, &right, assumed);
           assumed.pop_back ();
           return r;
@@ -211,7 +191,7 @@ fn subtype_check_impl(
   match right.data {
     mu_t _ => {
       assumed.push (struct { left = left, right = right });
-      let unfolded = unfold_mu_type (ctx.mod_reg, &right);
+      let unfolded = right.unfold_mu ctx.mod_reg;
       let r = subtype_check_impl (ctx, &left, &unfolded, assumed);
       assumed.pop_back ();
       return r;

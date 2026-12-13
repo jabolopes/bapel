@@ -20,6 +20,38 @@ type SymbolStatus ['m: Region] = struct {
   defined: bool
 }
 
+fn operator_type ['m: Region](mod_reg: RegionHandle 'm, op: StringView) -> IrType 'm {
+  let bool_t = IrType::new_name (String::from_view (mod_reg, "bool"));
+  let a_var = IrType::new_var (String::from_view (mod_reg, "a"));
+  let tp_a: TypeParam 'm (IrType 'm) = struct {
+    var = String::from_view (mod_reg, "a"),
+    kind = IrKind::new_type (),
+    bounds = Vec::mk mod_reg
+  };
+  if op == "||" || op == "&&" {
+    let args = Vec::mk mod_reg;
+    args.push bool_t;
+    args.push bool_t;
+    return IrType::new_fun (mod_reg, IrType::new_tuple args, bool_t);
+  }
+  if op == "!" {
+    return IrType::new_fun (mod_reg, bool_t, bool_t);
+  }
+  if op == "!=" || op == "==" || op == ">" || op == ">=" || op == "<" || op == "<=" {
+    let args = Vec::mk mod_reg;
+    args.push a_var;
+    args.push a_var;
+    return IrType::new_forall (mod_reg, tp_a, IrType::new_fun (mod_reg, IrType::new_tuple args, bool_t));
+  }
+  if op == "+" || op == "-" || op == "*" || op == "/" {
+    let args = Vec::mk mod_reg;
+    args.push a_var;
+    args.push a_var;
+    return IrType::new_forall (mod_reg, tp_a, IrType::new_fun (mod_reg, IrType::new_tuple args, a_var));
+  }
+  IrType::new_unit ()
+}
+
 scope ['m: Region, 'r: Region] {
 pub fn new_default_context(mod_reg: RegionHandle 'm, reg: RegionHandle 'r) -> Context 'm 'r {
   let ctx = Context::empty ['m, 'r] (mod_reg, reg);
@@ -454,7 +486,7 @@ pub fn typecheck_module ['m: Region](
         oi <- oi + 1;
       }
 
-      let fin_res = finalize_decls (mod_reg, &file_import_decls);
+      let fin_res = comp_finalize_decls (mod_reg, &file_import_decls);
       if fin_res.0.has_value () {
         err <- fin_res.0;
       } else {
@@ -646,7 +678,7 @@ pub fn typecheck_module ['m: Region](
 
   // Step 6: Clean & sort declarations into IrTypedModule 'm.
   let cleaned_ffi = clean_decls (mod_reg, &out_ffi_decls);
-  let fin_decls = finalize_decls (mod_reg, &out_decls);
+  let fin_decls = comp_finalize_decls (mod_reg, &out_decls);
   if fin_decls.0.has_value () {
     return (fin_decls.0, empty_typed);
   }

@@ -7,11 +7,6 @@ imports {
   bapel.compiler.ir
 }
 
-pub type AnonymousType ['m: Region] = struct {
-  name_type: IrType 'm,
-  alias_decl: IrDecl 'm
-}
-
 pub fn rfind_colon_colon(s: StringView) -> i64 {
   let n = s.size ();
   let i = n - 2;
@@ -24,7 +19,7 @@ pub fn rfind_colon_colon(s: StringView) -> i64 {
   0 - 1
 }
 
-pub fn to_header_path ['m: Region](reg: RegionHandle 'm, module_id: &ModuleID) -> String 'm {
+fn to_header_path ['m: Region](reg: RegionHandle 'm, module_id: &ModuleID) -> String 'm {
   let out = StringBuilder::mk reg;
   let sv = module_id.name.view ();
   let n = sv.size ();
@@ -60,7 +55,7 @@ pub fn inherent_cpp_name ['m: Region](reg: RegionHandle 'm, bapel_name: StringVi
   res.freeze ()
 }
 
-pub fn trait_cpp_name ['m: Region](reg: RegionHandle 'm, bapel_name: StringView) -> String 'm {
+fn trait_cpp_name ['m: Region](reg: RegionHandle 'm, bapel_name: StringView) -> String 'm {
   let pos = rfind_colon_colon bapel_name;
   let res = StringBuilder::mk reg;
   if pos < 0 {
@@ -76,7 +71,7 @@ pub fn trait_cpp_name ['m: Region](reg: RegionHandle 'm, bapel_name: StringView)
   res.freeze ()
 }
 
-pub fn is_operator(v: StringView) -> bool {
+fn is_operator(v: StringView) -> bool {
   if v == "+" { return true; }
   if v == "-" { return true; }
   if v == "*" { return true; }
@@ -100,7 +95,7 @@ pub fn is_operator(v: StringView) -> bool {
   false
 }
 
-pub fn is_cpp_statement ['m: Region](term: &IrTerm 'm) -> bool {
+fn is_cpp_statement ['m: Region](term: &IrTerm 'm) -> bool {
   match term.data {
     assign _ => true,
     block _ => true,

@@ -71,6 +71,31 @@ impl Pos {
     s.append " */";
     s
   }
+
+  fn to_error_string ['r: Region](p: &Self, reg: RegionHandle 'r) -> String 'r {
+    if p.filename.empty () {
+      return String::from_view (reg, "");
+    }
+    let s = StringBuilder::mk reg;
+    s.append "in \"";
+    s.append (p.filename.view ());
+    s.append "\" in ";
+    if p.begin_line == p.end_line {
+      s.append "line ";
+      let ls = i64_to_string p.begin_line;
+      s.append (ls.view ());
+      ()
+    } else {
+      s.append "lines ";
+      let sl = i64_to_string p.begin_line;
+      s.append (sl.view ());
+      s.append "-";
+      let el = i64_to_string p.end_line;
+      s.append (el.view ());
+      ()
+    }
+    s.freeze ()
+  }
 }
 
 pub type ModuleID = struct {
@@ -127,16 +152,6 @@ impl Filename {
     s.append "\"";
     s
   }
-}
-
-pub type IrImport = struct {
-  module_id: ModuleID,
-  pos: Pos
-}
-
-pub type IrImpl = struct {
-  relative_filename: Filename,
-  pos: Pos
 }
 
 pub type FloatLit = struct {

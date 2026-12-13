@@ -309,7 +309,7 @@ fn hoist_stmt(term: &IrTerm 'm, counter: &i64) -> IrTerm 'm {
   }
 }
 
-pub fn hoist_function_body(body: &IrTerm 'm) -> IrTerm 'm {
+fn hoist_function_body(body: &IrTerm 'm) -> IrTerm 'm {
   let counter = 0;
   hoist_stmt (mod_reg, body, &counter)
 }

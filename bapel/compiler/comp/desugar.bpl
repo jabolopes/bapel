@@ -54,12 +54,12 @@ fn sub_args ['m: Region](mod_reg: RegionHandle 'm,
   out
 }
 
-pub fn comp_substitute_self_in_function ['m: Region](mod_reg: RegionHandle 'm, fn_: &IrFunction 'm, self_type: &IrType 'm) -> IrFunction 'm {
+fn comp_substitute_self_in_function ['m: Region](mod_reg: RegionHandle 'm, fn_: &IrFunction 'm, self_type: &IrType 'm) -> IrFunction 'm {
   let self_name = IrType::new_name (String::from_view (mod_reg, "Self"));
   let new_tps = sub_type_params (mod_reg, &fn_.type_params, &self_name, self_type);
   let new_args = sub_args (mod_reg, &fn_.args, &self_name, self_type);
   let new_ret = ir_substitute_type (mod_reg, &fn_.ret_type, &self_name, self_type);
-  let new_body = ir_substitute_type_in_term (mod_reg, &fn_.body, &self_name, self_type);
+  let new_body = fn_.body.substitute_type (mod_reg, &self_name, self_type);
   struct {
     id = fn_.id,
     type_params = new_tps,
@@ -71,7 +71,7 @@ pub fn comp_substitute_self_in_function ['m: Region](mod_reg: RegionHandle 'm, f
   }
 }
 
-pub fn comp_desugar_trait_decl ['m: Region](mod_reg: RegionHandle 'm, d: &IrDecl 'm) -> IrDecl 'm {
+fn comp_desugar_trait_decl ['m: Region](mod_reg: RegionHandle 'm, d: &IrDecl 'm) -> IrDecl 'm {
   match d.data {
     trait_decl td => {
       let self_name = IrType::new_name (String::from_view (mod_reg, "Self"));
@@ -132,7 +132,7 @@ fn has_sig_name ['m: Region](methods: &Vec 'm (IrSignature 'm), name: &String 'm
   false
 }
 
-pub fn comp_synthesize_variant_constructors ['m: Region](mod_reg: RegionHandle 'm, 
+fn comp_synthesize_variant_constructors ['m: Region](mod_reg: RegionHandle 'm, 
   decls: &Vec 'm (IrDecl 'm),
   trait_impls: &Vec 'm (IrTraitImpl 'm)
 ) -> Vec 'm (IrTraitImpl 'm) {
@@ -278,7 +278,7 @@ pub fn comp_synthesize_variant_constructors ['m: Region](mod_reg: RegionHandle '
   out_tis
 }
 
-pub fn comp_synthesize_query_variant_constructors ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> Vec 'm (IrDecl 'm) {
+fn comp_synthesize_query_variant_constructors ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> Vec 'm (IrDecl 'm) {
   let out_decls = Vec::mk mod_reg;
   let init_n = decls.size ();
   let init_i = 0;

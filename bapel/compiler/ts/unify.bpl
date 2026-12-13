@@ -351,7 +351,7 @@ fn unify_impl(
       },
       _ => {
         assumed.push (struct { left = *left, right = *right });
-        let unfolded = unfold_mu_type (ctx.mod_reg, left);
+        let unfolded = left.unfold_mu ctx.mod_reg;
         let r = unify_impl (ctx, state, &unfolded, right, assumed);
         assumed.pop_back ();
         return r;
@@ -364,7 +364,7 @@ fn unify_impl(
   match right.data {
     mu_t _ => {
       assumed.push (struct { left = *left, right = *right });
-      let unfolded = unfold_mu_type (ctx.mod_reg, right);
+      let unfolded = right.unfold_mu ctx.mod_reg;
       let r = unify_impl (ctx, state, left, &unfolded, assumed);
       assumed.pop_back ();
       return r;

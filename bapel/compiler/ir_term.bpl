@@ -253,6 +253,60 @@ impl ['m: Region] IrTerm 'm {
     )
   }
 
+  fn new_loop(reg: RegionHandle 'm, body: IrTerm 'm, typ: Optional (IrType 'm), pos: Pos) -> IrTerm 'm {
+    struct {
+      data = variant {
+        (IrTermData 'm (IrTerm 'm)) loop_t = reg.alloc body
+      },
+      typ = typ,
+      pos = pos
+    }
+  }
+
+  fn new_region(reg: RegionHandle 'm, name: String 'm, parent: String 'm, body: IrTerm 'm, typ: Optional (IrType 'm), pos: Pos) -> IrTerm 'm {
+    struct {
+      data = variant {
+        (IrTermData 'm (IrTerm 'm)) region_t = struct {
+          name = name,
+          parent = parent,
+          body = reg.alloc body
+        }
+      },
+      typ = typ,
+      pos = pos
+    }
+  }
+
+  fn new_break(typ: Optional (IrType 'm), pos: Pos) -> IrTerm 'm {
+    struct {
+      data = variant {
+        (IrTermData 'm (IrTerm 'm)) break_t = ()
+      },
+      typ = typ,
+      pos = pos
+    }
+  }
+
+  fn new_continue(typ: Optional (IrType 'm), pos: Pos) -> IrTerm 'm {
+    struct {
+      data = variant {
+        (IrTermData 'm (IrTerm 'm)) continue_t = ()
+      },
+      typ = typ,
+      pos = pos
+    }
+  }
+
+  fn new_try(reg: RegionHandle 'm, expr: IrTerm 'm, typ: Optional (IrType 'm), pos: Pos) -> IrTerm 'm {
+    struct {
+      data = variant {
+        (IrTermData 'm (IrTerm 'm)) try_t = reg.alloc expr
+      },
+      typ = typ,
+      pos = pos
+    }
+  }
+
   fn app_types(self: &Self, reg: RegionHandle 'm) -> (IrTerm 'm, Vec 'm (IrType 'm)) {
     match self.data {
       app_type at => {
@@ -481,60 +535,6 @@ impl ['m: Region] IrTerm 'm {
       let sb = StringBuilder::mk tmp;
       self.write_compact &sb;
       sb.to_string ()
-    }
-  }
-
-  fn new_loop(reg: RegionHandle 'm, body: IrTerm 'm, typ: Optional (IrType 'm), pos: Pos) -> IrTerm 'm {
-    struct {
-      data = variant {
-        (IrTermData 'm (IrTerm 'm)) loop_t = reg.alloc body
-      },
-      typ = typ,
-      pos = pos
-    }
-  }
-
-  fn new_region(reg: RegionHandle 'm, name: String 'm, parent: String 'm, body: IrTerm 'm, typ: Optional (IrType 'm), pos: Pos) -> IrTerm 'm {
-    struct {
-      data = variant {
-        (IrTermData 'm (IrTerm 'm)) region_t = struct {
-          name = name,
-          parent = parent,
-          body = reg.alloc body
-        }
-      },
-      typ = typ,
-      pos = pos
-    }
-  }
-
-  fn new_break(typ: Optional (IrType 'm), pos: Pos) -> IrTerm 'm {
-    struct {
-      data = variant {
-        (IrTermData 'm (IrTerm 'm)) break_t = ()
-      },
-      typ = typ,
-      pos = pos
-    }
-  }
-
-  fn new_continue(typ: Optional (IrType 'm), pos: Pos) -> IrTerm 'm {
-    struct {
-      data = variant {
-        (IrTermData 'm (IrTerm 'm)) continue_t = ()
-      },
-      typ = typ,
-      pos = pos
-    }
-  }
-
-  fn new_try(reg: RegionHandle 'm, expr: IrTerm 'm, typ: Optional (IrType 'm), pos: Pos) -> IrTerm 'm {
-    struct {
-      data = variant {
-        (IrTermData 'm (IrTerm 'm)) try_t = reg.alloc expr
-      },
-      typ = typ,
-      pos = pos
     }
   }
 
@@ -859,6 +859,25 @@ impl ['m: Region] IrTerm 'm {
   }
   ()
 }
+
+  fn substitute_type(self: &Self, reg: RegionHandle 'm, source: &IrType 'm, target: &IrType 'm) -> IrTerm 'm {
+    ir_substitute_type_in_term (reg, self, source, target)
+  }
+
+  fn collect_last_terms ['r: Region](self: &Self, out: &Vec 'r (IrTerm 'm)) -> () {
+    match self.data {
+      block terms => {
+        let n = terms.size ();
+        if n > 0 {
+          let last: IrTerm 'm = terms.get (n - 1);
+          last.collect_last_terms out;
+        }
+      },
+      _ => {
+        out.push (*self); ()
+      }
+    }
+  }
 }
 
 fn sub_term_ptr ['m: Region](reg: RegionHandle 'm, p: &'m.MutPtr (IrTerm 'm), source: &IrType 'm, target: &IrType 'm) -> 'm.MutPtr (IrTerm 'm) {

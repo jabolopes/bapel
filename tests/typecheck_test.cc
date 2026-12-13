@@ -133,7 +133,7 @@ TEST(TypecheckTest, MultiFileModule) {
     std::string err;
     bool ok = comp::typecheck_module_from_file(querier, options, "bapel/compiler/ir.bpl", mod, err);
     ASSERT_TRUE(ok);
-    ASSERT_EQ(mod.mod_impls.size(), static_cast<size_t>(5));
+    ASSERT_EQ(mod.mod_impls.size(), static_cast<size_t>(6));
   }
 
   // 4. Imported ImplDecl export filtering: pub type impls are exported (signatures only),

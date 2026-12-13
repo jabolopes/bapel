@@ -30,7 +30,7 @@ pub fn is_type_decl ['m: Region](d: &IrDecl 'm) -> bool {
 }
 
 pub fn hash_type ['m: Region](typ: &IrType 'm) -> stl::string {
-  let s = ir_type_to_string typ;
+  let s = typ.to_string ();
   fnv1a_hash_str (s.view ())
 }
 

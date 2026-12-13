@@ -36,7 +36,7 @@ pub fn ts_match_type ['m: Region, 'r: Region](
     },
     mu_t pm => match target.data {
       mu_t tm => {
-        if !ir_kind_equals (&(pm.kind), &(tm.kind)) { return false; }
+        if !pm.kind.equals (&(tm.kind)) { return false; }
         let mu_name = stl::string::from_view "__mu";
         let mu_var = IrType::new_var (String::from_view (mod_reg, "__mu"));
         let p_body = IrType::substitute_var (pm.body.as_raw (), mod_reg, pm.var.view (), &mu_var);
@@ -204,6 +204,26 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
   fn lookup_alias(self: &Self, name: &String 'm) -> Optional (AliasBindData 'm) {
     let m = self.aliases;
     m.get name
+  }
+
+  fn lookup_mu_alias_name(self: &Self, mu_type: &IrType 'm) -> Optional (String 'm) {
+    match mu_type.data {
+      mu_t _ => {
+        let mu_v = self.mu_aliases;
+        let empty_vars = Set::mk self.reg;
+        let idx = mu_v.size () - 1;
+        for idx >= 0 {
+          let ad = mu_v.get idx;
+          let empty_subs = Map::mk self.reg;
+          if ts_match_type ['m, 'r] (self.mod_reg, &(ad.typ), mu_type, &empty_vars, &empty_subs) {
+            return Optional::make_optional ad.name;
+          }
+          idx <- idx - 1;
+        }
+        Optional::none ()
+      },
+      _ => Optional::none ()
+    }
   }
 
   fn contains_alias(self: &Self, name: &String 'm) -> bool {
@@ -592,7 +612,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
       if !is_ptr { peeling <- false; }
     }
 
-    let opt_mu = lookup_mu_alias_name (self, &value_type);
+    let opt_mu = self.lookup_mu_alias_name (&value_type);
     if opt_mu.has_value () {
       value_type <- IrType::new_name (opt_mu.get_value ());
     }

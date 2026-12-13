@@ -8,98 +8,6 @@ imports {
   bapel.compiler.parser
 }
 
-pub type CompQuerier ['s: Region] = struct {
-  reg: RegionHandle 's,
-  finder: CompModuleFinder,
-  cache: Map 's (String 's) (CompSourceFileQuery 's)
-}
-
-impl ['s: Region] CompQuerier 's {
-  fn mk(reg: RegionHandle 's, finder: CompModuleFinder) -> CompQuerier 's {
-    let q: CompQuerier 's = struct {
-      reg = reg,
-      finder = finder,
-      cache = Map::mk ['s, String 's, CompSourceFileQuery 's] reg
-    };
-    q
-  }
-
-  fn register_module(self: &Self, name: StringView, query: CompSourceFileQuery 's) -> () {
-    let k = String::from_view (self.reg, name);
-    self.cache.insert (k, query);
-    ()
-  }
-
-  fn query_module(self: &Self, module_id: &ModuleID) -> Result (CompSourceFileQuery 's) (String 's) {
-    let key = String::from_view (self.reg, module_id.name.view ());
-    let opt = self.cache.get (&key);
-    if opt.has_value () {
-      return Result::ok (opt.get_value ());
-    }
-
-    let base_fn = self.finder.base_source_filename module_id;
-    if base_fn.value.empty () {
-      let sb = StringBuilder::mk self.reg;
-      sb.append "could not find module ";
-      sb.append (module_id.name.view ());
-      return Result::err (sb.freeze ());
-    }
-
-    let base_q = (comp_query_source_file (self.reg, base_fn.value.view ()))?;
-    let all_decls = Vec::mk ['s, IrDecl 's] self.reg;
-    let bn = base_q.decls.size ();
-    let bi = 0;
-    for bi < bn {
-      let d = base_q.decls.get bi;
-      d.pos.filename <- module_id.name;
-      all_decls.push d;
-      bi <- bi + 1;
-    }
-
-    let in_n = base_q.file_impls.size ();
-    let ii = 0;
-    for ii < in_n {
-      let rel = base_q.file_impls.get ii;
-      let impl_fn = self.finder.impl_source_filename (&base_fn, &rel);
-      match comp_query_source_file (self.reg, impl_fn.value.view ()) {
-        ok iq => {
-          let idn = iq.decls.size ();
-          let idi = 0;
-          for idi < idn {
-            let d = iq.decls.get idi;
-            d.pos.filename <- module_id.name;
-            all_decls.push d;
-            idi <- idi + 1;
-          }
-        },
-        err _ => ()
-      }
-      ii <- ii + 1;
-    }
-
-    let out: CompSourceFileQuery 's = struct {
-      file_imports = base_q.file_imports,
-      file_impls = base_q.file_impls,
-      file_flags = base_q.file_flags,
-      decls = all_decls
-    };
-    self.cache.insert (key, out);
-    Result::ok out
-  }
-
-  fn query_module_exports(self: &Self, module_id: &ModuleID) -> Result (CompSourceFileQuery 's) (String 's) {
-    let q = (self.query_module module_id)?;
-    let exp_decls = filter_exported_decls (self.reg, &(q.decls));
-    let out: CompSourceFileQuery 's = struct {
-      file_imports = q.file_imports,
-      file_impls = q.file_impls,
-      file_flags = q.file_flags,
-      decls = exp_decls
-    };
-    Result::ok out
-  }
-}
-
 fn resolve_module_import_rec ['s: Region, 'r: Region](
   q: &CompQuerier 's,
   module_id: &ModuleID,
@@ -151,7 +59,7 @@ fn resolve_module_import_rec ['s: Region, 'r: Region](
   Result::ok ()
 }
 
-pub fn comp_resolve_module ['s: Region](
+fn comp_resolve_module ['s: Region](
   q: &CompQuerier 's,
   mod_in: &IrModule 's
 ) -> Result (IrModule 's) (String 's) {

@@ -22,7 +22,7 @@ pub fn infer_kind(ctx: &Context 'm 'r, typ: &IrType 'm) -> (Optional (IrKind 'm)
       match fk {
         arrow_kind arr => {
           let lk: IrKind 'm = arr.left.get ();
-          if !ir_kind_equals (&lk, &ak) {
+          if !lk.equals &ak {
             let err = StringBuilder::mk ctx.reg;
             err.append "expected argument in type application (";
             ak.write_bpl &err;

@@ -7,7 +7,7 @@ imports {
   bapel.compiler.ir
 }
 
-pub fn match_type ['m: Region](
+fn match_type ['m: Region](
   pat: &IrType 'm,
   target: &IrType 'm,
   vars: &Set 'm (String 'm),
@@ -250,7 +250,7 @@ fn filter_non_region_type_app_args ['m: Region](
   }
 }
 
-pub fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
+fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
   if p.auto_type {
     p.write "auto";
     return ();
@@ -304,7 +304,7 @@ pub fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
       p.write ">";
     },
     exist_var_t _ => {
-      let s = ir_type_to_string typ;
+      let s = typ.to_string ();
       p.write_str (&s);
     },
     forall_t _ => {
@@ -505,7 +505,7 @@ pub fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
   ()
 }
 
-pub fn sfinae_constraint ['m: Region](p: &CppPrinter 'm, vk_var: String 'm, bound: &IrType 'm) -> String 'm {
+fn sfinae_constraint ['m: Region](p: &CppPrinter 'm, vk_var: String 'm, bound: &IrType 'm) -> String 'm {
   let trait_name = bound.base_name ();
   let args = bound.app_args p.mod_reg;
   let tname = trait_cpp_name (p.mod_reg, trait_name);
@@ -531,7 +531,7 @@ pub fn sfinae_constraint ['m: Region](p: &CppPrinter 'm, vk_var: String 'm, boun
   out.freeze ()
 }
 
-pub fn print_template_params ['m: Region](
+fn print_template_params ['m: Region](
   p: &CppPrinter 'm,
   tvars: &Vec 'm (TypeParam 'm (IrType 'm)),
   is_definition: bool

@@ -8,7 +8,7 @@ imports {
   bapel.compiler.ts
 }
 
-pub fn clean_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> Vec 'm (IrDecl 'm) {
+fn clean_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> Vec 'm (IrDecl 'm) {
   let out = Vec::mk mod_reg;
   region tmp : Global {
     let seen = Map::mk tmp;
@@ -29,32 +29,7 @@ pub fn clean_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl
   out
 }
 
-fn trait_impl_key ['m: Region, 'r: Region](reg: RegionHandle 'r, ti: &IrTraitImpl 'm) -> String 'r {
-  let sb = StringBuilder::mk reg;
-  match ti.case_val {
-    inherent_impl _ => {
-      sb.append "inherent:";
-      ir_type_write ['m, 'r] (&sb, &ti.type_name);
-    },
-    trait_impl _ => {
-      sb.append "trait:";
-      ir_type_write ['m, 'r] (&sb, &ti.trait_type);
-      sb.append ":";
-      ir_type_write ['m, 'r] (&sb, &ti.type_name);
-    }
-  }
-  let n = ti.methods.size ();
-  let i = 0;
-  for i < n {
-    let m = ti.methods.get i;
-    sb.append ":";
-    sb.append (m.id.view ());
-    i <- i + 1;
-  }
-  sb.freeze ()
-}
-
-pub fn clean_trait_impls ['m: Region](mod_reg: RegionHandle 'm, tis: &Vec 'm (IrTraitImpl 'm)) -> Vec 'm (IrTraitImpl 'm) {
+fn clean_trait_impls ['m: Region](mod_reg: RegionHandle 'm, tis: &Vec 'm (IrTraitImpl 'm)) -> Vec 'm (IrTraitImpl 'm) {
   let out = Vec::mk mod_reg;
   region tmp : Global {
     let seen = Set::mk tmp;
@@ -62,7 +37,7 @@ pub fn clean_trait_impls ['m: Region](mod_reg: RegionHandle 'm, tis: &Vec 'm (Ir
     let i = 0;
     for i < n {
       let ti = tis.get i;
-      let key = trait_impl_key ['m, tmp] (tmp, &ti);
+      let key = ti.key tmp;
       if !(seen.contains &key) {
         seen.insert key;
         out.push ti;
@@ -73,52 +48,6 @@ pub fn clean_trait_impls ['m: Region](mod_reg: RegionHandle 'm, tis: &Vec 'm (Ir
     ()
   };
   out
-}
-
-fn collect_name_types ['m: Region, 'r: Region](t: &IrType 'm, out: &Set 'r (String 'm)) -> () {
-  match t.data {
-    name_t name => { out.insert name; () },
-    app_t a => {
-      collect_name_types ['m, 'r] (a.fun.as_raw (), out);
-      collect_name_types ['m, 'r] (a.arg.as_raw (), out);
-    },
-    fun_t f => {
-      collect_name_types ['m, 'r] (f.arg.as_raw (), out);
-      collect_name_types ['m, 'r] (f.ret.as_raw (), out);
-    },
-    forall_t fa => { collect_name_types ['m, 'r] (fa.body.as_raw (), out); },
-    lambda_t l => { collect_name_types ['m, 'r] (l.body.as_raw (), out); },
-    mu_t m => { collect_name_types ['m, 'r] (m.body.as_raw (), out); },
-    struct_t fields => {
-      let n = fields.size ();
-      let i = 0;
-      for i < n {
-        let f = fields.get i;
-        collect_name_types ['m, 'r] (f.typ.as_raw (), out);
-        i <- i + 1;
-      }
-    },
-    tuple_t elems => {
-      let n = elems.size ();
-      let i = 0;
-      for i < n {
-        let e = elems.get i;
-        collect_name_types ['m, 'r] (&e, out);
-        i <- i + 1;
-      }
-    },
-    variant_t tags => {
-      let n = tags.size ();
-      let i = 0;
-      for i < n {
-        let tag = tags.get i;
-        collect_name_types ['m, 'r] (tag.typ.as_raw (), out);
-        i <- i + 1;
-      }
-    },
-    array_t arr => { collect_name_types ['m, 'r] (arr.elem.as_raw (), out); },
-    _ => ()
-  }
 }
 
 fn sort_decls_by_id ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> Vec 'm (IrDecl 'm) {
@@ -180,7 +109,7 @@ fn topo_sort_alias_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (
     match d.data {
       alias_decl a => {
         let names = Set::mk tmp;
-        collect_name_types ['m, tmp] (&(a.typ), &names);
+        a.typ.get_free_names &names;
         let keys = names.values ();
         let kn = keys.size ();
         let ki = 0;
@@ -282,50 +211,14 @@ fn topo_sort_decls_res ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (Ir
   Result::ok out
 }
 
-pub fn comp_topo_sort_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> (Optional stl::string, Vec 'm (IrDecl 'm)) {
+fn comp_topo_sort_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> (Optional stl::string, Vec 'm (IrDecl 'm)) {
   match topo_sort_decls_res (mod_reg, decls) {
     ok sorted => (Optional::none (), sorted),
     err msg => (Optional::make_optional msg, Vec::mk mod_reg)
   }
 }
 
-fn finalize_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> (Optional stl::string, Vec 'm (IrDecl 'm)) {
+fn comp_finalize_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> (Optional stl::string, Vec 'm (IrDecl 'm)) {
   let cleaned = clean_decls (mod_reg, decls);
   comp_topo_sort_decls (mod_reg, &cleaned)
-}
-
-pub fn comp_finalize_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> (Optional stl::string, Vec 'm (IrDecl 'm)) {
-  finalize_decls (mod_reg, decls)
-}
-
-pub fn operator_type ['m: Region](mod_reg: RegionHandle 'm, op: StringView) -> IrType 'm {
-  let bool_t = IrType::new_name (String::from_view (mod_reg, "bool"));
-  let a_var = IrType::new_var (String::from_view (mod_reg, "a"));
-  let tp_a: TypeParam 'm (IrType 'm) = struct {
-    var = String::from_view (mod_reg, "a"),
-    kind = IrKind::new_type (),
-    bounds = Vec::mk mod_reg
-  };
-  if op == "||" || op == "&&" {
-    let args = Vec::mk mod_reg;
-    args.push bool_t;
-    args.push bool_t;
-    return IrType::new_fun (mod_reg, IrType::new_tuple args, bool_t);
-  }
-  if op == "!" {
-    return IrType::new_fun (mod_reg, bool_t, bool_t);
-  }
-  if op == "!=" || op == "==" || op == ">" || op == ">=" || op == "<" || op == "<=" {
-    let args = Vec::mk mod_reg;
-    args.push a_var;
-    args.push a_var;
-    return IrType::new_forall (mod_reg, tp_a, IrType::new_fun (mod_reg, IrType::new_tuple args, bool_t));
-  }
-  if op == "+" || op == "-" || op == "*" || op == "/" {
-    let args = Vec::mk mod_reg;
-    args.push a_var;
-    args.push a_var;
-    return IrType::new_forall (mod_reg, tp_a, IrType::new_fun (mod_reg, IrType::new_tuple args, a_var));
-  }
-  IrType::new_unit ()
 }

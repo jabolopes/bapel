@@ -12,34 +12,9 @@ type ParamInfo ['m: Region] = struct {
   kind: IrKind 'm
 }
 
-fn format_pos_comp ['m: Region](reg: RegionHandle 'm, pos: &Pos) -> String 'm {
-  if pos.filename.empty () {
-    return String::from_view (reg, "");
-  }
-  let s = StringBuilder::mk reg;
-  s.append "in \"";
-  s.append (pos.filename.view ());
-  s.append "\" in ";
-  if pos.begin_line == pos.end_line {
-    s.append "line ";
-    let ls = i64_to_string pos.begin_line;
-    s.append (ls.view ());
-    ()
-  } else {
-    s.append "lines ";
-    let sl = i64_to_string pos.begin_line;
-    s.append (sl.view ());
-    s.append "-";
-    let el = i64_to_string pos.end_line;
-    s.append (el.view ());
-    ()
-  }
-  s.freeze ()
-}
-
 fn non_regular_err ['m: Region](reg: RegionHandle 'm, pos: &Pos, alias_id: &String 'm) -> String 'm {
   let err = StringBuilder::mk reg;
-  let fp = format_pos_comp (reg, pos);
+  let fp = pos.to_error_string reg;
   err.append (fp.view ());
   err.append ": non-regular recursive type \"";
   err.append (alias_id.view ());
@@ -266,13 +241,6 @@ fn rewrite_self_recursive_decls_res(decls: &Vec 'm (IrDecl 'm)) -> Result (Vec '
   Result::ok out
 }
 
-pub fn rewrite_self_recursive_decls(decls: &Vec 'm (IrDecl 'm)) -> (Optional stl::string, Vec 'm (IrDecl 'm)) {
-  match rewrite_self_recursive_decls_res (mod_reg, decls) {
-    ok out => (Optional::none (), out),
-    err msg => (Optional::make_optional (stl::string::from_view (msg.view ())), Vec::mk mod_reg)
-  }
-}
-
 fn rewrite_self_recursive_module_res(mod_in: &IrModule 'm) -> Result (IrModule 'm) (String 'm) {
   let new_imp = rewrite_self_recursive_decls_res (mod_reg, &(mod_in.import_decls))?;
 
@@ -293,7 +261,7 @@ fn rewrite_self_recursive_module_res(mod_in: &IrModule 'm) -> Result (IrModule '
   Result::ok out_mod
 }
 
-pub fn rewrite_self_recursive_module(mod_in: &IrModule 'm) -> (Optional stl::string, IrModule 'm) {
+fn rewrite_self_recursive_module(mod_in: &IrModule 'm) -> (Optional stl::string, IrModule 'm) {
   match rewrite_self_recursive_module_res (mod_reg, mod_in) {
     ok m => (Optional::none (), m),
     err msg => (Optional::make_optional (stl::string::from_view (msg.view ())), *mod_in)

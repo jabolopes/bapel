@@ -67,7 +67,7 @@ fn non_region_lambda_vars ['m: Region](reg: RegionHandle 'm, typ: &IrType 'm) ->
   out
 }
 
-pub fn print_alias_decl ['m: Region](p: &CppPrinter 'm, id: StringView, typ: &IrType 'm, tvars: &Vec 'm (String 'm)) -> () {
+fn print_alias_decl ['m: Region](p: &CppPrinter 'm, id: StringView, typ: &IrType 'm, tvars: &Vec 'm (String 'm)) -> () {
   match typ.data {
     lambda_t _ => {
       let lvars = non_region_lambda_vars (p.mod_reg, typ);
@@ -179,7 +179,7 @@ pub fn print_alias_decl ['m: Region](p: &CppPrinter 'm, id: StringView, typ: &Ir
   }
 }
 
-pub fn print_trait_decl ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
+fn print_trait_decl ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
   match d.data {
     trait_decl td => {
       let tname_r = trait_cpp_name (p.mod_reg, td.id.view ());
@@ -204,7 +204,7 @@ pub fn print_trait_decl ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
   }
 }
 
-pub fn print_decl ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
+fn print_decl ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
   let m = p.mode;
   if is_mode_source (&m) { return (); }
   if is_mode_public (&m) && !(d.export_flag) { return (); }
@@ -346,7 +346,7 @@ pub fn print_decl ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
   ()
 }
 
-pub fn print_type_def ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
+fn print_type_def ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
   let m = p.mode;
   if is_mode_source (&m) { return (); }
   if is_mode_public (&m) && !(d.export_flag) { return (); }
@@ -382,7 +382,7 @@ pub fn print_type_def ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
   }
 }
 
-pub fn print_function_signature ['m: Region](p: &CppPrinter 'm, f: &IrFunction 'm) -> () {
+fn print_function_signature ['m: Region](p: &CppPrinter 'm, f: &IrFunction 'm) -> () {
   let ns_res = open_namespace (p, f.id.view ());
   let base_id = ns_res.1;
   let tps = f.type_params;
@@ -458,7 +458,7 @@ fn print_function_body ['m: Region](p: &CppPrinter 'm, body: &IrTerm 'm, ret_typ
   ()
 }
 
-pub fn print_function_full ['m: Region](p: &CppPrinter 'm, f: &IrFunction 'm) -> () {
+fn print_function_full ['m: Region](p: &CppPrinter 'm, f: &IrFunction 'm) -> () {
   let ns_res = open_namespace (p, f.id.view ());
   let base_id = ns_res.1;
   let tps = f.type_params;
@@ -521,7 +521,7 @@ fn print_impl_methods ['m: Region](p: &CppPrinter 'm, methods: &Vec 'm (IrFuncti
   ()
 }
 
-pub fn print_trait_impl ['m: Region](p: &CppPrinter 'm, ti: &IrTraitImpl 'm) -> () {
+fn print_trait_impl ['m: Region](p: &CppPrinter 'm, ti: &IrTraitImpl 'm) -> () {
   let exported = false;
   let base_name = ti.type_name.base_name ();
   if base_name != "" {
@@ -622,7 +622,7 @@ pub fn print_trait_impl ['m: Region](p: &CppPrinter 'm, ti: &IrTraitImpl 'm) -> 
   ()
 }
 
-pub fn print_module_top ['m: Region](p: &CppPrinter 'm) -> () {
+fn print_module_top ['m: Region](p: &CppPrinter 'm) -> () {
   let mod_ref = p.mod;
   match p.mode {
     mode_public_header _ => {
@@ -646,7 +646,7 @@ pub fn print_module_top ['m: Region](p: &CppPrinter 'm) -> () {
   ()
 }
 
-pub fn print_imports ['m: Region](p: &CppPrinter 'm) -> () {
+fn print_imports ['m: Region](p: &CppPrinter 'm) -> () {
   let m = p.mode;
   if is_mode_public (&m) || is_mode_source (&m) {
     let mod_ref = p.mod;
@@ -667,7 +667,7 @@ pub fn print_imports ['m: Region](p: &CppPrinter 'm) -> () {
   ()
 }
 
-pub fn print_impls ['m: Region](p: &CppPrinter 'm) -> () {
+fn print_impls ['m: Region](p: &CppPrinter 'm) -> () {
   let m = p.mode;
   if !is_mode_public (&m) { return (); }
   let mod_ref = p.mod;
@@ -689,7 +689,7 @@ pub fn print_impls ['m: Region](p: &CppPrinter 'm) -> () {
   p.write "\n";
 }
 
-pub fn print_decls ['m: Region](p: &CppPrinter 'm, decls: &Vec 'm (IrDecl 'm)) -> () {
+fn print_decls ['m: Region](p: &CppPrinter 'm, decls: &Vec 'm (IrDecl 'm)) -> () {
   let n = decls.size ();
   let i = 0;
   for i < n {
@@ -729,7 +729,7 @@ fn has_non_region_type_params ['m: Region](tps: &Vec 'm (TypeParam 'm (IrType 'm
   false
 }
 
-pub fn print_module_content ['m: Region](p: &CppPrinter 'm) -> () {
+fn print_module_content ['m: Region](p: &CppPrinter 'm) -> () {
   let mod_ref = p.mod;
   print_module_top p;
   print_impls p;

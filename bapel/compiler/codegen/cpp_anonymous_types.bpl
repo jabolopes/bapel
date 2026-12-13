@@ -7,6 +7,11 @@ imports {
   bapel.compiler.ir
 }
 
+pub type AnonymousType ['m: Region] = struct {
+  name_type: IrType 'm,
+  alias_decl: IrDecl 'm
+}
+
 fn collect_region_vars ['m: Region](mod_reg: RegionHandle 'm, typ: &IrType 'm, out: &Set 'm (String 'm)) -> () {
   match typ.data {
     app_t a => {
@@ -63,7 +68,7 @@ fn collect_region_vars ['m: Region](mod_reg: RegionHandle 'm, typ: &IrType 'm, o
 }
 
 scope ['m: Region](mod_reg: RegionHandle 'm) {
-pub fn gen_name_type(
+fn gen_name_type(
   typ: IrType 'm,
   export_flag: bool,
   anonymous_types: &Map 'm (String 'm) (AnonymousType 'm),
@@ -89,7 +94,7 @@ pub fn gen_name_type(
     i <- i - 1;
   }
 
-  let type_str = ir_type_to_string (&decl_type);
+  let type_str = decl_type.to_string ();
   let hash_s = fnv1a_hash_str (type_str.view ());
   let hash = String::from_view (mod_reg, hash_s.view ());
   let name_sb = StringBuilder::mk mod_reg;
@@ -220,7 +225,7 @@ fn map_type_for_anonym(
   }
 }
 
-pub fn record_anonymous_types(typ: &IrType 'm,
+fn record_anonymous_types(typ: &IrType 'm,
   export_flag: bool,
   anonymous_types: &Map 'm (String 'm) (AnonymousType 'm),
   mu_subst: &Map 'm (String 'm) (IrType 'm),
@@ -248,7 +253,7 @@ pub fn record_anonymous_types(typ: &IrType 'm,
   }
 }
 
-pub fn record_anonymous_types_in_alias(
+fn record_anonymous_types_in_alias(
   d: &IrDecl 'm,
   anonymous_types: &Map 'm (String 'm) (AnonymousType 'm)
 ) -> IrDecl 'm {
@@ -350,7 +355,7 @@ pub fn record_anonymous_types_in_alias(
   }
 }
 
-pub fn topo_sort_alias_decls(decls: &Vec 'm (IrDecl 'm)) -> Vec 'm (IrDecl 'm) {
+fn topo_sort_alias_decls(decls: &Vec 'm (IrDecl 'm)) -> Vec 'm (IrDecl 'm) {
   let n = decls.size ();
   let nodes_by_name = Map::mk mod_reg;
   let decl_refs = Vec::mk mod_reg;
@@ -466,7 +471,7 @@ pub fn topo_sort_alias_decls(decls: &Vec 'm (IrDecl 'm)) -> Vec 'm (IrDecl 'm) {
   sorted
 }
 
-pub fn topo_sort_decls(decls: &Vec 'm (IrDecl 'm)) -> Vec 'm (IrDecl 'm) {
+fn topo_sort_decls(decls: &Vec 'm (IrDecl 'm)) -> Vec 'm (IrDecl 'm) {
   let name_decls = Vec::mk mod_reg;
   let alias_decls = Vec::mk mod_reg;
   let trait_decls = Vec::mk mod_reg;

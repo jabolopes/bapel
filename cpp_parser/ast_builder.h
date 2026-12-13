@@ -414,7 +414,7 @@ public:
   antlrcpp::Any visitTermDecl(bapelParser::TermDeclContext *ctx) override {
     ID id = ctx->id()->accept(this).as<ID>();
     ::IrType typ = ctx->type_()->accept(this).as<::IrType>();
-    ::IrType qtyp = ::ir_quantify_type(reg_, typ);
+    ::IrType qtyp = ::inherents::IrType::quantify(reg_, typ);
     qtyp.pos = typ.pos;
     ::IrDecl decl = ::inherents::IrDecl::new_term(bapel::global_ctx().region->copy_string(id.value), std::move(qtyp), false, Pos{});
     decl.pos = make_pos(id.pos, typ.pos);
@@ -434,7 +434,7 @@ public:
     if (ctx->type_()) {
       ::IrType typ = ctx->type_()->accept(this).as<::IrType>();
       auto tv = to_bpl_vec(reg_, tvars);
-      ::IrDecl decl = ::inherents::IrDecl::new_alias(reg_->copy_string(id.value), kind, ::ir_lambda_vars(reg_, &tv, std::move(typ)), false);
+      ::IrDecl decl = ::inherents::IrDecl::new_alias(reg_->copy_string(id.value), kind, ::inherents::IrType::mk_lambda_vars(reg_, &tv, std::move(typ)), false);
       decl.pos = make_pos(id.pos, typ.pos);
       return decl;
     } else {
@@ -457,7 +457,7 @@ public:
     if (ctx->traitBound()) {
       auto raw_bounds = ctx->traitBound()->accept(this).as<std::vector<::IrType>>();
       for (auto& b : raw_bounds) {
-        if (::ir_type_to_string(&b) == "Region") {
+        if (::inherents::IrType::to_string(&b) == "Region") {
           tvar.kind = ::IrKind::mk_region_kind();
         } else {
           tvar.bounds.push(std::move(b));
@@ -489,7 +489,7 @@ public:
       std::vector<::TypeParam<::IrType>> tvars = ctx->typeAbstraction()->accept(this).as<std::vector<::TypeParam<::IrType>>>();
       ::IrType sub_type = ctx->functionType()->accept(this).as<::IrType>();
       auto tv = to_bpl_vec(reg_, tvars);
-      ::IrType forall = ::ir_forall_vars(reg_, &tv, std::move(sub_type));
+      ::IrType forall = ::inherents::IrType::mk_forall_vars(reg_, &tv, std::move(sub_type));
       forall.pos = pos_from_context(filename_, ctx);
       return forall;
     }

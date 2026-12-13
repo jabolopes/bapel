@@ -8,25 +8,6 @@ imports {
 }
 
 
-fn find_tag_idx ['m: Region](vt: &IrType 'm, tag_name: &String 'm) -> Optional i64 {
-  match vt.data {
-    variant_t tags => {
-      let n = tags.size ();
-      let i = 0;
-      let found = Optional::none ();
-      for i < n && !(found.has_value ()) {
-        let t = tags.get i;
-        if t.id.view () == tag_name.view () {
-          found <- Optional::make_optional i;
-        }
-        i <- i + 1;
-      }
-      found
-    },
-    _ => Optional::none ()
-  }
-}
-
 scope ['m: Region, 'r: Region] {
 pub fn solve_term(ctx: &Context 'm 'r, state: &UnificationState 'm, term: &IrTerm 'm) -> IrTerm 'm {
   let new_typ = if term.typ.has_value () {
@@ -69,7 +50,7 @@ pub fn solve_term(ctx: &Context 'm 'r, state: &UnificationState 'm, term: &IrTer
     },
     injection c => {
       let svt = state.solve_type (&(c.variant_type));
-      let tidx = find_tag_idx (&svt, &(c.tag));
+      let tidx = svt.find_tag_idx (&(c.tag));
       let final_idx = if tidx.has_value () { tidx } else { c.tag_index };
       IrTerm::new_injection (ctx.mod_reg, 
         svt,
@@ -101,7 +82,7 @@ pub fn solve_term(ctx: &Context 'm 'r, state: &UnificationState 'm, term: &IrTer
       let obj_type = if st.typ.has_value () {
         let stt = st.typ.get_value ();
         let red = reduce_whnf (ctx, &stt);
-        unfold_mu_type (ctx.mod_reg, &red)
+        red.unfold_mu ctx.mod_reg
       } else {
         IrType::new_unit ()
       };
@@ -110,7 +91,7 @@ pub fn solve_term(ctx: &Context 'm 'r, state: &UnificationState 'm, term: &IrTer
       let i = 0;
       for i < n {
         let arm = c.arms.get i;
-        let idx = find_tag_idx (&obj_type, &(arm.tag));
+        let idx = obj_type.find_tag_idx (&(arm.tag));
         let final_idx = if idx.has_value () { idx } else { arm.index };
         let sb = solve_term (ctx, state, arm.body.as_raw ());
         new_arms.push (struct {
@@ -128,7 +109,7 @@ pub fn solve_term(ctx: &Context 'm 'r, state: &UnificationState 'm, term: &IrTer
       let rtype = if st.typ.has_value () {
         let stt = st.typ.get_value ();
         let red = reduce_whnf (ctx, &stt);
-        Optional::make_optional (unfold_mu_type (ctx.mod_reg, &red))
+        Optional::make_optional (red.unfold_mu ctx.mod_reg)
       } else {
         c.reduced_type
       };
@@ -176,7 +157,7 @@ pub fn solve_term(ctx: &Context 'm 'r, state: &UnificationState 'm, term: &IrTer
 }
 }
 
-pub fn type_has_evar ['m: Region](t: &IrType 'm) -> bool {
+fn type_has_evar ['m: Region](t: &IrType 'm) -> bool {
   match t.data {
     exist_var_t _ => true,
     app_t a => type_has_evar ['m] (a.fun.as_raw ()) || type_has_evar ['m] (a.arg.as_raw ()),

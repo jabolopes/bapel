@@ -57,7 +57,26 @@ impl ['m: Region] IrKind 'm {
   }
 
   fn equals(a: &Self, b: &IrKind 'm) -> bool {
-    ir_kind_equals ['m] (a, b)
+    match *a {
+      type_kind u => match *b {
+        type_kind v => true,
+        _ => false
+      },
+      region_kind _ => match *b {
+        region_kind _ => true,
+        _ => false
+      },
+      arrow_kind ka => match *b {
+        arrow_kind kb => {
+          let kal: IrKind 'm = ka.left.get ();
+          let kbl: IrKind 'm = kb.left.get ();
+          let kar: IrKind 'm = ka.right.get ();
+          let kbr: IrKind 'm = kb.right.get ();
+          kal.equals &kbl && kar.equals &kbr
+        },
+        _ => false
+      }
+    }
   }
 
   fn write_str ['r: Region](k: &Self, sb: &StringBuilder 'r) -> () {
@@ -110,34 +129,22 @@ impl ['m: Region] IrKind 'm {
     }
   }
 
+  fn count_type_vars(k: &Self) -> i64 {
+    match *k {
+      arrow_kind ak => {
+        let rk: IrKind 'm = ak.right.get ();
+        1 + rk.count_type_vars ()
+      },
+      type_kind _ => 0,
+      region_kind _ => 0
+    }
+  }
+
   fn to_bpl_string(k: &Self) -> stl::string {
     region tmp : Global {
       let sb = StringBuilder::mk tmp;
       k.write_bpl &sb;
       sb.to_string ()
-    }
-  }
-}
-
-pub fn ir_kind_equals ['m: Region](a: &IrKind 'm, b: &IrKind 'm) -> bool {
-  match *a {
-    type_kind u => match *b {
-      type_kind v => true,
-      _ => false
-    },
-    region_kind _ => match *b {
-      region_kind _ => true,
-      _ => false
-    },
-    arrow_kind ka => match *b {
-      arrow_kind kb => {
-        let kal = ka.left.get ();
-        let kbl = kb.left.get ();
-        let kar = ka.right.get ();
-        let kbr = kb.right.get ();
-        ir_kind_equals ['m] (&kal, &kbl) && ir_kind_equals ['m] (&kar, &kbr)
-      },
-      _ => false
     }
   }
 }
