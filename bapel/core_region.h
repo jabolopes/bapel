@@ -602,6 +602,7 @@ using String = bapel::RegionString;
 // @bpl: pub String::find: forall ['r: Region] (String 'r, StringView, i64) -> i64
 // @bpl: pub String::starts_with: forall ['r: Region] (String 'r, StringView) -> bool
 // @bpl: pub String::ends_with: forall ['r: Region] (String 'r, StringView) -> bool
+// @bpl: pub String::to_string: forall ['r: Region] String 'r -> stl::string
 namespace inherents {
 struct String {
   String() = delete;
@@ -612,6 +613,7 @@ struct String {
   static inline int64_t size(::String s) { return s.size(); }
   static inline bool empty(::String s) { return s.empty(); }
   static inline std::string_view view(::String s) { return s.view(); }
+  static inline std::string to_string(::String s) { return std::string(s.sv); }
   static inline char at(::String s, int64_t idx) {
     return s.sv[static_cast<size_t>(idx)];
   }

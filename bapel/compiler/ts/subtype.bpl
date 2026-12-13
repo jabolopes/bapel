@@ -246,11 +246,21 @@ fn subtype_check_impl(
     }
   }
 
-  // Temporary bootstrap bridge: String 'r <: StringView
+  // Temporary bootstrap bridge: String 'r <-> StringView
   if lp.0 == 5 {
     match right.data {
       name_t rn => {
         if rn.view () == "StringView" {
+          return Result::ok ();
+        }
+      },
+      _ => ()
+    }
+  }
+  if rp.0 == 5 {
+    match left.data {
+      name_t ln => {
+        if ln.view () == "StringView" {
           return Result::ok ();
         }
       },
