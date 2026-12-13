@@ -11,7 +11,7 @@
 
 namespace parser_ffi {
 
-// @bpl: pub parser_ffi::parse_file: forall ['m: Region] (RegionHandle 'm, StringView) -> Result (ParsedFile 'm) (String 'm)
+// @bpl: pub parser_ffi::parse_file: forall ['m: Region, 's: Region] (RegionHandle 'm, String 's) -> Result (ParsedFile 'm) (String 'm)
 inline ::Result<::ParsedFile, bapel::RegionString> parse_file(
     bapel::Region* reg, std::string_view filepath) {
   auto res = parser::parse_source_file_from_file(std::string(filepath), reg);
@@ -26,7 +26,7 @@ inline ::Result<::ParsedFile, bapel::RegionString> parse_file(
   return ::inherents::Result<::ParsedFile, bapel::RegionString>::ok(std::move(pf));
 }
 
-// @bpl: pub parser_ffi::parse_decl: forall ['m: Region] (RegionHandle 'm, StringView, StringView) -> Result (IrDecl 'm) (String 'm)
+// @bpl: pub parser_ffi::parse_decl: forall ['m: Region, 's: Region, 'f: Region] (RegionHandle 'm, String 's, String 'f) -> Result (IrDecl 'm) (String 'm)
 inline ::Result<::IrDecl, bapel::RegionString> parse_decl(
     bapel::Region* reg, std::string_view decl_text, std::string_view filename) {
   auto res = parser::parse_decl(std::string(decl_text), std::string(filename), reg);

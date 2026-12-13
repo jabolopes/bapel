@@ -184,9 +184,9 @@ fn comp_resolve_module ['s: Region](
   }
 }
 
-pub fn comp_normalize_module ['s: Region](
+pub fn comp_normalize_module ['s: Region, 'f: Region](
   q: &CompQuerier 's,
-  base_filename: StringView
+  base_filename: String 'f
 ) -> Result (IrModule 's) (String 's) {
   let reg = q.reg;
   let base = (comp_parse_and_desugar_file (reg, base_filename, true))?;

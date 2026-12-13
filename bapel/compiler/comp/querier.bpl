@@ -13,7 +13,6 @@ pub fn filter_exported_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 
   region tmp : Global {
     let exported_types = Set::mk tmp;
     exported_types.insert (String::from_view (tmp, "Ptr"));
-    exported_types.insert (String::from_view (tmp, "StringView"));
 
     let n = decls.size ();
     let i = 0;
@@ -128,7 +127,7 @@ fn prepare_file_decls ['m: Region](mod_reg: RegionHandle 'm, f: &IrFile 'm) -> (
   (Optional::none (), out_f)
 }
 
-fn replace_all ['r: Region](reg: RegionHandle 'r, src: String 'r, from: StringView, to: StringView) -> String 'r {
+fn replace_all ['r: Region, 's1: Region, 's2: Region](reg: RegionHandle 'r, src: String 'r, from: String 's1, to: String 's2) -> String 'r {
   let sb = StringBuilder::mk reg;
   let from_len = from.size ();
   let slen = src.size ();
@@ -182,9 +181,9 @@ pub type CompSourceFileQuery ['m: Region] = struct {
   decls: Vec 'm (IrDecl 'm)
 }
 
-pub fn comp_query_source_file ['m: Region](
+pub fn comp_query_source_file ['m: Region, 's: Region](
   mod_reg: RegionHandle 'm,
-  filename: StringView
+  filename: String 's
 ) -> Result (CompSourceFileQuery 'm) (String 'm) {
   let empty_q: CompSourceFileQuery 'm = struct {
     file_imports = Vec::mk mod_reg,
@@ -295,9 +294,9 @@ pub type CompDesugaredFile ['m: Region] = struct {
   file: IrFile 'm
 }
 
-fn comp_parse_and_desugar_file ['m: Region](
+fn comp_parse_and_desugar_file ['m: Region, 's: Region](
   mod_reg: RegionHandle 'm,
-  filename: StringView,
+  filename: String 's,
   is_base: bool
 ) -> Result (CompDesugaredFile 'm) (String 'm) {
   let pf = (parser_ffi::parse_file (mod_reg, filename))?;
@@ -404,7 +403,7 @@ impl ['s: Region] CompQuerier 's {
     q
   }
 
-  fn register_module(self: &Self, name: StringView, query: CompSourceFileQuery 's) -> () {
+  fn register_module ['r: Region](self: &Self, name: String 'r, query: CompSourceFileQuery 's) -> () {
     let k = String::from_view (self.reg, name);
     self.cache.insert (k, query);
     ()

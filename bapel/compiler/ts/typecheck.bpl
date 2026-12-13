@@ -8,7 +8,7 @@ imports {
 }
 
 
-fn prepend_pos ['r: Region](reg: RegionHandle 'r, pos: &Pos, err: StringView) -> String 'r {
+fn prepend_pos ['r: Region, 's: Region](reg: RegionHandle 'r, pos: &Pos, err: String 's) -> String 'r {
   let s = StringBuilder::mk reg;
   let fp = pos.to_error_string reg;
   s.append (fp.view ());

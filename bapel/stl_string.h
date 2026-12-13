@@ -11,7 +11,6 @@
 namespace stl {
 using string = std::string;
 }
-using StringView = std::string_view;
 
 // @bpl: pub to_string: forall ['a] 'a -> stl::string
 template <typename T>
@@ -23,8 +22,8 @@ inline bool getline(Stream* is, stl::string* s) {
   return static_cast<bool>(std::getline(*is, *s));
 }
 
-// @bpl: pub parse_i64: StringView -> Optional i64
-inline Optional<int64_t> parse_i64(StringView s) {
+// @bpl: pub parse_i64: forall ['r: Region] String 'r -> Optional i64
+inline Optional<int64_t> parse_i64(std::string_view s) {
   if (s.empty()) {
     return std::nullopt;
   }
@@ -45,11 +44,11 @@ inline Optional<int64_t> parse_i64(StringView s) {
 // @bpl: pub StringImpl::front: &stl::string -> i8
 // @bpl: pub StringImpl::at: (&stl::string, i64) -> i8
 // @bpl: pub StringImpl::size: &stl::string -> i64
-// @bpl: pub StringImpl::view: &stl::string -> StringView
-// @bpl: pub StringImpl::from_view: StringView -> stl::string
+// @bpl: pub StringImpl::view: &stl::string -> String Global
+// @bpl: pub StringImpl::from_view: forall ['r: Region] String 'r -> stl::string
 // @bpl: pub StringImpl::from_char: i8 -> stl::string
 // @bpl: pub StringImpl::concat: (&stl::string, &stl::string) -> stl::string
-// @bpl: pub StringImpl::append: (&stl::string, StringView) -> ()
+// @bpl: pub StringImpl::append: forall ['r: Region] (&stl::string, String 'r) -> ()
 // @bpl: pub StringImpl::push_back: (&stl::string, i8) -> ()
 // @bpl: pub StringImpl::reserve: (&stl::string, i64) -> ()
 // @bpl: pub StringImpl::substr: (&stl::string, i64, i64) -> stl::string
@@ -61,17 +60,17 @@ inline Optional<int64_t> parse_i64(StringView s) {
 struct StringImpl {
   StringImpl() = delete;
 
-  static inline stl::string from_view(StringView v) { return stl::string(v); }
+  static inline stl::string from_view(std::string_view v) { return stl::string(v); }
   static inline stl::string from_char(char c) { return stl::string(1, c); }
 
   static inline bool empty(const stl::string* s) { return s->empty(); }
   static inline char front(const stl::string* s) { return s->front(); }
   static inline char at(const stl::string* s, int64_t i) { return s->at(i); }
   static inline int64_t size(const stl::string* s) { return s->size(); }
-  static inline StringView view(const stl::string* s) { return *s; }
+  static inline std::string_view view(const stl::string* s) { return *s; }
   static inline stl::string concat(const stl::string* a, const stl::string* b) { return *a + *b; }
 
-  static inline std::monostate append(stl::string* s, StringView other) {
+  static inline std::monostate append(stl::string* s, std::string_view other) {
     s->append(other);
     return std::monostate();
   }
@@ -128,68 +127,11 @@ struct StringImpl {
 
   static inline bool starts_with(const stl::string* s, const stl::string* prefix) {
     if (s->size() < prefix->size()) return false;
-    return StringView(*s).substr(0, prefix->size()) == StringView(*prefix);
+    return std::string_view(*s).substr(0, prefix->size()) == std::string_view(*prefix);
   }
 
   static inline bool ends_with(const stl::string* s, const stl::string* suffix) {
     if (s->size() < suffix->size()) return false;
-    return StringView(*s).substr(s->size() - suffix->size(), suffix->size()) == StringView(*suffix);
-  }
-};
-
-// @bpl: pub StringViewImpl::at: (StringView, i64) -> i8
-// @bpl: pub StringViewImpl::empty: StringView -> bool
-// @bpl: pub StringViewImpl::front: StringView -> i8
-// @bpl: pub StringViewImpl::size: StringView -> i64
-// @bpl: pub StringViewImpl::substr: (StringView, i64, i64) -> StringView
-// @bpl: pub StringViewImpl::starts_with: (StringView, StringView) -> bool
-// @bpl: pub StringViewImpl::ends_with: (StringView, StringView) -> bool
-// @bpl: pub StringViewImpl::remove_prefix: (&StringView, i64) -> ()
-// @bpl: pub StringViewImpl::remove_suffix: (&StringView, i64) -> ()
-struct StringViewImpl {
-  StringViewImpl() = delete;
-
-  static inline char at(StringView s, int64_t i) { return s.at(i); }
-  static inline bool empty(StringView s) { return s.empty(); }
-  static inline char front(StringView s) { return s.front(); }
-  static inline int64_t size(StringView s) { return s.size(); }
-
-  static inline StringView substr(StringView s, int64_t pos, int64_t size) {
-    if (pos > s.size()) {
-      return StringView();
-    }
-    return s.substr(pos, size);
-  }
-
-  static inline bool starts_with(StringView s, StringView prefix) {
-    if (s.size() < prefix.size()) return false;
-    return s.substr(0, prefix.size()) == prefix;
-  }
-
-  static inline bool ends_with(StringView s, StringView suffix) {
-    if (s.size() < suffix.size()) return false;
-    return s.substr(s.size() - suffix.size(), suffix.size()) == suffix;
-  }
-
-  // Check n > 0 to guard against negative int64_t inputs implicitly converting
-  // to massive unsigned size_t values, which would cause undefined behavior.
-  static inline std::monostate remove_prefix(StringView* s, int64_t n) {
-    if (n > 0 && n <= static_cast<int64_t>(s->size())) {
-      s->remove_prefix(n);
-    } else if (n > static_cast<int64_t>(s->size())) {
-      *s = StringView();
-    }
-    return std::monostate();
-  }
-
-  // Check n > 0 to guard against negative int64_t inputs implicitly converting
-  // to massive unsigned size_t values, which would cause undefined behavior.
-  static inline std::monostate remove_suffix(StringView* s, int64_t n) {
-    if (n > 0 && n <= static_cast<int64_t>(s->size())) {
-      s->remove_suffix(n);
-    } else if (n > static_cast<int64_t>(s->size())) {
-      *s = StringView();
-    }
-    return std::monostate();
+    return std::string_view(*s).substr(s->size() - suffix->size(), suffix->size()) == std::string_view(*suffix);
   }
 };

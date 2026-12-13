@@ -10,29 +10,28 @@ importDecls {
   /* bapel.region:1 */ pub type GlobalMutPtr :: ∗ -> ∗
   /* bapel.region:1 */ pub type GlobalPtr :: ∗ -> ∗
   /* bapel.stl:1 */ pub type IStringStream
-  /* bapel.stl:32 */ pub type Ifstream
+  /* bapel.stl:31 */ pub type Ifstream
   /* bapel.region:1 */ pub type Map :: Region -> ∗ -> ∗ -> ∗
   /* bapel.region:1 */ pub type MutSlice :: Region -> ∗ -> ∗
-  /* bapel.stl:33 */ pub type OStringStream
-  /* bapel.stl:31 */ pub type Ofstream
-  /* bapel.stl:25 */ pub type Optional :: ∗ -> ∗
+  /* bapel.stl:32 */ pub type OStringStream
+  /* bapel.stl:30 */ pub type Ofstream
+  /* bapel.stl:24 */ pub type Optional :: ∗ -> ∗
   /* bapel.core:1 */ pub type Ptr :: ∗ -> ∗
   /* bapel.region:1 */ pub type Set :: Region -> ∗ -> ∗
-  /* bapel.stl:34 */ pub type SharedPtr :: ∗ -> ∗
+  /* bapel.stl:33 */ pub type SharedPtr :: ∗ -> ∗
   /* bapel.region:1 */ pub type Slice :: Region -> ∗ -> ∗
-  /* bapel.region:1 */ pub type String :: Region -> ∗
+  /* bapel.core:1 */ pub type String :: Region -> ∗
   /* bapel.region:1 */ pub type StringBuilder :: Region -> ∗
-  /* bapel.stl:23 */ pub type StringView
-  /* bapel.stl:35 */ pub type UniquePtr :: ∗ -> ∗
+  /* bapel.stl:34 */ pub type UniquePtr :: ∗ -> ∗
   /* bapel.region:1 */ pub type Vec :: Region -> ∗ -> ∗
   /* bapel.core:1 */ pub type core::AbsPoint
-  /* bapel.stl:26 */ pub type stl::deque :: ∗ -> ∗
-  /* bapel.stl:27 */ pub type stl::map :: ∗ -> ∗ -> ∗
-  /* bapel.stl:28 */ pub type stl::set :: ∗ -> ∗
+  /* bapel.stl:25 */ pub type stl::deque :: ∗ -> ∗
+  /* bapel.stl:26 */ pub type stl::map :: ∗ -> ∗ -> ∗
+  /* bapel.stl:27 */ pub type stl::set :: ∗ -> ∗
   /* bapel.stl:22 */ pub type stl::string
-  /* bapel.stl:29 */ pub type stl::unordered_map :: ∗ -> ∗ -> ∗
-  /* bapel.stl:30 */ pub type stl::unordered_set :: ∗ -> ∗
-  /* bapel.stl:24 */ pub type stl::vector :: ∗ -> ∗
+  /* bapel.stl:28 */ pub type stl::unordered_map :: ∗ -> ∗ -> ∗
+  /* bapel.stl:29 */ pub type stl::unordered_set :: ∗ -> ∗
+  /* bapel.stl:23 */ pub type stl::vector :: ∗ -> ∗
   /* bapel.core:1 */ pub type core::Point = struct{x: i32, y: i32}
   /* bapel.core:55-73 */ pub type ErrorCode = variant{ok (), cancelled (), unknown (), invalid_argument (), deadline_exceeded (), not_found (), already_exists (), permission_denied (), resource_exhausted (), failed_precondition (), aborted (), out_of_range (), unimplemented (), internal (), unavailable (), data_loss (), unauthenticated ()}
   /* bapel.core:11-14 */ pub type Result :: ∗ -> ∗ -> ∗ = fun (t) (fun (e) (variant{ok 't, err 'e}))
@@ -83,7 +82,7 @@ importDecls {
   /* bapel.region:1 */ pub MutSlice::size: forall ['r, 'a] MutSlice 'r 'a -> i64
   /* bapel.stl:1 */ pub OStringStreamImpl::mk: () -> OStringStream
   /* bapel.stl:1 */ pub OStringStreamImpl::str: Ptr OStringStream -> stl::string
-  /* bapel.stl:1 */ pub OStringStreamImpl::write: (Ptr OStringStream, StringView) -> ()
+  /* bapel.stl:1 */ pub OStringStreamImpl::write: forall ['r] (Ptr OStringStream, String 'r) -> ()
   /* bapel.stl:1 */ pub OStringStreamImpl::write_char: (Ptr OStringStream, i8) -> ()
   /* bapel.stl:1 */ pub OfstreamImpl::close: Ptr Ofstream -> ()
   /* bapel.stl:1 */ pub OfstreamImpl::is_open: Ptr Ofstream -> bool
@@ -97,7 +96,7 @@ importDecls {
   /* bapel.core:1 */ pub Ptr::mk: forall ['a] 'a -> Ptr 'a
   /* bapel.core:1 */ pub Ptr::set: forall ['a] (Ptr 'a, 'a) -> ()
   /* bapel.region:1 */ pub RegionHandle::alloc: forall ['r, 'a] (RegionHandle 'r, 'a) -> RegionMutPtr 'r 'a
-  /* bapel.region:1 */ pub RegionHandle::copy_string: forall ['r] (RegionHandle 'r, StringView) -> String 'r
+  /* bapel.region:1 */ pub RegionHandle::copy_string: forall ['r, 's] (RegionHandle 'r, String 's) -> String 'r
   /* bapel.region:1 */ pub RegionHandle::defer: forall ['r] (RegionHandle 'r, () -> ()) -> bool
   /* bapel.region:1 */ pub RegionHandle::is_oom: forall ['r] RegionHandle 'r -> bool
   /* bapel.region:1 */ pub RegionMutPtr::as_ptr: forall ['r, 'a] RegionMutPtr 'r 'a -> RegionPtr 'r 'a
@@ -132,26 +131,28 @@ importDecls {
   /* bapel.region:1 */ pub Slice::size: forall ['r, 'a] Slice 'r 'a -> i64
   /* bapel.region:1 */ pub String::at: forall ['r] (String 'r, i64) -> i8
   /* bapel.region:1 */ pub String::empty: forall ['r] String 'r -> bool
-  /* bapel.region:1 */ pub String::ends_with: forall ['r] (String 'r, StringView) -> bool
-  /* bapel.region:1 */ pub String::find: forall ['r] (String 'r, StringView, i64) -> i64
-  /* bapel.region:1 */ pub String::from_view: forall ['r] (RegionHandle 'r, StringView) -> String 'r
+  /* bapel.region:1 */ pub String::ends_with: forall ['r, 's] (String 'r, String 's) -> bool
+  /* bapel.region:1 */ pub String::eq: forall ['r, 's] (String 'r, String 's) -> bool
+  /* bapel.region:1 */ pub String::find: forall ['r, 's] (String 'r, String 's, i64) -> i64
+  /* bapel.region:1 */ pub String::from_view: forall ['r, 's] (RegionHandle 'r, String 's) -> String 'r
   /* bapel.region:1 */ pub String::size: forall ['r] String 'r -> i64
-  /* bapel.region:1 */ pub String::starts_with: forall ['r] (String 'r, StringView) -> bool
+  /* bapel.region:1 */ pub String::starts_with: forall ['r, 's] (String 'r, String 's) -> bool
   /* bapel.region:1 */ pub String::substr: forall ['r] (String 'r, i64, i64) -> String 'r
-  /* bapel.region:1 */ pub String::view: forall ['r] String 'r -> StringView
-  /* bapel.region:1 */ pub StringBuilder::append: forall ['r] (Ptr (StringBuilder 'r), StringView) -> bool
+  /* bapel.region:1 */ pub String::to_string: forall ['r] String 'r -> stl::string
+  /* bapel.region:1 */ pub String::view: forall ['r] String 'r -> String 'r
+  /* bapel.region:1 */ pub StringBuilder::append: forall ['r, 's] (Ptr (StringBuilder 'r), String 's) -> bool
   /* bapel.region:1 */ pub StringBuilder::freeze: forall ['r] Ptr (StringBuilder 'r) -> String 'r
   /* bapel.region:1 */ pub StringBuilder::mk: forall ['r] RegionHandle 'r -> StringBuilder 'r
   /* bapel.region:1 */ pub StringBuilder::size: forall ['r] Ptr (StringBuilder 'r) -> i64
   /* bapel.region:1 */ pub StringBuilder::to_string: forall ['r] Ptr (StringBuilder 'r) -> stl::string
-  /* bapel.stl:1 */ pub StringImpl::append: (Ptr stl::string, StringView) -> ()
+  /* bapel.stl:1 */ pub StringImpl::append: forall ['r] (Ptr stl::string, String 'r) -> ()
   /* bapel.stl:1 */ pub StringImpl::at: (Ptr stl::string, i64) -> i8
   /* bapel.stl:1 */ pub StringImpl::concat: (Ptr stl::string, Ptr stl::string) -> stl::string
   /* bapel.stl:1 */ pub StringImpl::empty: Ptr stl::string -> bool
   /* bapel.stl:1 */ pub StringImpl::ends_with: (Ptr stl::string, Ptr stl::string) -> bool
   /* bapel.stl:1 */ pub StringImpl::find: (Ptr stl::string, Ptr stl::string, i64) -> i64
   /* bapel.stl:1 */ pub StringImpl::from_char: i8 -> stl::string
-  /* bapel.stl:1 */ pub StringImpl::from_view: StringView -> stl::string
+  /* bapel.stl:1 */ pub StringImpl::from_view: forall ['r] String 'r -> stl::string
   /* bapel.stl:1 */ pub StringImpl::front: Ptr stl::string -> i8
   /* bapel.stl:1 */ pub StringImpl::push_back: (Ptr stl::string, i8) -> ()
   /* bapel.stl:1 */ pub StringImpl::replace: (Ptr stl::string, i64, i64, Ptr stl::string) -> stl::string
@@ -160,16 +161,7 @@ importDecls {
   /* bapel.stl:1 */ pub StringImpl::size: Ptr stl::string -> i64
   /* bapel.stl:1 */ pub StringImpl::starts_with: (Ptr stl::string, Ptr stl::string) -> bool
   /* bapel.stl:1 */ pub StringImpl::substr: (Ptr stl::string, i64, i64) -> stl::string
-  /* bapel.stl:1 */ pub StringImpl::view: Ptr stl::string -> StringView
-  /* bapel.stl:1 */ pub StringViewImpl::at: (StringView, i64) -> i8
-  /* bapel.stl:1 */ pub StringViewImpl::empty: StringView -> bool
-  /* bapel.stl:1 */ pub StringViewImpl::ends_with: (StringView, StringView) -> bool
-  /* bapel.stl:1 */ pub StringViewImpl::front: StringView -> i8
-  /* bapel.stl:1 */ pub StringViewImpl::remove_prefix: (Ptr StringView, i64) -> ()
-  /* bapel.stl:1 */ pub StringViewImpl::remove_suffix: (Ptr StringView, i64) -> ()
-  /* bapel.stl:1 */ pub StringViewImpl::size: StringView -> i64
-  /* bapel.stl:1 */ pub StringViewImpl::starts_with: (StringView, StringView) -> bool
-  /* bapel.stl:1 */ pub StringViewImpl::substr: (StringView, i64, i64) -> StringView
+  /* bapel.stl:1 */ pub StringImpl::view: Ptr stl::string -> String Global
   /* bapel.stl:1 */ pub UniquePtrImpl::get: forall ['a] Ptr (UniquePtr 'a) -> Ptr 'a
   /* bapel.stl:1 */ pub UniquePtrImpl::is_null: forall ['a] Ptr (UniquePtr 'a) -> bool
   /* bapel.stl:1 */ pub UniquePtrImpl::make_unique: forall ['a] 'a -> UniquePtr 'a
@@ -241,7 +233,7 @@ importDecls {
   /* bapel.stl:1 */ pub fs::stem: stl::string -> stl::string
   /* bapel.stl:1 */ pub fs::write_file: (Ptr stl::string, Ptr stl::string) -> bool
   /* bapel.stl:1 */ pub getline: forall ['s] (Ptr 's, Ptr stl::string) -> bool
-  /* bapel.stl:1 */ pub parse_i64: StringView -> Optional i64
+  /* bapel.stl:1 */ pub parse_i64: forall ['r] String 'r -> Optional i64
   /* bapel.stl:1 */ pub to_string: forall ['a] 'a -> stl::string
   /* bapel.core:103-110 */ impl ['t, 'e] Error for Result 't 'e {
   fn error_code(self: Ptr (Result 't 'e)) -> ErrorCode
@@ -266,25 +258,25 @@ importDecls {
   fn data_loss() -> ErrorCode
   fn unauthenticated() -> ErrorCode
 }
-  /* bapel.stl:235-248 */ impl Ifstream {
+  /* bapel.stl:183-196 */ impl Ifstream {
   fn open(filename: Ptr stl::string) -> Ifstream
   fn is_open(f: Ptr Ifstream) -> bool
   fn close(f: Ptr Ifstream) -> ()
   fn read ['a](f: Ptr Ifstream, val: Ptr 'a) -> bool
 }
-  /* bapel.stl:250-263 */ impl OStringStream {
+  /* bapel.stl:198-211 */ impl OStringStream {
   fn mk() -> OStringStream
-  fn write(oss: Ptr OStringStream, s: StringView) -> ()
+  fn write ['r](oss: Ptr OStringStream, s: String 'r) -> ()
   fn write_char(oss: Ptr OStringStream, c: i8) -> ()
   fn str(oss: Ptr OStringStream) -> stl::string
 }
-  /* bapel.stl:220-233 */ impl Ofstream {
+  /* bapel.stl:168-181 */ impl Ofstream {
   fn open(filename: Ptr stl::string) -> Ofstream
   fn is_open(f: Ptr Ofstream) -> bool
   fn close(f: Ptr Ofstream) -> ()
   fn write(f: Ptr Ofstream, s: stl::string) -> ()
 }
-  /* bapel.stl:187-200 */ impl ['a] Optional 'a {
+  /* bapel.stl:135-148 */ impl ['a] Optional 'a {
   fn none() -> Optional 'a
   fn make_optional(val: 'a) -> Optional 'a
   fn has_value(opt: Ptr (Optional 'a)) -> bool
@@ -300,42 +292,28 @@ importDecls {
   fn ok(val: 't) -> Result 't 'e
   fn err(val: 'e) -> Result 't 'e
 }
-  /* bapel.stl:373-389 */ impl ['a] SharedPtr 'a {
+  /* bapel.stl:321-337 */ impl ['a] SharedPtr 'a {
   fn make_shared(val: 'a) -> SharedPtr 'a
   fn null() -> SharedPtr 'a
   fn is_null(ptr: Ptr (SharedPtr 'a)) -> bool
   fn get(ptr: Ptr (SharedPtr 'a)) -> Ptr 'a
   fn use_count(ptr: Ptr (SharedPtr 'a)) -> i64
 }
-  /* bapel.stl:37-82 */ impl StringView {
-  fn at(s: StringView, i: i64) -> i8
-  fn empty(s: StringView) -> bool
-  fn front(s: StringView) -> i8
-  fn size(s: StringView) -> i64
-  fn substr(s: StringView, pos: i64, size: i64) -> StringView
-  fn to_string(s: StringView) -> stl::string
-  fn starts_with(s: StringView, pref: StringView) -> bool
-  fn ends_with(s: StringView, suff: StringView) -> bool
-  fn remove_prefix(s: Ptr StringView, n: i64) -> ()
-  fn remove_suffix(s: Ptr StringView, n: i64) -> ()
-  fn trim_prefix(s: Ptr StringView, pref: StringView) -> bool
-  fn trim_suffix(s: Ptr StringView, suff: StringView) -> bool
-}
-  /* bapel.stl:391-407 */ impl ['a] UniquePtr 'a {
+  /* bapel.stl:339-355 */ impl ['a] UniquePtr 'a {
   fn make_unique(val: 'a) -> UniquePtr 'a
   fn null() -> UniquePtr 'a
   fn is_null(ptr: Ptr (UniquePtr 'a)) -> bool
   fn get(ptr: Ptr (UniquePtr 'a)) -> Ptr 'a
   fn reset(ptr: Ptr (UniquePtr 'a)) -> ()
 }
-  /* bapel.stl:202-218 */ impl ['a] stl::deque 'a {
+  /* bapel.stl:150-166 */ impl ['a] stl::deque 'a {
   fn mk() -> stl::deque 'a
   fn push_back(d: Ptr (stl::deque 'a), val: 'a) -> ()
   fn pop_front(d: Ptr (stl::deque 'a)) -> ()
   fn front(d: Ptr (stl::deque 'a)) -> 'a
   fn empty(d: Ptr (stl::deque 'a)) -> bool
 }
-  /* bapel.stl:265-296 */ impl ['k, 'v] stl::map 'k 'v {
+  /* bapel.stl:213-244 */ impl ['k, 'v] stl::map 'k 'v {
   fn mk() -> stl::map 'k 'v
   fn insert(m: Ptr (stl::map 'k 'v), key: 'k, val: 'v) -> ()
   fn remove(m: Ptr (stl::map 'k 'v), key: Ptr 'k) -> bool
@@ -347,7 +325,7 @@ importDecls {
   fn keys(m: Ptr (stl::map 'k 'v)) -> stl::vector 'k
   fn entries(m: Ptr (stl::map 'k 'v)) -> stl::vector ('k, 'v)
 }
-  /* bapel.stl:298-323 */ impl ['a] stl::set 'a {
+  /* bapel.stl:246-271 */ impl ['a] stl::set 'a {
   fn mk() -> stl::set 'a
   fn insert(s: Ptr (stl::set 'a), val: 'a) -> bool
   fn remove(s: Ptr (stl::set 'a), val: Ptr 'a) -> bool
@@ -357,16 +335,16 @@ importDecls {
   fn contains(s: Ptr (stl::set 'a), val: Ptr 'a) -> bool
   fn values(s: Ptr (stl::set 'a)) -> stl::vector 'a
 }
-  /* bapel.stl:84-155 */ impl stl::string {
+  /* bapel.stl:36-103 */ impl stl::string {
   fn empty(s: Ptr stl::string) -> bool
   fn front(s: Ptr stl::string) -> i8
   fn at(s: Ptr stl::string, i: i64) -> i8
   fn size(s: Ptr stl::string) -> i64
-  fn view(s: Ptr stl::string) -> StringView
-  fn from_view(v: StringView) -> stl::string
+  fn view(s: Ptr stl::string) -> String Global
+  fn from_view ['r](v: String 'r) -> stl::string
   fn from_char(c: i8) -> stl::string
   fn concat(a: Ptr stl::string, b: Ptr stl::string) -> stl::string
-  fn append(s: Ptr stl::string, other: StringView) -> ()
+  fn append ['r](s: Ptr stl::string, other: String 'r) -> ()
   fn push_back(s: Ptr stl::string, c: i8) -> ()
   fn reserve(s: Ptr stl::string, cap: i64) -> ()
   fn substr(s: Ptr stl::string, pos: i64, len: i64) -> stl::string
@@ -378,7 +356,7 @@ importDecls {
   fn trim_prefix(s: Ptr stl::string, pref: Ptr stl::string) -> bool
   fn trim_suffix(s: Ptr stl::string, suff: Ptr stl::string) -> bool
 }
-  /* bapel.stl:325-344 */ impl ['k, 'v] stl::unordered_map 'k 'v {
+  /* bapel.stl:273-292 */ impl ['k, 'v] stl::unordered_map 'k 'v {
   fn mk() -> stl::unordered_map 'k 'v
   fn insert(m: Ptr (stl::unordered_map 'k 'v), key: 'k, val: 'v) -> ()
   fn size(m: Ptr (stl::unordered_map 'k 'v)) -> i64
@@ -386,7 +364,7 @@ importDecls {
   fn contains(m: Ptr (stl::unordered_map 'k 'v), key: Ptr 'k) -> bool
   fn get(m: Ptr (stl::unordered_map 'k 'v), key: Ptr 'k) -> Optional 'v
 }
-  /* bapel.stl:346-371 */ impl ['a] stl::unordered_set 'a {
+  /* bapel.stl:294-319 */ impl ['a] stl::unordered_set 'a {
   fn mk() -> stl::unordered_set 'a
   fn insert(s: Ptr (stl::unordered_set 'a), val: 'a) -> bool
   fn remove(s: Ptr (stl::unordered_set 'a), val: Ptr 'a) -> bool
@@ -396,7 +374,7 @@ importDecls {
   fn contains(s: Ptr (stl::unordered_set 'a), val: Ptr 'a) -> bool
   fn values(s: Ptr (stl::unordered_set 'a)) -> stl::vector 'a
 }
-  /* bapel.stl:157-185 */ impl ['a] stl::vector 'a {
+  /* bapel.stl:105-133 */ impl ['a] stl::vector 'a {
   fn mk() -> stl::vector 'a
   fn push_back(v: Ptr (stl::vector 'a), val: 'a) -> ()
   fn pop_back(v: Ptr (stl::vector 'a)) -> ()

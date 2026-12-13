@@ -20,7 +20,7 @@ type SymbolStatus ['m: Region] = struct {
   defined: bool
 }
 
-fn operator_type ['m: Region](mod_reg: RegionHandle 'm, op: StringView) -> IrType 'm {
+fn operator_type ['m: Region, 's: Region](mod_reg: RegionHandle 'm, op: String 's) -> IrType 'm {
   let bool_t = IrType::new_name (String::from_view (mod_reg, "bool"));
   let a_var = IrType::new_var (String::from_view (mod_reg, "a"));
   let tp_a: TypeParam 'm (IrType 'm) = struct {
@@ -169,7 +169,7 @@ fn check_trait_impl_in_ctx(
     return Result::err (err.freeze ());
   }
   let base_type = String::from_view (ctx.mod_reg, bv);
-  if !(local_types.contains (&base_type)) && bv != "Ptr" && bv != "StringView" {
+  if !(local_types.contains (&base_type)) && bv != "Ptr" {
     let err = StringBuilder::mk ctx.reg;
     let ps = ti.pos.to_string ();
     err.append (ps.view ());
@@ -700,10 +700,10 @@ pub fn typecheck_module ['m: Region](
   }
 }
 
-pub fn comp_typecheck_module_from_file ['s: Region](
+pub fn comp_typecheck_module_from_file ['s: Region, 'f: Region](
   q: &CompQuerier 's,
   options: TypecheckOptions,
-  base_filename: StringView
+  base_filename: String 'f
 ) -> Result (IrTypedModule 's) (String 's) {
   let mod = (comp_normalize_module (q, base_filename))?;
   let res = typecheck_module (q.reg, options, &mod);

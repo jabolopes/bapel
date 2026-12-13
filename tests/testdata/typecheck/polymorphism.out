@@ -6,6 +6,7 @@ imports {
 
 importDecls {
   /* bapel.core:1 */ pub type Ptr :: ∗ -> ∗
+  /* bapel.core:1 */ pub type String :: Region -> ∗
   /* bapel.core:1 */ pub type core::AbsPoint
   /* bapel.core:1 */ pub type core::Point = struct{x: i32, y: i32}
   /* bapel.core:55-73 */ pub type ErrorCode = variant{ok (), cancelled (), unknown (), invalid_argument (), deadline_exceeded (), not_found (), already_exists (), permission_denied (), resource_exhausted (), failed_precondition (), aborted (), out_of_range (), unimplemented (), internal (), unavailable (), data_loss (), unauthenticated ()}

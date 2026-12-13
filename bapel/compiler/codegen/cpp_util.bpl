@@ -7,7 +7,7 @@ imports {
   bapel.compiler.ir
 }
 
-pub fn rfind_colon_colon(s: StringView) -> i64 {
+pub fn rfind_colon_colon ['r: Region](s: String 'r) -> i64 {
   let n = s.size ();
   let i = n - 2;
   for i >= 0 {
@@ -39,7 +39,7 @@ fn to_header_path ['m: Region](reg: RegionHandle 'm, module_id: &ModuleID) -> St
   out.freeze ()
 }
 
-pub fn inherent_cpp_name ['m: Region](reg: RegionHandle 'm, bapel_name: StringView) -> String 'm {
+pub fn inherent_cpp_name ['m: Region, 's: Region](reg: RegionHandle 'm, bapel_name: String 's) -> String 'm {
   let pos = rfind_colon_colon bapel_name;
   let res = StringBuilder::mk reg;
   if pos < 0 {
@@ -55,7 +55,7 @@ pub fn inherent_cpp_name ['m: Region](reg: RegionHandle 'm, bapel_name: StringVi
   res.freeze ()
 }
 
-fn trait_cpp_name ['m: Region](reg: RegionHandle 'm, bapel_name: StringView) -> String 'm {
+fn trait_cpp_name ['m: Region, 's: Region](reg: RegionHandle 'm, bapel_name: String 's) -> String 'm {
   let pos = rfind_colon_colon bapel_name;
   let res = StringBuilder::mk reg;
   if pos < 0 {
@@ -71,7 +71,7 @@ fn trait_cpp_name ['m: Region](reg: RegionHandle 'm, bapel_name: StringView) -> 
   res.freeze ()
 }
 
-fn is_operator(v: StringView) -> bool {
+fn is_operator ['r: Region](v: String 'r) -> bool {
   if v == "+" { return true; }
   if v == "-" { return true; }
   if v == "*" { return true; }

@@ -97,9 +97,7 @@ fn buildImpls(
   }
   let implFile: stl::string = implFiles.get index;
   let fullImplPath: stl::string = if stl::string::starts_with (&implFile, &"../".to_string) {
-     let sv: StringView = stl::string::view &implFile;
-     StringView::remove_prefix (&sv, 3);
-     StringView::to_string sv
+     implFile.substr (3, implFile.size () - 3)
   } else if fs::exists implFile {
      implFile
   } else {

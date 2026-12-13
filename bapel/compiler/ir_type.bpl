@@ -187,9 +187,9 @@ impl ['m: Region] IrType 'm {
     }
   }
 
-  fn base_name(self: &Self) -> StringView {
+  fn base_name(self: &Self) -> String 'm {
     match self.data {
-      name_t n => n.view (),
+      name_t n => n,
       app_t _ => {
         let fun = IrType::app_fun self;
         IrType::base_name (&fun)
@@ -358,7 +358,7 @@ impl ['m: Region] IrType 'm {
     ()
   }
 
-  fn substitute_var(self: &Self, reg: RegionHandle 'm, var_name: StringView, target: &IrType 'm) -> IrType 'm {
+  fn substitute_var(self: &Self, reg: RegionHandle 'm, var_name: String 'm, target: &IrType 'm) -> IrType 'm {
     match self.data {
       var_t v => {
         if v.view () == var_name {

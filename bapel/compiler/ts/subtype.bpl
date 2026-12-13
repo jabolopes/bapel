@@ -88,8 +88,8 @@ fn is_assumed ['m: Region, 'r: Region](assumed: &Vec 'r (TypePair 'm), left: &Ir
   found
 }
 
-fn extract_region_ptr ['m: Region](t: &IrType 'm) -> (i64, StringView, IrType 'm) {
-  let empty = "";
+fn extract_region_ptr ['m: Region](t: &IrType 'm) -> (i64, String 'm, IrType 'm) {
+  let empty: String 'm = "";
   let unit_t = IrType::new_unit ();
   match t.data {
     app_t outer => {
@@ -99,9 +99,9 @@ fn extract_region_ptr ['m: Region](t: &IrType 'm) -> (i64, StringView, IrType 'm
       match inner.data {
         name_t cn => {
           if cn.view () == "String" {
-            let reg_name = match elem.data {
-              name_t rn => rn.view (),
-              var_t rv => rv.view (),
+            let reg_name: String 'm = match elem.data {
+              name_t rn => rn,
+              var_t rv => rv,
               _ => empty
             };
             if reg_name != "" {
@@ -124,9 +124,9 @@ fn extract_region_ptr ['m: Region](t: &IrType 'm) -> (i64, StringView, IrType 'm
             _ => 0
           };
           if kind_id == 0 { return (0, empty, unit_t); }
-          let reg_name = match reg.data {
-            name_t rn => rn.view (),
-            var_t rv => rv.view (),
+          let reg_name: String 'm = match reg.data {
+            name_t rn => rn,
+            var_t rv => rv,
             _ => empty
           };
           if reg_name == "" { return (0, empty, unit_t); }
@@ -243,28 +243,6 @@ fn subtype_check_impl(
         subtype_check_impl (ctx, &(lp.2), &(rp.2), assumed)?;
         return subtype_check_impl (ctx, &(rp.2), &(lp.2), assumed);
       }
-    }
-  }
-
-  // Temporary bootstrap bridge: String 'r <-> StringView
-  if lp.0 == 5 {
-    match right.data {
-      name_t rn => {
-        if rn.view () == "StringView" {
-          return Result::ok ();
-        }
-      },
-      _ => ()
-    }
-  }
-  if rp.0 == 5 {
-    match left.data {
-      name_t ln => {
-        if ln.view () == "StringView" {
-          return Result::ok ();
-        }
-      },
-      _ => ()
     }
   }
 

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "bapel/core_impl.h"
+
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
@@ -26,37 +28,10 @@ struct DeferNode {
 };
 
 template <typename T>
-using Slice = std::span<const T>;
-
-template <typename T>
 using MutSlice = std::span<T>;
 
-struct RegionString {
-  std::string_view sv;
-
-  RegionString() = default;
-  constexpr RegionString(std::string_view s) : sv(s) {}
-  constexpr RegionString(const char* s) : sv(s) {}
-  constexpr operator std::string_view() const { return sv; }
-
-  constexpr int64_t size() const { return static_cast<int64_t>(sv.size()); }
-  constexpr bool empty() const { return sv.empty(); }
-  constexpr std::string_view view() const { return sv; }
-
-  Slice<uint8_t> as_bytes() const {
-    return Slice<uint8_t>(reinterpret_cast<const uint8_t*>(sv.data()), sv.size());
-  }
-
-  constexpr bool operator==(const RegionString& other) const { return sv == other.sv; }
-  constexpr bool operator!=(const RegionString& other) const { return sv != other.sv; }
-  constexpr bool operator<(const RegionString& other) const { return sv < other.sv; }
-  constexpr bool operator>(const RegionString& other) const { return sv > other.sv; }
-  constexpr bool operator<=(const RegionString& other) const { return sv <= other.sv; }
-  constexpr bool operator>=(const RegionString& other) const { return sv >= other.sv; }
-};
-
-inline std::ostream& operator<<(std::ostream& os, const RegionString& s) {
-  return os << s.sv;
+inline Slice<uint8_t> RegionString::as_bytes() const {
+  return Slice<uint8_t>(reinterpret_cast<const uint8_t*>(sv.data()), sv.size());
 }
 
 struct Region {
@@ -568,7 +543,7 @@ inline A* as_raw(A* p) { return p; }
 // @bpl: pub RegionHandle::alloc: forall ['r: Region, 'a] (RegionHandle 'r, 'a) -> 'r.MutPtr 'a
 // @bpl: pub RegionHandle::is_oom: forall ['r: Region] RegionHandle 'r -> bool
 // @bpl: pub RegionHandle::defer: forall ['r: Region] (RegionHandle 'r, () -> ()) -> bool
-// @bpl: pub RegionHandle::copy_string: forall ['r: Region] (RegionHandle 'r, StringView) -> String 'r
+// @bpl: pub RegionHandle::copy_string: forall ['r: Region, 's: Region] (RegionHandle 'r, String 's) -> String 'r
 namespace RegionHandle {
 template <typename A>
 inline A* alloc(bapel::Region* r, A val) {
@@ -590,18 +565,16 @@ inline bapel::RegionString copy_string(bapel::Region* r, std::string_view sv) {
 }
 }  // namespace RegionHandle
 
-// @bpl: pub type String ['r: Region]
-using String = bapel::RegionString;
-
-// @bpl: pub String::from_view: forall ['r: Region] (RegionHandle 'r, StringView) -> String 'r
+// @bpl: pub String::from_view: forall ['r: Region, 's: Region] (RegionHandle 'r, String 's) -> String 'r
 // @bpl: pub String::size: forall ['r: Region] String 'r -> i64
 // @bpl: pub String::empty: forall ['r: Region] String 'r -> bool
-// @bpl: pub String::view: forall ['r: Region] String 'r -> StringView
+// @bpl: pub String::view: forall ['r: Region] String 'r -> String 'r
 // @bpl: pub String::at: forall ['r: Region] (String 'r, i64) -> i8
 // @bpl: pub String::substr: forall ['r: Region] (String 'r, i64, i64) -> String 'r
-// @bpl: pub String::find: forall ['r: Region] (String 'r, StringView, i64) -> i64
-// @bpl: pub String::starts_with: forall ['r: Region] (String 'r, StringView) -> bool
-// @bpl: pub String::ends_with: forall ['r: Region] (String 'r, StringView) -> bool
+// @bpl: pub String::find: forall ['r: Region, 's: Region] (String 'r, String 's, i64) -> i64
+// @bpl: pub String::starts_with: forall ['r: Region, 's: Region] (String 'r, String 's) -> bool
+// @bpl: pub String::ends_with: forall ['r: Region, 's: Region] (String 'r, String 's) -> bool
+// @bpl: pub String::eq: forall ['r: Region, 's: Region] (String 'r, String 's) -> bool
 // @bpl: pub String::to_string: forall ['r: Region] String 'r -> stl::string
 namespace inherents {
 struct String {
@@ -612,8 +585,9 @@ struct String {
   }
   static inline int64_t size(::String s) { return s.size(); }
   static inline bool empty(::String s) { return s.empty(); }
-  static inline std::string_view view(::String s) { return s.view(); }
+  static inline ::String view(::String s) { return s; }
   static inline std::string to_string(::String s) { return std::string(s.sv); }
+  static inline bool eq(::String a, ::String b) { return a.sv == b.sv; }
   static inline char at(::String s, int64_t idx) {
     return s.sv[static_cast<size_t>(idx)];
   }
@@ -734,7 +708,7 @@ struct Vec {
 using StringBuilder = bapel::StringBuilder;
 
 // @bpl: pub StringBuilder::mk: forall ['r: Region] RegionHandle 'r -> StringBuilder 'r
-// @bpl: pub StringBuilder::append: forall ['r: Region] (Ptr (StringBuilder 'r), StringView) -> bool
+// @bpl: pub StringBuilder::append: forall ['r: Region, 's: Region] (Ptr (StringBuilder 'r), String 's) -> bool
 // @bpl: pub StringBuilder::size: forall ['r: Region] Ptr (StringBuilder 'r) -> i64
 // @bpl: pub StringBuilder::freeze: forall ['r: Region] Ptr (StringBuilder 'r) -> String 'r
 // @bpl: pub StringBuilder::to_string: forall ['r: Region] Ptr (StringBuilder 'r) -> stl::string

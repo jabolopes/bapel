@@ -5,8 +5,46 @@
 #include <cstdint>
 #include <ctime>
 #include <iostream>
+#include <span>
+#include <string_view>
 #include <tuple>
 #include <variant>
+
+namespace bapel {
+
+template <typename T>
+using Slice = std::span<const T>;
+
+struct RegionString {
+  std::string_view sv;
+
+  RegionString() = default;
+  constexpr RegionString(std::string_view s) : sv(s) {}
+  constexpr RegionString(const char* s) : sv(s) {}
+  constexpr operator std::string_view() const { return sv; }
+
+  constexpr int64_t size() const { return static_cast<int64_t>(sv.size()); }
+  constexpr bool empty() const { return sv.empty(); }
+  constexpr std::string_view view() const { return sv; }
+
+  Slice<uint8_t> as_bytes() const;
+
+  constexpr bool operator==(const RegionString& other) const { return sv == other.sv; }
+  constexpr bool operator!=(const RegionString& other) const { return sv != other.sv; }
+  constexpr bool operator<(const RegionString& other) const { return sv < other.sv; }
+  constexpr bool operator>(const RegionString& other) const { return sv > other.sv; }
+  constexpr bool operator<=(const RegionString& other) const { return sv <= other.sv; }
+  constexpr bool operator>=(const RegionString& other) const { return sv >= other.sv; }
+};
+
+inline std::ostream& operator<<(std::ostream& os, const RegionString& s) {
+  return os << s.sv;
+}
+
+}  // namespace bapel
+
+// @bpl: pub type String ['r: Region]
+using String = bapel::RegionString;
 
 namespace core {
 

@@ -189,9 +189,9 @@ fn try_print_generic_struct_in_list ['m: Region](
   matched
 }
 
-fn filter_non_region_type_app_args ['m: Region](
+fn filter_non_region_type_app_args ['m: Region, 's: Region](
   p: &CppPrinter 'm,
-  fun_bn: StringView,
+  fun_bn: String 's,
   args: &Vec 'm (IrType 'm)
 ) -> Vec 'm (IrType 'm) {
   let n = args.size ();
@@ -263,6 +263,10 @@ fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
       let fun_bn = fun.base_name ();
       if fun_bn == "RegionHandle" && args.size () == 1 {
         p.write "bapel::Region*";
+        return ();
+      }
+      if fun_bn == "String" && args.size () == 1 {
+        p.write "::String";
         return ();
       }
       if (fun_bn == "RegionPtr" || fun_bn == "RegionMutPtr") && args.size () == 2 {

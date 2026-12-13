@@ -7,7 +7,7 @@ imports {
   bapel.compiler.ir
 }
 
-fn open_namespace ['m: Region](p: &CppPrinter 'm, id_sv: StringView) -> (bool, StringView) {
+fn open_namespace ['m: Region, 's: Region](p: &CppPrinter 'm, id_sv: String 's) -> (bool, String 's) {
   let pos = rfind_colon_colon id_sv;
   if pos < 0 {
     return (false, id_sv);
@@ -67,7 +67,7 @@ fn non_region_lambda_vars ['m: Region](reg: RegionHandle 'm, typ: &IrType 'm) ->
   out
 }
 
-fn print_alias_decl ['m: Region](p: &CppPrinter 'm, id: StringView, typ: &IrType 'm, tvars: &Vec 'm (String 'm)) -> () {
+fn print_alias_decl ['m: Region, 's: Region](p: &CppPrinter 'm, id: String 's, typ: &IrType 'm, tvars: &Vec 'm (String 'm)) -> () {
   match typ.data {
     lambda_t _ => {
       let lvars = non_region_lambda_vars (p.mod_reg, typ);

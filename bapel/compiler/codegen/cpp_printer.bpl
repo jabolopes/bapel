@@ -47,13 +47,13 @@ pub fn canonical_mu_hash ['m: Region](mod_reg: RegionHandle 'm, typ: &IrType 'm)
   }
 }
 
-pub fn find_decl_in_list ['m: Region](list: &Vec 'm (IrDecl 'm), id: StringView) -> Optional (IrDecl 'm) {
+pub fn find_decl_in_list ['m: Region, 's: Region](list: &Vec 'm (IrDecl 'm), id: String 's) -> Optional (IrDecl 'm) {
   let n = list.size ();
   let i = 0;
   for i < n {
     let d = list.get_ptr i;
     let did = IrDecl::id d;
-    if did.view () == id {
+    if String::eq (did.view (), id) {
       return Optional::make_optional (*d);
     }
     i <- i + 1;
@@ -153,7 +153,7 @@ pub fn match_mu_shape_in_list ['m: Region](list: &Vec 'm (IrDecl 'm), tbody: &Ir
   found
 }
 
-pub fn find_trait_decl_in_list ['m: Region](list: &Vec 'm (IrDecl 'm), id: StringView) -> Optional (IrDecl 'm) {
+pub fn find_trait_decl_in_list ['m: Region, 's: Region](list: &Vec 'm (IrDecl 'm), id: String 's) -> Optional (IrDecl 'm) {
   let n = list.size ();
   let i = 0;
   let found = Optional::none ();
@@ -161,7 +161,7 @@ pub fn find_trait_decl_in_list ['m: Region](list: &Vec 'm (IrDecl 'm), id: Strin
     let d = list.get i;
     match d.data {
       trait_decl td => {
-        if td.id.view () == id {
+        if String::eq (td.id, id) {
           found <- Optional::make_optional d;
         }
         ()
@@ -190,7 +190,7 @@ impl ['m: Region] CppPrinter 'm {
     }
   }
 
-  fn write(self: &Self, s: StringView) -> () {
+  fn write ['s: Region](self: &Self, s: String 's) -> () {
     self.out.append s;
     ()
   }
@@ -210,7 +210,7 @@ impl ['m: Region] CppPrinter 'm {
     res.freeze ()
   }
 
-  fn find_decl(self: &Self, id: StringView) -> Optional (IrDecl 'm) {
+  fn find_decl ['s: Region](self: &Self, id: String 's) -> Optional (IrDecl 'm) {
     let m = self.mod;
     let r1 = find_decl_in_list (&(m.decls), id);
     if r1.has_value () {
@@ -347,7 +347,7 @@ impl ['m: Region] CppPrinter 'm {
     }
   }
 
-  fn find_trait_decl(self: &Self, id: StringView) -> Optional (IrDecl 'm) {
+  fn find_trait_decl ['s: Region](self: &Self, id: String 's) -> Optional (IrDecl 'm) {
     let m = self.mod;
     let decls = m.decls;
     let r1 = find_trait_decl_in_list (&decls, id);
@@ -359,7 +359,7 @@ impl ['m: Region] CppPrinter 'm {
     find_trait_decl_in_list (&ffi_decls, id)
   }
 
-  fn has_function(self: &Self, id: StringView) -> bool {
+  fn has_function ['s: Region](self: &Self, id: String 's) -> bool {
     let m = self.mod;
     let fns = m.functions;
     let n = fns.size ();
@@ -367,7 +367,7 @@ impl ['m: Region] CppPrinter 'm {
     let found = false;
     for i < n && !found {
       let f = fns.get i;
-      if f.id.view () == id {
+      if String::eq (f.id, id) {
         found <- true;
       }
       i <- i + 1;
@@ -375,7 +375,7 @@ impl ['m: Region] CppPrinter 'm {
     found
   }
 
-  fn to_id(self: &Self, id: StringView) -> String 'm {
+  fn to_id ['s: Region](self: &Self, id: String 's) -> String 'm {
     let last_pos = rfind_colon_colon id;
     if last_pos >= 0 {
       let type_pfx = id.substr (0, last_pos);

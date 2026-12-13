@@ -20,7 +20,6 @@ impls {
 }
 
 pub type stl::string
-pub type StringView
 pub type stl::vector ['a]
 pub type Optional ['a]
 pub type stl::deque ['a]
@@ -33,53 +32,6 @@ pub type Ifstream
 pub type OStringStream
 pub type SharedPtr ['a]
 pub type UniquePtr ['a]
-
-impl StringView {
-  fn at(s: Self, i: i64) -> i8 {
-    StringViewImpl::at (s, i)
-  }
-  fn empty(s: Self) -> bool {
-    StringViewImpl::empty s
-  }
-  fn front(s: Self) -> i8 {
-    StringViewImpl::front s
-  }
-  fn size(s: Self) -> i64 {
-    StringViewImpl::size s
-  }
-  fn substr(s: Self, pos: i64, size: i64) -> StringView {
-    StringViewImpl::substr (s, pos, size)
-  }
-  fn to_string(s: Self) -> stl::string {
-    StringImpl::from_view s
-  }
-  fn starts_with(s: Self, pref: StringView) -> bool {
-    StringViewImpl::starts_with (s, pref)
-  }
-  fn ends_with(s: Self, suff: StringView) -> bool {
-    StringViewImpl::ends_with (s, suff)
-  }
-  fn remove_prefix(s: &Self, n: i64) -> () {
-    StringViewImpl::remove_prefix (s, n)
-  }
-  fn remove_suffix(s: &Self, n: i64) -> () {
-    StringViewImpl::remove_suffix (s, n)
-  }
-  fn trim_prefix(s: &Self, pref: StringView) -> bool {
-    if StringView::starts_with (*s, pref) {
-      StringView::remove_prefix (s, StringView::size pref);
-      return true
-    }
-    false
-  }
-  fn trim_suffix(s: &Self, suff: StringView) -> bool {
-    if StringView::ends_with (*s, suff) {
-      StringView::remove_suffix (s, StringView::size suff);
-      return true
-    }
-    false
-  }
-}
 
 impl stl::string {
   fn empty(s: &Self) -> bool {
@@ -94,10 +46,10 @@ impl stl::string {
   fn size(s: &Self) -> i64 {
     StringImpl::size s
   }
-  fn view(s: &Self) -> StringView {
+  fn view(s: &Self) -> String Global {
     StringImpl::view s
   }
-  fn from_view(v: StringView) -> stl::string {
+  fn from_view ['r: Region](v: String 'r) -> stl::string {
     StringImpl::from_view v
   }
   fn from_char(c: i8) -> stl::string {
@@ -106,7 +58,7 @@ impl stl::string {
   fn concat(a: &Self, b: &stl::string) -> stl::string {
     StringImpl::concat (a, b)
   }
-  fn append(s: &Self, other: StringView) -> () {
+  fn append ['r: Region](s: &Self, other: String 'r) -> () {
     StringImpl::append (s, other)
   }
   fn push_back(s: &Self, c: i8) -> () {
@@ -136,18 +88,14 @@ impl stl::string {
   }
   fn trim_prefix(s: &Self, pref: &stl::string) -> bool {
     if stl::string::starts_with (s, pref) {
-      let sv: StringView = stl::string::view s;
-      StringView::remove_prefix (&sv, stl::string::size pref);
-      Ptr::set (s, StringView::to_string sv);
+      Ptr::set (s, stl::string::substr (s, stl::string::size pref, stl::string::size s - stl::string::size pref));
       return true
     }
     false
   }
   fn trim_suffix(s: &Self, suff: &stl::string) -> bool {
     if stl::string::ends_with (s, suff) {
-      let sv: StringView = stl::string::view s;
-      StringView::remove_suffix (&sv, stl::string::size suff);
-      Ptr::set (s, StringView::to_string sv);
+      Ptr::set (s, stl::string::substr (s, 0, stl::string::size s - stl::string::size suff));
       return true
     }
     false
@@ -251,7 +199,7 @@ impl OStringStream {
   fn mk() -> OStringStream {
     OStringStreamImpl::mk ()
   }
-  fn write(oss: &Self, s: StringView) -> () {
+  fn write ['r: Region](oss: &Self, s: String 'r) -> () {
     OStringStreamImpl::write (oss, s)
   }
   fn write_char(oss: &Self, c: i8) -> () {

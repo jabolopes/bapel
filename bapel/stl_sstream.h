@@ -27,7 +27,7 @@ struct IStringStream {
 using OStringStream = std::ostringstream;
 
 // @bpl: pub OStringStreamImpl::mk: () -> OStringStream
-// @bpl: pub OStringStreamImpl::write: (&OStringStream, StringView) -> ()
+// @bpl: pub OStringStreamImpl::write: forall ['r: Region] (&OStringStream, String 'r) -> ()
 // @bpl: pub OStringStreamImpl::write_char: (&OStringStream, i8) -> ()
 // @bpl: pub OStringStreamImpl::str: &OStringStream -> stl::string
 struct OStringStreamImpl {
