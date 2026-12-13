@@ -238,7 +238,12 @@ fn try_join_region_types(
   if !(opt_j.has_value ()) {
     return Optional::none ();
   }
-  let jreg = IrType::new_name (opt_j.get_value ());
+  let jname = opt_j.get_value ();
+  let jreg = if ctx.contains_type_param (&jname) {
+    IrType::new_var jname
+  } else {
+    IrType::new_name jname
+  };
   if lp.0 == 5 {
     let jty = IrType::new_app (ctx.mod_reg, IrType::new_name (String::from_view (ctx.mod_reg, "String")), jreg);
     return Optional::make_optional jty;
