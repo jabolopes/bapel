@@ -2,7 +2,6 @@
 
 #include "antlr4-runtime.h"
 #include "bapel/compiler/ast.h"
-#include "cpp_parser/ir_type.h"
 #include "generated/bapelBaseVisitor.h"
 #include "generated/bapelParser.h"
 #include <cinttypes>
@@ -415,7 +414,7 @@ public:
   antlrcpp::Any visitTermDecl(bapelParser::TermDeclContext *ctx) override {
     ID id = ctx->id()->accept(this).as<ID>();
     ::IrType typ = ctx->type_()->accept(this).as<::IrType>();
-    ::IrType qtyp = ir::quantify_type(typ);
+    ::IrType qtyp = ::ir_quantify_type(reg_, typ);
     qtyp.pos = typ.pos;
     ::IrDecl decl = ::inherents::IrDecl::new_term(bapel::global_ctx().region->copy_string(id.value), std::move(qtyp), false, Pos{});
     decl.pos = make_pos(id.pos, typ.pos);
@@ -434,7 +433,8 @@ public:
     }
     if (ctx->type_()) {
       ::IrType typ = ctx->type_()->accept(this).as<::IrType>();
-      ::IrDecl decl = ::inherents::IrDecl::new_alias(bapel::global_ctx().region->copy_string(id.value), kind, ir::lambda_vars(tvars, std::move(typ)), false);
+      auto tv = to_bpl_vec(reg_, tvars);
+      ::IrDecl decl = ::inherents::IrDecl::new_alias(reg_->copy_string(id.value), kind, ::ir_lambda_vars(reg_, &tv, std::move(typ)), false);
       decl.pos = make_pos(id.pos, typ.pos);
       return decl;
     } else {
@@ -457,7 +457,7 @@ public:
     if (ctx->traitBound()) {
       auto raw_bounds = ctx->traitBound()->accept(this).as<std::vector<::IrType>>();
       for (auto& b : raw_bounds) {
-        if (ir::type_to_string(b) == "Region") {
+        if (::ir_type_to_string(&b) == "Region") {
           tvar.kind = ::IrKind::mk_region_kind();
         } else {
           tvar.bounds.push(std::move(b));
@@ -488,7 +488,8 @@ public:
     if (ctx->typeAbstraction()) {
       std::vector<::TypeParam<::IrType>> tvars = ctx->typeAbstraction()->accept(this).as<std::vector<::TypeParam<::IrType>>>();
       ::IrType sub_type = ctx->functionType()->accept(this).as<::IrType>();
-      ::IrType forall = ir::forall_vars(tvars, std::move(sub_type));
+      auto tv = to_bpl_vec(reg_, tvars);
+      ::IrType forall = ::ir_forall_vars(reg_, &tv, std::move(sub_type));
       forall.pos = pos_from_context(filename_, ctx);
       return forall;
     }
@@ -500,7 +501,7 @@ public:
       ::IrType arg = ctx->ptrType()->accept(this).as<::IrType>();
       ::IrType ret = ctx->functionType()->accept(this).as<::IrType>();
       Pos pos = make_pos(arg.pos, ret.pos);
-      ::IrType typ = ir::new_function_type(std::move(arg), std::move(ret));
+      ::IrType typ = ::inherents::IrType::new_fun(reg_, std::move(arg), std::move(ret));
       typ.pos = pos;
       return typ;
     }
@@ -512,7 +513,7 @@ public:
       ::IrType fun = ctx->appType()->accept(this).as<::IrType>();
       ::IrType arg = ctx->primaryType()->accept(this).as<::IrType>();
       Pos pos = make_pos(fun.pos, arg.pos);
-      ::IrType typ = ir::new_app_type(std::move(fun), std::move(arg));
+      ::IrType typ = ::inherents::IrType::new_app(reg_, std::move(fun), std::move(arg));
       typ.pos = pos;
       return typ;
     }
@@ -522,11 +523,11 @@ public:
   antlrcpp::Any visitPtrType(bapelParser::PtrTypeContext *ctx) override {
     if (ctx->AMP()) {
       ID id = new_id("Ptr", pos_from_token(filename_, ctx->AMP()->getSymbol()));
-      ::IrType name_typ = ir::new_name_type(id.value);
+      ::IrType name_typ = ::inherents::IrType::new_name(reg_->copy_string(id.value));
       name_typ.pos = id.pos;
       ::IrType typ = ctx->ptrType()->accept(this).as<::IrType>();
       Pos pos = make_pos(id.pos, typ.pos);
-      ::IrType res = ir::new_app_type(std::move(name_typ), std::move(typ));
+      ::IrType res = ::inherents::IrType::new_app(reg_, std::move(name_typ), std::move(typ));
       res.pos = pos;
       return res;
     }
@@ -542,13 +543,13 @@ public:
     if (ctx->SINGLE_QUOTE()) {
       antlr4::Token* id_token = ctx->IDENTIFIER()->getSymbol();
       ID id = new_id(id_token->getText(), pos_from_token(filename_, id_token));
-      ::IrType typ = ir::new_var_type(id.value);
+      ::IrType typ = ::inherents::IrType::new_var(reg_->copy_string(id.value));
       typ.pos = id.pos;
       return typ;
     }
     if (ctx->id()) {
       ID id = ctx->id()->accept(this).as<ID>();
-      ::IrType typ = ir::new_name_type(id.value);
+      ::IrType typ = ::inherents::IrType::new_name(reg_->copy_string(id.value));
       typ.pos = id.pos;
       return typ;
     }
@@ -560,12 +561,12 @@ public:
     auto ids = ctx->IDENTIFIER();
     std::string reg_name = ids[0]->getText();
     std::string ptr_kind = ids[1]->getText();
-    ::IrType reg_type = ctx->SINGLE_QUOTE() ? ir::new_var_type(reg_name) : ir::new_name_type(reg_name);
+    ::IrType reg_type = ctx->SINGLE_QUOTE() ? ::inherents::IrType::new_var(reg_->copy_string(reg_name)) : ::inherents::IrType::new_name(reg_->copy_string(reg_name));
     reg_type.pos = pos;
     std::string ctor_name = (ptr_kind == "MutPtr") ? "RegionMutPtr" : "RegionPtr";
-    ::IrType ctor_type = ir::new_name_type(ctor_name);
+    ::IrType ctor_type = ::inherents::IrType::new_name(reg_->copy_string(ctor_name));
     ctor_type.pos = pos;
-    ::IrType res = ir::new_app_type(std::move(ctor_type), std::move(reg_type));
+    ::IrType res = ::inherents::IrType::new_app(reg_, std::move(ctor_type), std::move(reg_type));
     res.pos = pos;
     return res;
   }
@@ -579,25 +580,25 @@ public:
         length = -length;
       }
     }
-    ::IrType typ = ir::new_array_type(std::move(elem_type), length);
+    ::IrType typ = ::inherents::IrType::new_array(reg_, std::move(elem_type), length);
     typ.pos = pos_from_context(filename_, ctx);
     return typ;
   }
 
   antlrcpp::Any visitStructType(bapelParser::StructTypeContext *ctx) override {
-    std::vector<ir::StructField> fields;
+    std::vector<::NamedType<::IrType>> fields;
     if (ctx->fields()) {
-      fields = ctx->fields()->accept(this).as<std::vector<ir::StructField>>();
+      fields = ctx->fields()->accept(this).as<std::vector<::NamedType<::IrType>>>();
     }
-    ::IrType typ = ir::new_struct_type(std::move(fields));
+    ::IrType typ = ::inherents::IrType::new_struct(to_bpl_vec(reg_, fields));
     typ.pos = pos_from_context(filename_, ctx);
     return typ;
   }
 
   antlrcpp::Any visitFields(bapelParser::FieldsContext *ctx) override {
-    std::vector<ir::StructField> fields;
+    std::vector<::NamedType<::IrType>> fields;
     for (auto* field : ctx->field()) {
-      fields.push_back(field->accept(this).as<ir::StructField>());
+      fields.push_back(field->accept(this).as<::NamedType<::IrType>>());
     }
     return fields;
   }
@@ -605,7 +606,7 @@ public:
   antlrcpp::Any visitField(bapelParser::FieldContext *ctx) override {
     ID id = ctx->id()->accept(this).as<ID>();
     ::IrType typ = ctx->type_()->accept(this).as<::IrType>();
-    return ir::StructField{bapel::global_ctx().region->copy_string(id.value), Global::alloc<::IrType>(std::move(typ))};
+    return ::NamedType<::IrType>{reg_->copy_string(id.value), ::RegionHandle::alloc<::IrType>(reg_, std::move(typ))};
   }
 
   antlrcpp::Any visitTupleType(bapelParser::TupleTypeContext *ctx) override {
@@ -613,7 +614,7 @@ public:
     if (ctx->tupleTypeArgs()) {
       elems = ctx->tupleTypeArgs()->accept(this).as<std::vector<::IrType>>();
     }
-    ::IrType typ = ir::new_tuple_type(std::move(elems));
+    ::IrType typ = (elems.size() == 1) ? std::move(elems[0]) : ::inherents::IrType::new_tuple(to_bpl_vec(reg_, elems));
     typ.pos = pos_from_context(filename_, ctx);
     return typ;
   }
@@ -627,19 +628,19 @@ public:
   }
 
   antlrcpp::Any visitVariantType(bapelParser::VariantTypeContext *ctx) override {
-    std::vector<ir::VariantTag> tags;
+    std::vector<::NamedType<::IrType>> tags;
     if (ctx->tags()) {
-      tags = ctx->tags()->accept(this).as<std::vector<ir::VariantTag>>();
+      tags = ctx->tags()->accept(this).as<std::vector<::NamedType<::IrType>>>();
     }
-    ::IrType typ = ir::new_variant_type(std::move(tags));
+    ::IrType typ = ::inherents::IrType::new_variant(to_bpl_vec(reg_, tags));
     typ.pos = pos_from_context(filename_, ctx);
     return typ;
   }
 
   antlrcpp::Any visitTags(bapelParser::TagsContext *ctx) override {
-    std::vector<ir::VariantTag> tags;
+    std::vector<::NamedType<::IrType>> tags;
     for (auto* tag : ctx->tag()) {
-      tags.push_back(tag->accept(this).as<ir::VariantTag>());
+      tags.push_back(tag->accept(this).as<::NamedType<::IrType>>());
     }
     return tags;
   }
@@ -647,7 +648,7 @@ public:
   antlrcpp::Any visitTag(bapelParser::TagContext *ctx) override {
     ID id = ctx->id()->accept(this).as<ID>();
     ::IrType typ = ctx->type_()->accept(this).as<::IrType>();
-    return ir::VariantTag{bapel::global_ctx().region->copy_string(id.value), Global::alloc<::IrType>(std::move(typ))};
+    return ::NamedType<::IrType>{reg_->copy_string(id.value), ::RegionHandle::alloc<::IrType>(reg_, std::move(typ))};
   }
 
   antlrcpp::Any visitExpression(bapelParser::ExpressionContext *ctx) override {
