@@ -121,8 +121,7 @@ impl ['m: Region] AstFunction 'm {
 }
 
 impl ['m: Region] AstSourceFile 'm {
-  fn to_string(self: &Self, with_pos: bool) -> stl::string {
-    region tmp : Global {
+  fn to_string ['r: Region](self: &Self, tmp: RegionHandle 'r, with_pos: bool) -> String 'r {
       let sb = StringBuilder::mk tmp;
       match self.case_val {
         ast_base_file _ => { sb.append "module "; () },
@@ -208,7 +207,7 @@ impl ['m: Region] AstSourceFile 'm {
         let s = self.body.get bi;
         match s {
           ast_decl_source d => {
-            let ds = d.to_bpl_string with_pos;
+            let ds = d.to_bpl_string (tmp, with_pos);
             sb.append (ds.view ());
             ()
           },
@@ -261,11 +260,11 @@ impl ['m: Region] AstSourceFile 'm {
                 let a = m.args.get ai;
                 sb.append (a.id.view ());
                 sb.append ": ";
-                ir_type_write ['m, tmp] (&sb, &(a.typ));
+                ir_type_write ['m, 'r] (&sb, &(a.typ));
                 ai <- ai + 1;
               }
               sb.append ") -> ";
-              ir_type_write ['m, tmp] (&sb, &(m.ret_type));
+              ir_type_write ['m, 'r] (&sb, &(m.ret_type));
               sb.append "\n";
               mi <- mi + 1;
             }
@@ -297,13 +296,13 @@ impl ['m: Region] AstSourceFile 'm {
             sb.append " ";
             match im.case_val {
               trait_impl _ => {
-                ir_type_write ['m, tmp] (&sb, &(im.trait_type));
+                ir_type_write ['m, 'r] (&sb, &(im.trait_type));
                 sb.append " for ";
                 ()
               },
               inherent_impl _ => ()
             }
-            ir_type_write ['m, tmp] (&sb, &(im.type_name));
+            ir_type_write ['m, 'r] (&sb, &(im.type_name));
             sb.append " {\n";
             let mn = im.methods.size ();
             let mi = 0;
@@ -321,8 +320,7 @@ impl ['m: Region] AstSourceFile 'm {
         sb.append "\n";
         bi <- bi + 1;
       }
-      sb.to_string ()
-    }
+      sb.freeze ()
   }
 
   fn validate(self: &Self, reg: RegionHandle 'm) -> Optional (String 'm) {

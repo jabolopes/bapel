@@ -529,22 +529,6 @@ impl ['m: Region] IrTerm 'm {
     }
   }
 
-  fn to_string(self: &Self) -> stl::string {
-    region tmp : Global {
-      let sb = StringBuilder::mk tmp;
-      self.write_compact &sb;
-      sb.to_string ()
-    }
-  }
-
-  fn to_bpl_string(self: &Self) -> stl::string {
-    region tmp : Global {
-      let sb = StringBuilder::mk tmp;
-      self.write_bpl (tmp, &sb);
-      sb.to_string ()
-    }
-  }
-
   fn write_bpl ['r: Region](self: &Self, reg: RegionHandle 'r, sb: &StringBuilder 'r) -> () {
     let has_typ = self.typ.has_value ();
     let term_needs_p = if !has_typ {

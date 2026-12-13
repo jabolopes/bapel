@@ -101,14 +101,6 @@ impl ['m: Region] IrSignature 'm {
     sb.append ") -> ";
     ir_type_write ['m, 'r] (sb, &sig.ret_type);
   }
-
-  fn to_bpl_string(sig: &Self) -> stl::string {
-    region tmp : Global {
-      let sb = StringBuilder::mk tmp;
-      sig.write_bpl &sb;
-      sb.to_string ()
-    }
-  }
 }
 
 impl ['m: Region] IrDecl 'm {
@@ -317,12 +309,10 @@ impl ['m: Region] IrDecl 'm {
     }
   }
 
-  fn to_bpl_string(d: &Self, with_pos: bool) -> stl::string {
-    region tmp : Global {
-      let sb = StringBuilder::mk tmp;
-      d.write_bpl (&sb, with_pos);
-      sb.to_string ()
-    }
+  fn to_bpl_string ['r: Region](d: &Self, reg: RegionHandle 'r, with_pos: bool) -> String 'r {
+    let sb = StringBuilder::mk reg;
+    d.write_bpl (&sb, with_pos);
+    sb.freeze ()
   }
 }
 
@@ -394,14 +384,6 @@ impl ['m: Region] IrFunction 'm {
     ir_type_write ['m, 'r] (sb, &f.ret_type);
     sb.append " ";
     f.body.write_bpl (reg, sb);
-  }
-
-  fn to_bpl_string(f: &Self, with_pos: bool) -> stl::string {
-    region tmp : Global {
-      let sb = StringBuilder::mk tmp;
-      f.write_bpl (tmp, &sb, with_pos);
-      sb.to_string ()
-    }
   }
 
   fn new_fn(
@@ -523,14 +505,6 @@ impl ['m: Region] IrTraitImpl 'm {
     }
     sb.append "}";
     ()
-  }
-
-  fn to_bpl_string(ti: &Self, with_pos: bool) -> stl::string {
-    region tmp : Global {
-      let sb = StringBuilder::mk tmp;
-      ti.write_bpl (tmp, &sb, with_pos);
-      sb.to_string ()
-    }
   }
 
   fn key ['r: Region](ti: &Self, reg: RegionHandle 'r) -> String 'r {

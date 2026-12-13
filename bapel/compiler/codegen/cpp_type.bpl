@@ -307,8 +307,7 @@ fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
       p.write ">";
     },
     exist_var_t _ => {
-      let s = typ.to_string ();
-      p.write_str (&s);
+      typ.write_str (&(p.out));
     },
     forall_t _ => {
       let non_reg_vars = Vec::mk p.mod_reg;

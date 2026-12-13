@@ -543,12 +543,10 @@ impl ['m: Region] IrType 'm {
     ir_type_write ['m, 'r] (sb, self)
   }
 
-  fn to_string(self: &Self) -> stl::string {
-    region tmp : Global {
-      let sb = StringBuilder::mk tmp;
-      self.write_str &sb;
-      sb.to_string ()
-    }
+  fn to_string ['r: Region](self: &Self, reg: RegionHandle 'r) -> String 'r {
+    let sb = StringBuilder::mk reg;
+    self.write_str &sb;
+    sb.freeze ()
   }
 
   fn substitute(self: &Self, reg: RegionHandle 'm, source: &IrType 'm, target: &IrType 'm) -> IrType 'm {
@@ -813,14 +811,6 @@ pub fn ir_struct_field_write ['m: Region, 'r: Region](sb: &StringBuilder 'r, f: 
   }
 }
 
-pub fn ir_struct_field_to_string ['m: Region](f: &NamedType 'm (IrType 'm)) -> stl::string {
-  region tmp : Global {
-    let sb = StringBuilder::mk tmp;
-    ir_struct_field_write ['m, tmp] (&sb, f);
-    sb.to_string ()
-  }
-}
-
 pub fn ir_variant_tag_write ['m: Region, 'r: Region](sb: &StringBuilder 'r, t: &NamedType 'm (IrType 'm)) -> () {
   sb.append (t.id.view ());
   sb.append " ";
@@ -832,27 +822,11 @@ pub fn ir_variant_tag_write ['m: Region, 'r: Region](sb: &StringBuilder 'r, t: &
   }
 }
 
-pub fn ir_variant_tag_to_string ['m: Region](t: &NamedType 'm (IrType 'm)) -> stl::string {
-  region tmp : Global {
-    let sb = StringBuilder::mk tmp;
-    ir_variant_tag_write ['m, tmp] (&sb, t);
-    sb.to_string ()
-  }
-}
-
 impl ['m: Region] FunctionArg 'm {
   fn write_str ['r: Region](self: &Self, sb: &StringBuilder 'r) -> () {
     sb.append (self.id.view ());
     sb.append ": ";
     self.typ.write_str sb;
-  }
-
-  fn to_string(self: &Self) -> stl::string {
-    region tmp : Global {
-      let sb = StringBuilder::mk tmp;
-      self.write_str &sb;
-      sb.to_string ()
-    }
   }
 }
 
@@ -874,14 +848,6 @@ pub fn ir_type_param_write ['m: Region, 'r: Region](sb: &StringBuilder 'r, tp: &
     }
   }
   ()
-}
-
-pub fn ir_type_param_to_string ['m: Region](tp: &TypeParam 'm (IrType 'm)) -> stl::string {
-  region tmp : Global {
-    let sb = StringBuilder::mk tmp;
-    ir_type_param_write ['m, tmp] (&sb, tp);
-    sb.to_string ()
-  }
 }
 
 pub fn ir_type_write ['m: Region, 'r: Region](sb: &StringBuilder 'r, t: &IrType 'm) -> () {

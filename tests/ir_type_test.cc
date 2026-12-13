@@ -28,7 +28,7 @@ TEST(IrTypeTest, ForallVars) {
         reg(), ::TypeParam<::IrType>{rstr("a"), ::IrKind::mk_type_kind(), {}},
         ::inherents::IrType::new_var(rstr("a")));
     EXPECT_TRUE(::inherents::IrType::equals(&t, &want));
-    EXPECT_EQ(::inherents::IrType::to_string(&t), "forall ['a] 'a");
+    EXPECT_EQ(::inherents::IrType::to_string(&t, reg()).view(), "forall ['a] 'a");
   }
 
   // Multiple params
@@ -44,7 +44,7 @@ TEST(IrTypeTest, ForallVars) {
             reg(), ::TypeParam<::IrType>{rstr("b"), ::IrKind::mk_type_kind(), {}},
             ::inherents::IrType::new_fun(reg(), ::inherents::IrType::new_var(rstr("a")), ::inherents::IrType::new_var(rstr("b")))));
     EXPECT_TRUE(::inherents::IrType::equals(&t, &want));
-    EXPECT_EQ(::inherents::IrType::to_string(&t), "forall ['a, 'b] 'a -> 'b");
+    EXPECT_EQ(::inherents::IrType::to_string(&t, reg()).view(), "forall ['a, 'b] 'a -> 'b");
   }
 }
 
@@ -53,24 +53,24 @@ TEST(IrTypeTest, Formatting) {
   auto i32_t = ::inherents::IrType::new_name(rstr("i32"));
   auto a_t = ::inherents::IrType::new_var(rstr("a"));
   auto qa_t = ::inherents::IrType::new_var(rstr("'a"));
-  EXPECT_EQ(::inherents::IrType::to_string(&i32_t), "i32");
-  EXPECT_EQ(::inherents::IrType::to_string(&a_t), "'a");
-  EXPECT_EQ(::inherents::IrType::to_string(&qa_t), "'a");
+  EXPECT_EQ(::inherents::IrType::to_string(&i32_t, reg()).view(), "i32");
+  EXPECT_EQ(::inherents::IrType::to_string(&a_t, reg()).view(), "'a");
+  EXPECT_EQ(::inherents::IrType::to_string(&qa_t, reg()).view(), "'a");
 
   // Tuple types
   auto unit_t = ::inherents::IrType::new_tuple(mk_vec<::IrType>({}));
   auto pair_t = ::inherents::IrType::new_tuple(mk_vec<::IrType>({
       ::inherents::IrType::new_name(rstr("i8")),
       ::inherents::IrType::new_name(rstr("i16"))}));
-  EXPECT_EQ(::inherents::IrType::to_string(&unit_t), "()");
-  EXPECT_EQ(::inherents::IrType::to_string(&pair_t), "(i8, i16)");
+  EXPECT_EQ(::inherents::IrType::to_string(&unit_t, reg()).view(), "()");
+  EXPECT_EQ(::inherents::IrType::to_string(&pair_t, reg()).view(), "(i8, i16)");
 
   // Struct types
   {
     auto st = ::inherents::IrType::new_struct(mk_vec<::NamedType<::IrType>>({
         {rstr("x"), Global::alloc<::IrType>(::inherents::IrType::new_name(rstr("i32")))},
         {rstr("y"), Global::alloc<::IrType>(::inherents::IrType::new_name(rstr("i32")))}}));
-    EXPECT_EQ(::inherents::IrType::to_string(&st), "struct{x: i32, y: i32}");
+    EXPECT_EQ(::inherents::IrType::to_string(&st, reg()).view(), "struct{x: i32, y: i32}");
   }
 
   // Variant types
@@ -78,7 +78,7 @@ TEST(IrTypeTest, Formatting) {
     auto vt = ::inherents::IrType::new_variant(mk_vec<::NamedType<::IrType>>({
         {rstr("none"), Global::alloc<::IrType>(::inherents::IrType::new_tuple(mk_vec<::IrType>({})))},
         {rstr("some"), Global::alloc<::IrType>(::inherents::IrType::new_name(rstr("i64")))}}));
-    EXPECT_EQ(::inherents::IrType::to_string(&vt), "variant{none (), some i64}");
+    EXPECT_EQ(::inherents::IrType::to_string(&vt, reg()).view(), "variant{none (), some i64}");
   }
 
   // Mu types
@@ -88,7 +88,7 @@ TEST(IrTypeTest, Formatting) {
         ::inherents::IrType::new_tuple(mk_vec<::IrType>({
             ::inherents::IrType::new_name(rstr("i64")),
             ::inherents::IrType::new_var(rstr("self"))})));
-    EXPECT_EQ(::inherents::IrType::to_string(&t), "mu 'self. (i64, 'self)");
+    EXPECT_EQ(::inherents::IrType::to_string(&t, reg()).view(), "mu 'self. (i64, 'self)");
   }
 }
 
@@ -125,7 +125,7 @@ TEST(IrTypeTest, SubstituteType) {
                 ::inherents::IrType::new_var(rstr("b"))}))));
     auto res = ::ir_substitute_type(reg(), &inner, &va, &vb);
     // 'b' in the inner quantifier should be alpha-renamed to 'c' to prevent capturing 'b'
-    EXPECT_EQ(::inherents::IrType::to_string(&res), "forall ['c] 'b -> ('b, 'c)");
+    EXPECT_EQ(::inherents::IrType::to_string(&res, reg()).view(), "forall ['c] 'b -> ('b, 'c)");
   }
 
   // Shadowing in LambdaType
@@ -139,7 +139,7 @@ TEST(IrTypeTest, SubstituteType) {
   {
     auto t = ::inherents::IrType::new_lambda(reg(), rstr("b"), ::IrKind::mk_type_kind(), ::inherents::IrType::new_var(rstr("a")));
     auto res = ::ir_substitute_type(reg(), &t, &va, &vb);
-    EXPECT_EQ(::inherents::IrType::to_string(&res), "fun (c) ('b)");
+    EXPECT_EQ(::inherents::IrType::to_string(&res, reg()).view(), "fun (c) ('b)");
   }
 
   // Free variable substitution in MuType
@@ -173,7 +173,7 @@ TEST(IrTypeTest, SubstituteType) {
             ::inherents::IrType::new_var(rstr("a")),
             ::inherents::IrType::new_var(rstr("b"))})));
     auto res = ::ir_substitute_type(reg(), &t, &va, &vb);
-    EXPECT_EQ(::inherents::IrType::to_string(&res), "mu 'c. ('b, 'c)");
+    EXPECT_EQ(::inherents::IrType::to_string(&res, reg()).view(), "mu 'c. ('b, 'c)");
   }
 }
 

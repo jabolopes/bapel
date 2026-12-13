@@ -30,8 +30,8 @@ pub fn is_type_decl ['m: Region](d: &IrDecl 'm) -> bool {
 }
 
 pub fn hash_type ['m: Region](mod_reg: RegionHandle 'm, typ: &IrType 'm) -> String 'm {
-  let s = typ.to_string ();
-  fnv1a_hash_str (mod_reg, s.view ())
+  let s = typ.to_string mod_reg;
+  fnv1a_hash_str (mod_reg, s)
 }
 
 pub fn canonical_mu_hash ['m: Region](mod_reg: RegionHandle 'm, typ: &IrType 'm) -> String 'm {

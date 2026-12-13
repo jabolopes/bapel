@@ -103,7 +103,10 @@ fn print_query_result ['s: Region](q: &CompSourceFileQuery 's) -> () {
   let di = 0;
   for di < dn {
     let d = q.decls.get di;
-    core::print [stl::string] (d.to_bpl_string false);
+    region tmp : Global {
+      core::print [String tmp] (d.to_bpl_string (tmp, false));
+      ()
+    };
     di <- di + 1;
   }
 }
@@ -138,7 +141,7 @@ fn typechecker_run ['s: Region](
     skip_undefined_term_checks = false
   };
   match comp_typecheck_module_from_file (q, opts, input_file.view ()) {
-    ok mod => (0, mod.to_bpl_string true),
+    ok mod => (0, stl::string::from_view (mod.to_bpl_string (q.reg, true))),
     err e => {
       let msg = stl::string::from_view "Failed to typecheck \"";
       msg.append (input_file.view ());

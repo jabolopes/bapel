@@ -457,7 +457,7 @@ public:
     if (ctx->traitBound()) {
       auto raw_bounds = ctx->traitBound()->accept(this).as<std::vector<::IrType>>();
       for (auto& b : raw_bounds) {
-        if (::inherents::IrType::to_string(&b) == "Region") {
+        if (::inherents::IrType::to_string(&b, reg_).view() == "Region") {
           tvar.kind = ::IrKind::mk_region_kind();
         } else {
           tvar.bounds.push(std::move(b));

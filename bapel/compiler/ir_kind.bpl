@@ -100,14 +100,6 @@ impl ['m: Region] IrKind 'm {
     }
   }
 
-  fn to_string(k: &Self) -> stl::string {
-    region tmp : Global {
-      let sb = StringBuilder::mk tmp;
-      k.write_str &sb;
-      sb.to_string ()
-    }
-  }
-
   fn write_bpl ['r: Region](k: &Self, sb: &StringBuilder 'r) -> () {
     match *k {
       type_kind _ => { sb.append "∗"; () },
@@ -137,14 +129,6 @@ impl ['m: Region] IrKind 'm {
       },
       type_kind _ => 0,
       region_kind _ => 0
-    }
-  }
-
-  fn to_bpl_string(k: &Self) -> stl::string {
-    region tmp : Global {
-      let sb = StringBuilder::mk tmp;
-      k.write_bpl &sb;
-      sb.to_string ()
     }
   }
 }

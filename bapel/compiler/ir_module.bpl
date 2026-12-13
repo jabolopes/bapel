@@ -159,18 +159,10 @@ impl ['m: Region] IrFile 'm {
     ()
   }
 
-  fn to_bpl_string(f: &Self, with_pos: bool) -> stl::string {
-    region tmp : Global {
-      let sb = StringBuilder::mk tmp;
-      f.write_bpl (tmp, &sb, with_pos);
-      sb.to_string ()
-    }
-  }
 }
 
 impl ['m: Region] IrModule 'm {
-  fn to_bpl_string(m: &Self, with_pos: bool) -> stl::string {
-    region tmp : Global {
+  fn to_bpl_string ['r: Region](m: &Self, tmp: RegionHandle 'r, with_pos: bool) -> String 'r {
     let sb = StringBuilder::mk tmp;
     sb.append "module ";
     sb.append (m.module_id.name.view ());
@@ -245,14 +237,12 @@ impl ['m: Region] IrModule 'm {
       f.write_bpl (tmp, &sb, with_pos);
       fi <- fi + 1;
     }
-    sb.to_string ()
-    }
+    sb.freeze ()
   }
 }
 
 impl ['m: Region] IrTypedModule 'm {
-  fn to_bpl_string(m: &Self, with_pos: bool) -> stl::string {
-    region tmp : Global {
+  fn to_bpl_string ['r: Region](m: &Self, tmp: RegionHandle 'r, with_pos: bool) -> String 'r {
     let sb = StringBuilder::mk tmp;
     sb.append "module ";
     sb.append (m.module_id.name.view ());
@@ -371,7 +361,6 @@ impl ['m: Region] IrTypedModule 'm {
       sb.append "}\n";
       ()
     }
-    sb.to_string ()
-    }
+    sb.freeze ()
   }
 }
