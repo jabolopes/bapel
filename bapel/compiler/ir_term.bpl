@@ -79,11 +79,11 @@ pub type IrTermData ['m: Region, 'e] = variant {
 pub type IrTerm ['m: Region] = struct {
   data: IrTermData 'm (IrTerm 'm),
   typ: Optional (IrType 'm),
-  pos: Pos
+  pos: Pos 'm
 }
 
 impl ['m: Region] IrTerm 'm {
-  fn mk(data: IrTermData 'm (IrTerm 'm), typ: Optional (IrType 'm), pos: Pos) -> IrTerm 'm {
+  fn mk(data: IrTermData 'm (IrTerm 'm), typ: Optional (IrType 'm), pos: Pos 'm) -> IrTerm 'm {
     struct { data = data, typ = typ, pos = pos }
   }
 
@@ -115,7 +115,7 @@ impl ['m: Region] IrTerm 'm {
     IrTerm::new_tuple (Vec::empty ())
   }
 
-  fn new_app_term(reg: RegionHandle 'm, fun: IrTerm 'm, arg: IrTerm 'm, typ: Optional (IrType 'm), pos: Pos) -> IrTerm 'm {
+  fn new_app_term(reg: RegionHandle 'm, fun: IrTerm 'm, arg: IrTerm 'm, typ: Optional (IrType 'm), pos: Pos 'm) -> IrTerm 'm {
     IrTerm::mk (
       variant { (IrTermData 'm (IrTerm 'm)) app_term = struct {
         fun = reg.alloc fun,
@@ -126,7 +126,7 @@ impl ['m: Region] IrTerm 'm {
     )
   }
 
-  fn new_app_type(reg: RegionHandle 'm, fun: IrTerm 'm, arg: IrType 'm, typ: Optional (IrType 'm), pos: Pos) -> IrTerm 'm {
+  fn new_app_type(reg: RegionHandle 'm, fun: IrTerm 'm, arg: IrType 'm, typ: Optional (IrType 'm), pos: Pos 'm) -> IrTerm 'm {
     IrTerm::mk (
       variant { (IrTermData 'm (IrTerm 'm)) app_type = struct {
         fun = reg.alloc fun,
@@ -137,7 +137,7 @@ impl ['m: Region] IrTerm 'm {
     )
   }
 
-  fn new_assign(reg: RegionHandle 'm, arg: IrTerm 'm, ret: IrTerm 'm, typ: Optional (IrType 'm), pos: Pos) -> IrTerm 'm {
+  fn new_assign(reg: RegionHandle 'm, arg: IrTerm 'm, ret: IrTerm 'm, typ: Optional (IrType 'm), pos: Pos 'm) -> IrTerm 'm {
     IrTerm::mk (
       variant { (IrTermData 'm (IrTerm 'm)) assign = struct {
         arg = reg.alloc arg,
@@ -148,7 +148,7 @@ impl ['m: Region] IrTerm 'm {
     )
   }
 
-  fn new_block(terms: Vec 'm (IrTerm 'm), typ: Optional (IrType 'm), pos: Pos) -> IrTerm 'm {
+  fn new_block(terms: Vec 'm (IrTerm 'm), typ: Optional (IrType 'm), pos: Pos 'm) -> IrTerm 'm {
     IrTerm::mk (variant { (IrTermData 'm (IrTerm 'm)) block = terms }, typ, pos)
   }
 
@@ -158,7 +158,7 @@ impl ['m: Region] IrTerm 'm {
     value: IrTerm 'm,
     tag_index: Optional i64,
     typ: Optional (IrType 'm),
-    pos: Pos
+    pos: Pos 'm
   ) -> IrTerm 'm {
     IrTerm::mk (
       variant { (IrTermData 'm (IrTerm 'm)) injection = struct {
@@ -172,7 +172,7 @@ impl ['m: Region] IrTerm 'm {
     )
   }
 
-  fn new_lambda(reg: RegionHandle 'm, arg: FunctionArg 'm, body: IrTerm 'm, typ: Optional (IrType 'm), pos: Pos) -> IrTerm 'm {
+  fn new_lambda(reg: RegionHandle 'm, arg: FunctionArg 'm, body: IrTerm 'm, typ: Optional (IrType 'm), pos: Pos 'm) -> IrTerm 'm {
     IrTerm::mk (
       variant { (IrTermData 'm (IrTerm 'm)) lambda = struct {
         arg = arg,
@@ -188,7 +188,7 @@ impl ['m: Region] IrTerm 'm {
     var_type: Optional (IrType 'm),
     value: IrTerm 'm,
     typ: Optional (IrType 'm),
-    pos: Pos
+    pos: Pos 'm
   ) -> IrTerm 'm {
     IrTerm::mk (
       variant { (IrTermData 'm (IrTerm 'm)) let_t = struct {
@@ -201,7 +201,7 @@ impl ['m: Region] IrTerm 'm {
     )
   }
 
-  fn new_match(reg: RegionHandle 'm, term: IrTerm 'm, arms: Vec 'm (MatchArm 'm (IrTerm 'm)), typ: Optional (IrType 'm), pos: Pos) -> IrTerm 'm {
+  fn new_match(reg: RegionHandle 'm, term: IrTerm 'm, arms: Vec 'm (MatchArm 'm (IrTerm 'm)), typ: Optional (IrType 'm), pos: Pos 'm) -> IrTerm 'm {
     IrTerm::mk (
       variant { (IrTermData 'm (IrTerm 'm)) match_t = struct {
         term = reg.alloc term,
@@ -217,7 +217,7 @@ impl ['m: Region] IrTerm 'm {
     label: String 'm,
     reduced_type: Optional (IrType 'm),
     typ: Optional (IrType 'm),
-    pos: Pos
+    pos: Pos 'm
   ) -> IrTerm 'm {
     IrTerm::mk (
       variant { (IrTermData 'm (IrTerm 'm)) projection = struct {
@@ -230,7 +230,7 @@ impl ['m: Region] IrTerm 'm {
     )
   }
 
-  fn new_return(reg: RegionHandle 'm, expr: IrTerm 'm, typ: Optional (IrType 'm), pos: Pos) -> IrTerm 'm {
+  fn new_return(reg: RegionHandle 'm, expr: IrTerm 'm, typ: Optional (IrType 'm), pos: Pos 'm) -> IrTerm 'm {
     IrTerm::mk (
       variant { (IrTermData 'm (IrTerm 'm)) return_t = reg.alloc expr },
       typ,
@@ -238,11 +238,11 @@ impl ['m: Region] IrTerm 'm {
     )
   }
 
-  fn new_struct(values: Vec 'm (LabelValue 'm (IrTerm 'm)), typ: Optional (IrType 'm), pos: Pos) -> IrTerm 'm {
+  fn new_struct(values: Vec 'm (LabelValue 'm (IrTerm 'm)), typ: Optional (IrType 'm), pos: Pos 'm) -> IrTerm 'm {
     IrTerm::mk (variant { (IrTermData 'm (IrTerm 'm)) struct_t = values }, typ, pos)
   }
 
-  fn new_type_abs(reg: RegionHandle 'm, param: TypeParam 'm (IrType 'm), body: IrTerm 'm, typ: Optional (IrType 'm), pos: Pos) -> IrTerm 'm {
+  fn new_type_abs(reg: RegionHandle 'm, param: TypeParam 'm (IrType 'm), body: IrTerm 'm, typ: Optional (IrType 'm), pos: Pos 'm) -> IrTerm 'm {
     IrTerm::mk (
       variant { (IrTermData 'm (IrTerm 'm)) type_abs = struct {
         param = param,
@@ -253,7 +253,7 @@ impl ['m: Region] IrTerm 'm {
     )
   }
 
-  fn new_loop(reg: RegionHandle 'm, body: IrTerm 'm, typ: Optional (IrType 'm), pos: Pos) -> IrTerm 'm {
+  fn new_loop(reg: RegionHandle 'm, body: IrTerm 'm, typ: Optional (IrType 'm), pos: Pos 'm) -> IrTerm 'm {
     struct {
       data = variant {
         (IrTermData 'm (IrTerm 'm)) loop_t = reg.alloc body
@@ -263,7 +263,7 @@ impl ['m: Region] IrTerm 'm {
     }
   }
 
-  fn new_region(reg: RegionHandle 'm, name: String 'm, parent: String 'm, body: IrTerm 'm, typ: Optional (IrType 'm), pos: Pos) -> IrTerm 'm {
+  fn new_region(reg: RegionHandle 'm, name: String 'm, parent: String 'm, body: IrTerm 'm, typ: Optional (IrType 'm), pos: Pos 'm) -> IrTerm 'm {
     struct {
       data = variant {
         (IrTermData 'm (IrTerm 'm)) region_t = struct {
@@ -277,7 +277,7 @@ impl ['m: Region] IrTerm 'm {
     }
   }
 
-  fn new_break(typ: Optional (IrType 'm), pos: Pos) -> IrTerm 'm {
+  fn new_break(typ: Optional (IrType 'm), pos: Pos 'm) -> IrTerm 'm {
     struct {
       data = variant {
         (IrTermData 'm (IrTerm 'm)) break_t = ()
@@ -287,7 +287,7 @@ impl ['m: Region] IrTerm 'm {
     }
   }
 
-  fn new_continue(typ: Optional (IrType 'm), pos: Pos) -> IrTerm 'm {
+  fn new_continue(typ: Optional (IrType 'm), pos: Pos 'm) -> IrTerm 'm {
     struct {
       data = variant {
         (IrTermData 'm (IrTerm 'm)) continue_t = ()
@@ -297,7 +297,7 @@ impl ['m: Region] IrTerm 'm {
     }
   }
 
-  fn new_try(reg: RegionHandle 'm, expr: IrTerm 'm, typ: Optional (IrType 'm), pos: Pos) -> IrTerm 'm {
+  fn new_try(reg: RegionHandle 'm, expr: IrTerm 'm, typ: Optional (IrType 'm), pos: Pos 'm) -> IrTerm 'm {
     struct {
       data = variant {
         (IrTermData 'm (IrTerm 'm)) try_t = reg.alloc expr

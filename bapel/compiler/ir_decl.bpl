@@ -13,7 +13,7 @@ pub type IrFunction ['m: Region] = struct {
   ret_type: IrType 'm,
   body: IrTerm 'm,
   export_flag: bool,
-  pos: Pos
+  pos: Pos 'm
 }
 
 pub type IrSignature ['m: Region] = struct {
@@ -59,7 +59,7 @@ pub type IrDeclData ['m: Region] = variant {
 pub type IrDecl ['m: Region] = struct {
   data: IrDeclData 'm,
   export_flag: bool,
-  pos: Pos
+  pos: Pos 'm
 }
 
 pub type IrTraitImpl ['m: Region] = struct {
@@ -68,7 +68,7 @@ pub type IrTraitImpl ['m: Region] = struct {
   trait_type: IrType 'm,
   type_name: IrType 'm,
   methods: Vec 'm (IrFunction 'm),
-  pos: Pos
+  pos: Pos 'm
 }
 
 impl ['m: Region] IrSignature 'm {
@@ -104,7 +104,7 @@ impl ['m: Region] IrSignature 'm {
 }
 
 impl ['m: Region] IrDecl 'm {
-  fn new_term(id: String 'm, typ: IrType 'm, export_flag: bool, pos: Pos) -> IrDecl 'm {
+  fn new_term(id: String 'm, typ: IrType 'm, export_flag: bool, pos: Pos 'm) -> IrDecl 'm {
     struct {
       data = variant { (IrDeclData 'm) term_decl = struct {
           id = id,
@@ -129,7 +129,7 @@ impl ['m: Region] IrDecl 'm {
     }
   }
 
-  fn new_trait(id: String 'm, type_params: Vec 'm (TypeParam 'm (IrType 'm)), methods: Vec 'm (IrSignature 'm), export_flag: bool, pos: Pos) -> IrDecl 'm {
+  fn new_trait(id: String 'm, type_params: Vec 'm (TypeParam 'm (IrType 'm)), methods: Vec 'm (IrSignature 'm), export_flag: bool, pos: Pos 'm) -> IrDecl 'm {
     struct {
       data = variant { (IrDeclData 'm) trait_decl = struct {
           id = id,
@@ -154,7 +154,7 @@ impl ['m: Region] IrDecl 'm {
     }
   }
 
-  fn new_impl(case_val: ImplCase, type_params: Vec 'm (TypeParam 'm (IrType 'm)), trait_type: IrType 'm, type_name: IrType 'm, methods: Vec 'm (IrSignature 'm), pos: Pos) -> IrDecl 'm {
+  fn new_impl(case_val: ImplCase, type_params: Vec 'm (TypeParam 'm (IrType 'm)), trait_type: IrType 'm, type_name: IrType 'm, methods: Vec 'm (IrSignature 'm), pos: Pos 'm) -> IrDecl 'm {
     struct {
       data = variant { (IrDeclData 'm) impl_decl = struct {
           case_val = case_val,
@@ -430,7 +430,7 @@ impl ['m: Region] IrTraitImpl 'm {
     trait_type: IrType 'm,
     type_name: IrType 'm,
     methods: Vec 'm (IrFunction 'm),
-    pos: Pos
+    pos: Pos 'm
   ) -> IrTraitImpl 'm {
     struct {
       case_val = variant { ImplCase trait_impl = () },
@@ -446,7 +446,7 @@ impl ['m: Region] IrTraitImpl 'm {
     type_params: Vec 'm (TypeParam 'm (IrType 'm)),
     type_name: IrType 'm,
     methods: Vec 'm (IrFunction 'm),
-    pos: Pos
+    pos: Pos 'm
   ) -> IrTraitImpl 'm {
     struct {
       case_val = variant { ImplCase inherent_impl = () },

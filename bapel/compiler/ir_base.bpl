@@ -5,22 +5,22 @@ imports {
   bapel.stl
 }
 
-pub type Pos = struct {
-  filename: stl::string,
+pub type Pos ['m: Region] = struct {
+  filename: String 'm,
   begin_line: i64,
   end_line: i64
 }
 
-impl Pos {
-  fn empty() -> Pos {
+impl ['m: Region] Pos 'm {
+  fn empty() -> Pos 'm {
     struct {
-      filename = stl::string::from_view "",
+      filename = "",
       begin_line = 0,
       end_line = 0
     }
   }
 
-  fn mk(filename: stl::string, begin_line: i64, end_line: i64) -> Pos {
+  fn mk(filename: String 'm, begin_line: i64, end_line: i64) -> Pos 'm {
     struct {
       filename = filename,
       begin_line = begin_line,
@@ -100,7 +100,7 @@ impl Pos {
 
 pub type ModuleID ['m: Region] = struct {
   name: String 'm,
-  pos: Pos
+  pos: Pos 'm
 }
 
 impl ['m: Region] ModuleID 'm {
@@ -137,7 +137,7 @@ impl ['m: Region] ModuleID 'm {
 
 pub type Filename ['m: Region] = struct {
   value: String 'm,
-  pos: Pos
+  pos: Pos 'm
 }
 
 impl ['m: Region] Filename 'm {

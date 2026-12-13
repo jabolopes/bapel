@@ -8,7 +8,7 @@ imports {
 }
 
 
-fn wrap_ptr_get ['m: Region](mod_reg: RegionHandle 'm, cur_term: IrTerm 'm, inner: IrType 'm, pos: Pos) -> IrTerm 'm {
+fn wrap_ptr_get ['m: Region](mod_reg: RegionHandle 'm, cur_term: IrTerm 'm, inner: IrType 'm, pos: Pos 'm) -> IrTerm 'm {
   let a_var = IrType::new_var (String::from_view (mod_reg, "a"));
   let ptr_a = IrType::new_app (mod_reg, IrType::new_name (String::from_view (mod_reg, "Ptr")), a_var);
   let tp_a = struct {
@@ -31,7 +31,7 @@ fn wrap_ptr_get ['m: Region](mod_reg: RegionHandle 'm, cur_term: IrTerm 'm, inne
   IrTerm::new_app_term (mod_reg, app_ty_term, cur_term, Optional::make_optional inner, pos)
 }
 
-fn wrap_region_ptr_get ['m: Region](mod_reg: RegionHandle 'm, cur_term: IrTerm 'm, kind_id: i64, reg: IrType 'm, inner: IrType 'm, pos: Pos) -> IrTerm 'm {
+fn wrap_region_ptr_get ['m: Region](mod_reg: RegionHandle 'm, cur_term: IrTerm 'm, kind_id: i64, reg: IrType 'm, inner: IrType 'm, pos: Pos 'm) -> IrTerm 'm {
   let ctor_name = if kind_id == 1 { "RegionPtr" } else { "RegionMutPtr" };
   let fn_name = if kind_id == 1 { "RegionPtr::get" } else { "RegionMutPtr::get" };
   let r_var = IrType::new_var (String::from_view (mod_reg, "r"));
@@ -100,7 +100,7 @@ fn auto_deref_term(
   state: &UnificationState 'm,
   obj_term: IrTerm 'm,
   obj_raw: &IrType 'm,
-  pos: Pos
+  pos: Pos 'm
 ) -> (IrTerm 'm, IrType 'm, IrType 'm) {
   let cur_term = obj_term;
   let cur_raw = state.solve_type obj_raw;
@@ -135,7 +135,7 @@ fn infer_projection(
   term: &IrTerm 'm,
   parent_is_app_type: bool,
   expect_type: &Optional (IrType 'm),
-  pos: Pos
+  pos: Pos 'm
 ) -> Result (IrTerm 'm, Context 'm 'r) (String 'r) {
   let none_t = Optional::none ();
   let rt = infer_term_res (ctx, state, expect_returns, proj_term, false, &none_t)?;
@@ -244,7 +244,7 @@ fn infer_app_term(
   term: &IrTerm 'm,
   parent_is_app_type: bool,
   expect_type: &Optional (IrType 'm),
-  pos: Pos
+  pos: Pos 'm
 ) -> Result (IrTerm 'm, Context 'm 'r) (String 'r) {
   let none_t = Optional::none ();
   let is_proj = match fun_ptr.data {
@@ -385,7 +385,7 @@ fn infer_app_type(
   fun_ptr: &IrTerm 'm,
   arg_type: IrType 'm,
   term: &IrTerm 'm,
-  pos: Pos
+  pos: Pos 'm
 ) -> Result (IrTerm 'm, Context 'm 'r) (String 'r) {
   let none_t = Optional::none ();
   let rf = infer_term_res (ctx, state, expect_returns, fun_ptr, true, &none_t)?;
@@ -416,7 +416,7 @@ fn infer_block(
   terms: &Vec 'm (IrTerm 'm),
   term: &IrTerm 'm,
   expect_type: &Optional (IrType 'm),
-  pos: Pos
+  pos: Pos 'm
 ) -> Result (IrTerm 'm, Context 'm 'r) (String 'r) {
   let none_t = Optional::none ();
   let cur_ctx = ctx.enter_scope ();
@@ -453,7 +453,7 @@ fn infer_const(
   term: &IrTerm 'm,
   parent_is_app_type: bool,
   expect_type: &Optional (IrType 'm),
-  pos: Pos
+  pos: Pos 'm
 ) -> Result (IrTerm 'm, Context 'm 'r) (String 'r) {
   let none_t = Optional::none ();
   if lit.is_rune () {
@@ -516,7 +516,7 @@ fn infer_injection(
   variant_type: IrType 'm,
   tag_name: String 'm,
   val_ptr: &IrTerm 'm,
-  pos: Pos
+  pos: Pos 'm
 ) -> Result (IrTerm 'm, Context 'm 'r) (String 'r) {
   let vt = reduce_and_predicate_type (ctx, &variant_type);
   match vt.data {
@@ -571,7 +571,7 @@ fn infer_lambda(
   arg: FunctionArg 'm,
   body_ptr: &IrTerm 'm,
   expect_type: &Optional (IrType 'm),
-  pos: Pos
+  pos: Pos 'm
 ) -> Result (IrTerm 'm, Context 'm 'r) (String 'r) {
   let empty_tps = Vec::empty ();
   let args = Vec::mk ctx.mod_reg;
@@ -617,7 +617,7 @@ fn infer_let(
   var_name: String 'm,
   var_type_opt: Optional (IrType 'm),
   val_ptr: &IrTerm 'm,
-  pos: Pos
+  pos: Pos 'm
 ) -> Result (IrTerm 'm, Context 'm 'r) (String 'r) {
   let none_t = Optional::none ();
   if !(var_type_opt.has_value ()) {
@@ -675,7 +675,7 @@ fn infer_match(
   arms: Vec 'm (MatchArm 'm (IrTerm 'm)),
   term: &IrTerm 'm,
   expect_type: &Optional (IrType 'm),
-  pos: Pos
+  pos: Pos 'm
 ) -> Result (IrTerm 'm, Context 'm 'r) (String 'r) {
   let none_t = Optional::none ();
   let rt = infer_term_res (ctx, state, expect_returns, scr_ptr, false, &none_t)?;
@@ -792,7 +792,7 @@ fn infer_return(
   expect_returns: &Vec 'r (IrType 'm),
   evar: &IrType 'm,
   expr_ptr: &IrTerm 'm,
-  pos: Pos
+  pos: Pos 'm
 ) -> Result (IrTerm 'm, Context 'm 'r) (String 'r) {
   let en = expect_returns.size ();
   if en == 0 {
@@ -819,7 +819,7 @@ fn infer_region(
   parent: String 'm,
   body_ptr: &IrTerm 'm,
   expect_type: &Optional (IrType 'm),
-  pos: Pos
+  pos: Pos 'm
 ) -> Result (IrTerm 'm, Context 'm 'r) (String 'r) {
   if !(ctx.is_region_in_scope (&parent)) {
     let msg = StringBuilder::mk ctx.reg;
@@ -851,7 +851,7 @@ fn infer_try(
   expect_returns: &Vec 'r (IrType 'm),
   evar: &IrType 'm,
   expr_ptr: &IrTerm 'm,
-  pos: Pos
+  pos: Pos 'm
 ) -> Result (IrTerm 'm, Context 'm 'r) (String 'r) {
   let none_t = Optional::none ();
   let en = expect_returns.size ();
@@ -945,7 +945,7 @@ fn infer_struct(
   evar: &IrType 'm,
   values: &Vec 'm (LabelValue 'm (IrTerm 'm)),
   expect_type: &Optional (IrType 'm),
-  pos: Pos
+  pos: Pos 'm
 ) -> Result (IrTerm 'm, Context 'm 'r) (String 'r) {
   let none_t = Optional::none ();
   let struct_type = none_t;
@@ -999,7 +999,7 @@ fn infer_tuple(
   evar: &IrType 'm,
   elems: &Vec 'm (IrTerm 'm),
   expect_type: &Optional (IrType 'm),
-  pos: Pos
+  pos: Pos 'm
 ) -> Result (IrTerm 'm, Context 'm 'r) (String 'r) {
   let none_t = Optional::none ();
   let tuple_type = none_t;
@@ -1051,7 +1051,7 @@ fn infer_type_abs(
   param: TypeParam 'm (IrType 'm),
   body_ptr: &IrTerm 'm,
   term: &IrTerm 'm,
-  pos: Pos
+  pos: Pos 'm
 ) -> Result (IrTerm 'm, Context 'm 'r) (String 'r) {
   let none_t = Optional::none ();
   let tps = Vec::mk ctx.mod_reg;

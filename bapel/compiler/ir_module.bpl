@@ -8,12 +8,12 @@ imports {
 
 pub type IrImport ['m: Region] = struct {
   module_id: ModuleID 'm,
-  pos: Pos
+  pos: Pos 'm
 }
 
 pub type IrImpl ['m: Region] = struct {
   relative_filename: Filename 'm,
-  pos: Pos
+  pos: Pos 'm
 }
 
 pub type IrFileCase = variant {

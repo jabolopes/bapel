@@ -475,8 +475,7 @@ pub fn typecheck_module ['m: Region](
       let oi = 0;
       for oi < on {
         let mname = order.get oi;
-        let mname_s = stl::string::from_view mname;
-        let opt_md = decls_by_mod.get (&mname_s);
+        let opt_md = decls_by_mod.get (&mname);
         if opt_md.has_value () {
           let md = opt_md.get_value ();
           let mdn = md.size ();

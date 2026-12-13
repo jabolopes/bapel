@@ -11,7 +11,7 @@ pub type AstSignature ['m: Region] = struct {
   id: String 'm,
   args: Vec 'm (FunctionArg 'm),
   ret_type: IrType 'm,
-  pos: Pos
+  pos: Pos 'm
 }
 
 pub type AstFunction ['m: Region] = struct {
@@ -21,7 +21,7 @@ pub type AstFunction ['m: Region] = struct {
   args: Vec 'm (FunctionArg 'm),
   ret_type: IrType 'm,
   body: AstExpr 'm,
-  pos: Pos
+  pos: Pos 'm
 }
 
 pub type AstTrait ['m: Region] = struct {
@@ -29,7 +29,7 @@ pub type AstTrait ['m: Region] = struct {
   id: String 'm,
   type_params: Vec 'm (TypeParam 'm (IrType 'm)),
   methods: Vec 'm (AstSignature 'm),
-  pos: Pos
+  pos: Pos 'm
 }
 
 pub type AstImpl ['m: Region] = struct {
@@ -38,7 +38,7 @@ pub type AstImpl ['m: Region] = struct {
   trait_type: IrType 'm,
   type_name: IrType 'm,
   methods: Vec 'm (AstFunction 'm),
-  pos: Pos
+  pos: Pos 'm
 }
 
 pub type AstSource ['m: Region] = variant {
@@ -58,11 +58,11 @@ pub type AstSourceFile ['m: Region] = struct {
   module_id: ModuleID 'm,
   filename: Filename 'm,
   file_imports: Vec 'm (ModuleID 'm),
-  imports_pos: Pos,
+  imports_pos: Pos 'm,
   file_impls: Vec 'm (Filename 'm),
-  impls_pos: Pos,
+  impls_pos: Pos 'm,
   file_flags: Vec 'm (Filename 'm),
-  flags_pos: Pos,
+  flags_pos: Pos 'm,
   body: Vec 'm (AstSource 'm)
 }
 

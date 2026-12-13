@@ -54,7 +54,7 @@ pub type IrTypeData ['m: Region, 't] = variant {
 
 pub type IrType ['m: Region] = struct {
   data: IrTypeData 'm (IrType 'm),
-  pos: Pos
+  pos: Pos 'm
 }
 
 pub type FunctionArg ['m: Region] = struct {
@@ -63,7 +63,7 @@ pub type FunctionArg ['m: Region] = struct {
 }
 
 impl ['m: Region] IrType 'm {
-  fn mk(data: IrTypeData 'm (IrType 'm), pos: Pos) -> IrType 'm {
+  fn mk(data: IrTypeData 'm (IrType 'm), pos: Pos 'm) -> IrType 'm {
     struct { data = data, pos = pos }
   }
 

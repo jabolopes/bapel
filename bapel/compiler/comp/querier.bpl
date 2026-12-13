@@ -428,7 +428,7 @@ impl ['s: Region] CompQuerier 's {
     let bi = 0;
     for bi < bn {
       let d = base_q.decls.get bi;
-      d.pos.filename <- stl::string::from_view module_id.name;
+      d.pos.filename <- String::from_view (self.reg, module_id.name);
       all_decls.push d;
       bi <- bi + 1;
     }
@@ -444,7 +444,7 @@ impl ['s: Region] CompQuerier 's {
           let idi = 0;
           for idi < idn {
             let d = iq.decls.get idi;
-            d.pos.filename <- stl::string::from_view module_id.name;
+            d.pos.filename <- String::from_view (self.reg, module_id.name);
             all_decls.push d;
             idi <- idi + 1;
           }

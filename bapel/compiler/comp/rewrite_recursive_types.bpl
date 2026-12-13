@@ -12,7 +12,7 @@ type ParamInfo ['m: Region] = struct {
   kind: IrKind 'm
 }
 
-fn non_regular_err ['m: Region](reg: RegionHandle 'm, pos: &Pos, alias_id: &String 'm) -> String 'm {
+fn non_regular_err ['m: Region](reg: RegionHandle 'm, pos: &Pos 'm, alias_id: &String 'm) -> String 'm {
   let err = StringBuilder::mk reg;
   let fp = pos.to_error_string reg;
   err.append (fp.view ());
@@ -28,7 +28,7 @@ fn rewrite_type_self_rec(
   alias_id: &String 'm,
   params: &Vec 'm (ParamInfo 'm),
   self_var: &String 'm,
-  pos: &Pos
+  pos: &Pos 'm
 ) -> Result (IrType 'm) (String 'm) {
   match typ.data {
     name_t n => {
