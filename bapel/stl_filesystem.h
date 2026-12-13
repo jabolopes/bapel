@@ -80,9 +80,11 @@ inline std::string join(const std::string& a, const std::string& b) {
 // TODO: read_file, write_file, and lexically_normal are convenience helpers
 // rather than direct STL equivalents; eventually remove or move them out of
 // stl_filesystem.h.
-// @bpl: pub fs::lexically_normal: stl::string -> stl::string
-inline std::string lexically_normal(const std::string& path) {
-    return std::filesystem::path(path).lexically_normal().string();
+// @bpl: pub fs::lexically_normal: forall ['r: Region, 'p: Region] (RegionHandle 'r, String 'p) -> String 'r
+template <typename Reg>
+inline ::String lexically_normal(Reg* reg, std::string_view path) {
+    std::string norm = std::filesystem::path(path).lexically_normal().string();
+    return reg->copy_string(norm);
 }
 
 // @bpl: pub fs::read_file: forall ['r: Region, 'p: Region] (RegionHandle 'r, String 'p) -> Optional (String 'r)

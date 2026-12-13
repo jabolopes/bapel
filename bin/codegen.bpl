@@ -11,8 +11,8 @@ imports {
 }
 
 fn mk_session_querier ['s: Region](reg: RegionHandle 's) -> CompQuerier 's {
-  let finder = CompModuleFinder::empty ();
-  finder.add_prefix (stl::string::from_view "", stl::string::from_view ".");
+  let finder = CompModuleFinder::empty reg;
+  finder.add_prefix ("", ".");
   CompQuerier::mk (reg, finder)
 }
 

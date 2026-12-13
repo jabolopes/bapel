@@ -2,49 +2,60 @@ implements bapel.compiler.comp
 
 imports {
   bapel.core
+  bapel.region
   bapel.stl
   bapel.compiler.ir
 }
 
-pub type CompModuleFinder = struct {
-  modules_by_name: stl::map stl::string stl::string,
-  modules_by_prefix: stl::map stl::string stl::string
+pub fn rfind_char ['r: Region](s: String 'r, ch: i8) -> i64 {
+  let i = s.size () - 1;
+  for i >= 0 {
+    if s.at i == ch {
+      return i;
+    }
+    i <- i - 1;
+  }
+  0 - 1
 }
 
-impl CompModuleFinder {
-  fn mk(by_name: stl::map stl::string stl::string, by_prefix: stl::map stl::string stl::string) -> CompModuleFinder {
+pub type CompModuleFinder ['s: Region] = struct {
+  reg: RegionHandle 's,
+  modules_by_name: Map 's (String 's) (String 's),
+  modules_by_prefix: Map 's (String 's) (String 's)
+}
+
+impl ['s: Region] CompModuleFinder 's {
+  fn empty(reg: RegionHandle 's) -> CompModuleFinder 's {
     struct {
-      modules_by_name = by_name,
-      modules_by_prefix = by_prefix
+      reg = reg,
+      modules_by_name = Map::mk ['s, String 's, String 's] reg,
+      modules_by_prefix = Map::mk ['s, String 's, String 's] reg
     }
   }
 
-  fn empty() -> CompModuleFinder {
-    CompModuleFinder::mk (stl::map::mk [stl::string, stl::string] (), stl::map::mk [stl::string, stl::string] ())
+  fn add_module ['a: Region, 'b: Region](self: &Self, name: String 'a, pkg: String 'b) -> () {
+    self.modules_by_name.insert (String::from_view (self.reg, name), String::from_view (self.reg, pkg));
+    ()
   }
 
-  fn add_module(self: &Self, name: stl::string, pkg: stl::string) -> () {
-    self.modules_by_name.insert (name, pkg);
+  fn add_prefix ['a: Region, 'b: Region](self: &Self, pref: String 'a, pkg: String 'b) -> () {
+    self.modules_by_prefix.insert (String::from_view (self.reg, pref), String::from_view (self.reg, pkg));
+    ()
   }
 
-  fn add_prefix(self: &Self, pref: stl::string, pkg: stl::string) -> () {
-    self.modules_by_prefix.insert (pref, pkg);
+  fn lookup_module_by_name ['m: Region](self: &Self, module_id: &ModuleID 'm) -> Optional (String 's) {
+    let key = String::from_view (self.reg, module_id.name);
+    self.modules_by_name.get (&key)
   }
 
-  fn lookup_module_by_name ['m: Region](self: &Self, module_id: &ModuleID 'm) -> Optional stl::string {
-    let name_s = stl::string::from_view module_id.name;
-    self.modules_by_name.get (&name_s)
-  }
-
-  fn lookup_module_by_prefix ['m: Region](self: &Self, module_id: &ModuleID 'm) -> Optional stl::string {
-    let name = stl::string::from_view module_id.name;
+  fn lookup_module_by_prefix ['m: Region](self: &Self, module_id: &ModuleID 'm) -> Optional (String 's) {
+    let name = String::from_view (self.reg, module_id.name);
     let res = Optional::none ();
-    let dot = stl::string::from_view ".";
     let done = false;
     for !done {
-      let idx = name.rfind (&dot);
+      let idx = rfind_char (name, '.');
       if idx < 0 {
-        name <- stl::string::from_view "";
+        name <- String::from_view (self.reg, "");
       } else {
         name <- name.substr (0, idx);
       }
@@ -64,22 +75,20 @@ impl CompModuleFinder {
     if !(opt_pkg.has_value ()) {
       opt_pkg <- self.lookup_module_by_prefix module_id;
     }
-    let pkg = if opt_pkg.has_value () { opt_pkg.get_value () } else { stl::string::from_view "" };
-    let to_file = region tmp : Global {
-      let tf = module_id.to_filename tmp;
-      stl::string::from_view tf
+    let pkg: String 's = if opt_pkg.has_value () { opt_pkg.get_value () } else { "" };
+    let norm = region tmp : Global {
+      let to_file = module_id.to_filename tmp;
+      let sb = StringBuilder::mk tmp;
+      if !(pkg.empty ()) && pkg != "." {
+        sb.append pkg;
+        sb.append "/";
+        ()
+      }
+      sb.append to_file;
+      sb.append ".bpl";
+      fs::lexically_normal (reg, sb.freeze ())
     };
-    let full_path = if pkg.empty () || pkg.view () == "." {
-      to_file
-    } else {
-      let p = pkg;
-      p.append "/";
-      p.append (to_file.view ());
-      p
-    };
-    full_path.append ".bpl";
-    let norm = fs::lexically_normal full_path;
-    struct { value = String::from_view (reg, norm.view ()), pos = Pos::empty () }
+    struct { value = norm, pos = Pos::empty () }
   }
 
   fn impl_source_filename ['r: Region, 'a: Region, 'b: Region](
@@ -88,18 +97,17 @@ impl CompModuleFinder {
     base_filename: &Filename 'a,
     relative_impl_filename: &Filename 'b
   ) -> Filename 'r {
-    let base_s = stl::string::from_view base_filename.value;
-    let slash = stl::string::from_view "/";
-    let idx = base_s.rfind (&slash);
-    let full_path = if idx < 0 {
-      stl::string::from_view relative_impl_filename.value
-    } else {
-      let dir = base_s.substr (0, idx);
-      dir.append "/";
-      dir.append relative_impl_filename.value;
-      dir
+    let idx = rfind_char (base_filename.value, '/');
+    let norm = region tmp : Global {
+      let sb = StringBuilder::mk tmp;
+      if idx >= 0 {
+        sb.append (base_filename.value.substr (0, idx));
+        sb.append "/";
+        ()
+      }
+      sb.append relative_impl_filename.value;
+      fs::lexically_normal (reg, sb.freeze ())
     };
-    let norm = fs::lexically_normal full_path;
-    struct { value = String::from_view (reg, norm.view ()), pos = Pos::empty () }
+    struct { value = norm, pos = Pos::empty () }
   }
 }

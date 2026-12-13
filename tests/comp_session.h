@@ -14,12 +14,23 @@ namespace comp {
 
 class ModuleFinder {
  public:
-  ModuleFinder() : inner_(::inherents::CompModuleFinder::empty()) {}
+  ModuleFinder()
+      : arena_(std::make_shared<bapel::ArenaRegion>()),
+        inner_(::inherents::CompModuleFinder::empty(&arena_->region)) {}
   ModuleFinder(std::map<std::string, std::string> by_name, std::map<std::string, std::string> by_prefix)
-      : inner_(::inherents::CompModuleFinder::mk(std::move(by_name), std::move(by_prefix))) {}
+      : arena_(std::make_shared<bapel::ArenaRegion>()),
+        inner_(::inherents::CompModuleFinder::empty(&arena_->region)) {
+    for (const auto& [k, v] : by_name) {
+      ::inherents::CompModuleFinder::add_module(&inner_, ::String(k), ::String(v));
+    }
+    for (const auto& [k, v] : by_prefix) {
+      ::inherents::CompModuleFinder::add_prefix(&inner_, ::String(k), ::String(v));
+    }
+  }
   const ::CompModuleFinder& inner() const { return inner_; }
 
  private:
+  std::shared_ptr<bapel::ArenaRegion> arena_;
   ::CompModuleFinder inner_;
 };
 

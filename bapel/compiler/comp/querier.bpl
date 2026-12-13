@@ -387,12 +387,12 @@ fn comp_parse_and_desugar_file ['m: Region, 's: Region](
 
 pub type CompQuerier ['s: Region] = struct {
   reg: RegionHandle 's,
-  finder: CompModuleFinder,
+  finder: CompModuleFinder 's,
   cache: Map 's (String 's) (CompSourceFileQuery 's)
 }
 
 impl ['s: Region] CompQuerier 's {
-  fn mk(reg: RegionHandle 's, finder: CompModuleFinder) -> CompQuerier 's {
+  fn mk(reg: RegionHandle 's, finder: CompModuleFinder 's) -> CompQuerier 's {
     let q: CompQuerier 's = struct {
       reg = reg,
       finder = finder,
