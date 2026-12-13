@@ -157,8 +157,7 @@ fn comp_resolve_module ['s: Region](
       let f = mod.files.get fi;
       let prep = prepare_file_decls (reg, &f);
       if prep.0.has_value () {
-        let pe = prep.0.get_value ();
-        return Result::err (String::from_view (reg, pe.view ()));
+        return Result::err (prep.0.get_value ());
       }
       let prep_file = prep.1;
       mod.files.set (fi, prep_file);
@@ -176,8 +175,7 @@ fn comp_resolve_module ['s: Region](
     mod.mod_imports <- sort_resolved_imports (reg, &(mod.mod_imports));
     let fin = comp_finalize_decls (reg, &(mod.import_decls));
     if fin.0.has_value () {
-      let fe = fin.0.get_value ();
-      return Result::err (String::from_view (reg, fe.view ()));
+      return Result::err (fin.0.get_value ());
     }
     mod.import_decls <- fin.1;
     Result::ok mod
@@ -203,8 +201,7 @@ pub fn comp_normalize_module ['s: Region, 'f: Region](
   let resolved = (comp_resolve_module (q, &mod))?;
   let rew = rewrite_self_recursive_module (reg, &resolved);
   if rew.0.has_value () {
-    let re = rew.0.get_value ();
-    return Result::err (String::from_view (reg, re.view ()));
+    return Result::err (rew.0.get_value ());
   }
   Result::ok rew.1
 }

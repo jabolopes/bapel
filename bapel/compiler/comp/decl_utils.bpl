@@ -80,7 +80,7 @@ fn sort_decls_by_id ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDec
   res
 }
 
-fn topo_sort_alias_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> Result (Vec 'm (IrDecl 'm)) stl::string {
+fn comp_topo_sort_alias_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> Result (Vec 'm (IrDecl 'm)) (String 'm) {
   region tmp : Global {
   let n = decls.size ();
   let name_to_id = Map::mk tmp;
@@ -163,13 +163,13 @@ fn topo_sort_alias_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (
   }
 
   if sorted.size () != n {
-    return Result::err (stl::string::from_view "cyclic dependency between type declarations");
+    return Result::err "cyclic dependency between type declarations";
   }
   Result::ok sorted
   }
 }
 
-fn topo_sort_decls_res ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> Result (Vec 'm (IrDecl 'm)) stl::string {
+fn topo_sort_decls_res ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> Result (Vec 'm (IrDecl 'm)) (String 'm) {
   let name_decls = Vec::mk mod_reg;
   let alias_decls = Vec::mk mod_reg;
   let trait_decls = Vec::mk mod_reg;
@@ -195,7 +195,7 @@ fn topo_sort_decls_res ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (Ir
   let s_terms = sort_decls_by_id (mod_reg, &term_decls);
   let s_impls = sort_decls_by_id (mod_reg, &impl_decls);
 
-  let sorted_aliases = topo_sort_alias_decls (mod_reg, &alias_decls)?;
+  let sorted_aliases = comp_topo_sort_alias_decls (mod_reg, &alias_decls)?;
 
   let out = Vec::mk mod_reg;
   let a = 0;
@@ -211,14 +211,14 @@ fn topo_sort_decls_res ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (Ir
   Result::ok out
 }
 
-fn comp_topo_sort_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> (Optional stl::string, Vec 'm (IrDecl 'm)) {
+fn comp_topo_sort_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> (Optional (String 'm), Vec 'm (IrDecl 'm)) {
   match topo_sort_decls_res (mod_reg, decls) {
     ok sorted => (Optional::none (), sorted),
     err msg => (Optional::make_optional msg, Vec::mk mod_reg)
   }
 }
 
-fn comp_finalize_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> (Optional stl::string, Vec 'm (IrDecl 'm)) {
+fn comp_finalize_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> (Optional (String 'm), Vec 'm (IrDecl 'm)) {
   let cleaned = clean_decls (mod_reg, decls);
   comp_topo_sort_decls (mod_reg, &cleaned)
 }

@@ -315,7 +315,7 @@ pub fn typecheck_module ['m: Region](
   mod_reg: RegionHandle 'm,
   options: TypecheckOptions,
   mod: &IrModule 'm
-) -> (Optional stl::string, IrTypedModule 'm) {
+) -> (Optional (String 'm), IrTypedModule 'm) {
   let empty_typed: IrTypedModule 'm = struct {
     module_id = mod.module_id,
     mod_imports = mod.mod_imports,
@@ -391,11 +391,13 @@ pub fn typecheck_module ['m: Region](
               false
             };
             if already_decl {
-              let e = d.pos.to_string ();
+              let e = StringBuilder::mk mod_reg;
+              let ps = d.pos.to_string ();
+              e.append (ps.view ());
               e.append ": symbol \"";
               e.append (td.id.view ());
               e.append "\" already declared";
-              err <- Optional::make_optional e;
+              err <- Optional::make_optional (e.freeze ());
             } else {
               let st = struct { sym_decl = d, declared = true, defined = false };
               symbols.insert (td_id_s, st);
@@ -497,7 +499,7 @@ pub fn typecheck_module ['m: Region](
         for fidi < fidn && !(err.has_value ()) {
           let d = fid.get fidi;
           let ar = ctx.add_symbol (&d);
-          if ar.0.has_value () { err <- Optional::make_optional (String::to_string (ar.0.get_value ())); () } else { ctx <- ar.1; () }
+          if ar.0.has_value () { err <- Optional::make_optional (String::from_view (mod_reg, ar.0.get_value ())); () } else { ctx <- ar.1; () }
           fidi <- fidi + 1;
         }
         if !(err.has_value ()) {
@@ -507,7 +509,7 @@ pub fn typecheck_module ['m: Region](
           for sdi < sdn && !(err.has_value ()) {
             let d = sorted_decls.get sdi;
             let ar = ctx.add_symbol (&d);
-            if ar.0.has_value () { err <- Optional::make_optional (String::to_string (ar.0.get_value ())); () } else { ctx <- ar.1; () }
+            if ar.0.has_value () { err <- Optional::make_optional (String::from_view (mod_reg, ar.0.get_value ())); () } else { ctx <- ar.1; () }
             sdi <- sdi + 1;
           }
         }
@@ -526,7 +528,7 @@ pub fn typecheck_module ['m: Region](
                 let ti = ofile.trait_impls.get tii;
                 let td = ti.to_decl mod_reg;
                 let ar = ctx.add_symbol (&td);
-                if ar.0.has_value () { err <- Optional::make_optional (String::to_string (ar.0.get_value ())); () } else { ctx <- ar.1; () }
+                if ar.0.has_value () { err <- Optional::make_optional (String::from_view (mod_reg, ar.0.get_value ())); () } else { ctx <- ar.1; () }
                 tii <- tii + 1;
               }
             }
@@ -540,11 +542,13 @@ pub fn typecheck_module ['m: Region](
             let d = f.decls.get fdi;
             let wf = is_wellformed_decl (&ctx, &d);
             if wf.has_value () {
-              let e = d.pos.to_string ();
+              let e = StringBuilder::mk mod_reg;
+              let ps = d.pos.to_string ();
+              e.append (ps.view ());
               e.append ": ";
               let wfs = wf.get_value ();
               e.append (wfs.view ());
-              err <- Optional::make_optional e;
+              err <- Optional::make_optional (e.freeze ());
             }
             fdi <- fdi + 1;
           }
@@ -608,11 +612,13 @@ pub fn typecheck_module ['m: Region](
           false
         };
         if was_defined {
-          let e = d.pos.to_string ();
+          let e = StringBuilder::mk mod_reg;
+          let ps = d.pos.to_string ();
+          e.append (ps.view ());
           e.append ": symbol \"";
           e.append (id.view ());
           e.append "\" already defined";
-          err <- Optional::make_optional e;
+          err <- Optional::make_optional (e.freeze ());
         } else {
           let st = struct { sym_decl = d, declared = was_declared, defined = true };
           symbols.insert (id, st);
@@ -624,7 +630,7 @@ pub fn typecheck_module ['m: Region](
               ()
             },
             err msg => {
-              err <- Optional::make_optional (stl::string::from_view (msg.view ()));
+              err <- Optional::make_optional (String::from_view (mod_reg, msg));
             }
           }
         }
@@ -642,7 +648,7 @@ pub fn typecheck_module ['m: Region](
             ()
           },
           err msg => {
-            err <- Optional::make_optional (stl::string::from_view (msg.view ()));
+            err <- Optional::make_optional (String::from_view (mod_reg, msg));
           }
         }
         tii <- tii + 1;
@@ -664,11 +670,13 @@ pub fn typecheck_module ['m: Region](
       let opt_st = symbols.get (&k);
       let st = opt_st.get_value ();
       if st.declared && !(st.defined) {
-        let e = st.sym_decl.pos.to_string ();
+        let e = StringBuilder::mk mod_reg;
+        let ps = st.sym_decl.pos.to_string ();
+        e.append (ps.view ());
         e.append ": symbol \"";
         e.append (k.view ());
         e.append "\" is declared but not defined";
-        err <- Optional::make_optional e;
+        err <- Optional::make_optional (e.freeze ());
       }
       ski <- ski + 1;
     }
@@ -708,8 +716,7 @@ pub fn comp_typecheck_module_from_file ['s: Region, 'f: Region](
   let mod = (comp_normalize_module (q, base_filename))?;
   let res = typecheck_module (q.reg, options, &mod);
   if res.0.has_value () {
-    let e = res.0.get_value ();
-    return Result::err (String::from_view (q.reg, e.view ()));
+    return Result::err (res.0.get_value ());
   }
   Result::ok res.1
 }

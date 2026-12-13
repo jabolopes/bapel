@@ -98,7 +98,7 @@ fn sort_resolved_imports ['m: Region](mod_reg: RegionHandle 'm, imps: &Vec 'm (I
   res
 }
 
-fn prepare_file_decls ['m: Region](mod_reg: RegionHandle 'm, f: &IrFile 'm) -> (Optional stl::string, IrFile 'm) {
+fn prepare_file_decls ['m: Region](mod_reg: RegionHandle 'm, f: &IrFile 'm) -> (Optional (String 'm), IrFile 'm) {
   let decls = Vec::mk mod_reg;
   let dn = f.decls.size ();
   let di = 0;
