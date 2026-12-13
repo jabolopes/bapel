@@ -9,14 +9,6 @@ using ::IrDeclData;
 using ::IrDecl;
 using ::IrTraitImpl;
 
-inline std::string signature_to_string(const IrSignature& sig) {
-  return ::inherents::IrSignature::to_bpl_string(const_cast<IrSignature*>(&sig));
-}
-
-inline std::string decl_id(const IrDecl& d) {
-  return ::inherents::IrDecl::id(const_cast<IrDecl*>(&d));
-}
-
 inline IrDecl new_term_decl(std::string id, IrType type, bool export_flag = false) {
   return ::inherents::IrDecl::new_term(bapel::global_ctx().region->copy_string(id), std::move(type), export_flag, Pos{});
 }
@@ -57,18 +49,6 @@ inline IrTraitImpl new_inherent_impl(std::vector<TypeParam> type_params, IrType 
 
 inline std::string decl_to_string(const IrDecl& d, bool with_pos = false) {
   return ::inherents::IrDecl::to_bpl_string(const_cast<IrDecl*>(&d), with_pos);
-}
-
-inline IrDecl trait_impl_decl(const IrTraitImpl& ti) {
-  return ::inherents::IrTraitImpl::to_decl(const_cast<IrTraitImpl*>(&ti), bapel::global_ctx().region);
-}
-
-inline std::string trait_impl_to_string(const IrTraitImpl& ti, bool with_pos = false) {
-  return ::inherents::IrTraitImpl::to_bpl_string(const_cast<IrTraitImpl*>(&ti), with_pos);
-}
-
-inline IrDecl function_decl(const IrFunction& f) {
-  return ::inherents::IrFunction::to_decl(const_cast<IrFunction*>(&f), bapel::global_ctx().region);
 }
 
 } // namespace ir

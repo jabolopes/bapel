@@ -8,10 +8,6 @@ using IrTermData = ::IrTermData<::IrTerm>;
 using MatchArm = ::MatchArm<::IrTerm>;
 using LabelValue = ::LabelValue<::IrTerm>;
 
-inline bool is_wildcard_arm(const MatchArm& arm) {
-  return arm.tag.view() == "_";
-}
-
 inline std::pair<IrTerm, std::vector<IrType>> term_app_types(const IrTerm& term) {
   auto res = ::inherents::IrTerm::app_types(const_cast<IrTerm*>(&term), bapel::global_ctx().region);
   auto& v = std::get<1>(res);
@@ -41,10 +37,6 @@ inline std::tuple<std::vector<TypeParam>, std::vector<FunctionArg>, IrTerm> term
   out_args.reserve(static_cast<size_t>(args.size()));
   for (int64_t i = 0; i < args.size(); ++i) out_args.push_back(args.at(i));
   return {std::move(out_tps), std::move(out_args), std::move(std::get<2>(res))};
-}
-
-inline std::string term_to_string(const IrTerm& term) {
-  return ::inherents::IrTerm::to_bpl_string(const_cast<IrTerm*>(&term));
 }
 
 inline IrTerm new_var_term(const std::string& id) {

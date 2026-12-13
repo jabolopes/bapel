@@ -64,27 +64,11 @@ inline std::string module_id_to_string(const ModuleID& m, bool with_pos = false)
   return ::inherents::ModuleID::to_string(const_cast<::ModuleID*>(&m), with_pos);
 }
 
-inline std::string module_id_to_filename(const ModuleID& m) {
-  return ::inherents::ModuleID::to_filename(const_cast<::ModuleID*>(&m));
-}
-
 inline ModuleID new_module_id(std::string name, Pos pos = Pos{}) {
   return ModuleID{std::move(name), std::move(pos)};
 }
 
 using ::IrKind;
-
-inline bool is_type_kind(const IrKind& k) {
-  return k.is(IrKind::Tag::type_kind);
-}
-
-inline bool is_arrow_kind(const IrKind& k) {
-  return k.is(IrKind::Tag::arrow_kind);
-}
-
-inline std::string kind_to_string(const IrKind& k) {
-  return ::inherents::IrKind::to_bpl_string(const_cast<::IrKind*>(&k));
-}
 
 inline IrKind new_type_kind() {
   return IrKind::mk_type_kind();
@@ -98,14 +82,10 @@ inline IrKind new_arrow_kind(IrKind left, IrKind right) {
   return ::inherents::IrKind::new_arrow(bapel::global_ctx().region, std::move(left), std::move(right));
 }
 
-inline bool equals_kind(const IrKind& k1, const IrKind& k2) {
-  return ::ir_kind_equals(const_cast<::IrKind*>(&k1), const_cast<::IrKind*>(&k2));
-}
-
 } // namespace ir
 
 inline bool operator==(const ::IrKind& k1, const ::IrKind& k2) {
-  return ir::equals_kind(k1, k2);
+  return ::ir_kind_equals(const_cast<::IrKind*>(&k1), const_cast<::IrKind*>(&k2));
 }
 
 namespace ir {
@@ -127,11 +107,6 @@ using ::IrTypedModule;
 
 using ::FloatLit;
 using ::IrLiteral;
-
-inline bool is_int_literal(const IrLiteral& lit) { return lit.is(IrLiteral::Tag::int_lit); }
-inline bool is_float_literal(const IrLiteral& lit) { return lit.is(IrLiteral::Tag::float_lit); }
-inline bool is_rune_literal(const IrLiteral& lit) { return lit.is(IrLiteral::Tag::rune_lit); }
-inline bool is_str_literal(const IrLiteral& lit) { return lit.is(IrLiteral::Tag::str_lit); }
 
 inline std::string literal_to_string(const IrLiteral& lit) {
   return ::inherents::IrLiteral::to_string(const_cast<::IrLiteral*>(&lit));
@@ -171,14 +146,6 @@ inline void Interleave(const bapel::Vec<T>& elems, SepFunc&& sep_func, ElemFunc&
     }
     elem_func(static_cast<int>(i), elems.at(i));
   }
-}
-
-inline bool is_operator(const std::string& id) {
-  static const std::vector<std::string> ops = {
-      "+", "-", "*", "/", "%", "==", "!=", "<", "<=", ">", ">=",
-      "&&", "||", "!", "&", "|", "^", "~", "<<", ">>"
-  };
-  return std::find(ops.begin(), ops.end(), id) != ops.end();
 }
 
 } // namespace ir

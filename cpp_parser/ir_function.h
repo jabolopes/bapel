@@ -6,10 +6,6 @@ namespace ir {
 
 using ::IrFunction;
 
-inline std::string function_to_string(const IrFunction& f, bool with_pos = false) {
-  return ::inherents::IrFunction::to_bpl_string(const_cast<IrFunction*>(&f), with_pos);
-}
-
 inline IrFunction new_function(
     bool export_flag,
     std::string id,
