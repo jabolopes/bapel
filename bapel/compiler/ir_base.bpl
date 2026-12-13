@@ -135,12 +135,12 @@ impl ModuleID {
   }
 }
 
-pub type Filename = struct {
-  value: stl::string,
+pub type Filename ['m: Region] = struct {
+  value: String 'm,
   pos: Pos
 }
 
-impl Filename {
+impl ['m: Region] Filename 'm {
   fn to_string ['r: Region](self: &Self, reg: RegionHandle 'r, with_pos: bool) -> String 'r {
     let s = StringBuilder::mk reg;
     if with_pos && !(self.pos.filename.empty ()) {

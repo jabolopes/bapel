@@ -173,8 +173,8 @@ fn normalize_annotation_decl ['r: Region](reg: RegionHandle 'r, raw: String 'r) 
 
 pub type CompSourceFileQuery ['m: Region] = struct {
   file_imports: Vec 'm ModuleID,
-  file_impls: Vec 'm Filename,
-  file_flags: Vec 'm Filename,
+  file_impls: Vec 'm (Filename 'm),
+  file_flags: Vec 'm (Filename 'm),
   decls: Vec 'm (IrDecl 'm)
 }
 
@@ -287,7 +287,7 @@ pub fn comp_query_source_file ['m: Region, 's: Region](
 
 pub type CompDesugaredFile ['m: Region] = struct {
   module_id: ModuleID,
-  mod_impls: Vec 'm IrImpl,
+  mod_impls: Vec 'm (IrImpl 'm),
   mod_flags: Vec 'm (String 'm),
   file: IrFile 'm
 }
@@ -299,7 +299,7 @@ fn comp_parse_and_desugar_file ['m: Region, 's: Region](
 ) -> Result (CompDesugaredFile 'm) (String 'm) {
   let pf = (parser_ffi::parse_file (mod_reg, filename))?;
 
-  let mod_impls = Vec::mk ['m, IrImpl] mod_reg;
+  let mod_impls = Vec::mk ['m, IrImpl 'm] mod_reg;
   let imn = pf.file_impls.size ();
   let imi = 0;
   for imi < imn {
@@ -358,8 +358,8 @@ fn comp_parse_and_desugar_file ['m: Region, 's: Region](
     tii <- tii + 1;
   }
 
-  let fn_val: Filename = struct {
-    value = stl::string::from_view filename,
+  let fn_val: Filename 'm = struct {
+    value = String::from_view (mod_reg, filename),
     pos = Pos::empty ()
   };
   let f: IrFile 'm = struct {
@@ -414,7 +414,7 @@ impl ['s: Region] CompQuerier 's {
       return Result::ok (opt.get_value ());
     }
 
-    let base_fn = self.finder.base_source_filename module_id;
+    let base_fn = self.finder.base_source_filename (self.reg, module_id);
     if base_fn.value.empty () {
       let sb = StringBuilder::mk self.reg;
       sb.append "could not find module ";
@@ -437,7 +437,7 @@ impl ['s: Region] CompQuerier 's {
     let ii = 0;
     for ii < in_n {
       let rel = base_q.file_impls.get ii;
-      let impl_fn = self.finder.impl_source_filename (&base_fn, &rel);
+      let impl_fn = self.finder.impl_source_filename (self.reg, &base_fn, &rel);
       match comp_query_source_file (self.reg, impl_fn.value.view ()) {
         ok iq => {
           let idn = iq.decls.size ();

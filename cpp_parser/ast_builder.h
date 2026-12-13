@@ -179,7 +179,7 @@ public:
     return ::AstSourceFile{
         .case_val = header.case_val,
         .module_id = std::move(header.module_id),
-        .filename = ::Filename{"", ::Pos{}},
+        .filename = ::Filename{::String(""), ::Pos{}},
         .file_imports = to_bpl_vec(reg_, imp.ids),
         .imports_pos = imp.pos,
         .file_impls = to_bpl_vec(reg_, im.filenames),
@@ -261,7 +261,7 @@ public:
     if (text.size() >= 2 && text.front() == '"' && text.back() == '"') {
       text = text.substr(1, text.size() - 2);
     }
-    return ::Filename{text, pos_from_context(filename_, ctx)};
+    return ::Filename{reg_->copy_string(text), pos_from_context(filename_, ctx)};
   }
 
   void collect_sources(const std::vector<bapelParser::SourceContext*>& src_ctxs,

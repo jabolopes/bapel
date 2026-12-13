@@ -672,16 +672,15 @@ fn print_impls ['m: Region](p: &CppPrinter 'm) -> () {
   if !is_mode_public (&m) { return (); }
   let mod_ref = p.mod;
   let mod_impls = mod_ref.mod_impls;
-  let dot_h = stl::string::from_view ".h";
   p.write "\n";
   let n = mod_impls.size ();
   let i = 0;
   for i < n {
     let imp = mod_impls.get i;
     let fn_str = imp.relative_filename.value;
-    if fn_str.ends_with (&dot_h) {
+    if fn_str.ends_with ".h" {
       p.write "#include \"";
-      p.write_str (&fn_str);
+      p.write fn_str;
       p.write "\"\n";
     }
     i <- i + 1;

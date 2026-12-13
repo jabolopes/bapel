@@ -58,7 +58,7 @@ impl CompModuleFinder {
     res
   }
 
-  fn base_source_filename(self: &Self, module_id: &ModuleID) -> Filename {
+  fn base_source_filename ['r: Region](self: &Self, reg: RegionHandle 'r, module_id: &ModuleID) -> Filename 'r {
     let opt_pkg = self.lookup_module_by_name module_id;
     if !(opt_pkg.has_value ()) {
       opt_pkg <- self.lookup_module_by_prefix module_id;
@@ -78,21 +78,27 @@ impl CompModuleFinder {
     };
     full_path.append ".bpl";
     let norm = fs::lexically_normal full_path;
-    struct { value = norm, pos = Pos::empty () }
+    struct { value = String::from_view (reg, norm.view ()), pos = Pos::empty () }
   }
 
-  fn impl_source_filename(self: &Self, base_filename: &Filename, relative_impl_filename: &Filename) -> Filename {
+  fn impl_source_filename ['r: Region, 'a: Region, 'b: Region](
+    self: &Self,
+    reg: RegionHandle 'r,
+    base_filename: &Filename 'a,
+    relative_impl_filename: &Filename 'b
+  ) -> Filename 'r {
+    let base_s = stl::string::from_view base_filename.value;
     let slash = stl::string::from_view "/";
-    let idx = base_filename.value.rfind (&slash);
+    let idx = base_s.rfind (&slash);
     let full_path = if idx < 0 {
-      relative_impl_filename.value
+      stl::string::from_view relative_impl_filename.value
     } else {
-      let dir = base_filename.value.substr (0, idx);
+      let dir = base_s.substr (0, idx);
       dir.append "/";
-      dir.append (relative_impl_filename.value.view ());
+      dir.append relative_impl_filename.value;
       dir
     };
     let norm = fs::lexically_normal full_path;
-    struct { value = norm, pos = Pos::empty () }
+    struct { value = String::from_view (reg, norm.view ()), pos = Pos::empty () }
   }
 }

@@ -53,7 +53,7 @@ inline ParseResult<::AstSourceFile> parse_source_file(
 
   ast::AstBuilder builder(filename, reg);
   ::AstSourceFile sf = tree->accept(&builder).as<::AstSourceFile>();
-  sf.filename = ::Filename{filename, ::Pos{}};
+  sf.filename = ::Filename{reg->copy_string(filename), ::Pos{}};
 
   auto val_err = ::inherents::AstSourceFile::validate(::inherents::Ptr<::AstSourceFile>::mk(sf), reg);
   if (val_err.has_value()) {

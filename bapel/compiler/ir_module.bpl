@@ -11,8 +11,8 @@ pub type IrImport = struct {
   pos: Pos
 }
 
-pub type IrImpl = struct {
-  relative_filename: Filename,
+pub type IrImpl ['m: Region] = struct {
+  relative_filename: Filename 'm,
   pos: Pos
 }
 
@@ -24,15 +24,15 @@ pub type IrFileCase = variant {
 
 pub type IrResolvedImport ['m: Region] = struct {
   module_id: ModuleID,
-  resolved_filename: Filename,
+  resolved_filename: Filename 'm,
   deps: Vec 'm ModuleID
 }
 
 pub type ParsedFile ['m: Region] = struct {
   module_id: ModuleID,
   file_imports: Vec 'm ModuleID,
-  file_impls: Vec 'm Filename,
-  file_flags: Vec 'm Filename,
+  file_impls: Vec 'm (Filename 'm),
+  file_flags: Vec 'm (Filename 'm),
   decls: Vec 'm (IrDecl 'm),
   trait_impls: Vec 'm (IrTraitImpl 'm),
   functions: Vec 'm (IrFunction 'm)
@@ -40,7 +40,7 @@ pub type ParsedFile ['m: Region] = struct {
 
 pub type IrFile ['m: Region] = struct {
   case_val: IrFileCase,
-  filename: Filename,
+  filename: Filename 'm,
   file_imports: Vec 'm IrImport,
   decls: Vec 'm (IrDecl 'm),
   trait_impls: Vec 'm (IrTraitImpl 'm),
@@ -50,7 +50,7 @@ pub type IrFile ['m: Region] = struct {
 pub type IrModule ['m: Region] = struct {
   module_id: ModuleID,
   mod_imports: Vec 'm (IrResolvedImport 'm),
-  mod_impls: Vec 'm IrImpl,
+  mod_impls: Vec 'm (IrImpl 'm),
   mod_flags: Vec 'm (String 'm),
   import_decls: Vec 'm (IrDecl 'm),
   files: Vec 'm (IrFile 'm)
@@ -59,7 +59,7 @@ pub type IrModule ['m: Region] = struct {
 pub type IrTypedModule ['m: Region] = struct {
   module_id: ModuleID,
   mod_imports: Vec 'm (IrResolvedImport 'm),
-  mod_impls: Vec 'm IrImpl,
+  mod_impls: Vec 'm (IrImpl 'm),
   mod_flags: Vec 'm (String 'm),
   import_decls: Vec 'm (IrDecl 'm),
   ffi_decls: Vec 'm (IrDecl 'm),
@@ -75,8 +75,8 @@ impl IrImport {
   }
 }
 
-impl IrImpl {
-  fn new_impl(filename: Filename) -> IrImpl {
+impl ['m: Region] IrImpl 'm {
+  fn new_impl(filename: Filename 'm) -> IrImpl 'm {
     let p = filename.pos;
     struct { relative_filename = filename, pos = p }
   }

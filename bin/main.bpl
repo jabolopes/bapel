@@ -168,8 +168,8 @@ fn buildModule ['s: Region](
   }
   
   let mid: ModuleID = struct { name = *moduleID, pos = Pos::empty () };
-  let baseFn = session.finder.base_source_filename (&mid);
-  let baseFile: stl::string = baseFn.value;
+  let baseFn = session.finder.base_source_filename (session.reg, &mid);
+  let baseFile: stl::string = stl::string::from_view baseFn.value;
   if !fs::exists baseFile {
      core::print [stl::string] (("File not found: ".to_string).concat &baseFile);
      return 1
@@ -207,7 +207,7 @@ fn buildModule ['s: Region](
   let ini = 0;
   for ini < inn {
     let im = typed.mod_impls.get ini;
-    implsList.push_back im.relative_filename.value;
+    implsList.push_back (stl::string::from_view im.relative_filename.value);
     ini <- ini + 1;
   }
   

@@ -195,11 +195,6 @@ impl ['m: Region] CppPrinter 'm {
     ()
   }
 
-  fn write_str(self: &Self, s: &stl::string) -> () {
-    self.out.append (s.view ());
-    ()
-  }
-
   fn gen_id(self: &Self) -> String 'm {
     let id = self.idgen;
     self.idgen <- id + 1;

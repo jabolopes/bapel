@@ -56,12 +56,12 @@ pub type AstSourceFileCase = variant {
 pub type AstSourceFile ['m: Region] = struct {
   case_val: AstSourceFileCase,
   module_id: ModuleID,
-  filename: Filename,
+  filename: Filename 'm,
   file_imports: Vec 'm ModuleID,
   imports_pos: Pos,
-  file_impls: Vec 'm Filename,
+  file_impls: Vec 'm (Filename 'm),
   impls_pos: Pos,
-  file_flags: Vec 'm Filename,
+  file_flags: Vec 'm (Filename 'm),
   flags_pos: Pos,
   body: Vec 'm (AstSource 'm)
 }

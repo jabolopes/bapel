@@ -30,7 +30,7 @@ fn resolve_module_import_rec ['s: Region, 'r: Region](
 
   visiting.insert (norm, true);
   let mq = (q.query_module_exports module_id)?;
-  let imp_fn = q.finder.base_source_filename module_id;
+  let imp_fn = q.finder.base_source_filename (q.reg, module_id);
   let ri: IrResolvedImport 's = struct {
     module_id = *module_id,
     resolved_filename = imp_fn,
@@ -76,9 +76,9 @@ fn comp_resolve_module ['s: Region](
 
     // 1. Resolve all impls declared in the base file.
     let old_impls = mod.mod_impls;
-    let new_impls = Vec::mk ['s, IrImpl] reg;
+    let new_impls = Vec::mk ['s, IrImpl 's] reg;
     let base_fn = if mod.files.size () == 0 {
-      let ef: Filename = struct { value = stl::string::from_view "", pos = Pos::empty () };
+      let ef: Filename 's = struct { value = "", pos = Pos::empty () };
       ef
     } else {
       let f0 = mod.files.get 0;
@@ -90,7 +90,7 @@ fn comp_resolve_module ['s: Region](
     let imi = 0;
     for imi < imn {
       let im = old_impls.get imi;
-      let impl_fn = q.finder.impl_source_filename (&base_fn, &(im.relative_filename));
+      let impl_fn = q.finder.impl_source_filename (reg, &base_fn, &(im.relative_filename));
       let impl_key = String::from_view (tmp, impl_fn.value.view ());
       if seen_impls.contains (&impl_key) {
         let sb = StringBuilder::mk reg;
