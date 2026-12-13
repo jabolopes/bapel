@@ -32,8 +32,8 @@ fn wrap_ptr_get ['m: Region](mod_reg: RegionHandle 'm, cur_term: IrTerm 'm, inne
 }
 
 fn wrap_region_ptr_get ['m: Region](mod_reg: RegionHandle 'm, cur_term: IrTerm 'm, kind_id: i64, reg: IrType 'm, inner: IrType 'm, pos: Pos) -> IrTerm 'm {
-  let ctor_name = if kind_id == 1 { stl::string::from_view "RegionPtr" } else { stl::string::from_view "RegionMutPtr" };
-  let fn_name = if kind_id == 1 { stl::string::from_view "RegionPtr::get" } else { stl::string::from_view "RegionMutPtr::get" };
+  let ctor_name = if kind_id == 1 { "RegionPtr" } else { "RegionMutPtr" };
+  let fn_name = if kind_id == 1 { "RegionPtr::get" } else { "RegionMutPtr::get" };
   let r_var = IrType::new_var (String::from_view (mod_reg, "r"));
   let a_var = IrType::new_var (String::from_view (mod_reg, "a"));
   let rptr_ra = IrType::new_app (mod_reg, IrType::new_app (mod_reg, IrType::new_name (String::from_view (mod_reg, ctor_name.view ())), r_var), a_var);
@@ -891,8 +891,8 @@ fn infer_try(
   unify (ctx, state, &err_type, &ret_err_type)?;
   unify (ctx, state, evar, &ok_type)?;
 
-  let ok_var_name = stl::string::from_view "__try_v";
-  let err_var_name = stl::string::from_view "__try_e";
+  let ok_var_name = "__try_v";
+  let err_var_name = "__try_e";
   let ok_body = IrTerm::mk (
     variant { (IrTermData 'm (IrTerm 'm)) var_t = String::from_view (ctx.mod_reg, ok_var_name.view ()) },
     Optional::make_optional ok_type,
@@ -1148,7 +1148,7 @@ fn infer_term_impl(
   }
 }
 
-pub fn infer_function(ctx: &Context 'm 'r, f: &IrFunction 'm) -> (Optional stl::string, IrFunction 'm, Context 'm 'r) {
+pub fn infer_function(ctx: &Context 'm 'r, f: &IrFunction 'm) -> (Optional (String 'r), IrFunction 'm, Context 'm 'r) {
   let arg_types = Vec::mk ctx.mod_reg;
   let an = f.args.size ();
   let ai = 0;
@@ -1191,13 +1191,13 @@ pub fn infer_function(ctx: &Context 'm 'r, f: &IrFunction 'm) -> (Optional stl::
         err.append (vname.view ());
         err.append "\"; please add a type annotation";
         let emsg = err.freeze ();
-        return (Optional::make_optional (stl::string::from_view (emsg.view ())), *f, *ctx);
+        return (Optional::make_optional emsg, *f, *ctx);
       }
       let out_fn = *f;
       out_fn.body <- solved_body;
       (Optional::none (), out_fn, out_ctx)
     },
-    err msg => (Optional::make_optional (stl::string::from_view (msg.view ())), *f, *ctx)
+    err msg => (Optional::make_optional msg, *f, *ctx)
   }
 }
 }

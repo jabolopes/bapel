@@ -37,7 +37,7 @@ pub fn ts_match_type ['m: Region, 'r: Region](
     mu_t pm => match target.data {
       mu_t tm => {
         if !pm.kind.equals (&(tm.kind)) { return false; }
-        let mu_name = stl::string::from_view "__mu";
+        let mu_name = "__mu";
         let mu_var = IrType::new_var (String::from_view (mod_reg, "__mu"));
         let p_body = IrType::substitute_var (pm.body.as_raw (), mod_reg, pm.var.view (), &mu_var);
         let t_body = IrType::substitute_var (tm.body.as_raw (), mod_reg, tm.var.view (), &mu_var);
@@ -698,7 +698,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
     (false, String::from_view (self.mod_reg, ""), empty_t)
   }
 
-  fn add_symbol(self: &Self, d: &IrDecl 'm) -> (Optional stl::string, Context 'm 'r) {
+  fn add_symbol(self: &Self, d: &IrDecl 'm) -> (Optional (String 'r), Context 'm 'r) {
     match d.data {
       term_decl td => (Optional::none (), self.add_bind_unchecked (Binding::new_term_decl (td.id, td.typ))),
       alias_decl ad => (Optional::none (), self.add_bind_unchecked (Binding::new_alias (ad.id, ad.typ))),
@@ -748,10 +748,10 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
         if is_inherent {
           let bn = im.type_name.base_name ();
           if bn == "" {
-            let err = stl::string::from_view "invalid type for inherent impl: ";
-            let ts = im.type_name.to_string ();
-            err.append (ts.view ());
-            return (Optional::make_optional err, *self);
+            let err = StringBuilder::mk self.reg;
+            err.append "invalid type for inherent impl: ";
+            im.type_name.write_str &err;
+            return (Optional::make_optional (err.freeze ()), *self);
           }
           let c = *self;
           let mn = im.methods.size ();

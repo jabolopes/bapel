@@ -488,10 +488,10 @@ fn subtype_res(ctx: &Context 'm 'r, left: &IrType 'm, right: &IrType 'm) -> Resu
   }
 }
 
-pub fn subtype(ctx: &Context 'm 'r, left: &IrType 'm, right: &IrType 'm) -> Optional stl::string {
+pub fn subtype(ctx: &Context 'm 'r, left: &IrType 'm, right: &IrType 'm) -> Optional (String 'r) {
   match subtype_res (ctx, left, right) {
     ok _ => Optional::none (),
-    err msg => Optional::make_optional (stl::string::from_view (msg.view ()))
+    err msg => Optional::make_optional msg
   }
 }
 }

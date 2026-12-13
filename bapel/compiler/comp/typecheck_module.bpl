@@ -497,7 +497,7 @@ pub fn typecheck_module ['m: Region](
         for fidi < fidn && !(err.has_value ()) {
           let d = fid.get fidi;
           let ar = ctx.add_symbol (&d);
-          if ar.0.has_value () { err <- ar.0; () } else { ctx <- ar.1; () }
+          if ar.0.has_value () { err <- Optional::make_optional (String::to_string (ar.0.get_value ())); () } else { ctx <- ar.1; () }
           fidi <- fidi + 1;
         }
         if !(err.has_value ()) {
@@ -507,7 +507,7 @@ pub fn typecheck_module ['m: Region](
           for sdi < sdn && !(err.has_value ()) {
             let d = sorted_decls.get sdi;
             let ar = ctx.add_symbol (&d);
-            if ar.0.has_value () { err <- ar.0; () } else { ctx <- ar.1; () }
+            if ar.0.has_value () { err <- Optional::make_optional (String::to_string (ar.0.get_value ())); () } else { ctx <- ar.1; () }
             sdi <- sdi + 1;
           }
         }
@@ -526,7 +526,7 @@ pub fn typecheck_module ['m: Region](
                 let ti = ofile.trait_impls.get tii;
                 let td = ti.to_decl mod_reg;
                 let ar = ctx.add_symbol (&td);
-                if ar.0.has_value () { err <- ar.0; () } else { ctx <- ar.1; () }
+                if ar.0.has_value () { err <- Optional::make_optional (String::to_string (ar.0.get_value ())); () } else { ctx <- ar.1; () }
                 tii <- tii + 1;
               }
             }

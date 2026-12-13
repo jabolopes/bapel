@@ -155,10 +155,10 @@ fn is_wellformed_type_res(ctx: &Context 'm 'r, t: &IrType 'm) -> Result () (Stri
   }
 }
 
-pub fn is_wellformed_type(ctx: &Context 'm 'r, t: &IrType 'm) -> Optional stl::string {
+pub fn is_wellformed_type(ctx: &Context 'm 'r, t: &IrType 'm) -> Optional (String 'r) {
   match is_wellformed_type_res (ctx, t) {
     ok _ => Optional::none (),
-    err msg => Optional::make_optional (stl::string::from_view (msg.view ()))
+    err msg => Optional::make_optional msg
   }
 }
 
@@ -225,10 +225,10 @@ fn is_wellformed_decl_res(ctx: &Context 'm 'r, d: &IrDecl 'm) -> Result () (Stri
   }
 }
 
-pub fn is_wellformed_decl(ctx: &Context 'm 'r, d: &IrDecl 'm) -> Optional stl::string {
+pub fn is_wellformed_decl(ctx: &Context 'm 'r, d: &IrDecl 'm) -> Optional (String 'r) {
   match is_wellformed_decl_res (ctx, d) {
     ok _ => Optional::none (),
-    err msg => Optional::make_optional (stl::string::from_view (msg.view ()))
+    err msg => Optional::make_optional msg
   }
 }
 }

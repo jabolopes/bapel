@@ -251,7 +251,7 @@ fn try_join_region_types(
   match unify_impl (ctx, state, &(lp.2), &(rp.2), assumed) {
     ok _ => {
       let jelem = state.solve_type (&(lp.2));
-      let ctor_name = if lp.0 <= 2 { stl::string::from_view "RegionPtr" } else { stl::string::from_view "Slice" };
+      let ctor_name = if lp.0 <= 2 { "RegionPtr" } else { "Slice" };
       let jty = IrType::new_app (
         ctx.mod_reg,
         IrType::new_app (ctx.mod_reg, IrType::new_name (String::from_view (ctx.mod_reg, ctor_name.view ())), jreg),

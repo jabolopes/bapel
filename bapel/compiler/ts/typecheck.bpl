@@ -704,10 +704,10 @@ fn typecheck_function_res(ctx: &Context 'm 'r, f: &IrFunction 'm) -> Result (Con
   Result::ok out_ctx
 }
 
-pub fn typecheck_function(ctx: &Context 'm 'r, f: &IrFunction 'm) -> (Optional stl::string, Context 'm 'r) {
+pub fn typecheck_function(ctx: &Context 'm 'r, f: &IrFunction 'm) -> (Optional (String 'r), Context 'm 'r) {
   match typecheck_function_res (ctx, f) {
     ok out_ctx => (Optional::none (), out_ctx),
-    err msg => (Optional::make_optional (stl::string::from_view (msg.view ())), *ctx)
+    err msg => (Optional::make_optional msg, *ctx)
   }
 }
 }
