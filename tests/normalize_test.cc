@@ -18,7 +18,7 @@ TEST(NormalizeTest, GoldenFiles) {
 
       std::string wantFile = tests::replace_string(tests::replace_extension(inFile, ".out"), "tests/testdata/in/", "tests/testdata/normalize/");
 
-      ir::IrModule mod;
+      ::IrModule mod;
       std::string err;
       bool ok = comp::normalize_module(querier, inFile, mod, err);
 

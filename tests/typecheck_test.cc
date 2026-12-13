@@ -23,7 +23,7 @@ TEST(TypecheckTest, GoldenFiles) {
       comp::TypecheckOptions options = directives.typecheck_options;
       options.skip_term_typechecker = false;
 
-      ir::IrTypedModule mod;
+      ::IrTypedModule mod;
       std::string err;
       bool ok = comp::typecheck_module_from_file(querier, options, inFile, mod, err);
 
@@ -95,7 +95,7 @@ TEST(TypecheckTest, MultiFileModule) {
       "}\n");
 
   {
-    ir::IrTypedModule mod;
+    ::IrTypedModule mod;
     std::string err;
     bool ok = comp::typecheck_module_from_file(querier, options, ok_base, mod, err);
     ASSERT_TRUE(ok);
@@ -120,7 +120,7 @@ TEST(TypecheckTest, MultiFileModule) {
       "pub type Ok = struct { s: stl::string }\n");
 
   {
-    ir::IrTypedModule mod;
+    ::IrTypedModule mod;
     std::string err;
     bool ok = comp::typecheck_module_from_file(querier, options, bad_base, mod, err);
     ASSERT_FALSE(ok);
@@ -129,7 +129,7 @@ TEST(TypecheckTest, MultiFileModule) {
 
   // 3. Whole-module typechecking of bapel/compiler/ir.bpl (6 files).
   {
-    ir::IrTypedModule mod;
+    ::IrTypedModule mod;
     std::string err;
     bool ok = comp::typecheck_module_from_file(querier, options, "bapel/compiler/ir.bpl", mod, err);
     ASSERT_TRUE(ok);
@@ -160,7 +160,7 @@ TEST(TypecheckTest, MultiFileModule) {
   {
     comp::ModuleFinder local_finder({{"exp_mod", tmp_dir}}, {{"", "."}});
     comp::Querier local_querier(local_finder);
-    ir::IrTypedModule mod;
+    ::IrTypedModule mod;
     std::string err;
     bool ok = comp::typecheck_module_from_file(local_querier, options, imp_mod, mod, err);
     ASSERT_TRUE(ok);

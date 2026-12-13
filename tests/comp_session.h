@@ -61,7 +61,7 @@ struct TypecheckOptions {
   bool skip_undefined_term_checks = false;
 };
 
-inline bool typecheck_module_from_file(const Querier& querier, TypecheckOptions options, const std::string& base_filename, ir::IrTypedModule& out_typed, std::string& err) {
+inline bool typecheck_module_from_file(const Querier& querier, TypecheckOptions options, const std::string& base_filename, ::IrTypedModule& out_typed, std::string& err) {
   bapel::RegionScope session_scope(querier.session_region());
   ::TypecheckOptions bpl_opts{
       options.skip_default_context,
@@ -77,7 +77,7 @@ inline bool typecheck_module_from_file(const Querier& querier, TypecheckOptions 
   return true;
 }
 
-inline bool normalize_module(const Querier& querier, const std::string& base_filename, ir::IrModule& out_module, std::string& err) {
+inline bool normalize_module(const Querier& querier, const std::string& base_filename, ::IrModule& out_module, std::string& err) {
   bapel::RegionScope session_scope(querier.session_region());
   auto res = ::comp_normalize_module(querier.comp_querier(), std::string_view(base_filename));
   if (::inherents::Result<::IrModule, bapel::RegionString>::is_err(&res)) {
@@ -92,7 +92,7 @@ inline bool normalize_module(const Querier& querier, const std::string& base_fil
 
 namespace codegen {
 
-inline bool print_module_to_file(bapel::Region* reg, ir::IrTypedModule& mod, ::PrinterMode mode, const std::string& filename) {
+inline bool print_module_to_file(bapel::Region* reg, ::IrTypedModule& mod, ::PrinterMode mode, const std::string& filename) {
   std::ofstream f(filename);
   if (!f.is_open()) return false;
   f << ::print_module_to_string(reg, &mod, mode);
@@ -104,7 +104,7 @@ inline bool print_module_to_file(bapel::Region* reg, ir::IrTypedModule& mod, ::P
 
 inline int64_t compile_module(comp::Session* session, const std::string& base_file, const std::string& output_base) {
   comp::TypecheckOptions options;
-  ir::IrTypedModule mod;
+  ::IrTypedModule mod;
   std::string err;
   if (!comp::typecheck_module_from_file(session->querier, options, base_file, mod, err)) {
     std::cerr << "Typecheck error in " << base_file << ":\n" << err << "\n";

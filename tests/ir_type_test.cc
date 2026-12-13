@@ -1,5 +1,4 @@
 #include "tests/test_util.h"
-#include "cpp_parser/ir_base.h"
 #include "cpp_parser/ir_type.h"
 
 static ::IrType sub_type(const ::IrType& t, const ::IrType& src, const ::IrType& dst) {
@@ -16,23 +15,23 @@ TEST(IrTypeTest, ForallVars) {
 
   // Single param
   {
-    std::vector<ir::TypeParam> tps = {ir::TypeParam{"a", ::IrKind::mk_type_kind(), {}}};
+    std::vector<::TypeParam<::IrType>> tps = {::TypeParam<::IrType>{"a", ::IrKind::mk_type_kind(), {}}};
     auto t = ir::forall_vars(tps, ir::new_var_type("a"));
-    auto want = ir::new_forall_type(ir::TypeParam{"a", ::IrKind::mk_type_kind(), {}}, ir::new_var_type("a"));
+    auto want = ir::new_forall_type(::TypeParam<::IrType>{"a", ::IrKind::mk_type_kind(), {}}, ir::new_var_type("a"));
     EXPECT_TRUE(ir::equals_type(t, want));
     EXPECT_EQ(ir::type_to_string(t), "forall ['a] 'a");
   }
 
   // Multiple params
   {
-    std::vector<ir::TypeParam> tps = {
-        ir::TypeParam{"a", ::IrKind::mk_type_kind(), {}},
-        ir::TypeParam{"b", ::IrKind::mk_type_kind(), {}}};
+    std::vector<::TypeParam<::IrType>> tps = {
+        ::TypeParam<::IrType>{"a", ::IrKind::mk_type_kind(), {}},
+        ::TypeParam<::IrType>{"b", ::IrKind::mk_type_kind(), {}}};
     auto t = ir::forall_vars(tps, ir::new_function_type(ir::new_var_type("a"), ir::new_var_type("b")));
     auto want = ir::new_forall_type(
-        ir::TypeParam{"a", ::IrKind::mk_type_kind(), {}},
+        ::TypeParam<::IrType>{"a", ::IrKind::mk_type_kind(), {}},
         ir::new_forall_type(
-            ir::TypeParam{"b", ::IrKind::mk_type_kind(), {}},
+            ::TypeParam<::IrType>{"b", ::IrKind::mk_type_kind(), {}},
             ir::new_function_type(ir::new_var_type("a"), ir::new_var_type("b"))));
     EXPECT_TRUE(ir::equals_type(t, want));
     EXPECT_EQ(ir::type_to_string(t), "forall ['a, 'b] 'a -> 'b");
@@ -52,16 +51,16 @@ TEST(IrTypeTest, Formatting) {
   // Struct types
   {
     std::vector<ir::StructField> fields = {
-        {"x", Global::alloc<ir::IrType>(ir::new_name_type("i32"))},
-        {"y", Global::alloc<ir::IrType>(ir::new_name_type("i32"))}};
+        {"x", Global::alloc<::IrType>(ir::new_name_type("i32"))},
+        {"y", Global::alloc<::IrType>(ir::new_name_type("i32"))}};
     EXPECT_EQ(ir::type_to_string(ir::new_struct_type(std::move(fields))), "struct{x: i32, y: i32}");
   }
 
   // Variant types
   {
     std::vector<ir::VariantTag> tags = {
-        {"none", Global::alloc<ir::IrType>(ir::new_tuple_type({}))},
-        {"some", Global::alloc<ir::IrType>(ir::new_name_type("i64"))}};
+        {"none", Global::alloc<::IrType>(ir::new_tuple_type({}))},
+        {"some", Global::alloc<::IrType>(ir::new_name_type("i64"))}};
     EXPECT_EQ(ir::type_to_string(ir::new_variant_type(std::move(tags))), "variant{none (), some i64}");
   }
 
@@ -85,7 +84,7 @@ TEST(IrTypeTest, SubstituteType) {
 
   // Shadowing in ForallType
   {
-    auto t = ir::new_forall_type(ir::TypeParam{"a", ::IrKind::mk_type_kind(), {}}, ir::new_var_type("a"));
+    auto t = ir::new_forall_type(::TypeParam<::IrType>{"a", ::IrKind::mk_type_kind(), {}}, ir::new_var_type("a"));
     auto res = sub_type(t, ir::new_var_type("a"), ir::new_name_type("i32"));
     EXPECT_TRUE(ir::equals_type(res, t));
   }
@@ -93,7 +92,7 @@ TEST(IrTypeTest, SubstituteType) {
   // Capture avoidance in ForallType: forall ['b] 'a -> ('a, 'b) substituted with ['a -> 'b]
   {
     auto inner = ir::new_forall_type(
-        ir::TypeParam{"b", ::IrKind::mk_type_kind(), {}},
+        ::TypeParam<::IrType>{"b", ::IrKind::mk_type_kind(), {}},
         ir::new_function_type(ir::new_var_type("a"), ir::new_tuple_type({ir::new_var_type("a"), ir::new_var_type("b")})));
     auto res = sub_type(inner, ir::new_var_type("a"), ir::new_var_type("b"));
     // 'b' in the inner quantifier should be alpha-renamed to 'c' to prevent capturing 'b'

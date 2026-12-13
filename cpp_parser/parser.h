@@ -82,11 +82,11 @@ inline ParseResult<::AstSourceFile> parse_source_file_from_file(
   return parse_source_file(buffer.str(), filepath, reg);
 }
 
-inline ParseResult<ir::IrDecl> parse_decl(
+inline ParseResult<::IrDecl> parse_decl(
     const std::string& input_code,
     const std::string& filename = "<inline>",
     bapel::Region* reg = bapel::global_ctx().region) {
-  ParseResult<ir::IrDecl> result;
+  ParseResult<::IrDecl> result;
   antlr4::ANTLRInputStream stream(input_code);
   bapelLexer lexer(&stream);
   ast::BapelErrorListener error_listener(filename);
@@ -106,7 +106,7 @@ inline ParseResult<ir::IrDecl> parse_decl(
   }
 
   ast::AstBuilder builder(filename, reg);
-  ir::IrDecl decl = tree->accept(&builder).as<ir::IrDecl>();
+  ::IrDecl decl = tree->accept(&builder).as<::IrDecl>();
 
   result.ok = true;
   result.value = std::move(decl);
@@ -198,7 +198,7 @@ inline std::tuple<int64_t, std::string> run(const std::vector<std::string>& args
       }
       return {1, err_out};
     }
-    out << ::inherents::IrDecl::to_bpl_string(const_cast<ir::IrDecl*>(&res.value), false) << "\n";
+    out << ::inherents::IrDecl::to_bpl_string(const_cast<::IrDecl*>(&res.value), false) << "\n";
     return {0, out.str()};
   }
 
