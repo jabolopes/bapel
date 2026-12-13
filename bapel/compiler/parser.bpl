@@ -7,14 +7,14 @@ imports {
 }
 
 impls {
-  "../../bin/ir_base.h"
-  "../../bin/ir_decl.h"
-  "../../bin/ir_function.h"
-  "../../bin/ir_module.h"
-  "../../bin/ir_substitute_type.h"
-  "../../bin/ir_term.h"
-  "../../bin/ir_type.h"
-  "../../bin/ir_typed_module.h"
+  "../../cpp_parser/ir_base.h"
+  "../../cpp_parser/ir_decl.h"
+  "../../cpp_parser/ir_function.h"
+  "../../cpp_parser/ir_module.h"
+  "../../cpp_parser/ir_substitute_type.h"
+  "../../cpp_parser/ir_term.h"
+  "../../cpp_parser/ir_type.h"
+  "../../cpp_parser/ir_typed_module.h"
   "../../ast/ast.h"
   "../../ast/ast_decl.h"
   "../../ast/ast_expr.h"

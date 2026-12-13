@@ -1,6 +1,6 @@
 #include "tests/test_util.h"
-#include "bin/ir_base.h"
-#include "bin/ir_type.h"
+#include "cpp_parser/ir_base.h"
+#include "cpp_parser/ir_type.h"
 
 TEST(IrTypeTest, ForallVars) {
   // Empty params

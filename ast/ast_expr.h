@@ -1,7 +1,7 @@
 #pragma once
 
 #include "ast_pos.h"
-#include "bin/ir_type.h"
+#include "cpp_parser/ir_type.h"
 #include <memory>
 #include <optional>
 #include <sstream>

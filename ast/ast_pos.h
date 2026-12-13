@@ -1,6 +1,6 @@
 #pragma once
 
-#include "bin/ir_base.h"
+#include "cpp_parser/ir_base.h"
 #include <string>
 #include <sstream>
 

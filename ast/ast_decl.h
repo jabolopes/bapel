@@ -2,9 +2,9 @@
 
 #include "ast_expr.h"
 #include "ast_pos.h"
-#include "bin/ir_decl.h"
-#include "bin/ir_function.h"
-#include "bin/ir_type.h"
+#include "cpp_parser/ir_decl.h"
+#include "cpp_parser/ir_function.h"
+#include "cpp_parser/ir_type.h"
 #include <memory>
 #include <sstream>
 #include <string>
