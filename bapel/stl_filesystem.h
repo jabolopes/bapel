@@ -85,15 +85,17 @@ inline std::string lexically_normal(const std::string& path) {
     return std::filesystem::path(path).lexically_normal().string();
 }
 
-// @bpl: pub fs::read_file: &stl::string -> Optional stl::string
-inline Optional<std::string> read_file(const std::string* path) {
-    std::ifstream file(*path);
+// @bpl: pub fs::read_file: forall ['r: Region, 'p: Region] (RegionHandle 'r, String 'p) -> Optional (String 'r)
+template <typename Reg>
+inline Optional<::String> read_file(Reg* reg, std::string_view path) {
+    std::ifstream file(std::string(path).c_str());
     if (!file.is_open()) {
         return std::nullopt;
     }
     std::ostringstream buffer;
     buffer << file.rdbuf();
-    return std::make_optional(buffer.str());
+    std::string content = buffer.str();
+    return std::make_optional(reg->copy_string(content));
 }
 
 // @bpl: pub fs::write_file: forall ['r: Region] (&stl::string, String 'r) -> bool

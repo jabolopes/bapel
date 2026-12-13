@@ -148,7 +148,7 @@ fn replace_all ['r: Region, 's1: Region, 's2: Region](reg: RegionHandle 'r, src:
   sb.freeze ()
 }
 
-fn normalize_annotation_decl(raw: &stl::string) -> Optional stl::string {
+fn normalize_annotation_decl ['r: Region](reg: RegionHandle 'r, raw: String 'r) -> Optional (String 'r) {
   let n = raw.size ();
   let first = 0;
   for first < n && (raw.at first == ' ' || raw.at first == '\t' || raw.at first == '\r' || raw.at first == '\n') {
@@ -157,21 +157,18 @@ fn normalize_annotation_decl(raw: &stl::string) -> Optional stl::string {
   if first >= n {
     return Optional::none ();
   }
-  region tmp : Global {
-    let raw_s = String::from_view (tmp, raw.view ());
-    let s = raw_s.substr (first, n - first);
-    if s.starts_with "export " {
-      let rest = s.substr (7, s.size () - 7);
-      let sb = StringBuilder::mk tmp;
-      sb.append "pub ";
-      sb.append (rest.view ());
-      s <- sb.freeze ();
-    }
-    s <- replace_all [tmp] (tmp, s, "∗", "*");
-    s <- replace_all [tmp] (tmp, s, ":: * -> * -> *", "['a, 'b]");
-    s <- replace_all [tmp] (tmp, s, ":: * -> *", "['a]");
-    Optional::make_optional (stl::string::from_view (s.view ()))
+  let s = raw.substr (first, n - first);
+  if s.starts_with "export " {
+    let rest = s.substr (7, s.size () - 7);
+    let sb = StringBuilder::mk reg;
+    sb.append "pub ";
+    sb.append rest;
+    s <- sb.freeze ();
   }
+  s <- replace_all ['r] (reg, s, "∗", "*");
+  s <- replace_all ['r] (reg, s, ":: * -> * -> *", "['a, 'b]");
+  s <- replace_all ['r] (reg, s, ":: * -> *", "['a]");
+  Optional::make_optional s
 }
 
 pub type CompSourceFileQuery ['m: Region] = struct {
@@ -196,41 +193,42 @@ pub fn comp_query_source_file ['m: Region, 's: Region](
     return Result::ok empty_q;
   }
   if filename.ends_with ".h" {
-    let fn_s = stl::string::from_view filename;
-    let opt_content = fs::read_file (&fn_s);
-    if !(opt_content.has_value ()) {
+    let decls = Vec::mk mod_reg;
+    let open_ok = region tmp : Global {
+      let opt_content = fs::read_file (tmp, filename);
+      if !(opt_content.has_value ()) {
+        false
+      } else {
+        let cs = opt_content.get_value ();
+        let clen = cs.size ();
+        let pos = 0;
+        for pos < clen {
+          let nl = cs.find ("\n", pos);
+          let line_end = if nl < 0 { clen } else { nl };
+          let line = cs.substr (pos, line_end - pos);
+          let idx = line.find ("@bpl:", 0);
+          if idx >= 0 {
+            let raw_v = line.substr (idx + 5, line.size () - (idx + 5));
+            let opt_decl = normalize_annotation_decl (tmp, raw_v);
+            if opt_decl.has_value () {
+              let ds = opt_decl.get_value ();
+              match parser_ffi::parse_decl (mod_reg, ds, "<stdin>") {
+                ok d => { decls.push d; () },
+                err _ => ()
+              }
+            }
+          }
+          pos <- if nl < 0 { clen } else { nl + 1 };
+        }
+        true
+      }
+    };
+    if !open_ok {
       let sb = StringBuilder::mk mod_reg;
       sb.append "failed to open header file: ";
       sb.append filename;
       return Result::err (sb.freeze ());
     }
-    let content = opt_content.get_value ();
-    let decls = Vec::mk mod_reg;
-    region tmp : Global {
-      let cs = String::from_view (tmp, content.view ());
-      let clen = cs.size ();
-      let pos = 0;
-      for pos < clen {
-        let nl = cs.find ("\n", pos);
-        let line_end = if nl < 0 { clen } else { nl };
-        let line = cs.substr (pos, line_end - pos);
-        let idx = line.find ("@bpl:", 0);
-        if idx >= 0 {
-          let raw_v = line.substr (idx + 5, line.size () - (idx + 5));
-          let raw_s = stl::string::from_view (raw_v.view ());
-          let opt_decl = normalize_annotation_decl (&raw_s);
-          if opt_decl.has_value () {
-            let ds = opt_decl.get_value ();
-            match parser_ffi::parse_decl (mod_reg, ds.view (), "<stdin>") {
-              ok d => { decls.push d; () },
-              err _ => ()
-            }
-          }
-        }
-        pos <- if nl < 0 { clen } else { nl + 1 };
-      }
-      ()
-    };
     let q: CompSourceFileQuery 'm = struct {
       file_imports = Vec::mk mod_reg,
       file_impls = Vec::mk mod_reg,
