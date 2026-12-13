@@ -160,14 +160,14 @@ pub type FloatLit = struct {
   decimal: i64
 }
 
-pub type IrLiteral = variant {
+pub type IrLiteral ['m: Region] = variant {
   int_lit i64,
   float_lit FloatLit,
-  rune_lit stl::string,
-  str_lit stl::string
+  rune_lit (String 'm),
+  str_lit (String 'm)
 }
 
-impl IrLiteral {
+impl ['m: Region] IrLiteral 'm {
   fn is_int(l: &Self) -> bool {
     match *l {
       int_lit v => true,

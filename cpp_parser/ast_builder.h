@@ -97,20 +97,20 @@ inline ::IrLiteral new_number_literal(const ::Pos& pos, const std::string& text)
   return ::IrLiteral::mk_int_lit(val);
 }
 
-inline ::IrLiteral parse_rune_literal(const ::Pos& pos, std::string text) {
+inline ::IrLiteral parse_rune_literal(bapel::Region* reg, const ::Pos& pos, std::string text) {
   if (text.size() >= 2 && text.front() == '\'' && text.back() == '\'') {
     text = text.substr(1, text.size() - 2);
   }
-  return ::IrLiteral::mk_rune_lit(text);
+  return ::IrLiteral::mk_rune_lit(reg->copy_string(text));
 }
 
-inline ::IrLiteral parse_string_literal(const ::Pos& pos, std::string text) {
+inline ::IrLiteral parse_string_literal(bapel::Region* reg, const ::Pos& pos, std::string text) {
   if (text.size() >= 2 && text.front() == '"' && text.back() == '"') {
     text = text.substr(1, text.size() - 2);
   } else if (text.size() >= 2 && text.front() == '`' && text.back() == '`') {
     text = text.substr(1, text.size() - 2);
   }
-  return ::IrLiteral::mk_str_lit(text);
+  return ::IrLiteral::mk_str_lit(reg->copy_string(text));
 }
 
 inline ::AstExpr call(bapel::Region* reg, ::Pos pos, ::AstExpr id, const std::vector<::IrType>& types, std::vector<::AstExpr> args) {
@@ -1058,12 +1058,12 @@ public:
     if (ctx->RUNE_LITERAL()) {
       antlr4::Token* tok = ctx->RUNE_LITERAL()->getSymbol();
       ::Pos pos = pos_from_token(filename_, tok);
-      return ::inherents::AstExpr::new_const(parse_rune_literal(pos, tok->getText()), pos);
+      return ::inherents::AstExpr::new_const(parse_rune_literal(reg_, pos, tok->getText()), pos);
     }
     if (ctx->STRING_LITERAL()) {
       antlr4::Token* tok = ctx->STRING_LITERAL()->getSymbol();
       ::Pos pos = pos_from_token(filename_, tok);
-      return ::inherents::AstExpr::new_const(parse_string_literal(pos, tok->getText()), pos);
+      return ::inherents::AstExpr::new_const(parse_string_literal(reg_, pos, tok->getText()), pos);
     }
     if (ctx->structExpr()) return ctx->structExpr()->accept(this);
     if (ctx->tupleExpr()) return ctx->tupleExpr()->accept(this);

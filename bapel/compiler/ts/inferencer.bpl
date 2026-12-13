@@ -449,7 +449,7 @@ fn infer_const(
   state: &UnificationState 'm,
   expect_returns: &Vec 'r (IrType 'm),
   evar: &IrType 'm,
-  lit: &IrLiteral,
+  lit: &IrLiteral 'm,
   term: &IrTerm 'm,
   parent_is_app_type: bool,
   expect_type: &Optional (IrType 'm),

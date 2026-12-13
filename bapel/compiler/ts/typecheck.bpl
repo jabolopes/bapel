@@ -180,7 +180,7 @@ fn typecheck_block(
 
 fn typecheck_const(
   ctx: &Context 'm 'r,
-  lit: &IrLiteral,
+  lit: &IrLiteral 'm,
   term: &IrTerm 'm
 ) -> Result (Context 'm 'r) (String 'r) {
   if lit.is_rune () {

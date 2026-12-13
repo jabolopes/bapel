@@ -732,12 +732,12 @@ fn print_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
         },
         rune_lit r => {
           p.write "'";
-          p.write_str (&r);
+          p.write r;
           p.write "'";
         },
         str_lit s => {
           p.write "\"";
-          p.write_str (&s);
+          p.write s;
           p.write "\"";
         }
       }

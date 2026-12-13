@@ -24,7 +24,7 @@ pub type AstExprData ['m: Region, 'e] = variant {
   ast_app_type struct { fun: RegionMutPtr 'm 'e, arg: IrType 'm },
   ast_assign struct { arg: RegionMutPtr 'm 'e, ret: RegionMutPtr 'm 'e },
   ast_block Vec 'm 'e,
-  ast_const IrLiteral,
+  ast_const (IrLiteral 'm),
   ast_injection struct { variant_type: IrType 'm, tag: String 'm, value: RegionMutPtr 'm 'e, tag_index: Optional i64 },
   ast_lambda struct { arg: FunctionArg 'm, body: RegionMutPtr 'm 'e },
   ast_let struct { var: String 'm, var_type: Optional (IrType 'm), value: RegionMutPtr 'm 'e },
@@ -52,7 +52,7 @@ impl ['m: Region] AstExpr 'm {
     struct { data = variant { (AstExprData 'm (AstExpr 'm)) ast_var = id }, pos = pos }
   }
 
-  fn new_const(lit: IrLiteral, pos: Pos) -> AstExpr 'm {
+  fn new_const(lit: IrLiteral 'm, pos: Pos) -> AstExpr 'm {
     struct { data = variant { (AstExprData 'm (AstExpr 'm)) ast_const = lit }, pos = pos }
   }
 

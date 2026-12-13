@@ -32,7 +32,7 @@ pub type IrTermData ['m: Region, 'e] = variant {
     ret: 'm.MutPtr 'e
   },
   block Vec 'm 'e,
-  const_t IrLiteral,
+  const_t (IrLiteral 'm),
   injection struct {
     variant_type: IrType 'm,
     tag: String 'm,
@@ -95,7 +95,7 @@ impl ['m: Region] IrTerm 'm {
     )
   }
 
-  fn new_const(lit: IrLiteral) -> IrTerm 'm {
+  fn new_const(lit: IrLiteral 'm) -> IrTerm 'm {
     IrTerm::mk (
       variant { (IrTermData 'm (IrTerm 'm)) const_t = lit },
       Optional::none (),
