@@ -208,8 +208,7 @@ fn comp_synthesize_variant_constructors ['m: Region](mod_reg: RegionHandle 'm,
                     for ei < en {
                       let sb = StringBuilder::mk mod_reg;
                       sb.append "v";
-                      let idx_s = i64_to_string ei;
-                      sb.append (idx_s.view ());
+                      sb.append_i64 ei;
                       let vname_r = sb.freeze ();
                       args.push (struct { id = vname_r, typ = elems.get ei });
                       tuple_vars.push (IrTerm::new_var vname_r);
@@ -358,8 +357,7 @@ fn comp_synthesize_query_variant_constructors ['m: Region](mod_reg: RegionHandle
                       for ei < en {
                         let sb = StringBuilder::mk mod_reg;
                         sb.append "v";
-                        let idx_s = i64_to_string ei;
-                        sb.append (idx_s.view ());
+                        sb.append_i64 ei;
                         args.push (struct { id = sb.freeze (), typ = elems.get ei });
                         ei <- ei + 1;
                       }

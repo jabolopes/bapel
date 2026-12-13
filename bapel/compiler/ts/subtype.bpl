@@ -285,11 +285,9 @@ fn subtype_check_impl(
         if la.size != ra.size {
           let err = StringBuilder::mk ctx.reg;
           err.append "expected array with ";
-          let ls = i64_to_string la.size;
-          err.append (ls.view ());
+          err.append_i64 la.size;
           err.append " elements; got ";
-          let rs = i64_to_string ra.size;
-          err.append (rs.view ());
+          err.append_i64 ra.size;
           err.append " elements";
           return Result::err (err.freeze ());
         }
@@ -361,11 +359,9 @@ fn subtype_check_impl(
         if ln != rn {
           let err = StringBuilder::mk ctx.reg;
           err.append "expected ";
-          let ls = i64_to_string ln;
-          err.append (ls.view ());
+          err.append_i64 ln;
           err.append " fields; got ";
-          let rs = i64_to_string rn;
-          err.append (rs.view ());
+          err.append_i64 rn;
           return Result::err (err.freeze ());
         }
         let i = 0;
@@ -394,11 +390,9 @@ fn subtype_check_impl(
         if ln != rn {
           let err = StringBuilder::mk ctx.reg;
           err.append "expected ";
-          let ls = i64_to_string ln;
-          err.append (ls.view ());
+          err.append_i64 ln;
           err.append " elements; got ";
-          let rs = i64_to_string rn;
-          err.append (rs.view ());
+          err.append_i64 rn;
           return Result::err (err.freeze ());
         }
         let i = 0;
@@ -419,11 +413,9 @@ fn subtype_check_impl(
         if ln != rn {
           let err = StringBuilder::mk ctx.reg;
           err.append "expected ";
-          let ls = i64_to_string ln;
-          err.append (ls.view ());
+          err.append_i64 ln;
           err.append " tags; got ";
-          let rs = i64_to_string rn;
-          err.append (rs.view ());
+          err.append_i64 rn;
           return Result::err (err.freeze ());
         }
         let i = 0;

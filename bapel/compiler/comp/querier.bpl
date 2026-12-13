@@ -57,7 +57,7 @@ fn clean_imports ['m: Region](mod_reg: RegionHandle 'm, imps: &Vec 'm IrImport) 
     let i = 0;
     for i < n {
       let imp = imps.get i;
-      let norm = imp.module_id.to_filename ();
+      let norm = imp.module_id.to_filename tmp;
       if !(seen.contains (&norm)) {
         seen.insert (norm, true);
         out.push imp;

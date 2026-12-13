@@ -462,9 +462,8 @@ fn print_match_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
           p.write "}\n";
         } else {
           let idx = if arm.index.has_value () { arm.index.get_value () } else { 0 };
-          let idx_s = i64_to_string idx;
           p.write "case ";
-          p.write_str (&idx_s);
+          p.out.append_i64 idx;
           p.write ": {\n";
           if arm.arg.view () != "_" {
             if by_ref {
@@ -474,7 +473,7 @@ fn print_match_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
             }
             p.write (arm.arg.view ());
             p.write " = std::get<";
-            p.write_str (&idx_s);
+            p.out.append_i64 idx;
             p.write ">(";
             p.write (variant_id.view ());
             p.write ");\n";
@@ -573,8 +572,7 @@ fn print_projection_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> ()
             let idx = opt_idx.get_value ();
             if idx >= 0 && idx < elems.size () {
               p.write "std::get<";
-              let idx_s = i64_to_string idx;
-              p.write_str (&idx_s);
+              p.out.append_i64 idx;
               p.write ">(";
               print_term (p, c.term.as_raw ());
               p.write ")";
@@ -586,8 +584,7 @@ fn print_projection_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> ()
           let idx = find_tag_index (&tags, &(c.label));
           if idx >= 0 {
             p.write "std::get<";
-            let idx_s = i64_to_string idx;
-            p.write_str (&idx_s);
+            p.out.append_i64 idx;
             p.write ">(";
             print_term (p, c.term.as_raw ());
             p.write ")";
@@ -724,15 +721,14 @@ fn print_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
       let was_last = emit_last_term_prefix p;
       match lit {
         int_lit v => {
-          let s = i64_to_string v;
-          p.write_str (&s);
+          p.out.append_i64 v;
+          ()
         },
         float_lit fl => {
-          let is = i64_to_string fl.integer;
-          let ds = i64_to_string fl.decimal;
-          p.write_str (&is);
+          p.out.append_i64 fl.integer;
           p.write ".";
-          p.write_str (&ds);
+          p.out.append_i64 fl.decimal;
+          ()
         },
         rune_lit r => {
           p.write "'";
@@ -753,8 +749,7 @@ fn print_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
       p.write "(";
       if inj.tag_index.has_value () {
         p.write "std::in_place_index<";
-        let idx_s = i64_to_string (inj.tag_index.get_value ());
-        p.write_str (&idx_s);
+        p.out.append_i64 (inj.tag_index.get_value ());
         p.write ">, ";
       }
       let val_term = inj.value.as_raw ();

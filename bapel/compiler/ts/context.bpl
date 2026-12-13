@@ -488,8 +488,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
     let gen = self.tvar_gen;
     let sb = StringBuilder::mk self.mod_reg;
     sb.append "ꞇ";
-    let gs = i64_to_string gen;
-    sb.append (gs.view ());
+    sb.append_i64 gen;
     (sb.freeze (), gen + 1)
   }
 
@@ -499,8 +498,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
         let gen = self.tvar_gen;
         let sb = StringBuilder::mk self.mod_reg;
         sb.append "ꞇ";
-        let gs = i64_to_string gen;
-        sb.append (gs.view ());
+        sb.append_i64 gen;
         let fresh_name = sb.freeze ();
         let fresh_var = IrType::new_var fresh_name;
         let new_bounds = Vec::mk self.mod_reg;

@@ -912,15 +912,13 @@ pub fn ir_type_write ['m: Region, 'r: Region](sb: &StringBuilder 'r, t: &IrType 
         ir_type_write ['m, 'r] (sb, a.elem.as_raw ());
       }
       sb.append ", ";
-      let ns = i64_to_string a.size;
-      sb.append (ns.view ());
+      sb.append_i64 a.size;
       sb.append "]";
       ()
     },
     exist_var_t id => {
       sb.append "^";
-      let ns = i64_to_string id;
-      sb.append (ns.view ());
+      sb.append_i64 id;
       ()
     },
     forall_t _ => {
@@ -1195,8 +1193,7 @@ fn pick_fresh_binder ['m: Region](reg: RegionHandle 'm, t: &IrType 'm, binder_va
   for true {
     let sb = StringBuilder::mk reg;
     sb.append "t";
-    let is = i64_to_string idx;
-    sb.append (is.view ());
+    sb.append_i64 idx;
     let s = sb.freeze ();
     if !(used.contains (&s)) {
       return s;

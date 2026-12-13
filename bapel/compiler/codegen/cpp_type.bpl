@@ -303,8 +303,7 @@ fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
       p.write "std::array<";
       print_type (p, arr.elem.as_raw ());
       p.write ", ";
-      let sz = i64_to_string arr.size;
-      p.write_str (&sz);
+      p.out.append_i64 arr.size;
       p.write ">";
     },
     exist_var_t _ => {

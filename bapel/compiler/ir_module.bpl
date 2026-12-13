@@ -105,7 +105,7 @@ impl ['m: Region] IrFile 'm {
       for i < ni {
         let imp = f.file_imports.get i;
         sb.append "    ";
-        let ms = imp.module_id.to_string with_pos;
+        let ms = imp.module_id.to_string (reg, with_pos);
         sb.append (ms.view ());
         sb.append "\n";
         i <- i + 1;

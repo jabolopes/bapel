@@ -57,8 +57,7 @@ fn hoist_expr(term: &IrTerm 'm,
     Ptr::set (counter, idx + 1);
     let sb = StringBuilder::mk mod_reg;
     sb.append "__hoist_";
-    let idx_s = i64_to_string idx;
-    sb.append (idx_s.view ());
+    sb.append_i64 idx;
     let name = sb.freeze ();
     let let_term = IrTerm::new_let (mod_reg, 
       name,

@@ -69,8 +69,8 @@ pub type AstSourceFile ['m: Region] = struct {
 impl ['m: Region] AstFunction 'm {
   fn write_bpl ['r: Region](self: &Self, reg: RegionHandle 'r, sb: &StringBuilder 'r, with_pos: bool) -> () {
     if with_pos {
-      let ps = self.pos.to_string ();
-      sb.append (ps.view ());
+      let ps = self.pos.to_string reg;
+      sb.append ps;
       sb.append " ";
       ()
     }
@@ -128,7 +128,7 @@ impl ['m: Region] AstSourceFile 'm {
         ast_base_file _ => { sb.append "module "; () },
         ast_impl_file _ => { sb.append "implements "; () }
       }
-      let mids = self.module_id.to_string with_pos;
+      let mids = self.module_id.to_string (tmp, with_pos);
       sb.append (mids.view ());
       sb.append "\n";
 
@@ -136,7 +136,7 @@ impl ['m: Region] AstSourceFile 'm {
       if imn > 0 {
         sb.append "\n";
         if with_pos {
-          let ps = self.imports_pos.to_string ();
+          let ps = self.imports_pos.to_string tmp;
           sb.append (ps.view ());
           sb.append "\n";
           ()
@@ -145,7 +145,7 @@ impl ['m: Region] AstSourceFile 'm {
         let i = 0;
         for i < imn {
           let id = self.file_imports.get i;
-          let ids = id.to_string with_pos;
+          let ids = id.to_string (tmp, with_pos);
           sb.append "  ";
           sb.append (ids.view ());
           sb.append "\n";
@@ -159,7 +159,7 @@ impl ['m: Region] AstSourceFile 'm {
       if inn > 0 {
         sb.append "\n";
         if with_pos {
-          let ps = self.impls_pos.to_string ();
+          let ps = self.impls_pos.to_string tmp;
           sb.append (ps.view ());
           sb.append "\n";
           ()
@@ -168,7 +168,7 @@ impl ['m: Region] AstSourceFile 'm {
         let i = 0;
         for i < inn {
           let fn_v = self.file_impls.get i;
-          let fns = fn_v.to_string with_pos;
+          let fns = fn_v.to_string (tmp, with_pos);
           sb.append "  ";
           sb.append (fns.view ());
           sb.append "\n";
@@ -182,7 +182,7 @@ impl ['m: Region] AstSourceFile 'm {
       if fln > 0 {
         sb.append "\n";
         if with_pos {
-          let ps = self.flags_pos.to_string ();
+          let ps = self.flags_pos.to_string tmp;
           sb.append (ps.view ());
           sb.append "\n";
           ()
@@ -191,7 +191,7 @@ impl ['m: Region] AstSourceFile 'm {
         let i = 0;
         for i < fln {
           let fl_v = self.file_flags.get i;
-          let fls = fl_v.to_string with_pos;
+          let fls = fl_v.to_string (tmp, with_pos);
           sb.append "  ";
           sb.append (fls.view ());
           sb.append "\n";
@@ -217,8 +217,8 @@ impl ['m: Region] AstSourceFile 'm {
           },
           ast_trait_source tr => {
             if with_pos {
-              let ps = tr.pos.to_string ();
-              sb.append (ps.view ());
+              let ps = tr.pos.to_string tmp;
+              sb.append ps;
               sb.append " ";
               ()
             }
@@ -246,8 +246,8 @@ impl ['m: Region] AstSourceFile 'm {
               let m = tr.methods.get mi;
               sb.append "  ";
               if with_pos {
-                let ps = m.pos.to_string ();
-                sb.append (ps.view ());
+                let ps = m.pos.to_string tmp;
+                sb.append ps;
                 sb.append " ";
                 ()
               }
@@ -274,8 +274,8 @@ impl ['m: Region] AstSourceFile 'm {
           },
           ast_impl_source im => {
             if with_pos {
-              let ps = im.pos.to_string ();
-              sb.append (ps.view ());
+              let ps = im.pos.to_string tmp;
+              sb.append ps;
               sb.append " ";
               ()
             }

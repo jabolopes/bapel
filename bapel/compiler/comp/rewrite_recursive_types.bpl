@@ -206,8 +206,7 @@ fn rewrite_single_decl(d: &IrDecl 'm) -> Result (IrDecl 'm) (String 'm) {
       for used.contains (&self_var) {
         let sb = StringBuilder::mk mod_reg;
         sb.append "self";
-        let is_str = i64_to_string idx;
-        sb.append (is_str.view ());
+        sb.append_i64 idx;
         self_var <- sb.freeze ();
         idx <- idx + 1;
       }

@@ -64,7 +64,10 @@ impl CompModuleFinder {
       opt_pkg <- self.lookup_module_by_prefix module_id;
     }
     let pkg = if opt_pkg.has_value () { opt_pkg.get_value () } else { stl::string::from_view "" };
-    let to_file = module_id.to_filename ();
+    let to_file = region tmp : Global {
+      let tf = module_id.to_filename tmp;
+      stl::string::from_view tf
+    };
     let full_path = if pkg.empty () || pkg.view () == "." {
       to_file
     } else {

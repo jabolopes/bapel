@@ -133,8 +133,8 @@ fn check_function_in_ctx(
   let ri = infer_function (ctx, fn_val);
   if ri.0.has_value () {
     let e = StringBuilder::mk ctx.reg;
-    let ps = fn_val.pos.to_string ();
-    e.append (ps.view ());
+    let ps = fn_val.pos.to_string ctx.reg;
+    e.append ps;
     e.append ":\n";
     let msg = ri.0.get_value ();
     e.append (msg.view ());
@@ -162,8 +162,8 @@ fn check_trait_impl_in_ctx(
   let bv = ti.type_name.base_name ();
   if bv == "" {
     let err = StringBuilder::mk ctx.reg;
-    let ps = ti.pos.to_string ();
-    err.append (ps.view ());
+    let ps = ti.pos.to_string ctx.reg;
+    err.append ps;
     err.append ": invalid type in impl: ";
     ir_type_write ['m, 'r] (&err, &(ti.type_name));
     return Result::err (err.freeze ());
@@ -171,8 +171,8 @@ fn check_trait_impl_in_ctx(
   let base_type = String::from_view (ctx.mod_reg, bv);
   if !(local_types.contains (&base_type)) && bv != "Ptr" {
     let err = StringBuilder::mk ctx.reg;
-    let ps = ti.pos.to_string ();
-    err.append (ps.view ());
+    let ps = ti.pos.to_string ctx.reg;
+    err.append ps;
     err.append ": coherence violation: cannot implement trait for foreign type \"";
     err.append bv;
     err.append "\"";
@@ -391,8 +391,8 @@ pub fn typecheck_module ['m: Region](
             };
             if already_decl {
               let e = StringBuilder::mk mod_reg;
-              let ps = d.pos.to_string ();
-              e.append (ps.view ());
+              let ps = d.pos.to_string mod_reg;
+              e.append ps;
               e.append ": symbol \"";
               e.append (td.id.view ());
               e.append "\" already declared";
@@ -542,8 +542,8 @@ pub fn typecheck_module ['m: Region](
             let wf = is_wellformed_decl (&ctx, &d);
             if wf.has_value () {
               let e = StringBuilder::mk mod_reg;
-              let ps = d.pos.to_string ();
-              e.append (ps.view ());
+              let ps = d.pos.to_string mod_reg;
+              e.append ps;
               e.append ": ";
               let wfs = wf.get_value ();
               e.append (wfs.view ());
@@ -612,8 +612,8 @@ pub fn typecheck_module ['m: Region](
         };
         if was_defined {
           let e = StringBuilder::mk mod_reg;
-          let ps = d.pos.to_string ();
-          e.append (ps.view ());
+          let ps = d.pos.to_string mod_reg;
+          e.append ps;
           e.append ": symbol \"";
           e.append (id.view ());
           e.append "\" already defined";
@@ -670,8 +670,8 @@ pub fn typecheck_module ['m: Region](
       let st = opt_st.get_value ();
       if st.declared && !(st.defined) {
         let e = StringBuilder::mk mod_reg;
-        let ps = st.sym_decl.pos.to_string ();
-        e.append (ps.view ());
+        let ps = st.sym_decl.pos.to_string mod_reg;
+        e.append ps;
         e.append ": symbol \"";
         e.append (k.view ());
         e.append "\" is declared but not defined";

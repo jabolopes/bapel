@@ -785,7 +785,7 @@ public:
       if (ident != "_") {
         ::Pos err_pos = pos_from_context(filename_, ctx);
         throw std::runtime_error(
-            ::inherents::Pos::to_string(&err_pos) +
+            std::string(::inherents::Pos::to_string(&err_pos, reg_).view()) +
             ": invalid match arm pattern \"" + ident + "\" (expected \"_\" or \"<tag> <var>\")");
       }
       tag_str = "_";

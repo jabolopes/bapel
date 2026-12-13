@@ -16,8 +16,7 @@ fn resolve_module_import_rec ['s: Region, 'r: Region](
   completed: &Map 'r (String 'r) bool,
   tmp: RegionHandle 'r
 ) -> Result () (String 's) {
-  let norm_stl = module_id.to_filename ();
-  let norm = String::from_view (tmp, norm_stl.view ());
+  let norm = module_id.to_filename tmp;
   if visiting.contains (&norm) {
     let sb = StringBuilder::mk q.reg;
     sb.append "import cycle with module \"";
@@ -70,8 +69,8 @@ fn comp_resolve_module ['s: Region](
     let visiting = Map::mk [tmp, String tmp, bool] tmp;
     let completed = Map::mk [tmp, String tmp, bool] tmp;
     if !(mod.module_id.name.empty ()) {
-      let self_norm = mod.module_id.to_filename ();
-      visiting.insert (String::from_view (tmp, self_norm.view ()), true);
+      let self_norm = mod.module_id.to_filename tmp;
+      visiting.insert (self_norm, true);
       ()
     }
 

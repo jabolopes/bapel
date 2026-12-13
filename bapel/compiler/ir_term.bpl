@@ -399,8 +399,7 @@ impl ['m: Region] IrTerm 'm {
       },
       const_t lit => match lit {
         int_lit v => {
-          let vs = i64_to_string v;
-          sb.append (vs.view ());
+          sb.append_i64 v;
           ()
         },
         float_lit _ => { sb.append "<float>"; () },
@@ -652,8 +651,8 @@ impl ['m: Region] IrTerm 'm {
       ()
     },
     const_t lit => {
-      let ls = lit.to_string ();
-      sb.append (ls.view ());
+      let ls = lit.to_string reg;
+      sb.append ls;
       ()
     },
     injection inj => {

@@ -278,8 +278,8 @@ impl ['m: Region] AstExpr 'm {
         ()
       },
       ast_const lit => {
-        let ls = lit.to_string ();
-        sb.append (ls.view ());
+        let ls = lit.to_string reg;
+        sb.append ls;
         ()
       },
       ast_injection inj => {

@@ -205,8 +205,7 @@ impl ['m: Region] CppPrinter 'm {
     self.idgen <- id + 1;
     let res = StringBuilder::mk self.mod_reg;
     res.append "__v_";
-    let num = i64_to_string id;
-    res.append (num.view ());
+    res.append_i64 id;
     res.freeze ()
   }
 

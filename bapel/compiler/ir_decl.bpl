@@ -203,8 +203,7 @@ impl ['m: Region] IrDecl 'm {
 
   fn write_bpl ['r: Region](d: &Self, sb: &StringBuilder 'r, with_pos: bool) -> () {
     if with_pos && !(d.pos.filename.empty ()) {
-      let ps = d.pos.to_comment_string true;
-      sb.append (ps.view ());
+      d.pos.write_comment_string sb;
       sb.append " ";
       ()
     }
@@ -357,8 +356,7 @@ impl ['m: Region] IrFunction 'm {
 
   fn write_bpl ['r: Region](f: &Self, reg: RegionHandle 'r, sb: &StringBuilder 'r, with_pos: bool) -> () {
     if with_pos && !(f.pos.filename.empty ()) {
-      let ps = f.pos.to_comment_string true;
-      sb.append (ps.view ());
+      f.pos.write_comment_string sb;
       ()
     }
     if f.export_flag {
@@ -480,8 +478,7 @@ impl ['m: Region] IrTraitImpl 'm {
 
   fn write_bpl ['r: Region](ti: &Self, reg: RegionHandle 'r, sb: &StringBuilder 'r, with_pos: bool) -> () {
     if with_pos && !(ti.pos.filename.empty ()) {
-      let ps = ti.pos.to_comment_string true;
-      sb.append (ps.view ());
+      ti.pos.write_comment_string sb;
       ()
     }
     sb.append "impl";

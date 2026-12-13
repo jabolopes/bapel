@@ -32,44 +32,47 @@ impl Pos {
     p.filename.empty() && p.begin_line == 0 && p.end_line == 0
   }
 
-  fn to_string(p: &Self) -> stl::string {
+  fn to_string ['r: Region](p: &Self, reg: RegionHandle 'r) -> String 'r {
     if p.filename.empty () && p.begin_line == 0 {
-      return stl::string::from_view "";
+      return String::from_view (reg, "");
     }
-    let s = stl::string::from_view "in \"";
+    let s = StringBuilder::mk reg;
+    s.append "in \"";
     s.append (p.filename.view ());
     s.append "\" ";
     if p.begin_line == p.end_line {
       s.append "in line ";
-      let ls = i64_to_string p.begin_line;
-      s.append (ls.view ());
+      s.append (i64_to_string (reg, p.begin_line));
     } else {
       s.append "in lines ";
-      let b = i64_to_string p.begin_line;
-      let e = i64_to_string p.end_line;
-      s.append (b.view ());
+      s.append (i64_to_string (reg, p.begin_line));
       s.append "-";
-      s.append (e.view ());
+      s.append (i64_to_string (reg, p.end_line));
     }
-    s
+    s.freeze ()
   }
 
-  fn to_comment_string(p: &Self) -> stl::string {
+  fn write_comment_string ['r: Region](p: &Self, s: &StringBuilder 'r) -> () {
     if p.filename.empty () && p.begin_line == 0 {
-      return stl::string::from_view "";
+      return ();
     }
-    let s = stl::string::from_view "/* ";
+    s.append "/* ";
     s.append (p.filename.view ());
     s.append ":";
-    let b = i64_to_string p.begin_line;
-    s.append (b.view ());
+    s.append_i64 p.begin_line;
     if p.begin_line != p.end_line {
       s.append "-";
-      let e = i64_to_string p.end_line;
-      s.append (e.view ());
+      s.append_i64 p.end_line;
+      ()
     }
     s.append " */";
-    s
+    ()
+  }
+
+  fn to_comment_string ['r: Region](p: &Self, reg: RegionHandle 'r) -> String 'r {
+    let s = StringBuilder::mk reg;
+    p.write_comment_string (&s);
+    s.freeze ()
   }
 
   fn to_error_string ['r: Region](p: &Self, reg: RegionHandle 'r) -> String 'r {
@@ -82,16 +85,13 @@ impl Pos {
     s.append "\" in ";
     if p.begin_line == p.end_line {
       s.append "line ";
-      let ls = i64_to_string p.begin_line;
-      s.append (ls.view ());
+      s.append (i64_to_string (reg, p.begin_line));
       ()
     } else {
       s.append "lines ";
-      let sl = i64_to_string p.begin_line;
-      s.append (sl.view ());
+      s.append (i64_to_string (reg, p.begin_line));
       s.append "-";
-      let el = i64_to_string p.end_line;
-      s.append (el.view ());
+      s.append (i64_to_string (reg, p.end_line));
       ()
     }
     s.freeze ()
@@ -108,29 +108,30 @@ impl ModuleID {
     struct { name = name, pos = Pos::empty () }
   }
 
-  fn to_filename(self: &Self) -> stl::string {
-    let s = stl::string::from_view "";
+  fn to_filename ['r: Region](self: &Self, reg: RegionHandle 'r) -> String 'r {
+    let s = StringBuilder::mk reg;
     let n = self.name.size ();
     let i = 0;
     for i < n {
       let c = self.name.at i;
       if c == '.' {
-        s.push_back '/';
+        s.append_char '/';
       } else {
-        s.push_back c;
+        s.append_char c;
       }
       i <- i + 1;
     }
-    s
+    s.freeze ()
   }
 
-  fn to_string(self: &Self, with_pos: bool) -> stl::string {
+  fn to_string ['r: Region](self: &Self, reg: RegionHandle 'r, with_pos: bool) -> String 'r {
+    let s = StringBuilder::mk reg;
     if with_pos && !(self.pos.filename.empty ()) {
-      let s = self.pos.to_comment_string ();
-      s.append (self.name.view ());
-      return s;
+      s.append (self.pos.to_comment_string reg);
+      ()
     }
-    self.name
+    s.append (self.name.view ());
+    s.freeze ()
   }
 }
 
@@ -140,17 +141,17 @@ pub type Filename = struct {
 }
 
 impl Filename {
-  fn to_string(self: &Self, with_pos: bool) -> stl::string {
-    let s = stl::string::from_view "";
+  fn to_string ['r: Region](self: &Self, reg: RegionHandle 'r, with_pos: bool) -> String 'r {
+    let s = StringBuilder::mk reg;
     if with_pos && !(self.pos.filename.empty ()) {
-      let ps = self.pos.to_comment_string ();
-      s.append (ps.view ());
+      s.append (self.pos.to_comment_string reg);
       s.append " ";
+      ()
     }
     s.append "\"";
     s.append (self.value.view ());
     s.append "\"";
-    s
+    s.freeze ()
   }
 }
 
@@ -195,27 +196,29 @@ impl IrLiteral {
     }
   }
 
-  fn to_string(l: &Self) -> stl::string {
+  fn to_string ['r: Region](l: &Self, reg: RegionHandle 'r) -> String 'r {
     match *l {
-      int_lit v => i64_to_string v,
+      int_lit v => i64_to_string (reg, v),
       float_lit fl => {
-        let s = i64_to_string fl.integer;
+        let s = StringBuilder::mk reg;
+        s.append (i64_to_string (reg, fl.integer));
         s.append ".";
-        let d = i64_to_string fl.decimal;
-        s.append (d.view ());
-        s
+        s.append (i64_to_string (reg, fl.decimal));
+        s.freeze ()
       },
       rune_lit r => {
-        let s = stl::string::from_view "'";
+        let s = StringBuilder::mk reg;
+        s.append "'";
         s.append (r.view ());
         s.append "'";
-        s
+        s.freeze ()
       },
       str_lit st => {
-        let s = stl::string::from_view "\"";
+        let s = StringBuilder::mk reg;
+        s.append "\"";
         s.append (st.view ());
         s.append "\"";
-        s
+        s.freeze ()
       }
     }
   }
@@ -232,27 +235,8 @@ pub type Position = variant {
   bind_position ()
 }
 
-pub fn i64_to_string(n: i64) -> stl::string {
-  if n == 0 {
-    return stl::string::from_view "0"
-  }
-  let neg = n < 0;
-  let v = if neg { 0 - n } else { n };
-  let digits = stl::string::from_view "0123456789";
-  let rev = stl::string::from_view "";
-  for v > 0 {
-    let d = v - (v / 10) * 10;
-    rev.push_back (digits.at d);
-    v <- v / 10;
-  }
-  let out = stl::string::from_view "";
-  if neg {
-    out.push_back '-';
-  }
-  let i = rev.size () - 1;
-  for i >= 0 {
-    out.push_back (rev.at i);
-    i <- i - 1;
-  }
-  out
+pub fn i64_to_string ['r: Region](reg: RegionHandle 'r, n: i64) -> String 'r {
+  let out = StringBuilder::mk reg;
+  out.append_i64 n;
+  out.freeze ()
 }

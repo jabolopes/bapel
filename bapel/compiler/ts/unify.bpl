@@ -440,11 +440,9 @@ fn unify_impl(
         if la.size != ra.size {
           let err = StringBuilder::mk ctx.reg;
           err.append "expected array with ";
-          let ls = i64_to_string la.size;
-          err.append (ls.view ());
+          err.append_i64 la.size;
           err.append " elements; got ";
-          let rs = i64_to_string ra.size;
-          err.append (rs.view ());
+          err.append_i64 ra.size;
           err.append " elements";
           return Result::err (err.freeze ());
         }
