@@ -1,0 +1,438 @@
+implements bapel.compiler.ast
+
+imports {
+  bapel.core
+  bapel.region
+  bapel.stl
+  bapel.compiler.ir
+}
+
+pub type AstMatchArm ['m: Region, 'e] = struct {
+  tag: String 'm,
+  arg: String 'm,
+  body: RegionMutPtr 'm 'e,
+  index: Optional i64
+}
+
+pub type AstLabelValue ['m: Region, 'e] = struct {
+  label: String 'm,
+  value: RegionMutPtr 'm 'e
+}
+
+pub type AstExprData ['m: Region, 'e] = variant {
+  ast_app_term struct { fun: RegionMutPtr 'm 'e, arg: RegionMutPtr 'm 'e },
+  ast_app_type struct { fun: RegionMutPtr 'm 'e, arg: IrType 'm },
+  ast_assign struct { arg: RegionMutPtr 'm 'e, ret: RegionMutPtr 'm 'e },
+  ast_block Vec 'm 'e,
+  ast_const IrLiteral,
+  ast_injection struct { variant_type: IrType 'm, tag: String 'm, value: RegionMutPtr 'm 'e, tag_index: Optional i64 },
+  ast_lambda struct { arg: FunctionArg 'm, body: RegionMutPtr 'm 'e },
+  ast_let struct { var: String 'm, var_type: Optional (IrType 'm), value: RegionMutPtr 'm 'e },
+  ast_match struct { expr: RegionMutPtr 'm 'e, arms: Vec 'm (AstMatchArm 'm 'e) },
+  ast_projection struct { expr: RegionMutPtr 'm 'e, label: String 'm },
+  ast_return RegionMutPtr 'm 'e,
+  ast_struct Vec 'm (AstLabelValue 'm 'e),
+  ast_tuple Vec 'm 'e,
+  ast_type_abs struct { param: TypeParam 'm (IrType 'm), body: RegionMutPtr 'm 'e },
+  ast_var String 'm,
+  ast_for struct { cond: RegionMutPtr 'm 'e, body: RegionMutPtr 'm 'e },
+  ast_break (),
+  ast_continue (),
+  ast_try RegionMutPtr 'm 'e,
+  ast_region struct { name: String 'm, parent: String 'm, body: RegionMutPtr 'm 'e }
+}
+
+pub type AstExpr ['m: Region] = struct {
+  data: AstExprData 'm (AstExpr 'm),
+  pos: Pos
+}
+
+impl ['m: Region] AstExpr 'm {
+  fn new_var(id: String 'm, pos: Pos) -> AstExpr 'm {
+    struct { data = variant { (AstExprData 'm (AstExpr 'm)) ast_var = id }, pos = pos }
+  }
+
+  fn new_const(lit: IrLiteral, pos: Pos) -> AstExpr 'm {
+    struct { data = variant { (AstExprData 'm (AstExpr 'm)) ast_const = lit }, pos = pos }
+  }
+
+  fn new_app_term(reg: RegionHandle 'm, fun: AstExpr 'm, arg: AstExpr 'm, pos: Pos) -> AstExpr 'm {
+    struct {
+      data = variant { (AstExprData 'm (AstExpr 'm)) ast_app_term = struct {
+        fun = reg.alloc fun,
+        arg = reg.alloc arg
+      } },
+      pos = pos
+    }
+  }
+
+  fn new_app_type(reg: RegionHandle 'm, fun: AstExpr 'm, arg: IrType 'm, pos: Pos) -> AstExpr 'm {
+    struct {
+      data = variant { (AstExprData 'm (AstExpr 'm)) ast_app_type = struct {
+        fun = reg.alloc fun,
+        arg = arg
+      } },
+      pos = pos
+    }
+  }
+
+  fn new_assign(reg: RegionHandle 'm, arg: AstExpr 'm, ret: AstExpr 'm, pos: Pos) -> AstExpr 'm {
+    struct {
+      data = variant { (AstExprData 'm (AstExpr 'm)) ast_assign = struct {
+        arg = reg.alloc arg,
+        ret = reg.alloc ret
+      } },
+      pos = pos
+    }
+  }
+
+  fn new_block(exprs: Vec 'm (AstExpr 'm), pos: Pos) -> AstExpr 'm {
+    struct { data = variant { (AstExprData 'm (AstExpr 'm)) ast_block = exprs }, pos = pos }
+  }
+
+  fn new_injection(reg: RegionHandle 'm, vtype: IrType 'm, tag: String 'm, val: AstExpr 'm, pos: Pos) -> AstExpr 'm {
+    struct {
+      data = variant { (AstExprData 'm (AstExpr 'm)) ast_injection = struct {
+        variant_type = vtype,
+        tag = tag,
+        value = reg.alloc val,
+        tag_index = Optional::none ()
+      } },
+      pos = pos
+    }
+  }
+
+  fn new_lambda(reg: RegionHandle 'm, arg: FunctionArg 'm, body: AstExpr 'm, pos: Pos) -> AstExpr 'm {
+    struct {
+      data = variant { (AstExprData 'm (AstExpr 'm)) ast_lambda = struct {
+        arg = arg,
+        body = reg.alloc body
+      } },
+      pos = pos
+    }
+  }
+
+  fn new_let(reg: RegionHandle 'm, var: String 'm, var_type: Optional (IrType 'm), val: AstExpr 'm, pos: Pos) -> AstExpr 'm {
+    struct {
+      data = variant { (AstExprData 'm (AstExpr 'm)) ast_let = struct {
+        var = var,
+        var_type = var_type,
+        value = reg.alloc val
+      } },
+      pos = pos
+    }
+  }
+
+  fn new_match(reg: RegionHandle 'm, expr: AstExpr 'm, arms: Vec 'm (AstMatchArm 'm (AstExpr 'm)), pos: Pos) -> AstExpr 'm {
+    struct {
+      data = variant { (AstExprData 'm (AstExpr 'm)) ast_match = struct {
+        expr = reg.alloc expr,
+        arms = arms
+      } },
+      pos = pos
+    }
+  }
+
+  fn new_projection(reg: RegionHandle 'm, expr: AstExpr 'm, label: String 'm, pos: Pos) -> AstExpr 'm {
+    struct {
+      data = variant { (AstExprData 'm (AstExpr 'm)) ast_projection = struct {
+        expr = reg.alloc expr,
+        label = label
+      } },
+      pos = pos
+    }
+  }
+
+  fn new_return(reg: RegionHandle 'm, expr: AstExpr 'm, pos: Pos) -> AstExpr 'm {
+    struct { data = variant { (AstExprData 'm (AstExpr 'm)) ast_return = reg.alloc expr }, pos = pos }
+  }
+
+  fn new_struct(values: Vec 'm (AstLabelValue 'm (AstExpr 'm)), pos: Pos) -> AstExpr 'm {
+    struct { data = variant { (AstExprData 'm (AstExpr 'm)) ast_struct = values }, pos = pos }
+  }
+
+  fn new_tuple(elems: Vec 'm (AstExpr 'm), pos: Pos) -> AstExpr 'm {
+    struct { data = variant { (AstExprData 'm (AstExpr 'm)) ast_tuple = elems }, pos = pos }
+  }
+
+  fn new_type_abs(reg: RegionHandle 'm, param: TypeParam 'm (IrType 'm), body: AstExpr 'm, pos: Pos) -> AstExpr 'm {
+    struct {
+      data = variant { (AstExprData 'm (AstExpr 'm)) ast_type_abs = struct {
+        param = param,
+        body = reg.alloc body
+      } },
+      pos = pos
+    }
+  }
+
+  fn new_for(reg: RegionHandle 'm, cond: AstExpr 'm, body: AstExpr 'm, pos: Pos) -> AstExpr 'm {
+    struct {
+      data = variant { (AstExprData 'm (AstExpr 'm)) ast_for = struct {
+        cond = reg.alloc cond,
+        body = reg.alloc body
+      } },
+      pos = pos
+    }
+  }
+
+  fn new_for_infinite(reg: RegionHandle 'm, body: AstExpr 'm, pos: Pos) -> AstExpr 'm {
+    struct {
+      data = variant { (AstExprData 'm (AstExpr 'm)) ast_for = struct {
+        cond = RegionMutPtr::unset ['m, AstExpr 'm] (),
+        body = reg.alloc body
+      } },
+      pos = pos
+    }
+  }
+
+  fn new_break(pos: Pos) -> AstExpr 'm {
+    struct { data = variant { (AstExprData 'm (AstExpr 'm)) ast_break = () }, pos = pos }
+  }
+
+  fn new_continue(pos: Pos) -> AstExpr 'm {
+    struct { data = variant { (AstExprData 'm (AstExpr 'm)) ast_continue = () }, pos = pos }
+  }
+
+  fn new_try(reg: RegionHandle 'm, expr: AstExpr 'm, pos: Pos) -> AstExpr 'm {
+    struct { data = variant { (AstExprData 'm (AstExpr 'm)) ast_try = reg.alloc expr }, pos = pos }
+  }
+
+  fn new_region(reg: RegionHandle 'm, name: String 'm, parent: String 'm, body: AstExpr 'm, pos: Pos) -> AstExpr 'm {
+    struct {
+      data = variant { (AstExprData 'm (AstExpr 'm)) ast_region = struct {
+        name = name,
+        parent = parent,
+        body = reg.alloc body
+      } },
+      pos = pos
+    }
+  }
+
+  fn write_bpl ['r: Region](self: &Self, reg: RegionHandle 'r, sb: &StringBuilder 'r) -> () {
+    match self.data {
+      ast_app_term at => {
+        let fun_paren = if at.fun.is_set () {
+          let f: &AstExpr 'm = at.fun.as_raw ();
+          match f.data { ast_lambda _ => true, _ => false }
+        } else { false };
+        let arg_paren = if at.arg.is_set () {
+          let a: &AstExpr 'm = at.arg.as_raw ();
+          match a.data { ast_app_term _ => true, ast_lambda _ => true, _ => false }
+        } else { false };
+        if fun_paren { sb.append "("; () }
+        if at.fun.is_set () { AstExpr::write_bpl ['m, 'r] (at.fun.as_raw (), reg, sb); }
+        if fun_paren { sb.append ")"; () }
+        sb.append " ";
+        if arg_paren { sb.append "("; () }
+        if at.arg.is_set () { AstExpr::write_bpl ['m, 'r] (at.arg.as_raw (), reg, sb); }
+        if arg_paren { sb.append ")"; () }
+        ()
+      },
+      ast_app_type _ => {
+        let args = Vec::mk ['r, IrType 'm] reg;
+        let cur = *self;
+        let walking = true;
+        for walking {
+          match cur.data {
+            ast_app_type at => {
+              args.push at.arg;
+              if at.fun.is_set () {
+                cur <- *(at.fun.as_raw ());
+              } else {
+                walking <- false;
+              }
+            },
+            _ => { walking <- false; }
+          }
+        }
+        AstExpr::write_bpl ['m, 'r] (&cur, reg, sb);
+        sb.append " [";
+        let i = args.size () - 1;
+        for i >= 0 {
+          if i < args.size () - 1 { sb.append ", "; () }
+          let a = args.get i;
+          ir_type_write ['m, 'r] (sb, &a);
+          i <- i - 1;
+        }
+        sb.append "]";
+        ()
+      },
+      ast_assign a => {
+        if a.ret.is_set () { AstExpr::write_bpl ['m, 'r] (a.ret.as_raw (), reg, sb); }
+        sb.append " <- ";
+        if a.arg.is_set () { AstExpr::write_bpl ['m, 'r] (a.arg.as_raw (), reg, sb); }
+        ()
+      },
+      ast_block exprs => {
+        sb.append "{\n";
+        let n = exprs.size ();
+        let i = 0;
+        for i < n {
+          let e: AstExpr 'm = exprs.get i;
+          sb.append "  ";
+          e.write_bpl (reg, sb);
+          sb.append "\n";
+          i <- i + 1;
+        }
+        sb.append "}";
+        ()
+      },
+      ast_const lit => {
+        let ls = lit.to_string ();
+        sb.append (ls.view ());
+        ()
+      },
+      ast_injection inj => {
+        sb.append "variant{";
+        ir_type_write ['m, 'r] (sb, &(inj.variant_type));
+        sb.append " ";
+        sb.append (inj.tag.view ());
+        sb.append " = ";
+        if inj.value.is_set () { AstExpr::write_bpl ['m, 'r] (inj.value.as_raw (), reg, sb); }
+        sb.append "}";
+        ()
+      },
+      ast_lambda lam => {
+        sb.append "\\(";
+        sb.append (lam.arg.id.view ());
+        sb.append ": ";
+        ir_type_write ['m, 'r] (sb, &(lam.arg.typ));
+        sb.append ") -> ";
+        if lam.body.is_set () { AstExpr::write_bpl ['m, 'r] (lam.body.as_raw (), reg, sb); }
+        ()
+      },
+      ast_let lt => {
+        sb.append "let ";
+        sb.append (lt.var.view ());
+        if lt.var_type.has_value () {
+          sb.append ": ";
+          let vt = lt.var_type.get_value ();
+          ir_type_write ['m, 'r] (sb, &vt);
+        }
+        sb.append " = ";
+        if lt.value.is_set () { AstExpr::write_bpl ['m, 'r] (lt.value.as_raw (), reg, sb); }
+        ()
+      },
+      ast_match m => {
+        sb.append "case ";
+        if m.expr.is_set () { AstExpr::write_bpl ['m, 'r] (m.expr.as_raw (), reg, sb); }
+        sb.append " {";
+        let n = m.arms.size ();
+        if n == 1 {
+          let a = m.arms.get 0;
+          sb.append " ";
+          if a.tag.view () == "_" {
+            sb.append "_ -> ";
+          } else {
+            sb.append (a.tag.view ());
+            sb.append " ";
+            sb.append (a.arg.view ());
+            sb.append " -> ";
+          }
+          if a.body.is_set () { AstExpr::write_bpl ['m, 'r] (a.body.as_raw (), reg, sb); }
+          sb.append " }";
+          ()
+        } else {
+          sb.append "\n";
+          let i = 0;
+          for i < n {
+            let a = m.arms.get i;
+            sb.append "    ";
+            if a.tag.view () == "_" {
+              sb.append "_ -> ";
+            } else {
+              sb.append (a.tag.view ());
+              sb.append " ";
+              sb.append (a.arg.view ());
+              sb.append " -> ";
+            }
+            if a.body.is_set () { AstExpr::write_bpl ['m, 'r] (a.body.as_raw (), reg, sb); }
+            sb.append "\n";
+            i <- i + 1;
+          }
+          sb.append "}";
+          ()
+        }
+      },
+      ast_projection p => {
+        if p.expr.is_set () { AstExpr::write_bpl ['m, 'r] (p.expr.as_raw (), reg, sb); }
+        sb.append ".";
+        sb.append (p.label.view ());
+        ()
+      },
+      ast_return r => {
+        sb.append "return ";
+        if r.is_set () { AstExpr::write_bpl ['m, 'r] (r.as_raw (), reg, sb); }
+        ()
+      },
+      ast_break _ => { sb.append "break"; () },
+      ast_continue _ => { sb.append "continue"; () },
+      ast_try t => {
+        if t.is_set () {
+          sb.append "(";
+          AstExpr::write_bpl ['m, 'r] (t.as_raw (), reg, sb);
+          sb.append ")?";
+          ()
+        }
+      },
+      ast_struct vals => {
+        sb.append "struct{";
+        let n = vals.size ();
+        let i = 0;
+        for i < n {
+          if i > 0 { sb.append ", "; () }
+          let lv = vals.get i;
+          sb.append (lv.label.view ());
+          sb.append " = ";
+          if lv.value.is_set () { AstExpr::write_bpl ['m, 'r] (lv.value.as_raw (), reg, sb); }
+          i <- i + 1;
+        }
+        sb.append "}";
+        ()
+      },
+      ast_tuple elems => {
+        sb.append "(";
+        let n = elems.size ();
+        let i = 0;
+        for i < n {
+          if i > 0 { sb.append ", "; () }
+          let e: AstExpr 'm = elems.get i;
+          e.write_bpl (reg, sb);
+          i <- i + 1;
+        }
+        sb.append ")";
+        ()
+      },
+      ast_type_abs ta => {
+        sb.append "Λ";
+        ir_type_param_write ['m, 'r] (sb, &(ta.param));
+        sb.append ". ";
+        if ta.body.is_set () { AstExpr::write_bpl ['m, 'r] (ta.body.as_raw (), reg, sb); }
+        ()
+      },
+      ast_var v => {
+        sb.append (v.view ());
+        ()
+      },
+      ast_for f => {
+        sb.append "for ";
+        if f.cond.is_set () {
+          AstExpr::write_bpl ['m, 'r] (f.cond.as_raw (), reg, sb);
+          sb.append " ";
+          ()
+        }
+        if f.body.is_set () { AstExpr::write_bpl ['m, 'r] (f.body.as_raw (), reg, sb); }
+        ()
+      },
+      ast_region r => {
+        sb.append "region ";
+        sb.append (r.name.view ());
+        sb.append " : ";
+        sb.append (r.parent.view ());
+        sb.append " ";
+        if r.body.is_set () { AstExpr::write_bpl ['m, 'r] (r.body.as_raw (), reg, sb); }
+        ()
+      }
+    }
+  }
+}

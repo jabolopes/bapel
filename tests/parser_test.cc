@@ -27,7 +27,7 @@ TEST(ParserTest, GoldenFiles) {
         }
       }
 
-      std::string got = res.ok ? res.value.to_string(true /* with_pos */) : res.error();
+      std::string got = res.ok ? ::inherents::AstSourceFile::to_string(::inherents::Ptr<::AstSourceFile>::mk(res.value), true /* with_pos */) : res.error();
       // Ensure trailing newline
       if (got.empty() || got.back() != '\n') {
         got += "\n";

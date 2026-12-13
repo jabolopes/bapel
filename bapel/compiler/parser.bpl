@@ -4,17 +4,12 @@ imports {
   bapel.core
   bapel.region
   bapel.compiler.ir
+  bapel.compiler.ast
 }
 
 impls {
   "../../cpp_parser/ir_base.h"
   "../../cpp_parser/ir_type.h"
-  "../../ast/ast.h"
-  "../../ast/ast_decl.h"
-  "../../ast/ast_expr.h"
-  "../../ast/ast_pos.h"
-  "../../ast/ast_source_file.h"
-  "../../cpp_parser/desugar_expr.h"
   "../../cpp_parser/ast_builder.h"
   "../../cpp_parser/error_listener.h"
   "../../cpp_parser/parser.h"

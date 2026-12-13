@@ -1,0 +1,230 @@
+implements bapel.compiler.ast
+
+imports {
+  bapel.core
+  bapel.region
+  bapel.stl
+  bapel.compiler.ir
+}
+
+pub fn ast_desugar_expr ['m: Region](reg: RegionHandle 'm, expr: &AstExpr 'm) -> IrTerm 'm {
+  let none_t = Optional::none [IrType 'm] ();
+  let pos = expr.pos;
+  match expr.data {
+    ast_app_term at => {
+      let fun = if at.fun.is_set () { ast_desugar_expr (reg, at.fun.as_raw ()) } else { IrTerm::new_unit () };
+      let arg = if at.arg.is_set () { ast_desugar_expr (reg, at.arg.as_raw ()) } else { IrTerm::new_unit () };
+      IrTerm::new_app_term (reg, fun, arg, none_t, pos)
+    },
+    ast_app_type at => {
+      let fun = if at.fun.is_set () { ast_desugar_expr (reg, at.fun.as_raw ()) } else { IrTerm::new_unit () };
+      IrTerm::new_app_type (reg, fun, at.arg, none_t, pos)
+    },
+    ast_assign a => {
+      let ret = if a.ret.is_set () { ast_desugar_expr (reg, a.ret.as_raw ()) } else { IrTerm::new_unit () };
+      let arg = if a.arg.is_set () { ast_desugar_expr (reg, a.arg.as_raw ()) } else { IrTerm::new_unit () };
+      IrTerm::new_assign (reg, arg, ret, none_t, pos)
+    },
+    ast_block exprs => {
+      let terms = Vec::mk ['m, IrTerm 'm] reg;
+      let n = exprs.size ();
+      let i = 0;
+      for i < n {
+        let e: AstExpr 'm = exprs.get i;
+        terms.push (ast_desugar_expr (reg, &e));
+        i <- i + 1;
+      }
+      IrTerm::new_block (terms, none_t, pos)
+    },
+    ast_const lit => {
+      let t = IrTerm::new_const lit;
+      t.pos <- pos;
+      t
+    },
+    ast_for f => {
+      let body = if f.body.is_set () { ast_desugar_expr (reg, f.body.as_raw ()) } else { IrTerm::new_unit () };
+      if f.cond.is_set () {
+        let cond = ast_desugar_expr (reg, f.cond.as_raw ());
+        let brk_v = Vec::mk ['m, IrTerm 'm] reg;
+        brk_v.push (IrTerm::new_break (none_t, pos));
+        let break_block = IrTerm::new_block (brk_v, none_t, pos);
+        let ifelse_var = IrTerm::new_var (String::from_view (reg, "ifelse"));
+        ifelse_var.pos <- pos;
+        let arg_v = Vec::mk ['m, IrTerm 'm] reg;
+        arg_v.push cond;
+        arg_v.push body;
+        arg_v.push break_block;
+        let args = IrTerm::new_tuple arg_v;
+        args.pos <- pos;
+        let ifelse_term = IrTerm::new_app_term (reg, ifelse_var, args, none_t, pos);
+        let loop_v = Vec::mk ['m, IrTerm 'm] reg;
+        loop_v.push ifelse_term;
+        let loop_body = IrTerm::new_block (loop_v, none_t, pos);
+        IrTerm::new_loop (reg, loop_body, none_t, pos)
+      } else {
+        IrTerm::new_loop (reg, body, none_t, pos)
+      }
+    },
+    ast_break _ => IrTerm::new_break (none_t, pos),
+    ast_continue _ => IrTerm::new_continue (none_t, pos),
+    ast_try t => {
+      let inner = if t.is_set () { ast_desugar_expr (reg, t.as_raw ()) } else { IrTerm::new_unit () };
+      IrTerm::new_try (reg, inner, none_t, pos)
+    },
+    ast_region r => {
+      let body = if r.body.is_set () { ast_desugar_expr (reg, r.body.as_raw ()) } else { IrTerm::new_unit () };
+      IrTerm::new_region (reg, r.name, r.parent, body, none_t, pos)
+    },
+    ast_injection inj => {
+      let val = if inj.value.is_set () { ast_desugar_expr (reg, inj.value.as_raw ()) } else { IrTerm::new_unit () };
+      IrTerm::new_injection (reg, inj.variant_type, inj.tag, val, inj.tag_index, none_t, pos)
+    },
+    ast_lambda lam => {
+      let body = if lam.body.is_set () { ast_desugar_expr (reg, lam.body.as_raw ()) } else { IrTerm::new_unit () };
+      IrTerm::new_lambda (reg, lam.arg, body, none_t, pos)
+    },
+    ast_let lt => {
+      let val = if lt.value.is_set () { ast_desugar_expr (reg, lt.value.as_raw ()) } else { IrTerm::new_unit () };
+      IrTerm::new_let (reg, lt.var, lt.var_type, val, none_t, pos)
+    },
+    ast_match m => {
+      let term = if m.expr.is_set () { ast_desugar_expr (reg, m.expr.as_raw ()) } else { IrTerm::new_unit () };
+      let arms = Vec::mk ['m, MatchArm 'm (IrTerm 'm)] reg;
+      let n = m.arms.size ();
+      let i = 0;
+      for i < n {
+        let a = m.arms.get i;
+        let b = if a.body.is_set () { ast_desugar_expr (reg, a.body.as_raw ()) } else { IrTerm::new_unit () };
+        let ma: MatchArm 'm (IrTerm 'm) = struct {
+          tag = a.tag,
+          arg = a.arg,
+          body = reg.alloc b,
+          index = a.index
+        };
+        arms.push ma;
+        i <- i + 1;
+      }
+      IrTerm::new_match (reg, term, arms, none_t, pos)
+    },
+    ast_projection p => {
+      let term = if p.expr.is_set () { ast_desugar_expr (reg, p.expr.as_raw ()) } else { IrTerm::new_unit () };
+      IrTerm::new_projection (reg, term, p.label, none_t, none_t, pos)
+    },
+    ast_return r => {
+      let val = if r.is_set () { ast_desugar_expr (reg, r.as_raw ()) } else { IrTerm::new_unit () };
+      IrTerm::new_return (reg, val, none_t, pos)
+    },
+    ast_struct vals => {
+      let out = Vec::mk ['m, LabelValue 'm (IrTerm 'm)] reg;
+      let n = vals.size ();
+      let i = 0;
+      for i < n {
+        let lv = vals.get i;
+        let v = if lv.value.is_set () { ast_desugar_expr (reg, lv.value.as_raw ()) } else { IrTerm::new_unit () };
+        let ilv: LabelValue 'm (IrTerm 'm) = struct { label = lv.label, value = reg.alloc v };
+        out.push ilv;
+        i <- i + 1;
+      }
+      IrTerm::new_struct (out, none_t, pos)
+    },
+    ast_tuple elems => {
+      let n = elems.size ();
+      if n == 1 {
+        let e0: AstExpr 'm = elems.get 0;
+        let t = ast_desugar_expr (reg, &e0);
+        t.pos <- pos;
+        t
+      } else {
+        let out = Vec::mk ['m, IrTerm 'm] reg;
+        let i = 0;
+        for i < n {
+          let e: AstExpr 'm = elems.get i;
+          out.push (ast_desugar_expr (reg, &e));
+          i <- i + 1;
+        }
+        let t = IrTerm::new_tuple out;
+        t.pos <- pos;
+        t
+      }
+    },
+    ast_type_abs ta => {
+      let body = if ta.body.is_set () { ast_desugar_expr (reg, ta.body.as_raw ()) } else { IrTerm::new_unit () };
+      IrTerm::new_type_abs (reg, ta.param, body, none_t, pos)
+    },
+    ast_var v => {
+      let t = IrTerm::new_var v;
+      t.pos <- pos;
+      t
+    }
+  }
+}
+
+pub fn ast_desugar_function ['m: Region](reg: RegionHandle 'm, f: &AstFunction 'm) -> IrFunction 'm {
+  let body = ast_desugar_expr (reg, &(f.body));
+  let out = IrFunction::new_fn (f.export_flag, f.id, f.type_params, f.args, f.ret_type, body);
+  out.pos <- f.pos;
+  out
+}
+
+pub fn ast_desugar_source_file ['m: Region](reg: RegionHandle 'm, sf: &AstSourceFile 'm) -> ParsedFile 'm {
+  let decls = Vec::mk ['m, IrDecl 'm] reg;
+  let trait_impls = Vec::mk ['m, IrTraitImpl 'm] reg;
+  let functions = Vec::mk ['m, IrFunction 'm] reg;
+
+  let bn = sf.body.size ();
+  let bi = 0;
+  for bi < bn {
+    let s = sf.body.get bi;
+    match s {
+      ast_decl_source d => { decls.push d; () },
+      ast_fn_source f => { functions.push (ast_desugar_function (reg, &f)); () },
+      ast_trait_source tr => {
+        let ir_methods = Vec::mk ['m, IrSignature 'm] reg;
+        let mn = tr.methods.size ();
+        let mi = 0;
+        for mi < mn {
+          let m = tr.methods.get mi;
+          let sig: IrSignature 'm = struct {
+            id = m.id,
+            type_params = Vec::empty ['m, TypeParam 'm (IrType 'm)] (),
+            args = m.args,
+            ret_type = m.ret_type
+          };
+          ir_methods.push sig;
+          mi <- mi + 1;
+        }
+        let d = IrDecl::new_trait (tr.id, tr.type_params, ir_methods, tr.export_flag, tr.pos);
+        decls.push d;
+        ()
+      },
+      ast_impl_source im => {
+        let ir_methods = Vec::mk ['m, IrFunction 'm] reg;
+        let mn = im.methods.size ();
+        let mi = 0;
+        for mi < mn {
+          let m = im.methods.get mi;
+          ir_methods.push (ast_desugar_function (reg, &m));
+          mi <- mi + 1;
+        }
+        let ti = match im.case_val {
+          trait_impl _ => IrTraitImpl::new_trait_impl (im.type_params, im.trait_type, im.type_name, ir_methods, im.pos),
+          inherent_impl _ => IrTraitImpl::new_inherent_impl (im.type_params, im.type_name, ir_methods, im.pos)
+        };
+        trait_impls.push ti;
+        ()
+      }
+    }
+    bi <- bi + 1;
+  }
+
+  let pf: ParsedFile 'm = struct {
+    module_id = sf.module_id,
+    file_imports = sf.file_imports,
+    file_impls = sf.file_impls,
+    file_flags = sf.file_flags,
+    decls = decls,
+    trait_impls = trait_impls,
+    functions = functions
+  };
+  pf
+}
