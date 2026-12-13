@@ -187,8 +187,8 @@ inline std::tuple<int64_t, std::string> run(const std::vector<std::string>& args
       return {1, err_out};
     }
     auto& sf = res.value;
-    bapel::Region tmp_reg;
-    out << ::inherents::AstSourceFile::to_string(::inherents::Ptr<::AstSourceFile>::mk(sf), &tmp_reg, with_pos).view() << "\n";
+    bapel::ArenaRegion tmp_reg;
+    out << ::inherents::AstSourceFile::to_string(::inherents::Ptr<::AstSourceFile>::mk(sf), &tmp_reg.region, with_pos).view() << "\n";
     return {0, out.str()};
   } else if (symbol == "Decl") {
     auto res = parser::parse_decl(input_code, filename);
@@ -199,8 +199,8 @@ inline std::tuple<int64_t, std::string> run(const std::vector<std::string>& args
       }
       return {1, err_out};
     }
-    bapel::Region tmp_reg;
-    out << ::inherents::IrDecl::to_bpl_string(const_cast<::IrDecl*>(&res.value), &tmp_reg, false).view() << "\n";
+    bapel::ArenaRegion tmp_reg;
+    out << ::inherents::IrDecl::to_bpl_string(const_cast<::IrDecl*>(&res.value), &tmp_reg.region, false).view() << "\n";
     return {0, out.str()};
   }
 
