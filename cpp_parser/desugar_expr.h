@@ -4,7 +4,6 @@
 #include "ast/ast_expr.h"
 #include "ast/ast_source_file.h"
 #include "cpp_parser/ir_base.h"
-#include "cpp_parser/ir_decl.h"
 #include "cpp_parser/ir_term.h"
 #include "cpp_parser/ir_type.h"
 

@@ -2,7 +2,7 @@
 
 #include "ast_expr.h"
 #include "ast_pos.h"
-#include "cpp_parser/ir_decl.h"
+#include "cpp_parser/ir_term.h"
 #include "cpp_parser/ir_type.h"
 #include <memory>
 #include <sstream>
@@ -46,7 +46,7 @@ struct Function {
     }
     ir::IrType fn_type = ir::new_function_type(ir::new_tuple_type(arg_types), ret_type);
     ir::IrType typ = type_params.empty() ? fn_type : ir::forall_vars(type_params, fn_type);
-    ir::IrDecl d = ir::new_term_decl(id, typ, export_flag);
+    ir::IrDecl d = ::inherents::IrDecl::new_term(bapel::global_ctx().region->copy_string(id), std::move(typ), export_flag, Pos{});
     d.pos = pos;
     return d;
   }
@@ -93,7 +93,12 @@ struct Trait {
       for (const auto& a : m.args) m_args.push(a);
       ir_methods.push_back(ir::IrSignature{bapel::global_ctx().region->copy_string(m.id), {}, m_args, m.ret_type});
     }
-    ir::IrDecl d = ir::new_trait_decl(id, type_params, ir_methods, export_flag);
+    auto* r = bapel::global_ctx().region;
+    bapel::Vec<ir::TypeParam> tpv(r);
+    for (const auto& tp : type_params) tpv.push(tp);
+    bapel::Vec<ir::IrSignature> mv(r);
+    for (const auto& m : ir_methods) mv.push(m);
+    ir::IrDecl d = ::inherents::IrDecl::new_trait(r->copy_string(id), tpv, mv, export_flag, Pos{});
     d.pos = pos;
     return d;
   }
@@ -175,7 +180,7 @@ struct Source {
   std::string to_string(bool with_pos = false) const {
     switch (case_val) {
       case SourceCase::DeclSource:
-        return decl_data ? ir::decl_to_string(*decl_data, with_pos) : "";
+        return decl_data ? ::inherents::IrDecl::to_bpl_string(const_cast<ir::IrDecl*>(decl_data.get()), with_pos) : "";
       case SourceCase::FunctionSource:
         return function_data ? function_data->to_string(with_pos) : "";
       case SourceCase::TraitSource:

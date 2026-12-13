@@ -4,6 +4,10 @@
 
 namespace ir {
 
+using ::IrDecl;
+using ::IrFunction;
+using ::IrSignature;
+using ::IrTraitImpl;
 using IrTermData = ::IrTermData<::IrTerm>;
 using MatchArm = ::MatchArm<::IrTerm>;
 using LabelValue = ::LabelValue<::IrTerm>;

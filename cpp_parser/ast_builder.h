@@ -389,7 +389,7 @@ public:
     ir::IrType typ = ctx->type_()->accept(this).as<ir::IrType>();
     ir::IrType qtyp = ir::quantify_type(typ);
     qtyp.pos = typ.pos;
-    ir::IrDecl decl = ir::new_term_decl(id.value, std::move(qtyp), false);
+    ir::IrDecl decl = ::inherents::IrDecl::new_term(bapel::global_ctx().region->copy_string(id.value), std::move(qtyp), false, Pos{});
     decl.pos = make_pos(id.pos, typ.pos);
     return decl;
   }
@@ -406,11 +406,11 @@ public:
     }
     if (ctx->type_()) {
       ir::IrType typ = ctx->type_()->accept(this).as<ir::IrType>();
-      ir::IrDecl decl = ir::new_alias_decl(id.value, kind, ir::lambda_vars(tvars, std::move(typ)), false);
+      ir::IrDecl decl = ::inherents::IrDecl::new_alias(bapel::global_ctx().region->copy_string(id.value), kind, ir::lambda_vars(tvars, std::move(typ)), false);
       decl.pos = make_pos(id.pos, typ.pos);
       return decl;
     } else {
-      ir::IrDecl decl = ir::new_name_decl(id.value, kind, false);
+      ir::IrDecl decl = ::inherents::IrDecl::new_name(bapel::global_ctx().region->copy_string(id.value), kind, false);
       decl.pos = id.pos;
       return decl;
     }

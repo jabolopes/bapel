@@ -52,15 +52,14 @@ inline ::Result<::ParsedFile, bapel::RegionString> parse_file(
       case ast::SourceCase::ImplSource:
         if (s.impl_data) {
           const auto& impl = *s.impl_data;
-          std::vector<ir::IrFunction> methods;
-          methods.reserve(impl.methods.size());
-          for (const auto& m : impl.methods) {
-            methods.push_back(comp::desugar_function(m));
-          }
+          bapel::Vec<ir::TypeParam> tpv(reg);
+          for (const auto& tp : impl.type_params) tpv.push(tp);
+          bapel::Vec<::IrFunction> mv(reg);
+          for (const auto& m : impl.methods) mv.push(comp::desugar_function(m));
           if (impl.case_val == ast::ImplCase::TraitImpl) {
-            pf.trait_impls.push(ir::new_trait_impl(impl.type_params, impl.trait_type, impl.type_name, std::move(methods), impl.pos));
+            pf.trait_impls.push(::inherents::IrTraitImpl::new_trait_impl(tpv, impl.trait_type, impl.type_name, mv, impl.pos));
           } else {
-            pf.trait_impls.push(ir::new_inherent_impl(impl.type_params, impl.type_name, std::move(methods), impl.pos));
+            pf.trait_impls.push(::inherents::IrTraitImpl::new_inherent_impl(tpv, impl.type_name, mv, impl.pos));
           }
         }
         break;

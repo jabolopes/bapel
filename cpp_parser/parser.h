@@ -192,7 +192,7 @@ inline std::tuple<int64_t, std::string> run(const std::vector<std::string>& args
       }
       return {1, err_out};
     }
-    out << ir::decl_to_string(res.value) << "\n";
+    out << ::inherents::IrDecl::to_bpl_string(const_cast<ir::IrDecl*>(&res.value), false) << "\n";
     return {0, out.str()};
   }
 
