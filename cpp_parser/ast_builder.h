@@ -25,21 +25,21 @@ inline ID new_id(std::string value, Pos pos) {
 inline Pos pos_from_token(const std::string& filename, antlr4::Token* token) {
   if (token == nullptr) return Pos{filename, 0, 0};
   int64_t line = static_cast<int64_t>(token->getLine());
-  return ir::new_line_pos(filename, line);
+  return ::Pos{filename, line, line};
 }
 
 inline Pos pos_from_context(const std::string& filename, antlr4::ParserRuleContext* ctx) {
   if (ctx == nullptr || ctx->getStart() == nullptr) return Pos{filename, 0, 0};
   int64_t start_line = static_cast<int64_t>(ctx->getStart()->getLine());
   int64_t stop_line = ctx->getStop() != nullptr ? static_cast<int64_t>(ctx->getStop()->getLine()) : start_line;
-  return ir::new_range_pos(filename, start_line, stop_line);
+  return ::Pos{filename, start_line, stop_line};
 }
 
 inline Pos make_pos(const Pos& p1, const Pos& p2) {
   std::string fn = !p1.filename.empty() ? p1.filename : p2.filename;
   int64_t start = p1.begin_line > 0 ? p1.begin_line : p2.begin_line;
   int64_t stop = p2.end_line > 0 ? p2.end_line : p1.end_line;
-  return ir::new_range_pos(fn, start, stop);
+  return ::Pos{fn, start, stop};
 }
 
 inline int64_t parse_number(const std::string& arg) {
@@ -64,17 +64,17 @@ inline ir::IrLiteral new_number_literal(const Pos& pos, const std::string& text)
   if (text.find('.') != std::string::npos) {
     int64_t integer = 0, decimal = 0;
     parse_float(text, integer, decimal);
-    return ir::new_float_literal(pos, integer, decimal);
+    return ::IrLiteral::mk_float_lit(::FloatLit{integer, decimal});
   }
   int64_t val = parse_number(text);
-  return ir::new_int_literal(pos, val);
+  return ::IrLiteral::mk_int_lit(val);
 }
 
 inline ir::IrLiteral parse_rune_literal(const Pos& pos, std::string text) {
   if (text.size() >= 2 && text.front() == '\'' && text.back() == '\'') {
     text = text.substr(1, text.size() - 2);
   }
-  return ir::new_rune_literal(pos, text);
+  return ::IrLiteral::mk_rune_lit(text);
 }
 
 inline ir::IrLiteral parse_string_literal(const Pos& pos, std::string text) {
@@ -83,7 +83,7 @@ inline ir::IrLiteral parse_string_literal(const Pos& pos, std::string text) {
   } else if (text.size() >= 2 && text.front() == '`' && text.back() == '`') {
     text = text.substr(1, text.size() - 2);
   }
-  return ir::new_str_literal(pos, text);
+  return ::IrLiteral::mk_str_lit(text);
 }
 
 inline Expr call(Pos pos, Expr id, const std::vector<ir::IrType>& types, std::vector<Expr> args) {
@@ -122,7 +122,7 @@ inline Expr new_unary_op_expr(Expr op_expr, const std::vector<ir::IrType>& type_
   Pos pos = make_pos(op_expr.pos, operand.pos);
   if (op_expr.is(ExprCase::VarExpr) && op_expr.var_data && op_expr.var_data->id == "-") {
     std::vector<Expr> args;
-    args.push_back(new_const_expr(pos, ir::new_int_literal(pos, 0)));
+    args.push_back(new_const_expr(pos, ::IrLiteral::mk_int_lit(0)));
     args.push_back(std::move(operand));
     return call(pos, std::move(op_expr), type_args, std::move(args));
   }
@@ -226,11 +226,11 @@ public:
     for (auto* child : ctx->children) {
       std::string text = child->getText();
       if (text == ".") continue;
-      if (!first) name += ir::ModuleIDSeparator;
+      if (!first) name += ".";
       first = false;
       name += text;
     }
-    return ir::new_module_id(name, pos_from_context(filename_, ctx));
+    return ::ModuleID{name, pos_from_context(filename_, ctx)};
   }
 
   antlrcpp::Any visitFilename(bapelParser::FilenameContext *ctx) override {
@@ -238,7 +238,7 @@ public:
     if (text.size() >= 2 && text.front() == '"' && text.back() == '"') {
       text = text.substr(1, text.size() - 2);
     }
-    return ir::new_filename(text, pos_from_context(filename_, ctx));
+    return ::Filename{text, pos_from_context(filename_, ctx)};
   }
 
   void collect_sources(const std::vector<bapelParser::SourceContext*>& src_ctxs,
@@ -400,7 +400,7 @@ public:
     if (ctx->typeAbstraction()) {
       tvars = ctx->typeAbstraction()->accept(this).as<std::vector<ir::TypeParam>>();
     }
-    ir::IrKind kind = ir::new_type_kind();
+    ir::IrKind kind = ::IrKind::mk_type_kind();
     for (int i = static_cast<int>(tvars.size()) - 1; i >= 0; --i) {
       kind = ir::new_arrow_kind(tvars[i].kind, std::move(kind));
     }
@@ -430,7 +430,7 @@ public:
       auto raw_bounds = ctx->traitBound()->accept(this).as<std::vector<ir::IrType>>();
       for (auto& b : raw_bounds) {
         if (ir::type_to_string(b) == "Region") {
-          tvar.kind = ir::new_region_kind();
+          tvar.kind = ::IrKind::mk_region_kind();
         } else {
           tvar.bounds.push(std::move(b));
         }
@@ -449,7 +449,7 @@ public:
 
   antlrcpp::Any visitTvar(bapelParser::TvarContext *ctx) override {
     std::string id_text = ctx->IDENTIFIER()->getText();
-    return ir::TypeParam{bapel::global_ctx().region->copy_string(id_text), ir::new_type_kind(), bapel::Vec<ir::IrType>(bapel::global_ctx().region)};
+    return ir::TypeParam{bapel::global_ctx().region->copy_string(id_text), ::IrKind::mk_type_kind(), bapel::Vec<ir::IrType>(bapel::global_ctx().region)};
   }
 
   antlrcpp::Any visitType_(bapelParser::Type_Context *ctx) override {

@@ -51,7 +51,7 @@ inline ParseResult<ast::SourceFile> parse_source_file(const std::string& input_c
 
   ast::AstBuilder builder(filename);
   ast::SourceFile sf = tree->accept(&builder).as<ast::SourceFile>();
-  sf.header.filename = ir::new_filename(filename, ir::Pos{});
+  sf.header.filename = ::Filename{filename, ::Pos{}};
 
   std::vector<std::string> val_errors;
   if (!ast::validate_source_file(sf, val_errors)) {

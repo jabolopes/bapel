@@ -16,9 +16,9 @@ TEST(IrTypeTest, ForallVars) {
 
   // Single param
   {
-    std::vector<ir::TypeParam> tps = {ir::TypeParam{"a", ir::new_type_kind(), {}}};
+    std::vector<ir::TypeParam> tps = {ir::TypeParam{"a", ::IrKind::mk_type_kind(), {}}};
     auto t = ir::forall_vars(tps, ir::new_var_type("a"));
-    auto want = ir::new_forall_type(ir::TypeParam{"a", ir::new_type_kind(), {}}, ir::new_var_type("a"));
+    auto want = ir::new_forall_type(ir::TypeParam{"a", ::IrKind::mk_type_kind(), {}}, ir::new_var_type("a"));
     EXPECT_TRUE(ir::equals_type(t, want));
     EXPECT_EQ(ir::type_to_string(t), "forall ['a] 'a");
   }
@@ -26,13 +26,13 @@ TEST(IrTypeTest, ForallVars) {
   // Multiple params
   {
     std::vector<ir::TypeParam> tps = {
-        ir::TypeParam{"a", ir::new_type_kind(), {}},
-        ir::TypeParam{"b", ir::new_type_kind(), {}}};
+        ir::TypeParam{"a", ::IrKind::mk_type_kind(), {}},
+        ir::TypeParam{"b", ::IrKind::mk_type_kind(), {}}};
     auto t = ir::forall_vars(tps, ir::new_function_type(ir::new_var_type("a"), ir::new_var_type("b")));
     auto want = ir::new_forall_type(
-        ir::TypeParam{"a", ir::new_type_kind(), {}},
+        ir::TypeParam{"a", ::IrKind::mk_type_kind(), {}},
         ir::new_forall_type(
-            ir::TypeParam{"b", ir::new_type_kind(), {}},
+            ir::TypeParam{"b", ::IrKind::mk_type_kind(), {}},
             ir::new_function_type(ir::new_var_type("a"), ir::new_var_type("b"))));
     EXPECT_TRUE(ir::equals_type(t, want));
     EXPECT_EQ(ir::type_to_string(t), "forall ['a, 'b] 'a -> 'b");
@@ -69,7 +69,7 @@ TEST(IrTypeTest, Formatting) {
   {
     auto t = ir::new_mu_type(
         "self",
-        ir::new_type_kind(),
+        ::IrKind::mk_type_kind(),
         ir::new_tuple_type({ir::new_name_type("i64"), ir::new_var_type("self")}));
     EXPECT_EQ(ir::type_to_string(t), "mu 'self. (i64, 'self)");
   }
@@ -85,7 +85,7 @@ TEST(IrTypeTest, SubstituteType) {
 
   // Shadowing in ForallType
   {
-    auto t = ir::new_forall_type(ir::TypeParam{"a", ir::new_type_kind(), {}}, ir::new_var_type("a"));
+    auto t = ir::new_forall_type(ir::TypeParam{"a", ::IrKind::mk_type_kind(), {}}, ir::new_var_type("a"));
     auto res = sub_type(t, ir::new_var_type("a"), ir::new_name_type("i32"));
     EXPECT_TRUE(ir::equals_type(res, t));
   }
@@ -93,7 +93,7 @@ TEST(IrTypeTest, SubstituteType) {
   // Capture avoidance in ForallType: forall ['b] 'a -> ('a, 'b) substituted with ['a -> 'b]
   {
     auto inner = ir::new_forall_type(
-        ir::TypeParam{"b", ir::new_type_kind(), {}},
+        ir::TypeParam{"b", ::IrKind::mk_type_kind(), {}},
         ir::new_function_type(ir::new_var_type("a"), ir::new_tuple_type({ir::new_var_type("a"), ir::new_var_type("b")})));
     auto res = sub_type(inner, ir::new_var_type("a"), ir::new_var_type("b"));
     // 'b' in the inner quantifier should be alpha-renamed to 'c' to prevent capturing 'b'
@@ -102,14 +102,14 @@ TEST(IrTypeTest, SubstituteType) {
 
   // Shadowing in LambdaType
   {
-    auto t = ir::new_lambda_type("a", ir::new_type_kind(), ir::new_var_type("a"));
+    auto t = ir::new_lambda_type("a", ::IrKind::mk_type_kind(), ir::new_var_type("a"));
     auto res = sub_type(t, ir::new_var_type("a"), ir::new_name_type("i32"));
     EXPECT_TRUE(ir::equals_type(res, t));
   }
 
   // Capture avoidance in LambdaType
   {
-    auto t = ir::new_lambda_type("b", ir::new_type_kind(), ir::new_var_type("a"));
+    auto t = ir::new_lambda_type("b", ::IrKind::mk_type_kind(), ir::new_var_type("a"));
     auto res = sub_type(t, ir::new_var_type("a"), ir::new_var_type("b"));
     EXPECT_EQ(ir::type_to_string(res), "fun (c) ('b)");
   }
@@ -118,19 +118,19 @@ TEST(IrTypeTest, SubstituteType) {
   {
     auto t = ir::new_mu_type(
         "self",
-        ir::new_type_kind(),
+        ::IrKind::mk_type_kind(),
         ir::new_tuple_type({ir::new_var_type("a"), ir::new_var_type("self")}));
     auto res = sub_type(t, ir::new_var_type("a"), ir::new_name_type("i64"));
     auto want = ir::new_mu_type(
         "self",
-        ir::new_type_kind(),
+        ::IrKind::mk_type_kind(),
         ir::new_tuple_type({ir::new_name_type("i64"), ir::new_var_type("self")}));
     EXPECT_TRUE(ir::equals_type(res, want));
   }
 
   // Shadowing in MuType
   {
-    auto t = ir::new_mu_type("a", ir::new_type_kind(), ir::new_var_type("a"));
+    auto t = ir::new_mu_type("a", ::IrKind::mk_type_kind(), ir::new_var_type("a"));
     auto res = sub_type(t, ir::new_var_type("a"), ir::new_name_type("i32"));
     EXPECT_TRUE(ir::equals_type(res, t));
   }
@@ -139,7 +139,7 @@ TEST(IrTypeTest, SubstituteType) {
   {
     auto t = ir::new_mu_type(
         "b",
-        ir::new_type_kind(),
+        ::IrKind::mk_type_kind(),
         ir::new_tuple_type({ir::new_var_type("a"), ir::new_var_type("b")}));
     auto res = sub_type(t, ir::new_var_type("a"), ir::new_var_type("b"));
     EXPECT_EQ(ir::type_to_string(res), "mu 'c. ('b, 'c)");
@@ -149,19 +149,19 @@ TEST(IrTypeTest, SubstituteType) {
 TEST(IrTypeTest, MuTypeEquality) {
   auto t1 = ir::new_mu_type(
       "self",
-      ir::new_type_kind(),
+      ::IrKind::mk_type_kind(),
       ir::new_tuple_type({ir::new_name_type("i64"), ir::new_var_type("self")}));
   auto t2 = ir::new_mu_type(
       "self",
-      ir::new_type_kind(),
+      ::IrKind::mk_type_kind(),
       ir::new_tuple_type({ir::new_name_type("i64"), ir::new_var_type("self")}));
   auto t3 = ir::new_mu_type(
       "other",
-      ir::new_type_kind(),
+      ::IrKind::mk_type_kind(),
       ir::new_tuple_type({ir::new_name_type("i64"), ir::new_var_type("other")}));
   auto t4 = ir::new_mu_type(
       "self",
-      ir::new_type_kind(),
+      ::IrKind::mk_type_kind(),
       ir::new_tuple_type({ir::new_name_type("i32"), ir::new_var_type("self")}));
 
   EXPECT_TRUE(ir::equals_type(t1, t2));
