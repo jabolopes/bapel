@@ -47,13 +47,13 @@ pub fn canonical_mu_hash ['m: Region](mod_reg: RegionHandle 'm, typ: &IrType 'm)
   }
 }
 
-pub fn find_decl_in_list ['m: Region, 's: Region](list: &Vec 'm (IrDecl 'm), id: String 's) -> Optional (IrDecl 'm) {
+pub fn find_decl_in_list ['m: Region, 's: Region](mod_reg: RegionHandle 'm, list: &Vec 'm (IrDecl 'm), id: String 's) -> Optional (IrDecl 'm) {
   let n = list.size ();
   let i = 0;
   for i < n {
     let d = list.get_ptr i;
-    let did = IrDecl::id d;
-    if String::eq (did.view (), id) {
+    let did = IrDecl::id (d, mod_reg);
+    if String::eq (did, id) {
       return Optional::make_optional (*d);
     }
     i <- i + 1;
@@ -212,15 +212,15 @@ impl ['m: Region] CppPrinter 'm {
 
   fn find_decl ['s: Region](self: &Self, id: String 's) -> Optional (IrDecl 'm) {
     let m = self.mod;
-    let r1 = find_decl_in_list (&(m.decls), id);
+    let r1 = find_decl_in_list (self.mod_reg, &(m.decls), id);
     if r1.has_value () {
       return r1;
     }
-    let r2 = find_decl_in_list (&(m.import_decls), id);
+    let r2 = find_decl_in_list (self.mod_reg, &(m.import_decls), id);
     if r2.has_value () {
       return r2;
     }
-    find_decl_in_list (&(m.ffi_decls), id)
+    find_decl_in_list (self.mod_reg, &(m.ffi_decls), id)
   }
 
   fn normalize_mu_refs(self: &Self, typ: &IrType 'm) -> IrType 'm {

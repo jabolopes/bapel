@@ -361,7 +361,7 @@ pub fn typecheck_module ['m: Region](
   // Step 2: Collect & topologically sort module-local declarations.
   let merged_decls = Vec::mk mod_reg;
   let local_types = Set::mk tc;
-  let symbols = Map::mk [tc, stl::string, SymbolStatus 'm] tc;
+  let symbols = Map::mk [tc, String 'm, SymbolStatus 'm] tc;
 
   let nfiles = mod.files.size ();
   let fi = 0;
@@ -382,8 +382,7 @@ pub fn typecheck_module ['m: Region](
         alias_decl ad => { local_types.insert ad.id; () },
         term_decl td => {
           if !is_ffi {
-            let td_id_s = stl::string::from_view (td.id.view ());
-            let opt_s = symbols.get (&td_id_s);
+            let opt_s = symbols.get (&(td.id));
             let already_decl = if opt_s.has_value () {
               let sv = opt_s.get_value ();
               sv.declared
@@ -400,7 +399,7 @@ pub fn typecheck_module ['m: Region](
               err <- Optional::make_optional (e.freeze ());
             } else {
               let st = struct { sym_decl = d, declared = true, defined = false };
-              symbols.insert (td_id_s, st);
+              symbols.insert (td.id, st);
               ()
             }
           }
@@ -597,7 +596,7 @@ pub fn typecheck_module ['m: Region](
       for fni < fnn && !(err.has_value ()) {
         let fn_val = f.functions.get fni;
         let d = fn_val.to_decl mod_reg;
-        let id = d.id ();
+        let id = d.id mod_reg;
         let opt_s = symbols.get (&id);
         let was_declared = if opt_s.has_value () {
           let sv = opt_s.get_value ();

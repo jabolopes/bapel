@@ -177,28 +177,26 @@ impl ['m: Region] IrDecl 'm {
     }
   }
 
-  fn id(d: &Self) -> stl::string {
+  fn id(d: &Self, reg: RegionHandle 'm) -> String 'm {
     match d.data {
-      term_decl t => stl::string::from_view (t.id.view ()),
-      alias_decl a => stl::string::from_view (a.id.view ()),
-      name_decl n => stl::string::from_view (n.id.view ()),
-      trait_decl tr => stl::string::from_view (tr.id.view ()),
+      term_decl t => t.id,
+      alias_decl a => a.id,
+      name_decl n => n.id,
+      trait_decl tr => tr.id,
       impl_decl im => {
-        let s = stl::string::from_view "impl:";
+        let sb = StringBuilder::mk reg;
+        sb.append "impl:";
         match im.case_val {
           inherent_impl _ => {
-            let tn = im.type_name.to_string ();
-            s.append (tn.view ());
+            im.type_name.write_str (&sb);
           },
           trait_impl _ => {
-            let tt = im.trait_type.to_string ();
-            let tn = im.type_name.to_string ();
-            s.append (tt.view ());
-            s.append ":";
-            s.append (tn.view ());
+            im.trait_type.write_str (&sb);
+            sb.append ":";
+            im.type_name.write_str (&sb);
           }
         }
-        s
+        sb.freeze ()
       }
     }
   }

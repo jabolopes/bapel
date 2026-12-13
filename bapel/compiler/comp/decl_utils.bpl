@@ -16,7 +16,7 @@ fn clean_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)
     let i = 0;
     for i < n {
       let d = decls.get i;
-      let id = d.id ();
+      let id = d.id mod_reg;
       if !(seen.contains (&id)) {
         seen.insert (id, true);
         out.push d;
@@ -61,12 +61,12 @@ fn sort_decls_by_id ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDec
   let i = 1;
   for i < n {
     let key = res.get i;
-    let key_id = key.id ();
+    let key_id = key.id mod_reg;
     let j = i - 1;
     let done = false;
     for j >= 0 && !done {
       let cur = res.get j;
-      let cur_id = cur.id ();
+      let cur_id = cur.id mod_reg;
       if cur_id > key_id {
         res.set (j + 1, cur);
         j <- j - 1;

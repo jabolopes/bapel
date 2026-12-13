@@ -1183,8 +1183,9 @@ fn pick_fresh_binder ['m: Region](reg: RegionHandle 'm, t: &IrType 'm, binder_va
   }
   let c = 'a';
   for c <= 'z' {
-    let cs = stl::string::from_char c;
-    let s = String::from_view (reg, cs.view ());
+    let sb = StringBuilder::mk reg;
+    sb.append_char c;
+    let s = sb.freeze ();
     if !(used.contains &s) && !(target_free.contains &s) {
       return s;
     }

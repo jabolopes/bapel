@@ -145,9 +145,9 @@ fn try_print_generic_struct_in_list ['m: Region](
                 let subs = Map::mk p.mod_reg;
                 if match_type (&body, typ, &var_set, &subs) && subs.size () == vn {
                   p.write "::";
-                  let did = IrDecl::id (&d);
-                  let cid = p.to_id (did.view ());
-                  p.write (cid.view ());
+                  let did = IrDecl::id (&d, p.mod_reg);
+                  let cid = p.to_id did;
+                  p.write cid;
                   let raw_args = Vec::mk p.mod_reg;
                   let j = 0;
                   for j < vn {
@@ -382,14 +382,13 @@ fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
       let opt_d = p.find_decl_for_type typ;
       if opt_d.has_value () {
         let d = opt_d.get_value ();
-        let did = IrDecl::id (&d);
-        let anonym_pfx = stl::string::from_view "__anonym_";
-        if did.starts_with (&anonym_pfx) {
-          p.write_str (&did);
+        let did = IrDecl::id (&d, p.mod_reg);
+        if did.starts_with "__anonym_" {
+          p.write did;
         } else {
           p.write "::";
-          let cid = p.to_id (did.view ());
-          p.write (cid.view ());
+          let cid = p.to_id did;
+          p.write cid;
         }
         return ();
       }
@@ -452,10 +451,10 @@ fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
         let opt_d = p.find_decl_for_type typ;
         if opt_d.has_value () {
           let d = opt_d.get_value ();
-          let did = IrDecl::id (&d);
+          let did = IrDecl::id (&d, p.mod_reg);
           p.write "::";
-          let cid = p.to_id (did.view ());
-          p.write (cid.view ());
+          let cid = p.to_id did;
+          p.write cid;
           return ();
         }
       }
@@ -484,10 +483,10 @@ fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
       let opt_d = p.find_decl_for_type typ;
       if opt_d.has_value () {
         let d = opt_d.get_value ();
-        let did = IrDecl::id (&d);
+        let did = IrDecl::id (&d, p.mod_reg);
         p.write "::";
-        let cid = p.to_id (did.view ());
-        p.write (cid.view ());
+        let cid = p.to_id did;
+        p.write cid;
         return ();
       }
       print_type (p, m.body.as_raw ());

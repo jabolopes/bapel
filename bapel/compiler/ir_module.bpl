@@ -83,11 +83,11 @@ impl IrImpl {
 }
 
 impl ['m: Region] IrFile 'm {
-  fn case_string(f: &Self) -> stl::string {
+  fn case_string(f: &Self) -> String Static {
     match f.case_val {
-      file_base _ => stl::string::from_view "base",
-      file_impl _ => stl::string::from_view "impl",
-      file_ffi _ => stl::string::from_view "ffi"
+      file_base _ => "base",
+      file_impl _ => "impl",
+      file_ffi _ => "ffi"
     }
   }
 
@@ -96,7 +96,7 @@ impl ['m: Region] IrFile 'm {
     sb.append (f.filename.value.view ());
     sb.append "\" (";
     let cs = IrFile::case_string f;
-    sb.append (cs.view ());
+    sb.append cs;
     sb.append ") {\n";
     let ni = f.file_imports.size ();
     if ni > 0 {

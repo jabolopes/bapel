@@ -709,6 +709,7 @@ using StringBuilder = bapel::StringBuilder;
 
 // @bpl: pub StringBuilder::mk: forall ['r: Region] RegionHandle 'r -> StringBuilder 'r
 // @bpl: pub StringBuilder::append: forall ['r: Region, 's: Region] (Ptr (StringBuilder 'r), String 's) -> bool
+// @bpl: pub StringBuilder::append_char: forall ['r: Region] (Ptr (StringBuilder 'r), i8) -> bool
 // @bpl: pub StringBuilder::size: forall ['r: Region] Ptr (StringBuilder 'r) -> i64
 // @bpl: pub StringBuilder::freeze: forall ['r: Region] Ptr (StringBuilder 'r) -> String 'r
 // @bpl: pub StringBuilder::to_string: forall ['r: Region] Ptr (StringBuilder 'r) -> stl::string
@@ -718,6 +719,10 @@ struct StringBuilder {
 
   static inline ::StringBuilder mk(bapel::Region* r) { return ::StringBuilder(r); }
   static inline bool append(::StringBuilder* sb, std::string_view sv) { return sb->append(sv); }
+  static inline bool append_char(::StringBuilder* sb, int8_t c) {
+    char ch = static_cast<char>(c);
+    return sb->append(std::string_view(&ch, 1));
+  }
   static inline int64_t size(::StringBuilder* sb) { return sb->size(); }
   static inline ::String freeze(::StringBuilder* sb) { return sb->freeze(); }
   static inline std::string to_string(::StringBuilder* sb) {
