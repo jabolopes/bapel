@@ -9,7 +9,6 @@ imports {
 impls {
   "../../cpp_parser/ir_base.h"
   "../../cpp_parser/ir_decl.h"
-  "../../cpp_parser/ir_function.h"
   "../../cpp_parser/ir_term.h"
   "../../cpp_parser/ir_type.h"
   "../../ast/ast.h"

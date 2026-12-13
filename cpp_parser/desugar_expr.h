@@ -5,7 +5,6 @@
 #include "ast/ast_source_file.h"
 #include "cpp_parser/ir_base.h"
 #include "cpp_parser/ir_decl.h"
-#include "cpp_parser/ir_function.h"
 #include "cpp_parser/ir_term.h"
 #include "cpp_parser/ir_type.h"
 
@@ -208,9 +207,15 @@ inline ir::IrTerm desugar_expr(const Expr& expr) {
   return res;
 }
 
-inline ir::IrFunction desugar_function(const Function& fn) {
+inline ::IrFunction desugar_function(const Function& fn) {
+  auto* r = bapel::global_ctx().region;
   ir::IrTerm body = desugar_expr(fn.body);
-  ir::IrFunction f = ir::new_function(fn.export_flag, fn.id, fn.type_params, fn.args, fn.ret_type, std::move(body));
+  bapel::Vec<ir::TypeParam> tpv(r);
+  for (const auto& tp : fn.type_params) tpv.push(tp);
+  bapel::Vec<ir::FunctionArg> av(r);
+  for (const auto& a : fn.args) av.push(a);
+  ::IrFunction f = ::inherents::IrFunction::new_fn(
+      fn.export_flag, r->copy_string(fn.id), tpv, av, fn.ret_type, std::move(body));
   f.pos = fn.pos;
   return f;
 }

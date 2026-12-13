@@ -1,8 +1,10 @@
 #pragma once
 
-#include "ir_function.h"
+#include "ir_term.h"
 
 namespace ir {
+
+using ::IrFunction;
 
 using ::IrSignature;
 using ::IrDeclData;
