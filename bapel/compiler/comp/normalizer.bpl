@@ -10,7 +10,7 @@ imports {
 
 fn resolve_module_import_rec ['s: Region, 'r: Region](
   q: &CompQuerier 's,
-  module_id: &ModuleID,
+  module_id: &ModuleID 's,
   mod: &IrModule 's,
   visiting: &Map 'r (String 'r) bool,
   completed: &Map 'r (String 'r) bool,
@@ -138,7 +138,7 @@ fn comp_resolve_module ['s: Region](
         let f: IrFile 's = struct {
           case_val = variant { IrFileCase file_ffi = () },
           filename = impl_fn,
-          file_imports = Vec::mk ['s, IrImport] reg,
+          file_imports = Vec::mk ['s, IrImport 's] reg,
           decls = sfq.decls,
           trait_impls = Vec::mk ['s, IrTraitImpl 's] reg,
           functions = Vec::mk ['s, IrFunction 's] reg

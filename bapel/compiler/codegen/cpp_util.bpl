@@ -19,7 +19,7 @@ pub fn rfind_colon_colon ['r: Region](s: String 'r) -> i64 {
   0 - 1
 }
 
-fn to_header_path ['m: Region](reg: RegionHandle 'm, module_id: &ModuleID) -> String 'm {
+fn to_header_path ['m: Region](reg: RegionHandle 'm, module_id: &ModuleID 'm) -> String 'm {
   let out = StringBuilder::mk reg;
   let sv = module_id.name.view ();
   let n = sv.size ();

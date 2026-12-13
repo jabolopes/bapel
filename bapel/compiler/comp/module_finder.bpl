@@ -31,12 +31,13 @@ impl CompModuleFinder {
     self.modules_by_prefix.insert (pref, pkg);
   }
 
-  fn lookup_module_by_name(self: &Self, module_id: &ModuleID) -> Optional stl::string {
-    self.modules_by_name.get (&(module_id.name))
+  fn lookup_module_by_name ['m: Region](self: &Self, module_id: &ModuleID 'm) -> Optional stl::string {
+    let name_s = stl::string::from_view module_id.name;
+    self.modules_by_name.get (&name_s)
   }
 
-  fn lookup_module_by_prefix(self: &Self, module_id: &ModuleID) -> Optional stl::string {
-    let name = module_id.name;
+  fn lookup_module_by_prefix ['m: Region](self: &Self, module_id: &ModuleID 'm) -> Optional stl::string {
+    let name = stl::string::from_view module_id.name;
     let res = Optional::none ();
     let dot = stl::string::from_view ".";
     let done = false;
@@ -58,7 +59,7 @@ impl CompModuleFinder {
     res
   }
 
-  fn base_source_filename ['r: Region](self: &Self, reg: RegionHandle 'r, module_id: &ModuleID) -> Filename 'r {
+  fn base_source_filename ['r: Region, 'm: Region](self: &Self, reg: RegionHandle 'r, module_id: &ModuleID 'm) -> Filename 'r {
     let opt_pkg = self.lookup_module_by_name module_id;
     if !(opt_pkg.has_value ()) {
       opt_pkg <- self.lookup_module_by_prefix module_id;

@@ -6,8 +6,8 @@ imports {
   bapel.stl
 }
 
-pub type IrImport = struct {
-  module_id: ModuleID,
+pub type IrImport ['m: Region] = struct {
+  module_id: ModuleID 'm,
   pos: Pos
 }
 
@@ -23,14 +23,14 @@ pub type IrFileCase = variant {
 }
 
 pub type IrResolvedImport ['m: Region] = struct {
-  module_id: ModuleID,
+  module_id: ModuleID 'm,
   resolved_filename: Filename 'm,
-  deps: Vec 'm ModuleID
+  deps: Vec 'm (ModuleID 'm)
 }
 
 pub type ParsedFile ['m: Region] = struct {
-  module_id: ModuleID,
-  file_imports: Vec 'm ModuleID,
+  module_id: ModuleID 'm,
+  file_imports: Vec 'm (ModuleID 'm),
   file_impls: Vec 'm (Filename 'm),
   file_flags: Vec 'm (Filename 'm),
   decls: Vec 'm (IrDecl 'm),
@@ -41,14 +41,14 @@ pub type ParsedFile ['m: Region] = struct {
 pub type IrFile ['m: Region] = struct {
   case_val: IrFileCase,
   filename: Filename 'm,
-  file_imports: Vec 'm IrImport,
+  file_imports: Vec 'm (IrImport 'm),
   decls: Vec 'm (IrDecl 'm),
   trait_impls: Vec 'm (IrTraitImpl 'm),
   functions: Vec 'm (IrFunction 'm)
 }
 
 pub type IrModule ['m: Region] = struct {
-  module_id: ModuleID,
+  module_id: ModuleID 'm,
   mod_imports: Vec 'm (IrResolvedImport 'm),
   mod_impls: Vec 'm (IrImpl 'm),
   mod_flags: Vec 'm (String 'm),
@@ -57,7 +57,7 @@ pub type IrModule ['m: Region] = struct {
 }
 
 pub type IrTypedModule ['m: Region] = struct {
-  module_id: ModuleID,
+  module_id: ModuleID 'm,
   mod_imports: Vec 'm (IrResolvedImport 'm),
   mod_impls: Vec 'm (IrImpl 'm),
   mod_flags: Vec 'm (String 'm),
@@ -68,8 +68,8 @@ pub type IrTypedModule ['m: Region] = struct {
   functions: Vec 'm (IrFunction 'm)
 }
 
-impl IrImport {
-  fn new_import(id: ModuleID) -> IrImport {
+impl ['m: Region] IrImport 'm {
+  fn new_import(id: ModuleID 'm) -> IrImport 'm {
     let p = id.pos;
     struct { module_id = id, pos = p }
   }

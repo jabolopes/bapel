@@ -98,13 +98,13 @@ impl Pos {
   }
 }
 
-pub type ModuleID = struct {
-  name: stl::string,
+pub type ModuleID ['m: Region] = struct {
+  name: String 'm,
   pos: Pos
 }
 
-impl ModuleID {
-  fn mk(name: stl::string) -> ModuleID {
+impl ['m: Region] ModuleID 'm {
+  fn mk(name: String 'm) -> ModuleID 'm {
     struct { name = name, pos = Pos::empty () }
   }
 

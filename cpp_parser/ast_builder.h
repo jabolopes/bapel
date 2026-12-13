@@ -253,7 +253,7 @@ public:
       first = false;
       name += text;
     }
-    return ::ModuleID{name, pos_from_context(filename_, ctx)};
+    return ::ModuleID{reg_->copy_string(name), pos_from_context(filename_, ctx)};
   }
 
   antlrcpp::Any visitFilename(bapelParser::FilenameContext *ctx) override {

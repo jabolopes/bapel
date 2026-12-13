@@ -167,7 +167,7 @@ fn buildModule ['s: Region](
      return 0
   }
   
-  let mid: ModuleID = struct { name = *moduleID, pos = Pos::empty () };
+  let mid: ModuleID 's = struct { name = String::from_view (session.reg, moduleID.view ()), pos = Pos::empty () };
   let baseFn = session.finder.base_source_filename (session.reg, &mid);
   let baseFile: stl::string = stl::string::from_view baseFn.value;
   if !fs::exists baseFile {
@@ -199,7 +199,7 @@ fn buildModule ['s: Region](
   let imi = 0;
   for imi < imn {
     let imp = typed.mod_imports.get imi;
-    importsList.push_back imp.module_id.name;
+    importsList.push_back (stl::string::from_view imp.module_id.name);
     imi <- imi + 1;
   }
   let implsList: stl::vector stl::string = stl::vector::mk [stl::string] ();
@@ -496,7 +496,7 @@ pub fn main(argc: args::Argc, argv: args::Argv) -> i32 {
          }
        } else {
          let session = mk_session_querier qreg;
-         let mid: ModuleID = struct { name = input, pos = Pos::empty () };
+         let mid: ModuleID qreg = struct { name = String::from_view (qreg, input.view ()), pos = Pos::empty () };
          match session.query_module (&mid) {
            ok res => { print_query_result (&res); 0 },
            err e => { core::eprint [stl::string] (stl::string::from_view (e.view ())); 1 }

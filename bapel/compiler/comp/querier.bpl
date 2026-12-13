@@ -49,7 +49,7 @@ pub fn filter_exported_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 
   out
 }
 
-fn clean_imports ['m: Region](mod_reg: RegionHandle 'm, imps: &Vec 'm IrImport) -> Vec 'm IrImport {
+fn clean_imports ['m: Region](mod_reg: RegionHandle 'm, imps: &Vec 'm (IrImport 'm)) -> Vec 'm (IrImport 'm) {
   let out = Vec::mk mod_reg;
   region tmp : Global {
     let seen = Map::mk tmp;
@@ -172,7 +172,7 @@ fn normalize_annotation_decl ['r: Region](reg: RegionHandle 'r, raw: String 'r) 
 }
 
 pub type CompSourceFileQuery ['m: Region] = struct {
-  file_imports: Vec 'm ModuleID,
+  file_imports: Vec 'm (ModuleID 'm),
   file_impls: Vec 'm (Filename 'm),
   file_flags: Vec 'm (Filename 'm),
   decls: Vec 'm (IrDecl 'm)
@@ -286,7 +286,7 @@ pub fn comp_query_source_file ['m: Region, 's: Region](
 }
 
 pub type CompDesugaredFile ['m: Region] = struct {
-  module_id: ModuleID,
+  module_id: ModuleID 'm,
   mod_impls: Vec 'm (IrImpl 'm),
   mod_flags: Vec 'm (String 'm),
   file: IrFile 'm
@@ -317,7 +317,7 @@ fn comp_parse_and_desugar_file ['m: Region, 's: Region](
     fli <- fli + 1;
   }
 
-  let file_imports = Vec::mk ['m, IrImport] mod_reg;
+  let file_imports = Vec::mk ['m, IrImport 'm] mod_reg;
   let in_n = pf.file_imports.size ();
   let ii = 0;
   for ii < in_n {
@@ -407,7 +407,7 @@ impl ['s: Region] CompQuerier 's {
     ()
   }
 
-  fn query_module(self: &Self, module_id: &ModuleID) -> Result (CompSourceFileQuery 's) (String 's) {
+  fn query_module ['m: Region](self: &Self, module_id: &ModuleID 'm) -> Result (CompSourceFileQuery 's) (String 's) {
     let key = String::from_view (self.reg, module_id.name.view ());
     let opt = self.cache.get (&key);
     if opt.has_value () {
@@ -428,7 +428,7 @@ impl ['s: Region] CompQuerier 's {
     let bi = 0;
     for bi < bn {
       let d = base_q.decls.get bi;
-      d.pos.filename <- module_id.name;
+      d.pos.filename <- stl::string::from_view module_id.name;
       all_decls.push d;
       bi <- bi + 1;
     }
@@ -444,7 +444,7 @@ impl ['s: Region] CompQuerier 's {
           let idi = 0;
           for idi < idn {
             let d = iq.decls.get idi;
-            d.pos.filename <- module_id.name;
+            d.pos.filename <- stl::string::from_view module_id.name;
             all_decls.push d;
             idi <- idi + 1;
           }
@@ -464,7 +464,7 @@ impl ['s: Region] CompQuerier 's {
     Result::ok out
   }
 
-  fn query_module_exports(self: &Self, module_id: &ModuleID) -> Result (CompSourceFileQuery 's) (String 's) {
+  fn query_module_exports ['m: Region](self: &Self, module_id: &ModuleID 'm) -> Result (CompSourceFileQuery 's) (String 's) {
     let q = (self.query_module module_id)?;
     let exp_decls = filter_exported_decls (self.reg, &(q.decls));
     let out: CompSourceFileQuery 's = struct {
