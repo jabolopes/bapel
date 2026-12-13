@@ -111,14 +111,6 @@ inline ParseResult<ir::IrDecl> parse_decl(const std::string& input_code,
 
 namespace bapel_parser {
 
-static inline void replace_all(std::string& str, const std::string& from, const std::string& to) {
-  size_t start_pos = 0;
-  while ((start_pos = str.find(from, start_pos)) != std::string::npos) {
-    str.replace(start_pos, from.length(), to);
-    start_pos += to.length();
-  }
-}
-
 // @bpl: pub bapel_parser::run: stl::vector stl::string -> (i64, stl::string)
 inline std::tuple<int64_t, std::string> run(const std::vector<std::string>& args) {
   std::string symbol = "SourceFile";
@@ -189,47 +181,6 @@ inline std::tuple<int64_t, std::string> run(const std::vector<std::string>& args
       return {1, err_out};
     }
     const auto& sf = res.value;
-
-    if (format == "bpl") {
-      out << sf.to_string(with_pos) << "\n";
-      return {0, out.str()};
-    }
-
-    if (format == "flat") {
-      for (const auto& imp : sf.imports.ids) {
-        out << "IMPORT " << imp.name << "\n";
-      }
-      for (const auto& impl : sf.impls.filenames) {
-        out << "IMPL " << impl.value << "\n";
-      }
-      for (const auto& flag : sf.flags.filenames) {
-        out << "FLAG " << flag.value << "\n";
-      }
-      for (const auto& source : sf.body) {
-        if (source.case_val == ast::SourceCase::DeclSource && source.decl_data) {
-          std::string s = ir::decl_to_string(*source.decl_data);
-          replace_all(s, "\n", "\\n");
-          out << "DECL " << s << "\n";
-        } else if (source.case_val == ast::SourceCase::FunctionSource && source.function_data) {
-          std::string s = ir::decl_to_string(source.function_data->decl());
-          replace_all(s, "\n", "\\n");
-          out << "DECL " << s << "\n";
-          std::string fn_str = source.function_data->to_string(false);
-          replace_all(fn_str, "\n", "\\n");
-          out << "FUNC " << fn_str << "\n";
-        } else if (source.case_val == ast::SourceCase::TraitSource && source.trait_data) {
-          std::string s = ir::decl_to_string(source.trait_data->decl());
-          replace_all(s, "\n", "\\n");
-          out << "DECL " << s << "\n";
-        } else if (source.case_val == ast::SourceCase::ImplSource && source.impl_data) {
-          std::string s = source.impl_data->to_string(false);
-          replace_all(s, "\n", "\\n");
-          out << "TRAIT_IMPL " << s << "\n";
-        }
-      }
-      return {0, out.str()};
-    }
-
     out << sf.to_string(with_pos) << "\n";
     return {0, out.str()};
   } else if (symbol == "Decl") {
@@ -241,15 +192,7 @@ inline std::tuple<int64_t, std::string> run(const std::vector<std::string>& args
       }
       return {1, err_out};
     }
-    const auto& decl = res.value;
-
-    if (format == "flat") {
-      std::string s = ir::decl_to_string(decl);
-      replace_all(s, "\n", "\\n");
-      out << "DECL " << s << "\n";
-      return {0, out.str()};
-    }
-    out << ir::decl_to_string(decl) << "\n";
+    out << ir::decl_to_string(res.value) << "\n";
     return {0, out.str()};
   }
 
