@@ -8,7 +8,6 @@ imports {
 
 impls {
   "../../cpp_parser/ir_base.h"
-  "../../cpp_parser/ir_term.h"
   "../../cpp_parser/ir_type.h"
   "../../ast/ast.h"
   "../../ast/ast_decl.h"

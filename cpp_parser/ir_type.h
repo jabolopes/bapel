@@ -4,6 +4,10 @@
 
 namespace ir {
 
+using ::IrDecl;
+using ::IrFunction;
+using ::IrSignature;
+using ::IrTraitImpl;
 using IrTypeData = ::IrTypeData<::IrType>;
 using StructField = ::NamedType<::IrType>;
 using VariantTag = ::NamedType<::IrType>;

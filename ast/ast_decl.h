@@ -2,7 +2,6 @@
 
 #include "ast_expr.h"
 #include "ast_pos.h"
-#include "cpp_parser/ir_term.h"
 #include "cpp_parser/ir_type.h"
 #include <memory>
 #include <sstream>

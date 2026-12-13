@@ -4,7 +4,6 @@
 #include "ast/ast_expr.h"
 #include "ast/ast_source_file.h"
 #include "cpp_parser/ir_base.h"
-#include "cpp_parser/ir_term.h"
 #include "cpp_parser/ir_type.h"
 
 #include <memory>
@@ -22,182 +21,184 @@ using ast::SourceCase;
 using ast::SourceFile;
 using ast::SourceFileCase;
 
-inline ir::IrTerm desugar_expr(const Expr& expr);
-
-inline ir::IrTerm desugar_expr(const Expr& expr) {
-  ir::IrTerm res;
-  res.pos = expr.pos;
+inline ::IrTerm desugar_expr(const Expr& expr) {
+  auto* r = bapel::global_ctx().region;
+  using IT = ::inherents::IrTerm;
+  ::IrTerm res;
 
   switch (expr.case_val) {
     case ExprCase::AppTermExpr:
       if (expr.app_term_data) {
-        ir::IrTerm fun = expr.app_term_data->fun ? desugar_expr(*expr.app_term_data->fun) : ir::IrTerm{};
-        ir::IrTerm arg = expr.app_term_data->arg ? desugar_expr(*expr.app_term_data->arg) : ir::IrTerm{};
-        res = ir::new_app_term(std::move(fun), std::move(arg));
+        ::IrTerm fun = expr.app_term_data->fun ? desugar_expr(*expr.app_term_data->fun) : ::IrTerm{};
+        ::IrTerm arg = expr.app_term_data->arg ? desugar_expr(*expr.app_term_data->arg) : ::IrTerm{};
+        res = IT::new_app_term(r, std::move(fun), std::move(arg), std::nullopt, expr.pos);
       }
       break;
 
     case ExprCase::AppTypeExpr:
       if (expr.app_type_data) {
-        ir::IrTerm fun = expr.app_type_data->fun ? desugar_expr(*expr.app_type_data->fun) : ir::IrTerm{};
-        res = ir::new_app_type_term(std::move(fun), expr.app_type_data->arg);
+        ::IrTerm fun = expr.app_type_data->fun ? desugar_expr(*expr.app_type_data->fun) : ::IrTerm{};
+        res = IT::new_app_type(r, std::move(fun), expr.app_type_data->arg, std::nullopt, expr.pos);
       }
       break;
 
     case ExprCase::AssignExpr:
       if (expr.assign_data) {
-        ir::IrTerm ret = expr.assign_data->ret ? desugar_expr(*expr.assign_data->ret) : ir::IrTerm{};
-        ir::IrTerm arg = expr.assign_data->arg ? desugar_expr(*expr.assign_data->arg) : ir::IrTerm{};
-        res = ir::new_assign_term(std::move(ret), std::move(arg));
+        ::IrTerm ret = expr.assign_data->ret ? desugar_expr(*expr.assign_data->ret) : ::IrTerm{};
+        ::IrTerm arg = expr.assign_data->arg ? desugar_expr(*expr.assign_data->arg) : ::IrTerm{};
+        res = IT::new_assign(r, std::move(arg), std::move(ret), std::nullopt, expr.pos);
       }
       break;
 
     case ExprCase::BlockExpr:
       if (expr.block_data) {
-        std::vector<ir::IrTerm> terms;
-        terms.reserve(expr.block_data->exprs.size());
-        for (const auto& e : expr.block_data->exprs) {
-          terms.push_back(desugar_expr(e));
-        }
-        res = ir::new_block_term(std::move(terms));
+        bapel::Vec<::IrTerm> terms(r);
+        for (const auto& e : expr.block_data->exprs) terms.push(desugar_expr(e));
+        res = IT::new_block(terms, std::nullopt, expr.pos);
       }
       break;
 
     case ExprCase::ConstExpr:
       if (expr.const_data) {
-        res = ir::new_const_term(expr.const_data->literal);
+        res = IT::new_const(expr.const_data->literal);
       }
       break;
 
     case ExprCase::ForExpr:
       if (expr.for_data) {
-        ir::IrTerm body = expr.for_data->body ? desugar_expr(*expr.for_data->body) : ir::IrTerm{};
+        ::IrTerm body = expr.for_data->body ? desugar_expr(*expr.for_data->body) : ::IrTerm{};
         if (expr.for_data->condition) {
-          ir::IrTerm cond = desugar_expr(*expr.for_data->condition);
-          ir::IrTerm break_block = ir::new_block_term({ir::new_break_term()});
-          break_block.pos = expr.pos;
-          ir::IrTerm ifelse_var = ir::new_var_term("ifelse");
+          ::IrTerm cond = desugar_expr(*expr.for_data->condition);
+          bapel::Vec<::IrTerm> brk_v(r);
+          brk_v.push(IT::new_break(std::nullopt, expr.pos));
+          ::IrTerm break_block = IT::new_block(brk_v, std::nullopt, expr.pos);
+          ::IrTerm ifelse_var = IT::new_var(r->copy_string("ifelse"));
           ifelse_var.pos = expr.pos;
-          ir::IrTerm args = ir::new_tuple_term({std::move(cond), std::move(body), std::move(break_block)});
+          bapel::Vec<::IrTerm> arg_v(r);
+          arg_v.push(std::move(cond));
+          arg_v.push(std::move(body));
+          arg_v.push(std::move(break_block));
+          ::IrTerm args = IT::new_tuple(arg_v);
           args.pos = expr.pos;
-          ir::IrTerm ifelse_term = ir::new_app_term(std::move(ifelse_var), std::move(args));
-          ifelse_term.pos = expr.pos;
-          ir::IrTerm loop_body = ir::new_block_term({std::move(ifelse_term)});
-          loop_body.pos = expr.pos;
-          res = ir::new_loop_term(std::move(loop_body));
+          ::IrTerm ifelse_term = IT::new_app_term(r, std::move(ifelse_var), std::move(args), std::nullopt, expr.pos);
+          bapel::Vec<::IrTerm> loop_v(r);
+          loop_v.push(std::move(ifelse_term));
+          ::IrTerm loop_body = IT::new_block(loop_v, std::nullopt, expr.pos);
+          res = IT::new_loop(r, std::move(loop_body), std::nullopt, expr.pos);
         } else {
-          res = ir::new_loop_term(std::move(body));
+          res = IT::new_loop(r, std::move(body), std::nullopt, expr.pos);
         }
       }
       break;
 
     case ExprCase::BreakExpr:
-      res = ir::new_break_term();
+      res = IT::new_break(std::nullopt, expr.pos);
       break;
 
     case ExprCase::ContinueExpr:
-      res = ir::new_continue_term();
+      res = IT::new_continue(std::nullopt, expr.pos);
       break;
 
     case ExprCase::TryExpr:
       if (expr.try_data) {
-        ir::IrTerm inner = expr.try_data->expr ? desugar_expr(*expr.try_data->expr) : ir::IrTerm{};
-        res = ir::new_try_term(std::move(inner));
+        ::IrTerm inner = expr.try_data->expr ? desugar_expr(*expr.try_data->expr) : ::IrTerm{};
+        res = IT::new_try(r, std::move(inner), std::nullopt, expr.pos);
       }
       break;
 
     case ExprCase::RegionExpr:
       if (expr.region_data) {
-        ir::IrTerm body = expr.region_data->body ? desugar_expr(*expr.region_data->body) : ir::IrTerm{};
-        res = ir::new_region_term(expr.region_data->name, expr.region_data->parent, std::move(body));
+        ::IrTerm body = expr.region_data->body ? desugar_expr(*expr.region_data->body) : ::IrTerm{};
+        res = IT::new_region(r, r->copy_string(expr.region_data->name), r->copy_string(expr.region_data->parent), std::move(body), std::nullopt, expr.pos);
       }
       break;
 
     case ExprCase::InjectionExpr:
       if (expr.injection_data) {
-        ir::IrTerm val = expr.injection_data->expr ? desugar_expr(*expr.injection_data->expr) : ir::IrTerm{};
-        res = ir::new_injection_term(expr.injection_data->variant_type, expr.injection_data->tag, std::move(val));
+        ::IrTerm val = expr.injection_data->expr ? desugar_expr(*expr.injection_data->expr) : ::IrTerm{};
+        res = IT::new_injection(r, expr.injection_data->variant_type, r->copy_string(expr.injection_data->tag), std::move(val), std::nullopt, std::nullopt, expr.pos);
       }
       break;
 
     case ExprCase::LambdaExpr:
       if (expr.lambda_data) {
-        ir::IrTerm body = expr.lambda_data->body ? desugar_expr(*expr.lambda_data->body) : ir::IrTerm{};
-        res = ir::new_lambda_term(expr.lambda_data->arg, std::move(body));
+        ::IrTerm body = expr.lambda_data->body ? desugar_expr(*expr.lambda_data->body) : ::IrTerm{};
+        res = IT::new_lambda(r, expr.lambda_data->arg, std::move(body), std::nullopt, expr.pos);
       }
       break;
 
     case ExprCase::LetExpr:
       if (expr.let_data) {
-        ir::IrTerm val = expr.let_data->expr ? desugar_expr(*expr.let_data->expr) : ir::IrTerm{};
-        res = ir::new_let_term(expr.let_data->var, expr.let_data->var_type, std::move(val));
+        ::IrTerm val = expr.let_data->expr ? desugar_expr(*expr.let_data->expr) : ::IrTerm{};
+        res = IT::new_let(r, r->copy_string(expr.let_data->var), expr.let_data->var_type, std::move(val), std::nullopt, expr.pos);
       }
       break;
 
     case ExprCase::MatchExpr:
       if (expr.match_data) {
-        ir::IrTerm term = expr.match_data->expr ? desugar_expr(*expr.match_data->expr) : ir::IrTerm{};
-        std::vector<ir::MatchArm> arms;
+        ::IrTerm term = expr.match_data->expr ? desugar_expr(*expr.match_data->expr) : ::IrTerm{};
+        bapel::Vec<::MatchArm<::IrTerm>> arms(r);
         for (const auto& arm : expr.match_data->arms) {
-          ir::MatchArm ir_arm;
-          ir_arm.tag = bapel::global_ctx().region->copy_string(arm.tag);
-          ir_arm.arg = bapel::global_ctx().region->copy_string(arm.arg);
+          ::MatchArm<::IrTerm> ir_arm;
+          ir_arm.tag = r->copy_string(arm.tag);
+          ir_arm.arg = r->copy_string(arm.arg);
           ir_arm.index = arm.index;
-          ir_arm.body = Global::alloc<ir::IrTerm>(arm.body ? desugar_expr(*arm.body) : ir::IrTerm{});
-          arms.push_back(std::move(ir_arm));
+          ir_arm.body = Global::alloc<::IrTerm>(arm.body ? desugar_expr(*arm.body) : ::IrTerm{});
+          arms.push(std::move(ir_arm));
         }
-        res = ir::new_match_term(std::move(term), std::move(arms));
+        res = IT::new_match(r, std::move(term), arms, std::nullopt, expr.pos);
       }
       break;
 
     case ExprCase::ProjectionExpr:
       if (expr.projection_data) {
-        ir::IrTerm term = expr.projection_data->expr ? desugar_expr(*expr.projection_data->expr) : ir::IrTerm{};
-        res = ir::new_projection_term(std::move(term), expr.projection_data->label);
+        ::IrTerm term = expr.projection_data->expr ? desugar_expr(*expr.projection_data->expr) : ::IrTerm{};
+        res = IT::new_projection(r, std::move(term), r->copy_string(expr.projection_data->label), std::nullopt, std::nullopt, expr.pos);
       }
       break;
 
     case ExprCase::ReturnExpr:
       if (expr.return_data) {
-        ir::IrTerm val = expr.return_data->expr ? desugar_expr(*expr.return_data->expr) : ir::IrTerm{};
-        res = ir::new_return_term(std::move(val));
+        ::IrTerm val = expr.return_data->expr ? desugar_expr(*expr.return_data->expr) : ::IrTerm{};
+        res = IT::new_return(r, std::move(val), std::nullopt, expr.pos);
       }
       break;
 
     case ExprCase::StructExpr:
       if (expr.struct_data) {
-        std::vector<ir::LabelValue> values;
+        bapel::Vec<::LabelValue<::IrTerm>> values(r);
         for (const auto& lv : expr.struct_data->values) {
-          ir::LabelValue ir_lv;
-          ir_lv.label = bapel::global_ctx().region->copy_string(lv.label);
-          ir_lv.value = Global::alloc<ir::IrTerm>(lv.value ? desugar_expr(*lv.value) : ir::IrTerm{});
-          values.push_back(std::move(ir_lv));
+          ::LabelValue<::IrTerm> ir_lv;
+          ir_lv.label = r->copy_string(lv.label);
+          ir_lv.value = Global::alloc<::IrTerm>(lv.value ? desugar_expr(*lv.value) : ::IrTerm{});
+          values.push(std::move(ir_lv));
         }
-        res = ir::new_struct_term(std::move(values));
+        res = IT::new_struct(values, std::nullopt, expr.pos);
       }
       break;
 
     case ExprCase::TupleExpr:
       if (expr.tuple_data) {
-        std::vector<ir::IrTerm> elems;
-        elems.reserve(expr.tuple_data->elems.size());
-        for (const auto& elem : expr.tuple_data->elems) {
-          elems.push_back(desugar_expr(elem));
+        if (expr.tuple_data->elems.size() == 1) {
+          res = desugar_expr(expr.tuple_data->elems[0]);
+        } else {
+          bapel::Vec<::IrTerm> elems(r);
+          for (const auto& elem : expr.tuple_data->elems) elems.push(desugar_expr(elem));
+          res = IT::new_tuple(elems);
         }
-        res = ir::new_tuple_term(std::move(elems));
       }
       break;
 
     case ExprCase::TypeAbsExpr:
       if (expr.type_abs_data) {
-        ir::IrTerm body = expr.type_abs_data->body ? desugar_expr(*expr.type_abs_data->body) : ir::IrTerm{};
-        res = ir::new_type_abs_term(expr.type_abs_data->arg, std::move(body));
+        ::IrTerm body = expr.type_abs_data->body ? desugar_expr(*expr.type_abs_data->body) : ::IrTerm{};
+        res = IT::new_type_abs(r, expr.type_abs_data->arg, std::move(body), std::nullopt, expr.pos);
       }
       break;
 
     case ExprCase::VarExpr:
       if (expr.var_data) {
-        res = ir::new_var_term(expr.var_data->id);
+        res = IT::new_var(r->copy_string(expr.var_data->id));
       }
       break;
   }
@@ -208,7 +209,7 @@ inline ir::IrTerm desugar_expr(const Expr& expr) {
 
 inline ::IrFunction desugar_function(const Function& fn) {
   auto* r = bapel::global_ctx().region;
-  ir::IrTerm body = desugar_expr(fn.body);
+  ::IrTerm body = desugar_expr(fn.body);
   bapel::Vec<ir::TypeParam> tpv(r);
   for (const auto& tp : fn.type_params) tpv.push(tp);
   bapel::Vec<ir::FunctionArg> av(r);
