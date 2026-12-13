@@ -247,4 +247,3 @@ inline bool operator!=(const ::TypeParam<::IrType>& tp1, const ::TypeParam<::IrT
   return !(tp1 == tp2);
 }
 
-#include "ir_substitute_type.h"

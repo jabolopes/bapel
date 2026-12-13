@@ -39,7 +39,7 @@ TEST(TypecheckTest, GoldenFiles) {
         }
       }
 
-      std::string got = ok ? ir::typed_module_to_bpl_string(mod, true) : (err + "\n");
+      std::string got = ok ? ::inherents::IrTypedModule::to_bpl_string(&mod, true) : (err + "\n");
 
       std::string diff_str;
       if (!tests::diff_out_regen(got, wantFile, diff_str)) {
@@ -164,7 +164,7 @@ TEST(TypecheckTest, MultiFileModule) {
     std::string err;
     bool ok = comp::typecheck_module_from_file(local_querier, options, imp_mod, mod, err);
     ASSERT_TRUE(ok);
-    std::string printed = ir::typed_module_to_bpl_string(mod, false);
+    std::string printed = ::inherents::IrTypedModule::to_bpl_string(&mod, false);
     ASSERT_TRUE(printed.find("impl PubT") != std::string::npos);
     ASSERT_TRUE(printed.find("PrivT") == std::string::npos);
   }

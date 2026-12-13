@@ -6,10 +6,8 @@
 #include "cpp_parser/ir_base.h"
 #include "cpp_parser/ir_decl.h"
 #include "cpp_parser/ir_function.h"
-#include "cpp_parser/ir_substitute_type.h"
 #include "cpp_parser/ir_term.h"
 #include "cpp_parser/ir_type.h"
-#include "cpp_parser/ir_module.h"
 
 #include <memory>
 #include <string>

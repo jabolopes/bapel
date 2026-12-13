@@ -2,6 +2,11 @@
 #include "cpp_parser/ir_base.h"
 #include "cpp_parser/ir_type.h"
 
+static ::IrType sub_type(const ::IrType& t, const ::IrType& src, const ::IrType& dst) {
+  return ::ir_substitute_type(bapel::global_ctx().region,
+      const_cast<::IrType*>(&t), const_cast<::IrType*>(&src), const_cast<::IrType*>(&dst));
+}
+
 TEST(IrTypeTest, ForallVars) {
   // Empty params
   {
@@ -74,14 +79,14 @@ TEST(IrTypeTest, SubstituteType) {
   // Simple substitution
   {
     auto t = ir::new_var_type("a");
-    auto res = ir::substitute_type(t, ir::new_var_type("a"), ir::new_name_type("i32"));
+    auto res = sub_type(t, ir::new_var_type("a"), ir::new_name_type("i32"));
     EXPECT_TRUE(ir::equals_type(res, ir::new_name_type("i32")));
   }
 
   // Shadowing in ForallType
   {
     auto t = ir::new_forall_type(ir::TypeParam{"a", ir::new_type_kind(), {}}, ir::new_var_type("a"));
-    auto res = ir::substitute_type(t, ir::new_var_type("a"), ir::new_name_type("i32"));
+    auto res = sub_type(t, ir::new_var_type("a"), ir::new_name_type("i32"));
     EXPECT_TRUE(ir::equals_type(res, t));
   }
 
@@ -90,7 +95,7 @@ TEST(IrTypeTest, SubstituteType) {
     auto inner = ir::new_forall_type(
         ir::TypeParam{"b", ir::new_type_kind(), {}},
         ir::new_function_type(ir::new_var_type("a"), ir::new_tuple_type({ir::new_var_type("a"), ir::new_var_type("b")})));
-    auto res = ir::substitute_type(inner, ir::new_var_type("a"), ir::new_var_type("b"));
+    auto res = sub_type(inner, ir::new_var_type("a"), ir::new_var_type("b"));
     // 'b' in the inner quantifier should be alpha-renamed to 'c' to prevent capturing 'b'
     EXPECT_EQ(ir::type_to_string(res), "forall ['c] 'b -> ('b, 'c)");
   }
@@ -98,14 +103,14 @@ TEST(IrTypeTest, SubstituteType) {
   // Shadowing in LambdaType
   {
     auto t = ir::new_lambda_type("a", ir::new_type_kind(), ir::new_var_type("a"));
-    auto res = ir::substitute_type(t, ir::new_var_type("a"), ir::new_name_type("i32"));
+    auto res = sub_type(t, ir::new_var_type("a"), ir::new_name_type("i32"));
     EXPECT_TRUE(ir::equals_type(res, t));
   }
 
   // Capture avoidance in LambdaType
   {
     auto t = ir::new_lambda_type("b", ir::new_type_kind(), ir::new_var_type("a"));
-    auto res = ir::substitute_type(t, ir::new_var_type("a"), ir::new_var_type("b"));
+    auto res = sub_type(t, ir::new_var_type("a"), ir::new_var_type("b"));
     EXPECT_EQ(ir::type_to_string(res), "fun (c) ('b)");
   }
 
@@ -115,7 +120,7 @@ TEST(IrTypeTest, SubstituteType) {
         "self",
         ir::new_type_kind(),
         ir::new_tuple_type({ir::new_var_type("a"), ir::new_var_type("self")}));
-    auto res = ir::substitute_type(t, ir::new_var_type("a"), ir::new_name_type("i64"));
+    auto res = sub_type(t, ir::new_var_type("a"), ir::new_name_type("i64"));
     auto want = ir::new_mu_type(
         "self",
         ir::new_type_kind(),
@@ -126,7 +131,7 @@ TEST(IrTypeTest, SubstituteType) {
   // Shadowing in MuType
   {
     auto t = ir::new_mu_type("a", ir::new_type_kind(), ir::new_var_type("a"));
-    auto res = ir::substitute_type(t, ir::new_var_type("a"), ir::new_name_type("i32"));
+    auto res = sub_type(t, ir::new_var_type("a"), ir::new_name_type("i32"));
     EXPECT_TRUE(ir::equals_type(res, t));
   }
 
@@ -136,7 +141,7 @@ TEST(IrTypeTest, SubstituteType) {
         "b",
         ir::new_type_kind(),
         ir::new_tuple_type({ir::new_var_type("a"), ir::new_var_type("b")}));
-    auto res = ir::substitute_type(t, ir::new_var_type("a"), ir::new_var_type("b"));
+    auto res = sub_type(t, ir::new_var_type("a"), ir::new_var_type("b"));
     EXPECT_EQ(ir::type_to_string(res), "mu 'c. ('b, 'c)");
   }
 }
