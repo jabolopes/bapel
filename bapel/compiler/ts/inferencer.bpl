@@ -464,7 +464,7 @@ fn infer_const(
     return infer_ok (out, *ctx);
   }
   if lit.is_str () {
-    let typ = IrType::new_name (String::from_view (ctx.mod_reg, "StringView"));
+    let typ = IrType::new_app (ctx.mod_reg, IrType::new_name (String::from_view (ctx.mod_reg, "String")), IrType::new_name (String::from_view (ctx.mod_reg, "Static")));
     unify (ctx, state, evar, &typ);
     let out = *term;
     out.typ <- Optional::make_optional typ;

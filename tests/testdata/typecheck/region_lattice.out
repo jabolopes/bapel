@@ -501,7 +501,7 @@ functions {
     (let s1: Slice rpc i64 = ms:(MutSlice rpc i64)):(Slice rpc i64)
     (let s2: Slice rpc i64 = gs:(Slice Global i64)):(Slice rpc i64)
     (let rs1: String rpc = gstr:(String Global)):(String rpc)
-    (let rs2: String rpc = ((RegionHandle::copy_string:(forall ['a] (RegionHandle 'a, StringView) -> String 'a) [rpc]):((RegionHandle rpc, StringView) -> String rpc) (rpc:(RegionHandle rpc), "hi":StringView):(RegionHandle rpc, StringView)):(String rpc)):(String rpc)
+    (let rs2: String rpc = ((RegionHandle::copy_string:(forall ['a] (RegionHandle 'a, StringView) -> String 'a) [rpc]):((RegionHandle rpc, StringView) -> String rpc) (rpc:(RegionHandle rpc), "hi":(String Static)):(RegionHandle rpc, String Static)):(String rpc)):(String rpc)
     (let js: Slice rpc i64 = ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [Slice rpc i64]):((bool, Slice rpc i64, Slice rpc i64) -> Slice rpc i64) (cond:bool, {
       gs:(Slice Global i64)
     }:(Slice Global i64), {

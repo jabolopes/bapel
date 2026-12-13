@@ -118,6 +118,7 @@ pub fn new_default_context(mod_reg: RegionHandle 'm, reg: RegionHandle 'r) -> Co
   ctx <- ctx.add_bind_unchecked (Binding::new_const (String::from_view (mod_reg, "Static"), rk));
   ctx <- ctx.add_bind_unchecked (Binding::new_const (String::from_view (mod_reg, "Global"), rk));
   ctx <- ctx.add_bind_unchecked (Binding::new_const (String::from_view (mod_reg, "RegionHandle"), rhandle_k));
+  ctx <- ctx.add_bind_unchecked (Binding::new_const (String::from_view (mod_reg, "String"), rhandle_k));
   ctx <- ctx.add_bind_unchecked (Binding::new_const (String::from_view (mod_reg, "RegionPtr"), rptr_k));
   ctx <- ctx.add_bind_unchecked (Binding::new_const (String::from_view (mod_reg, "RegionMutPtr"), rptr_k));
 

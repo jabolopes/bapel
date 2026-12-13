@@ -191,7 +191,7 @@ fn typecheck_const(
     }
   } else if lit.is_str () {
     if term.typ.has_value () {
-      let typ = IrType::new_name (String::from_view (ctx.mod_reg, "StringView"));
+      let typ = IrType::new_app (ctx.mod_reg, IrType::new_name (String::from_view (ctx.mod_reg, "String")), IrType::new_name (String::from_view (ctx.mod_reg, "Static")));
       let tt = term.typ.get_value ();
       subtype_res (ctx, &typ, &tt)?;
     }

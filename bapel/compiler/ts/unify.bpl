@@ -395,6 +395,26 @@ fn unify_impl(
     _ => ()
   }
 
+  // Temporary bootstrap bridge: String 'r unifies with StringView
+  let ulp = extract_region_ptr left;
+  if ulp.0 == 5 {
+    match right.data {
+      name_t rn => {
+        if rn.view () == "StringView" { return Result::ok (); }
+      },
+      _ => ()
+    }
+  }
+  let urp = extract_region_ptr right;
+  if urp.0 == 5 {
+    match left.data {
+      name_t ln => {
+        if ln.view () == "StringView" { return Result::ok (); }
+      },
+      _ => ()
+    }
+  }
+
   match left.data {
     app_t la => match right.data {
       app_t ra => {

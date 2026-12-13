@@ -37,6 +37,7 @@ struct RegionString {
   RegionString() = default;
   constexpr RegionString(std::string_view s) : sv(s) {}
   constexpr RegionString(const char* s) : sv(s) {}
+  constexpr operator std::string_view() const { return sv; }
 
   constexpr int64_t size() const { return static_cast<int64_t>(sv.size()); }
   constexpr bool empty() const { return sv.empty(); }
