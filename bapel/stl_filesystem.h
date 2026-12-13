@@ -96,13 +96,13 @@ inline Optional<std::string> read_file(const std::string* path) {
     return std::make_optional(buffer.str());
 }
 
-// @bpl: pub fs::write_file: (&stl::string, &stl::string) -> bool
-inline bool write_file(const std::string* path, const std::string* content) {
+// @bpl: pub fs::write_file: forall ['r: Region] (&stl::string, String 'r) -> bool
+inline bool write_file(const std::string* path, std::string_view content) {
     std::ofstream file(*path);
     if (!file.is_open()) {
         return false;
     }
-    file << *content;
+    file << content;
     return file.good();
 }
 

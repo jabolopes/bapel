@@ -353,8 +353,6 @@ fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
     },
     name_t n => {
       let nv = n.view ();
-      let anonym_pfx = stl::string::from_view "__anonym_";
-      let sep = stl::string::from_view "::";
       if nv == "bool" {
         p.write "bool";
       } else if nv == "i8" {

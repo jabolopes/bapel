@@ -29,21 +29,21 @@ pub fn is_type_decl ['m: Region](d: &IrDecl 'm) -> bool {
   }
 }
 
-pub fn hash_type ['m: Region](typ: &IrType 'm) -> stl::string {
+pub fn hash_type ['m: Region](mod_reg: RegionHandle 'm, typ: &IrType 'm) -> String 'm {
   let s = typ.to_string ();
-  fnv1a_hash_str (s.view ())
+  fnv1a_hash_str (mod_reg, s.view ())
 }
 
-pub fn canonical_mu_hash ['m: Region](mod_reg: RegionHandle 'm, typ: &IrType 'm) -> stl::string {
+pub fn canonical_mu_hash ['m: Region](mod_reg: RegionHandle 'm, typ: &IrType 'm) -> String 'm {
   match typ.data {
     mu_t m => {
       let mu_name = String::from_view (mod_reg, "__mu");
       let target = IrType::new_var mu_name;
       let norm_body = IrType::substitute_var (m.body.as_raw (), mod_reg, m.var.view (), &target);
       let norm = IrType::new_mu (mod_reg, mu_name, m.kind, norm_body);
-      hash_type (&norm)
+      hash_type (mod_reg, &norm)
     },
-    _ => hash_type typ
+    _ => hash_type (mod_reg, typ)
   }
 }
 
@@ -61,7 +61,7 @@ pub fn find_decl_in_list ['m: Region, 's: Region](list: &Vec 'm (IrDecl 'm), id:
   Optional::none ()
 }
 
-pub fn find_mu_name_in_list ['m: Region](mod_reg: RegionHandle 'm, list: &Vec 'm (IrDecl 'm), h: &stl::string) -> String 'm {
+pub fn find_mu_name_in_list ['m: Region](mod_reg: RegionHandle 'm, list: &Vec 'm (IrDecl 'm), h: String 'm) -> String 'm {
   let n = list.size ();
   let i = 0;
   for i < n {
@@ -71,7 +71,7 @@ pub fn find_mu_name_in_list ['m: Region](mod_reg: RegionHandle 'm, list: &Vec 'm
         let lbody = ad.typ.lambda_body ();
         match lbody.data {
           mu_t _ => {
-            if canonical_mu_hash (mod_reg, &lbody) == *h {
+            if canonical_mu_hash (mod_reg, &lbody) == h {
               return ad.id;
             }
             ()
@@ -228,12 +228,12 @@ impl ['m: Region] CppPrinter 'm {
       mu_t _ => {
         let h = canonical_mu_hash (self.mod_reg, typ);
         let m = self.mod;
-        let name = find_mu_name_in_list (self.mod_reg, &(m.decls), &h);
+        let name = find_mu_name_in_list (self.mod_reg, &(m.decls), h);
         if name.empty () {
-          name <- find_mu_name_in_list (self.mod_reg, &(m.import_decls), &h);
+          name <- find_mu_name_in_list (self.mod_reg, &(m.import_decls), h);
         }
         if name.empty () {
-          name <- find_mu_name_in_list (self.mod_reg, &(m.ffi_decls), &h);
+          name <- find_mu_name_in_list (self.mod_reg, &(m.ffi_decls), h);
         }
         if !(name.empty ()) {
           return IrType::new_name name;
@@ -295,24 +295,24 @@ impl ['m: Region] CppPrinter 'm {
     }
   }
 
-  fn canonical_hash_type(self: &Self, typ: &IrType 'm) -> stl::string {
+  fn canonical_hash_type(self: &Self, typ: &IrType 'm) -> String 'm {
     match typ.data {
       mu_t _ => canonical_mu_hash (self.mod_reg, typ),
       _ => {
         let norm = CppPrinter::normalize_mu_refs (self, typ);
-        hash_type (&norm)
+        hash_type (self.mod_reg, &norm)
       }
     }
   }
 
-  fn find_decl_for_hash_in_list(self: &Self, list: &Vec 'm (IrDecl 'm), target_hash: &stl::string) -> Optional (IrDecl 'm) {
+  fn find_decl_for_hash_in_list(self: &Self, list: &Vec 'm (IrDecl 'm), target_hash: String 'm) -> Optional (IrDecl 'm) {
     let n = list.size ();
     let i = 0;
     for i < n {
       let d = list.get_ptr i;
       match d.data {
         alias_decl ad => {
-          if CppPrinter::canonical_hash_type (self, &(ad.typ)) == *target_hash {
+          if CppPrinter::canonical_hash_type (self, &(ad.typ)) == target_hash {
             return Optional::make_optional (*d);
           }
           ()
@@ -327,11 +327,11 @@ impl ['m: Region] CppPrinter 'm {
   fn find_decl_for_type(self: &Self, typ: &IrType 'm) -> Optional (IrDecl 'm) {
     let m = self.mod;
     let target_hash = CppPrinter::canonical_hash_type (self, typ);
-    let r1 = CppPrinter::find_decl_for_hash_in_list (self, &(m.decls), &target_hash);
+    let r1 = CppPrinter::find_decl_for_hash_in_list (self, &(m.decls), target_hash);
     if r1.has_value () { return r1; }
-    let r2 = CppPrinter::find_decl_for_hash_in_list (self, &(m.import_decls), &target_hash);
+    let r2 = CppPrinter::find_decl_for_hash_in_list (self, &(m.import_decls), target_hash);
     if r2.has_value () { return r2; }
-    let r3 = CppPrinter::find_decl_for_hash_in_list (self, &(m.ffi_decls), &target_hash);
+    let r3 = CppPrinter::find_decl_for_hash_in_list (self, &(m.ffi_decls), target_hash);
     if r3.has_value () { return r3; }
 
     match typ.data {

@@ -31,7 +31,7 @@ fn print_module_to_file ['m: Region](
   filename: stl::string
 ) -> bool {
   let content = print_module_to_string (mod_reg, mod, mode);
-  if !(fs::write_file (&filename, &content)) {
+  if !(fs::write_file (&filename, content)) {
     return false;
   }
   format_cpp_file (&filename);

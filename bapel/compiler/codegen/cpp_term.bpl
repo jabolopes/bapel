@@ -502,14 +502,14 @@ fn print_match_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
   }
 }
 
-fn find_field_name ['m: Region](fields: &Vec 'm (NamedType 'm (IrType 'm)), label: &String 'm) -> stl::string {
+fn find_field_name ['m: Region](fields: &Vec 'm (NamedType 'm (IrType 'm)), label: &String 'm) -> String 'm {
   let n = fields.size ();
   let i = 0;
-  let found = stl::string::from_view "";
+  let found: String 'm = "";
   for i < n && found.empty () {
     let f = fields.get i;
-    if f.id.view () == label.view () {
-      found <- stl::string::from_view (f.id.view ());
+    if f.id == *label {
+      found <- f.id;
     }
     i <- i + 1;
   }
@@ -519,7 +519,7 @@ fn find_field_name ['m: Region](fields: &Vec 'm (NamedType 'm (IrType 'm)), labe
       let idx = opt_idx.get_value ();
       if idx >= 0 && idx < n {
         let f = fields.get idx;
-        found <- stl::string::from_view (f.id.view ());
+        found <- f.id;
       }
     }
   }
@@ -563,7 +563,7 @@ fn print_projection_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> ()
           if !(fname.empty ()) {
             print_term (p, c.term.as_raw ());
             p.write ".";
-            p.write_str (&fname);
+            p.write fname;
             return ();
           }
         },

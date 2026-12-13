@@ -95,7 +95,7 @@ namespace codegen {
 inline bool print_module_to_file(bapel::Region* reg, ::IrTypedModule& mod, ::PrinterMode mode, const std::string& filename) {
   std::ofstream f(filename);
   if (!f.is_open()) return false;
-  f << ::print_module_to_string(reg, &mod, mode);
+  f << std::string_view(::print_module_to_string(reg, &mod, mode));
   f.close();
   std::string cmd = "clang-format -i " + filename + " 2>/dev/null";
   std::system(cmd.c_str());

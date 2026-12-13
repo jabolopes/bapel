@@ -95,8 +95,7 @@ fn gen_name_type(
   }
 
   let type_str = decl_type.to_string ();
-  let hash_s = fnv1a_hash_str (type_str.view ());
-  let hash = String::from_view (mod_reg, hash_s.view ());
+  let hash = fnv1a_hash_str (mod_reg, type_str.view ());
   let name_sb = StringBuilder::mk mod_reg;
   name_sb.append "__anonym_";
   name_sb.append (hash.view ());
