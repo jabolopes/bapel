@@ -436,9 +436,7 @@ fn print_match_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
       p.last_term <- false;
       print_term (p, c.term.as_raw ());
       p.last_term <- old_last;
-      p.write ";\nswitch (";
-      p.write variant_id;
-      p.write ".index()) {\n";
+      p.write ";\n";
 
       let dest_s = p.var_destination;
       let is_returning = p.last_term && dest_s.empty ();
@@ -450,10 +448,13 @@ fn print_match_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
       for i < n {
         let arm = arms.get i;
         let arm_body: &IrTerm 'm = arm.body.as_raw ();
-        let needs_break = non_returning || is_cpp_statement arm_body;
         if arm.tag == "_" {
           has_default <- true;
-          p.write "default: {\n";
+          if i == 0 {
+            p.write "{\n";
+          } else {
+            p.write "else {\n";
+          }
           let arm_is_var = match arm_body.data {
             var_t _ => true,
             _ => false
@@ -462,17 +463,21 @@ fn print_match_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
             p.write "(void)";
           }
           print_term (p, arm_body);
-          p.write ";\n";
-          if needs_break { p.write "break;\n"; }
-          p.write "}\n";
+          p.write ";\n}\n";
         } else {
           let idx = match arm.index {
             some i => i,
             none _ => 0
           };
-          p.write "case ";
+          if i == 0 {
+            p.write "if (";
+          } else {
+            p.write "else if (";
+          }
+          p.write variant_id;
+          p.write ".index() == ";
           p.out.append_i64 idx;
-          p.write ": {\n";
+          p.write ") {\n";
           if arm.arg != "_" {
             if by_ref {
               p.write "auto ";
@@ -494,16 +499,18 @@ fn print_match_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
             p.write "(void)";
           }
           print_term (p, arm_body);
-          p.write ";\n";
-          if needs_break { p.write "break;\n"; }
-          p.write "}\n";
+          p.write ";\n}\n";
         }
         i <- i + 1;
       }
       if !has_default && !non_returning {
-        p.write "default: __builtin_unreachable();\n";
+        if n > 0 {
+          p.write "else { __builtin_unreachable(); }\n";
+        } else {
+          p.write "__builtin_unreachable();\n";
+        }
       }
-      p.write "} }";
+      p.write "}";
     },
     _ => ()
   }

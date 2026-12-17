@@ -83,14 +83,11 @@ struct Size<::Color> {
   static inline int64_t size(::Ptr<::Color> c) {
     {
       const auto& __v_0 = ::inherents::Ptr<::Color>::get(c);
-      switch (__v_0.index()) {
-        case 0: {
-          auto u = std::get<0>(__v_0);
-          return static_cast<int64_t>(1);
-        }
-        default: {
-          return static_cast<int64_t>(2);
-        }
+      if (__v_0.index() == 0) {
+        auto u = std::get<0>(__v_0);
+        return static_cast<int64_t>(1);
+      } else {
+        return static_cast<int64_t>(2);
       }
     };
   }
@@ -102,17 +99,14 @@ struct Size<::IntList> {
   static inline int64_t size(::Ptr<::IntList> l) {
     {
       const auto& __v_1 = ::inherents::Ptr<::IntList>::get(l);
-      switch (__v_1.index()) {
-        case 0: {
-          auto u = std::get<0>(__v_1);
-          return static_cast<int64_t>(0);
-        }
-        case 1: {
-          auto pair = std::get<1>(__v_1);
-          return std::get<0>(pair);
-        }
-        default:
-          __builtin_unreachable();
+      if (__v_1.index() == 0) {
+        auto u = std::get<0>(__v_1);
+        return static_cast<int64_t>(0);
+      } else if (__v_1.index() == 1) {
+        auto pair = std::get<1>(__v_1);
+        return std::get<0>(pair);
+      } else {
+        __builtin_unreachable();
       }
     };
   }

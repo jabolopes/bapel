@@ -77,14 +77,11 @@ struct Color {
   static inline bool is_red(::Ptr<::Color> c) {
     {
       const auto& __v_0 = ::inherents::Ptr<::Color>::get(c);
-      switch (__v_0.index()) {
-        case 0: {
-          auto u = std::get<0>(__v_0);
-          return true;
-        }
-        default: {
-          return false;
-        }
+      if (__v_0.index() == 0) {
+        auto u = std::get<0>(__v_0);
+        return true;
+      } else {
+        return false;
       }
     };
   }
@@ -104,14 +101,11 @@ struct IntList {
   static inline bool is_nil(::Ptr<::IntList> l) {
     {
       const auto& __v_1 = ::inherents::Ptr<::IntList>::get(l);
-      switch (__v_1.index()) {
-        case 0: {
-          auto u = std::get<0>(__v_1);
-          return true;
-        }
-        default: {
-          return false;
-        }
+      if (__v_1.index() == 0) {
+        auto u = std::get<0>(__v_1);
+        return true;
+      } else {
+        return false;
       }
     };
   }
@@ -119,18 +113,15 @@ struct IntList {
   static inline int64_t sum(::Ptr<::IntList> l) {
     {
       const auto& __v_2 = ::inherents::Ptr<::IntList>::get(l);
-      switch (__v_2.index()) {
-        case 0: {
-          auto u = std::get<0>(__v_2);
-          return static_cast<int64_t>(0);
-        }
-        case 1: {
-          auto pair = std::get<1>(__v_2);
-          return (std::get<0>(pair)) +
-                 (::inherents::IntList::sum(std::get<1>(pair)));
-        }
-        default:
-          __builtin_unreachable();
+      if (__v_2.index() == 0) {
+        auto u = std::get<0>(__v_2);
+        return static_cast<int64_t>(0);
+      } else if (__v_2.index() == 1) {
+        auto pair = std::get<1>(__v_2);
+        return (std::get<0>(pair)) +
+               (::inherents::IntList::sum(std::get<1>(pair)));
+      } else {
+        __builtin_unreachable();
       }
     };
   }

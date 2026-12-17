@@ -134,18 +134,13 @@ int64_t testInfiniteLoop(int64_t n) {
     bool __hoist_0;
     {
       auto __v_0 = checkStep(i);
-      switch (__v_0.index()) {
-        case 0: {
-          auto& __try_v = std::get<0>(__v_0);
-          __hoist_0 = __try_v;
-          break;
-        }
-        case 1: {
-          auto& __try_e = std::get<1>(__v_0);
-          return ::Result<int64_t, int64_t>(std::in_place_index<1>, __try_e);
-          ;
-          break;
-        }
+      if (__v_0.index() == 0) {
+        auto& __try_v = std::get<0>(__v_0);
+        __hoist_0 = __try_v;
+      } else if (__v_0.index() == 1) {
+        auto& __try_e = std::get<1>(__v_0);
+        return ::Result<int64_t, int64_t>(std::in_place_index<1>, __try_e);
+        ;
       }
     };
     if (__hoist_0) {

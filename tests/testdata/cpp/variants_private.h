@@ -16,32 +16,22 @@ template <typename a>
   a v3;
   {
     const auto& __v_0 = v;
-    switch (__v_0.index()) {
-      case 0: {
-        auto l = std::get<0>(__v_0);
-        v3 = l;
-        break;
-      }
-      case 1: {
-        auto r = std::get<1>(__v_0);
-        v3 = v1;
-        break;
-      }
+    if (__v_0.index() == 0) {
+      auto l = std::get<0>(__v_0);
+      v3 = l;
+    } else if (__v_0.index() == 1) {
+      auto r = std::get<1>(__v_0);
+      v3 = v1;
     }
   };
   {
     const auto& __v_1 = v;
-    switch (__v_1.index()) {
-      case 0: {
-        auto l = std::get<0>(__v_1);
-        (void)l;
-        break;
-      }
-      case 1: {
-        auto r = std::get<1>(__v_1);
-        (void)v1;
-        break;
-      }
+    if (__v_1.index() == 0) {
+      auto l = std::get<0>(__v_1);
+      (void)l;
+    } else if (__v_1.index() == 1) {
+      auto r = std::get<1>(__v_1);
+      (void)v1;
     }
   };
   v = ::Choice<a>(std::in_place_index<0>, value);
@@ -57,32 +47,22 @@ template <typename a>
   int8_t v3;
   {
     const auto& __v_2 = v;
-    switch (__v_2.index()) {
-      case 0: {
-        auto l = std::get<0>(__v_2);
-        v3 = v2;
-        break;
-      }
-      case 1: {
-        auto r = std::get<1>(__v_2);
-        v3 = r;
-        break;
-      }
+    if (__v_2.index() == 0) {
+      auto l = std::get<0>(__v_2);
+      v3 = v2;
+    } else if (__v_2.index() == 1) {
+      auto r = std::get<1>(__v_2);
+      v3 = r;
     }
   };
   {
     const auto& __v_3 = v;
-    switch (__v_3.index()) {
-      case 0: {
-        auto l = std::get<0>(__v_3);
-        (void)v2;
-        break;
-      }
-      case 1: {
-        auto r = std::get<1>(__v_3);
-        (void)r;
-        break;
-      }
+    if (__v_3.index() == 0) {
+      auto l = std::get<0>(__v_3);
+      (void)v2;
+    } else if (__v_3.index() == 1) {
+      auto r = std::get<1>(__v_3);
+      (void)r;
     }
   };
   v = ::Choice<a>(std::in_place_index<1>, value);

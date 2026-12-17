@@ -4,17 +4,14 @@
 int64_t eval(::Expr e) {
   {
     const auto& __v_0 = e;
-    switch (__v_0.index()) {
-      case 0: {
-        auto x = std::get<0>(__v_0);
-        return x;
-      }
-      case 1: {
-        auto p = std::get<1>(__v_0);
-        return (p.lhs) + (p.rhs);
-      }
-      default:
-        __builtin_unreachable();
+    if (__v_0.index() == 0) {
+      auto x = std::get<0>(__v_0);
+      return x;
+    } else if (__v_0.index() == 1) {
+      auto p = std::get<1>(__v_0);
+      return (p.lhs) + (p.rhs);
+    } else {
+      __builtin_unreachable();
     }
   };
 }

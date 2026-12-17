@@ -48,16 +48,11 @@ int64_t match_arm_shadow(::Opt<bool> o) {
   bool b;
   {
     const auto& __v_0 = o;
-    switch (__v_0.index()) {
-      case 0: {
-        b = false;
-        break;
-      }
-      case 1: {
-        auto v = std::get<1>(__v_0);
-        b = v;
-        break;
-      }
+    if (__v_0.index() == 0) {
+      b = false;
+    } else if (__v_0.index() == 1) {
+      auto v = std::get<1>(__v_0);
+      b = v;
     }
   };
   if (b) {

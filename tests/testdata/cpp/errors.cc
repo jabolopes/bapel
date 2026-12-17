@@ -15,18 +15,13 @@
   int64_t v;
   {
     auto __v_0 = make_ok(x);
-    switch (__v_0.index()) {
-      case 0: {
-        auto& __try_v = std::get<0>(__v_0);
-        v = __try_v;
-        break;
-      }
-      case 1: {
-        auto& __try_e = std::get<1>(__v_0);
-        return ::Result<int64_t, ::MyError>(std::in_place_index<1>, __try_e);
-        ;
-        break;
-      }
+    if (__v_0.index() == 0) {
+      auto& __try_v = std::get<0>(__v_0);
+      v = __try_v;
+    } else if (__v_0.index() == 1) {
+      auto& __try_e = std::get<1>(__v_0);
+      return ::Result<int64_t, ::MyError>(std::in_place_index<1>, __try_e);
+      ;
     }
   };
   return ::inherents::Result<int64_t, ::MyError>::ok((v) +
@@ -37,35 +32,25 @@
   int64_t __hoist_0;
   {
     auto __v_1 = make_ok(x);
-    switch (__v_1.index()) {
-      case 0: {
-        auto& __try_v = std::get<0>(__v_1);
-        __hoist_0 = __try_v;
-        break;
-      }
-      case 1: {
-        auto& __try_e = std::get<1>(__v_1);
-        return ::Result<::Pair, ::MyError>(std::in_place_index<1>, __try_e);
-        ;
-        break;
-      }
+    if (__v_1.index() == 0) {
+      auto& __try_v = std::get<0>(__v_1);
+      __hoist_0 = __try_v;
+    } else if (__v_1.index() == 1) {
+      auto& __try_e = std::get<1>(__v_1);
+      return ::Result<::Pair, ::MyError>(std::in_place_index<1>, __try_e);
+      ;
     }
   };
   int64_t __hoist_1;
   {
     auto __v_2 = make_ok((x) + (static_cast<int64_t>(1)));
-    switch (__v_2.index()) {
-      case 0: {
-        auto& __try_v = std::get<0>(__v_2);
-        __hoist_1 = __try_v;
-        break;
-      }
-      case 1: {
-        auto& __try_e = std::get<1>(__v_2);
-        return ::Result<::Pair, ::MyError>(std::in_place_index<1>, __try_e);
-        ;
-        break;
-      }
+    if (__v_2.index() == 0) {
+      auto& __try_v = std::get<0>(__v_2);
+      __hoist_1 = __try_v;
+    } else if (__v_2.index() == 1) {
+      auto& __try_e = std::get<1>(__v_2);
+      return ::Result<::Pair, ::MyError>(std::in_place_index<1>, __try_e);
+      ;
     }
   };
   ::Pair p = {.a = __hoist_0, .b = __hoist_1};
@@ -80,19 +65,13 @@
       int64_t v;
       {
         auto __v_3 = make_ok(i);
-        switch (__v_3.index()) {
-          case 0: {
-            auto& __try_v = std::get<0>(__v_3);
-            v = __try_v;
-            break;
-          }
-          case 1: {
-            auto& __try_e = std::get<1>(__v_3);
-            return ::Result<int64_t, ::MyError>(std::in_place_index<1>,
-                                                __try_e);
-            ;
-            break;
-          }
+        if (__v_3.index() == 0) {
+          auto& __try_v = std::get<0>(__v_3);
+          v = __try_v;
+        } else if (__v_3.index() == 1) {
+          auto& __try_e = std::get<1>(__v_3);
+          return ::Result<int64_t, ::MyError>(std::in_place_index<1>, __try_e);
+          ;
         }
       };
       sum = (sum) + (v);
@@ -110,18 +89,13 @@
   int64_t __hoist_0;
   {
     auto __v_4 = make_ok(x);
-    switch (__v_4.index()) {
-      case 0: {
-        auto& __try_v = std::get<0>(__v_4);
-        __hoist_0 = __try_v;
-        break;
-      }
-      case 1: {
-        auto& __try_e = std::get<1>(__v_4);
-        return ::Result<int64_t, ::MyError>(std::in_place_index<1>, __try_e);
-        ;
-        break;
-      }
+    if (__v_4.index() == 0) {
+      auto& __try_v = std::get<0>(__v_4);
+      __hoist_0 = __try_v;
+    } else if (__v_4.index() == 1) {
+      auto& __try_e = std::get<1>(__v_4);
+      return ::Result<int64_t, ::MyError>(std::in_place_index<1>, __try_e);
+      ;
     }
   };
   acc = __hoist_0;

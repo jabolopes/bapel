@@ -88,17 +88,14 @@ int64_t value_for_early_return(int64_t n) {
 int64_t match_exhaustive_value(::Choice t) {
   {
     const auto& __v_0 = t;
-    switch (__v_0.index()) {
-      case 0: {
-        auto x = std::get<0>(__v_0);
-        return x;
-      }
-      case 1: {
-        auto y = std::get<1>(__v_0);
-        return (y) + (static_cast<int64_t>(1));
-      }
-      default:
-        __builtin_unreachable();
+    if (__v_0.index() == 0) {
+      auto x = std::get<0>(__v_0);
+      return x;
+    } else if (__v_0.index() == 1) {
+      auto y = std::get<1>(__v_0);
+      return (y) + (static_cast<int64_t>(1));
+    } else {
+      __builtin_unreachable();
     }
   };
 }
@@ -106,14 +103,11 @@ int64_t match_exhaustive_value(::Choice t) {
 int64_t match_wildcard_value(::Choice t) {
   {
     const auto& __v_1 = t;
-    switch (__v_1.index()) {
-      case 0: {
-        auto x = std::get<0>(__v_1);
-        return x;
-      }
-      default: {
-        return static_cast<int64_t>(0);
-      }
+    if (__v_1.index() == 0) {
+      auto x = std::get<0>(__v_1);
+      return x;
+    } else {
+      return static_cast<int64_t>(0);
     }
   };
 }
@@ -121,23 +115,18 @@ int64_t match_wildcard_value(::Choice t) {
 std::monostate unit_match_exhaustive(::Choice t) {
   {
     const auto& __v_2 = t;
-    switch (__v_2.index()) {
-      case 0: {
-        auto v = std::get<0>(__v_2);
-        {
-          return noop();
-        };
-        break;
-      }
-      case 1: {
-        auto v = std::get<1>(__v_2);
-        {
-          return noop();
-        };
-        break;
-      }
-      default:
-        __builtin_unreachable();
+    if (__v_2.index() == 0) {
+      auto v = std::get<0>(__v_2);
+      {
+        return noop();
+      };
+    } else if (__v_2.index() == 1) {
+      auto v = std::get<1>(__v_2);
+      {
+        return noop();
+      };
+    } else {
+      __builtin_unreachable();
     }
   };
   return std::monostate();

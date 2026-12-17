@@ -32,15 +32,12 @@ struct Error<::MyError> {
   static inline ::ErrorCode error_code(::Ptr<::MyError> self) {
     {
       const auto& __v_0 = ::inherents::Ptr<::MyError>::get(self);
-      switch (__v_0.index()) {
-        case 0: {
-          return ::ErrorCode(std::in_place_index<3>, std::monostate());
-        }
-        case 1: {
-          return ::ErrorCode(std::in_place_index<5>, std::monostate());
-        }
-        default:
-          __builtin_unreachable();
+      if (__v_0.index() == 0) {
+        return ::ErrorCode(std::in_place_index<3>, std::monostate());
+      } else if (__v_0.index() == 1) {
+        return ::ErrorCode(std::in_place_index<5>, std::monostate());
+      } else {
+        __builtin_unreachable();
       }
     };
   }
