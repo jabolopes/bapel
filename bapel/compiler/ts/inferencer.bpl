@@ -64,9 +64,31 @@ fn wrap_region_ptr_get ['m: Region](mod_reg: RegionHandle 'm, cur_term: IrTerm '
   IrTerm::new_app_term (mod_reg, app2, cur_term, Optional::make_optional inner, pos)
 }
 
-fn adjust_receiver ['m: Region](mod_reg: RegionHandle 'm, recv: &IrTerm 'm, expects_ptr: bool, is_ptr: bool) -> IrTerm 'm {
+fn adjust_receiver ['m: Region](
+  mod_reg: RegionHandle 'm,
+  recv: &IrTerm 'm,
+  recv_type: &IrType 'm,
+  expected_type: &IrType 'm
+) -> IrTerm 'm {
+  let expects_ptr = expected_type.is_ptr ();
+  let r_recv = recv_type.unwrap_region_ptr ();
+  let r_exp = expected_type.unwrap_region_ptr ();
+  if r_recv.0 != 0 && r_exp.0 == 0 {
+    let fn_name: String 'm = if expects_ptr {
+      if r_recv.0 == 1 { "RegionPtr::as_raw" } else { "RegionMutPtr::as_raw" }
+    } else {
+      if r_recv.0 == 1 { "RegionPtr::get" } else { "RegionMutPtr::get" }
+    };
+    return IrTerm::new_app_term (mod_reg,
+      IrTerm::new_var fn_name,
+      *recv,
+      Optional::none (),
+      recv.pos
+    );
+  }
+  let is_ptr = recv_type.is_ptr ();
   if expects_ptr && !is_ptr {
-    return IrTerm::new_app_term (mod_reg, 
+    return IrTerm::new_app_term (mod_reg,
       IrTerm::new_var "Ptr::mk",
       *recv,
       Optional::none (),
@@ -74,7 +96,7 @@ fn adjust_receiver ['m: Region](mod_reg: RegionHandle 'm, recv: &IrTerm 'm, expe
     );
   }
   if !expects_ptr && is_ptr {
-    return IrTerm::new_app_term (mod_reg, 
+    return IrTerm::new_app_term (mod_reg,
       IrTerm::new_var "Ptr::get",
       *recv,
       Optional::none (),
@@ -172,9 +194,7 @@ fn infer_projection(
           _ => false
         };
         if !is_multi {
-          let expects_ptr = farg.is_ptr ();
-          let is_ptr = obj_type.is_ptr ();
-          let adj = adjust_receiver (ctx.mod_reg, &obj_term, expects_ptr, is_ptr);
+          let adj = adjust_receiver (ctx.mod_reg, &obj_term, &obj_type, farg);
           let new_fun = IrTerm::new_var method_name;
           new_fun.pos <- pos;
           let rewritten = IrTerm::new_app_term (ctx.mod_reg, new_fun, adj, none_t, pos);
@@ -282,9 +302,7 @@ fn infer_app_term(
                     },
                     _ => ()
                   }
-                  let expects_ptr = expected_receiver.is_ptr ();
-                  let is_ptr = obj_type.is_ptr ();
-                  let adj = adjust_receiver (ctx.mod_reg, &recv_term, expects_ptr, is_ptr);
+                  let adj = adjust_receiver (ctx.mod_reg, &recv_term, &obj_type, &expected_receiver);
                   let new_arg = adj;
                   if !is_multi_arg {
                     let bad_args = match arg_ptr.data {

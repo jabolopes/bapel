@@ -627,6 +627,13 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
       }
     }
 
+    // If receiver is RegionPtr/RegionMutPtr and method was not found on the pointer type itself,
+    // peel the region pointer and look up the method on the pointed-to type.
+    let r_unwrapped = value_type.unwrap_region_ptr ();
+    if r_unwrapped.0 != 0 {
+      return self.lookup_method (&(r_unwrapped.2), method_name);
+    }
+
     match value_type.data {
       var_t v => {
         let opt_tp = self.lookup_type_param (&v);
