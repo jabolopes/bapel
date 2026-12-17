@@ -146,18 +146,14 @@ importDecls {
 }
 }
 
-file "tests/testdata/in/region_ops.in" (base) {
-  imports {
-    /* tests/testdata/in/region_ops.in:4 */bapel.core
-    /* tests/testdata/in/region_ops.in:5 */bapel.region
-  }
-  decls {
-    /* tests/testdata/in/region_ops.in:8-10 */ pub type Node = struct{val: i64}
-    /* tests/testdata/in/region_ops.in:12-17 */ readNode: forall ['r] RegionPtr 'r Node -> i64
-    /* tests/testdata/in/region_ops.in:19-41 */ testRegionAllocAndDefer: () -> i64
-  }
-  functions {
-    /* tests/testdata/in/region_ops.in:12-17 */fn readNode['r Region](p: RegionPtr 'r Node) -> i64 {
+decls {
+  /* tests/testdata/in/region_ops.in:8-10 */ pub type Node = struct{val: i64}
+  /* tests/testdata/in/region_ops.in:12-17 */ readNode: forall ['r] RegionPtr 'r Node -> i64
+  /* tests/testdata/in/region_ops.in:19-41 */ testRegionAllocAndDefer: () -> i64
+}
+
+functions {
+  /* tests/testdata/in/region_ops.in:12-17 */fn readNode['r Region](p: RegionPtr 'r Node) -> i64 {
   ifelse (! (p.is_set ()), {
     return 0
   }, {
@@ -165,7 +161,7 @@ file "tests/testdata/in/region_ops.in" (base) {
   })
   p.val
 }
-    /* tests/testdata/in/region_ops.in:19-41 */fn testRegionAllocAndDefer() -> i64 {
+  /* tests/testdata/in/region_ops.in:19-41 */fn testRegionAllocAndDefer() -> i64 {
   let result: i64 = 0
   region rpc : Global {
     let p: RegionMutPtr rpc Node = rpc.alloc struct{val = 10}
@@ -194,5 +190,4 @@ file "tests/testdata/in/region_ops.in" (base) {
   }
   result
 }
-  }
 }

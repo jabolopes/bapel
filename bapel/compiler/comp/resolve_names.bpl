@@ -71,7 +71,7 @@ fn resolve_type_symbol ['m: Region, 'r: Region](env: &ResolveEnv 'm 'r, sym: IrS
     },
     none _ => ()
   }
-  sym
+  IrSymbol::resolved ("__unresolved", sym.name, false)
 }
 
 fn resolve_term_symbol ['m: Region, 'r: Region](env: &ResolveEnv 'm 'r, sym: IrSymbol 'm) -> IrSymbol 'm {
@@ -94,7 +94,7 @@ fn resolve_term_symbol ['m: Region, 'r: Region](env: &ResolveEnv 'm 'r, sym: IrS
     },
     none _ => ()
   }
-  sym
+  IrSymbol::resolved ("__unresolved", sym.name, false)
 }
 
 fn resolve_type_param ['m: Region, 'r: Region](
@@ -651,9 +651,9 @@ fn index_import_decl ['m: Region, 'r: Region](
   }
 }
 
-pub fn comp_resolve_names ['m: Region](
+fn comp_resolve_names ['m: Region](
   mod_reg: RegionHandle 'm,
-  mod_in: &IrModule 'm
+  mod_in: &IrUnresolvedModule 'm
 ) -> IrModule 'm {
   let mod = *mod_in;
   region tmp : Global {
@@ -676,6 +676,31 @@ pub fn comp_resolve_names ['m: Region](
         let fn_val = f.functions.get fni;
         local_terms.insert (String::from_view (tmp, fn_val.id), !(fn_val.export_flag));
         fni <- fni + 1;
+      }
+      let nti = f.trait_impls.size ();
+      let tii = 0;
+      for tii < nti {
+        let ti = f.trait_impls.get tii;
+        match ti.case_val {
+          inherent_impl _ => {
+            let base = ti.type_name.base_name ();
+            if !(base.empty ()) {
+              let nm = ti.methods.size ();
+              let mi = 0;
+              for mi < nm {
+                let m = ti.methods.get mi;
+                let sb = StringBuilder::mk tmp;
+                sb.append base;
+                sb.append "::";
+                sb.append m.id;
+                local_terms.insert (sb.freeze (), false);
+                mi <- mi + 1;
+              }
+            }
+          },
+          _ => ()
+        }
+        tii <- tii + 1;
       }
       fi <- fi + 1;
     }
@@ -718,7 +743,10 @@ pub fn comp_resolve_names ['m: Region](
       idi <- idi + 1;
     }
 
-    let new_files = Vec::mk mod_reg;
+    let out_ffi_decls = Vec::mk mod_reg;
+    let out_decls = Vec::mk mod_reg;
+    let out_trait_impls = Vec::mk mod_reg;
+    let out_functions = Vec::mk mod_reg;
     let fi2 = 0;
     for fi2 < nf {
       let f = mod.files.get fi2;
@@ -727,8 +755,12 @@ pub fn comp_resolve_names ['m: Region](
         _ => false
       };
       if is_ffi {
-        new_files.push f;
-        ()
+        let nd = f.decls.size ();
+        let di = 0;
+        for di < nd {
+          out_ffi_decls.push (f.decls.get di);
+          di <- di + 1;
+        }
       } else {
         let imp_types = Map::mk [tmp, String tmp, String 'm] tmp;
         let imp_terms = Map::mk [tmp, String tmp, String 'm] tmp;
@@ -793,41 +825,38 @@ pub fn comp_resolve_names ['m: Region](
           vscope = Vec::mk tmp
         };
 
-        let new_decls = Vec::mk mod_reg;
         let nd = f.decls.size ();
         let di = 0;
         for di < nd {
-          new_decls.push (resolve_decl (&env, f.decls.get di));
+          out_decls.push (resolve_decl (&env, f.decls.get di));
           di <- di + 1;
         }
-        let new_tis = Vec::mk mod_reg;
         let nti = f.trait_impls.size ();
         let tii = 0;
         for tii < nti {
-          new_tis.push (resolve_trait_impl (&env, f.trait_impls.get tii));
+          out_trait_impls.push (resolve_trait_impl (&env, f.trait_impls.get tii));
           tii <- tii + 1;
         }
-        let new_fns = Vec::mk mod_reg;
         let nfn = f.functions.size ();
         let fni = 0;
         for fni < nfn {
-          new_fns.push (resolve_function (&env, f.functions.get fni));
+          out_functions.push (resolve_function (&env, f.functions.get fni));
           fni <- fni + 1;
         }
-        new_files.push (struct {
-          case_val = f.case_val,
-          filename = f.filename,
-          file_imports = f.file_imports,
-          decls = new_decls,
-          trait_impls = new_tis,
-          functions = new_fns
-        });
-        ()
       }
       fi2 <- fi2 + 1;
     }
 
-    mod.files <- new_files;
-    mod
+    struct {
+      module_id = mod.module_id,
+      mod_imports = mod.mod_imports,
+      mod_impls = mod.mod_impls,
+      mod_flags = mod.mod_flags,
+      import_decls = mod.import_decls,
+      ffi_decls = out_ffi_decls,
+      decls = out_decls,
+      trait_impls = out_trait_impls,
+      functions = out_functions
+    }
   }
 }

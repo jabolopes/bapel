@@ -52,7 +52,10 @@ pub type IrModule ['m: Region] = struct {
   mod_impls: Vec 'm (IrImpl 'm),
   mod_flags: Vec 'm (String 'm),
   import_decls: Vec 'm (IrDecl 'm),
-  files: Vec 'm (IrFile 'm)
+  ffi_decls: Vec 'm (IrDecl 'm),
+  decls: Vec 'm (IrDecl 'm),
+  trait_impls: Vec 'm (IrTraitImpl 'm),
+  functions: Vec 'm (IrFunction 'm)
 }
 
 pub type IrTypedModule ['m: Region] = struct {
@@ -228,13 +231,61 @@ impl ['m: Region] IrModule 'm {
       sb.append "}\n";
       ()
     }
-    let nf = m.files.size ();
-    let fi = 0;
-    for fi < nf {
-      let f = m.files.get fi;
-      sb.append "\n";
-      f.write_bpl (tmp, &sb, with_pos);
-      fi <- fi + 1;
+    let nffi = m.ffi_decls.size ();
+    if nffi > 0 {
+      sb.append "\nffiDecls {\n";
+      let i = 0;
+      for i < nffi {
+        let d = m.ffi_decls.get i;
+        sb.append "  ";
+        d.write_bpl (&sb, with_pos);
+        sb.append "\n";
+        i <- i + 1;
+      }
+      sb.append "}\n";
+      ()
+    }
+    let nd = m.decls.size ();
+    if nd > 0 {
+      sb.append "\ndecls {\n";
+      let i = 0;
+      for i < nd {
+        let d = m.decls.get i;
+        sb.append "  ";
+        d.write_bpl (&sb, with_pos);
+        sb.append "\n";
+        i <- i + 1;
+      }
+      sb.append "}\n";
+      ()
+    }
+    let nti = m.trait_impls.size ();
+    if nti > 0 {
+      sb.append "\ntraitImpls {\n";
+      let i = 0;
+      for i < nti {
+        let ti = m.trait_impls.get i;
+        sb.append "  ";
+        ti.write_bpl (tmp, &sb, with_pos);
+        sb.append "\n";
+        i <- i + 1;
+      }
+      sb.append "}\n";
+      ()
+    }
+    let nf = m.functions.size ();
+    if nf > 0 {
+      sb.append "\nfunctions {\n";
+      let i = 0;
+      for i < nf {
+        let f = m.functions.get i;
+        sb.append "  ";
+        f.write_bpl (tmp, &sb, with_pos);
+        sb.append "\n";
+        i <- i + 1;
+      }
+      sb.append "}\n";
+      ()
     }
     sb.freeze ()
   }

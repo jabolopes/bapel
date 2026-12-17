@@ -1,16 +1,16 @@
 module conditionals
 
-file "tests/testdata/in/conditionals.in" (base) {
-  decls {
-    /* tests/testdata/in/conditionals.in:3-61 */ conditionals: () -> ()
-    /* tests/testdata/in/conditionals.in:83-113 */ conditionalsPolymorphic: () -> bool
-    /* tests/testdata/in/conditionals.in:79-81 */ fconst: forall ['a, 'b] ('a, 'b) -> 'a
-    /* tests/testdata/in/conditionals.in:71-73 */ ftrue: () -> bool
-    /* tests/testdata/in/conditionals.in:75-77 */ id: forall ['a] 'a -> 'a
-    /* tests/testdata/in/conditionals.in:63-69 */ ifLastTerm: () -> bool
-  }
-  functions {
-    /* tests/testdata/in/conditionals.in:3-61 */fn conditionals() -> () {
+decls {
+  /* tests/testdata/in/conditionals.in:3-61 */ conditionals: () -> ()
+  /* tests/testdata/in/conditionals.in:83-113 */ conditionalsPolymorphic: () -> bool
+  /* tests/testdata/in/conditionals.in:79-81 */ fconst: forall ['a, 'b] ('a, 'b) -> 'a
+  /* tests/testdata/in/conditionals.in:71-73 */ ftrue: () -> bool
+  /* tests/testdata/in/conditionals.in:75-77 */ id: forall ['a] 'a -> 'a
+  /* tests/testdata/in/conditionals.in:63-69 */ ifLastTerm: () -> bool
+}
+
+functions {
+  /* tests/testdata/in/conditionals.in:3-61 */fn conditionals() -> () {
   true
   false
   ifelse (true, {
@@ -66,23 +66,23 @@ file "tests/testdata/in/conditionals.in" (base) {
   }))
   ()
 }
-    /* tests/testdata/in/conditionals.in:63-69 */fn ifLastTerm() -> bool {
+  /* tests/testdata/in/conditionals.in:63-69 */fn ifLastTerm() -> bool {
   ifelse (true, {
     false
   }, {
     true
   })
 }
-    /* tests/testdata/in/conditionals.in:71-73 */fn ftrue() -> bool {
+  /* tests/testdata/in/conditionals.in:71-73 */fn ftrue() -> bool {
   true
 }
-    /* tests/testdata/in/conditionals.in:75-77 */fn id['a ∗](x: 'a) -> 'a {
+  /* tests/testdata/in/conditionals.in:75-77 */fn id['a ∗](x: 'a) -> 'a {
   x
 }
-    /* tests/testdata/in/conditionals.in:79-81 */fn fconst['a ∗, 'b ∗](x: 'a, y: 'b) -> 'a {
+  /* tests/testdata/in/conditionals.in:79-81 */fn fconst['a ∗, 'b ∗](x: 'a, y: 'b) -> 'a {
   x
 }
-    /* tests/testdata/in/conditionals.in:83-113 */fn conditionalsPolymorphic() -> bool {
+  /* tests/testdata/in/conditionals.in:83-113 */fn conditionalsPolymorphic() -> bool {
   ifelse (id [bool] true, {
     id [bool] true
   }, {
@@ -109,5 +109,4 @@ file "tests/testdata/in/conditionals.in" (base) {
     == (id false, id true)
   })
 }
-  }
 }

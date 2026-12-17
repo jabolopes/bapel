@@ -69,20 +69,16 @@ importDecls {
 }
 }
 
-file "tests/testdata/in/coherence_violation.in" (base) {
-  imports {
-    /* tests/testdata/in/coherence_violation.in:5 */bapel.core
-  }
-  decls {
-    /* tests/testdata/in/coherence_violation.in:8-10 */ trait MyTrait {
+decls {
+  /* tests/testdata/in/coherence_violation.in:8-10 */ trait MyTrait {
   fn foo(x: Ptr 'Self) -> ()
 }
-  }
-  traitImpls {
-    /* tests/testdata/in/coherence_violation.in:12-16 */impl MyTrait for String {
+}
+
+traitImpls {
+  /* tests/testdata/in/coherence_violation.in:12-16 */impl MyTrait for String {
   fn foo(x: Ptr String) -> () {
   ()
 }
 }
-  }
 }

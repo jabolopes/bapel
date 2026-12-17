@@ -220,6 +220,7 @@ fn rewrite_single_decl(d: &IrDecl 'm) -> Result (IrDecl 'm) (String 'm) {
         ri <- ri - 1;
       }
       let new_d = IrDecl::new_alias (ad.id, ad.kind, result, d.export_flag);
+      new_d.module_id <- d.module_id;
       new_d.pos <- d.pos;
       Result::ok new_d
     },
@@ -241,21 +242,13 @@ fn rewrite_self_recursive_decls_res(decls: &Vec 'm (IrDecl 'm)) -> Result (Vec '
 
 fn rewrite_self_recursive_module_res(mod_in: &IrModule 'm) -> Result (IrModule 'm) (String 'm) {
   let new_imp = rewrite_self_recursive_decls_res (mod_reg, &(mod_in.import_decls))?;
-
-  let new_files = Vec::mk mod_reg;
-  let fn_len = mod_in.files.size ();
-  let fi = 0;
-  for fi < fn_len {
-    let f = mod_in.files.get fi;
-    let rf = rewrite_self_recursive_decls_res (mod_reg, &(f.decls))?;
-    f.decls <- rf;
-    new_files.push f;
-    fi <- fi + 1;
-  }
+  let new_ffi = rewrite_self_recursive_decls_res (mod_reg, &(mod_in.ffi_decls))?;
+  let new_decls = rewrite_self_recursive_decls_res (mod_reg, &(mod_in.decls))?;
 
   let out_mod = *mod_in;
   out_mod.import_decls <- new_imp;
-  out_mod.files <- new_files;
+  out_mod.ffi_decls <- new_ffi;
+  out_mod.decls <- new_decls;
   Result::ok out_mod
 }
 

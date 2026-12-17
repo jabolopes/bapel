@@ -7,10 +7,19 @@ imports {
   bapel.compiler.parser
 }
 
+type IrUnresolvedModule ['m: Region] = struct {
+  module_id: ModuleID 'm,
+  mod_imports: Vec 'm (IrResolvedImport 'm),
+  mod_impls: Vec 'm (IrImpl 'm),
+  mod_flags: Vec 'm (String 'm),
+  import_decls: Vec 'm (IrDecl 'm),
+  files: Vec 'm (IrFile 'm)
+}
+
 fn resolve_module_import_rec ['s: Region, 'r: Region](
   q: &CompQuerier 's,
   module_id: &ModuleID 's,
-  mod: &IrModule 's,
+  mod: &IrUnresolvedModule 's,
   visiting: &Map 'r (String 'r) bool,
   completed: &Map 'r (String 'r) bool,
   tmp: RegionHandle 'r
@@ -62,8 +71,8 @@ fn resolve_module_import_rec ['s: Region, 'r: Region](
 
 fn comp_resolve_module ['s: Region](
   q: &CompQuerier 's,
-  mod_in: &IrModule 's
-) -> Result (IrModule 's) (String 's) {
+  mod_in: &IrUnresolvedModule 's
+) -> Result (IrUnresolvedModule 's) (String 's) {
   let mod = *mod_in;
   let reg = q.reg;
 
@@ -201,7 +210,7 @@ pub fn comp_normalize_module ['s: Region, 'f: Region](
   let base = (comp_parse_and_desugar_file (reg, base_filename, true))?;
   let files = Vec::mk ['s, IrFile 's] reg;
   files.push base.file;
-  let mod: IrModule 's = struct {
+  let mod: IrUnresolvedModule 's = struct {
     module_id = base.module_id,
     mod_imports = Vec::mk ['s, IrResolvedImport 's] reg,
     mod_impls = base.mod_impls,

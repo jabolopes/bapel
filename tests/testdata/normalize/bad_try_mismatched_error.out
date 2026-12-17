@@ -69,17 +69,13 @@ importDecls {
 }
 }
 
-file "tests/testdata/in/bad_try_mismatched_error.in" (base) {
-  imports {
-    /* tests/testdata/in/bad_try_mismatched_error.in:5 */bapel.core
-  }
-  decls {
-    /* tests/testdata/in/bad_try_mismatched_error.in:8-11 */ pub f: Result i64 i32 -> Result i64 bool
-  }
-  functions {
-    /* tests/testdata/in/bad_try_mismatched_error.in:8-11 */pub fn f(x: Result i64 i32) -> Result i64 bool {
+decls {
+  /* tests/testdata/in/bad_try_mismatched_error.in:8-11 */ pub f: Result i64 i32 -> Result i64 bool
+}
+
+functions {
+  /* tests/testdata/in/bad_try_mismatched_error.in:8-11 */pub fn f(x: Result i64 i32) -> Result i64 bool {
   let y: i64 = (x)?
   Result::ok [i64] [bool] y
 }
-  }
 }

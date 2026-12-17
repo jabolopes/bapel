@@ -1,11 +1,11 @@
 module returns_bad1
 
-file "tests/testdata/in/returns_bad1.in" (base) {
-  decls {
-    /* tests/testdata/in/returns_bad1.in:4-12 */ return1: () -> i8
-  }
-  functions {
-    /* tests/testdata/in/returns_bad1.in:4-12 */fn return1() -> i8 {
+decls {
+  /* tests/testdata/in/returns_bad1.in:4-12 */ return1: () -> i8
+}
+
+functions {
+  /* tests/testdata/in/returns_bad1.in:4-12 */fn return1() -> i8 {
   let x: i32 = 0
   ifelse (> (x, 0), {
     return x
@@ -14,5 +14,4 @@ file "tests/testdata/in/returns_bad1.in" (base) {
   })
   0
 }
-  }
 }

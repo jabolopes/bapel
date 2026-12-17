@@ -69,25 +69,21 @@ importDecls {
 }
 }
 
-file "tests/testdata/in/polymorphism.in" (base) {
-  imports {
-    /* tests/testdata/in/polymorphism.in:5 */bapel.core
-  }
-  decls {
-    /* tests/testdata/in/polymorphism.in:12-14 */ callPolymorphic: () -> ()
-    /* tests/testdata/in/polymorphism.in:16-19 */ functionSubtyping: () -> ()
-    /* tests/testdata/in/polymorphism.in:8-10 */ id: forall ['a] 'a -> 'a
-  }
-  functions {
-    /* tests/testdata/in/polymorphism.in:8-10 */fn id['a ∗](x: 'a) -> 'a {
+decls {
+  /* tests/testdata/in/polymorphism.in:12-14 */ callPolymorphic: () -> ()
+  /* tests/testdata/in/polymorphism.in:16-19 */ functionSubtyping: () -> ()
+  /* tests/testdata/in/polymorphism.in:8-10 */ id: forall ['a] 'a -> 'a
+}
+
+functions {
+  /* tests/testdata/in/polymorphism.in:8-10 */fn id['a ∗](x: 'a) -> 'a {
   x
 }
-    /* tests/testdata/in/polymorphism.in:12-14 */fn callPolymorphic() -> () {
+  /* tests/testdata/in/polymorphism.in:12-14 */fn callPolymorphic() -> () {
   core::print [i8] 1
 }
-    /* tests/testdata/in/polymorphism.in:16-19 */fn functionSubtyping() -> () {
+  /* tests/testdata/in/polymorphism.in:16-19 */fn functionSubtyping() -> () {
   let id2: i8 -> i8 = id [i8]
   ()
 }
-  }
 }

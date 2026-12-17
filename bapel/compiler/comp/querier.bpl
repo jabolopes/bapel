@@ -210,6 +210,7 @@ pub fn comp_query_source_file ['m: Region, 's: Region](
               let raw_v = line.substr (idx + 5, line.size () - (idx + 5));
               match normalize_annotation_decl (tmp, raw_v) {
                 some ds => {
+                  // TODO: pass actual header filename and line number instead of "<stdin>".
                   match parser_ffi::parse_decl (mod_reg, ds, "<stdin>") {
                     ok d => { decls.push d; () },
                     err _ => ()

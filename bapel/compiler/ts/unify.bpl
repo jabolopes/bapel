@@ -371,7 +371,7 @@ fn unify_impl(
 
   match left.data {
     name_t ln => {
-      match ctx.lookup_alias (&(ln.name)) {
+      match ctx.lookup_alias_sym (&ln) {
         some ad => return unify_impl (ctx, state, &(ad.typ), right, assumed),
         none _ => ()
       }
@@ -381,7 +381,7 @@ fn unify_impl(
 
   match right.data {
     name_t rn => {
-      match ctx.lookup_alias (&(rn.name)) {
+      match ctx.lookup_alias_sym (&rn) {
         some ad => return unify_impl (ctx, state, left, &(ad.typ), assumed),
         none _ => ()
       }

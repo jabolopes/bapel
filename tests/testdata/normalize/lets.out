@@ -1,23 +1,24 @@
 module lets
 
-file "tests/testdata/in/lets.in" (base) {
-  decls {
-    /* tests/testdata/in/lets.in:3 */ type V = variant{x i64}
-    /* tests/testdata/in/lets.in:5 */ id: forall ['a] 'a -> 'a
-    /* tests/testdata/in/lets.in:7-34 */ lets: () -> ()
-  }
-  traitImpls {
-    /* tests/testdata/in/lets.in:3 */impl V {
+decls {
+  /* tests/testdata/in/lets.in:3 */ type V = variant{x i64}
+  /* tests/testdata/in/lets.in:5 */ id: forall ['a] 'a -> 'a
+  /* tests/testdata/in/lets.in:7-34 */ lets: () -> ()
+}
+
+traitImpls {
+  /* tests/testdata/in/lets.in:3 */impl V {
   fn x(val: i64) -> V {
   variant{V x = val}
 }
 }
-  }
-  functions {
-    /* tests/testdata/in/lets.in:5 */fn id['a ∗](x: 'a) -> 'a {
+}
+
+functions {
+  /* tests/testdata/in/lets.in:5 */fn id['a ∗](x: 'a) -> 'a {
   x
 }
-    /* tests/testdata/in/lets.in:7-34 */fn lets() -> () {
+  /* tests/testdata/in/lets.in:7-34 */fn lets() -> () {
   let x: i64 = 0
   let f1 = \(z: i64) -> {
     z
@@ -56,5 +57,4 @@ file "tests/testdata/in/lets.in" (base) {
   let v6t: V = variant{V x = 0}
   ()
 }
-  }
 }

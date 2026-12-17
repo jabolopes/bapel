@@ -682,8 +682,7 @@ fn typecheck_term_impl(
       Result::ok (*ctx)
     },
     var_t sym => {
-      let id = sym.name;
-      let opt_t = ctx.lookup_term (&id);
+      let opt_t = ctx.lookup_term_sym (&sym);
       match opt_t {
         some vt => {
           match term.typ {
@@ -696,7 +695,7 @@ fn typecheck_term_impl(
       }
       let err = StringBuilder::mk ctx.reg;
       err.append "variable \"";
-      err.append id;
+      err.append sym.name;
       err.append "\" is undefined";
       Result::err (err.freeze ())
     }

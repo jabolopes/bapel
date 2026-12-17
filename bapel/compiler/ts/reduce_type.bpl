@@ -21,7 +21,7 @@ pub fn reduce_whnf(ctx: &Context 'm 'r, typ: &IrType 'm) -> IrType 'm {
       }
     },
     name_t sym => {
-      match ctx.lookup_alias (&(sym.name)) {
+      match ctx.lookup_alias_sym (&sym) {
         some ad => reduce_whnf (ctx, &(ad.typ)),
         none _ => *typ
       }

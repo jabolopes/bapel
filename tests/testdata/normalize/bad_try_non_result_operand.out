@@ -69,17 +69,13 @@ importDecls {
 }
 }
 
-file "tests/testdata/in/bad_try_non_result_operand.in" (base) {
-  imports {
-    /* tests/testdata/in/bad_try_non_result_operand.in:5 */bapel.core
-  }
-  decls {
-    /* tests/testdata/in/bad_try_non_result_operand.in:8-11 */ pub f: i64 -> Result i64 i32
-  }
-  functions {
-    /* tests/testdata/in/bad_try_non_result_operand.in:8-11 */pub fn f(x: i64) -> Result i64 i32 {
+decls {
+  /* tests/testdata/in/bad_try_non_result_operand.in:8-11 */ pub f: i64 -> Result i64 i32
+}
+
+functions {
+  /* tests/testdata/in/bad_try_non_result_operand.in:8-11 */pub fn f(x: i64) -> Result i64 i32 {
   let y: i64 = (x)?
   Result::ok [i64] [i32] y
 }
-  }
 }

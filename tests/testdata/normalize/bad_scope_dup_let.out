@@ -1,14 +1,13 @@
 module bad_scope_dup_let
 
-file "tests/testdata/in/bad_scope_dup_let.in" (base) {
-  decls {
-    /* tests/testdata/in/bad_scope_dup_let.in:4-8 */ pub f: () -> i64
-  }
-  functions {
-    /* tests/testdata/in/bad_scope_dup_let.in:4-8 */pub fn f() -> i64 {
+decls {
+  /* tests/testdata/in/bad_scope_dup_let.in:4-8 */ pub f: () -> i64
+}
+
+functions {
+  /* tests/testdata/in/bad_scope_dup_let.in:4-8 */pub fn f() -> i64 {
   let x: i64 = 1
   let x: i64 = 2
   x
 }
-  }
 }

@@ -146,16 +146,12 @@ importDecls {
 }
 }
 
-file "tests/testdata/in/region_collections.in" (base) {
-  imports {
-    /* tests/testdata/in/region_collections.in:4 */bapel.core
-    /* tests/testdata/in/region_collections.in:5 */bapel.region
-  }
-  decls {
-    /* tests/testdata/in/region_collections.in:8-32 */ testRegionCollections: () -> i64
-  }
-  functions {
-    /* tests/testdata/in/region_collections.in:8-32 */fn testRegionCollections() -> i64 {
+decls {
+  /* tests/testdata/in/region_collections.in:8-32 */ testRegionCollections: () -> i64
+}
+
+functions {
+  /* tests/testdata/in/region_collections.in:8-32 */fn testRegionCollections() -> i64 {
   region r : Global {
     let v: Vec r i64 = Vec::mk [r] [i64] r
     v.push 10
@@ -180,5 +176,4 @@ file "tests/testdata/in/region_collections.in" (base) {
     + (+ (sum, slen), mv)
   }
 }
-  }
 }

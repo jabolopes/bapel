@@ -69,41 +69,38 @@ importDecls {
 }
 }
 
-file "tests/testdata/in/autoderef.in" (base) {
-  imports {
-    /* tests/testdata/in/autoderef.in:4 */bapel.core
-  }
-  decls {
-    /* tests/testdata/in/autoderef.in:7-10 */ pub type Point = struct{x: i64, y: i64}
-    /* tests/testdata/in/autoderef.in:12-14 */ pub type Outer = struct{inner: Ptr Point}
-    /* tests/testdata/in/autoderef.in:34-36 */ readChained: Ptr Outer -> i64
-    /* tests/testdata/in/autoderef.in:22-24 */ readField: Ptr Point -> i64
-    /* tests/testdata/in/autoderef.in:26-28 */ readNestedPtr: Ptr (Ptr Point) -> i64
-    /* tests/testdata/in/autoderef.in:30-32 */ readTupleElem: Ptr (i64, bool) -> i64
-  }
-  traitImpls {
-    /* tests/testdata/in/autoderef.in:16-20 */impl Point {
+decls {
+  /* tests/testdata/in/autoderef.in:7-10 */ pub type Point = struct{x: i64, y: i64}
+  /* tests/testdata/in/autoderef.in:12-14 */ pub type Outer = struct{inner: Ptr Point}
+  /* tests/testdata/in/autoderef.in:34-36 */ readChained: Ptr Outer -> i64
+  /* tests/testdata/in/autoderef.in:22-24 */ readField: Ptr Point -> i64
+  /* tests/testdata/in/autoderef.in:26-28 */ readNestedPtr: Ptr (Ptr Point) -> i64
+  /* tests/testdata/in/autoderef.in:30-32 */ readTupleElem: Ptr (i64, bool) -> i64
+}
+
+traitImpls {
+  /* tests/testdata/in/autoderef.in:16-20 */impl Point {
   fn sum(self: Ptr Point) -> i64 {
   + (self.x, self.y)
 }
 }
-  }
-  functions {
-    /* tests/testdata/in/autoderef.in:22-24 */fn readField(p: Ptr Point) -> i64 {
+}
+
+functions {
+  /* tests/testdata/in/autoderef.in:22-24 */fn readField(p: Ptr Point) -> i64 {
   + (p.x, p.y)
 }
-    /* tests/testdata/in/autoderef.in:26-28 */fn readNestedPtr(pp: Ptr (Ptr Point)) -> i64 {
+  /* tests/testdata/in/autoderef.in:26-28 */fn readNestedPtr(pp: Ptr (Ptr Point)) -> i64 {
   pp.x
 }
-    /* tests/testdata/in/autoderef.in:30-32 */fn readTupleElem(t: Ptr (i64, bool)) -> i64 {
+  /* tests/testdata/in/autoderef.in:30-32 */fn readTupleElem(t: Ptr (i64, bool)) -> i64 {
   ifelse (t.1, {
     t.0
   }, {
     0
   })
 }
-    /* tests/testdata/in/autoderef.in:34-36 */fn readChained(o: Ptr Outer) -> i64 {
+  /* tests/testdata/in/autoderef.in:34-36 */fn readChained(o: Ptr Outer) -> i64 {
   + (o.inner.x, o.inner.sum ())
 }
-  }
 }

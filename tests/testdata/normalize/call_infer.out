@@ -146,27 +146,23 @@ importDecls {
 }
 }
 
-file "tests/testdata/in/call_infer.in" (base) {
-  imports {
-    /* tests/testdata/in/call_infer.in:4 */bapel.core
-    /* tests/testdata/in/call_infer.in:5 */bapel.region
-  }
-  decls {
-    /* tests/testdata/in/call_infer.in:8-11 */ type Holder :: Region -> ∗ = fun (r) (struct{items: Vec 'r i64, opt: Optional i64})
-    /* tests/testdata/in/call_infer.in:35-51 */ pub test_collections: () -> i64
-    /* tests/testdata/in/call_infer.in:13-19 */ pub test_opt: bool -> Optional i64
-    /* tests/testdata/in/call_infer.in:21-26 */ pub test_res: bool -> Result i64 i64
-    /* tests/testdata/in/call_infer.in:28-33 */ pub test_tuple: bool -> (Optional i64, i64)
-  }
-  functions {
-    /* tests/testdata/in/call_infer.in:13-19 */pub fn test_opt(flag: bool) -> Optional i64 {
+decls {
+  /* tests/testdata/in/call_infer.in:8-11 */ type Holder :: Region -> ∗ = fun (r) (struct{items: Vec 'r i64, opt: Optional i64})
+  /* tests/testdata/in/call_infer.in:35-51 */ pub test_collections: () -> i64
+  /* tests/testdata/in/call_infer.in:13-19 */ pub test_opt: bool -> Optional i64
+  /* tests/testdata/in/call_infer.in:21-26 */ pub test_res: bool -> Result i64 i64
+  /* tests/testdata/in/call_infer.in:28-33 */ pub test_tuple: bool -> (Optional i64, i64)
+}
+
+functions {
+  /* tests/testdata/in/call_infer.in:13-19 */pub fn test_opt(flag: bool) -> Optional i64 {
   ifelse (flag, {
     Optional::some 42
   }, {
     Optional::none ()
   })
 }
-    /* tests/testdata/in/call_infer.in:21-26 */pub fn test_res(flag: bool) -> Result i64 i64 {
+  /* tests/testdata/in/call_infer.in:21-26 */pub fn test_res(flag: bool) -> Result i64 i64 {
   ifelse (flag, {
     return Result::ok 1
   }, {
@@ -174,7 +170,7 @@ file "tests/testdata/in/call_infer.in" (base) {
   })
   Result::err 2
 }
-    /* tests/testdata/in/call_infer.in:28-33 */pub fn test_tuple(flag: bool) -> (Optional i64, i64) {
+  /* tests/testdata/in/call_infer.in:28-33 */pub fn test_tuple(flag: bool) -> (Optional i64, i64) {
   ifelse (flag, {
     return (Optional::none (), 0)
   }, {
@@ -182,7 +178,7 @@ file "tests/testdata/in/call_infer.in" (base) {
   })
   (Optional::some 7, 1)
 }
-    /* tests/testdata/in/call_infer.in:35-51 */pub fn test_collections() -> i64 {
+  /* tests/testdata/in/call_infer.in:35-51 */pub fn test_collections() -> i64 {
   region r : Global {
     let v = Vec::mk r
     v.push 10
@@ -196,5 +192,4 @@ file "tests/testdata/in/call_infer.in" (base) {
     + (+ (v.size (), m.size ()), s.size ())
   }
 }
-  }
 }

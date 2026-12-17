@@ -146,16 +146,12 @@ importDecls {
 }
 }
 
-file "tests/testdata/in/let_infer.in" (base) {
-  imports {
-    /* tests/testdata/in/let_infer.in:4 */bapel.core
-    /* tests/testdata/in/let_infer.in:5 */bapel.region
-  }
-  decls {
-    /* tests/testdata/in/let_infer.in:8-25 */ pub test_let_infer: () -> i64
-  }
-  functions {
-    /* tests/testdata/in/let_infer.in:8-25 */pub fn test_let_infer() -> i64 {
+decls {
+  /* tests/testdata/in/let_infer.in:8-25 */ pub test_let_infer: () -> i64
+}
+
+functions {
+  /* tests/testdata/in/let_infer.in:8-25 */pub fn test_let_infer() -> i64 {
   let i = 0
   let x = 1.5
   let _ = x
@@ -177,5 +173,4 @@ file "tests/testdata/in/let_infer.in" (base) {
     + (+ (i, j), s.size ())
   }
 }
-  }
 }

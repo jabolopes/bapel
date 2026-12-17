@@ -99,18 +99,17 @@ pub fn infer_kind(ctx: &Context 'm 'r, typ: &IrType 'm) -> (Optional (IrKind 'm)
       (Optional::some bk, empty_s)
     },
     name_t sym => {
-      let name = sym.name;
-      match ctx.lookup_alias (&name) {
+      match ctx.lookup_alias_sym (&sym) {
         some ad => return infer_kind (ctx, &(ad.typ)),
         none _ => ()
       }
-      match ctx.lookup_const (&name) {
+      match ctx.lookup_const_sym (&sym) {
         some cd => return (Optional::some cd.kind, empty_s),
         none _ => ()
       }
       let err = StringBuilder::mk ctx.reg;
       err.append "type \"";
-      err.append name;
+      err.append sym.name;
       err.append "\" is undefined";
       (Optional::none (), err.freeze ())
     },

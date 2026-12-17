@@ -1152,10 +1152,10 @@ fn infer_var(
   ctx: &Context 'm 'r,
   state: &UnificationState 'm,
   evar: &IrType 'm,
-  id: &String 'm,
+  sym: &IrSymbol 'm,
   term: &IrTerm 'm
 ) -> Result (IrTerm 'm, Context 'm 'r) (String 'r) {
-  let opt_t = ctx.lookup_term id;
+  let opt_t = ctx.lookup_term_sym sym;
   match opt_t {
     some vt => {
       unify (ctx, state, evar, &vt);
@@ -1167,7 +1167,7 @@ fn infer_var(
   }
   let err = StringBuilder::mk ctx.reg;
   err.append "term variable \"";
-  err.append (*id);
+  err.append sym.name;
   err.append "\" is undefined";
   infer_err (err.freeze ())
 }
@@ -1224,7 +1224,7 @@ fn infer_term_impl(
     struct_t values => infer_struct (ctx, state, expect_returns, evar, &values, expect_type, pos),
     tuple_t elems => infer_tuple (ctx, state, expect_returns, evar, &elems, expect_type, pos),
     type_abs c => infer_type_abs (ctx, state, expect_returns, evar, c.param, c.body.as_raw (), term, pos),
-    var_t sym => infer_var (ctx, state, evar, &(sym.name), term)
+    var_t sym => infer_var (ctx, state, evar, &sym, term)
   }
 }
 

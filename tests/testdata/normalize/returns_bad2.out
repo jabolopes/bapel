@@ -1,11 +1,11 @@
 module returns_bad2
 
-file "tests/testdata/in/returns_bad2.in" (base) {
-  decls {
-    /* tests/testdata/in/returns_bad2.in:4-16 */ return2: () -> ()
-  }
-  functions {
-    /* tests/testdata/in/returns_bad2.in:4-16 */fn return2() -> () {
+decls {
+  /* tests/testdata/in/returns_bad2.in:4-16 */ return2: () -> ()
+}
+
+functions {
+  /* tests/testdata/in/returns_bad2.in:4-16 */fn return2() -> () {
   let f: i8 -> i8 = \(x: i8) -> {
     let y: i32 = 0
     ifelse (> (x, 0), {
@@ -17,5 +17,4 @@ file "tests/testdata/in/returns_bad2.in" (base) {
   }
   ()
 }
-  }
 }

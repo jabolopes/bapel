@@ -146,30 +146,27 @@ importDecls {
 }
 }
 
-file "tests/testdata/in/region_lattice.in" (base) {
-  imports {
-    /* tests/testdata/in/region_lattice.in:4 */bapel.region
-  }
-  decls {
-    /* tests/testdata/in/region_lattice.in:7-9 */ pub type Node = struct{val: i64}
-    /* tests/testdata/in/region_lattice.in:15-17 */ acceptAny: forall ['r] RegionPtr 'r Node -> ()
-    /* tests/testdata/in/region_lattice.in:11-13 */ acceptGlobal: RegionPtr Global Node -> ()
-    /* tests/testdata/in/region_lattice.in:68-70 */ acceptSlice: forall ['r] Slice 'r i64 -> i64
-    /* tests/testdata/in/region_lattice.in:72-74 */ acceptStr: forall ['r] String 'r -> i64
-    /* tests/testdata/in/region_lattice.in:19-37 */ testCovariantPtr: (RegionPtr Static Node, RegionPtr Global Node, RegionMutPtr Global Node) -> ()
-    /* tests/testdata/in/region_lattice.in:76-93 */ testCovariantSliceAndString: (bool, Slice Global i64, String Global) -> i64
-    /* tests/testdata/in/region_lattice.in:39-43 */ testNonEscapingReturn: RegionPtr Global Node -> RegionPtr Global Node
-    /* tests/testdata/in/region_lattice.in:55-66 */ testRegionJoin: (bool, RegionPtr Static Node, RegionPtr Global Node, RegionMutPtr Global Node) -> ()
-    /* tests/testdata/in/region_lattice.in:45-53 */ testRegionPtrOps: forall ['r] (RegionPtr 'r Node, RegionMutPtr 'r Node) -> i64
-  }
-  functions {
-    /* tests/testdata/in/region_lattice.in:11-13 */fn acceptGlobal(p: RegionPtr Global Node) -> () {
+decls {
+  /* tests/testdata/in/region_lattice.in:7-9 */ pub type Node = struct{val: i64}
+  /* tests/testdata/in/region_lattice.in:15-17 */ acceptAny: forall ['r] RegionPtr 'r Node -> ()
+  /* tests/testdata/in/region_lattice.in:11-13 */ acceptGlobal: RegionPtr Global Node -> ()
+  /* tests/testdata/in/region_lattice.in:68-70 */ acceptSlice: forall ['r] Slice 'r i64 -> i64
+  /* tests/testdata/in/region_lattice.in:72-74 */ acceptStr: forall ['r] String 'r -> i64
+  /* tests/testdata/in/region_lattice.in:19-37 */ testCovariantPtr: (RegionPtr Static Node, RegionPtr Global Node, RegionMutPtr Global Node) -> ()
+  /* tests/testdata/in/region_lattice.in:76-93 */ testCovariantSliceAndString: (bool, Slice Global i64, String Global) -> i64
+  /* tests/testdata/in/region_lattice.in:39-43 */ testNonEscapingReturn: RegionPtr Global Node -> RegionPtr Global Node
+  /* tests/testdata/in/region_lattice.in:55-66 */ testRegionJoin: (bool, RegionPtr Static Node, RegionPtr Global Node, RegionMutPtr Global Node) -> ()
+  /* tests/testdata/in/region_lattice.in:45-53 */ testRegionPtrOps: forall ['r] (RegionPtr 'r Node, RegionMutPtr 'r Node) -> i64
+}
+
+functions {
+  /* tests/testdata/in/region_lattice.in:11-13 */fn acceptGlobal(p: RegionPtr Global Node) -> () {
   ()
 }
-    /* tests/testdata/in/region_lattice.in:15-17 */fn acceptAny['r Region](p: RegionPtr 'r Node) -> () {
+  /* tests/testdata/in/region_lattice.in:15-17 */fn acceptAny['r Region](p: RegionPtr 'r Node) -> () {
   ()
 }
-    /* tests/testdata/in/region_lattice.in:19-37 */fn testCovariantPtr(sp: RegionPtr Static Node, gp: RegionPtr Global Node, gmp: RegionMutPtr Global Node) -> () {
+  /* tests/testdata/in/region_lattice.in:19-37 */fn testCovariantPtr(sp: RegionPtr Static Node, gp: RegionPtr Global Node, gmp: RegionMutPtr Global Node) -> () {
   acceptGlobal sp
   acceptGlobal gmp
   region rpc : Global {
@@ -185,12 +182,12 @@ file "tests/testdata/in/region_lattice.in" (base) {
     }
   }
 }
-    /* tests/testdata/in/region_lattice.in:39-43 */fn testNonEscapingReturn(gp: RegionPtr Global Node) -> RegionPtr Global Node {
+  /* tests/testdata/in/region_lattice.in:39-43 */fn testNonEscapingReturn(gp: RegionPtr Global Node) -> RegionPtr Global Node {
   region rpc : Global {
     gp
   }
 }
-    /* tests/testdata/in/region_lattice.in:45-53 */fn testRegionPtrOps['r Region](rp: RegionPtr 'r Node, rmp: RegionMutPtr 'r Node) -> i64 {
+  /* tests/testdata/in/region_lattice.in:45-53 */fn testRegionPtrOps['r Region](rp: RegionPtr 'r Node, rmp: RegionMutPtr 'r Node) -> i64 {
   ifelse (! (rp.is_set ()), {
     return 0
   }, {
@@ -203,7 +200,7 @@ file "tests/testdata/in/region_lattice.in" (base) {
   })
   rp.val
 }
-    /* tests/testdata/in/region_lattice.in:55-66 */fn testRegionJoin(cond: bool, sp: RegionPtr Static Node, gp: RegionPtr Global Node, gmp: RegionMutPtr Global Node) -> () {
+  /* tests/testdata/in/region_lattice.in:55-66 */fn testRegionJoin(cond: bool, sp: RegionPtr Static Node, gp: RegionPtr Global Node, gmp: RegionMutPtr Global Node) -> () {
   region rpc : Global {
     let p_rpc: RegionMutPtr rpc Node = rpc.alloc struct{val = 7}
     let j1: RegionPtr rpc Node = ifelse (cond, {
@@ -227,13 +224,13 @@ file "tests/testdata/in/region_lattice.in" (base) {
     ()
   }
 }
-    /* tests/testdata/in/region_lattice.in:68-70 */fn acceptSlice['r Region](s: Slice 'r i64) -> i64 {
+  /* tests/testdata/in/region_lattice.in:68-70 */fn acceptSlice['r Region](s: Slice 'r i64) -> i64 {
   s.size ()
 }
-    /* tests/testdata/in/region_lattice.in:72-74 */fn acceptStr['r Region](s: String 'r) -> i64 {
+  /* tests/testdata/in/region_lattice.in:72-74 */fn acceptStr['r Region](s: String 'r) -> i64 {
   s.size ()
 }
-    /* tests/testdata/in/region_lattice.in:76-93 */fn testCovariantSliceAndString(cond: bool, gs: Slice Global i64, gstr: String Global) -> i64 {
+  /* tests/testdata/in/region_lattice.in:76-93 */fn testCovariantSliceAndString(cond: bool, gs: Slice Global i64, gstr: String Global) -> i64 {
   region rpc : Global {
     let v: Vec rpc i64 = Vec::mk [rpc] [i64] rpc
     v.push 42
@@ -255,5 +252,4 @@ file "tests/testdata/in/region_lattice.in" (base) {
     + (+ (+ (+ (acceptSlice [rpc] s1, acceptSlice [rpc] s2), acceptSlice [rpc] js), acceptStr [rpc] rs1), acceptStr [rpc] jstr)
   }
 }
-  }
 }

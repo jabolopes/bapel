@@ -146,18 +146,14 @@ importDecls {
 }
 }
 
-file "tests/testdata/in/region_global.in" (base) {
-  imports {
-    /* tests/testdata/in/region_global.in:4 */bapel.core
-    /* tests/testdata/in/region_global.in:5 */bapel.region
-  }
-  decls {
-    /* tests/testdata/in/region_global.in:8-10 */ pub type Node = struct{val: i64}
-    /* tests/testdata/in/region_global.in:12-24 */ testGlobalAlloc: () -> i64
-    /* tests/testdata/in/region_global.in:26-29 */ testUnsetAndOom: () -> bool
-  }
-  functions {
-    /* tests/testdata/in/region_global.in:12-24 */fn testGlobalAlloc() -> i64 {
+decls {
+  /* tests/testdata/in/region_global.in:8-10 */ pub type Node = struct{val: i64}
+  /* tests/testdata/in/region_global.in:12-24 */ testGlobalAlloc: () -> i64
+  /* tests/testdata/in/region_global.in:26-29 */ testUnsetAndOom: () -> bool
+}
+
+functions {
+  /* tests/testdata/in/region_global.in:12-24 */fn testGlobalAlloc() -> i64 {
   let p: GlobalMutPtr Node = Global::alloc struct{val = 42}
   ifelse (! (p.is_set ()), {
     return 0
@@ -174,9 +170,8 @@ file "tests/testdata/in/region_global.in" (base) {
   })
   0
 }
-    /* tests/testdata/in/region_global.in:26-29 */fn testUnsetAndOom() -> bool {
+  /* tests/testdata/in/region_global.in:26-29 */fn testUnsetAndOom() -> bool {
   let u: GlobalPtr i64 = GlobalPtr::unset ()
   && (! (u.is_set ()), ! (Global::is_oom ()))
 }
-  }
 }

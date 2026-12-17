@@ -146,20 +146,15 @@ importDecls {
 }
 }
 
-file "tests/testdata/in/bad_let_infer.in" (base) {
-  imports {
-    /* tests/testdata/in/bad_let_infer.in:5 */bapel.core
-    /* tests/testdata/in/bad_let_infer.in:6 */bapel.region
-  }
-  decls {
-    /* tests/testdata/in/bad_let_infer.in:9-14 */ pub test_unconstrained: () -> ()
-  }
-  functions {
-    /* tests/testdata/in/bad_let_infer.in:9-14 */pub fn test_unconstrained() -> () {
+decls {
+  /* tests/testdata/in/bad_let_infer.in:9-14 */ pub test_unconstrained: () -> ()
+}
+
+functions {
+  /* tests/testdata/in/bad_let_infer.in:9-14 */pub fn test_unconstrained() -> () {
   region r : Global {
     let v = Vec::mk r
     ()
   }
 }
-  }
 }

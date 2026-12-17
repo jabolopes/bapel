@@ -1,12 +1,12 @@
 module bad_pattern_match_unreachable
 
-file "tests/testdata/in/bad_pattern_match_unreachable.in" (base) {
-  decls {
-    /* tests/testdata/in/bad_pattern_match_unreachable.in:4-7 */ type Color = variant{red (), green ()}
-    /* tests/testdata/in/bad_pattern_match_unreachable.in:9-14 */ bad: Color -> i64
-  }
-  traitImpls {
-    /* tests/testdata/in/bad_pattern_match_unreachable.in:4-7 */impl Color {
+decls {
+  /* tests/testdata/in/bad_pattern_match_unreachable.in:4-7 */ type Color = variant{red (), green ()}
+  /* tests/testdata/in/bad_pattern_match_unreachable.in:9-14 */ bad: Color -> i64
+}
+
+traitImpls {
+  /* tests/testdata/in/bad_pattern_match_unreachable.in:4-7 */impl Color {
   fn red() -> Color {
   variant{Color red = ()}
 }
@@ -14,12 +14,12 @@ file "tests/testdata/in/bad_pattern_match_unreachable.in" (base) {
   variant{Color green = ()}
 }
 }
-  }
-  functions {
-    /* tests/testdata/in/bad_pattern_match_unreachable.in:9-14 */fn bad(c: Color) -> i64 {
+}
+
+functions {
+  /* tests/testdata/in/bad_pattern_match_unreachable.in:9-14 */fn bad(c: Color) -> i64 {
   case c {
       _ -> 0
       red u -> 1}
 }
-  }
 }

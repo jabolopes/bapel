@@ -2,6 +2,7 @@ implements bapel.compiler.ir
 
 imports {
   bapel.core
+  bapel.region
 }
 
 pub type IrSymbol ['m: Region] = struct {

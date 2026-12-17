@@ -102,6 +102,17 @@ pub type ContextNode ['m: Region, 'r: Region] = struct {
   next: 'r.Ptr (ContextNode 'm 'r)
 }
 
+pub fn qualified_key ['m: Region](mod_reg: RegionHandle 'm, module_id: String 'm, name: String 'm) -> String 'm {
+  if module_id.empty () {
+    return name;
+  }
+  let sb = StringBuilder::mk mod_reg;
+  sb.append module_id;
+  sb.append "@";
+  sb.append name;
+  sb.freeze ()
+}
+
 pub type Context ['m: Region, 'r: Region] = struct {
   mod_reg: RegionHandle 'm,
   reg: RegionHandle 'r,
@@ -293,6 +304,18 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
     Optional::none ()
   }
 
+  fn lookup_alias_sym(self: &Self, sym: &IrSymbol 'm) -> Optional (AliasBindData 'm) {
+    let k = qualified_key (self.mod_reg, sym.module_id, sym.name);
+    self.lookup_alias (&k)
+  }
+
+  fn contains_alias_sym(self: &Self, sym: &IrSymbol 'm) -> bool {
+    match self.lookup_alias_sym sym {
+      some _ => true,
+      none _ => false
+    }
+  }
+
   fn lookup_const(self: &Self, name: &String 'm) -> Optional (ConstBindData 'm) {
     match self.lookup_region_parent name {
       some _ => {
@@ -322,6 +345,25 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
   fn contains_trait(self: &Self, name: &String 'm) -> bool {
     let m = self.traits;
     m.contains name
+  }
+
+  fn lookup_const_sym(self: &Self, sym: &IrSymbol 'm) -> Optional (ConstBindData 'm) {
+    let k = qualified_key (self.mod_reg, sym.module_id, sym.name);
+    self.lookup_const (&k)
+  }
+
+  fn contains_const_sym(self: &Self, sym: &IrSymbol 'm) -> bool {
+    match self.lookup_const_sym sym {
+      some _ => true,
+      none _ => false
+    }
+  }
+
+  fn contains_trait_sym(self: &Self, sym: &IrSymbol 'm) -> bool {
+    let k = qualified_key (self.mod_reg, sym.module_id, sym.name);
+    if self.contains_trait (&k) { return true; }
+    if !(sym.module_id.empty ()) && sym.module_id != "__unresolved" { return self.contains_trait (&(sym.name)); }
+    false
   }
 
   fn lookup_type_param(self: &Self, tvar: &String 'm) -> Optional (TypeParamBindData 'm) {
@@ -405,6 +447,14 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
       cur <- cur.next;
     }
     found
+  }
+
+  fn lookup_term_sym(self: &Self, sym: &IrSymbol 'm) -> Optional (IrType 'm) {
+    let k = qualified_key (self.mod_reg, sym.module_id, sym.name);
+    match self.lookup_term (&k) {
+      some v => Optional::some v,
+      none _ => if !(sym.module_id.empty ()) && sym.module_id != "__unresolved" { self.lookup_term (&(sym.name)) } else { Optional::none () }
+    }
   }
 
   fn lookup_scope_level(self: &Self) -> i64 {
@@ -715,9 +765,29 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
 
   fn add_symbol(self: &Self, d: &IrDecl 'm) -> (Optional (String 'r), Context 'm 'r) {
     match d.data {
-      term_decl td => (Optional::none (), self.add_bind_unchecked (Binding::new_term_decl (td.id, td.typ))),
-      alias_decl ad => (Optional::none (), self.add_bind_unchecked (Binding::new_alias (ad.id, ad.typ))),
-      name_decl nd => (Optional::none (), self.add_bind_unchecked (Binding::new_const (nd.id, nd.kind))),
+      term_decl td => {
+        let c = self.add_bind_unchecked (Binding::new_term_decl (td.id, td.typ));
+        if !(d.module_id.empty ()) {
+          c <- c.add_bind_unchecked (Binding::new_term_decl (qualified_key (self.mod_reg, d.module_id, td.id), td.typ));
+        }
+        (Optional::none (), c)
+      },
+      alias_decl ad => {
+        let c = self.add_bind_unchecked (Binding::new_alias (ad.id, ad.typ));
+        if !(d.module_id.empty ()) {
+          let m = c.aliases;
+          m.insert (qualified_key (self.mod_reg, d.module_id, ad.id), struct { name = ad.id, typ = ad.typ });
+          ()
+        }
+        (Optional::none (), c)
+      },
+      name_decl nd => {
+        let c = self.add_bind_unchecked (Binding::new_const (nd.id, nd.kind));
+        if !(d.module_id.empty ()) {
+          c <- c.add_bind_unchecked (Binding::new_const (qualified_key (self.mod_reg, d.module_id, nd.id), nd.kind));
+        }
+        (Optional::none (), c)
+      },
       trait_decl td => {
         let c = self.add_bind_unchecked (Binding::new_trait (td.id, td.type_params, td.methods));
         let mn = td.methods.size ();

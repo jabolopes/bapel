@@ -74,13 +74,12 @@ fn is_wellformed_type_res(ctx: &Context 'm 'r, t: &IrType 'm) -> Result () (Stri
       is_wellformed_type_res (&new_ctx, &body)
     },
     name_t sym => {
-      let name = sym.name;
-      if ctx.contains_alias (&name) || ctx.contains_const (&name) || ctx.contains_trait (&name) {
+      if ctx.contains_alias_sym (&sym) || ctx.contains_const_sym (&sym) || ctx.contains_trait_sym (&sym) {
         return Result::ok ();
       }
       let err = StringBuilder::mk ctx.reg;
       err.append "type \"";
-      err.append name;
+      err.append sym.name;
       err.append "\" is undefined";
       Result::err (err.freeze ())
     },
