@@ -23,15 +23,15 @@ class ModuleFinder {
  public:
   ModuleFinder()
       : arena_(std::make_shared<bapel::ArenaRegion>()),
-        inner_(::inherents::CompModuleFinder::empty(&arena_->region)) {}
+        inner_(::modules::bapel_compiler_comp::inherents::CompModuleFinder::empty(&arena_->region)) {}
   ModuleFinder(std::map<std::string, std::string> by_name, std::map<std::string, std::string> by_prefix)
       : arena_(std::make_shared<bapel::ArenaRegion>()),
-        inner_(::inherents::CompModuleFinder::empty(&arena_->region)) {
+        inner_(::modules::bapel_compiler_comp::inherents::CompModuleFinder::empty(&arena_->region)) {
     for (const auto& [k, v] : by_name) {
-      ::inherents::CompModuleFinder::add_module(&inner_, ::String(k), ::String(v));
+      ::modules::bapel_compiler_comp::inherents::CompModuleFinder::add_module(&inner_, ::String(k), ::String(v));
     }
     for (const auto& [k, v] : by_prefix) {
-      ::inherents::CompModuleFinder::add_prefix(&inner_, ::String(k), ::String(v));
+      ::modules::bapel_compiler_comp::inherents::CompModuleFinder::add_prefix(&inner_, ::String(k), ::String(v));
     }
   }
   const CompModuleFinder& inner() const { return inner_; }
@@ -45,11 +45,11 @@ class Querier {
  public:
   Querier()
       : session_arena_(std::make_shared<bapel::ArenaRegion>()),
-        inner_(::inherents::CompQuerier::mk(&session_arena_->region, finder_.inner())) {}
+        inner_(::modules::bapel_compiler_comp::inherents::CompQuerier::mk(&session_arena_->region, finder_.inner())) {}
   explicit Querier(ModuleFinder finder)
       : finder_(std::move(finder)),
         session_arena_(std::make_shared<bapel::ArenaRegion>()),
-        inner_(::inherents::CompQuerier::mk(&session_arena_->region, finder_.inner())) {}
+        inner_(::modules::bapel_compiler_comp::inherents::CompQuerier::mk(&session_arena_->region, finder_.inner())) {}
 
   bapel::Region* session_region() const { return &session_arena_->region; }
   CompQuerier* comp_querier() const { return &inner_; }
@@ -87,7 +87,7 @@ inline bool typecheck_module_from_file(const Querier& querier, TypecheckOptions 
       options.skip_undefined_term_checks,
   };
   auto res = comp_typecheck_module_from_file(querier.comp_querier(), bpl_opts, std::string_view(base_filename));
-  if (::inherents::Result<IrTypedModule, bapel::RegionString>::is_err(&res)) {
+  if (::modules::bapel_core::inherents::Result<IrTypedModule, bapel::RegionString>::is_err(&res)) {
     err = std::string(std::get<1>(res).view());
     return false;
   }
@@ -98,7 +98,7 @@ inline bool typecheck_module_from_file(const Querier& querier, TypecheckOptions 
 inline bool normalize_module(const Querier& querier, const std::string& base_filename, IrModule& out_module, std::string& err) {
   bapel::RegionScope session_scope(querier.session_region());
   auto res = comp_normalize_module(querier.comp_querier(), std::string_view(base_filename));
-  if (::inherents::Result<IrModule, bapel::RegionString>::is_err(&res)) {
+  if (::modules::bapel_core::inherents::Result<IrModule, bapel::RegionString>::is_err(&res)) {
     err = std::string(std::get<1>(res).view());
     return false;
   }

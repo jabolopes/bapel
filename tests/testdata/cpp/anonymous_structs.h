@@ -66,7 +66,3 @@ struct Expr {
   }
 };
 }  // namespace modules::anonymous_structs::inherents
-namespace modules::anonymous_structs::inherents {}
-namespace inherents {
-using namespace ::modules::anonymous_structs::inherents;
-}

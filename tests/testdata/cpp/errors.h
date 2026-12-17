@@ -83,7 +83,3 @@ struct MyError {
   }
 };
 }  // namespace modules::errors::inherents
-namespace modules::errors::inherents {}
-namespace inherents {
-using namespace ::modules::errors::inherents;
-}

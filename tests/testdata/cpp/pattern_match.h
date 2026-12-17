@@ -44,7 +44,3 @@ struct Color {
   }
 };
 }  // namespace modules::pattern_match::inherents
-namespace modules::pattern_match::inherents {}
-namespace inherents {
-using namespace ::modules::pattern_match::inherents;
-}

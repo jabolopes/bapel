@@ -73,7 +73,3 @@ struct MyOption {
   }
 };
 }  // namespace modules::variant_constructors::inherents
-namespace modules::variant_constructors::inherents {}
-namespace inherents {
-using namespace ::modules::variant_constructors::inherents;
-}

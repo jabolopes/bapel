@@ -19,8 +19,3 @@ struct Node {
   int64_t val;
 };
 }  // namespace modules::region_global
-
-namespace modules::region_global::inherents {}
-namespace inherents {
-using namespace ::modules::region_global::inherents;
-}

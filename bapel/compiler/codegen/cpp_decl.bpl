@@ -918,14 +918,6 @@ fn print_module_content ['m: Region](p: &CppPrinter 'm) -> () {
     print_trait_impl (p, &impl_item);
     ti <- ti + 1;
   }
-  if is_mode_public (&m) {
-    let mns = mod_cpp_ns (p.mod_reg, mod_ref.module_id.name);
-    p.write "\nnamespace modules::";
-    p.write mns;
-    p.write "::inherents {}\nnamespace inherents { using namespace ::modules::";
-    p.write mns;
-    p.write "::inherents; }\n";
-  }
   ()
 }
 

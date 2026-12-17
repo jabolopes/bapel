@@ -23,11 +23,11 @@ inline Result<ParsedFile, bapel::RegionString> parse_file(
     std::string msg = res.error().empty()
                           ? ("failed to parse source file: " + std::string(filepath))
                           : res.error();
-    return ::inherents::Result<ParsedFile, bapel::RegionString>::err(
+    return ::modules::bapel_core::inherents::Result<ParsedFile, bapel::RegionString>::err(
         reg->copy_string(msg));
   }
   ParsedFile pf = ast_desugar_source_file(reg, ::inherents::Ptr<AstSourceFile>::mk(res.value));
-  return ::inherents::Result<ParsedFile, bapel::RegionString>::ok(std::move(pf));
+  return ::modules::bapel_core::inherents::Result<ParsedFile, bapel::RegionString>::ok(std::move(pf));
 }
 
 // @bpl: pub parser_ffi::parse_decl: forall ['m: Region, 's: Region, 'f: Region] (RegionHandle 'm, String 's, String 'f) -> Result (IrDecl 'm) (String 'm)
@@ -36,10 +36,10 @@ inline Result<IrDecl, bapel::RegionString> parse_decl(
   auto res = parser::parse_decl(std::string(decl_text), std::string(filename), reg);
   if (!res.ok) {
     std::string msg = res.error().empty() ? "failed to parse decl" : res.error();
-    return ::inherents::Result<IrDecl, bapel::RegionString>::err(
+    return ::modules::bapel_core::inherents::Result<IrDecl, bapel::RegionString>::err(
         reg->copy_string(msg));
   }
-  return ::inherents::Result<IrDecl, bapel::RegionString>::ok(
+  return ::modules::bapel_core::inherents::Result<IrDecl, bapel::RegionString>::ok(
       std::move(res.value));
 }
 

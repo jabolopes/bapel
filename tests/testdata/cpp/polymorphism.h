@@ -12,8 +12,3 @@
 
 #include "bapel/core.h"
 #include "bapel/core_variant.h"
-
-namespace modules::polymorphism::inherents {}
-namespace inherents {
-using namespace ::modules::polymorphism::inherents;
-}

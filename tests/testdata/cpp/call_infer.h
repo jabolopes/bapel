@@ -27,8 +27,3 @@ std::tuple<::modules::bapel_core::Optional<int64_t>, int64_t> test_tuple(
 namespace modules::call_infer {
 int64_t test_collections();
 }
-
-namespace modules::call_infer::inherents {}
-namespace inherents {
-using namespace ::modules::call_infer::inherents;
-}

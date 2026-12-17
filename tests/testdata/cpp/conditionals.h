@@ -11,8 +11,3 @@
 #include <vector>
 
 #include "bapel/core_variant.h"
-
-namespace modules::conditionals::inherents {}
-namespace inherents {
-using namespace ::modules::conditionals::inherents;
-}

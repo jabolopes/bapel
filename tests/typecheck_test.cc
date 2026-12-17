@@ -47,7 +47,7 @@ TEST(TypecheckTest, GoldenFiles) {
       }
 
       bapel::ArenaRegion tmp_reg;
-      std::string got = ok ? std::string(::inherents::IrTypedModule::to_bpl_string(&mod, &tmp_reg.region, true).view()) : (err + "\n");
+      std::string got = ok ? std::string(::modules::bapel_compiler_ir::inherents::IrTypedModule::to_bpl_string(&mod, &tmp_reg.region, true).view()) : (err + "\n");
 
       std::string diff_str;
       if (!tests::diff_out_regen(got, wantFile, diff_str)) {
@@ -172,7 +172,7 @@ TEST(TypecheckTest, MultiFileModule) {
     bool ok = comp::typecheck_module_from_file(local_querier, options, imp_mod, mod, err);
     ASSERT_TRUE(ok);
     bapel::ArenaRegion tmp_reg;
-    std::string printed = std::string(::inherents::IrTypedModule::to_bpl_string(&mod, &tmp_reg.region, false).view());
+    std::string printed = std::string(::modules::bapel_compiler_ir::inherents::IrTypedModule::to_bpl_string(&mod, &tmp_reg.region, false).view());
     ASSERT_TRUE(printed.find("impl PubT") != std::string::npos);
     ASSERT_TRUE(printed.find("PrivT") == std::string::npos);
   }

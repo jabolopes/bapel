@@ -119,7 +119,3 @@ struct Expr {
   }
 };
 }  // namespace modules::recursive_types::inherents
-namespace modules::recursive_types::inherents {}
-namespace inherents {
-using namespace ::modules::recursive_types::inherents;
-}

@@ -16,8 +16,3 @@
 namespace modules::traits_temporaries::inherents {
 using ::inherents::Ptr;
 }
-
-namespace modules::traits_temporaries::inherents {}
-namespace inherents {
-using namespace ::modules::traits_temporaries::inherents;
-}

@@ -205,7 +205,3 @@ struct IntList {
   }
 };
 }  // namespace modules::traits::inherents
-namespace modules::traits::inherents {}
-namespace inherents {
-using namespace ::modules::traits::inherents;
-}

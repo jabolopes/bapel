@@ -46,7 +46,7 @@ TEST(StlcTest, InferTerm) {
       }
 
       bapel::ArenaRegion tmp_reg;
-      std::string got = ok ? std::string(::inherents::IrTypedModule::to_bpl_string(&mod, &tmp_reg.region, true).view()) : (err + "\n");
+      std::string got = ok ? std::string(::modules::bapel_compiler_ir::inherents::IrTypedModule::to_bpl_string(&mod, &tmp_reg.region, true).view()) : (err + "\n");
 
       std::string diff_str;
       if (!tests::diff_out_regen(got, wantFile, diff_str)) {

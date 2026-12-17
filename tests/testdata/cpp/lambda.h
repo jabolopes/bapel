@@ -18,8 +18,3 @@ int8_t lambda2();
 namespace modules::lambda {
 int8_t lambda3();
 }
-
-namespace modules::lambda::inherents {}
-namespace inherents {
-using namespace ::modules::lambda::inherents;
-}

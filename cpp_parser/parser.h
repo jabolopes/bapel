@@ -59,7 +59,7 @@ inline ParseResult<AstSourceFile> parse_source_file(
   AstSourceFile sf = tree->accept(&builder).as<AstSourceFile>();
   sf.filename = Filename{reg->copy_string(filename), Pos{}};
 
-  auto val_err = ::inherents::AstSourceFile::validate(::inherents::Ptr<AstSourceFile>::mk(sf), reg);
+  auto val_err = ::modules::bapel_compiler_ast::inherents::AstSourceFile::validate(::inherents::Ptr<AstSourceFile>::mk(sf), reg);
   if (val_err.index() == 1) {
     result.ok = false;
     result.errors.push_back(std::string(std::get<1>(val_err).view()));
@@ -191,7 +191,7 @@ inline std::tuple<int64_t, std::string> run_impl(const std::vector<std::string>&
     }
     auto& sf = res.value;
     bapel::ArenaRegion tmp_reg;
-    out << ::inherents::AstSourceFile::to_string(::inherents::Ptr<::modules::bapel_compiler_ast::AstSourceFile>::mk(sf), &tmp_reg.region, with_pos).view() << "\n";
+    out << ::modules::bapel_compiler_ast::inherents::AstSourceFile::to_string(::inherents::Ptr<::modules::bapel_compiler_ast::AstSourceFile>::mk(sf), &tmp_reg.region, with_pos).view() << "\n";
     return {0, out.str()};
   } else if (symbol == "Decl") {
     auto res = parser::parse_decl(input_code, filename);
@@ -203,7 +203,7 @@ inline std::tuple<int64_t, std::string> run_impl(const std::vector<std::string>&
       return {1, err_out};
     }
     bapel::ArenaRegion tmp_reg;
-    out << ::inherents::IrDecl::to_bpl_string(const_cast<::modules::bapel_compiler_ir::IrDecl*>(&res.value), &tmp_reg.region, false).view() << "\n";
+    out << ::modules::bapel_compiler_ir::inherents::IrDecl::to_bpl_string(const_cast<::modules::bapel_compiler_ir::IrDecl*>(&res.value), &tmp_reg.region, false).view() << "\n";
     return {0, out.str()};
   }
 

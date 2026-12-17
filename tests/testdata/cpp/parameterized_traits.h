@@ -24,7 +24,3 @@ namespace modules::parameterized_traits::traits {
 template <typename Self, typename elem>
 struct Indexable;
 }
-namespace modules::parameterized_traits::inherents {}
-namespace inherents {
-using namespace ::modules::parameterized_traits::inherents;
-}

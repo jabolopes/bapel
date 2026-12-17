@@ -38,7 +38,3 @@ struct Point {
   }
 };
 }  // namespace modules::autoderef::inherents
-namespace modules::autoderef::inherents {}
-namespace inherents {
-using namespace ::modules::autoderef::inherents;
-}
