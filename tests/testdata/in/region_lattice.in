@@ -1,6 +1,7 @@
 module region_lattice
 
 imports {
+  bapel.core
   bapel.region
 }
 

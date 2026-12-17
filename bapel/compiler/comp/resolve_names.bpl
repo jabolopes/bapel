@@ -705,22 +705,6 @@ fn comp_resolve_names ['m: Region](
       fi <- fi + 1;
     }
 
-    let deps_by_mod = Map::mk [tmp, String tmp, Vec tmp (ModuleID 'm)] tmp;
-    let nmi = mod.mod_imports.size ();
-    let mii = 0;
-    for mii < nmi {
-      let mi = mod.mod_imports.get mii;
-      let dv = Vec::mk tmp;
-      let ndep = mi.deps.size ();
-      let dpi = 0;
-      for dpi < ndep {
-        dv.push (mi.deps.get dpi);
-        dpi <- dpi + 1;
-      }
-      deps_by_mod.insert (String::from_view (tmp, mi.module_id.name), dv);
-      mii <- mii + 1;
-    }
-
     let decls_by_mod = Map::mk [tmp, String tmp, Vec tmp (IrDecl 'm)] tmp;
     let nid = mod.import_decls.size ();
     let idi = 0;
@@ -764,24 +748,11 @@ fn comp_resolve_names ['m: Region](
       } else {
         let imp_types = Map::mk [tmp, String tmp, String 'm] tmp;
         let imp_terms = Map::mk [tmp, String tmp, String 'm] tmp;
-        let visited = Set::mk [tmp, String tmp] tmp;
-        let queue = Vec::mk tmp;
         let nfi = f.file_imports.size ();
         let fii = 0;
         for fii < nfi {
           let imp = f.file_imports.get fii;
-          let k = String::from_view (tmp, imp.module_id.name);
-          if !(visited.contains (&k)) {
-            visited.insert k;
-            queue.push k;
-            ()
-          }
-          fii <- fii + 1;
-        }
-        let qi = 0;
-        for qi < queue.size () {
-          let mname = queue.get qi;
-          qi <- qi + 1;
+          let mname = String::from_view (tmp, imp.module_id.name);
           match decls_by_mod.get (&mname) {
             some md => {
               let mdn = md.size ();
@@ -794,23 +765,7 @@ fn comp_resolve_names ['m: Region](
             },
             none _ => ()
           }
-          match deps_by_mod.get (&mname) {
-            some deps => {
-              let dn = deps.size ();
-              let di = 0;
-              for di < dn {
-                let dep = deps.get di;
-                let dk = String::from_view (tmp, dep.name);
-                if !(visited.contains (&dk)) {
-                  visited.insert dk;
-                  queue.push dk;
-                  ()
-                }
-                di <- di + 1;
-              }
-            },
-            none _ => ()
-          }
+          fii <- fii + 1;
         }
 
         let env: ResolveEnv 'm tmp = struct {
