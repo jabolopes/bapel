@@ -6,7 +6,7 @@ impls {
   "core_math.h"
   "core_pointer.h"
   "core_variant.h"
-  "stl_optional.h"
+  "core_optional.h"
 }
 
 pub type Optional ['a]

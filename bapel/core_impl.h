@@ -2,7 +2,7 @@
 
 #include <cassert>
 #include <charconv>
-#include "bapel/stl_optional.h"
+#include "bapel/core_optional.h"
 #include <cerrno>
 #include <cstdint>
 #include <ctime>

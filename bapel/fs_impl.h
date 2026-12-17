@@ -5,7 +5,7 @@
 #include <sstream>
 #include <string>
 #include <string_view>
-#include "bapel/stl_optional.h"
+#include "bapel/core_optional.h"
 
 // @bpl: pub fs::exists: forall ['p: Region] String 'p -> bool
 // @bpl: pub fs::create_directories: forall ['p: Region] String 'p -> bool
