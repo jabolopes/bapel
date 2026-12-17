@@ -152,3 +152,26 @@ int64_t testInfiniteLoop(int64_t n) {
   };
   return ::inherents::Result<int64_t, int64_t>::ok(i);
 }
+
+int64_t testBreakInMatch(::Optional<int64_t> opt) {
+  int64_t sum = static_cast<int64_t>(0);
+  while (true) {
+    {
+      const auto& __v_1 = opt;
+      if (__v_1.index() == 1) {
+        auto v = std::get<1>(__v_1);
+        {
+          sum = (sum) + (v);
+          break;
+          ;
+        };
+      } else if (__v_1.index() == 0) {
+        {
+          break;
+          ;
+        };
+      }
+    };
+  };
+  return sum;
+}

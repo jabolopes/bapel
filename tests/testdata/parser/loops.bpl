@@ -108,3 +108,19 @@ in "tests/testdata/in/loops.in" in lines 72-78 fn testTryInForCondition() -> Res
 }
   Result::ok i
 }
+
+in "tests/testdata/in/loops.in" in lines 80-92 fn testBreakInMatch(opt: Optional i64) -> i64 {
+  let sum: i64 = 0
+  for {
+  case opt {
+    some v -> {
+  sum <- + (sum, v)
+  break
+}
+    none _ -> {
+  break
+}
+}
+}
+  sum
+}

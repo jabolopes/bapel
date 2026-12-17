@@ -76,3 +76,17 @@ fn testTryInForCondition() -> Result i64 i64 {
   }
   Result::ok i
 }
+
+fn testBreakInMatch(opt: Optional i64) -> i64 {
+  let sum: i64 = 0;
+  for {
+    match opt {
+      some v => {
+        sum <- sum + v;
+        break;
+      },
+      none _ => { break; }
+    }
+  }
+  sum
+}

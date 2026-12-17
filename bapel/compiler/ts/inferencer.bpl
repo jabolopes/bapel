@@ -127,8 +127,7 @@ fn auto_deref_term(
   let cur_raw = state.solve_type obj_raw;
   let obj_type = reduce_and_predicate_type (ctx, &cur_raw);
   let deref_type = obj_type;
-  let done = false;
-  for !done {
+  for {
     let opt_inner = deref_type.unwrap_ptr ();
     match opt_inner {
       some inner => {
@@ -138,13 +137,10 @@ fn auto_deref_term(
       },
       none _ => {
         let r_inner = deref_type.unwrap_region_ptr ();
-        if r_inner.0 == 0 {
-          done <- true;
-        } else {
-          cur_term <- wrap_region_ptr_get (ctx.mod_reg, cur_term, r_inner.0, r_inner.1, r_inner.2, pos);
-          cur_raw <- state.solve_type (&(r_inner.2));
-          deref_type <- reduce_and_predicate_type (ctx, &cur_raw);
-        }
+        if r_inner.0 == 0 { break; }
+        cur_term <- wrap_region_ptr_get (ctx.mod_reg, cur_term, r_inner.0, r_inner.1, r_inner.2, pos);
+        cur_raw <- state.solve_type (&(r_inner.2));
+        deref_type <- reduce_and_predicate_type (ctx, &cur_raw);
       }
     }
   }

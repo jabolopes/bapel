@@ -72,6 +72,7 @@ importDecls {
 decls {
   /* tests/testdata/in/loops.in:68-70 */ checkStep: i64 -> Result bool i64
   /* tests/testdata/in/loops.in:17-28 */ testBreakContinueReturn: i64 -> i64
+  /* tests/testdata/in/loops.in:80-92 */ testBreakInMatch: Optional i64 -> i64
   /* tests/testdata/in/loops.in:59-66 */ testInfiniteLoop: i64 -> i64
   /* tests/testdata/in/loops.in:8-15 */ testLoop: () -> ()
   /* tests/testdata/in/loops.in:47-51 */ testTailForEndingWithBreak: i64 -> ()
@@ -207,4 +208,18 @@ functions {
   }:():()
   (((Result::ok:(forall ['a, 'b] 'a -> Result 'a 'b) [i64]):(forall ['a] i64 -> Result i64 'a) [i64]):(i64 -> Result i64 i64) i:i64):(Result i64 i64)
 }:(Result i64 i64)
+  /* tests/testdata/in/loops.in:80-92 */fn testBreakInMatch(opt: Optional i64) -> i64 {
+  (let sum: i64 = (0:(forall ['a] 'a) [i64]):i64):i64
+  for {
+    (case opt:(Optional i64) {
+        some v -> {
+      (sum:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (sum:i64, v:i64):(i64, i64)):i64):()
+      break:()
+    }:()
+        none _ -> {
+      break:()
+    }:()}):()
+  }:():()
+  sum:i64
+}:i64
 }
