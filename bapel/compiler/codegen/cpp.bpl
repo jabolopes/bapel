@@ -2,7 +2,6 @@ module bapel.compiler.codegen.cpp
 
 imports {
   bapel.core
-  bapel.stl
   bapel.compiler.ir
 }
 

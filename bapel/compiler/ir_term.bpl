@@ -3,7 +3,6 @@ implements bapel.compiler.ir
 imports {
   bapel.core
   bapel.region
-  bapel.stl
 }
 
 pub type MatchArm ['m: Region, 'e] = struct {

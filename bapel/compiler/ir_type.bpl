@@ -3,7 +3,6 @@ implements bapel.compiler.ir
 imports {
   bapel.core
   bapel.region
-  bapel.stl
 }
 
 pub type TypeParam ['m: Region, 't] = struct {

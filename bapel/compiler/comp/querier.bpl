@@ -3,7 +3,7 @@ implements bapel.compiler.comp
 imports {
   bapel.core
   bapel.region
-  bapel.stl
+  bapel.fs
   bapel.compiler.ir
   bapel.compiler.parser
 }

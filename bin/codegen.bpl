@@ -7,7 +7,7 @@ imports {
   bapel.core
   bapel.os
   bapel.region
-  bapel.stl
+  bapel.fs
 }
 
 fn mk_session_querier ['s: Region](reg: RegionHandle 's) -> CompQuerier 's {

@@ -6,11 +6,9 @@ imports {
 
 impls {
   "stl_deque.h"
-  "stl_filesystem.h"
   "stl_fstream.h"
   "stl_map.h"
   "stl_memory.h"
-  "stl_optional.h"
   "stl_set.h"
   "stl_sstream.h"
   "stl_string.h"
@@ -21,7 +19,6 @@ impls {
 
 pub type stl::string
 pub type stl::vector ['a]
-pub type Optional ['a]
 pub type stl::deque ['a]
 pub type stl::map ['k, 'v]
 pub type stl::set ['a]
@@ -129,21 +126,6 @@ impl ['a] (stl::vector 'a) {
   }
   fn dedup(v: &Self) -> () {
     VectorImpl::dedup v
-  }
-}
-
-impl ['a] (Optional 'a) {
-  fn none() -> Optional 'a {
-    OptionalImpl::none ()
-  }
-  fn make_optional(val: 'a) -> Optional 'a {
-    OptionalImpl::make_optional val
-  }
-  fn has_value(opt: &Self) -> bool {
-    OptionalImpl::has_value opt
-  }
-  fn get_value(opt: &Self) -> 'a {
-    OptionalImpl::get_value opt
   }
 }
 

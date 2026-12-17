@@ -3,7 +3,6 @@ implements bapel.compiler.ir
 imports {
   bapel.core
   bapel.region
-  bapel.stl
 }
 
 pub type IrKind ['m: Region] = variant {

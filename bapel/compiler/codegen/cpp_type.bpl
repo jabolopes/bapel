@@ -3,7 +3,6 @@ implements bapel.compiler.codegen.cpp
 imports {
   bapel.core
   bapel.region
-  bapel.stl
   bapel.compiler.ir
 }
 

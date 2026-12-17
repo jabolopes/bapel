@@ -10,7 +10,7 @@ imports {
   bapel.core
   bapel.os
   bapel.region
-  bapel.stl
+  bapel.fs
 }
 
 impls {

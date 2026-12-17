@@ -2,7 +2,6 @@ module bapel.compiler.ir
 
 imports {
   bapel.core
-  bapel.stl
 }
 
 impls {

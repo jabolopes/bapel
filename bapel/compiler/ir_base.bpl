@@ -2,7 +2,6 @@ implements bapel.compiler.ir
 
 imports {
   bapel.core
-  bapel.stl
 }
 
 pub type Pos ['m: Region] = struct {

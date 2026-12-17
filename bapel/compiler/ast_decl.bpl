@@ -3,7 +3,6 @@ implements bapel.compiler.ast
 imports {
   bapel.core
   bapel.region
-  bapel.stl
   bapel.compiler.ir
 }
 

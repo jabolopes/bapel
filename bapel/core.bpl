@@ -6,6 +6,24 @@ impls {
   "core_math.h"
   "core_pointer.h"
   "core_variant.h"
+  "stl_optional.h"
+}
+
+pub type Optional ['a]
+
+impl ['a] (Optional 'a) {
+  fn none() -> Optional 'a {
+    OptionalImpl::none ()
+  }
+  fn make_optional(val: 'a) -> Optional 'a {
+    OptionalImpl::make_optional val
+  }
+  fn has_value(opt: &Self) -> bool {
+    OptionalImpl::has_value opt
+  }
+  fn get_value(opt: &Self) -> 'a {
+    OptionalImpl::get_value opt
+  }
 }
 
 pub type Result ['t, 'e] = variant {
