@@ -5,8 +5,7 @@
 
 ::Optional<int64_t> test_opt(bool flag) {
   if (flag) {
-    return ::inherents::Optional<int64_t>::make_optional(
-        static_cast<int64_t>(42));
+    return ::inherents::Optional<int64_t>::some(static_cast<int64_t>(42));
   } else {
     return ::inherents::Optional<int64_t>::none();
   };
@@ -27,7 +26,7 @@ std::tuple<::Optional<int64_t>, int64_t> test_tuple(bool flag) {
     ;
   };
   return std::make_tuple(
-      ::inherents::Optional<int64_t>::make_optional(static_cast<int64_t>(7)),
+      ::inherents::Optional<int64_t>::some(static_cast<int64_t>(7)),
       static_cast<int64_t>(1));
 }
 

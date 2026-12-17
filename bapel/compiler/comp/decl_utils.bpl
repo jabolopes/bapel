@@ -213,7 +213,7 @@ fn topo_sort_decls_res ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (Ir
 fn comp_topo_sort_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> (Optional (String 'm), Vec 'm (IrDecl 'm)) {
   match topo_sort_decls_res (mod_reg, decls) {
     ok sorted => (Optional::none (), sorted),
-    err msg => (Optional::make_optional msg, Vec::mk mod_reg)
+    err msg => (Optional::some msg, Vec::mk mod_reg)
   }
 }
 

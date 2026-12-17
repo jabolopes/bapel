@@ -244,7 +244,7 @@ fn try_join_region_types(
         IrType::new_app (ctx.mod_reg, IrType::new_name (String::from_view (ctx.mod_reg, "RegionPtr")), jreg),
         jelem
       );
-      Optional::make_optional jty
+      Optional::some jty
     },
     err _ => Optional::none ()
   }

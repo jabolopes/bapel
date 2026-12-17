@@ -10,7 +10,7 @@ imports {
 
 in "tests/testdata/in/call_infer.in" in lines 13-19 pub fn test_opt(flag: bool) -> Optional i64 {
   ifelse (flag, {
-  Optional::make_optional 42
+  Optional::some 42
 }, {
   Optional::none ()
 })
@@ -31,7 +31,7 @@ in "tests/testdata/in/call_infer.in" in lines 28-33 pub fn test_tuple(flag: bool
 }, {
   ()
 })
-  (Optional::make_optional 7, 1)
+  (Optional::some 7, 1)
 }
 
 in "tests/testdata/in/call_infer.in" in lines 35-51 pub fn test_collections() -> i64 {

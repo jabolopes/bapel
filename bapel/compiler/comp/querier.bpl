@@ -168,7 +168,7 @@ fn normalize_annotation_decl ['r: Region](reg: RegionHandle 'r, raw: String 'r) 
   s <- replace_all ['r] (reg, s, "∗", "*");
   s <- replace_all ['r] (reg, s, ":: * -> * -> *", "['a, 'b]");
   s <- replace_all ['r] (reg, s, ":: * -> *", "['a]");
-  Optional::make_optional s
+  Optional::some s
 }
 
 pub type CompSourceFileQuery ['m: Region] = struct {

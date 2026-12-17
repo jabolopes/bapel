@@ -14,9 +14,6 @@ pub type Optional ['a] = variant {
 }
 
 impl ['a] (Optional 'a) {
-  fn make_optional(val: 'a) -> Optional 'a {
-    variant { (Optional 'a) some = val }
-  }
   fn has_value(opt: &Self) -> bool {
     match *opt {
       none _ => false,

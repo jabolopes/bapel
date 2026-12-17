@@ -620,7 +620,7 @@ impl ['m: Region] IrType 'm {
         for i < n && !(found.has_value ()) {
           let t = tags.get i;
           if t.id == *tag_name {
-            found <- Optional::make_optional i;
+            found <- Optional::some i;
           }
           i <- i + 1;
         }
@@ -641,7 +641,7 @@ impl ['m: Region] IrType 'm {
     match self.data {
       app_t a => {
         if self.base_name () == "Ptr" {
-          return Optional::make_optional (a.arg.get ());
+          return Optional::some (a.arg.get ());
         }
         Optional::none ()
       },
@@ -679,7 +679,7 @@ impl ['m: Region] IrType 'm {
         if opt_idx.has_value () {
           let idx = opt_idx.get_value ();
           if idx >= 0 && idx < elems.size () {
-            return Optional::make_optional (elems.get idx);
+            return Optional::some (elems.get idx);
           }
         }
         Optional::none ()
@@ -696,7 +696,7 @@ pub fn ir_find_named_type_by_label ['m: Region](items: &Vec 'm (NamedType 'm (Ir
   for i < n {
     let f = items.get i;
     if f.id == *label {
-      return Optional::make_optional (f.typ.get ());
+      return Optional::some (f.typ.get ());
     }
     i <- i + 1;
   }
@@ -705,7 +705,7 @@ pub fn ir_find_named_type_by_label ['m: Region](items: &Vec 'm (NamedType 'm (Ir
     let idx = opt_idx.get_value ();
     if idx >= 0 && idx < n {
       let f = items.get idx;
-      return Optional::make_optional (f.typ.get ());
+      return Optional::some (f.typ.get ());
     }
   }
   Optional::none ()

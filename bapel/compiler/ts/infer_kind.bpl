@@ -30,7 +30,7 @@ pub fn infer_kind(ctx: &Context 'm 'r, typ: &IrType 'm) -> (Optional (IrKind 'm)
             err.append ")";
             return (Optional::none (), err.freeze ());
           }
-          (Optional::make_optional (arr.right.get ()), empty_s)
+          (Optional::some (arr.right.get ()), empty_s)
         },
         _ => (
           Optional::none (),
@@ -38,8 +38,8 @@ pub fn infer_kind(ctx: &Context 'm 'r, typ: &IrType 'm) -> (Optional (IrKind 'm)
         )
       }
     },
-    array_t _ => (Optional::make_optional (IrKind::new_type ()), empty_s),
-    exist_var_t _ => (Optional::make_optional (IrKind::new_type ()), empty_s),
+    array_t _ => (Optional::some (IrKind::new_type ()), empty_s),
+    exist_var_t _ => (Optional::some (IrKind::new_type ()), empty_s),
     forall_t _ => {
       let res = ctx.add_fresh_type typ;
       let new_ctx = res.0;
@@ -55,9 +55,9 @@ pub fn infer_kind(ctx: &Context 'm 'r, typ: &IrType 'm) -> (Optional (IrKind 'm)
         bk.write_bpl &err;
         return (Optional::none (), err.freeze ());
       }
-      (Optional::make_optional bk, empty_s)
+      (Optional::some bk, empty_s)
     },
-    fun_t _ => (Optional::make_optional (IrKind::new_type ()), empty_s),
+    fun_t _ => (Optional::some (IrKind::new_type ()), empty_s),
     lambda_t l => {
       let res = ctx.add_fresh_type typ;
       let new_ctx = res.0;
@@ -65,7 +65,7 @@ pub fn infer_kind(ctx: &Context 'm 'r, typ: &IrType 'm) -> (Optional (IrKind 'm)
       let b_res = infer_kind (&new_ctx, &body);
       if !(b_res.0.has_value ()) { return b_res; }
       let rk = b_res.0.get_value ();
-      (Optional::make_optional (IrKind::new_arrow (ctx.mod_reg, l.kind, rk)), empty_s)
+      (Optional::some (IrKind::new_arrow (ctx.mod_reg, l.kind, rk)), empty_s)
     },
     mu_t m => {
       if !(m.kind.is_type_kind ()) {
@@ -86,7 +86,7 @@ pub fn infer_kind(ctx: &Context 'm 'r, typ: &IrType 'm) -> (Optional (IrKind 'm)
         bk.write_bpl &err;
         return (Optional::none (), err.freeze ());
       }
-      (Optional::make_optional bk, empty_s)
+      (Optional::some bk, empty_s)
     },
     name_t name => {
       let opt_a = ctx.lookup_alias (&name);
@@ -97,7 +97,7 @@ pub fn infer_kind(ctx: &Context 'm 'r, typ: &IrType 'm) -> (Optional (IrKind 'm)
       let opt_c = ctx.lookup_const (&name);
       if opt_c.has_value () {
         let cd = opt_c.get_value ();
-        return (Optional::make_optional cd.kind, empty_s);
+        return (Optional::some cd.kind, empty_s);
       }
       let err = StringBuilder::mk ctx.reg;
       err.append "type \"";
@@ -105,14 +105,14 @@ pub fn infer_kind(ctx: &Context 'm 'r, typ: &IrType 'm) -> (Optional (IrKind 'm)
       err.append "\" is undefined";
       (Optional::none (), err.freeze ())
     },
-    struct_t _ => (Optional::make_optional (IrKind::new_type ()), empty_s),
-    tuple_t _ => (Optional::make_optional (IrKind::new_type ()), empty_s),
-    variant_t _ => (Optional::make_optional (IrKind::new_type ()), empty_s),
+    struct_t _ => (Optional::some (IrKind::new_type ()), empty_s),
+    tuple_t _ => (Optional::some (IrKind::new_type ()), empty_s),
+    variant_t _ => (Optional::some (IrKind::new_type ()), empty_s),
     var_t v => {
       let opt_tp = ctx.lookup_type_param (&v);
       if opt_tp.has_value () {
         let tp = opt_tp.get_value ();
-        return (Optional::make_optional tp.kind, empty_s);
+        return (Optional::some tp.kind, empty_s);
       }
       let err = StringBuilder::mk ctx.reg;
       err.append "type parameter \"";

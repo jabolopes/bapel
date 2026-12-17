@@ -873,7 +873,7 @@ fn sub_term_ptr ['m: Region](reg: RegionHandle 'm, p: &'m.MutPtr (IrTerm 'm), so
 pub fn ir_substitute_type_in_term ['m: Region](reg: RegionHandle 'm, term: &IrTerm 'm, source: &IrType 'm, target: &IrType 'm) -> IrTerm 'm {
   let new_typ = if term.typ.has_value () {
     let t = term.typ.get_value ();
-    Optional::make_optional (ir_substitute_type (reg, &t, source, target))
+    Optional::some (ir_substitute_type (reg, &t, source, target))
   } else {
     Optional::none ()
   };
@@ -927,7 +927,7 @@ pub fn ir_substitute_type_in_term ['m: Region](reg: RegionHandle 'm, term: &IrTe
     let_t lt => {
       let new_vt = if lt.var_type.has_value () {
         let vt = lt.var_type.get_value ();
-        Optional::make_optional (ir_substitute_type (reg, &vt, source, target))
+        Optional::some (ir_substitute_type (reg, &vt, source, target))
       } else {
         Optional::none ()
       };
@@ -963,7 +963,7 @@ pub fn ir_substitute_type_in_term ['m: Region](reg: RegionHandle 'm, term: &IrTe
     projection p => {
       let new_rt = if p.reduced_type.has_value () {
         let rt = p.reduced_type.get_value ();
-        Optional::make_optional (ir_substitute_type (reg, &rt, source, target))
+        Optional::some (ir_substitute_type (reg, &rt, source, target))
       } else {
         Optional::none ()
       };

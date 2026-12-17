@@ -329,7 +329,7 @@ impl ['m: Region] AstSourceFile 'm {
       sb.append "implementation file \"";
       sb.append self.module_id.name;
       sb.append "\" has an 'impls' section. The 'impls' section can only be used in base files";
-      return Optional::make_optional (sb.freeze ());
+      return Optional::some (sb.freeze ());
     }
     region tmp : Global {
       let seen = Set::mk [tmp, String tmp] tmp;
@@ -343,7 +343,7 @@ impl ['m: Region] AstSourceFile 'm {
           sb.append "file \"";
           sb.append self.module_id.name;
           sb.append "\" has an 'impls' section that contains duplicated implementation files";
-          return Optional::make_optional (sb.freeze ());
+          return Optional::some (sb.freeze ());
         }
         seen.insert k;
         i <- i + 1;

@@ -215,7 +215,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
           let ad = mu_v.get idx;
           let empty_subs = Map::mk self.reg;
           if ts_match_type ['m, 'r] (self.mod_reg, &(ad.typ), mu_type, &empty_vars, &empty_subs) {
-            return Optional::make_optional ad.name;
+            return Optional::some ad.name;
           }
           idx <- idx - 1;
         }
@@ -236,7 +236,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
       match cur.bind {
         region_bind rb => {
           if rb.name == *name {
-            return Optional::make_optional rb.parent;
+            return Optional::some rb.parent;
           }
         },
         _ => ()
@@ -244,7 +244,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
       cur <- cur.next;
     }
     if *name == "Global" {
-      return Optional::make_optional "Static";
+      return Optional::some "Static";
     }
     Optional::none ()
   }
@@ -282,13 +282,13 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
 
   fn region_join(self: &Self, a: &String 'm, b: &String 'm) -> Optional (String 'm) {
     if *a == *b {
-      return Optional::make_optional (*a);
+      return Optional::some (*a);
     }
     if self.region_outlives (a, b) {
-      return Optional::make_optional (*b);
+      return Optional::some (*b);
     }
     if self.region_outlives (b, a) {
-      return Optional::make_optional (*a);
+      return Optional::some (*a);
     }
     Optional::none ()
   }
@@ -297,7 +297,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
     let opt_rp = self.lookup_region_parent name;
     if opt_rp.has_value () {
       let cbd = struct { name = *name, kind = IrKind::new_region ['m] () };
-      return Optional::make_optional cbd;
+      return Optional::some cbd;
     }
     let m = self.consts;
     m.get name
@@ -327,7 +327,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
       match cur.bind {
         type_param_bind tp => {
           if tp.name == *tvar {
-            res <- Optional::make_optional tp;
+            res <- Optional::some tp;
           }
         },
         _ => ()
@@ -367,7 +367,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
     for cur.is_set () {
       match cur.bind {
         term_def_bind td => {
-          if td.name == *name { return Optional::make_optional td.typ; }
+          if td.name == *name { return Optional::some td.typ; }
         },
         _ => ()
       }
@@ -435,7 +435,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
       let subs = Map::mk self.reg;
       if ts_match_type ['m, 'r] (self.mod_reg, &(ti.trait_type), trait_type, &vars, &subs) &&
          ts_match_type ['m, 'r] (self.mod_reg, &(ti.type_name), type_name, &vars, &subs) {
-        return Optional::make_optional ti;
+        return Optional::some ti;
       }
       idx <- idx - 1;
     }
@@ -756,7 +756,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
             let err = StringBuilder::mk self.reg;
             err.append "invalid type for inherent impl: ";
             im.type_name.write_str &err;
-            return (Optional::make_optional (err.freeze ()), *self);
+            return (Optional::some (err.freeze ()), *self);
           }
           let c = *self;
           let mn = im.methods.size ();

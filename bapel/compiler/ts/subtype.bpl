@@ -51,7 +51,7 @@ pub fn satisfies_bound(ctx: &Context 'm 'r, self_type: &IrType 'm, bound: &IrTyp
   ir_type_write ['m, 'r] (&err, self_type);
   err.append " does not implement trait ";
   ir_type_write ['m, 'r] (&err, bound);
-  Optional::make_optional (err.freeze ())
+  Optional::some (err.freeze ())
 }
 
 pub fn satisfies_bounds(ctx: &Context 'm 'r, self_type: &IrType 'm, bounds: &Vec 'm (IrType 'm)) -> Optional (String 'r) {
@@ -456,7 +456,7 @@ fn subtype_res(ctx: &Context 'm 'r, left: &IrType 'm, right: &IrType 'm) -> Resu
 pub fn subtype(ctx: &Context 'm 'r, left: &IrType 'm, right: &IrType 'm) -> Optional (String 'r) {
   match subtype_res (ctx, left, right) {
     ok _ => Optional::none (),
-    err msg => Optional::make_optional msg
+    err msg => Optional::some msg
   }
 }
 }

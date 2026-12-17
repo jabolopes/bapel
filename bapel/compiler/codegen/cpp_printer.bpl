@@ -53,7 +53,7 @@ pub fn find_decl_in_list ['m: Region, 's: Region](mod_reg: RegionHandle 'm, list
     let d = list.get_ptr i;
     let did = IrDecl::id (d, mod_reg);
     if String::eq (did, id) {
-      return Optional::make_optional (*d);
+      return Optional::some (*d);
     }
     i <- i + 1;
   }
@@ -122,7 +122,7 @@ pub fn match_mu_shape_in_list ['m: Region](list: &Vec 'm (IrDecl 'm), tbody: &Ir
                 match dbody.data {
                   struct_t dfields => {
                     if named_ids_equal (&tfields, &dfields) {
-                      found <- Optional::make_optional d;
+                      found <- Optional::some d;
                     }
                     ()
                   },
@@ -133,7 +133,7 @@ pub fn match_mu_shape_in_list ['m: Region](list: &Vec 'm (IrDecl 'm), tbody: &Ir
                 match dbody.data {
                   variant_t dtags => {
                     if named_ids_equal (&ttags, &dtags) {
-                      found <- Optional::make_optional d;
+                      found <- Optional::some d;
                     }
                     ()
                   },
@@ -162,7 +162,7 @@ pub fn find_trait_decl_in_list ['m: Region, 's: Region](list: &Vec 'm (IrDecl 'm
     match d.data {
       trait_decl td => {
         if String::eq (td.id, id) {
-          found <- Optional::make_optional d;
+          found <- Optional::some d;
         }
         ()
       },
@@ -307,7 +307,7 @@ impl ['m: Region] CppPrinter 'm {
       match d.data {
         alias_decl ad => {
           if CppPrinter::canonical_hash_type (self, &(ad.typ)) == target_hash {
-            return Optional::make_optional (*d);
+            return Optional::some (*d);
           }
           ()
         },

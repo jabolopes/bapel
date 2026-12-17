@@ -469,7 +469,7 @@ fn typecheck_match(
           _ => false
         };
         if !is_ret && !(match_type.has_value ()) && ab_ptr.typ.has_value () {
-          match_type <- Optional::make_optional (ab_ptr.typ.get_value ());
+          match_type <- Optional::some (ab_ptr.typ.get_value ());
         } else if !is_ret && match_type.has_value () && ab_ptr.typ.has_value () {
           let mt = match_type.get_value ();
           let abt = ab_ptr.typ.get_value ();
@@ -707,7 +707,7 @@ fn typecheck_function_res(ctx: &Context 'm 'r, f: &IrFunction 'm) -> Result (Con
 pub fn typecheck_function(ctx: &Context 'm 'r, f: &IrFunction 'm) -> (Optional (String 'r), Context 'm 'r) {
   match typecheck_function_res (ctx, f) {
     ok out_ctx => (Optional::none (), out_ctx),
-    err msg => (Optional::make_optional msg, *ctx)
+    err msg => (Optional::some msg, *ctx)
   }
 }
 }

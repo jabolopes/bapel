@@ -12,7 +12,7 @@ type Holder ['r: Region] = struct {
 
 pub fn test_opt(flag: bool) -> Optional i64 {
   if flag {
-    Optional::make_optional 42
+    Optional::some 42
   } else {
     Optional::none ()
   }
@@ -29,7 +29,7 @@ pub fn test_tuple(flag: bool) -> (Optional i64, i64) {
   if flag {
     return (Optional::none (), 0);
   }
-  (Optional::make_optional 7, 1)
+  (Optional::some 7, 1)
 }
 
 pub fn test_collections() -> i64 {

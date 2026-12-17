@@ -262,7 +262,7 @@ fn rewrite_self_recursive_module_res(mod_in: &IrModule 'm) -> Result (IrModule '
 fn rewrite_self_recursive_module(mod_in: &IrModule 'm) -> (Optional (String 'm), IrModule 'm) {
   match rewrite_self_recursive_module_res (mod_reg, mod_in) {
     ok m => (Optional::none (), m),
-    err msg => (Optional::make_optional msg, *mod_in)
+    err msg => (Optional::some msg, *mod_in)
   }
 }
 }

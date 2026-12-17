@@ -11,7 +11,7 @@ scope ['m: Region, 'r: Region] {
 pub fn solve_term(ctx: &Context 'm 'r, state: &UnificationState 'm, term: &IrTerm 'm) -> IrTerm 'm {
   let new_typ = if term.typ.has_value () {
     let t = term.typ.get_value ();
-    Optional::make_optional (state.solve_type (&t))
+    Optional::some (state.solve_type (&t))
   } else {
     Optional::none ()
   };
@@ -70,7 +70,7 @@ pub fn solve_term(ctx: &Context 'm 'r, state: &UnificationState 'm, term: &IrTer
     let_t c => {
       let new_vt = if c.var_type.has_value () {
         let vt = c.var_type.get_value ();
-        Optional::make_optional (state.solve_type (&vt))
+        Optional::some (state.solve_type (&vt))
       } else {
         Optional::none ()
       };
@@ -108,7 +108,7 @@ pub fn solve_term(ctx: &Context 'm 'r, state: &UnificationState 'm, term: &IrTer
       let rtype = if st.typ.has_value () {
         let stt = st.typ.get_value ();
         let red = reduce_whnf (ctx, &stt);
-        Optional::make_optional (red.unfold_mu ctx.mod_reg)
+        Optional::some (red.unfold_mu ctx.mod_reg)
       } else {
         c.reduced_type
       };
@@ -206,7 +206,7 @@ pub fn find_unsolved_let_evar ['m: Region](term: &IrTerm 'm) -> Optional (String
       if c.var_type.has_value () {
         let vt = c.var_type.get_value ();
         if type_has_evar ['m] (&vt) {
-          return Optional::make_optional c.var;
+          return Optional::some c.var;
         }
       }
       find_unsolved_let_evar ['m] (c.value.as_raw ())
