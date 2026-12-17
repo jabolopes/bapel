@@ -43,7 +43,7 @@ inline std::ostream& operator<<(std::ostream& os, const RegionString& s) {
 
 }  // namespace bapel
 
-// @bpl: pub type String ['r: Region]
+// @bpl: pub type String ['r: Region] = struct { data: 'r.Ptr i8, len: i64 }
 using String = bapel::RegionString;
 
 namespace core {

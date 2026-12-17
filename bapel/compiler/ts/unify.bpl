@@ -227,8 +227,7 @@ fn try_join_region_types(
   }
   let same_family =
     (lp.0 <= 2 && rp.0 <= 2) ||
-    ((lp.0 == 3 || lp.0 == 4) && (rp.0 == 3 || rp.0 == 4)) ||
-    (lp.0 == 5 && rp.0 == 5);
+    ((lp.0 == 3 || lp.0 == 4) && (rp.0 == 3 || rp.0 == 4));
   if !same_family {
     return Optional::none ();
   }
@@ -244,10 +243,6 @@ fn try_join_region_types(
   } else {
     IrType::new_name jname
   };
-  if lp.0 == 5 {
-    let jty = IrType::new_app (ctx.mod_reg, IrType::new_name (String::from_view (ctx.mod_reg, "String")), jreg);
-    return Optional::make_optional jty;
-  }
   match unify_impl (ctx, state, &(lp.2), &(rp.2), assumed) {
     ok _ => {
       let jelem = state.solve_type (&(lp.2));

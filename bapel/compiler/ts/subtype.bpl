@@ -95,21 +95,7 @@ fn extract_region_ptr ['m: Region](t: &IrType 'm) -> (i64, String 'm, IrType 'm)
     app_t outer => {
       let inner = outer.fun.as_raw ();
       let elem = *(outer.arg.as_raw ());
-      // Single-arg region type: String 'r
       match inner.data {
-        name_t cn => {
-          if cn.view () == "String" {
-            let reg_name: String 'm = match elem.data {
-              name_t rn => rn,
-              var_t rv => rv,
-              _ => empty
-            };
-            if reg_name != "" {
-              return (5, reg_name, unit_t);
-            }
-          }
-          (0, empty, unit_t)
-        },
         app_t inner_app => {
           let ctor = inner_app.fun.as_raw ();
           let reg = inner_app.arg.as_raw ();
@@ -200,7 +186,7 @@ fn subtype_check_impl(
   }
 
   // Region-indexed subtyping (left <: right, i.e., left is actual/subtype, right is expected/supertype):
-  // - RegionPtr r T (1) / Slice r T (3) / String r (5): covariant in r (outlives) and T
+  // - RegionPtr r T (1) / Slice r T (3): covariant in r (outlives) and T
   // - RegionMutPtr r T (2) downgrades to RegionPtr r T (1); MutSlice r T (4) downgrades to Slice r T (3)
   // - RegionMutPtr r T (2) and MutSlice r T (4) are invariant in r and T
   let lp = extract_region_ptr (&left);
@@ -208,11 +194,10 @@ fn subtype_check_impl(
   if lp.0 != 0 && rp.0 != 0 {
     let same_family =
       (lp.0 <= 2 && rp.0 <= 2) ||
-      ((lp.0 == 3 || lp.0 == 4) && (rp.0 == 3 || rp.0 == 4)) ||
-      (lp.0 == 5 && rp.0 == 5);
+      ((lp.0 == 3 || lp.0 == 4) && (rp.0 == 3 || rp.0 == 4));
     if same_family {
-      if rp.0 == 1 || rp.0 == 3 || rp.0 == 5 {
-        // Expected read-only (RegionPtr / Slice / String).
+      if rp.0 == 1 || rp.0 == 3 {
+        // Expected read-only (RegionPtr / Slice).
         let lr = String::from_view (ctx.mod_reg, lp.1);
         let rr = String::from_view (ctx.mod_reg, rp.1);
         if !(ctx.region_outlives (&lr, &rr)) {
@@ -222,9 +207,6 @@ fn subtype_check_impl(
           msg.append " does not outlive region ";
           msg.append rp.1;
           return Result::err (msg.freeze ());
-        }
-        if rp.0 == 5 {
-          return Result::ok ();
         }
         return subtype_check_impl (ctx, &(lp.2), &(rp.2), assumed);
       } else {

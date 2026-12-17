@@ -13,7 +13,6 @@ importDecls {
   /* bapel.stl:24 */ pub type Optional :: ∗ -> ∗
   /* bapel.core:1 */ pub type Ptr :: ∗ -> ∗
   /* bapel.stl:33 */ pub type SharedPtr :: ∗ -> ∗
-  /* bapel.core:1 */ pub type String :: Region -> ∗
   /* bapel.stl:34 */ pub type UniquePtr :: ∗ -> ∗
   /* bapel.core:1 */ pub type core::AbsPoint
   /* bapel.stl:25 */ pub type stl::deque :: ∗ -> ∗
@@ -24,6 +23,7 @@ importDecls {
   /* bapel.stl:29 */ pub type stl::unordered_set :: ∗ -> ∗
   /* bapel.stl:23 */ pub type stl::vector :: ∗ -> ∗
   /* bapel.core:1 */ pub type core::Point = struct{x: i32, y: i32}
+  /* bapel.core:1 */ pub type String :: Region -> ∗ = fun (r) (struct{data: RegionPtr 'r i8, len: i64})
   /* bapel.core:55-73 */ pub type ErrorCode = variant{ok (), cancelled (), unknown (), invalid_argument (), deadline_exceeded (), not_found (), already_exists (), permission_denied (), resource_exhausted (), failed_precondition (), aborted (), out_of_range (), unimplemented (), internal (), unavailable (), data_loss (), unauthenticated ()}
   /* bapel.core:11-14 */ pub type Result :: ∗ -> ∗ -> ∗ = fun (t) (fun (e) (variant{ok 't, err 'e}))
   /* bapel.core:99-101 */ pub trait Error {
