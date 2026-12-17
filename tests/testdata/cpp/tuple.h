@@ -11,3 +11,8 @@
 #include <vector>
 
 #include "bapel/core_variant.h"
+
+namespace modules::tuple::inherents {}
+namespace inherents {
+using namespace ::modules::tuple::inherents;
+}

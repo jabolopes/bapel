@@ -39,7 +39,8 @@ struct Size<::modules::traits_temporaries::internal::S> {
   static inline int64_t size(::modules::traits_temporaries::internal::Ptr<
                              ::modules::traits_temporaries::internal::S>
                                  s) {
-    return ::inherents::Ptr<::modules::traits_temporaries::internal::S>::get(s)
+    return ::modules::traits_temporaries::inherents::Ptr<
+               ::modules::traits_temporaries::internal::S>::get(s)
         .x;
   }
 };

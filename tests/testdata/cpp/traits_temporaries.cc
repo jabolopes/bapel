@@ -11,14 +11,16 @@ namespace modules::traits_temporaries::internal {
 int64_t run() {
   int64_t a = ::modules::traits_temporaries::internal::printSize<
       ::modules::traits_temporaries::internal::S>(
-      ::inherents::Ptr<::modules::traits_temporaries::internal::S>::mk(
-          ::modules::traits_temporaries::internal::make_s(
-              static_cast<int64_t>(10))));
+      ::modules::traits_temporaries::inherents::
+          Ptr<::modules::traits_temporaries::internal::S>::mk(
+              ::modules::traits_temporaries::internal::make_s(
+                  static_cast<int64_t>(10))));
   int64_t b = ::modules::traits_temporaries::traits::
       Size<::modules::traits_temporaries::internal::S>::size(
-          ::inherents::Ptr<::modules::traits_temporaries::internal::S>::mk(
-              ::modules::traits_temporaries::internal::make_s(
-                  static_cast<int64_t>(20))));
+          ::modules::traits_temporaries::inherents::
+              Ptr<::modules::traits_temporaries::internal::S>::mk(
+                  ::modules::traits_temporaries::internal::make_s(
+                      static_cast<int64_t>(20))));
   return (a) + (b);
 }
 

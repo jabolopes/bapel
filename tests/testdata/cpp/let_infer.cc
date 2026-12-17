@@ -14,19 +14,23 @@ int64_t test_let_infer() {
     bapel::Region* r = &__reg_r;
     {
       ::modules::bapel_region::Vec<int64_t> v =
-          ::inherents::Vec::mk<int64_t>(r);
-      ::inherents::Vec::push<int64_t>(
-          ::inherents::Ptr<::modules::bapel_region::Vec<int64_t>>::mk(v),
+          ::modules::bapel_region::inherents::Vec::mk<int64_t>(r);
+      ::modules::bapel_region::inherents::Vec::push<int64_t>(
+          ::modules::bapel_core::inherents::Ptr<
+              ::modules::bapel_region::Vec<int64_t>>::mk(v),
           static_cast<int64_t>(42));
-      int64_t n = ::inherents::Vec::size<int64_t>(
-          ::inherents::Ptr<::modules::bapel_region::Vec<int64_t>>::mk(v));
+      int64_t n = ::modules::bapel_region::inherents::Vec::size<int64_t>(
+          ::modules::bapel_core::inherents::Ptr<
+              ::modules::bapel_region::Vec<int64_t>>::mk(v));
       ::modules::bapel_region::StringBuilder sb =
-          ::inherents::StringBuilder::mk(r);
-      ::inherents::StringBuilder::append(
-          ::inherents::Ptr<::modules::bapel_region::StringBuilder>::mk(sb),
+          ::modules::bapel_region::inherents::StringBuilder::mk(r);
+      ::modules::bapel_region::inherents::StringBuilder::append(
+          ::modules::bapel_core::inherents::Ptr<
+              ::modules::bapel_region::StringBuilder>::mk(sb),
           "hi");
-      ::String s = ::inherents::StringBuilder::freeze(
-          ::inherents::Ptr<::modules::bapel_region::StringBuilder>::mk(sb));
+      ::String s = ::modules::bapel_region::inherents::StringBuilder::freeze(
+          ::modules::bapel_core::inherents::Ptr<
+              ::modules::bapel_region::StringBuilder>::mk(sb));
       int64_t j = static_cast<int64_t>(0);
       while (true) {
         if ((j) < (n)) {
@@ -36,7 +40,7 @@ int64_t test_let_infer() {
           ;
         };
       };
-      return ((i) + (j)) + (::inherents::String::size(s));
+      return ((i) + (j)) + (::modules::bapel_core::inherents::String::size(s));
     }
   };
 }

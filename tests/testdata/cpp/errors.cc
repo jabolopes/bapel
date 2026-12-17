@@ -5,14 +5,16 @@
 namespace modules::errors {
 ::modules::bapel_core::Result<int64_t, ::modules::errors::MyError> make_ok(
     int64_t x) {
-  return ::inherents::Result<int64_t, ::modules::errors::MyError>::ok(x);
+  return ::modules::bapel_core::inherents::Result<
+      int64_t, ::modules::errors::MyError>::ok(x);
 }
 
 }  // namespace modules::errors
 namespace modules::errors {
 ::modules::bapel_core::Result<int64_t, ::modules::errors::MyError> make_err() {
-  return ::inherents::Result<int64_t, ::modules::errors::MyError>::err(
-      ::modules::errors::MyError(std::in_place_index<0>, std::monostate()));
+  return ::modules::bapel_core::inherents::
+      Result<int64_t, ::modules::errors::MyError>::err(
+          ::modules::errors::MyError(std::in_place_index<0>, std::monostate()));
 }
 
 }  // namespace modules::errors
@@ -32,8 +34,8 @@ propagate_basic(int64_t x) {
       ;
     }
   };
-  return ::inherents::Result<int64_t, ::modules::errors::MyError>::ok(
-      (v) + (static_cast<int64_t>(1)));
+  return ::modules::bapel_core::inherents::Result<
+      int64_t, ::modules::errors::MyError>::ok((v) + (static_cast<int64_t>(1)));
 }
 
 }  // namespace modules::errors
@@ -70,8 +72,8 @@ propagate_nested(int64_t x) {
     }
   };
   ::modules::errors::Pair p = {.a = __hoist_0, .b = __hoist_1};
-  return ::inherents::Result<::modules::errors::Pair,
-                             ::modules::errors::MyError>::ok(p);
+  return ::modules::bapel_core::inherents::Result<
+      ::modules::errors::Pair, ::modules::errors::MyError>::ok(p);
 }
 
 }  // namespace modules::errors
@@ -103,7 +105,8 @@ propagate_in_loop(int64_t n) {
       ;
     };
   };
-  return ::inherents::Result<int64_t, ::modules::errors::MyError>::ok(sum);
+  return ::modules::bapel_core::inherents::Result<
+      int64_t, ::modules::errors::MyError>::ok(sum);
 }
 
 }  // namespace modules::errors
@@ -125,7 +128,8 @@ propagate_assign(int64_t x) {
     }
   };
   acc = __hoist_0;
-  return ::inherents::Result<int64_t, ::modules::errors::MyError>::ok(acc);
+  return ::modules::bapel_core::inherents::Result<
+      int64_t, ::modules::errors::MyError>::ok(acc);
 }
 
 }  // namespace modules::errors
@@ -133,23 +137,27 @@ namespace modules::errors {
 int32_t check_helpers(int64_t x) {
   ::modules::bapel_core::Result<int64_t, ::modules::errors::MyError> r =
       ::modules::errors::make_ok(x);
-  bool _ok = ::inherents::Result<int64_t, ::modules::errors::MyError>::is_ok(
-      ::inherents::Ptr<::modules::bapel_core::Result<
-          int64_t, ::modules::errors::MyError>>::mk(r));
-  bool _err = ::inherents::Result<int64_t, ::modules::errors::MyError>::is_err(
-      ::inherents::Ptr<::modules::bapel_core::Result<
-          int64_t, ::modules::errors::MyError>>::mk(r));
-  int64_t _u =
-      ::inherents::Result<int64_t, ::modules::errors::MyError>::unwrap_or(
-          ::inherents::Ptr<::modules::bapel_core::Result<
+  bool _ok = ::modules::bapel_core::inherents::
+      Result<int64_t, ::modules::errors::MyError>::is_ok(
+          ::modules::bapel_core::inherents::Ptr<::modules::bapel_core::Result<
+              int64_t, ::modules::errors::MyError>>::mk(r));
+  bool _err = ::modules::bapel_core::inherents::
+      Result<int64_t, ::modules::errors::MyError>::is_err(
+          ::modules::bapel_core::inherents::Ptr<::modules::bapel_core::Result<
+              int64_t, ::modules::errors::MyError>>::mk(r));
+  int64_t _u = ::modules::bapel_core::inherents::
+      Result<int64_t, ::modules::errors::MyError>::unwrap_or(
+          ::modules::bapel_core::inherents::Ptr<::modules::bapel_core::Result<
               int64_t, ::modules::errors::MyError>>::mk(r),
           static_cast<int64_t>(0));
   ::modules::bapel_core::ErrorCode code = ::modules::bapel_core::traits::Error<
       ::modules::bapel_core::Result<int64_t, ::modules::errors::MyError>>::
-      error_code(::inherents::Ptr<::modules::bapel_core::Result<
-                     int64_t, ::modules::errors::MyError>>::mk(r));
-  return ::inherents::ErrorCode::to_i32(
-      ::inherents::Ptr<::modules::bapel_core::ErrorCode>::mk(code));
+      error_code(
+          ::modules::bapel_core::inherents::Ptr<::modules::bapel_core::Result<
+              int64_t, ::modules::errors::MyError>>::mk(r));
+  return ::modules::bapel_core::inherents::ErrorCode::to_i32(
+      ::modules::bapel_core::inherents::Ptr<
+          ::modules::bapel_core::ErrorCode>::mk(code));
 }
 
 }  // namespace modules::errors

@@ -32,10 +32,10 @@ namespace modules::assignment::internal {
 namespace modules::assignment::internal {
 std::monostate assignThroughPtr(
     ::modules::bapel_core::Ptr<::modules::assignment::Point> p) {
-  ::inherents::Ptr<::modules::assignment::Point>::get(p).x =
-      static_cast<int64_t>(40);
-  ::inherents::Ptr<::modules::assignment::Point>::get(p).y =
-      static_cast<int64_t>(50);
+  ::modules::bapel_core::inherents::Ptr<::modules::assignment::Point>::get(p)
+      .x = static_cast<int64_t>(40);
+  ::modules::bapel_core::inherents::Ptr<::modules::assignment::Point>::get(p)
+      .y = static_cast<int64_t>(50);
   return std::monostate();
   return std::monostate();
 }
@@ -44,8 +44,10 @@ std::monostate assignThroughPtr(
 namespace modules::assignment::internal {
 std::monostate assignChainedPtr(
     ::modules::bapel_core::Ptr<::modules::assignment::OuterPtr> o) {
-  ::inherents::Ptr<::modules::assignment::Point>::get(
-      ::inherents::Ptr<::modules::assignment::OuterPtr>::get(o).inner_ptr)
+  ::modules::bapel_core::inherents::Ptr<::modules::assignment::Point>::get(
+      ::modules::bapel_core::inherents::Ptr<
+          ::modules::assignment::OuterPtr>::get(o)
+          .inner_ptr)
       .x = static_cast<int64_t>(55);
   return std::monostate();
   return std::monostate();
@@ -54,7 +56,8 @@ std::monostate assignChainedPtr(
 }  // namespace modules::assignment::internal
 namespace modules::assignment::internal {
 std::monostate assignDerefPtr(::modules::bapel_core::Ptr<int64_t> q) {
-  ::inherents::Ptr<int64_t>::get(q) = static_cast<int64_t>(60);
+  ::modules::bapel_core::inherents::Ptr<int64_t>::get(q) =
+      static_cast<int64_t>(60);
   return std::monostate();
   return std::monostate();
 }
@@ -85,15 +88,18 @@ int64_t assignTupleDestructure() {
 namespace modules::assignment::internal {
 ::modules::bapel_core::Result<int64_t, int32_t> assignVariant() {
   ::modules::bapel_core::Result<int64_t, int32_t> r =
-      ::inherents::Result<int64_t, int32_t>::err(static_cast<int32_t>(1));
-  r = ::inherents::Result<int64_t, int32_t>::ok(static_cast<int64_t>(90));
+      ::modules::bapel_core::inherents::Result<int64_t, int32_t>::err(
+          static_cast<int32_t>(1));
+  r = ::modules::bapel_core::inherents::Result<int64_t, int32_t>::ok(
+      static_cast<int64_t>(90));
   return r;
 }
 
 }  // namespace modules::assignment::internal
 namespace modules::assignment::internal {
 ::modules::bapel_core::Result<int64_t, int32_t> getVal() {
-  return ::inherents::Result<int64_t, int32_t>::ok(static_cast<int64_t>(100));
+  return ::modules::bapel_core::inherents::Result<int64_t, int32_t>::ok(
+      static_cast<int64_t>(100));
 }
 
 }  // namespace modules::assignment::internal
@@ -113,15 +119,18 @@ namespace modules::assignment::internal {
       ;
     }
   };
-  ::inherents::Ptr<::modules::assignment::Point>::get(p).x = __hoist_0;
+  ::modules::bapel_core::inherents::Ptr<::modules::assignment::Point>::get(p)
+      .x = __hoist_0;
   int64_t __hoist_1;
   if (cond) {
     __hoist_1 = static_cast<int64_t>(1);
   } else {
     __hoist_1 = static_cast<int64_t>(2);
   };
-  ::inherents::Ptr<::modules::assignment::Point>::get(p).y = __hoist_1;
-  return ::inherents::Result<std::monostate, int32_t>::ok(std::monostate());
+  ::modules::bapel_core::inherents::Ptr<::modules::assignment::Point>::get(p)
+      .y = __hoist_1;
+  return ::modules::bapel_core::inherents::Result<std::monostate, int32_t>::ok(
+      std::monostate());
 }
 
 }  // namespace modules::assignment::internal

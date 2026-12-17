@@ -82,7 +82,7 @@ template <typename a>
 }
 
 }  // namespace modules::variants::internal
-namespace inherents {
+namespace modules::variants::inherents {
 template <typename a>
 struct Choice {
   Choice() = delete;
@@ -96,4 +96,4 @@ struct Choice {
                                                     val);
   }
 };
-}  // namespace inherents
+}  // namespace modules::variants::inherents

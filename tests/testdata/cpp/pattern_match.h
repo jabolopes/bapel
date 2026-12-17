@@ -25,7 +25,7 @@ int64_t color_code(::modules::pattern_match::Color c);
 namespace modules::pattern_match {
 int64_t always_zero(::modules::pattern_match::Color c);
 }
-namespace inherents {
+namespace modules::pattern_match::inherents {
 struct Color {
   Color() = delete;
   static inline ::modules::pattern_match::Color red() {
@@ -43,4 +43,8 @@ struct Color {
                                            std::monostate());
   }
 };
-}  // namespace inherents
+}  // namespace modules::pattern_match::inherents
+namespace modules::pattern_match::inherents {}
+namespace inherents {
+using namespace ::modules::pattern_match::inherents;
+}

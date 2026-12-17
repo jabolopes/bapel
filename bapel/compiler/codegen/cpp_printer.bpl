@@ -392,7 +392,7 @@ impl ['m: Region] CppPrinter 'm {
           if is_type_decl (&d) {
             let res = StringBuilder::mk self.mod_reg;
             res.append "::";
-            let inh = inherent_cpp_name (self.mod_reg, type_pfx);
+            let inh = inherent_cpp_name (self.mod_reg, d.module_id, type_pfx);
             res.append inh;
             res.append "::";
             res.append method_name;

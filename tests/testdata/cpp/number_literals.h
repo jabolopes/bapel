@@ -11,3 +11,8 @@
 #include <vector>
 
 #include "bapel/core_variant.h"
+
+namespace modules::number_literals::inherents {}
+namespace inherents {
+using namespace ::modules::number_literals::inherents;
+}

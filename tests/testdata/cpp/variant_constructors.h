@@ -37,7 +37,7 @@ namespace modules::variant_constructors {
 namespace modules::variant_constructors {
 ::modules::bapel_core::ErrorCode make_error_code();
 }
-namespace inherents {
+namespace modules::variant_constructors::inherents {
 struct Color {
   Color() = delete;
   static inline ::modules::variant_constructors::Color red() {
@@ -57,8 +57,8 @@ struct Color {
                                                   std::make_tuple(v0, v1, v2));
   }
 };
-}  // namespace inherents
-namespace inherents {
+}  // namespace modules::variant_constructors::inherents
+namespace modules::variant_constructors::inherents {
 template <typename a>
 struct MyOption {
   MyOption() = delete;
@@ -72,4 +72,8 @@ struct MyOption {
                                                         val);
   }
 };
-}  // namespace inherents
+}  // namespace modules::variant_constructors::inherents
+namespace modules::variant_constructors::inherents {}
+namespace inherents {
+using namespace ::modules::variant_constructors::inherents;
+}

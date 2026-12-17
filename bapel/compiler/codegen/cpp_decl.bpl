@@ -237,11 +237,17 @@ fn close_module_ns ['m: Region](p: &CppPrinter 'm) -> () {
   p.write "}\n";
 }
 
+fn is_ffi_namespace_type ['m: Region](name: String 'm) -> bool {
+  name == "Global" || name == "RegionHandle" || name == "RegionPtr" || name == "RegionMutPtr"
+}
+
 fn print_ffi_forwards ['m: Region](p: &CppPrinter 'm) -> () {
   let m = p.mode;
   if is_mode_source (&m) { return (); }
   let mod_ref = p.mod;
+  let mns = mod_cpp_ns (p.mod_reg, mod_ref.module_id.name);
   let ffi_decls = mod_ref.ffi_decls;
+  let seen_inh = Set::mk ['m, String 'm] p.mod_reg;
   let n = ffi_decls.size ();
   let i = 0;
   for i < n {
@@ -268,7 +274,22 @@ fn print_ffi_forwards ['m: Region](p: &CppPrinter 'm) -> () {
           close_module_ns p;
         },
         term_decl td => {
-          if !is_inherent_ffi_name td.id {
+          if is_inherent_ffi_name td.id {
+            let sep = td.id.find ("::", 0);
+            let tpfx = td.id.substr (0, sep);
+            if !is_ffi_namespace_type tpfx && !(seen_inh.contains (&tpfx)) {
+              seen_inh.insert tpfx;
+              let target_mns = match p.find_decl tpfx {
+                some td_decl => if !(td_decl.module_id.empty ()) { mod_cpp_ns (p.mod_reg, td_decl.module_id) } else { mns },
+                none _ => mns
+              };
+              p.write "namespace modules::";
+              p.write target_mns;
+              p.write "::inherents {\nusing ::inherents::";
+              p.write tpfx;
+              p.write ";\n}\n";
+            }
+          } else {
             open_module_ns (p, !(d.export_flag));
             let ns_res = open_namespace (p, td.id);
             p.write "using ::";
@@ -662,7 +683,8 @@ fn print_trait_impl ['m: Region](p: &CppPrinter 'm, ti: &IrTraitImpl 'm) -> () {
 
   match ti.case_val {
     inherent_impl _ => {
-      let inh_r = inherent_cpp_name (p.mod_reg, base_name);
+      let mod_ref = p.mod;
+      let inh_r = inherent_cpp_name (p.mod_reg, mod_ref.module_id.name, base_name);
       let ns_res = open_namespace (p, inh_r);
       let base_id = ns_res.1;
       if tn > 0 {
@@ -895,6 +917,14 @@ fn print_module_content ['m: Region](p: &CppPrinter 'm) -> () {
     let impl_item = tis.get ti;
     print_trait_impl (p, &impl_item);
     ti <- ti + 1;
+  }
+  if is_mode_public (&m) {
+    let mns = mod_cpp_ns (p.mod_reg, mod_ref.module_id.name);
+    p.write "\nnamespace modules::";
+    p.write mns;
+    p.write "::inherents {}\nnamespace inherents { using namespace ::modules::";
+    p.write mns;
+    p.write "::inherents; }\n";
   }
   ()
 }

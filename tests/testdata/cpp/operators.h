@@ -11,3 +11,8 @@
 #include <vector>
 
 #include "bapel/core_variant.h"
+
+namespace modules::operators::inherents {}
+namespace inherents {
+using namespace ::modules::operators::inherents;
+}

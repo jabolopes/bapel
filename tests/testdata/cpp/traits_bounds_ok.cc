@@ -18,10 +18,12 @@ int64_t test_point() {
                                           .y = static_cast<int64_t>(32)};
   return (::modules::traits_bounds_ok::print_size<
              ::modules::traits_bounds_ok::Point>(
-             ::inherents::Ptr<::modules::traits_bounds_ok::Point>::mk(p))) +
+             ::modules::traits_bounds_ok::inherents::Ptr<
+                 ::modules::traits_bounds_ok::Point>::mk(p))) +
          (::modules::traits_bounds_ok::print_size_dot<
              ::modules::traits_bounds_ok::Point>(
-             ::inherents::Ptr<::modules::traits_bounds_ok::Point>::mk(p)));
+             ::modules::traits_bounds_ok::inherents::Ptr<
+                 ::modules::traits_bounds_ok::Point>::mk(p)));
 }
 
 }  // namespace modules::traits_bounds_ok
@@ -39,7 +41,8 @@ int64_t test_color() {
       std::in_place_index<0>, std::monostate());
   return ::modules::traits_bounds_ok::print_size<
       ::modules::traits_bounds_ok::Color>(
-      ::inherents::Ptr<::modules::traits_bounds_ok::Color>::mk(c));
+      ::modules::traits_bounds_ok::inherents::Ptr<
+          ::modules::traits_bounds_ok::Color>::mk(c));
 }
 
 }  // namespace modules::traits_bounds_ok

@@ -58,11 +58,15 @@ int64_t sum_point(::anonymous::__anonym_11548725740611542807 p);
 namespace modules::anonymous_structs {
 ::modules::anonymous_structs::Expr make_expr();
 }
-namespace inherents {
+namespace modules::anonymous_structs::inherents {
 struct Expr {
   Expr() = delete;
   static inline ::modules::anonymous_structs::Expr lit(int64_t val) {
     return ::modules::anonymous_structs::Expr(std::in_place_index<0>, val);
   }
 };
-}  // namespace inherents
+}  // namespace modules::anonymous_structs::inherents
+namespace modules::anonymous_structs::inherents {}
+namespace inherents {
+using namespace ::modules::anonymous_structs::inherents;
+}

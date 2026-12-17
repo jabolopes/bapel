@@ -8,17 +8,22 @@ int64_t testGlobalAlloc() {
   ::modules::bapel_region::GlobalMutPtr<::modules::region_global::Node> p =
       ::Global::alloc<::modules::region_global::Node>(
           {.val = static_cast<int64_t>(42)});
-  if (!(::inherents::GlobalMutPtr<::modules::region_global::Node>::is_set(p))) {
+  if (!(::modules::bapel_region::inherents::GlobalMutPtr<
+          ::modules::region_global::Node>::is_set(p))) {
     return static_cast<int64_t>(0);
     ;
   };
-  ::inherents::GlobalMutPtr<::modules::region_global::Node>::set(
-      p, {.val = static_cast<int64_t>(99)});
+  ::modules::bapel_region::inherents::GlobalMutPtr<
+      ::modules::region_global::Node>::set(p,
+                                           {.val = static_cast<int64_t>(99)});
   ::modules::bapel_region::GlobalPtr<::modules::region_global::Node> rp =
-      ::inherents::GlobalMutPtr<::modules::region_global::Node>::as_ptr(p);
-  if (::inherents::GlobalPtr<::modules::region_global::Node>::is_set(rp)) {
+      ::modules::bapel_region::inherents::GlobalMutPtr<
+          ::modules::region_global::Node>::as_ptr(p);
+  if (::modules::bapel_region::inherents::GlobalPtr<
+          ::modules::region_global::Node>::is_set(rp)) {
     ::modules::region_global::Node n =
-        ::inherents::GlobalPtr<::modules::region_global::Node>::get(rp);
+        ::modules::bapel_region::inherents::GlobalPtr<
+            ::modules::region_global::Node>::get(rp);
     return n.val;
     ;
   };
@@ -29,8 +34,9 @@ int64_t testGlobalAlloc() {
 namespace modules::region_global::internal {
 bool testUnsetAndOom() {
   ::modules::bapel_region::GlobalPtr<int64_t> u =
-      ::inherents::GlobalPtr<int64_t>::unset();
-  return (!(::inherents::GlobalPtr<int64_t>::is_set(u))) &&
+      ::modules::bapel_region::inherents::GlobalPtr<int64_t>::unset();
+  return (!(::modules::bapel_region::inherents::GlobalPtr<int64_t>::is_set(
+             u))) &&
          (!(::Global::is_oom()));
 }
 

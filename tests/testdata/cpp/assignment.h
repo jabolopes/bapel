@@ -29,3 +29,8 @@ struct Outer {
   ::modules::assignment::Point inner;
 };
 }  // namespace modules::assignment
+
+namespace modules::assignment::inherents {}
+namespace inherents {
+using namespace ::modules::assignment::inherents;
+}

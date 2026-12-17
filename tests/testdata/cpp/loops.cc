@@ -137,9 +137,9 @@ int64_t testInfiniteLoop(int64_t n) {
 namespace modules::loops::internal {
 ::modules::bapel_core::Result<bool, int64_t> checkStep(int64_t i) {
   if ((i) < (static_cast<int64_t>(5))) {
-    return ::inherents::Result<bool, int64_t>::ok(true);
+    return ::modules::bapel_core::inherents::Result<bool, int64_t>::ok(true);
   } else {
-    return ::inherents::Result<bool, int64_t>::ok(false);
+    return ::modules::bapel_core::inherents::Result<bool, int64_t>::ok(false);
   };
 }
 
@@ -168,7 +168,7 @@ namespace modules::loops::internal {
       ;
     };
   };
-  return ::inherents::Result<int64_t, int64_t>::ok(i);
+  return ::modules::bapel_core::inherents::Result<int64_t, int64_t>::ok(i);
 }
 
 }  // namespace modules::loops::internal

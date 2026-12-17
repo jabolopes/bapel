@@ -41,7 +41,7 @@ int64_t match_wildcard_value(::modules::returns::internal::Choice t);
 namespace modules::returns::internal {
 std::monostate unit_match_exhaustive(::modules::returns::internal::Choice t);
 }
-namespace inherents {
+namespace modules::returns::inherents {
 struct Choice {
   Choice() = delete;
   static inline ::modules::returns::internal::Choice a(int64_t val) {
@@ -52,4 +52,4 @@ struct Choice {
     return ::modules::returns::internal::Choice(std::in_place_index<1>, val);
   }
 };
-}  // namespace inherents
+}  // namespace modules::returns::inherents

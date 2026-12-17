@@ -19,3 +19,8 @@ struct Node {
   int64_t val;
 };
 }  // namespace modules::region_lattice
+
+namespace modules::region_lattice::inherents {}
+namespace inherents {
+using namespace ::modules::region_lattice::inherents;
+}

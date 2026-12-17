@@ -19,11 +19,11 @@ a id(a x) {
 }
 
 }  // namespace modules::lets::internal
-namespace inherents {
+namespace modules::lets::inherents {
 struct V {
   V() = delete;
   static inline ::modules::lets::internal::V x(int64_t val) {
     return ::modules::lets::internal::V(std::in_place_index<0>, val);
   }
 };
-}  // namespace inherents
+}  // namespace modules::lets::inherents

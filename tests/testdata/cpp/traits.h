@@ -14,6 +14,9 @@
 #include "tests/testdata/in/ptr.h"
 #include "tests/testdata/in/vector.h"
 
+namespace modules::traits::inherents {
+using ::inherents::Ptr;
+}
 namespace modules::traits {
 using ::vector_get;
 }
@@ -95,8 +98,10 @@ template <>
 struct Size<::modules::traits::Point> {
   static inline int64_t size(
       ::modules::traits::Ptr<::modules::traits::Point> p) {
-    return (::inherents::Ptr<::modules::traits::Point>::get(p).x) +
-           (::inherents::Ptr<::modules::traits::Point>::get(p).y);
+    return (::modules::traits::inherents::Ptr<::modules::traits::Point>::get(p)
+                .x) +
+           (::modules::traits::inherents::Ptr<::modules::traits::Point>::get(p)
+                .y);
   }
 };
 }  // namespace modules::traits::traits
@@ -106,10 +111,16 @@ struct Add<::modules::traits::Point> {
   static inline int64_t add(
       ::modules::traits::Ptr<::modules::traits::Point> a,
       ::modules::traits::Ptr<::modules::traits::Point> b) {
-    return (((::inherents::Ptr<::modules::traits::Point>::get(a).x) +
-             (::inherents::Ptr<::modules::traits::Point>::get(a).y)) +
-            (::inherents::Ptr<::modules::traits::Point>::get(b).x)) +
-           (::inherents::Ptr<::modules::traits::Point>::get(b).y);
+    return (((::modules::traits::inherents::Ptr<::modules::traits::Point>::get(
+                  a)
+                  .x) +
+             (::modules::traits::inherents::Ptr<::modules::traits::Point>::get(
+                  a)
+                  .y)) +
+            (::modules::traits::inherents::Ptr<::modules::traits::Point>::get(b)
+                 .x)) +
+           (::modules::traits::inherents::Ptr<::modules::traits::Point>::get(b)
+                .y);
   }
 };
 }  // namespace modules::traits::traits
@@ -118,9 +129,12 @@ template <>
 struct Size<::modules::traits::Node> {
   static inline int64_t size(
       ::modules::traits::Ptr<::modules::traits::Node> n) {
-    return (::inherents::Ptr<::modules::traits::Node>::get(n).val) +
+    return (::modules::traits::inherents::Ptr<::modules::traits::Node>::get(n)
+                .val) +
            (::modules::traits::traits::Size<::modules::traits::Node>::size(
-               ::inherents::Ptr<::modules::traits::Node>::get(n).next));
+               ::modules::traits::inherents::Ptr<::modules::traits::Node>::get(
+                   n)
+                   .next));
   }
 };
 }  // namespace modules::traits::traits
@@ -130,7 +144,8 @@ struct Size<::modules::traits::Color> {
   static inline int64_t size(
       ::modules::traits::Ptr<::modules::traits::Color> c) {
     {
-      const auto& __v_0 = ::inherents::Ptr<::modules::traits::Color>::get(c);
+      const auto& __v_0 =
+          ::modules::traits::inherents::Ptr<::modules::traits::Color>::get(c);
       if (__v_0.index() == 0) {
         auto u = std::get<0>(__v_0);
         return static_cast<int64_t>(1);
@@ -147,7 +162,8 @@ struct Size<::modules::traits::IntList> {
   static inline int64_t size(
       ::modules::traits::Ptr<::modules::traits::IntList> l) {
     {
-      const auto& __v_1 = ::inherents::Ptr<::modules::traits::IntList>::get(l);
+      const auto& __v_1 =
+          ::modules::traits::inherents::Ptr<::modules::traits::IntList>::get(l);
       if (__v_1.index() == 0) {
         auto u = std::get<0>(__v_1);
         return static_cast<int64_t>(0);
@@ -163,7 +179,7 @@ struct Size<::modules::traits::IntList> {
   }
 };
 }  // namespace modules::traits::traits
-namespace inherents {
+namespace modules::traits::inherents {
 struct Color {
   Color() = delete;
   static inline ::modules::traits::Color red() {
@@ -174,8 +190,8 @@ struct Color {
     return ::modules::traits::Color(std::in_place_index<1>, std::monostate());
   }
 };
-}  // namespace inherents
-namespace inherents {
+}  // namespace modules::traits::inherents
+namespace modules::traits::inherents {
 struct IntList {
   IntList() = delete;
   static inline ::modules::traits::IntList nil() {
@@ -188,4 +204,8 @@ struct IntList {
                                       std::make_tuple(v0, v1));
   }
 };
-}  // namespace inherents
+}  // namespace modules::traits::inherents
+namespace modules::traits::inherents {}
+namespace inherents {
+using namespace ::modules::traits::inherents;
+}

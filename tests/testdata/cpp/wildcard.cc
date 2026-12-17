@@ -4,7 +4,7 @@
 
 namespace modules::wildcard {
 ::modules::bapel_core::Result<int64_t, int32_t> make_ok(int64_t x) {
-  return ::inherents::Result<int64_t, int32_t>::ok(x);
+  return ::modules::bapel_core::inherents::Result<int64_t, int32_t>::ok(x);
 }
 
 }  // namespace modules::wildcard
@@ -60,7 +60,7 @@ namespace modules::wildcard {
       ;
     }
   };
-  return ::inherents::Result<int64_t, int32_t>::ok(x);
+  return ::modules::bapel_core::inherents::Result<int64_t, int32_t>::ok(x);
 }
 
 }  // namespace modules::wildcard

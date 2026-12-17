@@ -28,7 +28,7 @@ int64_t lambda_shadow();
 namespace modules::scoping {
 int64_t match_arm_shadow(::modules::scoping::Opt<bool> o);
 }
-namespace inherents {
+namespace modules::scoping::inherents {
 template <typename a>
 struct Opt {
   Opt() = delete;
@@ -40,4 +40,8 @@ struct Opt {
     return ::modules::scoping::Opt<a>(std::in_place_index<1>, val);
   }
 };
-}  // namespace inherents
+}  // namespace modules::scoping::inherents
+namespace modules::scoping::inherents {}
+namespace inherents {
+using namespace ::modules::scoping::inherents;
+}

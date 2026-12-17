@@ -5,59 +5,64 @@
 namespace modules::bidirectional_infer {
 ::modules::bapel_core::Optional<int64_t> make_vec() {
   ::modules::bapel_core::Optional<int64_t> v =
-      ::inherents::Optional<int64_t>::none();
+      ::modules::bapel_core::inherents::Optional<int64_t>::none();
   return v;
 }
 
 }  // namespace modules::bidirectional_infer
 namespace modules::bidirectional_infer {
 ::modules::bapel_core::Result<int64_t, int32_t> make_ok_lit() {
-  return ::inherents::Result<int64_t, int32_t>::ok(static_cast<int64_t>(42));
+  return ::modules::bapel_core::inherents::Result<int64_t, int32_t>::ok(
+      static_cast<int64_t>(42));
 }
 
 }  // namespace modules::bidirectional_infer
 namespace modules::bidirectional_infer {
 ::modules::bapel_core::Result<int64_t, int32_t> make_err_lit() {
-  return ::inherents::Result<int64_t, int32_t>::err(static_cast<int32_t>(7));
+  return ::modules::bapel_core::inherents::Result<int64_t, int32_t>::err(
+      static_cast<int32_t>(7));
 }
 
 }  // namespace modules::bidirectional_infer
 namespace modules::bidirectional_infer {
 ::modules::bapel_core::Result<::modules::bapel_core::Optional<int64_t>, int32_t>
 make_ok_vec() {
-  return ::inherents::
+  return ::modules::bapel_core::inherents::
       Result<::modules::bapel_core::Optional<int64_t>, int32_t>::ok(
-          ::inherents::Optional<int64_t>::none());
+          ::modules::bapel_core::inherents::Optional<int64_t>::none());
 }
 
 }  // namespace modules::bidirectional_infer
 namespace modules::bidirectional_infer {
 ::modules::bapel_core::Result<::modules::bidirectional_infer::Pair, int32_t>
 make_ok_struct() {
-  return ::inherents::Result<::modules::bidirectional_infer::Pair, int32_t>::ok(
-      {.x = static_cast<int64_t>(1), .y = static_cast<int64_t>(2)});
+  return ::modules::bapel_core::inherents::
+      Result<::modules::bidirectional_infer::Pair, int32_t>::ok(
+          {.x = static_cast<int64_t>(1), .y = static_cast<int64_t>(2)});
 }
 
 }  // namespace modules::bidirectional_infer
 namespace modules::bidirectional_infer {
 ::modules::bapel_core::Result<std::tuple<int64_t, int32_t>, ::String>
 make_ok_tuple() {
-  return ::inherents::Result<std::tuple<int64_t, int32_t>, ::String>::ok(
-      std::make_tuple(static_cast<int64_t>(10), static_cast<int32_t>(20)));
+  return ::modules::bapel_core::inherents::
+      Result<std::tuple<int64_t, int32_t>, ::String>::ok(
+          std::make_tuple(static_cast<int64_t>(10), static_cast<int32_t>(20)));
 }
 
 }  // namespace modules::bidirectional_infer
 namespace modules::bidirectional_infer {
 ::modules::bapel_core::Optional<int64_t> make_vec_annotated() {
   ::modules::bapel_core::Optional<int64_t> v =
-      ::inherents::Optional<int64_t>::none();
+      ::modules::bapel_core::inherents::Optional<int64_t>::none();
   return v;
 }
 
 }  // namespace modules::bidirectional_infer
 namespace modules::bidirectional_infer {
 ::modules::bapel_core::Result<int64_t, int32_t> make_ok_lit_annotated() {
-  return ::inherents::Result<int64_t, int32_t>::ok(static_cast<int64_t>(42));
+  return ::modules::bapel_core::inherents::Result<int64_t, int32_t>::ok(
+      static_cast<int64_t>(42));
 }
 
 }  // namespace modules::bidirectional_infer

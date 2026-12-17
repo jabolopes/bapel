@@ -14,6 +14,9 @@
 #include "tests/testdata/in/ptr.h"
 #include "tests/testdata/in/vector.h"
 
+namespace modules::traits_bounds_ok::inherents {
+using ::inherents::Ptr;
+}
 namespace modules::traits_bounds_ok {
 using ::vector_get;
 }
@@ -114,8 +117,12 @@ template <>
 struct Size<::modules::traits_bounds_ok::Point> {
   static inline int64_t size(
       ::modules::traits_bounds_ok::Ptr<::modules::traits_bounds_ok::Point> p) {
-    return (::inherents::Ptr<::modules::traits_bounds_ok::Point>::get(p).x) +
-           (::inherents::Ptr<::modules::traits_bounds_ok::Point>::get(p).y);
+    return (::modules::traits_bounds_ok::inherents::Ptr<
+                ::modules::traits_bounds_ok::Point>::get(p)
+                .x) +
+           (::modules::traits_bounds_ok::inherents::Ptr<
+                ::modules::traits_bounds_ok::Point>::get(p)
+                .y);
   }
 };
 }  // namespace modules::traits_bounds_ok::traits
@@ -124,7 +131,9 @@ template <>
 struct Size<::modules::traits_bounds_ok::Node> {
   static inline int64_t size(
       ::modules::traits_bounds_ok::Ptr<::modules::traits_bounds_ok::Node> n) {
-    return ::inherents::Ptr<::modules::traits_bounds_ok::Node>::get(n).val;
+    return ::modules::traits_bounds_ok::inherents::Ptr<
+               ::modules::traits_bounds_ok::Node>::get(n)
+        .val;
   }
 };
 }  // namespace modules::traits_bounds_ok::traits
@@ -134,8 +143,8 @@ struct Size<::modules::traits_bounds_ok::Color> {
   static inline int64_t size(
       ::modules::traits_bounds_ok::Ptr<::modules::traits_bounds_ok::Color> c) {
     {
-      const auto& __v_0 =
-          ::inherents::Ptr<::modules::traits_bounds_ok::Color>::get(c);
+      const auto& __v_0 = ::modules::traits_bounds_ok::inherents::Ptr<
+          ::modules::traits_bounds_ok::Color>::get(c);
       if (__v_0.index() == 0) {
         auto u = std::get<0>(__v_0);
         return static_cast<int64_t>(1);
@@ -153,8 +162,8 @@ struct Size<::modules::traits_bounds_ok::IntList> {
       ::modules::traits_bounds_ok::Ptr<::modules::traits_bounds_ok::IntList>
           l) {
     {
-      const auto& __v_1 =
-          ::inherents::Ptr<::modules::traits_bounds_ok::IntList>::get(l);
+      const auto& __v_1 = ::modules::traits_bounds_ok::inherents::Ptr<
+          ::modules::traits_bounds_ok::IntList>::get(l);
       if (__v_1.index() == 0) {
         auto u = std::get<0>(__v_1);
         return static_cast<int64_t>(0);
@@ -168,7 +177,7 @@ struct Size<::modules::traits_bounds_ok::IntList> {
   }
 };
 }  // namespace modules::traits_bounds_ok::traits
-namespace inherents {
+namespace modules::traits_bounds_ok::inherents {
 struct Color {
   Color() = delete;
   static inline ::modules::traits_bounds_ok::Color red() {
@@ -181,8 +190,8 @@ struct Color {
                                               std::monostate());
   }
 };
-}  // namespace inherents
-namespace inherents {
+}  // namespace modules::traits_bounds_ok::inherents
+namespace modules::traits_bounds_ok::inherents {
 struct IntList {
   IntList() = delete;
   static inline ::modules::traits_bounds_ok::IntList nil() {
@@ -198,4 +207,8 @@ struct IntList {
                                                 std::make_tuple(v0, v1));
   }
 };
-}  // namespace inherents
+}  // namespace modules::traits_bounds_ok::inherents
+namespace modules::traits_bounds_ok::inherents {}
+namespace inherents {
+using namespace ::modules::traits_bounds_ok::inherents;
+}

@@ -24,13 +24,21 @@ struct Outer {
   ::modules::bapel_core::Ptr<::modules::autoderef::Point> inner;
 };
 }  // namespace modules::autoderef
-namespace inherents {
+namespace modules::autoderef::inherents {
 struct Point {
   Point() = delete;
   static inline int64_t sum(
       ::modules::bapel_core::Ptr<::modules::autoderef::Point> self) {
-    return (::inherents::Ptr<::modules::autoderef::Point>::get(self).x) +
-           (::inherents::Ptr<::modules::autoderef::Point>::get(self).y);
+    return (::modules::bapel_core::inherents::Ptr<
+                ::modules::autoderef::Point>::get(self)
+                .x) +
+           (::modules::bapel_core::inherents::Ptr<
+                ::modules::autoderef::Point>::get(self)
+                .y);
   }
 };
-}  // namespace inherents
+}  // namespace modules::autoderef::inherents
+namespace modules::autoderef::inherents {}
+namespace inherents {
+using namespace ::modules::autoderef::inherents;
+}

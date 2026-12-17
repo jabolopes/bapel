@@ -56,8 +56,8 @@ struct Error<::modules::errors::MyError> {
   static inline ::modules::bapel_core::ErrorCode error_code(
       ::modules::bapel_core::Ptr<::modules::errors::MyError> self) {
     {
-      const auto& __v_0 =
-          ::inherents::Ptr<::modules::errors::MyError>::get(self);
+      const auto& __v_0 = ::modules::bapel_core::inherents::Ptr<
+          ::modules::errors::MyError>::get(self);
       if (__v_0.index() == 0) {
         return ::modules::bapel_core::ErrorCode(std::in_place_index<3>,
                                                 std::monostate());
@@ -71,7 +71,7 @@ struct Error<::modules::errors::MyError> {
   }
 };
 }  // namespace modules::bapel_core::traits
-namespace inherents {
+namespace modules::errors::inherents {
 struct MyError {
   MyError() = delete;
   static inline ::modules::errors::MyError bad_input() {
@@ -82,4 +82,8 @@ struct MyError {
     return ::modules::errors::MyError(std::in_place_index<1>, std::monostate());
   }
 };
-}  // namespace inherents
+}  // namespace modules::errors::inherents
+namespace modules::errors::inherents {}
+namespace inherents {
+using namespace ::modules::errors::inherents;
+}

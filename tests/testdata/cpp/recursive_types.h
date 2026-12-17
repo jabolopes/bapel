@@ -80,7 +80,7 @@ template <typename a>
 }
 
 }  // namespace modules::recursive_types
-namespace inherents {
+namespace modules::recursive_types::inherents {
 struct IntList {
   IntList() = delete;
   static inline ::modules::recursive_types::IntList nil() {
@@ -94,8 +94,8 @@ struct IntList {
                                                std::make_tuple(v0, v1));
   }
 };
-}  // namespace inherents
-namespace inherents {
+}  // namespace modules::recursive_types::inherents
+namespace modules::recursive_types::inherents {
 template <typename a>
 struct Tree {
   Tree() = delete;
@@ -110,12 +110,16 @@ struct Tree {
                                                std::make_tuple(v0, v1));
   }
 };
-}  // namespace inherents
-namespace inherents {
+}  // namespace modules::recursive_types::inherents
+namespace modules::recursive_types::inherents {
 struct Expr {
   Expr() = delete;
   static inline ::modules::recursive_types::Expr lit(int64_t val) {
     return ::modules::recursive_types::Expr(std::in_place_index<0>, val);
   }
 };
-}  // namespace inherents
+}  // namespace modules::recursive_types::inherents
+namespace modules::recursive_types::inherents {}
+namespace inherents {
+using namespace ::modules::recursive_types::inherents;
+}

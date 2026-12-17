@@ -11,3 +11,8 @@
 #include <vector>
 
 #include "bapel/core_variant.h"
+
+namespace modules::context3::inherents {}
+namespace inherents {
+using namespace ::modules::context3::inherents;
+}

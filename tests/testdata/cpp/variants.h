@@ -98,7 +98,7 @@ template <typename a>
 }
 
 }  // namespace modules::variants
-namespace inherents {
+namespace modules::variants::inherents {
 template <typename a>
 struct Maybe {
   Maybe() = delete;
@@ -111,12 +111,16 @@ struct Maybe {
     return ::modules::variants::Maybe<a>(std::in_place_index<1>, val);
   }
 };
-}  // namespace inherents
-namespace inherents {
+}  // namespace modules::variants::inherents
+namespace modules::variants::inherents {
 struct One {
   One() = delete;
   static inline ::modules::variants::One one(int64_t val) {
     return ::modules::variants::One(std::in_place_index<0>, val);
   }
 };
-}  // namespace inherents
+}  // namespace modules::variants::inherents
+namespace modules::variants::inherents {}
+namespace inherents {
+using namespace ::modules::variants::inherents;
+}
