@@ -295,7 +295,7 @@ fn record_anonymous_types_in_alias(
       }
       let mu_subst = Map::mk mod_reg;
       let has_mu = false;
-      let mu_var = "";
+      let mu_var: String 'm = "";
       let mu_kind = IrKind::new_type ();
       match cur.data {
         mu_t m => {
