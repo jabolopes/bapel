@@ -175,7 +175,7 @@ fn rewrite_single_decl(d: &IrDecl 'm) -> Result (IrDecl 'm) (String 'm) {
         match cur.data {
           lambda_t l => {
             params.push (struct { name = l.var, kind = l.kind });
-            cur <- *(l.body.as_raw ());
+            cur <- l.body.get ();
           },
           _ => {
             peeling <- false;

@@ -58,7 +58,7 @@ fn non_region_lambda_vars ['m: Region](reg: RegionHandle 'm, typ: &IrType 'm) ->
           out.push l.var;
           ()
         }
-        cur <- *(l.body.as_raw ());
+        cur <- l.body.get ();
       },
       _ => { running <- false; }
     }

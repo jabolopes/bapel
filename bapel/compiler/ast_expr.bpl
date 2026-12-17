@@ -236,7 +236,7 @@ impl ['m: Region] AstExpr 'm {
             ast_app_type at => {
               args.push at.arg;
               if at.fun.is_set () {
-                cur <- *(at.fun.as_raw ());
+                cur <- at.fun.get ();
               } else {
                 walking <- false;
               }

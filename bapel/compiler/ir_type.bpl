@@ -179,7 +179,7 @@ impl ['m: Region] IrType 'm {
     match self.data {
       app_t a => {
         let args = IrType::app_args ['m] (a.fun.as_raw (), reg);
-        args.push (*(a.arg.as_raw ()));
+        args.push (a.arg.get ());
         args
       },
       _ => Vec::mk reg
@@ -205,7 +205,7 @@ impl ['m: Region] IrType 'm {
       match cur.data {
         forall_t fa => {
           out.push fa.param.var;
-          let next = *(fa.body.as_raw ());
+          let next = fa.body.get ();
           cur <- next;
         },
         _ => {
@@ -224,7 +224,7 @@ impl ['m: Region] IrType 'm {
       match cur.data {
         forall_t fa => {
           out.push fa.param;
-          let next = *(fa.body.as_raw ());
+          let next = fa.body.get ();
           cur <- next;
         },
         _ => {
@@ -250,7 +250,7 @@ impl ['m: Region] IrType 'm {
       match cur.data {
         lambda_t l => {
           out.push l.var;
-          let next = *(l.body.as_raw ());
+          let next = l.body.get ();
           cur <- next;
         },
         _ => {
@@ -387,7 +387,7 @@ impl ['m: Region] IrType 'm {
         };
         let p_var = fa.param.var;
         let p_bounds = fa.param.bounds;
-        let body_t = *(fa.body.as_raw ());
+        let body_t = fa.body.get ();
         if target_captures {
           let sb = StringBuilder::mk reg;
           sb.append p_var;
@@ -641,7 +641,7 @@ impl ['m: Region] IrType 'm {
     match self.data {
       app_t a => {
         if self.base_name () == "Ptr" {
-          return Optional::make_optional (*(a.arg.as_raw ()));
+          return Optional::make_optional (a.arg.get ());
         }
         Optional::none ()
       },
@@ -654,11 +654,11 @@ impl ['m: Region] IrType 'm {
     match self.data {
       app_t outer => {
         let inner_fun = outer.fun.as_raw ();
-        let elem: IrType 'm = *(outer.arg.as_raw ());
+        let elem: IrType 'm = outer.arg.get ();
         match inner_fun.data {
           app_t inner_app => {
             let ctor: &IrType 'm = inner_app.fun.as_raw ();
-            let reg: IrType 'm = *(inner_app.arg.as_raw ());
+            let reg: IrType 'm = inner_app.arg.get ();
             let bn = ctor.base_name ();
             if bn == "RegionPtr" { return (1, reg, elem); }
             if bn == "RegionMutPtr" { return (2, reg, elem); }
@@ -696,7 +696,7 @@ pub fn ir_find_named_type_by_label ['m: Region](items: &Vec 'm (NamedType 'm (Ir
   for i < n {
     let f = items.get i;
     if f.id == *label {
-      return Optional::make_optional (*(f.typ.as_raw ()));
+      return Optional::make_optional (f.typ.get ());
     }
     i <- i + 1;
   }
@@ -705,7 +705,7 @@ pub fn ir_find_named_type_by_label ['m: Region](items: &Vec 'm (NamedType 'm (Ir
     let idx = opt_idx.get_value ();
     if idx >= 0 && idx < n {
       let f = items.get idx;
-      return Optional::make_optional (*(f.typ.as_raw ()));
+      return Optional::make_optional (f.typ.get ());
     }
   }
   Optional::none ()
@@ -900,7 +900,7 @@ pub fn ir_type_write ['m: Region, 'r: Region](sb: &StringBuilder 'r, t: &IrType 
             }
             first <- false;
             ir_type_param_write ['m, 'r] (sb, &fa.param);
-            cur <- *(fa.body.as_raw ());
+            cur <- fa.body.get ();
           },
           _ => {
             running <- false;
@@ -1190,7 +1190,7 @@ pub fn ir_substitute_type ['m: Region](reg: RegionHandle 'm, t: &IrType 'm, sour
           bi <- bi + 1;
         }
         let tp = struct { var = v, kind = fa.param.kind, bounds = new_bounds };
-        return IrType::new_forall ['m] (reg, tp, *(fa.body.as_raw ()));
+        return IrType::new_forall ['m] (reg, tp, fa.body.get ());
       }
       let target_free = Set::mk reg;
       let empty_b = Set::mk reg;

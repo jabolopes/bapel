@@ -211,7 +211,7 @@ fn filter_non_region_type_app_args ['m: Region, 's: Region](
         let is_reg = match cur.data {
           lambda_t l => {
             let r = l.kind.is_region_kind ();
-            cur <- *(l.body.as_raw ());
+            cur <- l.body.get ();
             r
           },
           _ => false
@@ -318,7 +318,7 @@ fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
               non_reg_vars.push fa.param.var;
               ()
             }
-            cur <- *(fa.body.as_raw ());
+            cur <- fa.body.get ();
           },
           _ => { break; }
         }

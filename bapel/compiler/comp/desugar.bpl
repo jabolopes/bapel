@@ -155,7 +155,7 @@ fn comp_synthesize_variant_constructors ['m: Region](mod_reg: RegionHandle 'm,
           match curr.data {
             lambda_t lt => {
               tps.push (struct { var = lt.var, kind = lt.kind, bounds = Vec::mk ['m, IrType 'm] mod_reg });
-              curr <- *(lt.body.as_raw ());
+              curr <- lt.body.get ();
             },
             _ => {
               peeling <- false;
@@ -196,7 +196,7 @@ fn comp_synthesize_variant_constructors ['m: Region](mod_reg: RegionHandle 'm,
             let tag_i = 0;
             for tag_i < tag_n {
               let tag = tags.get tag_i;
-              let tag_typ: IrType 'm = *(tag.typ.as_raw ());
+              let tag_typ: IrType 'm = tag.typ.get ();
               if !is_anon_struct_type (&tag_typ) && !has_method_name (&new_methods, &tag.id) {
                 let args = Vec::mk ['m, FunctionArg 'm] mod_reg;
                 let val_term = match tag_typ.data {
@@ -298,7 +298,7 @@ fn comp_synthesize_query_variant_constructors ['m: Region](mod_reg: RegionHandle
             match curr.data {
               lambda_t lt => {
                 tps.push (struct { var = lt.var, kind = lt.kind, bounds = Vec::mk ['m, IrType 'm] mod_reg });
-                curr <- *(lt.body.as_raw ());
+                curr <- lt.body.get ();
               },
               _ => {
                 peeling <- false;
@@ -346,7 +346,7 @@ fn comp_synthesize_query_variant_constructors ['m: Region](mod_reg: RegionHandle
               let tag_i = 0;
               for tag_i < tag_n {
                 let tag = tags.get tag_i;
-                let tag_typ: IrType 'm = *(tag.typ.as_raw ());
+                let tag_typ: IrType 'm = tag.typ.get ();
                 if !is_anon_struct_type (&tag_typ) && !has_sig_name (&new_sigs, &tag.id) {
                   let args = Vec::mk ['m, FunctionArg 'm] mod_reg;
                   match tag_typ.data {

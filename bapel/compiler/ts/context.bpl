@@ -598,7 +598,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
         app_t a => {
           let bn = value_type.base_name ();
           if bn == "Ptr" {
-            value_type <- *(a.arg.as_raw ());
+            value_type <- a.arg.get ();
             true
           } else {
             false

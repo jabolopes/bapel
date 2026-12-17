@@ -5,28 +5,13 @@ imports {
 }
 
 impls {
-  "stl_deque.h"
-  "stl_fstream.h"
-  "stl_map.h"
   "stl_memory.h"
-  "stl_set.h"
-  "stl_sstream.h"
   "stl_string.h"
-  "stl_unordered_map.h"
-  "stl_unordered_set.h"
   "stl_vector.h"
 }
 
 pub type stl::string
 pub type stl::vector ['a]
-pub type stl::deque ['a]
-pub type stl::map ['k, 'v]
-pub type stl::set ['a]
-pub type stl::unordered_map ['k, 'v]
-pub type stl::unordered_set ['a]
-pub type Ofstream
-pub type Ifstream
-pub type OStringStream
 pub type SharedPtr ['a]
 pub type UniquePtr ['a]
 
@@ -128,178 +113,6 @@ impl ['a] (stl::vector 'a) {
     VectorImpl::dedup v
   }
 }
-
-impl ['a] (stl::deque 'a) {
-  fn mk() -> stl::deque 'a {
-    DequeImpl::mk ()
-  }
-  fn push_back(d: &Self, val: 'a) -> () {
-    DequeImpl::push_back (d, val)
-  }
-  fn pop_front(d: &Self) -> () {
-    DequeImpl::pop_front d
-  }
-  fn front(d: &Self) -> 'a {
-    DequeImpl::front d
-  }
-  fn empty(d: &Self) -> bool {
-    DequeImpl::empty d
-  }
-}
-
-impl Ofstream {
-  fn open(filename: &stl::string) -> Ofstream {
-    OfstreamImpl::open filename
-  }
-  fn is_open(f: &Self) -> bool {
-    OfstreamImpl::is_open f
-  }
-  fn close(f: &Self) -> () {
-    OfstreamImpl::close f
-  }
-  fn write(f: &Self, s: stl::string) -> () {
-    OfstreamImpl::write (f, s)
-  }
-}
-
-impl Ifstream {
-  fn open(filename: &stl::string) -> Ifstream {
-    IfstreamImpl::open filename
-  }
-  fn is_open(f: &Self) -> bool {
-    IfstreamImpl::is_open f
-  }
-  fn close(f: &Self) -> () {
-    IfstreamImpl::close f
-  }
-  fn read['a](f: &Self, val: &'a) -> bool {
-    IfstreamImpl::read ['a] (f, val)
-  }
-}
-
-impl OStringStream {
-  fn mk() -> OStringStream {
-    OStringStreamImpl::mk ()
-  }
-  fn write ['r: Region](oss: &Self, s: String 'r) -> () {
-    OStringStreamImpl::write (oss, s)
-  }
-  fn write_char(oss: &Self, c: i8) -> () {
-    OStringStreamImpl::write_char (oss, c)
-  }
-  fn str(oss: &Self) -> stl::string {
-    OStringStreamImpl::str oss
-  }
-}
-
-impl ['k, 'v] (stl::map 'k 'v) {
-  fn mk() -> stl::map 'k 'v {
-    MapImpl::mk ()
-  }
-  fn insert(m: &Self, key: 'k, val: 'v) -> () {
-    MapImpl::insert (m, key, val)
-  }
-  fn remove(m: &Self, key: &'k) -> bool {
-    MapImpl::remove (m, key)
-  }
-  fn clear(m: &Self) -> () {
-    MapImpl::clear m
-  }
-  fn size(m: &Self) -> i64 {
-    MapImpl::size m
-  }
-  fn empty(m: &Self) -> bool {
-    MapImpl::empty m
-  }
-  fn contains(m: &Self, key: &'k) -> bool {
-    MapImpl::contains (m, key)
-  }
-  fn get(m: &Self, key: &'k) -> Optional 'v {
-    MapImpl::get (m, key)
-  }
-  fn keys(m: &Self) -> stl::vector 'k {
-    MapImpl::keys m
-  }
-  fn entries(m: &Self) -> stl::vector ('k, 'v) {
-    MapImpl::entries m
-  }
-}
-
-impl ['a] (stl::set 'a) {
-  fn mk() -> stl::set 'a {
-    SetImpl::mk ()
-  }
-  fn insert(s: &Self, val: 'a) -> bool {
-    SetImpl::insert (s, val)
-  }
-  fn remove(s: &Self, val: &'a) -> bool {
-    SetImpl::remove (s, val)
-  }
-  fn clear(s: &Self) -> () {
-    SetImpl::clear s
-  }
-  fn size(s: &Self) -> i64 {
-    SetImpl::size s
-  }
-  fn empty(s: &Self) -> bool {
-    SetImpl::empty s
-  }
-  fn contains(s: &Self, val: &'a) -> bool {
-    SetImpl::contains (s, val)
-  }
-  fn values(s: &Self) -> stl::vector 'a {
-    SetImpl::values s
-  }
-}
-
-impl ['k, 'v] (stl::unordered_map 'k 'v) {
-  fn mk() -> stl::unordered_map 'k 'v {
-    UnorderedMapImpl::mk ()
-  }
-  fn insert(m: &Self, key: 'k, val: 'v) -> () {
-    UnorderedMapImpl::insert (m, key, val)
-  }
-  fn size(m: &Self) -> i64 {
-    UnorderedMapImpl::size m
-  }
-  fn empty(m: &Self) -> bool {
-    UnorderedMapImpl::empty m
-  }
-  fn contains(m: &Self, key: &'k) -> bool {
-    UnorderedMapImpl::contains (m, key)
-  }
-  fn get(m: &Self, key: &'k) -> Optional 'v {
-    UnorderedMapImpl::get (m, key)
-  }
-}
-
-impl ['a] (stl::unordered_set 'a) {
-  fn mk() -> stl::unordered_set 'a {
-    UnorderedSetImpl::mk ()
-  }
-  fn insert(s: &Self, val: 'a) -> bool {
-    UnorderedSetImpl::insert (s, val)
-  }
-  fn remove(s: &Self, val: &'a) -> bool {
-    UnorderedSetImpl::remove (s, val)
-  }
-  fn clear(s: &Self) -> () {
-    UnorderedSetImpl::clear s
-  }
-  fn size(s: &Self) -> i64 {
-    UnorderedSetImpl::size s
-  }
-  fn empty(s: &Self) -> bool {
-    UnorderedSetImpl::empty s
-  }
-  fn contains(s: &Self, val: &'a) -> bool {
-    UnorderedSetImpl::contains (s, val)
-  }
-  fn values(s: &Self) -> stl::vector 'a {
-    UnorderedSetImpl::values s
-  }
-}
-
 impl ['a] (SharedPtr 'a) {
   fn make_shared(val: 'a) -> SharedPtr 'a {
     SharedPtrImpl::make_shared val

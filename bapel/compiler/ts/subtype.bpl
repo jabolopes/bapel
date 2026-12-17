@@ -93,7 +93,7 @@ fn extract_region_ptr ['m: Region](t: &IrType 'm) -> (i64, String 'm, IrType 'm)
   match t.data {
     app_t outer => {
       let inner = outer.fun.as_raw ();
-      let elem = *(outer.arg.as_raw ());
+      let elem = outer.arg.get ();
       match inner.data {
         app_t inner_app => {
           let ctor = inner_app.fun.as_raw ();

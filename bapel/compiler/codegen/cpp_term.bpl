@@ -112,7 +112,7 @@ fn filter_non_region_type_args ['m: Region](mod_reg: RegionHandle 'm, fun_term: 
     let is_reg = match cur.data {
       forall_t fa => {
         let r = fa.param.kind.is_region_kind ();
-        cur <- *(fa.body.as_raw ());
+        cur <- fa.body.get ();
         r
       },
       _ => false
@@ -393,11 +393,11 @@ fn is_pure_lvalue_path ['m: Region](term: &IrTerm 'm) -> bool {
     var_t _ => true,
     projection pr => is_pure_lvalue_path ['m] (pr.term.as_raw ()),
     app_term at => {
-      let cur = *(at.fun.as_raw ());
+      let cur = at.fun.get ();
       let peeling = true;
       for peeling {
         match cur.data {
-          app_type ta => { cur <- *(ta.fun.as_raw ()); },
+          app_type ta => { cur <- ta.fun.get (); },
           _ => { peeling <- false; }
         }
       }
@@ -551,7 +551,7 @@ fn print_projection_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> ()
       };
       match obj_type.data {
         mu_t m => {
-          obj_type <- *(m.body.as_raw ());
+          obj_type <- m.body.get ();
         },
         _ => ()
       }
@@ -769,7 +769,7 @@ fn print_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
                     let vbody = ad.typ.lambda_body ();
                     match vbody.data {
                       mu_t m => {
-                        vbody <- *(m.body.as_raw ());
+                        vbody <- m.body.get ();
                       },
                       _ => ()
                     }
@@ -778,7 +778,7 @@ fn print_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
                         let idx = inj.tag_index.get_value ();
                         if idx >= 0 && idx < tags.size () {
                           let tag = tags.get idx;
-                          tag_type <- *(tag.typ.as_raw ());
+                          tag_type <- tag.typ.get ();
                           let vargs = inj.variant_type.app_args p.mod_reg;
                           let pn = vparams.size ();
                           let an = vargs.size ();

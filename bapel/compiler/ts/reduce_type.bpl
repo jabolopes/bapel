@@ -17,7 +17,7 @@ pub fn reduce_whnf(ctx: &Context 'm 'r, typ: &IrType 'm) -> IrType 'm {
           let sub = IrType::substitute_var (l.body.as_raw (), ctx.mod_reg, l.var, a.arg.as_raw ());
           reduce_whnf (ctx, &sub)
         },
-        _ => IrType::new_app (ctx.mod_reg, fun, *(a.arg.as_raw ()))
+        _ => IrType::new_app (ctx.mod_reg, fun, a.arg.get ())
       }
     },
     name_t name => {

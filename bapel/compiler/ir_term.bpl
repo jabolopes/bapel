@@ -322,7 +322,7 @@ impl ['m: Region] IrTerm 'm {
     match self.data {
       app_term at => {
         let app_t = IrTerm::app_types ['m] (at.fun.as_raw (), reg);
-        (app_t.0, app_t.1, *(at.arg.as_raw ()))
+        (app_t.0, app_t.1, at.arg.get ())
       },
       _ => (*self, Vec::empty (), IrTerm::new_tuple (Vec::empty ()))
     }
@@ -337,7 +337,7 @@ impl ['m: Region] IrTerm 'm {
       match cur.data {
         type_abs ta => {
           tvars.push ta.param;
-          let next = *(ta.body.as_raw ());
+          let next = ta.body.get ();
           cur <- next;
         },
         _ => {
@@ -350,7 +350,7 @@ impl ['m: Region] IrTerm 'm {
       match cur.data {
         lambda l => {
           args.push l.arg;
-          let next = *(l.body.as_raw ());
+          let next = l.body.get ();
           cur <- next;
         },
         _ => {
@@ -557,7 +557,7 @@ impl ['m: Region] IrTerm 'm {
       let fun_is_lam = if !(at.fun.is_set ()) {
         false
       } else {
-        match (*(at.fun.as_raw ())).data {
+        match (at.fun.get ()).data {
           lambda _ => true,
           _ => false
         }
@@ -565,7 +565,7 @@ impl ['m: Region] IrTerm 'm {
       let arg_needs_p = if !(at.arg.is_set ()) {
         false
       } else {
-        match (*(at.arg.as_raw ())).data {
+        match (at.arg.get ()).data {
           app_term _ => true,
           lambda _ => true,
           _ => false

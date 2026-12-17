@@ -266,7 +266,7 @@ fn record_anonymous_types_in_alias(
           lambda_t l => {
             lambda_vars.push l.var;
             lambda_kinds.push l.kind;
-            cur <- *(l.body.as_raw ());
+            cur <- l.body.get ();
           },
           _ => {
             peeling <- false;
@@ -303,7 +303,7 @@ fn record_anonymous_types_in_alias(
           mu_var <- m.var;
           mu_kind <- m.kind;
           mu_subst.insert (m.var, self_type);
-          cur <- *(m.body.as_raw ());
+          cur <- m.body.get ();
         },
         _ => ()
       }

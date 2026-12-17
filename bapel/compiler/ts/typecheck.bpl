@@ -25,7 +25,7 @@ fn resolve_trait_method_app(ctx: &Context 'm 'r, term: &IrTerm 'm) -> (bool, Str
     match curr.data {
       app_type at => {
         rev_args.push at.arg;
-        curr <- *(at.fun.as_raw ());
+        curr <- at.fun.get ();
       },
       _ => {
         looping <- false;
@@ -238,7 +238,7 @@ fn typecheck_injection(
       for i < n && !found {
         let tag = tags.get i;
         if tag.id == *tag_name {
-          tag_type <- *(tag.typ.as_raw ());
+          tag_type <- tag.typ.get ();
           found <- true;
         }
         i <- i + 1;
@@ -289,7 +289,7 @@ fn typecheck_lambda(
   if term.typ.has_value () {
     let tt = term.typ.get_value ();
     match tt.data {
-      fun_t ft => { lambda_ret <- *(ft.ret.as_raw ()); () },
+      fun_t ft => { lambda_ret <- ft.ret.get (); () },
       _ => {
         if body_ptr.typ.has_value () {
           lambda_ret <- body_ptr.typ.get_value ();
@@ -459,7 +459,7 @@ fn typecheck_match(
           }
           seen.insert idx;
           remaining <- remaining - 1;
-          arm_ctx <- arm_ctx.add_bind_unchecked (Binding::new_term_def (arm.arg, *(tag.typ.as_raw ())));
+          arm_ctx <- arm_ctx.add_bind_unchecked (Binding::new_term_def (arm.arg, tag.typ.get ()));
         }
 
         let ab_ptr = arm.body.as_raw ();

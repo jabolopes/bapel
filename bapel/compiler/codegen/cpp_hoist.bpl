@@ -144,7 +144,7 @@ fn hoist_if_stmt(
 ) -> IrTerm 'm {
   match term.data {
     app_term at => {
-      let arg_t = *(at.arg.as_raw ());
+      let arg_t = at.arg.get ();
       match arg_t.data {
         tuple_t elems => {
           let n = elems.size ();
@@ -163,7 +163,7 @@ fn hoist_if_stmt(
               arg_t.typ,
               arg_t.pos
             );
-            return IrTerm::new_app_term (mod_reg, *(at.fun.as_raw ()), new_arg, term.typ, term.pos)
+            return IrTerm::new_app_term (mod_reg, at.fun.get (), new_arg, term.typ, term.pos)
           }
           *term
         },

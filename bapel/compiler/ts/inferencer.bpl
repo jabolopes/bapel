@@ -364,8 +364,8 @@ fn infer_app_term(
   let ftyp = fun_term.typ.get_value ();
   match ftyp.data {
     fun_t f => {
-      let arg_type = *(f.arg.as_raw ());
-      let ret_type = *(f.ret.as_raw ());
+      let arg_type = f.arg.get ();
+      let ret_type = f.ret.get ();
       unify (ctx, state, evar, &ret_type);
       let opt_arg_t = Optional::make_optional (state.solve_type (&arg_type));
       let ra = infer_term_res (ctx, state, expect_returns, arg_ptr, false, &opt_arg_t)?;
@@ -546,7 +546,7 @@ fn infer_injection(
         let tag = tags.get ti;
         if tag.id == tag_name {
           found_idx <- ti;
-          tag_type <- *(tag.typ.as_raw ());
+          tag_type <- tag.typ.get ();
         }
         ti <- ti + 1;
       }
@@ -601,7 +601,7 @@ fn infer_lambda(
     let et = expect_type.get_value ();
     match et.data {
       fun_t ft => {
-        expect_body <- *(ft.ret.as_raw ());
+        expect_body <- ft.ret.get ();
         has_fun_expect <- true;
       },
       _ => ()
@@ -731,7 +731,7 @@ fn infer_match(
             let tag = tags.get ti;
             if tag.id == arm.tag {
               found_idx <- ti;
-              tag_type <- *(tag.typ.as_raw ());
+              tag_type <- tag.typ.get ();
             }
             ti <- ti + 1;
           }
