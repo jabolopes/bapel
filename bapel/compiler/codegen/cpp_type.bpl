@@ -6,6 +6,28 @@ imports {
   bapel.compiler.ir
 }
 
+fn match_named_types ['m: Region](
+  pitems: &Vec 'm (NamedType 'm (IrType 'm)),
+  titems: &Vec 'm (NamedType 'm (IrType 'm)),
+  vars: &Set 'm (String 'm),
+  subs: &Map 'm (String 'm) (IrType 'm)
+) -> bool {
+  let np = pitems.size ();
+  let nt = titems.size ();
+  if np != nt { return false; }
+  let i = 0;
+  let ok = true;
+  for i < np && ok {
+    let pi = pitems.get i;
+    let ti = titems.get i;
+    if pi.id != ti.id || !match_type (pi.typ.as_raw (), ti.typ.as_raw (), vars, subs) {
+      ok <- false;
+    }
+    i <- i + 1;
+  }
+  ok
+}
+
 fn match_type ['m: Region](
   pat: &IrType 'm,
   target: &IrType 'm,
@@ -50,22 +72,7 @@ fn match_type ['m: Region](
     },
     struct_t pfields => {
       match target.data {
-        struct_t tfields => {
-          let np = pfields.size ();
-          let nt = tfields.size ();
-          if np != nt { return false; }
-          let i = 0;
-          let ok = true;
-          for i < np && ok {
-            let pf = pfields.get i;
-            let tf = tfields.get i;
-            if pf.id != tf.id || !match_type (pf.typ.as_raw (), tf.typ.as_raw (), vars, subs) {
-              ok <- false;
-            }
-            i <- i + 1;
-          }
-          ok
-        },
+        struct_t tfields => match_named_types (&pfields, &tfields, vars, subs),
         _ => false
       }
     },
@@ -92,22 +99,7 @@ fn match_type ['m: Region](
     },
     variant_t ptags => {
       match target.data {
-        variant_t ttags => {
-          let np = ptags.size ();
-          let nt = ttags.size ();
-          if np != nt { return false; }
-          let i = 0;
-          let ok = true;
-          for i < np && ok {
-            let pt = ptags.get i;
-            let tt = ttags.get i;
-            if pt.id != tt.id || !match_type (pt.typ.as_raw (), tt.typ.as_raw (), vars, subs) {
-              ok <- false;
-            }
-            i <- i + 1;
-          }
-          ok
-        },
+        variant_t ttags => match_named_types (&ptags, &ttags, vars, subs),
         _ => false
       }
     },
@@ -117,25 +109,14 @@ fn match_type ['m: Region](
 
 fn write_decl_name ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
   let did = IrDecl::id (d, p.mod_reg);
-  if did.starts_with "anonymous::__anonym_" {
+  if is_anonymous_type_id did {
     p.write "::";
     p.write did;
     return ();
   }
   let cid = p.to_id did;
   if !(d.module_id.empty ()) {
-    p.write "::modules::";
-    p.write (mod_cpp_ns (p.mod_reg, d.module_id));
-    if !(d.export_flag) {
-      p.write "::internal::";
-    } else {
-      p.write "::";
-    }
-    if cid.starts_with "::" {
-      p.write (cid.substr (2, cid.size () - 2));
-    } else {
-      p.write cid;
-    }
+    write_module_qualified (p, d.module_id, !(d.export_flag), cid);
   } else {
     p.write "::";
     p.write cid;
@@ -227,51 +208,54 @@ fn filter_non_region_type_app_args ['m: Region, 's: Region](
     some found => found,
     none _ => return *args
   };
+  let cur_t: Optional (IrType 'm) = match d.data {
+    alias_decl ad => Optional::some ad.typ,
+    _ => Optional::none ()
+  };
+  let cur_k: Optional (IrKind 'm) = match d.data {
+    name_decl nd => Optional::some nd.kind,
+    _ => Optional::none ()
+  };
+  let valid = match d.data {
+    alias_decl _ => true,
+    name_decl _ => true,
+    _ => false
+  };
+  if !valid {
+    return *args;
+  }
   let out = Vec::mk p.mod_reg;
-  match d.data {
-    alias_decl ad => {
-      let cur = ad.typ;
-      let i = 0;
-      for i < n {
-        let is_reg = match cur.data {
-          lambda_t l => {
-            let r = l.kind.is_region_kind ();
-            cur <- l.body.get ();
-            r
-          },
-          _ => false
-        };
-        if !is_reg {
-          out.push (args.get i);
-          ()
-        }
-        i <- i + 1;
-      }
-      return out;
-    },
-    name_decl nd => {
-      let cur_k = nd.kind;
-      let i = 0;
-      for i < n {
-        let is_reg = match cur_k {
+  let i = 0;
+  for i < n {
+    let is_reg = match cur_t {
+      some ct => match ct.data {
+        lambda_t l => {
+          let r = l.kind.is_region_kind ();
+          cur_t <- Optional::some (l.body.get ());
+          r
+        },
+        _ => false
+      },
+      none _ => match cur_k {
+        some ck => match ck {
           arrow_kind ak => {
             let lk: IrKind 'm = ak.left.get ();
             let r = lk.is_region_kind ();
-            cur_k <- ak.right.get ();
+            cur_k <- Optional::some (ak.right.get ());
             r
           },
           _ => false
-        };
-        if !is_reg {
-          out.push (args.get i);
-          ()
-        }
-        i <- i + 1;
+        },
+        none _ => false
       }
-      return out;
-    },
-    _ => *args
+    };
+    if !is_reg {
+      out.push (args.get i);
+      ()
+    }
+    i <- i + 1;
   }
+  out
 }
 
 fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
@@ -389,36 +373,20 @@ fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
         p.write "float";
       } else if nv == "f64" {
         p.write "double";
-      } else if nv.starts_with "anonymous::__anonym_" {
+      } else if is_anonymous_type_id nv {
         p.write "::";
         p.write nv;
       } else if !(n.module_id.empty ()) && n.module_id != "__unresolved" {
-        p.write "::modules::";
-        p.write (mod_cpp_ns (p.mod_reg, n.module_id));
-        if n.is_internal {
-          p.write "::internal::";
-        } else {
-          p.write "::";
-        }
         let cid = p.to_id nv;
-        if cid.starts_with "::" {
-          p.write (cid.substr (2, cid.size () - 2));
-        } else {
-          p.write cid;
-        }
+        write_module_qualified (p, n.module_id, n.is_internal, cid);
       } else {
         let cid = p.to_id nv;
         if nv.find ("::", 0) < 0 {
           match p.find_decl nv {
             some fd => {
               if !(fd.module_id.empty ()) {
-                p.write "::modules::";
-                p.write (mod_cpp_ns (p.mod_reg, fd.module_id));
-                if !(fd.export_flag) {
-                  p.write "::internal::";
-                } else {
-                  p.write "::";
-                }
+                write_module_qualified (p, fd.module_id, !(fd.export_flag), cid);
+                return ();
               } else {
                 p.write "::";
               }

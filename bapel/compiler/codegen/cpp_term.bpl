@@ -159,10 +159,12 @@ fn print_app_term_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
   match id.data {
     var_t vname => {
       let vv = vname.name;
-      if vv == "ifthen" {
+      if vv == "ifthen" || vv == "ifelse" {
+        let is_ifelse = vv == "ifelse";
+        let min_args = if is_ifelse { 3 } else { 2 };
         match arg.data {
           tuple_t elems => {
-            if elems.size () >= 2 {
+            if elems.size () >= min_args {
               let cond = elems.get 0;
               let then_term = elems.get 1;
               p.write "if (";
@@ -172,45 +174,28 @@ fn print_app_term_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
               p.last_term <- old_last;
               p.write ") ";
               print_term (p, &then_term);
-              return ();
-            }
-          },
-          _ => ()
-        }
-      }
-      if vv == "ifelse" {
-        match arg.data {
-          tuple_t elems => {
-            if elems.size () >= 3 {
-              let cond = elems.get 0;
-              let then_term = elems.get 1;
-              let else_term = elems.get 2;
-              p.write "if (";
-              let old_last = p.last_term;
-              p.last_term <- false;
-              print_term (p, &cond);
-              p.last_term <- old_last;
-              p.write ") ";
-              print_term (p, &then_term);
-              let is_empty_else = match else_term.data {
-                block bterms => {
-                  if bterms.size () == 1 {
-                    let only = bterms.get 0;
-                    match only.data {
-                      tuple_t telems => telems.size () == 0,
-                      _ => false
+              if is_ifelse {
+                let else_term = elems.get 2;
+                let is_empty_else = match else_term.data {
+                  block bterms => {
+                    if bterms.size () == 1 {
+                      let only = bterms.get 0;
+                      match only.data {
+                        tuple_t telems => telems.size () == 0,
+                        _ => false
+                      }
+                    } else {
+                      false
                     }
-                  } else {
-                    false
-                  }
-                },
-                _ => false
-              };
-              let dest_s = p.var_destination;
-              let is_value_if = p.last_term || !(dest_s.empty ());
-              if !is_empty_else || is_value_if {
-                p.write " else ";
-                print_term (p, &else_term);
+                  },
+                  _ => false
+                };
+                let dest_s = p.var_destination;
+                let is_value_if = p.last_term || !(dest_s.empty ());
+                if !is_empty_else || is_value_if {
+                  p.write " else ";
+                  print_term (p, &else_term);
+                }
               }
               return ();
             }
@@ -455,15 +440,6 @@ fn print_match_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
           } else {
             p.write "else {\n";
           }
-          let arm_is_var = match arm_body.data {
-            var_t _ => true,
-            _ => false
-          };
-          if non_returning && dest_s.empty () && arm_is_var {
-            p.write "(void)";
-          }
-          print_term (p, arm_body);
-          p.write ";\n}\n";
         } else {
           let idx = match arm.index {
             some i => i,
@@ -491,16 +467,16 @@ fn print_match_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
             p.write variant_id;
             p.write ");\n";
           }
-          let arm_is_var = match arm_body.data {
-            var_t _ => true,
-            _ => false
-          };
-          if non_returning && dest_s.empty () && arm_is_var {
-            p.write "(void)";
-          }
-          print_term (p, arm_body);
-          p.write ";\n}\n";
         }
+        let arm_is_var = match arm_body.data {
+          var_t _ => true,
+          _ => false
+        };
+        if non_returning && dest_s.empty () && arm_is_var {
+          p.write "(void)";
+        }
+        print_term (p, arm_body);
+        p.write ";\n}\n";
         i <- i + 1;
       }
       if !has_default && !non_returning {
@@ -678,6 +654,60 @@ fn print_lambda_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
   p.last_term <- old_last;
 }
 
+fn resolve_injection_tag_type ['m: Region](
+  p: &CppPrinter 'm,
+  variant_type: &IrType 'm,
+  tag_index: Optional i64
+) -> Optional (IrType 'm) {
+  let idx = match tag_index {
+    some i => i,
+    none _ => return Optional::none ()
+  };
+  let vname = variant_type.base_name ();
+  if vname == "" {
+    return Optional::none ();
+  }
+  let vd = match p.find_decl vname {
+    some d => d,
+    none _ => return Optional::none ()
+  };
+  match vd.data {
+    alias_decl ad => {
+      let vparams = ad.typ.lambda_vars p.mod_reg;
+      let vbody = ad.typ.lambda_body ();
+      match vbody.data {
+        mu_t m => {
+          vbody <- m.body.get ();
+        },
+        _ => ()
+      }
+      match vbody.data {
+        variant_t tags => {
+          if idx >= 0 && idx < tags.size () {
+            let tag = tags.get idx;
+            let tag_type: IrType 'm = tag.typ.get ();
+            let vargs = variant_type.app_args p.mod_reg;
+            let pn = vparams.size ();
+            let an = vargs.size ();
+            let pi = 0;
+            for pi < pn && pi < an {
+              let vp = vparams.get pi;
+              let va = vargs.get pi;
+              tag_type <- tag_type.substitute_var (p.mod_reg, vp, &va);
+              pi <- pi + 1;
+            }
+            return Optional::some tag_type;
+          }
+          ()
+        },
+        _ => ()
+      }
+    },
+    _ => ()
+  }
+  Optional::none ()
+}
+
 fn print_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
   match term.data {
     app_type _ => {
@@ -775,61 +805,11 @@ fn print_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
       let val_term = inj.value.as_raw ();
       match val_term.data {
         struct_t _ => {
-          let tag_type: IrType 'm = IrType::new_name "";
-          let found_tag_type = false;
-          match inj.tag_index {
-            some idx => {
-              let vname = inj.variant_type.base_name ();
-              if vname != "" {
-                match p.find_decl vname {
-                  some vd => {
-                    match vd.data {
-                      alias_decl ad => {
-                        let vparams = ad.typ.lambda_vars p.mod_reg;
-                        let vbody = ad.typ.lambda_body ();
-                        match vbody.data {
-                          mu_t m => {
-                            vbody <- m.body.get ();
-                          },
-                          _ => ()
-                        }
-                        match vbody.data {
-                          variant_t tags => {
-                            if idx >= 0 && idx < tags.size () {
-                              let tag = tags.get idx;
-                              tag_type <- tag.typ.get ();
-                              let vargs = inj.variant_type.app_args p.mod_reg;
-                              let pn = vparams.size ();
-                              let an = vargs.size ();
-                              let pi = 0;
-                              for pi < pn && pi < an {
-                                let vp = vparams.get pi;
-                                let va = vargs.get pi;
-                                tag_type <- tag_type.substitute_var (p.mod_reg, vp, &va);
-                                pi <- pi + 1;
-                              }
-                              found_tag_type <- true;
-                            }
-                            ()
-                          },
-                          _ => ()
-                        }
-                      },
-                      _ => ()
-                    }
-                  },
-                  none _ => ()
-                }
-              }
-            },
-            none _ => ()
-          }
           let old_pos = p.position;
           p.position <- variant { Position bind_position = () };
-          if found_tag_type {
-            print_type (p, &tag_type);
-          } else {
-            match val_term.typ {
+          match resolve_injection_tag_type (p, &(inj.variant_type), inj.tag_index) {
+            some tag_type => print_type (p, &tag_type),
+            none _ => match val_term.typ {
               some vt => print_type (p, &vt),
               none _ => ()
             }
@@ -844,18 +824,12 @@ fn print_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
     },
     lambda _ => {
       let was_last = emit_last_term_prefix p;
-      let old_last = p.last_term;
-      p.last_term <- false;
       print_lambda_term (p, term);
-      p.last_term <- old_last;
       restore_last_term (p, was_last);
     },
     type_abs _ => {
       let was_last = emit_last_term_prefix p;
-      let old_last = p.last_term;
-      p.last_term <- false;
       print_lambda_term (p, term);
-      p.last_term <- old_last;
       restore_last_term (p, was_last);
     },
     let_t _ => {
@@ -962,18 +936,7 @@ fn print_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
       let cid = p.to_id v.name;
       let is_root_ns = cid.starts_with "::modules::" || cid.starts_with "::inherents::" || cid.starts_with "::traits::" || is_inherent_ffi_name v.name;
       if !is_root_ns && !(v.module_id.empty ()) && v.module_id != "__unresolved" && v.name != "main" {
-        p.write "::modules::";
-        p.write (mod_cpp_ns (p.mod_reg, v.module_id));
-        if v.is_internal {
-          p.write "::internal::";
-        } else {
-          p.write "::";
-        }
-        if cid.starts_with "::" {
-          p.write (cid.substr (2, cid.size () - 2));
-        } else {
-          p.write cid;
-        }
+        write_module_qualified (p, v.module_id, v.is_internal, cid);
       } else {
         p.write cid;
       }

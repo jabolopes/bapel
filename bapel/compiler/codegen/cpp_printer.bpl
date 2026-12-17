@@ -105,6 +105,20 @@ fn named_ids_equal ['m: Region](a: &Vec 'm (NamedType 'm (IrType 'm)), b: &Vec '
   ok
 }
 
+fn named_types_match_shape ['m: Region](tbody: &IrType 'm, dbody: &IrType 'm) -> bool {
+  match tbody.data {
+    struct_t tfields => match dbody.data {
+      struct_t dfields => named_ids_equal (&tfields, &dfields),
+      _ => false
+    },
+    variant_t ttags => match dbody.data {
+      variant_t dtags => named_ids_equal (&ttags, &dtags),
+      _ => false
+    },
+    _ => false
+  }
+}
+
 pub fn match_mu_shape_in_list ['m: Region](list: &Vec 'm (IrDecl 'm), tbody: &IrType 'm) -> Optional (IrDecl 'm) {
   let n = list.size ();
   let i = 0;
@@ -115,32 +129,10 @@ pub fn match_mu_shape_in_list ['m: Region](list: &Vec 'm (IrDecl 'm), tbody: &Ir
         let lbody = ad.typ.lambda_body ();
         match lbody.data {
           mu_t dm => {
-            let dbody = dm.body.as_raw ();
-            match tbody.data {
-              struct_t tfields => {
-                match dbody.data {
-                  struct_t dfields => {
-                    if named_ids_equal (&tfields, &dfields) {
-                      return Optional::some d;
-                    }
-                    ()
-                  },
-                  _ => ()
-                }
-              },
-              variant_t ttags => {
-                match dbody.data {
-                  variant_t dtags => {
-                    if named_ids_equal (&ttags, &dtags) {
-                      return Optional::some d;
-                    }
-                    ()
-                  },
-                  _ => ()
-                }
-              },
-              _ => ()
+            if named_types_match_shape (tbody, dm.body.as_raw ()) {
+              return Optional::some d;
             }
+            ()
           },
           _ => ()
         }
@@ -351,18 +343,15 @@ impl ['m: Region] CppPrinter 'm {
 
   fn find_trait_decl ['s: Region](self: &Self, id: String 's) -> Optional (IrDecl 'm) {
     let m = self.mod;
-    let decls = m.decls;
-    match find_trait_decl_in_list (&decls, id) {
+    match find_trait_decl_in_list (&(m.decls), id) {
       some d => return Optional::some d,
       none _ => ()
     }
-    let import_decls = m.import_decls;
-    match find_trait_decl_in_list (&import_decls, id) {
+    match find_trait_decl_in_list (&(m.import_decls), id) {
       some d => return Optional::some d,
       none _ => ()
     }
-    let ffi_decls = m.ffi_decls;
-    find_trait_decl_in_list (&ffi_decls, id)
+    find_trait_decl_in_list (&(m.ffi_decls), id)
   }
 
   fn has_function ['s: Region](self: &Self, id: String 's) -> bool {

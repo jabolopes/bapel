@@ -46,6 +46,36 @@ fn hoist_stmt_ptr(p: &'m.MutPtr (IrTerm 'm),
   }
 }
 
+fn hoist_expr_opt(p: &'m.MutPtr (IrTerm 'm),
+  stmts: &Vec 'm (IrTerm 'm),
+  counter: &i64
+) -> IrTerm 'm {
+  if !(p.is_set ()) {
+    IrTerm::new_unit ()
+  } else {
+    hoist_expr (mod_reg, p.as_raw (), stmts, counter)
+  }
+}
+
+fn hoist_stmt_opt(p: &'m.MutPtr (IrTerm 'm),
+  counter: &i64
+) -> IrTerm 'm {
+  if !(p.is_set ()) {
+    IrTerm::new_unit ()
+  } else {
+    hoist_stmt (mod_reg, p.as_raw (), counter)
+  }
+}
+
+fn wrap_hoisted(stmts: Vec 'm (IrTerm 'm), inner: IrTerm 'm, term: &IrTerm 'm) -> IrTerm 'm {
+  if stmts.size () == 0 {
+    inner
+  } else {
+    stmts.push inner;
+    IrTerm::new_block (stmts, term.typ, term.pos)
+  }
+}
+
 fn hoist_expr(term: &IrTerm 'm,
   stmts: &Vec 'm (IrTerm 'm),
   counter: &i64
@@ -75,37 +105,37 @@ fn hoist_expr(term: &IrTerm 'm,
 
   match term.data {
     app_term at => {
-      let f = if !(at.fun.is_set ()) { IrTerm::new_unit () } else { hoist_expr (mod_reg, at.fun.as_raw (), stmts, counter) };
-      let a = if !(at.arg.is_set ()) { IrTerm::new_unit () } else { hoist_expr (mod_reg, at.arg.as_raw (), stmts, counter) };
+      let f = hoist_expr_opt (mod_reg, &at.fun, stmts, counter);
+      let a = hoist_expr_opt (mod_reg, &at.arg, stmts, counter);
       IrTerm::new_app_term (mod_reg, f, a, term.typ, term.pos)
     },
     app_type at => {
-      let f = if !(at.fun.is_set ()) { IrTerm::new_unit () } else { hoist_expr (mod_reg, at.fun.as_raw (), stmts, counter) };
+      let f = hoist_expr_opt (mod_reg, &at.fun, stmts, counter);
       IrTerm::new_app_type (mod_reg, f, at.arg, term.typ, term.pos)
     },
     assign a => {
-      let arg_t = if !(a.arg.is_set ()) { IrTerm::new_unit () } else { hoist_expr (mod_reg, a.arg.as_raw (), stmts, counter) };
-      let ret_t = if !(a.ret.is_set ()) { IrTerm::new_unit () } else { hoist_expr (mod_reg, a.ret.as_raw (), stmts, counter) };
+      let arg_t = hoist_expr_opt (mod_reg, &a.arg, stmts, counter);
+      let ret_t = hoist_expr_opt (mod_reg, &a.ret, stmts, counter);
       IrTerm::new_assign (mod_reg, arg_t, ret_t, term.typ, term.pos)
     },
     injection inj => {
-      let v = if !(inj.value.is_set ()) { IrTerm::new_unit () } else { hoist_expr (mod_reg, inj.value.as_raw (), stmts, counter) };
+      let v = hoist_expr_opt (mod_reg, &inj.value, stmts, counter);
       IrTerm::new_injection (mod_reg, inj.variant_type, inj.tag, v, inj.tag_index, term.typ, term.pos)
     },
     lambda l => {
-      let b = if !(l.body.is_set ()) { IrTerm::new_unit () } else { hoist_stmt (mod_reg, l.body.as_raw (), counter) };
+      let b = hoist_stmt_opt (mod_reg, &l.body, counter);
       IrTerm::new_lambda (mod_reg, l.arg, b, term.typ, term.pos)
     },
     type_abs ta => {
-      let b = if !(ta.body.is_set ()) { IrTerm::new_unit () } else { hoist_stmt (mod_reg, ta.body.as_raw (), counter) };
+      let b = hoist_stmt_opt (mod_reg, &ta.body, counter);
       IrTerm::new_type_abs (mod_reg, ta.param, b, term.typ, term.pos)
     },
     projection p => {
-      let t = if !(p.term.is_set ()) { IrTerm::new_unit () } else { hoist_expr (mod_reg, p.term.as_raw (), stmts, counter) };
+      let t = hoist_expr_opt (mod_reg, &p.term, stmts, counter);
       IrTerm::new_projection (mod_reg, t, p.label, p.reduced_type, term.typ, term.pos)
     },
     return_t r => {
-      let e = if !(r.is_set ()) { IrTerm::new_unit () } else { hoist_expr (mod_reg, r.as_raw (), stmts, counter) };
+      let e = hoist_expr_opt (mod_reg, &r, stmts, counter);
       IrTerm::new_return (mod_reg, e, term.typ, term.pos)
     },
     struct_t vals => {
@@ -195,8 +225,8 @@ fn hoist_stmt(term: &IrTerm 'm, counter: &i64) -> IrTerm 'm {
             IrTerm::new_let (mod_reg, lt.var, lt.var_type, new_val, e.typ, e.pos)
           },
           assign a => {
-            let arg_t = if !(a.arg.is_set ()) { IrTerm::new_unit () } else { hoist_expr (mod_reg, a.arg.as_raw (), &stmts, counter) };
-            let ret_t = if !(a.ret.is_set ()) { IrTerm::new_unit () } else { hoist_expr (mod_reg, a.ret.as_raw (), &stmts, counter) };
+            let arg_t = hoist_expr_opt (mod_reg, &a.arg, &stmts, counter);
+            let ret_t = hoist_expr_opt (mod_reg, &a.ret, &stmts, counter);
             IrTerm::new_assign (mod_reg, arg_t, ret_t, e.typ, e.pos)
           },
           _ => if is_if_app_term (mod_reg, &e) {
@@ -220,7 +250,7 @@ fn hoist_stmt(term: &IrTerm 'm, counter: &i64) -> IrTerm 'm {
     },
     match_t m => {
       let stmts = Vec::mk mod_reg;
-      let new_scrut = if !(m.term.is_set ()) { IrTerm::new_unit () } else { hoist_expr (mod_reg, m.term.as_raw (), &stmts, counter) };
+      let new_scrut = hoist_expr_opt (mod_reg, &m.term, &stmts, counter);
       let new_arms = Vec::mk mod_reg;
       let n = m.arms.size ();
       let i = 0;
@@ -235,39 +265,29 @@ fn hoist_stmt(term: &IrTerm 'm, counter: &i64) -> IrTerm 'm {
         i <- i + 1;
       }
       let new_m = IrTerm::new_match (mod_reg, new_scrut, new_arms, term.typ, term.pos);
-      if stmts.size () == 0 {
-        new_m
-      } else {
-        stmts.push new_m;
-        IrTerm::new_block (stmts, term.typ, term.pos)
-      }
+      wrap_hoisted (mod_reg, stmts, new_m, term)
     },
     loop_t body => {
-      let b = if !(body.is_set ()) { IrTerm::new_unit () } else { hoist_stmt (mod_reg, body.as_raw (), counter) };
+      let b = hoist_stmt_opt (mod_reg, &body, counter);
       IrTerm::new_loop (mod_reg, b, term.typ, term.pos)
     },
     region_t r => {
-      let b = if !(r.body.is_set ()) { IrTerm::new_unit () } else { hoist_stmt (mod_reg, r.body.as_raw (), counter) };
+      let b = hoist_stmt_opt (mod_reg, &r.body, counter);
       IrTerm::new_region (mod_reg, r.name, r.parent, b, term.typ, term.pos)
     },
     lambda l => {
-      let b = if !(l.body.is_set ()) { IrTerm::new_unit () } else { hoist_stmt (mod_reg, l.body.as_raw (), counter) };
+      let b = hoist_stmt_opt (mod_reg, &l.body, counter);
       IrTerm::new_lambda (mod_reg, l.arg, b, term.typ, term.pos)
     },
     type_abs ta => {
-      let b = if !(ta.body.is_set ()) { IrTerm::new_unit () } else { hoist_stmt (mod_reg, ta.body.as_raw (), counter) };
+      let b = hoist_stmt_opt (mod_reg, &ta.body, counter);
       IrTerm::new_type_abs (mod_reg, ta.param, b, term.typ, term.pos)
     },
     return_t r => {
       let stmts = Vec::mk mod_reg;
-      let e = if !(r.is_set ()) { IrTerm::new_unit () } else { hoist_expr (mod_reg, r.as_raw (), &stmts, counter) };
+      let e = hoist_expr_opt (mod_reg, &r, &stmts, counter);
       let new_r = IrTerm::new_return (mod_reg, e, term.typ, term.pos);
-      if stmts.size () == 0 {
-        new_r
-      } else {
-        stmts.push new_r;
-        IrTerm::new_block (stmts, term.typ, term.pos)
-      }
+      wrap_hoisted (mod_reg, stmts, new_r, term)
     },
     let_t lt => {
       let stmts = Vec::mk mod_reg;
@@ -279,12 +299,7 @@ fn hoist_stmt(term: &IrTerm 'm, counter: &i64) -> IrTerm 'm {
         hoist_expr (mod_reg, lt.value.as_raw (), &stmts, counter)
       };
       let new_l = IrTerm::new_let (mod_reg, lt.var, lt.var_type, new_val, term.typ, term.pos);
-      if stmts.size () == 0 {
-        new_l
-      } else {
-        stmts.push new_l;
-        IrTerm::new_block (stmts, term.typ, term.pos)
-      }
+      wrap_hoisted (mod_reg, stmts, new_l, term)
     },
     break_t _ => *term,
     continue_t _ => *term,
@@ -297,12 +312,7 @@ fn hoist_stmt(term: &IrTerm 'm, counter: &i64) -> IrTerm 'm {
       } else {
         hoist_expr (mod_reg, term, &stmts, counter)
       };
-      if stmts.size () == 0 {
-        rewritten
-      } else {
-        stmts.push rewritten;
-        IrTerm::new_block (stmts, term.typ, term.pos)
-      }
+      wrap_hoisted (mod_reg, stmts, rewritten, term)
     }
   }
 }
