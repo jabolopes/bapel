@@ -2,7 +2,9 @@
 
 #include "call_infer.h"
 
+namespace modules::call_infer::internal {
 struct Holder {
-  ::Vec<int64_t> items;
-  ::Optional<int64_t> opt;
+  ::modules::bapel_region::Vec<int64_t> items;
+  ::modules::bapel_core::Optional<int64_t> opt;
 };
+}  // namespace modules::call_infer::internal

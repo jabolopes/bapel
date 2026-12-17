@@ -1,6 +1,7 @@
 
 #include "conditionals_private.h"
 
+namespace modules::conditionals::internal {
 std::monostate conditionals() {
   true;
   false;
@@ -55,6 +56,8 @@ std::monostate conditionals() {
   return std::monostate();
 }
 
+}  // namespace modules::conditionals::internal
+namespace modules::conditionals::internal {
 bool ifLastTerm() {
   if (true) {
     return false;
@@ -63,32 +66,43 @@ bool ifLastTerm() {
   };
 }
 
+}  // namespace modules::conditionals::internal
+namespace modules::conditionals::internal {
 bool ftrue() { return true; }
 
+}  // namespace modules::conditionals::internal
+namespace modules::conditionals::internal {
 bool conditionalsPolymorphic() {
-  if (id<bool>(true)) {
-    id<bool>(true);
+  if (::modules::conditionals::internal::id<bool>(true)) {
+    ::modules::conditionals::internal::id<bool>(true);
   } else {
-    id<bool>(false);
+    ::modules::conditionals::internal::id<bool>(false);
   };
-  if (id<bool>(true)) {
-    id<bool>(true);
+  if (::modules::conditionals::internal::id<bool>(true)) {
+    ::modules::conditionals::internal::id<bool>(true);
   } else {
-    id<bool>(false);
+    ::modules::conditionals::internal::id<bool>(false);
   };
-  if (fconst<bool, std::monostate>(true, std::monostate())) {
+  if (::modules::conditionals::internal::fconst<bool, std::monostate>(
+          true, std::monostate())) {
     true;
   } else {
     false;
   };
-  if (fconst<bool, std::monostate>(true, std::monostate())) {
+  if (::modules::conditionals::internal::fconst<bool, std::monostate>(
+          true, std::monostate())) {
     true;
   } else {
     false;
   };
-  if ((id<bool>(true)) == (id<bool>(false))) {
-    return (id<bool>(true)) == (id<bool>(false));
+  if ((::modules::conditionals::internal::id<bool>(true)) ==
+      (::modules::conditionals::internal::id<bool>(false))) {
+    return (::modules::conditionals::internal::id<bool>(true)) ==
+           (::modules::conditionals::internal::id<bool>(false));
   } else {
-    return (id<bool>(false)) == (id<bool>(true));
+    return (::modules::conditionals::internal::id<bool>(false)) ==
+           (::modules::conditionals::internal::id<bool>(true));
   };
 }
+
+}  // namespace modules::conditionals::internal

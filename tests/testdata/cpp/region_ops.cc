@@ -3,14 +3,17 @@
 #include "bapel/region.h"
 #include "region_ops_private.h"
 
-int64_t readNode(const ::Node* p) {
-  if (!(::RegionPtr::is_set<::Node>(p))) {
+namespace modules::region_ops::internal {
+int64_t readNode(const ::modules::region_ops::Node* p) {
+  if (!(::RegionPtr::is_set<::modules::region_ops::Node>(p))) {
     return static_cast<int64_t>(0);
     ;
   };
-  return ::RegionPtr::get<::Node>(p).val;
+  return ::RegionPtr::get<::modules::region_ops::Node>(p).val;
 }
 
+}  // namespace modules::region_ops::internal
+namespace modules::region_ops::internal {
 int64_t testRegionAllocAndDefer() {
   int64_t result = static_cast<int64_t>(0);
   {
@@ -19,11 +22,13 @@ int64_t testRegionAllocAndDefer() {
     bapel::Region __reg_rpc(&__arena_rpc);
     bapel::Region* rpc = &__reg_rpc;
     {
-      ::Node* p =
-          ::RegionHandle::alloc<::Node>(rpc, {.val = static_cast<int64_t>(10)});
-      if (::RegionMutPtr::is_set<::Node>(p)) {
-        ::RegionMutPtr::get<::Node>(p).val = static_cast<int64_t>(42);
-        result = readNode(p);
+      ::modules::region_ops::Node* p =
+          ::RegionHandle::alloc<::modules::region_ops::Node>(
+              rpc, {.val = static_cast<int64_t>(10)});
+      if (::RegionMutPtr::is_set<::modules::region_ops::Node>(p)) {
+        ::RegionMutPtr::get<::modules::region_ops::Node>(p).val =
+            static_cast<int64_t>(42);
+        result = ::modules::region_ops::internal::readNode(p);
       };
       ::RegionHandle::defer(rpc, [&]() { return std::monostate(); });
       if (::RegionHandle::is_oom(rpc)) {
@@ -34,10 +39,11 @@ int64_t testRegionAllocAndDefer() {
         bapel::Region __reg_child(&__arena_child);
         bapel::Region* child = &__reg_child;
         {
-          ::Node* c = ::RegionHandle::alloc<::Node>(
-              child, {.val = static_cast<int64_t>(7)});
-          if (::RegionMutPtr::is_set<::Node>(c)) {
-            result = (result) + (readNode(c));
+          ::modules::region_ops::Node* c =
+              ::RegionHandle::alloc<::modules::region_ops::Node>(
+                  child, {.val = static_cast<int64_t>(7)});
+          if (::RegionMutPtr::is_set<::modules::region_ops::Node>(c)) {
+            result = (result) + (::modules::region_ops::internal::readNode(c));
           };
         }
       };
@@ -45,3 +51,5 @@ int64_t testRegionAllocAndDefer() {
   };
   return result;
 }
+
+}  // namespace modules::region_ops::internal

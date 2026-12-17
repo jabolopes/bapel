@@ -88,9 +88,24 @@ fn print_alias_decl ['m: Region, 's: Region](p: &CppPrinter 'm, id: String 's, t
     },
     mu_t m => {
       let self_name = StringBuilder::mk p.mod_reg;
-      self_name.append "::";
+      let mod_ref = p.mod;
+      self_name.append "::modules::";
+      self_name.append (mod_cpp_ns (p.mod_reg, mod_ref.module_id.name));
+      let is_int = match p.find_decl id {
+        some fd => !(fd.export_flag),
+        none _ => false
+      };
+      if is_int {
+        self_name.append "::internal::";
+      } else {
+        self_name.append "::";
+      }
       let cid = p.to_id id;
-      self_name.append cid;
+      if cid.starts_with "::" {
+        self_name.append (cid.substr (2, cid.size () - 2));
+      } else {
+        self_name.append cid;
+      }
       let tn = tvars.size ();
       if tn > 0 {
         self_name.append "<";
@@ -206,6 +221,69 @@ fn print_trait_decl ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
   }
 }
 
+fn open_module_ns ['m: Region](p: &CppPrinter 'm, is_internal: bool) -> () {
+  let mod_ref = p.mod;
+  let mns = mod_cpp_ns (p.mod_reg, mod_ref.module_id.name);
+  p.write "namespace modules::";
+  p.write mns;
+  if is_internal {
+    p.write "::internal";
+  }
+  p.write " {\n";
+}
+
+fn close_module_ns ['m: Region](p: &CppPrinter 'm) -> () {
+  p.write "}\n";
+}
+
+fn print_ffi_forwards ['m: Region](p: &CppPrinter 'm) -> () {
+  let m = p.mode;
+  if is_mode_source (&m) { return (); }
+  let mod_ref = p.mod;
+  let ffi_decls = mod_ref.ffi_decls;
+  let n = ffi_decls.size ();
+  let i = 0;
+  for i < n {
+    let d = ffi_decls.get i;
+    let should_emit = (is_mode_public (&m) && d.export_flag) || (is_mode_private (&m) && !(d.export_flag));
+    if should_emit {
+      match d.data {
+        alias_decl ad => {
+          open_module_ns (p, !(d.export_flag));
+          let ns_res = open_namespace (p, ad.id);
+          p.write "using ::";
+          p.write ad.id;
+          p.write ";\n";
+          close_namespace (p, ns_res.0);
+          close_module_ns p;
+        },
+        name_decl nd => {
+          open_module_ns (p, !(d.export_flag));
+          let ns_res = open_namespace (p, nd.id);
+          p.write "using ::";
+          p.write nd.id;
+          p.write ";\n";
+          close_namespace (p, ns_res.0);
+          close_module_ns p;
+        },
+        term_decl td => {
+          if !is_inherent_ffi_name td.id {
+            open_module_ns (p, !(d.export_flag));
+            let ns_res = open_namespace (p, td.id);
+            p.write "using ::";
+            p.write td.id;
+            p.write ";\n";
+            close_namespace (p, ns_res.0);
+            close_module_ns p;
+          }
+        },
+        _ => ()
+      }
+    }
+    i <- i + 1;
+  }
+}
+
 fn print_decl ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
   let m = p.mode;
   if is_mode_source (&m) { return (); }
@@ -216,8 +294,18 @@ fn print_decl ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
     trait_decl _ => {
       print_trait_decl (p, d);
     },
-    name_decl _ => (),
+    name_decl nd => {
+      open_module_ns (p, !(d.export_flag));
+      let ns_res = open_namespace (p, nd.id);
+      p.write "using ::";
+      p.write nd.id;
+      p.write ";\n";
+      close_namespace (p, ns_res.0);
+      close_module_ns p;
+    },
     alias_decl ad => {
+      let is_anonym = ad.id.starts_with "anonymous::__anonym_";
+      if !is_anonym { open_module_ns (p, !(d.export_flag)); }
       let ns_res = open_namespace (p, ad.id);
       let base_id = ns_res.1;
       match ad.typ.data {
@@ -246,6 +334,7 @@ fn print_decl ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
       }
       p.write ";\n";
       close_namespace (p, ns_res.0);
+      if !is_anonym { close_module_ns p; }
     },
     term_decl td => {
       if p.has_function td.id { return (); }
@@ -356,9 +445,13 @@ fn print_type_def ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
 
   match d.data {
     name_decl nd => {
-      let nt = IrType::new_name (String::from_view (p.mod_reg, nd.id));
-      print_type (p, &nt);
+      open_module_ns (p, !(d.export_flag));
+      let ns_res = open_namespace (p, nd.id);
+      p.write "using ::";
+      p.write nd.id;
       p.write ";\n";
+      close_namespace (p, ns_res.0);
+      close_module_ns p;
     },
     alias_decl ad => {
       let is_anonym = ad.id.starts_with "anonymous::__anonym_";
@@ -369,6 +462,8 @@ fn print_type_def ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
         p.write "\n#define BAPEL_ANONYMOUS_";
         p.write hash_suffix;
         p.write "\n";
+      } else {
+        open_module_ns (p, !(d.export_flag));
       }
       let ns_res = open_namespace (p, ad.id);
       let base_id = ns_res.1;
@@ -378,6 +473,8 @@ fn print_type_def ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
       close_namespace (p, ns_res.0);
       if is_anonym {
         p.write "\n#endif\n";
+      } else {
+        close_module_ns p;
       }
       ()
     },
@@ -386,6 +483,8 @@ fn print_type_def ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
 }
 
 fn print_function_signature ['m: Region](p: &CppPrinter 'm, f: &IrFunction 'm) -> () {
+  let is_main = f.id == "main";
+  if !is_main { open_module_ns (p, !(f.export_flag)); }
   let ns_res = open_namespace (p, f.id);
   let base_id = ns_res.1;
   let tps = f.type_params;
@@ -410,6 +509,7 @@ fn print_function_signature ['m: Region](p: &CppPrinter 'm, f: &IrFunction 'm) -
   }
   p.write ");\n";
   close_namespace (p, ns_res.0);
+  if !is_main { close_module_ns p; }
 }
 
 fn is_unit_type ['m: Region](t: &IrType 'm) -> bool {
@@ -462,6 +562,8 @@ fn print_function_body ['m: Region](p: &CppPrinter 'm, body: &IrTerm 'm, ret_typ
 }
 
 fn print_function_full ['m: Region](p: &CppPrinter 'm, f: &IrFunction 'm) -> () {
+  let is_main = f.id == "main";
+  if !is_main { open_module_ns (p, !(f.export_flag)); }
   let ns_res = open_namespace (p, f.id);
   let base_id = ns_res.1;
   let tps = f.type_params;
@@ -488,6 +590,7 @@ fn print_function_full ['m: Region](p: &CppPrinter 'm, f: &IrFunction 'm) -> () 
   print_function_body (p, &(f.body), &(f.ret_type));
   p.write "\n";
   close_namespace (p, ns_res.0);
+  if !is_main { close_module_ns p; }
 }
 
 fn print_impl_methods ['m: Region](p: &CppPrinter 'm, methods: &Vec 'm (IrFunction 'm)) -> () {
@@ -737,6 +840,7 @@ fn print_module_content ['m: Region](p: &CppPrinter 'm) -> () {
   print_module_top p;
   print_impls p;
   print_imports p;
+  print_ffi_forwards p;
 
   let decls = mod_ref.decls;
   print_decls (p, &decls);
@@ -786,6 +890,14 @@ fn print_module_content ['m: Region](p: &CppPrinter 'm) -> () {
     let impl_item = tis.get ti;
     print_trait_impl (p, &impl_item);
     ti <- ti + 1;
+  }
+  if is_mode_public (&m) {
+    let mns = mod_cpp_ns (p.mod_reg, mod_ref.module_id.name);
+    p.write "\nnamespace modules::";
+    p.write mns;
+    p.write " {}\nusing namespace ::modules::";
+    p.write mns;
+    p.write ";\n";
   }
   ()
 }

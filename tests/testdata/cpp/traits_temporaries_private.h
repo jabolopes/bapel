@@ -2,28 +2,44 @@
 
 #include "traits_temporaries.h"
 
+namespace modules::traits_temporaries::internal {
+using ::Ptr;
+}
+namespace modules::traits_temporaries::internal {
 struct S {
   int64_t x;
 };
+}  // namespace modules::traits_temporaries::internal
 namespace traits {
 template <typename Self>
 struct Size;
 }
-::S make_s(int64_t val);
+namespace modules::traits_temporaries::internal {
+::modules::traits_temporaries::internal::S make_s(int64_t val);
+}
+namespace modules::traits_temporaries::internal {
 template <typename t,
           typename = std::enable_if_t<(sizeof(::traits::Size<t>) > 0)>>
-int64_t printSize(::Ptr<t> x);
+int64_t printSize(::modules::traits_temporaries::internal::Ptr<t> x);
+}
+namespace modules::traits_temporaries::internal {
 int64_t run();
+}
+namespace modules::traits_temporaries::internal {
 template <typename t, typename>
-int64_t printSize(::Ptr<t> x) {
+int64_t printSize(::modules::traits_temporaries::internal::Ptr<t> x) {
   return ::traits::Size<t>::size(x);
 }
 
+}  // namespace modules::traits_temporaries::internal
 namespace traits {
 template <>
-struct Size<::S> {
-  static inline int64_t size(::Ptr<::S> s) {
-    return ::inherents::Ptr<::S>::get(s).x;
+struct Size<::modules::traits_temporaries::internal::S> {
+  static inline int64_t size(::modules::traits_temporaries::internal::Ptr<
+                             ::modules::traits_temporaries::internal::S>
+                                 s) {
+    return ::inherents::Ptr<::modules::traits_temporaries::internal::S>::get(s)
+        .x;
   }
 };
 }  // namespace traits

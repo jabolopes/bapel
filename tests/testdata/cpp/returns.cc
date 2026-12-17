@@ -1,8 +1,11 @@
 
 #include "returns_private.h"
 
+namespace modules::returns::internal {
 int8_t return1() { return static_cast<int8_t>(0); }
 
+}  // namespace modules::returns::internal
+namespace modules::returns::internal {
 int8_t return2() {
   if (true) {
     return static_cast<int8_t>(0);
@@ -11,6 +14,8 @@ int8_t return2() {
   return static_cast<int8_t>(1);
 }
 
+}  // namespace modules::returns::internal
+namespace modules::returns::internal {
 int8_t return3() {
   if (true) {
     return static_cast<int8_t>(0);
@@ -22,36 +27,44 @@ int8_t return3() {
   return static_cast<int8_t>(2);
 }
 
+}  // namespace modules::returns::internal
+namespace modules::returns::internal {
 std::monostate noop() { return std::monostate(); }
 
+}  // namespace modules::returns::internal
+namespace modules::returns::internal {
 std::monostate unit_if_no_else(bool cond) {
   if (cond) {
-    return noop();
+    return ::modules::returns::internal::noop();
   } else {
     return std::monostate();
   };
   return std::monostate();
 }
 
+}  // namespace modules::returns::internal
+namespace modules::returns::internal {
 std::monostate unit_early_return_if(bool cond) {
   if (cond) {
     return std::monostate();
     ;
   };
   if (cond) {
-    return noop();
+    return ::modules::returns::internal::noop();
   } else {
     return std::monostate();
   };
   return std::monostate();
 }
 
+}  // namespace modules::returns::internal
+namespace modules::returns::internal {
 std::monostate unit_for_loop(int64_t n) {
   int64_t i = static_cast<int64_t>(0);
   while (true) {
     if ((i) < (n)) {
       i = (i) + (static_cast<int64_t>(1));
-      noop();
+      ::modules::returns::internal::noop();
     } else {
       break;
       ;
@@ -60,6 +73,8 @@ std::monostate unit_for_loop(int64_t n) {
   return std::monostate();
 }
 
+}  // namespace modules::returns::internal
+namespace modules::returns::internal {
 int64_t value_if_else_implicit(bool cond) {
   if (cond) {
     return static_cast<int64_t>(1);
@@ -68,6 +83,8 @@ int64_t value_if_else_implicit(bool cond) {
   };
 }
 
+}  // namespace modules::returns::internal
+namespace modules::returns::internal {
 int64_t value_for_early_return(int64_t n) {
   int64_t i = static_cast<int64_t>(0);
   while (true) {
@@ -85,7 +102,9 @@ int64_t value_for_early_return(int64_t n) {
   return static_cast<int64_t>(0);
 }
 
-int64_t match_exhaustive_value(::Choice t) {
+}  // namespace modules::returns::internal
+namespace modules::returns::internal {
+int64_t match_exhaustive_value(::modules::returns::internal::Choice t) {
   {
     const auto& __v_0 = t;
     if (__v_0.index() == 0) {
@@ -100,7 +119,9 @@ int64_t match_exhaustive_value(::Choice t) {
   };
 }
 
-int64_t match_wildcard_value(::Choice t) {
+}  // namespace modules::returns::internal
+namespace modules::returns::internal {
+int64_t match_wildcard_value(::modules::returns::internal::Choice t) {
   {
     const auto& __v_1 = t;
     if (__v_1.index() == 0) {
@@ -112,18 +133,20 @@ int64_t match_wildcard_value(::Choice t) {
   };
 }
 
-std::monostate unit_match_exhaustive(::Choice t) {
+}  // namespace modules::returns::internal
+namespace modules::returns::internal {
+std::monostate unit_match_exhaustive(::modules::returns::internal::Choice t) {
   {
     const auto& __v_2 = t;
     if (__v_2.index() == 0) {
       auto v = std::get<0>(__v_2);
       {
-        return noop();
+        return ::modules::returns::internal::noop();
       };
     } else if (__v_2.index() == 1) {
       auto v = std::get<1>(__v_2);
       {
-        return noop();
+        return ::modules::returns::internal::noop();
       };
     } else {
       __builtin_unreachable();
@@ -131,3 +154,5 @@ std::monostate unit_match_exhaustive(::Choice t) {
   };
   return std::monostate();
 }
+
+}  // namespace modules::returns::internal

@@ -2,11 +2,12 @@
 #include "bapel/core.h"
 #include "loops_private.h"
 
+namespace modules::loops::internal {
 std::monostate testLoop() {
   int64_t i = static_cast<int64_t>(0);
   while (true) {
     if ((i) < (static_cast<int64_t>(10))) {
-      ::core::print<int8_t>(static_cast<int8_t>(1));
+      ::modules::bapel_core::core::print<int8_t>(static_cast<int8_t>(1));
       i = (i) + (static_cast<int64_t>(1));
     } else {
       break;
@@ -16,6 +17,8 @@ std::monostate testLoop() {
   return std::monostate();
 }
 
+}  // namespace modules::loops::internal
+namespace modules::loops::internal {
 int64_t testBreakContinueReturn(int64_t n) {
   int64_t i = static_cast<int64_t>(0);
   int64_t sum = static_cast<int64_t>(0);
@@ -43,6 +46,8 @@ int64_t testBreakContinueReturn(int64_t n) {
   return sum;
 }
 
+}  // namespace modules::loops::internal
+namespace modules::loops::internal {
 std::monostate testTailForLoop(int64_t n) {
   int64_t i = static_cast<int64_t>(0);
   while (true) {
@@ -60,7 +65,7 @@ std::monostate testTailForLoop(int64_t n) {
         return std::monostate();
         ;
       };
-      ::core::print<int8_t>(static_cast<int8_t>(1));
+      ::modules::bapel_core::core::print<int8_t>(static_cast<int8_t>(1));
     } else {
       break;
       ;
@@ -69,6 +74,8 @@ std::monostate testTailForLoop(int64_t n) {
   return std::monostate();
 }
 
+}  // namespace modules::loops::internal
+namespace modules::loops::internal {
 std::monostate testTailForEndingWithReturn(int64_t n) {
   while (true) {
     if ((n) > (static_cast<int64_t>(0))) {
@@ -82,6 +89,8 @@ std::monostate testTailForEndingWithReturn(int64_t n) {
   return std::monostate();
 }
 
+}  // namespace modules::loops::internal
+namespace modules::loops::internal {
 std::monostate testTailForEndingWithBreak(int64_t n) {
   while (true) {
     if ((n) > (static_cast<int64_t>(0))) {
@@ -95,6 +104,8 @@ std::monostate testTailForEndingWithBreak(int64_t n) {
   return std::monostate();
 }
 
+}  // namespace modules::loops::internal
+namespace modules::loops::internal {
 std::monostate testTailForEndingWithContinue(int64_t n) {
   while (true) {
     if ((n) > (static_cast<int64_t>(0))) {
@@ -108,6 +119,8 @@ std::monostate testTailForEndingWithContinue(int64_t n) {
   return std::monostate();
 }
 
+}  // namespace modules::loops::internal
+namespace modules::loops::internal {
 int64_t testInfiniteLoop(int64_t n) {
   int64_t i = static_cast<int64_t>(0);
   while (true) {
@@ -120,7 +133,9 @@ int64_t testInfiniteLoop(int64_t n) {
   return i;
 }
 
-::Result<bool, int64_t> checkStep(int64_t i) {
+}  // namespace modules::loops::internal
+namespace modules::loops::internal {
+::modules::bapel_core::Result<bool, int64_t> checkStep(int64_t i) {
   if ((i) < (static_cast<int64_t>(5))) {
     return ::inherents::Result<bool, int64_t>::ok(true);
   } else {
@@ -128,18 +143,21 @@ int64_t testInfiniteLoop(int64_t n) {
   };
 }
 
-::Result<int64_t, int64_t> testTryInForCondition() {
+}  // namespace modules::loops::internal
+namespace modules::loops::internal {
+::modules::bapel_core::Result<int64_t, int64_t> testTryInForCondition() {
   int64_t i = static_cast<int64_t>(0);
   while (true) {
     bool __hoist_0;
     {
-      auto __v_0 = checkStep(i);
+      auto __v_0 = ::modules::loops::internal::checkStep(i);
       if (__v_0.index() == 0) {
         auto& __try_v = std::get<0>(__v_0);
         __hoist_0 = __try_v;
       } else if (__v_0.index() == 1) {
         auto& __try_e = std::get<1>(__v_0);
-        return ::Result<int64_t, int64_t>(std::in_place_index<1>, __try_e);
+        return ::modules::bapel_core::Result<int64_t, int64_t>(
+            std::in_place_index<1>, __try_e);
         ;
       }
     };
@@ -153,7 +171,9 @@ int64_t testInfiniteLoop(int64_t n) {
   return ::inherents::Result<int64_t, int64_t>::ok(i);
 }
 
-int64_t testBreakInMatch(::Optional<int64_t> opt) {
+}  // namespace modules::loops::internal
+namespace modules::loops::internal {
+int64_t testBreakInMatch(::modules::bapel_core::Optional<int64_t> opt) {
   int64_t sum = static_cast<int64_t>(0);
   while (true) {
     {
@@ -175,3 +195,5 @@ int64_t testBreakInMatch(::Optional<int64_t> opt) {
   };
   return sum;
 }
+
+}  // namespace modules::loops::internal

@@ -12,3 +12,6 @@
 
 #include "bapel/core_variant.h"
 #include "tests/testdata/in/ptr.h"
+
+namespace modules::traits_temporaries {}
+using namespace ::modules::traits_temporaries;

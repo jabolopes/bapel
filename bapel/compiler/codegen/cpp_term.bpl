@@ -960,7 +960,23 @@ fn print_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
     var_t v => {
       let was_last = emit_last_term_prefix p;
       let cid = p.to_id v.name;
-      p.write cid;
+      let is_root_ns = cid.starts_with "::inherents::" || cid.starts_with "::traits::" || is_inherent_ffi_name v.name;
+      if !is_root_ns && !(v.module_id.empty ()) && v.module_id != "__unresolved" && v.name != "main" {
+        p.write "::modules::";
+        p.write (mod_cpp_ns (p.mod_reg, v.module_id));
+        if v.is_internal {
+          p.write "::internal::";
+        } else {
+          p.write "::";
+        }
+        if cid.starts_with "::" {
+          p.write (cid.substr (2, cid.size () - 2));
+        } else {
+          p.write cid;
+        }
+      } else {
+        p.write cid;
+      }
       restore_last_term (p, was_last);
     }
   }

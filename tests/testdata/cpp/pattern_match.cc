@@ -1,7 +1,8 @@
 
 #include "pattern_match_private.h"
 
-bool is_red(::Color c) {
+namespace modules::pattern_match {
+bool is_red(::modules::pattern_match::Color c) {
   {
     const auto& __v_0 = c;
     if (__v_0.index() == 0) {
@@ -13,7 +14,9 @@ bool is_red(::Color c) {
   };
 }
 
-int64_t color_code(::Color c) {
+}  // namespace modules::pattern_match
+namespace modules::pattern_match {
+int64_t color_code(::modules::pattern_match::Color c) {
   {
     const auto& __v_1 = c;
     if (__v_1.index() == 0) {
@@ -31,7 +34,9 @@ int64_t color_code(::Color c) {
   };
 }
 
-int64_t always_zero(::Color c) {
+}  // namespace modules::pattern_match
+namespace modules::pattern_match {
+int64_t always_zero(::modules::pattern_match::Color c) {
   {
     const auto& __v_2 = c;
     {
@@ -39,3 +44,5 @@ int64_t always_zero(::Color c) {
     }
   };
 }
+
+}  // namespace modules::pattern_match

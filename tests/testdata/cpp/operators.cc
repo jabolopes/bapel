@@ -1,6 +1,7 @@
 
 #include "operators_private.h"
 
+namespace modules::operators::internal {
 bool operators() {
   int8_t x = static_cast<int8_t>(0);
   bool y = true;
@@ -38,3 +39,5 @@ bool operators() {
   !(!(y));
   return !(true);
 }
+
+}  // namespace modules::operators::internal

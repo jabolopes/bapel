@@ -2,15 +2,23 @@
 
 #include "variants.h"
 
+namespace modules::variants::internal {
 template <typename a>
 BAPEL_VARIANT(Choice, (left, (a)), (right, (int8_t)));
+}
+namespace modules::variants::internal {
 template <typename a>
-::Choice<a> mkLeft(a value);
+::modules::variants::internal::Choice<a> mkLeft(a value);
+}
+namespace modules::variants::internal {
 template <typename a>
-::Choice<a> mkRight(int8_t value);
+::modules::variants::internal::Choice<a> mkRight(int8_t value);
+}
+namespace modules::variants::internal {
 template <typename a>
-::Choice<a> mkLeft(a value) {
-  ::Choice<a> v = ::Choice<a>(std::in_place_index<0>, value);
+::modules::variants::internal::Choice<a> mkLeft(a value) {
+  ::modules::variants::internal::Choice<a> v =
+      ::modules::variants::internal::Choice<a>(std::in_place_index<0>, value);
   a v1 = std::get<0>(v);
   a v2 = std::get<0>(v);
   a v3;
@@ -34,14 +42,17 @@ template <typename a>
       (void)v1;
     }
   };
-  v = ::Choice<a>(std::in_place_index<0>, value);
-  ::Choice<a> r = v;
+  v = ::modules::variants::internal::Choice<a>(std::in_place_index<0>, value);
+  ::modules::variants::internal::Choice<a> r = v;
   return r;
 }
 
+}  // namespace modules::variants::internal
+namespace modules::variants::internal {
 template <typename a>
-::Choice<a> mkRight(int8_t value) {
-  ::Choice<a> v = ::Choice<a>(std::in_place_index<1>, value);
+::modules::variants::internal::Choice<a> mkRight(int8_t value) {
+  ::modules::variants::internal::Choice<a> v =
+      ::modules::variants::internal::Choice<a>(std::in_place_index<1>, value);
   int8_t v1 = std::get<1>(v);
   int8_t v2 = std::get<1>(v);
   int8_t v3;
@@ -65,21 +76,24 @@ template <typename a>
       (void)r;
     }
   };
-  v = ::Choice<a>(std::in_place_index<1>, value);
-  ::Choice<a> r = v;
+  v = ::modules::variants::internal::Choice<a>(std::in_place_index<1>, value);
+  ::modules::variants::internal::Choice<a> r = v;
   return r;
 }
 
+}  // namespace modules::variants::internal
 namespace inherents {
 template <typename a>
 struct Choice {
   Choice() = delete;
-  static inline ::Choice<a> left(a val) {
-    return ::Choice<a>(std::in_place_index<0>, val);
+  static inline ::modules::variants::internal::Choice<a> left(a val) {
+    return ::modules::variants::internal::Choice<a>(std::in_place_index<0>,
+                                                    val);
   }
 
-  static inline ::Choice<a> right(int8_t val) {
-    return ::Choice<a>(std::in_place_index<1>, val);
+  static inline ::modules::variants::internal::Choice<a> right(int8_t val) {
+    return ::modules::variants::internal::Choice<a>(std::in_place_index<1>,
+                                                    val);
   }
 };
 }  // namespace inherents

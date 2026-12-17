@@ -70,6 +70,29 @@ fn trait_cpp_name ['m: Region, 's: Region](reg: RegionHandle 'm, bapel_name: Str
   res.freeze ()
 }
 
+pub fn mod_cpp_ns ['m: Region](reg: RegionHandle 'm, mod_id: String 'm) -> String 'm {
+  let sb = StringBuilder::mk reg;
+  let n = mod_id.size ();
+  let i = 0;
+  for i < n {
+    let c = mod_id.at i;
+    if c == '.' {
+      sb.append "_";
+    } else {
+      sb.append (mod_id.substr (i, 1));
+    }
+    i <- i + 1;
+  }
+  sb.freeze ()
+}
+
+pub fn is_inherent_ffi_name ['m: Region](name: String 'm) -> bool {
+  let idx = name.find ("::", 0);
+  if idx <= 0 { return false; }
+  let c = name.at 0;
+  c >= 'A' && c <= 'Z'
+}
+
 fn is_operator ['r: Region](v: String 'r) -> bool {
   if v == "+" { return true; }
   if v == "-" { return true; }

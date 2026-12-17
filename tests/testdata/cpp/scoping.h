@@ -12,22 +12,34 @@
 
 #include "bapel/core_variant.h"
 
+namespace modules::scoping {
 template <typename a>
 BAPEL_VARIANT(Opt, (none, (std::monostate)), (some, (a)));
+}
+namespace modules::scoping {
 int64_t nested_block_shadow();
+}
+namespace modules::scoping {
 int64_t sibling_blocks();
+}
+namespace modules::scoping {
 int64_t lambda_shadow();
-int64_t match_arm_shadow(::Opt<bool> o);
+}
+namespace modules::scoping {
+int64_t match_arm_shadow(::modules::scoping::Opt<bool> o);
+}
 namespace inherents {
 template <typename a>
 struct Opt {
   Opt() = delete;
-  static inline ::Opt<a> none() {
-    return ::Opt<a>(std::in_place_index<0>, std::monostate());
+  static inline ::modules::scoping::Opt<a> none() {
+    return ::modules::scoping::Opt<a>(std::in_place_index<0>, std::monostate());
   }
 
-  static inline ::Opt<a> some(a val) {
-    return ::Opt<a>(std::in_place_index<1>, val);
+  static inline ::modules::scoping::Opt<a> some(a val) {
+    return ::modules::scoping::Opt<a>(std::in_place_index<1>, val);
   }
 };
 }  // namespace inherents
+namespace modules::scoping {}
+using namespace ::modules::scoping;

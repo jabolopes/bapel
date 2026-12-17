@@ -12,24 +12,37 @@
 
 #include "bapel/core_variant.h"
 
+namespace modules::pattern_match {
 BAPEL_VARIANT(Color, (red, (std::monostate)), (green, (std::monostate)),
               (blue, (std::monostate)));
-bool is_red(::Color c);
-int64_t color_code(::Color c);
-int64_t always_zero(::Color c);
+}
+namespace modules::pattern_match {
+bool is_red(::modules::pattern_match::Color c);
+}
+namespace modules::pattern_match {
+int64_t color_code(::modules::pattern_match::Color c);
+}
+namespace modules::pattern_match {
+int64_t always_zero(::modules::pattern_match::Color c);
+}
 namespace inherents {
 struct Color {
   Color() = delete;
-  static inline ::Color red() {
-    return ::Color(std::in_place_index<0>, std::monostate());
+  static inline ::modules::pattern_match::Color red() {
+    return ::modules::pattern_match::Color(std::in_place_index<0>,
+                                           std::monostate());
   }
 
-  static inline ::Color green() {
-    return ::Color(std::in_place_index<1>, std::monostate());
+  static inline ::modules::pattern_match::Color green() {
+    return ::modules::pattern_match::Color(std::in_place_index<1>,
+                                           std::monostate());
   }
 
-  static inline ::Color blue() {
-    return ::Color(std::in_place_index<2>, std::monostate());
+  static inline ::modules::pattern_match::Color blue() {
+    return ::modules::pattern_match::Color(std::in_place_index<2>,
+                                           std::monostate());
   }
 };
 }  // namespace inherents
+namespace modules::pattern_match {}
+using namespace ::modules::pattern_match;

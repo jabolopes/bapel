@@ -3,33 +3,43 @@
 #include "bapel/region.h"
 #include "region_lattice_private.h"
 
-std::monostate acceptGlobal(const ::Node* p) { return std::monostate(); }
+namespace modules::region_lattice::internal {
+std::monostate acceptGlobal(const ::modules::region_lattice::Node* p) {
+  return std::monostate();
+}
 
-std::monostate acceptAny(const ::Node* p) { return std::monostate(); }
+}  // namespace modules::region_lattice::internal
+namespace modules::region_lattice::internal {
+std::monostate acceptAny(const ::modules::region_lattice::Node* p) {
+  return std::monostate();
+}
 
-std::monostate testCovariantPtr(const ::Node* sp, const ::Node* gp,
-                                ::Node* gmp) {
-  acceptGlobal(sp);
-  acceptGlobal(gmp);
+}  // namespace modules::region_lattice::internal
+namespace modules::region_lattice::internal {
+std::monostate testCovariantPtr(const ::modules::region_lattice::Node* sp,
+                                const ::modules::region_lattice::Node* gp,
+                                ::modules::region_lattice::Node* gmp) {
+  ::modules::region_lattice::internal::acceptGlobal(sp);
+  ::modules::region_lattice::internal::acceptGlobal(gmp);
   {
     std::pmr::monotonic_buffer_resource __arena_rpc(
         bapel::global_region().alloc);
     bapel::Region __reg_rpc(&__arena_rpc);
     bapel::Region* rpc = &__reg_rpc;
     {
-      const ::Node* p1 = sp;
-      const ::Node* p2 = gp;
-      const ::Node* p3 = gmp;
-      acceptAny(p1);
-      acceptAny(p2);
-      acceptAny(p3);
+      const ::modules::region_lattice::Node* p1 = sp;
+      const ::modules::region_lattice::Node* p2 = gp;
+      const ::modules::region_lattice::Node* p3 = gmp;
+      ::modules::region_lattice::internal::acceptAny(p1);
+      ::modules::region_lattice::internal::acceptAny(p2);
+      ::modules::region_lattice::internal::acceptAny(p3);
       {
         std::pmr::monotonic_buffer_resource __arena_child(__reg_rpc.alloc);
         bapel::Region __reg_child(&__arena_child);
         bapel::Region* child = &__reg_child;
         {
-          const ::Node* p4 = p1;
-          return acceptAny(p4);
+          const ::modules::region_lattice::Node* p4 = p1;
+          return ::modules::region_lattice::internal::acceptAny(p4);
         }
       };
     }
@@ -37,7 +47,10 @@ std::monostate testCovariantPtr(const ::Node* sp, const ::Node* gp,
   return std::monostate();
 }
 
-const ::Node* testNonEscapingReturn(const ::Node* gp) {
+}  // namespace modules::region_lattice::internal
+namespace modules::region_lattice::internal {
+const ::modules::region_lattice::Node* testNonEscapingReturn(
+    const ::modules::region_lattice::Node* gp) {
   {
     std::pmr::monotonic_buffer_resource __arena_rpc(
         bapel::global_region().alloc);
@@ -49,61 +62,77 @@ const ::Node* testNonEscapingReturn(const ::Node* gp) {
   };
 }
 
-int64_t testRegionPtrOps(const ::Node* rp, ::Node* rmp) {
-  if (!(::RegionPtr::is_set<::Node>(rp))) {
+}  // namespace modules::region_lattice::internal
+namespace modules::region_lattice::internal {
+int64_t testRegionPtrOps(const ::modules::region_lattice::Node* rp,
+                         ::modules::region_lattice::Node* rmp) {
+  if (!(::RegionPtr::is_set<::modules::region_lattice::Node>(rp))) {
     return static_cast<int64_t>(0);
     ;
   };
-  if (::RegionMutPtr::is_set<::Node>(rmp)) {
-    ::RegionMutPtr::get<::Node>(rmp).val = static_cast<int64_t>(99);
+  if (::RegionMutPtr::is_set<::modules::region_lattice::Node>(rmp)) {
+    ::RegionMutPtr::get<::modules::region_lattice::Node>(rmp).val =
+        static_cast<int64_t>(99);
   };
-  return ::RegionPtr::get<::Node>(rp).val;
+  return ::RegionPtr::get<::modules::region_lattice::Node>(rp).val;
 }
 
-std::monostate testRegionJoin(bool cond, const ::Node* sp, const ::Node* gp,
-                              ::Node* gmp) {
+}  // namespace modules::region_lattice::internal
+namespace modules::region_lattice::internal {
+std::monostate testRegionJoin(bool cond,
+                              const ::modules::region_lattice::Node* sp,
+                              const ::modules::region_lattice::Node* gp,
+                              ::modules::region_lattice::Node* gmp) {
   {
     std::pmr::monotonic_buffer_resource __arena_rpc(
         bapel::global_region().alloc);
     bapel::Region __reg_rpc(&__arena_rpc);
     bapel::Region* rpc = &__reg_rpc;
     {
-      ::Node* p_rpc =
-          ::RegionHandle::alloc<::Node>(rpc, {.val = static_cast<int64_t>(7)});
-      const ::Node* j1;
+      ::modules::region_lattice::Node* p_rpc =
+          ::RegionHandle::alloc<::modules::region_lattice::Node>(
+              rpc, {.val = static_cast<int64_t>(7)});
+      const ::modules::region_lattice::Node* j1;
       if (cond) {
         j1 = gp;
       } else {
         j1 = p_rpc;
       };
-      const ::Node* j2;
+      const ::modules::region_lattice::Node* j2;
       if (cond) {
         j2 = gmp;
       } else {
         j2 = p_rpc;
       };
-      const ::Node* j3;
+      const ::modules::region_lattice::Node* j3;
       if (cond) {
         j3 = sp;
       } else {
         j3 = gmp;
       };
-      acceptAny(j1);
-      acceptAny(j2);
-      acceptGlobal(j3);
+      ::modules::region_lattice::internal::acceptAny(j1);
+      ::modules::region_lattice::internal::acceptAny(j2);
+      ::modules::region_lattice::internal::acceptGlobal(j3);
       return std::monostate();
     }
   };
   return std::monostate();
 }
 
-int64_t acceptSlice(::Slice<int64_t> s) {
+}  // namespace modules::region_lattice::internal
+namespace modules::region_lattice::internal {
+int64_t acceptSlice(::modules::bapel_region::Slice<int64_t> s) {
   return ::inherents::Slice::size<int64_t>(s);
 }
 
+}  // namespace modules::region_lattice::internal
+namespace modules::region_lattice::internal {
 int64_t acceptStr(::String s) { return ::inherents::String::size(s); }
 
-int64_t testCovariantSliceAndString(bool cond, ::Slice<int64_t> gs,
+}  // namespace modules::region_lattice::internal
+namespace modules::region_lattice::internal {
+int64_t testCovariantSliceAndString(bool cond,
+                                    ::modules::bapel_region::Slice<int64_t> gs,
                                     ::String gstr) {
   {
     std::pmr::monotonic_buffer_resource __arena_rpc(
@@ -111,16 +140,19 @@ int64_t testCovariantSliceAndString(bool cond, ::Slice<int64_t> gs,
     bapel::Region __reg_rpc(&__arena_rpc);
     bapel::Region* rpc = &__reg_rpc;
     {
-      ::Vec<int64_t> v = ::inherents::Vec::mk<int64_t>(rpc);
-      ::inherents::Vec::push<int64_t>(::inherents::Ptr<::Vec<int64_t>>::mk(v),
-                                      static_cast<int64_t>(42));
-      ::MutSlice<int64_t> ms = ::inherents::Vec::as_mut_slice<int64_t>(
-          ::inherents::Ptr<::Vec<int64_t>>::mk(v));
-      ::Slice<int64_t> s1 = ms;
-      ::Slice<int64_t> s2 = gs;
+      ::modules::bapel_region::Vec<int64_t> v =
+          ::inherents::Vec::mk<int64_t>(rpc);
+      ::inherents::Vec::push<int64_t>(
+          ::inherents::Ptr<::modules::bapel_region::Vec<int64_t>>::mk(v),
+          static_cast<int64_t>(42));
+      ::modules::bapel_region::MutSlice<int64_t> ms =
+          ::inherents::Vec::as_mut_slice<int64_t>(
+              ::inherents::Ptr<::modules::bapel_region::Vec<int64_t>>::mk(v));
+      ::modules::bapel_region::Slice<int64_t> s1 = ms;
+      ::modules::bapel_region::Slice<int64_t> s2 = gs;
       ::String rs1 = gstr;
       ::String rs2 = ::RegionHandle::copy_string(rpc, "hi");
-      ::Slice<int64_t> js;
+      ::modules::bapel_region::Slice<int64_t> js;
       if (cond) {
         js = gs;
       } else {
@@ -132,9 +164,13 @@ int64_t testCovariantSliceAndString(bool cond, ::Slice<int64_t> gs,
       } else {
         jstr = rs2;
       };
-      return ((((acceptSlice(s1)) + (acceptSlice(s2))) + (acceptSlice(js))) +
-              (acceptStr(rs1))) +
-             (acceptStr(jstr));
+      return ((((::modules::region_lattice::internal::acceptSlice(s1)) +
+                (::modules::region_lattice::internal::acceptSlice(s2))) +
+               (::modules::region_lattice::internal::acceptSlice(js))) +
+              (::modules::region_lattice::internal::acceptStr(rs1))) +
+             (::modules::region_lattice::internal::acceptStr(jstr));
     }
   };
 }
+
+}  // namespace modules::region_lattice::internal

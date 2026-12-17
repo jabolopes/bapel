@@ -11,3 +11,6 @@
 #include <vector>
 
 #include "bapel/core_variant.h"
+
+namespace modules::number_literals {}
+using namespace ::modules::number_literals;

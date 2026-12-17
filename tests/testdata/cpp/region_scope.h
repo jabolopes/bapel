@@ -14,6 +14,11 @@
 #include "bapel/core_variant.h"
 #include "bapel/region.h"
 
+namespace modules::region_scope {
 struct Node {
   int64_t val;
 };
+}  // namespace modules::region_scope
+
+namespace modules::region_scope {}
+using namespace ::modules::region_scope;

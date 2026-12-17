@@ -11,3 +11,6 @@
 #include <vector>
 
 #include "bapel/core_variant.h"
+
+namespace modules::context3 {}
+using namespace ::modules::context3;

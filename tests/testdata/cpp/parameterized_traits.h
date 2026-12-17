@@ -14,7 +14,12 @@
 #include "tests/testdata/in/ptr.h"
 #include "tests/testdata/in/vector.h"
 
+namespace modules::parameterized_traits {
+using ::vector_get;
+}
 namespace traits {
 template <typename Self, typename elem>
 struct Indexable;
 }
+namespace modules::parameterized_traits {}
+using namespace ::modules::parameterized_traits;

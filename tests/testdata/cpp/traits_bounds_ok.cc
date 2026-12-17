@@ -1,22 +1,53 @@
 
 #include "traits_bounds_ok_private.h"
 
-int64_t test_vector(::Ptr<::Vector<int64_t>> v) {
-  return (print_size<::Vector<int64_t>>(v)) +
-         (print_size_dot<::Vector<int64_t>>(v));
+namespace modules::traits_bounds_ok {
+int64_t test_vector(::modules::traits_bounds_ok::Ptr<
+                    ::modules::traits_bounds_ok::Vector<int64_t>>
+                        v) {
+  return (::modules::traits_bounds_ok::print_size<
+             ::modules::traits_bounds_ok::Vector<int64_t>>(v)) +
+         (::modules::traits_bounds_ok::print_size_dot<
+             ::modules::traits_bounds_ok::Vector<int64_t>>(v));
 }
 
+}  // namespace modules::traits_bounds_ok
+namespace modules::traits_bounds_ok {
 int64_t test_point() {
-  ::Point p = {.x = static_cast<int64_t>(10), .y = static_cast<int64_t>(32)};
-  return (print_size<::Point>(::inherents::Ptr<::Point>::mk(p))) +
-         (print_size_dot<::Point>(::inherents::Ptr<::Point>::mk(p)));
+  ::modules::traits_bounds_ok::Point p = {.x = static_cast<int64_t>(10),
+                                          .y = static_cast<int64_t>(32)};
+  return (::modules::traits_bounds_ok::print_size<
+             ::modules::traits_bounds_ok::Point>(
+             ::inherents::Ptr<::modules::traits_bounds_ok::Point>::mk(p))) +
+         (::modules::traits_bounds_ok::print_size_dot<
+             ::modules::traits_bounds_ok::Point>(
+             ::inherents::Ptr<::modules::traits_bounds_ok::Point>::mk(p)));
 }
 
-int64_t test_node(::Ptr<::Node> n) { return print_size<::Node>(n); }
+}  // namespace modules::traits_bounds_ok
+namespace modules::traits_bounds_ok {
+int64_t test_node(
+    ::modules::traits_bounds_ok::Ptr<::modules::traits_bounds_ok::Node> n) {
+  return ::modules::traits_bounds_ok::print_size<
+      ::modules::traits_bounds_ok::Node>(n);
+}
 
+}  // namespace modules::traits_bounds_ok
+namespace modules::traits_bounds_ok {
 int64_t test_color() {
-  ::Color c = ::Color(std::in_place_index<0>, std::monostate());
-  return print_size<::Color>(::inherents::Ptr<::Color>::mk(c));
+  ::modules::traits_bounds_ok::Color c = ::modules::traits_bounds_ok::Color(
+      std::in_place_index<0>, std::monostate());
+  return ::modules::traits_bounds_ok::print_size<
+      ::modules::traits_bounds_ok::Color>(
+      ::inherents::Ptr<::modules::traits_bounds_ok::Color>::mk(c));
 }
 
-int64_t test_int_list(::Ptr<::IntList> l) { return print_size<::IntList>(l); }
+}  // namespace modules::traits_bounds_ok
+namespace modules::traits_bounds_ok {
+int64_t test_int_list(
+    ::modules::traits_bounds_ok::Ptr<::modules::traits_bounds_ok::IntList> l) {
+  return ::modules::traits_bounds_ok::print_size<
+      ::modules::traits_bounds_ok::IntList>(l);
+}
+
+}  // namespace modules::traits_bounds_ok

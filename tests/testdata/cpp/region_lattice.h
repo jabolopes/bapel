@@ -14,6 +14,11 @@
 #include "bapel/core_variant.h"
 #include "bapel/region.h"
 
+namespace modules::region_lattice {
 struct Node {
   int64_t val;
 };
+}  // namespace modules::region_lattice
+
+namespace modules::region_lattice {}
+using namespace ::modules::region_lattice;

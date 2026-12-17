@@ -3,6 +3,7 @@
 #include "bapel/region.h"
 #include "let_infer_private.h"
 
+namespace modules::let_infer {
 int64_t test_let_infer() {
   int64_t i = static_cast<int64_t>(0);
   double x = static_cast<double>(1.5);
@@ -12,16 +13,20 @@ int64_t test_let_infer() {
     bapel::Region __reg_r(&__arena_r);
     bapel::Region* r = &__reg_r;
     {
-      ::Vec<int64_t> v = ::inherents::Vec::mk<int64_t>(r);
-      ::inherents::Vec::push<int64_t>(::inherents::Ptr<::Vec<int64_t>>::mk(v),
-                                      static_cast<int64_t>(42));
+      ::modules::bapel_region::Vec<int64_t> v =
+          ::inherents::Vec::mk<int64_t>(r);
+      ::inherents::Vec::push<int64_t>(
+          ::inherents::Ptr<::modules::bapel_region::Vec<int64_t>>::mk(v),
+          static_cast<int64_t>(42));
       int64_t n = ::inherents::Vec::size<int64_t>(
-          ::inherents::Ptr<::Vec<int64_t>>::mk(v));
-      ::StringBuilder sb = ::inherents::StringBuilder::mk(r);
+          ::inherents::Ptr<::modules::bapel_region::Vec<int64_t>>::mk(v));
+      ::modules::bapel_region::StringBuilder sb =
+          ::inherents::StringBuilder::mk(r);
       ::inherents::StringBuilder::append(
-          ::inherents::Ptr<::StringBuilder>::mk(sb), "hi");
+          ::inherents::Ptr<::modules::bapel_region::StringBuilder>::mk(sb),
+          "hi");
       ::String s = ::inherents::StringBuilder::freeze(
-          ::inherents::Ptr<::StringBuilder>::mk(sb));
+          ::inherents::Ptr<::modules::bapel_region::StringBuilder>::mk(sb));
       int64_t j = static_cast<int64_t>(0);
       while (true) {
         if ((j) < (n)) {
@@ -35,3 +40,5 @@ int64_t test_let_infer() {
     }
   };
 }
+
+}  // namespace modules::let_infer

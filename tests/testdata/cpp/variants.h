@@ -12,17 +12,29 @@
 
 #include "bapel/core_variant.h"
 
+namespace modules::variants {
 BAPEL_VARIANT(One, (one, (int64_t)));
+}
+namespace modules::variants {
 template <typename a>
 BAPEL_VARIANT(Maybe, (none, (std::monostate)), (some, (a)));
+}
+namespace modules::variants {
 template <typename a>
-::Maybe<a> mkNone();
+::modules::variants::Maybe<a> mkNone();
+}
+namespace modules::variants {
 template <typename a>
-::Maybe<a> mkSome(a value);
-::One mkOne();
+::modules::variants::Maybe<a> mkSome(a value);
+}
+namespace modules::variants {
+::modules::variants::One mkOne();
+}
+namespace modules::variants {
 template <typename a>
-::Maybe<a> mkNone() {
-  ::Maybe<a> v = ::Maybe<a>(std::in_place_index<0>, std::monostate());
+::modules::variants::Maybe<a> mkNone() {
+  ::modules::variants::Maybe<a> v =
+      ::modules::variants::Maybe<a>(std::in_place_index<0>, std::monostate());
   std::monostate v1 = std::get<0>(v);
   std::monostate v2 = std::get<0>(v);
   std::monostate v3;
@@ -46,14 +58,17 @@ template <typename a>
       (void)v1;
     }
   };
-  v = ::Maybe<a>(std::in_place_index<0>, std::monostate());
-  ::Maybe<a> r = v;
+  v = ::modules::variants::Maybe<a>(std::in_place_index<0>, std::monostate());
+  ::modules::variants::Maybe<a> r = v;
   return r;
 }
 
+}  // namespace modules::variants
+namespace modules::variants {
 template <typename a>
-::Maybe<a> mkSome(a value) {
-  ::Maybe<a> v = ::Maybe<a>(std::in_place_index<1>, value);
+::modules::variants::Maybe<a> mkSome(a value) {
+  ::modules::variants::Maybe<a> v =
+      ::modules::variants::Maybe<a>(std::in_place_index<1>, value);
   a v1 = std::get<1>(v);
   a v2 = std::get<1>(v);
   a v3;
@@ -77,29 +92,33 @@ template <typename a>
       (void)r;
     }
   };
-  v = ::Maybe<a>(std::in_place_index<1>, value);
-  ::Maybe<a> r = v;
+  v = ::modules::variants::Maybe<a>(std::in_place_index<1>, value);
+  ::modules::variants::Maybe<a> r = v;
   return r;
 }
 
+}  // namespace modules::variants
 namespace inherents {
 template <typename a>
 struct Maybe {
   Maybe() = delete;
-  static inline ::Maybe<a> none() {
-    return ::Maybe<a>(std::in_place_index<0>, std::monostate());
+  static inline ::modules::variants::Maybe<a> none() {
+    return ::modules::variants::Maybe<a>(std::in_place_index<0>,
+                                         std::monostate());
   }
 
-  static inline ::Maybe<a> some(a val) {
-    return ::Maybe<a>(std::in_place_index<1>, val);
+  static inline ::modules::variants::Maybe<a> some(a val) {
+    return ::modules::variants::Maybe<a>(std::in_place_index<1>, val);
   }
 };
 }  // namespace inherents
 namespace inherents {
 struct One {
   One() = delete;
-  static inline ::One one(int64_t val) {
-    return ::One(std::in_place_index<0>, val);
+  static inline ::modules::variants::One one(int64_t val) {
+    return ::modules::variants::One(std::in_place_index<0>, val);
   }
 };
 }  // namespace inherents
+namespace modules::variants {}
+using namespace ::modules::variants;

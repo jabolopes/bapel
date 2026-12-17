@@ -12,3 +12,6 @@
 
 #include "bapel/core.h"
 #include "bapel/core_variant.h"
+
+namespace modules::polymorphism {}
+using namespace ::modules::polymorphism;

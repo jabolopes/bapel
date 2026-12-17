@@ -115,6 +115,33 @@ fn match_type ['m: Region](
   }
 }
 
+fn write_decl_name ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
+  let did = IrDecl::id (d, p.mod_reg);
+  if did.starts_with "anonymous::__anonym_" {
+    p.write "::";
+    p.write did;
+    return ();
+  }
+  let cid = p.to_id did;
+  if !(d.module_id.empty ()) {
+    p.write "::modules::";
+    p.write (mod_cpp_ns (p.mod_reg, d.module_id));
+    if !(d.export_flag) {
+      p.write "::internal::";
+    } else {
+      p.write "::";
+    }
+    if cid.starts_with "::" {
+      p.write (cid.substr (2, cid.size () - 2));
+    } else {
+      p.write cid;
+    }
+  } else {
+    p.write "::";
+    p.write cid;
+  }
+}
+
 fn try_print_generic_struct_in_list ['m: Region](
   p: &CppPrinter 'm,
   list: &Vec 'm (IrDecl 'm),
@@ -142,10 +169,8 @@ fn try_print_generic_struct_in_list ['m: Region](
                 }
                 let subs = Map::mk p.mod_reg;
                 if match_type (&body, typ, &var_set, &subs) && subs.size () == vn {
-                  p.write "::";
                   let did = IrDecl::id (&d, p.mod_reg);
-                  let cid = p.to_id did;
-                  p.write cid;
+                  write_decl_name (p, &d);
                   let raw_args = Vec::mk p.mod_reg;
                   let j = 0;
                   for j < vn {
@@ -367,29 +392,47 @@ fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
       } else if nv.starts_with "anonymous::__anonym_" {
         p.write "::";
         p.write nv;
+      } else if !(n.module_id.empty ()) && n.module_id != "__unresolved" {
+        p.write "::modules::";
+        p.write (mod_cpp_ns (p.mod_reg, n.module_id));
+        if n.is_internal {
+          p.write "::internal::";
+        } else {
+          p.write "::";
+        }
+        let cid = p.to_id nv;
+        if cid.starts_with "::" {
+          p.write (cid.substr (2, cid.size () - 2));
+        } else {
+          p.write cid;
+        }
       } else {
+        let cid = p.to_id nv;
         if nv.find ("::", 0) < 0 {
           match p.find_decl nv {
-            some _ => p.write "::",
+            some fd => {
+              if !(fd.module_id.empty ()) {
+                p.write "::modules::";
+                p.write (mod_cpp_ns (p.mod_reg, fd.module_id));
+                if !(fd.export_flag) {
+                  p.write "::internal::";
+                } else {
+                  p.write "::";
+                }
+              } else {
+                p.write "::";
+              }
+            },
             none _ => ()
           }
         }
-        let cid = p.to_id nv;
         p.write cid;
       }
     },
     struct_t fields => {
       match p.find_decl_for_type typ {
         some d => {
-          let did = IrDecl::id (&d, p.mod_reg);
-          if did.starts_with "anonymous::__anonym_" {
-            p.write "::";
-            p.write did;
-          } else {
-            p.write "::";
-            let cid = p.to_id did;
-            p.write cid;
-          }
+          write_decl_name (p, &d);
           return ();
         },
         none _ => ()
@@ -452,10 +495,7 @@ fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
       if !(p.in_variant_base) {
         match p.find_decl_for_type typ {
           some d => {
-            let did = IrDecl::id (&d, p.mod_reg);
-            p.write "::";
-            let cid = p.to_id did;
-            p.write cid;
+            write_decl_name (p, &d);
             return ();
           },
           none _ => ()
@@ -485,10 +525,7 @@ fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
     mu_t m => {
       match p.find_decl_for_type typ {
         some d => {
-          let did = IrDecl::id (&d, p.mod_reg);
-          p.write "::";
-          let cid = p.to_id did;
-          p.write cid;
+          write_decl_name (p, &d);
           return ();
         },
         none _ => ()

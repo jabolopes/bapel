@@ -11,3 +11,6 @@
 #include <vector>
 
 #include "bapel/core_variant.h"
+
+namespace modules::blocks {}
+using namespace ::modules::blocks;

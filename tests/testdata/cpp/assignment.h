@@ -13,13 +13,22 @@
 #include "bapel/core.h"
 #include "bapel/core_variant.h"
 
+namespace modules::assignment {
 struct Point {
   int64_t x;
   int64_t y;
 };
+}  // namespace modules::assignment
+namespace modules::assignment {
 struct OuterPtr {
-  ::Ptr<::Point> inner_ptr;
+  ::modules::bapel_core::Ptr<::modules::assignment::Point> inner_ptr;
 };
+}  // namespace modules::assignment
+namespace modules::assignment {
 struct Outer {
-  ::Point inner;
+  ::modules::assignment::Point inner;
 };
+}  // namespace modules::assignment
+
+namespace modules::assignment {}
+using namespace ::modules::assignment;

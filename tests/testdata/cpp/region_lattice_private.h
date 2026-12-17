@@ -2,15 +2,39 @@
 
 #include "region_lattice.h"
 
-std::monostate acceptGlobal(const ::Node* p);
-std::monostate acceptAny(const ::Node* p);
-std::monostate testCovariantPtr(const ::Node* sp, const ::Node* gp,
-                                ::Node* gmp);
-const ::Node* testNonEscapingReturn(const ::Node* gp);
-int64_t testRegionPtrOps(const ::Node* rp, ::Node* rmp);
-std::monostate testRegionJoin(bool cond, const ::Node* sp, const ::Node* gp,
-                              ::Node* gmp);
-int64_t acceptSlice(::Slice<int64_t> s);
+namespace modules::region_lattice::internal {
+std::monostate acceptGlobal(const ::modules::region_lattice::Node* p);
+}
+namespace modules::region_lattice::internal {
+std::monostate acceptAny(const ::modules::region_lattice::Node* p);
+}
+namespace modules::region_lattice::internal {
+std::monostate testCovariantPtr(const ::modules::region_lattice::Node* sp,
+                                const ::modules::region_lattice::Node* gp,
+                                ::modules::region_lattice::Node* gmp);
+}
+namespace modules::region_lattice::internal {
+const ::modules::region_lattice::Node* testNonEscapingReturn(
+    const ::modules::region_lattice::Node* gp);
+}
+namespace modules::region_lattice::internal {
+int64_t testRegionPtrOps(const ::modules::region_lattice::Node* rp,
+                         ::modules::region_lattice::Node* rmp);
+}
+namespace modules::region_lattice::internal {
+std::monostate testRegionJoin(bool cond,
+                              const ::modules::region_lattice::Node* sp,
+                              const ::modules::region_lattice::Node* gp,
+                              ::modules::region_lattice::Node* gmp);
+}
+namespace modules::region_lattice::internal {
+int64_t acceptSlice(::modules::bapel_region::Slice<int64_t> s);
+}
+namespace modules::region_lattice::internal {
 int64_t acceptStr(::String s);
-int64_t testCovariantSliceAndString(bool cond, ::Slice<int64_t> gs,
+}
+namespace modules::region_lattice::internal {
+int64_t testCovariantSliceAndString(bool cond,
+                                    ::modules::bapel_region::Slice<int64_t> gs,
                                     ::String gstr);
+}

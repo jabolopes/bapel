@@ -1,6 +1,7 @@
 
 #include "scoping_private.h"
 
+namespace modules::scoping {
 int64_t nested_block_shadow() {
   int64_t x = static_cast<int64_t>(10);
   bool b;
@@ -15,6 +16,8 @@ int64_t nested_block_shadow() {
   };
 }
 
+}  // namespace modules::scoping
+namespace modules::scoping {
 int64_t sibling_blocks() {
   int64_t a;
   {
@@ -33,6 +36,8 @@ int64_t sibling_blocks() {
   };
 }
 
+}  // namespace modules::scoping
+namespace modules::scoping {
 int64_t lambda_shadow() {
   int64_t x = static_cast<int64_t>(42);
   std::function<bool(bool)> f = [&](bool x) { return x; };
@@ -43,7 +48,9 @@ int64_t lambda_shadow() {
   };
 }
 
-int64_t match_arm_shadow(::Opt<bool> o) {
+}  // namespace modules::scoping
+namespace modules::scoping {
+int64_t match_arm_shadow(::modules::scoping::Opt<bool> o) {
   int64_t v = static_cast<int64_t>(7);
   bool b;
   {
@@ -61,3 +68,5 @@ int64_t match_arm_shadow(::Opt<bool> o) {
     return static_cast<int64_t>(0);
   };
 }
+
+}  // namespace modules::scoping
