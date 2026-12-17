@@ -25,11 +25,10 @@ in "tests/testdata/in/region_collections.in" in lines 8-32 fn testRegionCollecti
   m.insert ("a", 7)
   let k: String r = "a"
   let opt: Optional i64 = m.get (Ptr::mk k)
-  let mv: i64 = ifelse (opt.has_value (), {
-  opt.get_value ()
-}, {
-  0
-})
+  let mv: i64 = case opt {
+    some v -> v
+    none _ -> 0
+}
   + (+ (sum, slen), mv)
 }
 }

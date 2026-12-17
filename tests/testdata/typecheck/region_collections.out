@@ -13,15 +13,13 @@ importDecls {
   /* bapel.region:1 */ pub type Set :: Region -> ∗ -> ∗
   /* bapel.region:1 */ pub type StringBuilder :: Region -> ∗
   /* bapel.region:1 */ pub type Vec :: Region -> ∗ -> ∗
-  /* bapel.core:1 */ pub type core::AbsPoint
   /* bapel.region:1 */ pub type MutSlice :: Region -> ∗ -> ∗ = fun (r) (fun (a) (struct{data: RegionMutPtr 'r 'a, len: i64}))
   /* bapel.region:1 */ pub type Slice :: Region -> ∗ -> ∗ = fun (r) (fun (a) (struct{data: RegionPtr 'r 'a, len: i64}))
-  /* bapel.core:1 */ pub type core::Point = struct{x: i32, y: i32}
   /* bapel.core:1 */ pub type String :: Region -> ∗ = fun (r) (struct{data: RegionPtr 'r i8, len: i64})
-  /* bapel.core:80-98 */ pub type ErrorCode = variant{ok (), cancelled (), unknown (), invalid_argument (), deadline_exceeded (), not_found (), already_exists (), permission_denied (), resource_exhausted (), failed_precondition (), aborted (), out_of_range (), unimplemented (), internal (), unavailable (), data_loss (), unauthenticated ()}
-  /* bapel.core:36-39 */ pub type Result :: ∗ -> ∗ -> ∗ = fun (t) (fun (e) (variant{ok 't, err 'e}))
-  /* bapel.core:11-14 */ pub type Optional :: ∗ -> ∗ = fun (a) (variant{none (), some 'a})
-  /* bapel.core:124-126 */ pub trait Error {
+  /* bapel.core:64-82 */ pub type ErrorCode = variant{ok (), cancelled (), unknown (), invalid_argument (), deadline_exceeded (), not_found (), already_exists (), permission_denied (), resource_exhausted (), failed_precondition (), aborted (), out_of_range (), unimplemented (), internal (), unavailable (), data_loss (), unauthenticated ()}
+  /* bapel.core:20-23 */ pub type Result :: ∗ -> ∗ -> ∗ = fun (t) (fun (e) (variant{ok 't, err 'e}))
+  /* bapel.core:10-13 */ pub type Optional :: ∗ -> ∗ = fun (a) (variant{none (), some 'a})
+  /* bapel.core:108-110 */ pub trait Error {
   fn error_code(self: Ptr 'Self) -> ErrorCode
 }
   /* bapel.region:1 */ pub Global::alloc: forall ['a] 'a -> GlobalMutPtr 'a
@@ -99,8 +97,6 @@ importDecls {
   /* bapel.core:1 */ pub arr::mk: forall ['a] () -> ['a, 10]
   /* bapel.core:1 */ pub arr::set: forall ['a] (['a, 10], i64, 'a) -> ()
   /* bapel.core:1 */ pub core::abort: forall ['a] () -> 'a
-  /* bapel.core:1 */ pub core::abs: forall ['a] 'a -> 'a
-  /* bapel.core:1 */ pub core::absPointX: core::AbsPoint -> i32
   /* bapel.core:1 */ pub core::eprint: forall ['a] 'a -> ()
   /* bapel.core:1 */ pub core::i16_to_i32: i16 -> i32
   /* bapel.core:1 */ pub core::i16_to_i64: i16 -> i64
@@ -108,18 +104,13 @@ importDecls {
   /* bapel.core:1 */ pub core::i64_to_i32: i64 -> i32
   /* bapel.core:1 */ pub core::i8_to_i32: i8 -> i32
   /* bapel.core:1 */ pub core::i8_to_i64: i8 -> i64
-  /* bapel.core:1 */ pub core::mkAbsPoint: () -> core::AbsPoint
-  /* bapel.core:1 */ pub core::noopAbsPoint: core::AbsPoint -> ()
-  /* bapel.core:1 */ pub core::noopPoint: core::Point -> ()
   /* bapel.core:1 */ pub core::parse_i64_raw: forall ['r] String 'r -> (bool, i64)
   /* bapel.core:1 */ pub core::print: forall ['a] 'a -> ()
-  /* bapel.core:1 */ pub core::squareRoot: f32 -> f32
-  /* bapel.core:1 */ pub core::time: () -> (i64, i64)
-  /* bapel.core:31-34 */ pub parse_i64: forall ['r] String 'r -> Optional i64
-  /* bapel.core:128-135 */ impl ['t, 'e] Error for Result 't 'e {
+  /* bapel.core:15-18 */ pub parse_i64: forall ['r] String 'r -> Optional i64
+  /* bapel.core:112-119 */ impl ['t, 'e] Error for Result 't 'e {
   fn error_code(self: Ptr (Result 't 'e)) -> ErrorCode
 }
-  /* bapel.core:80-98 */ pub impl ErrorCode {
+  /* bapel.core:64-82 */ pub impl ErrorCode {
   fn to_i32(self: Ptr ErrorCode) -> i32
   fn ok() -> ErrorCode
   fn cancelled() -> ErrorCode
@@ -139,13 +130,11 @@ importDecls {
   fn data_loss() -> ErrorCode
   fn unauthenticated() -> ErrorCode
 }
-  /* bapel.core:11-14 */ pub impl ['a] Optional 'a {
-  fn has_value(opt: Ptr (Optional 'a)) -> bool
-  fn get_value(opt: Ptr (Optional 'a)) -> 'a
+  /* bapel.core:10-13 */ pub impl ['a] Optional 'a {
   fn none() -> Optional 'a
   fn some(val: 'a) -> Optional 'a
 }
-  /* bapel.core:36-39 */ pub impl ['t, 'e] Result 't 'e {
+  /* bapel.core:20-23 */ pub impl ['t, 'e] Result 't 'e {
   fn is_ok(self: Ptr (Result 't 'e)) -> bool
   fn is_err(self: Ptr (Result 't 'e)) -> bool
   fn unwrap_or(self: Ptr (Result 't 'e), default_val: 't) -> 't
@@ -181,11 +170,9 @@ functions {
     ((((Map::insert:(forall ['a, 'b, 'c] (Ptr (Map 'a 'b 'c), 'b, 'c) -> bool) [r]):(forall ['a, 'b] (Ptr (Map r 'a 'b), 'a, 'b) -> bool) [String r]):(forall ['a] (Ptr (Map r (String r) 'a), String r, 'a) -> bool) [i64]):((Ptr (Map r (String r) i64), String r, i64) -> bool) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Map r (String r) i64]):(Map r (String r) i64 -> Ptr (Map r (String r) i64)) m:(Map r (String r) i64)):(Ptr (Map r (String r) i64)), "a":(String Static), (7:(forall ['a] 'a) [i64]):i64):(Ptr (Map r (String r) i64), String Static, i64)):bool
     (let k: String r = "a":(String Static)):(String r)
     (let opt: Optional i64 = ((((Map::get:(forall ['a, 'b, 'c] (Ptr (Map 'a 'b 'c), Ptr 'b) -> Optional 'c) [r]):(forall ['a, 'b] (Ptr (Map r 'a 'b), Ptr 'a) -> Optional 'b) [String r]):(forall ['a] (Ptr (Map r (String r) 'a), Ptr (String r)) -> Optional 'a) [i64]):((Ptr (Map r (String r) i64), Ptr (String r)) -> Optional i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Map r (String r) i64]):(Map r (String r) i64 -> Ptr (Map r (String r) i64)) m:(Map r (String r) i64)):(Ptr (Map r (String r) i64)), ((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [String r]):(String r -> Ptr (String r)) k:(String r)):(Ptr (String r))):(Ptr (Map r (String r) i64), Ptr (String r))):(Optional i64)):(Optional i64)
-    (let mv: i64 = ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [i64]):((bool, i64, i64) -> i64) (((Optional::has_value:(forall ['a] Ptr (Optional 'a) -> bool) [i64]):(Ptr (Optional i64) -> bool) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Optional i64]):(Optional i64 -> Ptr (Optional i64)) opt:(Optional i64)):(Ptr (Optional i64)))):bool, {
-      ((Optional::get_value:(forall ['a] Ptr (Optional 'a) -> 'a) [i64]):(Ptr (Optional i64) -> i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Optional i64]):(Optional i64 -> Ptr (Optional i64)) opt:(Optional i64)):(Ptr (Optional i64)))):i64
-    }:i64, {
-      (0:(forall ['a] 'a) [i64]):i64
-    }:i64):(bool, i64, i64)):i64):i64
+    (let mv: i64 = (case opt:(Optional i64) {
+        some v -> v:i64
+        none _ -> (0:(forall ['a] 'a) [i64]):i64}):i64):i64
     ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (sum:i64, slen:i64):(i64, i64)):i64, mv:i64):(i64, i64)):i64
   }:i64:i64
 }:i64

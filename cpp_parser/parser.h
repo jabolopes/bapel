@@ -56,9 +56,9 @@ inline ParseResult<::AstSourceFile> parse_source_file(
   sf.filename = ::Filename{reg->copy_string(filename), ::Pos{}};
 
   auto val_err = ::inherents::AstSourceFile::validate(::inherents::Ptr<::AstSourceFile>::mk(sf), reg);
-  if (::inherents::Optional<::String>::has_value(&val_err)) {
+  if (val_err.index() == 1) {
     result.ok = false;
-    result.errors.push_back(std::string(::inherents::Optional<::String>::get_value(&val_err).view()));
+    result.errors.push_back(std::string(std::get<1>(val_err).view()));
     return result;
   }
 

@@ -26,7 +26,7 @@ fn testRegionCollections() -> i64 {
     m.insert ("a", 7);
     let k: String r = "a";
     let opt: Optional i64 = m.get (&k);
-    let mv: i64 = if opt.has_value () { opt.get_value () } else { 0 };
+    let mv: i64 = match opt { some v => v, none _ => 0 };
     sum + slen + mv
   }
 }

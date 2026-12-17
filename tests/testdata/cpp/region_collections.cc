@@ -41,12 +41,14 @@ int64_t testRegionCollections() {
           ::inherents::Ptr<::Map<::String, int64_t>>::mk(m),
           ::inherents::Ptr<::String>::mk(k));
       int64_t mv;
-      if (::inherents::Optional<int64_t>::has_value(
-              ::inherents::Ptr<::Optional<int64_t>>::mk(opt))) {
-        mv = ::inherents::Optional<int64_t>::get_value(
-            ::inherents::Ptr<::Optional<int64_t>>::mk(opt));
-      } else {
-        mv = static_cast<int64_t>(0);
+      {
+        const auto& __v_0 = opt;
+        if (__v_0.index() == 1) {
+          auto v = std::get<1>(__v_0);
+          mv = v;
+        } else if (__v_0.index() == 0) {
+          mv = static_cast<int64_t>(0);
+        }
       };
       return ((sum) + (slen)) + (mv);
     }

@@ -3,7 +3,6 @@ module bapel.core
 impls {
   "core_array.h"
   "core_impl.h"
-  "core_math.h"
   "core_pointer.h"
   "core_variant.h"
 }
@@ -11,21 +10,6 @@ impls {
 pub type Optional ['a] = variant {
   none (),
   some 'a
-}
-
-impl ['a] (Optional 'a) {
-  fn has_value(opt: &Self) -> bool {
-    match *opt {
-      none _ => false,
-      some _ => true
-    }
-  }
-  fn get_value(opt: &Self) -> 'a {
-    match *opt {
-      some v => v,
-      none _ => core::abort ()
-    }
-  }
 }
 
 pub fn parse_i64 ['r: Region](s: String 'r) -> Optional i64 {
