@@ -361,13 +361,14 @@ fn print_type_def ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
       p.write ";\n";
     },
     alias_decl ad => {
-      let is_anonym = ad.id.starts_with "__anonym_";
+      let is_anonym = ad.id.starts_with "anonymous::__anonym_";
       if is_anonym {
-        p.write "#ifndef ";
-        p.write ad.id;
-        p.write "_DEFINED\n#define ";
-        p.write ad.id;
-        p.write "_DEFINED\n";
+        let hash_suffix = ad.id.substr (20, ad.id.size () - 20);
+        p.write "#ifndef BAPEL_ANONYMOUS_";
+        p.write hash_suffix;
+        p.write "\n#define BAPEL_ANONYMOUS_";
+        p.write hash_suffix;
+        p.write "\n";
       }
       let ns_res = open_namespace (p, ad.id);
       let base_id = ns_res.1;
@@ -376,7 +377,7 @@ fn print_type_def ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
       p.write ";\n";
       close_namespace (p, ns_res.0);
       if is_anonym {
-        p.write "#endif\n";
+        p.write "\n#endif\n";
       }
       ()
     },

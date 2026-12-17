@@ -66,6 +66,121 @@ fn collect_region_vars ['m: Region](mod_reg: RegionHandle 'm, typ: &IrType 'm, o
   }
 }
 
+fn write_type_for_hash ['m: Region](sb: &StringBuilder 'm, typ: &IrType 'm) -> () {
+  match typ.data {
+    name_t sym => {
+      if !(sym.module_id.empty ()) {
+        sb.append sym.module_id;
+        sb.append "@";
+        ()
+      }
+      sb.append sym.name;
+      ()
+    },
+    var_t v => {
+      sb.append "'";
+      sb.append v;
+      ()
+    },
+    app_t a => {
+      sb.append "(";
+      write_type_for_hash (sb, a.fun.as_raw ());
+      sb.append " ";
+      write_type_for_hash (sb, a.arg.as_raw ());
+      sb.append ")";
+      ()
+    },
+    array_t a => {
+      sb.append "[";
+      write_type_for_hash (sb, a.elem.as_raw ());
+      sb.append ", ";
+      sb.append_i64 a.size;
+      sb.append "]";
+      ()
+    },
+    fun_t f => {
+      sb.append "(";
+      write_type_for_hash (sb, f.arg.as_raw ());
+      sb.append " -> ";
+      write_type_for_hash (sb, f.ret.as_raw ());
+      sb.append ")";
+      ()
+    },
+    forall_t f => {
+      sb.append "(forall ['";
+      sb.append f.param.var;
+      sb.append "] ";
+      write_type_for_hash (sb, f.body.as_raw ());
+      sb.append ")";
+      ()
+    },
+    lambda_t l => {
+      sb.append "(lambda '";
+      sb.append l.var;
+      sb.append ". ";
+      write_type_for_hash (sb, l.body.as_raw ());
+      sb.append ")";
+      ()
+    },
+    mu_t m => {
+      sb.append "(mu '";
+      sb.append m.var;
+      sb.append ". ";
+      write_type_for_hash (sb, m.body.as_raw ());
+      sb.append ")";
+      ()
+    },
+    struct_t fields => {
+      sb.append "struct{";
+      let n = fields.size ();
+      let i = 0;
+      for i < n {
+        if i > 0 { sb.append ", "; () }
+        let f = fields.get i;
+        sb.append f.id;
+        sb.append ": ";
+        write_type_for_hash (sb, f.typ.as_raw ());
+        i <- i + 1;
+      }
+      sb.append "}";
+      ()
+    },
+    tuple_t elems => {
+      sb.append "(";
+      let n = elems.size ();
+      let i = 0;
+      for i < n {
+        if i > 0 { sb.append ", "; () }
+        let e = elems.get i;
+        write_type_for_hash (sb, &e);
+        i <- i + 1;
+      }
+      sb.append ")";
+      ()
+    },
+    variant_t tags => {
+      sb.append "variant{";
+      let n = tags.size ();
+      let i = 0;
+      for i < n {
+        if i > 0 { sb.append ", "; () }
+        let t = tags.get i;
+        sb.append t.id;
+        sb.append " ";
+        write_type_for_hash (sb, t.typ.as_raw ());
+        i <- i + 1;
+      }
+      sb.append "}";
+      ()
+    },
+    exist_var_t id => {
+      sb.append "^";
+      sb.append_i64 id;
+      ()
+    }
+  }
+}
+
 scope ['m: Region](mod_reg: RegionHandle 'm) {
 fn gen_name_type(
   typ: IrType 'm,
@@ -93,10 +208,11 @@ fn gen_name_type(
     i <- i - 1;
   }
 
-  let type_str = decl_type.to_string mod_reg;
-  let hash = fnv1a_hash_str (mod_reg, type_str);
+  let type_sb = StringBuilder::mk mod_reg;
+  write_type_for_hash (&type_sb, &decl_type);
+  let hash = fnv1a_hash_str (mod_reg, type_sb.freeze ());
   let name_sb = StringBuilder::mk mod_reg;
-  name_sb.append "__anonym_";
+  name_sb.append "anonymous::__anonym_";
   name_sb.append hash;
   let name = name_sb.freeze ();
 
@@ -389,7 +505,7 @@ fn topo_sort_alias_decls(decls: &Vec 'm (IrDecl 'm)) -> Vec 'm (IrDecl 'm) {
     let d = decls.get j;
     match d.data {
       alias_decl ad => {
-        let is_anonym = ad.id.starts_with "__anonym_";
+        let is_anonym = ad.id.starts_with "anonymous::__anonym_";
         let refs_set = decl_refs.get j;
         let ref_names = refs_set.values ();
         let rn = ref_names.size ();

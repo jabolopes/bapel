@@ -364,7 +364,8 @@ fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
         p.write "float";
       } else if nv == "f64" {
         p.write "double";
-      } else if nv.starts_with "__anonym_" {
+      } else if nv.starts_with "anonymous::__anonym_" {
+        p.write "::";
         p.write nv;
       } else {
         if nv.find ("::", 0) < 0 {
@@ -381,7 +382,8 @@ fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
       match p.find_decl_for_type typ {
         some d => {
           let did = IrDecl::id (&d, p.mod_reg);
-          if did.starts_with "__anonym_" {
+          if did.starts_with "anonymous::__anonym_" {
+            p.write "::";
             p.write did;
           } else {
             p.write "::";

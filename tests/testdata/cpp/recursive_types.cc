@@ -24,5 +24,5 @@ int64_t sumList(const ::IntList* l) {
 
 ::Expr mkApp(const ::Expr* f, const ::Expr* a) {
   return ::Expr(std::in_place_index<1>,
-                __anonym_13646094790499329021{.fun = f, .arg = a});
+                ::anonymous::__anonym_3018189094238766321{.fun = f, .arg = a});
 }

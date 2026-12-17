@@ -19,14 +19,17 @@ template <typename a>
 struct Tree;
 struct IntList;
 struct Node;
-#ifndef __anonym_13646094790499329021_DEFINED
-#define __anonym_13646094790499329021_DEFINED
-struct __anonym_13646094790499329021 {
+#ifndef BAPEL_ANONYMOUS_3018189094238766321
+#define BAPEL_ANONYMOUS_3018189094238766321
+namespace anonymous {
+struct __anonym_3018189094238766321 {
   const ::Expr* fun;
   const ::Expr* arg;
 };
+}  // namespace anonymous
 #endif
-BAPEL_VARIANT(Expr, (lit, (int64_t)), (app, (__anonym_13646094790499329021)));
+BAPEL_VARIANT(Expr, (lit, (int64_t)),
+              (app, (::anonymous::__anonym_3018189094238766321)));
 template <typename a>
 BAPEL_VARIANT(Tree, (leaf, (a)),
               (branch, (std::tuple<const ::Tree<a>*, const ::Tree<a>*>)));
