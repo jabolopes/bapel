@@ -141,19 +141,19 @@ importDecls {
   /* bapel.core:1 */ pub core::print: forall ['a] 'a -> ()
   /* bapel.core:1 */ pub core::squareRoot: f32 -> f32
   /* bapel.core:1 */ pub core::time: () -> (i64, i64)
-  /* bapel.stl:1 */ pub fs::copy: (stl::string, stl::string) -> bool
-  /* bapel.stl:1 */ pub fs::create_directories: stl::string -> bool
-  /* bapel.stl:1 */ pub fs::current_path: () -> stl::string
-  /* bapel.stl:1 */ pub fs::exists: stl::string -> bool
-  /* bapel.stl:1 */ pub fs::extension: stl::string -> stl::string
-  /* bapel.stl:1 */ pub fs::join: (stl::string, stl::string) -> stl::string
+  /* bapel.stl:1 */ pub fs::copy: forall ['a, 'b] (String 'a, String 'b) -> bool
+  /* bapel.stl:1 */ pub fs::create_directories: forall ['p] String 'p -> bool
+  /* bapel.stl:1 */ pub fs::current_path: forall ['r] RegionHandle 'r -> String 'r
+  /* bapel.stl:1 */ pub fs::exists: forall ['p] String 'p -> bool
+  /* bapel.stl:1 */ pub fs::extension: forall ['r, 'p] (RegionHandle 'r, String 'p) -> String 'r
+  /* bapel.stl:1 */ pub fs::join: forall ['r, 'a, 'b] (RegionHandle 'r, String 'a, String 'b) -> String 'r
   /* bapel.stl:1 */ pub fs::lexically_normal: forall ['r, 'p] (RegionHandle 'r, String 'p) -> String 'r
-  /* bapel.stl:1 */ pub fs::parent_path: stl::string -> stl::string
+  /* bapel.stl:1 */ pub fs::parent_path: forall ['r, 'p] (RegionHandle 'r, String 'p) -> String 'r
   /* bapel.stl:1 */ pub fs::read_file: forall ['r, 'p] (RegionHandle 'r, String 'p) -> Optional (String 'r)
-  /* bapel.stl:1 */ pub fs::remove: stl::string -> bool
-  /* bapel.stl:1 */ pub fs::set_current_path: stl::string -> bool
-  /* bapel.stl:1 */ pub fs::stem: stl::string -> stl::string
-  /* bapel.stl:1 */ pub fs::write_file: forall ['r] (Ptr stl::string, String 'r) -> bool
+  /* bapel.stl:1 */ pub fs::remove: forall ['p] String 'p -> bool
+  /* bapel.stl:1 */ pub fs::set_current_path: forall ['p] String 'p -> bool
+  /* bapel.stl:1 */ pub fs::stem: forall ['r, 'p] (RegionHandle 'r, String 'p) -> String 'r
+  /* bapel.stl:1 */ pub fs::write_file: forall ['p, 'c] (String 'p, String 'c) -> bool
   /* bapel.stl:1 */ pub getline: forall ['s] (Ptr 's, Ptr stl::string) -> bool
   /* bapel.stl:1 */ pub parse_i64: forall ['r] String 'r -> Optional i64
   /* bapel.stl:1 */ pub to_string: forall ['a] 'a -> stl::string

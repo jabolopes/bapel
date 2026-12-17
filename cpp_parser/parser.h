@@ -117,8 +117,7 @@ inline ParseResult<::IrDecl> parse_decl(
 
 namespace bapel_parser {
 
-// @bpl: pub bapel_parser::run: stl::vector stl::string -> (i64, stl::string)
-inline std::tuple<int64_t, std::string> run(const std::vector<std::string>& args) {
+inline std::tuple<int64_t, std::string> run_impl(const std::vector<std::string>& args) {
   std::string symbol = "SourceFile";
   std::string format = "bpl";
   bool with_pos = false;
@@ -205,6 +204,19 @@ inline std::tuple<int64_t, std::string> run(const std::vector<std::string>& args
   }
 
   return {1, "Unsupported symbol \"" + symbol + "\"\n"};
+}
+
+// @bpl: pub bapel_parser::run: forall ['r: Region, 'a: Region] (RegionHandle 'r, Ptr (Vec 'a (String 'a))) -> (i64, String 'r)
+template <typename Reg>
+inline std::tuple<int64_t, ::String> run(Reg* reg, ::Vec<::String>* args) {
+  std::vector<std::string> v;
+  int64_t n = args->size();
+  v.reserve(n);
+  for (int64_t i = 0; i < n; ++i) {
+    v.emplace_back(args->at(i).view());
+  }
+  auto [rc, out] = run_impl(v);
+  return {rc, reg->copy_string(out)};
 }
 
 } // namespace bapel_parser

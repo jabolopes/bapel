@@ -4,77 +4,84 @@
 #include <fstream>
 #include <sstream>
 #include <string>
+#include <string_view>
 #include "bapel/stl_optional.h"
 
-// @bpl: pub fs::exists: stl::string -> bool
-// @bpl: pub fs::create_directories: stl::string -> bool
-// @bpl: pub fs::remove: stl::string -> bool
-// @bpl: pub fs::copy: (stl::string, stl::string) -> bool
-// @bpl: pub fs::current_path: () -> stl::string
-// @bpl: pub fs::set_current_path: stl::string -> bool
-// @bpl: pub fs::extension: stl::string -> stl::string
-// @bpl: pub fs::parent_path: stl::string -> stl::string
-// @bpl: pub fs::stem: stl::string -> stl::string
+// @bpl: pub fs::exists: forall ['p: Region] String 'p -> bool
+// @bpl: pub fs::create_directories: forall ['p: Region] String 'p -> bool
+// @bpl: pub fs::remove: forall ['p: Region] String 'p -> bool
+// @bpl: pub fs::copy: forall ['a: Region, 'b: Region] (String 'a, String 'b) -> bool
+// @bpl: pub fs::current_path: forall ['r: Region] RegionHandle 'r -> String 'r
+// @bpl: pub fs::set_current_path: forall ['p: Region] String 'p -> bool
+// @bpl: pub fs::extension: forall ['r: Region, 'p: Region] (RegionHandle 'r, String 'p) -> String 'r
+// @bpl: pub fs::parent_path: forall ['r: Region, 'p: Region] (RegionHandle 'r, String 'p) -> String 'r
+// @bpl: pub fs::stem: forall ['r: Region, 'p: Region] (RegionHandle 'r, String 'p) -> String 'r
 namespace fs {
 
-inline bool exists(const std::string& path) {
-    return std::filesystem::exists(path);
+inline bool exists(std::string_view path) {
+    return std::filesystem::exists(std::filesystem::path(path));
 }
 
-inline bool create_directories(const std::string& path) {
+inline bool create_directories(std::string_view path) {
     try {
-        std::filesystem::create_directories(path);
+        std::filesystem::create_directories(std::filesystem::path(path));
         return true;
     } catch (...) {
         return false;
     }
 }
 
-inline bool remove(const std::string& path) {
+inline bool remove(std::string_view path) {
     try {
-        return std::filesystem::remove(path);
+        return std::filesystem::remove(std::filesystem::path(path));
     } catch (...) {
         return false;
     }
 }
 
-inline bool copy(const std::string& src, const std::string& dst) {
+inline bool copy(std::string_view src, std::string_view dst) {
     try {
-        std::filesystem::copy(src, dst, std::filesystem::copy_options::overwrite_existing);
+        std::filesystem::copy(std::filesystem::path(src), std::filesystem::path(dst),
+                              std::filesystem::copy_options::overwrite_existing);
         return true;
     } catch (...) {
         return false;
     }
 }
 
-inline std::string current_path() {
-    return std::filesystem::current_path().string();
+template <typename Reg>
+inline ::String current_path(Reg* reg) {
+    return reg->copy_string(std::filesystem::current_path().string());
 }
 
-inline bool set_current_path(const std::string& path) {
+inline bool set_current_path(std::string_view path) {
     try {
-        std::filesystem::current_path(path);
+        std::filesystem::current_path(std::filesystem::path(path));
         return true;
     } catch (...) {
         return false;
     }
 }
 
-inline std::string extension(const std::string& path) {
-    return std::filesystem::path(path).extension().string();
+template <typename Reg>
+inline ::String extension(Reg* reg, std::string_view path) {
+    return reg->copy_string(std::filesystem::path(path).extension().string());
 }
 
-inline std::string parent_path(const std::string& path) {
-    return std::filesystem::path(path).parent_path().string();
+template <typename Reg>
+inline ::String parent_path(Reg* reg, std::string_view path) {
+    return reg->copy_string(std::filesystem::path(path).parent_path().string());
 }
 
-inline std::string stem(const std::string& path) {
-    return std::filesystem::path(path).stem().string();
+template <typename Reg>
+inline ::String stem(Reg* reg, std::string_view path) {
+    return reg->copy_string(std::filesystem::path(path).stem().string());
 }
 
-// @bpl: pub fs::join: (stl::string, stl::string) -> stl::string
-inline std::string join(const std::string& a, const std::string& b) {
-    return (std::filesystem::path(a) / b).string();
+// @bpl: pub fs::join: forall ['r: Region, 'a: Region, 'b: Region] (RegionHandle 'r, String 'a, String 'b) -> String 'r
+template <typename Reg>
+inline ::String join(Reg* reg, std::string_view a, std::string_view b) {
+    return reg->copy_string((std::filesystem::path(a) / std::filesystem::path(b)).string());
 }
 
 // TODO: read_file, write_file, and lexically_normal are convenience helpers
@@ -100,9 +107,9 @@ inline Optional<::String> read_file(Reg* reg, std::string_view path) {
     return std::make_optional(reg->copy_string(content));
 }
 
-// @bpl: pub fs::write_file: forall ['r: Region] (&stl::string, String 'r) -> bool
-inline bool write_file(const std::string* path, std::string_view content) {
-    std::ofstream file(*path);
+// @bpl: pub fs::write_file: forall ['p: Region, 'c: Region] (String 'p, String 'c) -> bool
+inline bool write_file(std::string_view path, std::string_view content) {
+    std::ofstream file(std::string(path).c_str());
     if (!file.is_open()) {
         return false;
     }
@@ -111,4 +118,3 @@ inline bool write_file(const std::string* path, std::string_view content) {
 }
 
 } // namespace fs
-

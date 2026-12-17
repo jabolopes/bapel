@@ -31,8 +31,7 @@ int64_t testRegionCollections() {
           ::inherents::Ptr<::StringBuilder>::mk(sb), "world");
       ::String rs = ::inherents::StringBuilder::freeze(
           ::inherents::Ptr<::StringBuilder>::mk(sb));
-      ::String rs2 =
-          ::RegionHandle::copy_string(r, ::inherents::String::view(rs));
+      ::String rs2 = ::RegionHandle::copy_string(r, rs);
       int64_t slen = ::inherents::String::size(rs2);
       ::Map<::stl::string, int64_t> m =
           ::inherents::Map::mk<::stl::string, int64_t>(r);

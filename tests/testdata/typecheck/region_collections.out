@@ -139,7 +139,6 @@ importDecls {
   /* bapel.region:1 */ pub String::starts_with: forall ['r, 's] (String 'r, String 's) -> bool
   /* bapel.region:1 */ pub String::substr: forall ['r] (String 'r, i64, i64) -> String 'r
   /* bapel.region:1 */ pub String::to_string: forall ['r] String 'r -> stl::string
-  /* bapel.region:1 */ pub String::view: forall ['r] String 'r -> String 'r
   /* bapel.region:1 */ pub StringBuilder::append: forall ['r, 's] (Ptr (StringBuilder 'r), String 's) -> bool
   /* bapel.region:1 */ pub StringBuilder::append_char: forall ['r] (Ptr (StringBuilder 'r), i8) -> bool
   /* bapel.region:1 */ pub StringBuilder::append_i64: forall ['r] (Ptr (StringBuilder 'r), i64) -> bool
@@ -221,19 +220,19 @@ importDecls {
   /* bapel.core:1 */ pub core::print: forall ['a] 'a -> ()
   /* bapel.core:1 */ pub core::squareRoot: f32 -> f32
   /* bapel.core:1 */ pub core::time: () -> (i64, i64)
-  /* bapel.stl:1 */ pub fs::copy: (stl::string, stl::string) -> bool
-  /* bapel.stl:1 */ pub fs::create_directories: stl::string -> bool
-  /* bapel.stl:1 */ pub fs::current_path: () -> stl::string
-  /* bapel.stl:1 */ pub fs::exists: stl::string -> bool
-  /* bapel.stl:1 */ pub fs::extension: stl::string -> stl::string
-  /* bapel.stl:1 */ pub fs::join: (stl::string, stl::string) -> stl::string
+  /* bapel.stl:1 */ pub fs::copy: forall ['a, 'b] (String 'a, String 'b) -> bool
+  /* bapel.stl:1 */ pub fs::create_directories: forall ['p] String 'p -> bool
+  /* bapel.stl:1 */ pub fs::current_path: forall ['r] RegionHandle 'r -> String 'r
+  /* bapel.stl:1 */ pub fs::exists: forall ['p] String 'p -> bool
+  /* bapel.stl:1 */ pub fs::extension: forall ['r, 'p] (RegionHandle 'r, String 'p) -> String 'r
+  /* bapel.stl:1 */ pub fs::join: forall ['r, 'a, 'b] (RegionHandle 'r, String 'a, String 'b) -> String 'r
   /* bapel.stl:1 */ pub fs::lexically_normal: forall ['r, 'p] (RegionHandle 'r, String 'p) -> String 'r
-  /* bapel.stl:1 */ pub fs::parent_path: stl::string -> stl::string
+  /* bapel.stl:1 */ pub fs::parent_path: forall ['r, 'p] (RegionHandle 'r, String 'p) -> String 'r
   /* bapel.stl:1 */ pub fs::read_file: forall ['r, 'p] (RegionHandle 'r, String 'p) -> Optional (String 'r)
-  /* bapel.stl:1 */ pub fs::remove: stl::string -> bool
-  /* bapel.stl:1 */ pub fs::set_current_path: stl::string -> bool
-  /* bapel.stl:1 */ pub fs::stem: stl::string -> stl::string
-  /* bapel.stl:1 */ pub fs::write_file: forall ['r] (Ptr stl::string, String 'r) -> bool
+  /* bapel.stl:1 */ pub fs::remove: forall ['p] String 'p -> bool
+  /* bapel.stl:1 */ pub fs::set_current_path: forall ['p] String 'p -> bool
+  /* bapel.stl:1 */ pub fs::stem: forall ['r, 'p] (RegionHandle 'r, String 'p) -> String 'r
+  /* bapel.stl:1 */ pub fs::write_file: forall ['p, 'c] (String 'p, String 'c) -> bool
   /* bapel.stl:1 */ pub getline: forall ['s] (Ptr 's, Ptr stl::string) -> bool
   /* bapel.stl:1 */ pub parse_i64: forall ['r] String 'r -> Optional i64
   /* bapel.stl:1 */ pub to_string: forall ['a] 'a -> stl::string
@@ -407,7 +406,7 @@ functions {
     (((StringBuilder::append:(forall ['a, 'b] (Ptr (StringBuilder 'a), String 'b) -> bool) [r]):(forall ['a] (Ptr (StringBuilder r), String 'a) -> bool) [Static]):((Ptr (StringBuilder r), String Static) -> bool) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [StringBuilder r]):(StringBuilder r -> Ptr (StringBuilder r)) sb:(StringBuilder r)):(Ptr (StringBuilder r)), "hello ":(String Static)):(Ptr (StringBuilder r), String Static)):bool
     (((StringBuilder::append:(forall ['a, 'b] (Ptr (StringBuilder 'a), String 'b) -> bool) [r]):(forall ['a] (Ptr (StringBuilder r), String 'a) -> bool) [Static]):((Ptr (StringBuilder r), String Static) -> bool) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [StringBuilder r]):(StringBuilder r -> Ptr (StringBuilder r)) sb:(StringBuilder r)):(Ptr (StringBuilder r)), "world":(String Static)):(Ptr (StringBuilder r), String Static)):bool
     (let rs: String r = ((StringBuilder::freeze:(forall ['a] Ptr (StringBuilder 'a) -> String 'a) [r]):(Ptr (StringBuilder r) -> String r) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [StringBuilder r]):(StringBuilder r -> Ptr (StringBuilder r)) sb:(StringBuilder r)):(Ptr (StringBuilder r)))):(String r)):(String r)
-    (let rs2: String r = (((RegionHandle::copy_string:(forall ['a, 'b] (RegionHandle 'a, String 'b) -> String 'a) [r]):(forall ['a] (RegionHandle r, String 'a) -> String r) [r]):((RegionHandle r, String r) -> String r) (r:(RegionHandle r), ((String::view:(forall ['a] String 'a -> String 'a) [r]):(String r -> String r) rs:(String r)):(String r)):(RegionHandle r, String r)):(String r)):(String r)
+    (let rs2: String r = (((RegionHandle::copy_string:(forall ['a, 'b] (RegionHandle 'a, String 'b) -> String 'a) [r]):(forall ['a] (RegionHandle r, String 'a) -> String r) [r]):((RegionHandle r, String r) -> String r) (r:(RegionHandle r), rs:(String r)):(RegionHandle r, String r)):(String r)):(String r)
     (let slen: i64 = ((String::size:(forall ['a] String 'a -> i64) [r]):(String r -> i64) rs2:(String r)):i64):i64
     (let m: Map r stl::string i64 = ((((Map::mk:(forall ['a, 'b, 'c] RegionHandle 'a -> Map 'a 'b 'c) [r]):(forall ['a, 'b] RegionHandle r -> Map r 'a 'b) [stl::string]):(forall ['a] RegionHandle r -> Map r stl::string 'a) [i64]):(RegionHandle r -> Map r stl::string i64) r:(RegionHandle r)):(Map r stl::string i64)):(Map r stl::string i64)
     ((((Map::insert:(forall ['a, 'b, 'c] (Ptr (Map 'a 'b 'c), 'b, 'c) -> bool) [r]):(forall ['a, 'b] (Ptr (Map r 'a 'b), 'a, 'b) -> bool) [stl::string]):(forall ['a] (Ptr (Map r stl::string 'a), stl::string, 'a) -> bool) [i64]):((Ptr (Map r stl::string i64), stl::string, i64) -> bool) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Map r stl::string i64]):(Map r stl::string i64 -> Ptr (Map r stl::string i64)) m:(Map r stl::string i64)):(Ptr (Map r stl::string i64)), ((stl::string::from_view:(forall ['a] String 'a -> stl::string) [Static]):(String Static -> stl::string) "a":(String Static)):stl::string, (7:(forall ['a] 'a) [i64]):i64):(Ptr (Map r stl::string i64), stl::string, i64)):bool

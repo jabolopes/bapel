@@ -2,6 +2,7 @@
 #include <vector>
 #include <string>
 #include <variant>
+#include "bapel/region.h"
 
 // @bpl: pub type args::Argc
 // @bpl: pub type args::Argv
@@ -23,9 +24,14 @@ inline std::monostate init(Argc argc, Argv argv) {
     return std::monostate();
 }
 
-// @bpl: pub args::get_args: () -> stl::vector stl::string
-inline const std::vector<std::string>& get_args() {
-    return internal::main_args;
+// @bpl: pub args::get_args: forall ['r: Region] RegionHandle 'r -> Vec 'r (String 'r)
+template <typename Reg>
+inline ::Vec<::String> get_args(Reg* reg) {
+    ::Vec<::String> out(reg);
+    for (const auto& s : internal::main_args) {
+        out.push(reg->copy_string(s));
+    }
+    return out;
 }
 
 } // namespace args

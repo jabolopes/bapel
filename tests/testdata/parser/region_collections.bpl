@@ -20,7 +20,7 @@ in "tests/testdata/in/region_collections.in" in lines 9-33 fn testRegionCollecti
   sb.append "hello "
   sb.append "world"
   let rs: String r = sb.freeze ()
-  let rs2: String r = r.copy_string (rs.view ())
+  let rs2: String r = r.copy_string rs
   let slen: i64 = rs2.size ()
   let m: Map r stl::string i64 = Map::mk [r, stl::string, i64] r
   m.insert (stl::string::from_view "a", 7)

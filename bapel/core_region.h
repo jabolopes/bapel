@@ -568,7 +568,6 @@ inline bapel::RegionString copy_string(bapel::Region* r, std::string_view sv) {
 // @bpl: pub String::from_view: forall ['r: Region, 's: Region] (RegionHandle 'r, String 's) -> String 'r
 // @bpl: pub String::size: forall ['r: Region] String 'r -> i64
 // @bpl: pub String::empty: forall ['r: Region] String 'r -> bool
-// @bpl: pub String::view: forall ['r: Region] String 'r -> String 'r
 // @bpl: pub String::at: forall ['r: Region] (String 'r, i64) -> i8
 // @bpl: pub String::substr: forall ['r: Region] (String 'r, i64, i64) -> String 'r
 // @bpl: pub String::find: forall ['r: Region, 's: Region] (String 'r, String 's, i64) -> i64
@@ -585,7 +584,6 @@ struct String {
   }
   static inline int64_t size(::String s) { return s.size(); }
   static inline bool empty(::String s) { return s.empty(); }
-  static inline ::String view(::String s) { return s; }
   static inline std::string to_string(::String s) { return std::string(s.sv); }
   static inline bool eq(::String a, ::String b) { return a.sv == b.sv; }
   static inline char at(::String s, int64_t idx) {
