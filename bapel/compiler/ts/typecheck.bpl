@@ -550,7 +550,7 @@ fn typecheck_term_impl(
       if ret_ptr.typ.has_value () && arg_ptr.typ.has_value () {
         let rt = ret_ptr.typ.get_value ();
         let at = arg_ptr.typ.get_value ();
-        subtype_res (ctx, &rt, &at)?;
+        subtype_res (ctx, &at, &rt)?;
       }
       Result::ok (*ctx)
     },
@@ -572,7 +572,7 @@ fn typecheck_term_impl(
       if expr_ptr.typ.has_value () {
         let expected = expect_returns.get (en - 1);
         let et = expr_ptr.typ.get_value ();
-        subtype_res (ctx, &expected, &et)?;
+        subtype_res (ctx, &et, &expected)?;
       }
       Result::ok (*ctx)
     },

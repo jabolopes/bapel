@@ -804,7 +804,13 @@ fn infer_return(
   let expr_term = re.0;
   if expr_term.typ.has_value () {
     let et = expr_term.typ.get_value ();
-    unify (ctx, state, &ret_type, &et)?;
+    match subtype_res (ctx, &et, &ret_type) {
+      ok _ => (),
+      err _ => {
+        unify (ctx, state, &ret_type, &et)?;
+        ()
+      }
+    }
   }
   let out = IrTerm::new_return (ctx.mod_reg, expr_term, Optional::make_optional (*evar), pos);
   infer_ok (out, *ctx)
