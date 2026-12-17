@@ -50,7 +50,7 @@ propagate_assign(int64_t x);
 namespace modules::errors {
 int32_t check_helpers(int64_t x);
 }
-namespace traits {
+namespace modules::bapel_core::traits {
 template <>
 struct Error<::modules::errors::MyError> {
   static inline ::modules::bapel_core::ErrorCode error_code(
@@ -70,7 +70,7 @@ struct Error<::modules::errors::MyError> {
     };
   }
 };
-}  // namespace traits
+}  // namespace modules::bapel_core::traits
 namespace inherents {
 struct MyError {
   MyError() = delete;

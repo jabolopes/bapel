@@ -11,18 +11,22 @@ namespace modules::traits {
 int64_t test_vector(
     ::modules::traits::Ptr<::modules::traits::Vector<int64_t>> v) {
   int64_t a =
-      ::traits::Indexable<::modules::traits::Vector<int64_t>, int64_t>::get(
-          v, static_cast<int64_t>(0));
+      ::modules::traits::traits::Indexable<::modules::traits::Vector<int64_t>,
+                                           int64_t>::get(v,
+                                                         static_cast<int64_t>(
+                                                             0));
   int64_t b =
-      ::traits::Indexable<::modules::traits::Vector<int64_t>, int64_t>::get(
-          v, static_cast<int64_t>(1));
+      ::modules::traits::traits::Indexable<::modules::traits::Vector<int64_t>,
+                                           int64_t>::get(v,
+                                                         static_cast<int64_t>(
+                                                             1));
   return (a) + (b);
 }
 
 }  // namespace modules::traits
 namespace modules::traits {
 int64_t test_point() {
-  int64_t tmp = ::traits::Size<::modules::traits::Point>::size(
+  int64_t tmp = ::modules::traits::traits::Size<::modules::traits::Point>::size(
       ::inherents::Ptr<::modules::traits::Point>::mk(
           ::modules::traits::make_point(static_cast<int64_t>(1),
                                         static_cast<int64_t>(2))));
@@ -30,17 +34,19 @@ int64_t test_point() {
       static_cast<int64_t>(3), static_cast<int64_t>(4));
   ::modules::traits::Point p2 = ::modules::traits::make_point(
       static_cast<int64_t>(5), static_cast<int64_t>(6));
-  int64_t a = ::traits::Size<::modules::traits::Point>::size(
+  int64_t a = ::modules::traits::traits::Size<::modules::traits::Point>::size(
       ::inherents::Ptr<::modules::traits::Point>::mk(p));
-  int64_t b = ::traits::Size<::modules::traits::Point>::size(
+  int64_t b = ::modules::traits::traits::Size<::modules::traits::Point>::size(
       ::inherents::Ptr<::modules::traits::Point>::mk(p));
   ::modules::traits::Ptr<::modules::traits::Point> ref_p =
       ::inherents::Ptr<::modules::traits::Point>::mk(p);
-  int64_t c = ::traits::Size<::modules::traits::Point>::size(ref_p);
-  int64_t d = ::traits::Size<::modules::traits::Point>::size(ref_p);
-  int64_t e = ::traits::Size<::modules::traits::Point>::size(
+  int64_t c =
+      ::modules::traits::traits::Size<::modules::traits::Point>::size(ref_p);
+  int64_t d =
+      ::modules::traits::traits::Size<::modules::traits::Point>::size(ref_p);
+  int64_t e = ::modules::traits::traits::Size<::modules::traits::Point>::size(
       ::inherents::Ptr<::modules::traits::Point>::mk(p));
-  int64_t f = ::traits::Add<::modules::traits::Point>::add(
+  int64_t f = ::modules::traits::traits::Add<::modules::traits::Point>::add(
       ::inherents::Ptr<::modules::traits::Point>::mk(p),
       ::inherents::Ptr<::modules::traits::Point>::mk(p2));
   return ((((((tmp) + (a)) + (b)) + (c)) + (d)) + (e)) + (f);
@@ -49,9 +55,9 @@ int64_t test_point() {
 }  // namespace modules::traits
 namespace modules::traits {
 int64_t test_node(::modules::traits::Ptr<::modules::traits::Node> n) {
-  int64_t a = ::traits::Size<::modules::traits::Node>::size(n);
-  int64_t b = ::traits::Size<::modules::traits::Node>::size(n);
-  int64_t c = ::traits::Size<::modules::traits::Node>::size(n);
+  int64_t a = ::modules::traits::traits::Size<::modules::traits::Node>::size(n);
+  int64_t b = ::modules::traits::traits::Size<::modules::traits::Node>::size(n);
+  int64_t c = ::modules::traits::traits::Size<::modules::traits::Node>::size(n);
   return ((a) + (b)) + (c);
 }
 
@@ -60,15 +66,17 @@ namespace modules::traits {
 int64_t test_color() {
   ::modules::traits::Color col =
       ::modules::traits::Color(std::in_place_index<0>, std::monostate());
-  int64_t a = ::traits::Size<::modules::traits::Color>::size(
+  int64_t a = ::modules::traits::traits::Size<::modules::traits::Color>::size(
       ::inherents::Ptr<::modules::traits::Color>::mk(col));
-  int64_t b = ::traits::Size<::modules::traits::Color>::size(
+  int64_t b = ::modules::traits::traits::Size<::modules::traits::Color>::size(
       ::inherents::Ptr<::modules::traits::Color>::mk(col));
   ::modules::traits::Ptr<::modules::traits::Color> ref_col =
       ::inherents::Ptr<::modules::traits::Color>::mk(col);
-  int64_t c = ::traits::Size<::modules::traits::Color>::size(ref_col);
-  int64_t d = ::traits::Size<::modules::traits::Color>::size(ref_col);
-  int64_t e = ::traits::Size<::modules::traits::Color>::size(
+  int64_t c =
+      ::modules::traits::traits::Size<::modules::traits::Color>::size(ref_col);
+  int64_t d =
+      ::modules::traits::traits::Size<::modules::traits::Color>::size(ref_col);
+  int64_t e = ::modules::traits::traits::Size<::modules::traits::Color>::size(
       ::inherents::Ptr<::modules::traits::Color>::mk(col));
   return ((((a) + (b)) + (c)) + (d)) + (e);
 }
@@ -78,13 +86,16 @@ namespace modules::traits {
 int64_t test_int_list(::modules::traits::Ptr<::modules::traits::IntList> l) {
   ::modules::traits::IntList empty =
       ::modules::traits::IntList(std::in_place_index<0>, std::monostate());
-  int64_t a = ::traits::Size<::modules::traits::IntList>::size(
+  int64_t a = ::modules::traits::traits::Size<::modules::traits::IntList>::size(
       ::inherents::Ptr<::modules::traits::IntList>::mk(empty));
-  int64_t b = ::traits::Size<::modules::traits::IntList>::size(
+  int64_t b = ::modules::traits::traits::Size<::modules::traits::IntList>::size(
       ::inherents::Ptr<::modules::traits::IntList>::mk(empty));
-  int64_t c = ::traits::Size<::modules::traits::IntList>::size(l);
-  int64_t d = ::traits::Size<::modules::traits::IntList>::size(l);
-  int64_t e = ::traits::Size<::modules::traits::IntList>::size(l);
+  int64_t c =
+      ::modules::traits::traits::Size<::modules::traits::IntList>::size(l);
+  int64_t d =
+      ::modules::traits::traits::Size<::modules::traits::IntList>::size(l);
+  int64_t e =
+      ::modules::traits::traits::Size<::modules::traits::IntList>::size(l);
   return ((((a) + (b)) + (c)) + (d)) + (e);
 }
 

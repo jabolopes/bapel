@@ -547,7 +547,11 @@ fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
 fn sfinae_constraint ['m: Region](p: &CppPrinter 'm, vk_var: String 'm, bound: &IrType 'm) -> String 'm {
   let trait_name = bound.base_name ();
   let args = bound.app_args p.mod_reg;
-  let tname = trait_cpp_name (p.mod_reg, trait_name);
+  let tmod = match p.find_trait_decl trait_name {
+    some td_ => td_.module_id,
+    none _ => ""
+  };
+  let tname = trait_cpp_name (p.mod_reg, tmod, trait_name);
 
   let out = StringBuilder::mk p.mod_reg;
   out.append "(sizeof(::";

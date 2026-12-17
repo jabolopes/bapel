@@ -199,7 +199,8 @@ fn print_alias_decl ['m: Region, 's: Region](p: &CppPrinter 'm, id: String 's, t
 fn print_trait_decl ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
   match d.data {
     trait_decl td => {
-      let tname_r = trait_cpp_name (p.mod_reg, td.id);
+      let mod_ref = p.mod;
+      let tname_r = trait_cpp_name (p.mod_reg, mod_ref.module_id.name, td.id);
       let ns_res = open_namespace (p, tname_r);
       let base_id = ns_res.1;
       p.write "template <typename Self";
@@ -687,7 +688,11 @@ fn print_trait_impl ['m: Region](p: &CppPrinter 'm, ti: &IrTraitImpl 'm) -> () {
     },
     trait_impl _ => {
       let trait_name = ti.trait_type.base_name ();
-      let tcpp_r = trait_cpp_name (p.mod_reg, trait_name);
+      let tmod = match p.find_trait_decl trait_name {
+        some td_ => td_.module_id,
+        none _ => ""
+      };
+      let tcpp_r = trait_cpp_name (p.mod_reg, tmod, trait_name);
       let ns_res = open_namespace (p, tcpp_r);
       let base_id = ns_res.1;
       if tn > 0 {

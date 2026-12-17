@@ -676,7 +676,9 @@ fn rewrite_decl_for_anonym(
         });
         mi <- mi + 1;
       }
-      IrDecl::new_trait (td.id, td.type_params, new_methods, d.export_flag, d.pos)
+      let out = IrDecl::new_trait (td.id, td.type_params, new_methods, d.export_flag, d.pos);
+      out.module_id <- d.module_id;
+      out
     },
     _ => {
       let r = *d;

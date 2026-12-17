@@ -50,18 +50,20 @@ struct Point {
   int64_t y;
 };
 }  // namespace modules::traits_bounds_ok
-namespace traits {
+namespace modules::traits_bounds_ok::traits {
 template <typename Self>
 struct Size;
 }
 namespace modules::traits_bounds_ok {
 template <typename t,
-          typename = std::enable_if_t<(sizeof(::traits::Size<t>) > 0)>>
+          typename = std::enable_if_t<
+              (sizeof(::modules::traits_bounds_ok::traits::Size<t>) > 0)>>
 int64_t print_size(::modules::traits_bounds_ok::Ptr<t> x);
 }
 namespace modules::traits_bounds_ok {
 template <typename t,
-          typename = std::enable_if_t<(sizeof(::traits::Size<t>) > 0)>>
+          typename = std::enable_if_t<
+              (sizeof(::modules::traits_bounds_ok::traits::Size<t>) > 0)>>
 int64_t print_size_dot(::modules::traits_bounds_ok::Ptr<t> x);
 }
 namespace modules::traits_bounds_ok {
@@ -86,18 +88,18 @@ int64_t test_int_list(
 namespace modules::traits_bounds_ok {
 template <typename t, typename>
 int64_t print_size(::modules::traits_bounds_ok::Ptr<t> x) {
-  return ::traits::Size<t>::size(x);
+  return ::modules::traits_bounds_ok::traits::Size<t>::size(x);
 }
 
 }  // namespace modules::traits_bounds_ok
 namespace modules::traits_bounds_ok {
 template <typename t, typename>
 int64_t print_size_dot(::modules::traits_bounds_ok::Ptr<t> x) {
-  return ::traits::Size<t>::size(x);
+  return ::modules::traits_bounds_ok::traits::Size<t>::size(x);
 }
 
 }  // namespace modules::traits_bounds_ok
-namespace traits {
+namespace modules::traits_bounds_ok::traits {
 template <typename a>
 struct Size<::modules::traits_bounds_ok::Vector<a>> {
   static inline int64_t size(
@@ -106,8 +108,8 @@ struct Size<::modules::traits_bounds_ok::Vector<a>> {
     return static_cast<int64_t>(0);
   }
 };
-}  // namespace traits
-namespace traits {
+}  // namespace modules::traits_bounds_ok::traits
+namespace modules::traits_bounds_ok::traits {
 template <>
 struct Size<::modules::traits_bounds_ok::Point> {
   static inline int64_t size(
@@ -116,8 +118,8 @@ struct Size<::modules::traits_bounds_ok::Point> {
            (::inherents::Ptr<::modules::traits_bounds_ok::Point>::get(p).y);
   }
 };
-}  // namespace traits
-namespace traits {
+}  // namespace modules::traits_bounds_ok::traits
+namespace modules::traits_bounds_ok::traits {
 template <>
 struct Size<::modules::traits_bounds_ok::Node> {
   static inline int64_t size(
@@ -125,8 +127,8 @@ struct Size<::modules::traits_bounds_ok::Node> {
     return ::inherents::Ptr<::modules::traits_bounds_ok::Node>::get(n).val;
   }
 };
-}  // namespace traits
-namespace traits {
+}  // namespace modules::traits_bounds_ok::traits
+namespace modules::traits_bounds_ok::traits {
 template <>
 struct Size<::modules::traits_bounds_ok::Color> {
   static inline int64_t size(
@@ -143,8 +145,8 @@ struct Size<::modules::traits_bounds_ok::Color> {
     };
   }
 };
-}  // namespace traits
-namespace traits {
+}  // namespace modules::traits_bounds_ok::traits
+namespace modules::traits_bounds_ok::traits {
 template <>
 struct Size<::modules::traits_bounds_ok::IntList> {
   static inline int64_t size(
@@ -165,7 +167,7 @@ struct Size<::modules::traits_bounds_ok::IntList> {
     };
   }
 };
-}  // namespace traits
+}  // namespace modules::traits_bounds_ok::traits
 namespace inherents {
 struct Color {
   Color() = delete;

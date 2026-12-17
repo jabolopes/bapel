@@ -260,9 +260,9 @@ fn print_app_term_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
         let trait_name = vv.substr (0, sep_pos);
         let method_name = vv.substr (sep_pos + 2, vv.size () - (sep_pos + 2));
         match p.find_trait_decl trait_name {
-          some _ => {
+          some td_ => {
             p.write "::";
-            let tc = trait_cpp_name (p.mod_reg, trait_name);
+            let tc = trait_cpp_name (p.mod_reg, td_.module_id, trait_name);
             p.write tc;
             p.write "<";
             print_types_bind (p, &types);

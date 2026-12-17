@@ -144,7 +144,7 @@ int32_t check_helpers(int64_t x) {
           ::inherents::Ptr<::modules::bapel_core::Result<
               int64_t, ::modules::errors::MyError>>::mk(r),
           static_cast<int64_t>(0));
-  ::modules::bapel_core::ErrorCode code = ::traits::Error<
+  ::modules::bapel_core::ErrorCode code = ::modules::bapel_core::traits::Error<
       ::modules::bapel_core::Result<int64_t, ::modules::errors::MyError>>::
       error_code(::inherents::Ptr<::modules::bapel_core::Result<
                      int64_t, ::modules::errors::MyError>>::mk(r));

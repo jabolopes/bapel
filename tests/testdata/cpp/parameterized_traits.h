@@ -17,7 +17,7 @@
 namespace modules::parameterized_traits {
 using ::vector_get;
 }
-namespace traits {
+namespace modules::parameterized_traits::traits {
 template <typename Self, typename elem>
 struct Indexable;
 }

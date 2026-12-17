@@ -54,9 +54,15 @@ pub fn inherent_cpp_name ['m: Region, 's: Region](reg: RegionHandle 'm, bapel_na
   res.freeze ()
 }
 
-fn trait_cpp_name ['m: Region, 's: Region](reg: RegionHandle 'm, bapel_name: String 's) -> String 'm {
+fn trait_cpp_name ['m: Region, 's: Region](reg: RegionHandle 'm, mod_id: String 'm, bapel_name: String 's) -> String 'm {
   let pos = rfind_colon_colon bapel_name;
   let res = StringBuilder::mk reg;
+  if !(mod_id.empty ()) {
+    res.append "modules::";
+    res.append (mod_cpp_ns (reg, mod_id));
+    res.append "::";
+    ()
+  }
   if pos < 0 {
     res.append "traits::";
     res.append bapel_name;

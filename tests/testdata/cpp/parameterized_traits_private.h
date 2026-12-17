@@ -13,7 +13,7 @@ int8_t run(::modules::parameterized_traits::internal::Ptr<
            ::modules::parameterized_traits::internal::Vector<int8_t>>
                v);
 }
-namespace traits {
+namespace modules::parameterized_traits::traits {
 template <typename a>
 struct Indexable<::modules::parameterized_traits::internal::Vector<a>, a> {
   static inline a get(::modules::parameterized_traits::internal::Ptr<
@@ -23,4 +23,4 @@ struct Indexable<::modules::parameterized_traits::internal::Vector<a>, a> {
     return ::modules::parameterized_traits::vector_get<a>(v, index);
   }
 };
-}  // namespace traits
+}  // namespace modules::parameterized_traits::traits

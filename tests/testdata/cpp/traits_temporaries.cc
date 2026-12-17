@@ -14,10 +14,11 @@ int64_t run() {
       ::inherents::Ptr<::modules::traits_temporaries::internal::S>::mk(
           ::modules::traits_temporaries::internal::make_s(
               static_cast<int64_t>(10))));
-  int64_t b = ::traits::Size<::modules::traits_temporaries::internal::S>::size(
-      ::inherents::Ptr<::modules::traits_temporaries::internal::S>::mk(
-          ::modules::traits_temporaries::internal::make_s(
-              static_cast<int64_t>(20))));
+  int64_t b = ::modules::traits_temporaries::traits::
+      Size<::modules::traits_temporaries::internal::S>::size(
+          ::inherents::Ptr<::modules::traits_temporaries::internal::S>::mk(
+              ::modules::traits_temporaries::internal::make_s(
+                  static_cast<int64_t>(20))));
   return (a) + (b);
 }
 
