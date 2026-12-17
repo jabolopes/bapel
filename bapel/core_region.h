@@ -1,6 +1,6 @@
 #pragma once
 
-#include "bapel/core_impl.h"
+#include "bapel/core.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -752,7 +752,13 @@ struct Map {
   template <typename K, typename V>
   static inline bool remove(::Map<K, V>* m, K* k) { return m->remove(*k); }
   template <typename K, typename V>
-  static inline std::optional<V> get(::Map<K, V>* m, K* k) { return m->get_copy(*k); }
+  static inline ::Optional<V> get(::Map<K, V>* m, K* k) {
+    auto opt = m->get_copy(*k);
+    if (opt.has_value()) {
+      return ::Optional<V>::mk_some(std::move(*opt));
+    }
+    return ::Optional<V>::mk_none(std::monostate{});
+  }
   template <typename K, typename V>
   static inline int64_t size(::Map<K, V>* m) { return m->size(); }
   template <typename K, typename V>

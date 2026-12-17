@@ -6,24 +6,34 @@ impls {
   "core_math.h"
   "core_pointer.h"
   "core_variant.h"
-  "core_optional.h"
 }
 
-pub type Optional ['a]
+pub type Optional ['a] = variant {
+  none (),
+  some 'a
+}
 
 impl ['a] (Optional 'a) {
-  fn none() -> Optional 'a {
-    OptionalImpl::none ()
-  }
   fn make_optional(val: 'a) -> Optional 'a {
-    OptionalImpl::make_optional val
+    variant { (Optional 'a) some = val }
   }
   fn has_value(opt: &Self) -> bool {
-    OptionalImpl::has_value opt
+    match *opt {
+      none _ => false,
+      some _ => true
+    }
   }
   fn get_value(opt: &Self) -> 'a {
-    OptionalImpl::get_value opt
+    match *opt {
+      some v => v,
+      none _ => core::abort ()
+    }
   }
+}
+
+pub fn parse_i64 ['r: Region](s: String 'r) -> Optional i64 {
+  let r = core::parse_i64_raw s;
+  if r.0 { Optional::some r.1 } else { Optional::none () }
 }
 
 pub type Result ['t, 'e] = variant {

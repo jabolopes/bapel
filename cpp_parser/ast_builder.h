@@ -843,7 +843,7 @@ public:
     ::AstExpr value = ctx->expression()->accept(this).as<::AstExpr>();
     ::Optional<::IrType> var_type = ::inherents::Optional<::IrType>::none();
     if (ctx->type_()) {
-      var_type = ::Optional<::IrType>(ctx->type_()->accept(this).as<::IrType>());
+      var_type = ::inherents::Optional<::IrType>::make_optional(ctx->type_()->accept(this).as<::IrType>());
     }
     ::Pos pos = make_pos(id.pos, value.pos);
     return ::inherents::AstExpr::new_let(reg_, reg_->copy_string(id.value), std::move(var_type), std::move(value), pos);

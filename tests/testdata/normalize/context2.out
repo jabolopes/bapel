@@ -9,26 +9,23 @@ impls {
 }
 
 importDecls {
-  /* bapel.core:12 */ pub type Optional :: ∗ -> ∗
   /* bapel.core:1 */ pub type Ptr :: ∗ -> ∗
   /* bapel.core:1 */ pub type core::AbsPoint
   /* bapel.core:1 */ pub type core::Point = struct{x: i32, y: i32}
   /* bapel.core:1 */ pub type String :: Region -> ∗ = fun (r) (struct{data: RegionPtr 'r i8, len: i64})
-  /* bapel.core:73-91 */ pub type ErrorCode = variant{ok (), cancelled (), unknown (), invalid_argument (), deadline_exceeded (), not_found (), already_exists (), permission_denied (), resource_exhausted (), failed_precondition (), aborted (), out_of_range (), unimplemented (), internal (), unavailable (), data_loss (), unauthenticated ()}
-  /* bapel.core:29-32 */ pub type Result :: ∗ -> ∗ -> ∗ = fun (t) (fun (e) (variant{ok 't, err 'e}))
-  /* bapel.core:117-119 */ pub trait Error {
+  /* bapel.core:83-101 */ pub type ErrorCode = variant{ok (), cancelled (), unknown (), invalid_argument (), deadline_exceeded (), not_found (), already_exists (), permission_denied (), resource_exhausted (), failed_precondition (), aborted (), out_of_range (), unimplemented (), internal (), unavailable (), data_loss (), unauthenticated ()}
+  /* bapel.core:39-42 */ pub type Result :: ∗ -> ∗ -> ∗ = fun (t) (fun (e) (variant{ok 't, err 'e}))
+  /* bapel.core:11-14 */ pub type Optional :: ∗ -> ∗ = fun (a) (variant{none (), some 'a})
+  /* bapel.core:127-129 */ pub trait Error {
   fn error_code(self: Ptr 'Self) -> ErrorCode
 }
-  /* bapel.core:1 */ pub OptionalImpl::get_value: forall ['a] Ptr (Optional 'a) -> 'a
-  /* bapel.core:1 */ pub OptionalImpl::has_value: forall ['a] Ptr (Optional 'a) -> bool
-  /* bapel.core:1 */ pub OptionalImpl::make_optional: forall ['a] 'a -> Optional 'a
-  /* bapel.core:1 */ pub OptionalImpl::none: forall ['a] () -> Optional 'a
   /* bapel.core:1 */ pub Ptr::get: forall ['a] Ptr 'a -> 'a
   /* bapel.core:1 */ pub Ptr::mk: forall ['a] 'a -> Ptr 'a
   /* bapel.core:1 */ pub Ptr::set: forall ['a] (Ptr 'a, 'a) -> ()
   /* bapel.core:1 */ pub arr::get: forall ['a] (['a, 10], i64) -> 'a
   /* bapel.core:1 */ pub arr::mk: forall ['a] () -> ['a, 10]
   /* bapel.core:1 */ pub arr::set: forall ['a] (['a, 10], i64, 'a) -> ()
+  /* bapel.core:1 */ pub core::abort: forall ['a] () -> 'a
   /* bapel.core:1 */ pub core::abs: forall ['a] 'a -> 'a
   /* bapel.core:1 */ pub core::absPointX: core::AbsPoint -> i32
   /* bapel.core:1 */ pub core::eprint: forall ['a] 'a -> ()
@@ -41,14 +38,15 @@ importDecls {
   /* bapel.core:1 */ pub core::mkAbsPoint: () -> core::AbsPoint
   /* bapel.core:1 */ pub core::noopAbsPoint: core::AbsPoint -> ()
   /* bapel.core:1 */ pub core::noopPoint: core::Point -> ()
+  /* bapel.core:1 */ pub core::parse_i64_raw: forall ['r] String 'r -> (bool, i64)
   /* bapel.core:1 */ pub core::print: forall ['a] 'a -> ()
   /* bapel.core:1 */ pub core::squareRoot: f32 -> f32
   /* bapel.core:1 */ pub core::time: () -> (i64, i64)
-  /* bapel.core:1 */ pub parse_i64: forall ['r] String 'r -> Optional i64
-  /* bapel.core:121-128 */ impl ['t, 'e] Error for Result 't 'e {
+  /* bapel.core:34-37 */ pub parse_i64: forall ['r] String 'r -> Optional i64
+  /* bapel.core:131-138 */ impl ['t, 'e] Error for Result 't 'e {
   fn error_code(self: Ptr (Result 't 'e)) -> ErrorCode
 }
-  /* bapel.core:73-91 */ pub impl ErrorCode {
+  /* bapel.core:83-101 */ pub impl ErrorCode {
   fn to_i32(self: Ptr ErrorCode) -> i32
   fn ok() -> ErrorCode
   fn cancelled() -> ErrorCode
@@ -68,13 +66,14 @@ importDecls {
   fn data_loss() -> ErrorCode
   fn unauthenticated() -> ErrorCode
 }
-  /* bapel.core:14-27 */ impl ['a] Optional 'a {
-  fn none() -> Optional 'a
+  /* bapel.core:11-14 */ pub impl ['a] Optional 'a {
   fn make_optional(val: 'a) -> Optional 'a
   fn has_value(opt: Ptr (Optional 'a)) -> bool
   fn get_value(opt: Ptr (Optional 'a)) -> 'a
+  fn none() -> Optional 'a
+  fn some(val: 'a) -> Optional 'a
 }
-  /* bapel.core:29-32 */ pub impl ['t, 'e] Result 't 'e {
+  /* bapel.core:39-42 */ pub impl ['t, 'e] Result 't 'e {
   fn is_ok(self: Ptr (Result 't 'e)) -> bool
   fn is_err(self: Ptr (Result 't 'e)) -> bool
   fn unwrap_or(self: Ptr (Result 't 'e), default_val: 't) -> 't
