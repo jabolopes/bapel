@@ -74,8 +74,10 @@ The module identifiers in the `imports` section must be distinct and must be
 lexicographically sorted. Otherwise, it is an error.
 
 The module names given in the `imports` section are "imported" into the current
-module. What "import" means is that the symbols exported by the imported modules
-are made visible to the current module, to be used. That's all it means.
+file. What "import" means is that the symbols exported by the directly imported
+modules are made visible to the current file, to be used. Imports are
+**direct-only**: if file `F` imports module `B` and `B` imports module `A`,
+symbols from `A` are not in scope in `F` unless `F` also imports `A`.
 
 Importing some other module does not mean to copy its module text into the
 current module.
@@ -334,9 +336,13 @@ Symbols imported from other modules are considered explicit declarations.
 # Normalized `IrModule` Format
 
 For `NormalizeTest`, a normalized module (output of parser + desugar +
-resolver, **before** typechecking) preserves the **per-file structure** so the
-typechecker knows each file's exact `imports` scope without relying on
-`Pos::filename` lookups:
+per-file name resolution, **before** typechecking) is already **flat**.
+During normalization, `resolve_names` resolves every identifier in each source
+file against that file's lexical scope (**local > current module > directly
+imported modules**) and stamps each reference with an `IrSymbol`
+(`module_id`, `name`, `is_internal`). Once name resolution completes, per-file
+import boundaries are no longer needed and all files are merged into a single
+flat `IrModule`:
 
 ```text
 module my_module
@@ -362,71 +368,58 @@ importDecls {
   ...
 }
 
-file "path/to/my_module.bpl" (base) {
-  imports {
-    /* path/to/my_module.bpl:4 */ bapel.core
-  }
-  decls {
-    /* path/to/my_module.bpl:10 */ pub type Foo = struct{x: i64}
-  }
+ffiDecls {
+  /* path/to/my_module_ffi.h:1 */ pub ffi_helper: () -> ()
 }
 
-file "path/to/my_module_impl.bpl" (impl) {
-  imports {
-    /* path/to/my_module_impl.bpl:3 */ bapel.core
-    /* path/to/my_module_impl.bpl:4 */ bapel.stl
-  }
-  decls {
-    /* path/to/my_module_impl.bpl:6 */ pub foo_fn: Foo -> i64
-  }
-  traitImpls {
-    /* path/to/my_module_impl.bpl:12 */ impl Foo { ... }
-    /* path/to/my_module_impl.bpl:18 */ impl Size for Foo { ... }
-  }
-  functions {
-    /* path/to/my_module_impl.bpl:6 */ pub fn foo_fn(f: Foo) -> i64 { ... }
-  }
+decls {
+  /* path/to/my_module.bpl:10 */ pub type Foo = struct{x: i64}
+  /* path/to/my_module_impl.bpl:6 */ pub foo_fn: Foo -> i64
 }
 
-file "path/to/my_module_ffi.h" (ffi) {
-  decls {
-    /* path/to/my_module_ffi.h:1 */ pub ffi_helper: () -> ()
-  }
+traitImpls {
+  /* path/to/my_module_impl.bpl:12 */ impl Foo { ... }
+  /* path/to/my_module_impl.bpl:18 */ impl Size for Foo { ... }
+}
+
+functions {
+  /* path/to/my_module_impl.bpl:6 */ pub fn foo_fn(f: Foo) -> i64 { ... }
 }
 ```
 
 Key properties:
-* **Uniform per-file grouping:** Every file in the module (`base`, `impl`, or
-  C++ `.h` `ffi`) has its own `file` block with its `imports`, `decls`,
-  `traitImpls`, and `functions`.
-* **Deterministic file ordering:** The `base` file is always first in
-  `module.files`, followed by the implementation files (`impl` and `ffi`) in
-  the exact order they appear in the base file's `impls` section.
+* **Per-file name resolution before flattening:** Each source file (`base` or
+  `impl`) resolves its own identifiers against its own direct `imports` before
+  merging into `IrModule`. Sibling files in the same module may therefore
+  import different modules that export the same symbol name without colliding.
+* **Flat module representation:** `IrModule` holds merged `importDecls`,
+  `ffiDecls`, `decls`, `traitImpls`, and `functions` (in deterministic file
+  order: `base` first, then `impls` in listed order).
 * **Cached module-level imports:** `importDecls` (types, functions, traits,
   and signature-only `ImplDecl`s for trait/inherent `impl` blocks) is loaded
-  once per unique `ModuleID` across all files in the module.
-* **All module resolution happens in the normalizer:** A core design goal is
-  that module discovery (`workspace.bpl`, `ModuleFinder`, `Querier`) is
-  completed entirely during normalization. By recording resolved paths in
-  `imports` and `impls` and populating `importDecls`,
-  all downstream stages (typechecking, codegen, etc.) operate purely on
-  `IrModule` / `IrTypedModule` and filenames without ever performing module
-  resolution.
+  once per unique `ModuleID` across all files in the module, including
+  transitive dependencies needed to typecheck exported APIs (which are
+  available by resolved `IrSymbol` without leaking into any file's lexical
+  scope).
+* **All module resolution happens in the normalizer:** Module discovery
+  (`workspace.bpl`, `ModuleFinder`, `Querier`) and name resolution
+  (`resolve_names`) complete entirely during normalization. Downstream stages
+  (typechecking, codegen) operate purely on `IrModule` / `IrTypedModule`.
 * **Workspace-relative filenames:** While the source `impls` section uses paths
   relative to the base file's directory, all filenames in `IrModule` (resolved
-  `imports`, `impls`, and `file "..."`) are resolved paths (workspace-root-relative
-  within the same workspace).
+  `imports` and `impls`) are resolved paths (workspace-root-relative within
+  the same workspace).
 
 ---
 
 # Typechecked `IrTypedModule` Format
 
-`ModuleChecker` validates every `file` in `IrModule` under its own `imports`
-scope plus the shared module-local declarations, elaborates all inferred types,
-type applications, method resolutions, and variant tag indices, and then
-**flattens** the per-file `IrModule` into a single, coherent `IrTypedModule`.
-Once typechecking succeeds, per-file import boundaries have no remaining
-semantic meaning for downstream passes:
+`ModuleChecker` validates the flat `IrModule` in a single whole-module
+`Context` keyed by `(module_id, name)`, elaborating all inferred types, type
+applications, method resolutions, and variant tag indices into `IrTypedModule`.
+It has the same flat sections as `IrModule` (`imports`, `impls`, `flags`,
+`importDecls`, `ffiDecls`, `decls`, `traitImpls`, `functions`), with
+topologically sorted `decls` and fully elaborated, typed bodies:
 
 ```text
 module my_module
@@ -472,98 +465,73 @@ functions {
 ```
 
 Key properties:
-* **Clean phase boundary (`IrModule` $\to$ `IrTypedModule`):**
-  * `NormalizeTest` outputs per-file `IrModule` (verifying per-file `imports`
-    and deterministic file ordering).
-  * `InferTest` and `TypecheckTest` output flattened `IrTypedModule` (verifying
-    the merged, topologically-sorted symbols across `base` and `impl` files).
 * **Explicit `ffiDecls` separation:** `@bpl:` declarations from `.h` FFI files
-  are collected into `ffiDecls` (separate from `.bpl` `decls`) so downstream
-  codegen `#include`s the `.h` headers without re-emitting their declarations.
-* **Direct codegen input:** `CppPrinter` consumes `IrTypedModule` directly with
-  no intermediate flattening struct—emitting one `<module>.h`,
-  `<module>_private.h`, and `<module>.cc`.
+  are collected into `ffiDecls` (separate from `.bpl` `decls`) with their
+  actual header filename and line number, so downstream codegen `#include`s the
+  `.h` headers without re-emitting their declarations.
+* **Direct codegen input:** `CppPrinter` consumes `IrTypedModule` directly,
+  emitting one `<module>.h`, `<module>_private.h`, and `<module>.cc`.
 * **Empty sections omitted:** Sections with no entries are omitted.
 
 ---
 
 # Compilation Model: Whole-Module Unit
 
-To guarantee equal weight between a module's base file and its `.bpl`
-implementation files without ad-hoc per-file special cases, Bapel compiles a
-module as a **single whole-module unit** (analogous to Go packages and Rust
-crates), while preserving **per-file import scoping**:
+Bapel compiles a module as a **single whole-module unit** (analogous to Go
+packages and Rust crates) while preserving **per-file direct-only import
+scoping**:
 
-1. **Parse & assemble `IrModule`:** Given a module's base file (`module M`),
-   parse the base file, all `.bpl` files, and all C++ `.h` FFI files listed in
-   its `impls { ... }` section into `module.files` (each `file` keeping its own
-   `filename`, kind `base | impl | ffi`, `imports`, `decls`, `trait_impls`, and
-   `functions`).
-2. **Load each imported module once (cached):** Collect the deduplicated union
-   of imported `ModuleID`s across `module.files`, resolve each `ModuleID` to
-   its path, and load its exported `importDecls` (including signature-only
-   `ImplDecl`s for trait and inherent `impl` blocks) **once** into `IrModule`,
-   avoiding redundant parsing and desugaring of shared dependencies like
-   `bapel.core` and `bapel.stl`.
-3. **Typecheck & flatten (`ModuleChecker`: `IrModule` $\to$ `IrTypedModule`):**
-   Validate and elaborate every `file` in `module.files` under its own `imports`
-   scope plus the shared module-local declarations, then flatten into a single
-   coherent `IrTypedModule` (see `# Typechecking an IrModule` below). Because
-   all `.bpl` files are typechecked together, `type`, `fn`, `trait`, and `impl`
-   blocks (including generic functions and generic `impl` blocks) behave
-   identically regardless of which `.bpl` file they live in.
-4. **Emit C++17:** `CppPrinter` consumes `IrTypedModule` directly and generates
-   one `<module>.h`, `<module>_private.h`, and `<module>.cc` per module,
-   `#include`ing the deduplicated union of imported module headers and `ffi`
-   `.h` files.
+1. **Parse & resolve names per file (`Querier` + `resolve_names`):**
+   Parse the base file, all `.bpl` implementation files, and all C++ `.h` FFI
+   files listed in `impls { ... }`. Load each unique imported `ModuleID` once
+   (cached). Run `resolve_names` on each `.bpl` file using only its local
+   bindings, module-local declarations, and **direct** `imports`, stamping
+   every symbol reference with `IrSymbol(module_id, name, is_internal)`.
+   Flatten all files into a single `IrModule`.
+2. **Typecheck (`ModuleChecker`: `IrModule` $\to$ `IrTypedModule`):**
+   Validate and elaborate the flat `IrModule` in a single whole-module
+   `Context` keyed by `(module_id, name)` (see `# Typechecking an IrModule`
+   below).
+3. **Emit C++20 (`CppPrinter`):**
+   Generate one `<module>.h`, `<module>_private.h`, and `<module>.cc` per
+   module, `#include`ing the deduplicated union of imported module headers and
+   `ffi` `.h` files. All generated C++ symbols live under two top-level
+   namespaces:
+   * `::modules::<mod>` — public types and functions, plus `::internal`
+     (private types/functions), `::traits` (trait templates and
+     specializations), and `::inherents` (inherent method structs).
+   * `::anonymous` — lifted anonymous struct/variant helper types
+     (`::anonymous::__anonym_<hash>`).
 
 ---
 
 # Typechecking an `IrModule`
 
-`ModuleChecker` typechecks an `IrModule` and produces an `IrTypedModule` in six
-steps, enforcing both **module-wide symbol sharing** and **per-file import
-scoping**:
+`ModuleChecker` typechecks a flat `IrModule` and produces an `IrTypedModule`
+using a single whole-module `Context` keyed by `(module_id, name)`:
 
-1. **Index cached imports by `ModuleID`:**
-   Group `module.import_decls` (including `ImplDecl`s) by their defining
-   `ModuleID`. Because the normalizer already loaded each unique imported
-   module once, building per-file import contexts requires no re-parsing.
-2. **Collect & topologically sort module-local declarations:**
-   * Gather all `decls` across all `files` (`base`, `impl`, and `ffi`).
-   * Verify at most one declaration per symbol across the module.
-   * Run `topo_sort_decls` over the combined module declarations.
+1. **Build the whole-module `Context`:**
+   * Start from `default_context`.
+   * Register all `import_decls` (types, terms, traits, and `ImplDecl`s) keyed
+     by their defining `(module_id, name)`.
+   * Topologically sort all module-local declarations (`decls` + `ffi_decls`),
+     verifying at most one declaration per symbol across the module, and
+     register them under `(current_module_id, name)`.
    * Record all local type names (`NameDecl` and `AliasDecl`) for trait
      coherence.
-3. **Build per-file checking contexts (`file_ctx[F]`):**
-   For each `.bpl` file `F` (`base` or `impl`):
-   * Start from `default_context`.
-   * Add `import_decls` (types, terms, traits, and `ImplDecl`s) for **only**
-     the `ModuleID`s reachable from `F.imports` (rejecting duplicate imported
-     symbols within `F`).
-   * Call `enter_scope()` so module-local symbols shadow imported symbols.
-   * Add all topologically sorted module-local `decls` (`base`, `impl`, `ffi`).
-   * Reduce each module-local `trait_impl` in its defining file's context and
-     register the resulting bindings into every `.bpl` file's context.
-   * Validate `is_wellformed_decl` on each declaration in `F.decls` using
-     `file_ctx[F]` (ensuring a type/term declaration in `F` only references
-     imports visible in `F`).
-4. **Infer & verify bodies per file:**
-   For each `.bpl` file `F`, using `file_ctx[F]`:
-   * For each function `fn` in `F.functions`: verify at most one definition
+   * Register all module-local `trait_impls` into the context.
+2. **Validate declarations:**
+   Run `is_wellformed_decl` on every module-local declaration.
+3. **Infer & verify bodies:**
+   * For each function `fn` in `functions`: verify at most one definition
      across the module, then run `infer_function` and `typecheck_function`,
      elaborating `fn`.
-   * For each `impl` block `ti` in `F.trait_impls`: run `check_trait_impl`
+   * For each `impl` block `ti` in `trait_impls`: run `check_trait_impl`
      (verifying coherence against module-local types and elaborating all method
      bodies).
-5. **Check undefined terms across the module:**
-   Verify that every non-FFI `TermDecl` (declared in any `base` or `impl` file)
-   has a matching definition in some `base` or `impl` file of the module.
-6. **Flatten into `IrTypedModule`:**
-   Assemble the coherent `IrTypedModule` from the elaborated `IrModule`:
-   * Copy `module_id`, `imports`, `impls`, `flags`, and `import_decls`.
-   * Collect `decls` from `ffi` files into `ffi_decls`.
-   * Merge `decls` from `base` + `impl` files (deduplicated and topologically
-     sorted) into `decls`.
-   * Merge `trait_impls` and `functions` from `base` + `impl` files (in
-     `module.files` order) into `trait_impls` and `functions`.
+4. **Check undefined terms across the module:**
+   Verify that every non-FFI `TermDecl` has a matching definition in
+   `functions`.
+5. **Produce `IrTypedModule`:**
+   Return the elaborated `IrTypedModule` with topologically sorted `decls`,
+   `ffi_decls`, `trait_impls`, and `functions`.

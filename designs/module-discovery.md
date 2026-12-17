@@ -36,18 +36,17 @@ would result in too large directories for large organizations.
 For this reason, module names with 1 or more levels are allowed, e.g., `main` (1
 level), `bapel.core` (2 levels), `bapel.internal.util` (3 levels), etc.
 
-## Module names and namespaces
+## Module names and C++ namespaces
 
-There are no relationship requirements between module names and namespaces,
-i.e., the modules can use any namespace.
+In Bapel source code, modules do not declare separate namespaces; each module's
+`module` identifier directly determines its generated C++ namespace. Dots in
+`$MODULE_ID` are replaced with `_` under the top-level `::modules` namespace:
 
-However, if the module name has more than 1 level, it's recommended that the
-namespace be derived from the topmost component of that module name.
+* `bapel.core` $\to$ `::modules::bapel_core` (with `::internal`, `::traits`,
+  and `::inherents` sub-namespaces).
+* `bapel.compiler.ir` $\to$ `::modules::bapel_compiler_ir`.
 
-For example, if the module name is `mycompany.myproject`, then it's recommended
-that the namespace contain at least `mycompany`, e.g., `mycompany.MyType` or
-`mycompany.myfunc()`, `mycompany.myproject.MyType`, etc. This recommendation is
-not enforced.
+Anonymous structural helper types are emitted under `::anonymous`.
 
 ## Resolve base files from imports
 

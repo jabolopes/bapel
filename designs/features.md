@@ -118,20 +118,6 @@ Insert each newly-lifted `__anonym_<hash>` `AliasDecl` immediately before the de
 
 ---
 
-## 9. `DefID`-Based Name Resolution & Strict Direct-Import Scoping
-
-**Status:** Deferred
-
-### Motivation
-Currently, `ModuleChecker` computes `reachable_imports(file.imports)` (the transitive closure of imported modules) and loads all transitive `import_decls` into `file_ctx[F]`. Because Bapel uses flat string names in `ts::Context`, a file `F` that imports `bapel.stl` (which depends on `bapel.core`) can currently reference `bapel.core` symbols by name even without directly importing `bapel.core`.
-
-### Planned Design Direction
-Separate **Name Resolution** from **Typechecking** (as in Go and Rust):
-1. **Per-file Lexical Scope (`string` $\to$ `DefID`):** Contains only local variables, module-local declarations, and **direct** `file.imports`. Source identifiers are resolved exclusively here and rewritten to canonical `DefID`s `(ModuleID, Name)`.
-2. **Global Definition Store (`DefID` $\to$ `Definition`):** Holds all local, direct, and transitive definitions in `IrTypedModule`. Typechecking looks up resolved `DefID`s here, so transitive types referenced by exported APIs typecheck cleanly without leaking into a file's lexical name scope.
-
----
-
 ## 10. Revisit Trait Method Qualification Syntax (`Size::size` vs `Size.size`)
 
 **Status:** Deferred
@@ -190,7 +176,7 @@ Detect whether the top-level module defines a `main` function (e.g. via the quer
 In large multi-file modules (such as `bapel.compiler.codegen.cpp` with `CppPrinter` split across `cpp_printer.bpl`, `cpp_type.bpl`, `cpp_term.bpl`, and `cpp_decl.bpl`), it is natural to define inherent `impl T { ... }` blocks for the same type `T` across multiple implementation files of the same module. Currently, each `impl T` emits its own `namespace inherents { struct T { ... }; }` in C++, causing a C++ redefinition error if `impl T` appears more than once.
 
 ### Planned Direction & Challenges
-1. **Merging inherent `impl` blocks:** Group all inherent `IrTraitImpl` blocks targeting the same `(type_params, type_name)` within a module into a single C++ `inherents::T` struct (checking for duplicate method names across blocks).
+1. **Merging inherent `impl` blocks:** Group all inherent `IrTraitImpl` blocks targeting the same `(type_params, type_name)` within a module into a single C++ `modules::<mod>::inherents::T` struct (checking for duplicate method names across blocks).
 2. **Declaration ordering / mutual recursion:** Because inherent `impl` methods are currently emitted inline in the header (`.h` / `_private.h`), methods split across files may call each other or private module functions. Either emit forward declarations for all methods inside `struct inherents::T` with out-of-line definitions (in `.cc` for non-generic methods or after all declarations in the header for generic methods), or topologically sort / split method declarations from definitions.
 
 
