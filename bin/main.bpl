@@ -330,8 +330,6 @@ fn writeBuildFile ['r: Region](reg: RegionHandle 'r, targets: &Vec 'r (BazelTarg
     sb.append "    copts = [\n";
     sb.append "        \"-std=c++20\",\n";
     sb.append "        \"-O3\",\n";
-    sb.append "        \"-Xassembler\",\n";
-    sb.append "        \"--gsframe=no\",\n";
     sb.append "        \"-I/usr/include/antlr4-runtime\",\n";
     sb.append "    ],\n";
     sb.append "    linkopts = [\n";
@@ -354,7 +352,7 @@ fn ensureWorkspaceSetup() -> bool {
   if !fs::write_file ("out/MODULE.bazel", "module(name = \"bapel_out\")\nbazel_dep(name = \"rules_cc\", version = \"0.2.17\")\n") {
     return false;
   }
-  if !fs::write_file ("out/.bazelrc", "build --cxxopt=-I/usr/include/antlr4-runtime --linkopt=-lantlr4-runtime\n") {
+  if !fs::write_file ("out/.bazelrc", "build --repo_env=CC=clang --repo_env=CXX=clang++ --cxxopt=-I/usr/include/antlr4-runtime --linkopt=-lantlr4-runtime\n") {
     return false;
   }
   true
