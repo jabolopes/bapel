@@ -130,23 +130,27 @@ fn check_function_in_ctx(
   fn_val: &IrFunction 'm
 ) -> Result (IrFunction 'm, Context 'm 'r) (String 'r) {
   let ri = infer_function (ctx, fn_val);
-  if ri.0.has_value () {
-    let e = StringBuilder::mk ctx.reg;
-    let ps = fn_val.pos.to_string ctx.reg;
-    e.append ps;
-    e.append ":\n";
-    let msg = ri.0.get_value ();
-    e.append msg;
-    return Result::err (e.freeze ());
+  match ri.0 {
+    some msg => {
+      let e = StringBuilder::mk ctx.reg;
+      let ps = fn_val.pos.to_string ctx.reg;
+      e.append ps;
+      e.append ":\n";
+      e.append msg;
+      return Result::err (e.freeze ());
+    },
+    none _ => ()
   }
   if options.skip_term_typechecker {
     let pair = (ri.1, ri.2);
     return Result::ok pair;
   }
   let rt = typecheck_function (ctx, &(ri.1));
-  if rt.0.has_value () {
-    let rtm = rt.0.get_value ();
-    return Result::err (String::from_view (ctx.reg, rtm));
+  match rt.0 {
+    some rtm => {
+      return Result::err (String::from_view (ctx.reg, rtm));
+    },
+    none _ => ()
   }
   let pair = (ri.1, rt.1);
   Result::ok pair
@@ -210,14 +214,16 @@ fn check_trait_impl_in_ctx(
   let trait_name = ti.trait_type.base_name ();
   let trait_name_r = String::from_view (ctx.mod_reg, trait_name);
   let opt_tr = ctx.lookup_trait (&trait_name_r);
-  if !(opt_tr.has_value ()) {
-    let err = StringBuilder::mk ctx.reg;
-    err.append "trait \"";
-    err.append trait_name;
-    err.append "\" not found";
-    return Result::err (err.freeze ());
-  }
-  let tr = opt_tr.get_value ();
+  let tr = match opt_tr {
+    some v => v,
+    none _ => {
+      let err = StringBuilder::mk ctx.reg;
+      err.append "trait \"";
+      err.append trait_name;
+      err.append "\" not found";
+      return Result::err (err.freeze ());
+    }
+  };
 
   let impl_by_name = Map::mk ctx.reg;
   let mn = ti.methods.size ();
@@ -236,17 +242,19 @@ fn check_trait_impl_in_ctx(
   for tmi < tmn {
     let tm = tr.methods.get tmi;
     let opt_idx = impl_by_name.get (&(tm.id));
-    if !(opt_idx.has_value ()) {
-      let e = StringBuilder::mk ctx.reg;
-      e.append "method \"";
-      e.append tm.id;
-      e.append "\" of trait ";
-      ir_type_write ['m, 'r] (&e, &(ti.trait_type));
-      e.append " is not implemented for ";
-      ir_type_write ['m, 'r] (&e, &(ti.type_name));
-      return Result::err (e.freeze ());
-    }
-    let idx = opt_idx.get_value ();
+    let idx = match opt_idx {
+      some v => v,
+      none _ => {
+        let e = StringBuilder::mk ctx.reg;
+        e.append "method \"";
+        e.append tm.id;
+        e.append "\" of trait ";
+        ir_type_write ['m, 'r] (&e, &(ti.trait_type));
+        e.append " is not implemented for ";
+        ir_type_write ['m, 'r] (&e, &(ti.type_name));
+        return Result::err (e.freeze ());
+      }
+    };
     let impl_m = new_methods.get idx;
 
     let exp_args = Vec::mk ctx.mod_reg;
@@ -289,7 +297,14 @@ fn check_trait_impl_in_ctx(
 
     let sub1 = subtype (&method_ctx, &exp_type, &act_type);
     let sub2 = subtype (&method_ctx, &act_type, &exp_type);
-    if sub1.has_value () || sub2.has_value () {
+    let sub_err = match sub1 {
+      some _ => true,
+      none _ => match sub2 {
+        some _ => true,
+        none _ => false
+      }
+    };
+    if sub_err {
       let e = StringBuilder::mk ctx.reg;
       e.append "method \"";
       e.append impl_m.id;
@@ -342,7 +357,7 @@ pub fn typecheck_module ['m: Region](
     let d = mod.import_decls.get ini;
     let fn_key = d.pos.filename;
     let opt_v = decls_by_mod.get (&fn_key);
-    let v = if opt_v.has_value () { opt_v.get_value () } else { Vec::mk tc };
+    let v = match opt_v { some val => val, none _ => Vec::mk tc };
     v.push d;
     decls_by_mod.insert (fn_key, v);
     ini <- ini + 1;
@@ -365,7 +380,7 @@ pub fn typecheck_module ['m: Region](
   let nfiles = mod.files.size ();
   let fi = 0;
   let err = Optional::none ();
-  for fi < nfiles && !(err.has_value ()) {
+  for fi < nfiles && (match err { none _ => true, some _ => false }) {
     let f = mod.files.get fi;
     let is_ffi = match f.case_val {
       file_ffi _ => true,
@@ -373,7 +388,7 @@ pub fn typecheck_module ['m: Region](
     };
     let dn = f.decls.size ();
     let di = 0;
-    for di < dn && !(err.has_value ()) {
+    for di < dn && (match err { none _ => true, some _ => false }) {
       let d = f.decls.get di;
       merged_decls.push d;
       match d.data {
@@ -382,11 +397,9 @@ pub fn typecheck_module ['m: Region](
         term_decl td => {
           if !is_ffi {
             let opt_s = symbols.get (&(td.id));
-            let already_decl = if opt_s.has_value () {
-              let sv = opt_s.get_value ();
-              sv.declared
-            } else {
-              false
+            let already_decl = match opt_s {
+              some sv => sv.declared,
+              none _ => false
             };
             if already_decl {
               let e = StringBuilder::mk mod_reg;
@@ -409,20 +422,22 @@ pub fn typecheck_module ['m: Region](
     }
     fi <- fi + 1;
   }
-  if err.has_value () {
-    return (err, empty_typed);
+  match err {
+    some _ => { return (err, empty_typed); },
+    none _ => ()
   }
 
   let sort_res = comp_topo_sort_decls (mod_reg, &merged_decls);
-  if sort_res.0.has_value () {
-    return (sort_res.0, empty_typed);
+  match sort_res.0 {
+    some _ => { return (sort_res.0, empty_typed); },
+    none _ => ()
   }
   let sorted_decls = sort_res.1;
 
   // Step 3: Build per-file checking contexts.
   let file_ctxs = Vec::mk tc;
   let ci = 0;
-  for ci < nfiles && !(err.has_value ()) {
+  for ci < nfiles && (match err { none _ => true, some _ => false }) {
     let f = mod.files.get ci;
     let is_ffi = match f.case_val {
       file_ffi _ => true,
@@ -453,19 +468,21 @@ pub fn typecheck_module ['m: Region](
         stack.pop_back ();
         order.push cur;
         let opt_deps = deps_by_mod.get (&cur);
-        if opt_deps.has_value () {
-          let deps = opt_deps.get_value ();
-          let dn = deps.size ();
-          let di = 0;
-          for di < dn {
-            let dep = deps.get di;
-            if !(visited.contains (&(dep.name))) {
-              visited.insert (dep.name, true);
-              stack.push dep.name;
-              ()
+        match opt_deps {
+          some deps => {
+            let dn = deps.size ();
+            let di = 0;
+            for di < dn {
+              let dep = deps.get di;
+              if !(visited.contains (&(dep.name))) {
+                visited.insert (dep.name, true);
+                stack.push dep.name;
+                ()
+              }
+              di <- di + 1;
             }
-            di <- di + 1;
-          }
+          },
+          none _ => ()
         }
       }
 
@@ -475,90 +492,116 @@ pub fn typecheck_module ['m: Region](
       for oi < on {
         let mname = order.get oi;
         let opt_md = decls_by_mod.get (&mname);
-        if opt_md.has_value () {
-          let md = opt_md.get_value ();
-          let mdn = md.size ();
-          let mdi = 0;
-          for mdi < mdn {
-            file_import_decls.push (md.get mdi);
-            mdi <- mdi + 1;
-          }
+        match opt_md {
+          some md => {
+            let mdn = md.size ();
+            let mdi = 0;
+            for mdi < mdn {
+              file_import_decls.push (md.get mdi);
+              mdi <- mdi + 1;
+            }
+          },
+          none _ => ()
         }
         oi <- oi + 1;
       }
 
       let fin_res = comp_finalize_decls (mod_reg, &file_import_decls);
-      if fin_res.0.has_value () {
-        err <- fin_res.0;
-      } else {
-        let fid = fin_res.1;
-        let fidn = fid.size ();
-        let fidi = 0;
-        for fidi < fidn && !(err.has_value ()) {
-          let d = fid.get fidi;
-          let ar = ctx.add_symbol (&d);
-          if ar.0.has_value () { err <- Optional::some (String::from_view (mod_reg, ar.0.get_value ())); () } else { ctx <- ar.1; () }
-          fidi <- fidi + 1;
-        }
-        if !(err.has_value ()) {
-          ctx <- ctx.enter_scope ();
-          let sdn = sorted_decls.size ();
-          let sdi = 0;
-          for sdi < sdn && !(err.has_value ()) {
-            let d = sorted_decls.get sdi;
+      match fin_res.0 {
+        some _ => {
+          err <- fin_res.0;
+        },
+        none _ => {
+          let fid = fin_res.1;
+          let fidn = fid.size ();
+          let fidi = 0;
+          for fidi < fidn && (match err { none _ => true, some _ => false }) {
+            let d = fid.get fidi;
             let ar = ctx.add_symbol (&d);
-            if ar.0.has_value () { err <- Optional::some (String::from_view (mod_reg, ar.0.get_value ())); () } else { ctx <- ar.1; () }
-            sdi <- sdi + 1;
+            match ar.0 {
+              some msg => { err <- Optional::some (String::from_view (mod_reg, msg)); () },
+              none _ => { ctx <- ar.1; () }
+            }
+            fidi <- fidi + 1;
           }
-        }
-        if !(err.has_value ()) {
-          let ofi = 0;
-          for ofi < nfiles && !(err.has_value ()) {
-            let ofile = mod.files.get ofi;
-            let of_ffi = match ofile.case_val {
-              file_ffi _ => true,
-              _ => false
-            };
-            if !of_ffi {
-              let tin = ofile.trait_impls.size ();
-              let tii = 0;
-              for tii < tin && !(err.has_value ()) {
-                let ti = ofile.trait_impls.get tii;
-                let td = ti.to_decl mod_reg;
-                let ar = ctx.add_symbol (&td);
-                if ar.0.has_value () { err <- Optional::some (String::from_view (mod_reg, ar.0.get_value ())); () } else { ctx <- ar.1; () }
-                tii <- tii + 1;
+          match err {
+            none _ => {
+              ctx <- ctx.enter_scope ();
+              let sdn = sorted_decls.size ();
+              let sdi = 0;
+              for sdi < sdn && (match err { none _ => true, some _ => false }) {
+                let d = sorted_decls.get sdi;
+                let ar = ctx.add_symbol (&d);
+                match ar.0 {
+                  some msg => { err <- Optional::some (String::from_view (mod_reg, msg)); () },
+                  none _ => { ctx <- ar.1; () }
+                }
+                sdi <- sdi + 1;
               }
-            }
-            ofi <- ofi + 1;
+            },
+            some _ => ()
           }
-        }
-        if !(err.has_value ()) {
-          let fdn = f.decls.size ();
-          let fdi = 0;
-          for fdi < fdn && !(err.has_value ()) {
-            let d = f.decls.get fdi;
-            let wf = is_wellformed_decl (&ctx, &d);
-            if wf.has_value () {
-              let e = StringBuilder::mk mod_reg;
-              let ps = d.pos.to_string mod_reg;
-              e.append ps;
-              e.append ": ";
-              let wfs = wf.get_value ();
-              e.append wfs;
-              err <- Optional::some (e.freeze ());
-            }
-            fdi <- fdi + 1;
+          match err {
+            none _ => {
+              let ofi = 0;
+              for ofi < nfiles && (match err { none _ => true, some _ => false }) {
+                let ofile = mod.files.get ofi;
+                let of_ffi = match ofile.case_val {
+                  file_ffi _ => true,
+                  _ => false
+                };
+                if !of_ffi {
+                  let tin = ofile.trait_impls.size ();
+                  let tii = 0;
+                  for tii < tin && (match err { none _ => true, some _ => false }) {
+                    let ti = ofile.trait_impls.get tii;
+                    let td = ti.to_decl mod_reg;
+                    let ar = ctx.add_symbol (&td);
+                    match ar.0 {
+                      some msg => { err <- Optional::some (String::from_view (mod_reg, msg)); () },
+                      none _ => { ctx <- ar.1; () }
+                    }
+                    tii <- tii + 1;
+                  }
+                }
+                ofi <- ofi + 1;
+              }
+            },
+            some _ => ()
           }
+          match err {
+            none _ => {
+              let fdn = f.decls.size ();
+              let fdi = 0;
+              for fdi < fdn && (match err { none _ => true, some _ => false }) {
+                let d = f.decls.get fdi;
+                let wf = is_wellformed_decl (&ctx, &d);
+                match wf {
+                  some wfs => {
+                    let e = StringBuilder::mk mod_reg;
+                    let ps = d.pos.to_string mod_reg;
+                    e.append ps;
+                    e.append ": ";
+                    e.append wfs;
+                    err <- Optional::some (e.freeze ());
+                  },
+                  none _ => ()
+                }
+                fdi <- fdi + 1;
+              }
+            },
+            some _ => ()
+          }
+          file_ctxs.push ctx;
+          ()
         }
-        file_ctxs.push ctx;
-        ()
       }
     }
     ci <- ci + 1;
   }
-  if err.has_value () {
-    return (err, empty_typed);
+  match err {
+    some _ => { return (err, empty_typed); },
+    none _ => ()
   }
 
   // Step 4: Infer & verify bodies per file.
@@ -568,7 +611,7 @@ pub fn typecheck_module ['m: Region](
   let out_functions = Vec::mk mod_reg;
 
   let bi = 0;
-  for bi < nfiles && !(err.has_value ()) {
+  for bi < nfiles && (match err { none _ => true, some _ => false }) {
     let f = mod.files.get bi;
     let is_ffi = match f.case_val {
       file_ffi _ => true,
@@ -592,22 +635,18 @@ pub fn typecheck_module ['m: Region](
       let ctx = file_ctxs.get bi;
       let fnn = f.functions.size ();
       let fni = 0;
-      for fni < fnn && !(err.has_value ()) {
+      for fni < fnn && (match err { none _ => true, some _ => false }) {
         let fn_val = f.functions.get fni;
         let d = fn_val.to_decl mod_reg;
         let id = d.id mod_reg;
         let opt_s = symbols.get (&id);
-        let was_declared = if opt_s.has_value () {
-          let sv = opt_s.get_value ();
-          sv.declared
-        } else {
-          false
+        let was_declared = match opt_s {
+          some sv => sv.declared,
+          none _ => false
         };
-        let was_defined = if opt_s.has_value () {
-          let sv = opt_s.get_value ();
-          sv.defined
-        } else {
-          false
+        let was_defined = match opt_s {
+          some sv => sv.defined,
+          none _ => false
         };
         if was_defined {
           let e = StringBuilder::mk mod_reg;
@@ -637,7 +676,7 @@ pub fn typecheck_module ['m: Region](
 
       let tin = f.trait_impls.size ();
       let tii = 0;
-      for tii < tin && !(err.has_value ()) {
+      for tii < tin && (match err { none _ => true, some _ => false }) {
         let ti = f.trait_impls.get tii;
         let r = check_trait_impl_in_ctx (&ctx, &options, &local_types, &ti);
         match r {
@@ -654,8 +693,9 @@ pub fn typecheck_module ['m: Region](
     }
     bi <- bi + 1;
   }
-  if err.has_value () {
-    return (err, empty_typed);
+  match err {
+    some _ => { return (err, empty_typed); },
+    none _ => ()
   }
 
   // Step 5: Check undefined terms across the module.
@@ -663,31 +703,37 @@ pub fn typecheck_module ['m: Region](
     let skeys = symbols.keys ();
     let skn = skeys.size ();
     let ski = 0;
-    for ski < skn && !(err.has_value ()) {
+    for ski < skn && (match err { none _ => true, some _ => false }) {
       let k = skeys.get ski;
       let opt_st = symbols.get (&k);
-      let st = opt_st.get_value ();
-      if st.declared && !(st.defined) {
-        let e = StringBuilder::mk mod_reg;
-        let ps = st.sym_decl.pos.to_string mod_reg;
-        e.append ps;
-        e.append ": symbol \"";
-        e.append k;
-        e.append "\" is declared but not defined";
-        err <- Optional::some (e.freeze ());
+      match opt_st {
+        some st => {
+          if st.declared && !(st.defined) {
+            let e = StringBuilder::mk mod_reg;
+            let ps = st.sym_decl.pos.to_string mod_reg;
+            e.append ps;
+            e.append ": symbol \"";
+            e.append k;
+            e.append "\" is declared but not defined";
+            err <- Optional::some (e.freeze ());
+          }
+        },
+        none _ => ()
       }
       ski <- ski + 1;
     }
   }
-  if err.has_value () {
-    return (err, empty_typed);
+  match err {
+    some _ => { return (err, empty_typed); },
+    none _ => ()
   }
 
   // Step 6: Clean & sort declarations into IrTypedModule 'm.
   let cleaned_ffi = clean_decls (mod_reg, &out_ffi_decls);
   let fin_decls = comp_finalize_decls (mod_reg, &out_decls);
-  if fin_decls.0.has_value () {
-    return (fin_decls.0, empty_typed);
+  match fin_decls.0 {
+    some _ => { return (fin_decls.0, empty_typed); },
+    none _ => ()
   }
   let cleaned_impls = clean_trait_impls (mod_reg, &out_trait_impls);
 
@@ -713,8 +759,9 @@ pub fn comp_typecheck_module_from_file ['s: Region, 'f: Region](
 ) -> Result (IrTypedModule 's) (String 's) {
   let mod = (comp_normalize_module (q, base_filename))?;
   let res = typecheck_module (q.reg, options, &mod);
-  if res.0.has_value () {
-    return Result::err (res.0.get_value ());
+  match res.0 {
+    some msg => { return Result::err msg; },
+    none _ => ()
   }
   Result::ok res.1
 }

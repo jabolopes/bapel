@@ -303,10 +303,12 @@ impl ['m: Region] AstExpr 'm {
       ast_let lt => {
         sb.append "let ";
         sb.append lt.var;
-        if lt.var_type.has_value () {
-          sb.append ": ";
-          let vt = lt.var_type.get_value ();
-          ir_type_write ['m, 'r] (sb, &vt);
+        match lt.var_type {
+          some vt => {
+            sb.append ": ";
+            ir_type_write ['m, 'r] (sb, &vt);
+          },
+          none _ => ()
         }
         sb.append " = ";
         if lt.value.is_set () { AstExpr::write_bpl ['m, 'r] (lt.value.as_raw (), reg, sb); }

@@ -108,12 +108,15 @@ fn print_alias_decl ['m: Region, 's: Region](p: &CppPrinter 'm, id: String 's, t
       let prev = cur_map.get (&(m.var));
       cur_map.insert (m.var, self_name.freeze ());
       print_alias_decl (p, id, m.body.as_raw (), tvars);
-      if prev.has_value () {
-        cur_map.insert (m.var, prev.get_value ());
-        ()
-      } else {
-        cur_map.remove (&(m.var));
-        ()
+      match prev {
+        some v => {
+          cur_map.insert (m.var, v);
+          ()
+        },
+        none _ => {
+          cur_map.remove (&(m.var));
+          ()
+        }
       }
     },
     name_t _ => {
@@ -524,10 +527,11 @@ fn print_trait_impl ['m: Region](p: &CppPrinter 'm, ti: &IrTraitImpl 'm) -> () {
   let exported = false;
   let base_name = ti.type_name.base_name ();
   if base_name != "" {
-    let opt_d = p.find_decl base_name;
-    if opt_d.has_value () {
-      let d = opt_d.get_value ();
-      exported <- d.export_flag;
+    match p.find_decl base_name {
+      some d => {
+        exported <- d.export_flag;
+      },
+      none _ => ()
     }
   }
 

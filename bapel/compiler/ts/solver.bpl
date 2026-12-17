@@ -9,11 +9,9 @@ imports {
 
 scope ['m: Region, 'r: Region] {
 pub fn solve_term(ctx: &Context 'm 'r, state: &UnificationState 'm, term: &IrTerm 'm) -> IrTerm 'm {
-  let new_typ = if term.typ.has_value () {
-    let t = term.typ.get_value ();
-    Optional::some (state.solve_type (&t))
-  } else {
-    Optional::none ()
+  let new_typ = match term.typ {
+    some t => Optional::some (state.solve_type (&t)),
+    none _ => Optional::none ()
   };
   let pos = term.pos;
 
@@ -49,8 +47,10 @@ pub fn solve_term(ctx: &Context 'm 'r, state: &UnificationState 'm, term: &IrTer
     },
     injection c => {
       let svt = state.solve_type (&(c.variant_type));
-      let tidx = svt.find_tag_idx (&(c.tag));
-      let final_idx = if tidx.has_value () { tidx } else { c.tag_index };
+      let final_idx = match svt.find_tag_idx (&(c.tag)) {
+        some v => Optional::some v,
+        none _ => c.tag_index
+      };
       IrTerm::new_injection (ctx.mod_reg, 
         svt,
         c.tag,
@@ -68,30 +68,30 @@ pub fn solve_term(ctx: &Context 'm 'r, state: &UnificationState 'm, term: &IrTer
       IrTerm::new_lambda (ctx.mod_reg, new_arg, solve_term (ctx, state, c.body.as_raw ()), new_typ, pos)
     },
     let_t c => {
-      let new_vt = if c.var_type.has_value () {
-        let vt = c.var_type.get_value ();
-        Optional::some (state.solve_type (&vt))
-      } else {
-        Optional::none ()
+      let new_vt = match c.var_type {
+        some vt => Optional::some (state.solve_type (&vt)),
+        none _ => Optional::none ()
       };
       IrTerm::new_let (ctx.mod_reg, c.var, new_vt, solve_term (ctx, state, c.value.as_raw ()), new_typ, pos)
     },
     match_t c => {
       let st = solve_term (ctx, state, c.term.as_raw ());
-      let obj_type = if st.typ.has_value () {
-        let stt = st.typ.get_value ();
-        let red = reduce_whnf (ctx, &stt);
-        red.unfold_mu ctx.mod_reg
-      } else {
-        IrType::new_unit ()
+      let obj_type = match st.typ {
+        some stt => {
+          let red = reduce_whnf (ctx, &stt);
+          red.unfold_mu ctx.mod_reg
+        },
+        none _ => IrType::new_unit ()
       };
       let new_arms = Vec::mk ctx.mod_reg;
       let n = c.arms.size ();
       let i = 0;
       for i < n {
         let arm = c.arms.get i;
-        let idx = obj_type.find_tag_idx (&(arm.tag));
-        let final_idx = if idx.has_value () { idx } else { arm.index };
+        let final_idx = match obj_type.find_tag_idx (&(arm.tag)) {
+          some v => Optional::some v,
+          none _ => arm.index
+        };
         let sb = solve_term (ctx, state, arm.body.as_raw ());
         new_arms.push (struct {
           tag = arm.tag,
@@ -105,12 +105,12 @@ pub fn solve_term(ctx: &Context 'm 'r, state: &UnificationState 'm, term: &IrTer
     },
     projection c => {
       let st = solve_term (ctx, state, c.term.as_raw ());
-      let rtype = if st.typ.has_value () {
-        let stt = st.typ.get_value ();
-        let red = reduce_whnf (ctx, &stt);
-        Optional::some (red.unfold_mu ctx.mod_reg)
-      } else {
-        c.reduced_type
+      let rtype = match st.typ {
+        some stt => {
+          let red = reduce_whnf (ctx, &stt);
+          Optional::some (red.unfold_mu ctx.mod_reg)
+        },
+        none _ => c.reduced_type
       };
       IrTerm::new_projection (ctx.mod_reg, st, c.label, rtype, new_typ, pos)
     },
@@ -203,11 +203,13 @@ pub fn find_unsolved_let_evar ['m: Region](term: &IrTerm 'm) -> Optional (String
   let none_s = Optional::none ();
   match term.data {
     let_t c => {
-      if c.var_type.has_value () {
-        let vt = c.var_type.get_value ();
-        if type_has_evar ['m] (&vt) {
-          return Optional::some c.var;
-        }
+      match c.var_type {
+        some vt => {
+          if type_has_evar ['m] (&vt) {
+            return Optional::some c.var;
+          }
+        },
+        none _ => ()
       }
       find_unsolved_let_evar ['m] (c.value.as_raw ())
     },
@@ -216,21 +218,27 @@ pub fn find_unsolved_let_evar ['m: Region](term: &IrTerm 'm) -> Optional (String
       let i = 0;
       for i < n {
         let t = terms.get i;
-        let r = find_unsolved_let_evar ['m] (&t);
-        if r.has_value () { return r; }
+        match find_unsolved_let_evar ['m] (&t) {
+          some v => return Optional::some v,
+          none _ => ()
+        }
         i <- i + 1;
       }
       none_s
     },
     app_term c => {
-      let r1 = find_unsolved_let_evar ['m] (c.fun.as_raw ());
-      if r1.has_value () { return r1; }
+      match find_unsolved_let_evar ['m] (c.fun.as_raw ()) {
+        some v => return Optional::some v,
+        none _ => ()
+      }
       find_unsolved_let_evar ['m] (c.arg.as_raw ())
     },
     app_type c => find_unsolved_let_evar ['m] (c.fun.as_raw ()),
     assign c => {
-      let r1 = find_unsolved_let_evar ['m] (c.arg.as_raw ());
-      if r1.has_value () { return r1; }
+      match find_unsolved_let_evar ['m] (c.arg.as_raw ()) {
+        some v => return Optional::some v,
+        none _ => ()
+      }
       find_unsolved_let_evar ['m] (c.ret.as_raw ())
     },
     lambda c => find_unsolved_let_evar ['m] (c.body.as_raw ()),
@@ -238,14 +246,18 @@ pub fn find_unsolved_let_evar ['m: Region](term: &IrTerm 'm) -> Optional (String
     region_t r => find_unsolved_let_evar ['m] (r.body.as_raw ()),
     return_t e => find_unsolved_let_evar ['m] (e.as_raw ()),
     match_t c => {
-      let r1 = find_unsolved_let_evar ['m] (c.term.as_raw ());
-      if r1.has_value () { return r1; }
+      match find_unsolved_let_evar ['m] (c.term.as_raw ()) {
+        some v => return Optional::some v,
+        none _ => ()
+      }
       let n = c.arms.size ();
       let i = 0;
       for i < n {
         let arm = c.arms.get i;
-        let r2 = find_unsolved_let_evar ['m] (arm.body.as_raw ());
-        if r2.has_value () { return r2; }
+        match find_unsolved_let_evar ['m] (arm.body.as_raw ()) {
+          some v => return Optional::some v,
+          none _ => ()
+        }
         i <- i + 1;
       }
       none_s

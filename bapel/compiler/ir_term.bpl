@@ -362,7 +362,7 @@ impl ['m: Region] IrTerm 'm {
   }
 
   fn write_compact ['r: Region](self: &Self, sb: &StringBuilder 'r) -> () {
-    let has_t = self.typ.has_value ();
+    let has_t = match self.typ { some _ => true, none _ => false };
     if has_t { sb.append "("; () }
     match self.data {
       app_term c => {
@@ -426,10 +426,12 @@ impl ['m: Region] IrTerm 'm {
       let_t c => {
         sb.append "let ";
         sb.append c.var;
-        if c.var_type.has_value () {
-          sb.append ": ";
-          let vt = c.var_type.get_value ();
-          ir_type_write ['m, 'r] (sb, &vt);
+        match c.var_type {
+          some vt => {
+            sb.append ": ";
+            ir_type_write ['m, 'r] (sb, &vt);
+          },
+          none _ => ()
         }
         sb.append " = ";
         IrTerm::write_compact ['m, 'r] (c.value.as_raw (), sb);
@@ -519,17 +521,19 @@ impl ['m: Region] IrTerm 'm {
         IrTerm::write_compact ['m, 'r] (r.body.as_raw (), sb);
       }
     }
-    if has_t {
-      sb.append ":";
-      let t = self.typ.get_value ();
-      ir_type_write ['m, 'r] (sb, &t);
-      sb.append ")";
-      ()
+    match self.typ {
+      some t => {
+        sb.append ":";
+        ir_type_write ['m, 'r] (sb, &t);
+        sb.append ")";
+        ()
+      },
+      none _ => ()
     }
   }
 
   fn write_bpl ['r: Region](self: &Self, reg: RegionHandle 'r, sb: &StringBuilder 'r) -> () {
-    let has_typ = self.typ.has_value ();
+    let has_typ = match self.typ { some _ => true, none _ => false };
     let term_needs_p = if !has_typ {
       false
     } else {
@@ -673,10 +677,12 @@ impl ['m: Region] IrTerm 'm {
     let_t lt => {
       sb.append "let ";
       sb.append lt.var;
-      if lt.var_type.has_value () {
-        sb.append ": ";
-        let vt = lt.var_type.get_value ();
-        ir_type_write ['m, 'r] (sb, &vt);
+      match lt.var_type {
+        some vt => {
+          sb.append ": ";
+          ir_type_write ['m, 'r] (sb, &vt);
+        },
+        none _ => ()
       }
       sb.append " = ";
       if lt.value.is_set () {
@@ -824,20 +830,22 @@ impl ['m: Region] IrTerm 'm {
     var_t v => { sb.append v; () }
   }
 
-  if has_typ {
-    if term_needs_p { sb.append ")"; () }
-    sb.append ":";
-    let t = self.typ.get_value ();
-    let type_needs_p = match t.data {
-      app_t _ => true,
-      forall_t _ => true,
-      fun_t _ => true,
-      lambda_t _ => true,
-      _ => false
-    };
-    if type_needs_p { sb.append "("; () }
-    ir_type_write ['m, 'r] (sb, &t);
-    if type_needs_p { sb.append ")"; () }
+  match self.typ {
+    some t => {
+      if term_needs_p { sb.append ")"; () }
+      sb.append ":";
+      let type_needs_p = match t.data {
+        app_t _ => true,
+        forall_t _ => true,
+        fun_t _ => true,
+        lambda_t _ => true,
+        _ => false
+      };
+      if type_needs_p { sb.append "("; () }
+      ir_type_write ['m, 'r] (sb, &t);
+      if type_needs_p { sb.append ")"; () }
+    },
+    none _ => ()
   }
   ()
 }
@@ -871,11 +879,9 @@ fn sub_term_ptr ['m: Region](reg: RegionHandle 'm, p: &'m.MutPtr (IrTerm 'm), so
 }
 
 pub fn ir_substitute_type_in_term ['m: Region](reg: RegionHandle 'm, term: &IrTerm 'm, source: &IrType 'm, target: &IrType 'm) -> IrTerm 'm {
-  let new_typ = if term.typ.has_value () {
-    let t = term.typ.get_value ();
-    Optional::some (ir_substitute_type (reg, &t, source, target))
-  } else {
-    Optional::none ()
+  let new_typ = match term.typ {
+    some t => Optional::some (ir_substitute_type (reg, &t, source, target)),
+    none _ => Optional::none ()
   };
   let new_data = match term.data {
     app_term at => variant {
@@ -925,11 +931,9 @@ pub fn ir_substitute_type_in_term ['m: Region](reg: RegionHandle 'm, term: &IrTe
       }
     },
     let_t lt => {
-      let new_vt = if lt.var_type.has_value () {
-        let vt = lt.var_type.get_value ();
-        Optional::some (ir_substitute_type (reg, &vt, source, target))
-      } else {
-        Optional::none ()
+      let new_vt = match lt.var_type {
+        some vt => Optional::some (ir_substitute_type (reg, &vt, source, target)),
+        none _ => Optional::none ()
       };
       variant {
         (IrTermData 'm (IrTerm 'm)) let_t = struct {
@@ -961,11 +965,9 @@ pub fn ir_substitute_type_in_term ['m: Region](reg: RegionHandle 'm, term: &IrTe
       }
     },
     projection p => {
-      let new_rt = if p.reduced_type.has_value () {
-        let rt = p.reduced_type.get_value ();
-        Optional::some (ir_substitute_type (reg, &rt, source, target))
-      } else {
-        Optional::none ()
+      let new_rt = match p.reduced_type {
+        some rt => Optional::some (ir_substitute_type (reg, &rt, source, target)),
+        none _ => Optional::none ()
       };
       variant {
         (IrTermData 'm (IrTerm 'm)) projection = struct {

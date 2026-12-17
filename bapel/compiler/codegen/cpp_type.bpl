@@ -15,10 +15,9 @@ fn match_type ['m: Region](
   match pat.data {
     var_t v => {
       if vars.contains (&v) {
-        let opt_existing = subs.get (&v);
-        if opt_existing.has_value () {
-          let ex = opt_existing.get_value ();
-          return ir_type_equals (&ex, target);
+        match subs.get (&v) {
+          some ex => return ir_type_equals (&ex, target),
+          none _ => ()
         }
         subs.insert (v, *target);
         return true;
@@ -151,10 +150,12 @@ fn try_print_generic_struct_in_list ['m: Region](
                   let j = 0;
                   for j < vn {
                     let v = lvars.get j;
-                    let opt_sub = subs.get (&v);
-                    if opt_sub.has_value () {
-                      raw_args.push (opt_sub.get_value ());
-                      ()
+                    match subs.get (&v) {
+                      some sub => {
+                        raw_args.push sub;
+                        ()
+                      },
+                      none _ => ()
                     }
                     j <- j + 1;
                   }
@@ -197,11 +198,10 @@ fn filter_non_region_type_app_args ['m: Region, 's: Region](
   if fun_bn == "" || n == 0 {
     return *args;
   }
-  let opt_d = p.find_decl fun_bn;
-  if !(opt_d.has_value ()) {
-    return *args;
-  }
-  let d = opt_d.get_value ();
+  let d = match p.find_decl fun_bn {
+    some found => found,
+    none _ => return *args
+  };
   let out = Vec::mk p.mod_reg;
   match d.data {
     alias_decl ad => {
@@ -367,27 +367,30 @@ fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
       } else if n.starts_with "__anonym_" {
         p.write nv;
       } else {
-        let opt_d = p.find_decl nv;
-        if n.find ("::", 0) < 0 && opt_d.has_value () {
-          p.write "::";
+        if n.find ("::", 0) < 0 {
+          match p.find_decl nv {
+            some _ => p.write "::",
+            none _ => ()
+          }
         }
         let cid = p.to_id nv;
         p.write cid;
       }
     },
     struct_t fields => {
-      let opt_d = p.find_decl_for_type typ;
-      if opt_d.has_value () {
-        let d = opt_d.get_value ();
-        let did = IrDecl::id (&d, p.mod_reg);
-        if did.starts_with "__anonym_" {
-          p.write did;
-        } else {
-          p.write "::";
-          let cid = p.to_id did;
-          p.write cid;
-        }
-        return ();
+      match p.find_decl_for_type typ {
+        some d => {
+          let did = IrDecl::id (&d, p.mod_reg);
+          if did.starts_with "__anonym_" {
+            p.write did;
+          } else {
+            p.write "::";
+            let cid = p.to_id did;
+            p.write cid;
+          }
+          return ();
+        },
+        none _ => ()
       }
       let m = p.mod;
       let decls = m.decls;
@@ -445,14 +448,15 @@ fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
     },
     variant_t tags => {
       if !(p.in_variant_base) {
-        let opt_d = p.find_decl_for_type typ;
-        if opt_d.has_value () {
-          let d = opt_d.get_value ();
-          let did = IrDecl::id (&d, p.mod_reg);
-          p.write "::";
-          let cid = p.to_id did;
-          p.write cid;
-          return ();
+        match p.find_decl_for_type typ {
+          some d => {
+            let did = IrDecl::id (&d, p.mod_reg);
+            p.write "::";
+            let cid = p.to_id did;
+            p.write cid;
+            return ();
+          },
+          none _ => ()
         }
       }
       let saved = p.in_variant_base;
@@ -477,25 +481,23 @@ fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
       p.in_variant_base <- saved;
     },
     mu_t m => {
-      let opt_d = p.find_decl_for_type typ;
-      if opt_d.has_value () {
-        let d = opt_d.get_value ();
-        let did = IrDecl::id (&d, p.mod_reg);
-        p.write "::";
-        let cid = p.to_id did;
-        p.write cid;
-        return ();
+      match p.find_decl_for_type typ {
+        some d => {
+          let did = IrDecl::id (&d, p.mod_reg);
+          p.write "::";
+          let cid = p.to_id did;
+          p.write cid;
+          return ();
+        },
+        none _ => ()
       }
       print_type (p, m.body.as_raw ());
     },
     var_t v => {
       let self_names = p.mu_self_names;
-      let opt_s = self_names.get (&v);
-      if opt_s.has_value () {
-        let s = opt_s.get_value ();
-        p.write s;
-      } else {
-        p.write v;
+      match self_names.get (&v) {
+        some s => p.write s,
+        none _ => p.write v
       }
     },
     _ => ()

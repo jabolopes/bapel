@@ -127,19 +127,25 @@ fn auto_deref_term(
   let cur_raw = state.solve_type obj_raw;
   let obj_type = reduce_and_predicate_type (ctx, &cur_raw);
   let deref_type = obj_type;
-  for {
+  let done = false;
+  for !done {
     let opt_inner = deref_type.unwrap_ptr ();
-    if opt_inner.has_value () {
-      let inner = opt_inner.get_value ();
-      cur_term <- wrap_ptr_get (ctx.mod_reg, cur_term, inner, pos);
-      cur_raw <- state.solve_type (&inner);
-      deref_type <- reduce_and_predicate_type (ctx, &cur_raw);
-    } else {
-      let r_inner = deref_type.unwrap_region_ptr ();
-      if r_inner.0 == 0 { break; }
-      cur_term <- wrap_region_ptr_get (ctx.mod_reg, cur_term, r_inner.0, r_inner.1, r_inner.2, pos);
-      cur_raw <- state.solve_type (&(r_inner.2));
-      deref_type <- reduce_and_predicate_type (ctx, &cur_raw);
+    match opt_inner {
+      some inner => {
+        cur_term <- wrap_ptr_get (ctx.mod_reg, cur_term, inner, pos);
+        cur_raw <- state.solve_type (&inner);
+        deref_type <- reduce_and_predicate_type (ctx, &cur_raw);
+      },
+      none _ => {
+        let r_inner = deref_type.unwrap_region_ptr ();
+        if r_inner.0 == 0 {
+          done <- true;
+        } else {
+          cur_term <- wrap_region_ptr_get (ctx.mod_reg, cur_term, r_inner.0, r_inner.1, r_inner.2, pos);
+          cur_raw <- state.solve_type (&(r_inner.2));
+          deref_type <- reduce_and_predicate_type (ctx, &cur_raw);
+        }
+      }
     }
   }
   (cur_term, obj_type, deref_type)
@@ -161,11 +167,13 @@ fn infer_projection(
   let none_t = Optional::none ();
   let rt = infer_term_res (ctx, state, expect_returns, proj_term, false, &none_t)?;
   let obj_term = rt.0;
-  if !(obj_term.typ.has_value ()) {
-    let out = IrTerm::new_projection (ctx.mod_reg, obj_term, label, reduced_type, term.typ, pos);
-    return infer_ok (out, *ctx);
-  }
-  let obj_raw = obj_term.typ.get_value ();
+  let obj_raw = match obj_term.typ {
+    some v => v,
+    none _ => {
+      let out = IrTerm::new_projection (ctx.mod_reg, obj_term, label, reduced_type, term.typ, pos);
+      return infer_ok (out, *ctx);
+    }
+  };
   let deref = auto_deref_term (ctx, state, obj_term, &obj_raw, pos);
   let cur_term = deref.0;
   let obj_type = deref.1;
@@ -173,11 +181,13 @@ fn infer_projection(
   let opt_red = Optional::some deref_type;
 
   let opt_field = deref_type.lookup_projection_field (&label);
-  if opt_field.has_value () {
-    let ft = opt_field.get_value ();
-    unify (ctx, state, evar, &ft);
-    let out = IrTerm::new_projection (ctx.mod_reg, cur_term, label, opt_red, opt_field, pos);
-    return infer_ok (out, *ctx);
+  match opt_field {
+    some ft => {
+      unify (ctx, state, evar, &ft);
+      let out = IrTerm::new_projection (ctx.mod_reg, cur_term, label, opt_red, opt_field, pos);
+      return infer_ok (out, *ctx);
+    },
+    none _ => ()
   }
 
   let resolved_raw = state.solve_type (&obj_raw);
@@ -223,23 +233,25 @@ fn infer_term_res(
   expect_type: &Optional (IrType 'm)
 ) -> Result (IrTerm 'm, Context 'm 'r) (String 'r) {
   let evar = state.new_evar ();
-  let solved_expect = if expect_type.has_value () {
-    let et = expect_type.get_value ();
-    let s_et = state.solve_type (&et);
-    unify (ctx, state, &evar, &s_et);
-    Optional::some s_et
-  } else {
-    *expect_type
+  let solved_expect = match *expect_type {
+    some et => {
+      let s_et = state.solve_type (&et);
+      unify (ctx, state, &evar, &s_et);
+      Optional::some s_et
+    },
+    none _ => *expect_type
   };
 
   match infer_term_impl (ctx, state, expect_returns, &evar, term, parent_is_app_type, &solved_expect) {
     ok pair => {
       let out_term = pair.0;
-      if out_term.typ.has_value () {
-        let t0 = out_term.typ.get_value ();
-        let t1 = state.solve_type (&t0);
-        let t2 = predicate_type (&(pair.1), &t1);
-        out_term.typ <- Optional::some t2;
+      match out_term.typ {
+        some t0 => {
+          let t1 = state.solve_type (&t0);
+          let t2 = predicate_type (&(pair.1), &t1);
+          out_term.typ <- Optional::some t2;
+        },
+        none _ => ()
       }
       infer_ok (out_term, pair.1)
     },
@@ -277,75 +289,80 @@ fn infer_app_term(
           ctx, state, expect_returns, proj.term.as_raw (), false, &none_t
         )?;
         let recv_term = rp.0;
-        if recv_term.typ.has_value () {
-          let rtt = recv_term.typ.get_value ();
-          let obj_type = reduce_and_predicate_type (ctx, &rtt);
-          let opt_pf = obj_type.lookup_projection_field (&(proj.label));
-          if !(opt_pf.has_value ()) {
-            let resolved_rtt = state.solve_type (&rtt);
-            let lm = ctx.lookup_method (&resolved_rtt, &(proj.label));
-            if lm.0 {
-              let method_name = lm.1;
-              let method_type = lm.2;
-              let ft = method_type.forall_body ();
-              match ft.data {
-                fun_t fun_data => {
-                  let farg = fun_data.arg.as_raw ();
-                  let is_multi_arg = false;
-                  let expected_receiver: IrType 'm = *farg;
-                  match farg.data {
-                    tuple_t elems => {
-                      if elems.size () > 0 {
-                        expected_receiver <- elems.get 0;
-                        is_multi_arg <- true;
+        match recv_term.typ {
+          some rtt => {
+            let obj_type = reduce_and_predicate_type (ctx, &rtt);
+            let opt_pf = obj_type.lookup_projection_field (&(proj.label));
+            match opt_pf {
+              none _ => {
+                let resolved_rtt = state.solve_type (&rtt);
+                let lm = ctx.lookup_method (&resolved_rtt, &(proj.label));
+                if lm.0 {
+                  let method_name = lm.1;
+                  let method_type = lm.2;
+                  let ft = method_type.forall_body ();
+                  match ft.data {
+                    fun_t fun_data => {
+                      let farg = fun_data.arg.as_raw ();
+                      let is_multi_arg = false;
+                      let expected_receiver: IrType 'm = *farg;
+                      match farg.data {
+                        tuple_t elems => {
+                          if elems.size () > 0 {
+                            expected_receiver <- elems.get 0;
+                            is_multi_arg <- true;
+                          }
+                        },
+                        _ => ()
                       }
+                      let adj = adjust_receiver (ctx.mod_reg, &recv_term, &obj_type, &expected_receiver);
+                      let new_arg = adj;
+                      if !is_multi_arg {
+                        let bad_args = match arg_ptr.data {
+                          tuple_t elems => elems.size () > 0,
+                          _ => false
+                        };
+                        if bad_args {
+                          let err = StringBuilder::mk ctx.reg;
+                          err.append "method ";
+                          err.append method_name;
+                          err.append " takes no arguments, but was called with arguments";
+                          return infer_err (err.freeze ());
+                        }
+                      } else {
+                        let new_elems = Vec::mk ctx.mod_reg;
+                        new_elems.push adj;
+                        match arg_ptr.data {
+                          tuple_t elems => {
+                            let en = elems.size ();
+                            let ei = 0;
+                            for ei < en {
+                              new_elems.push (elems.get ei);
+                              ei <- ei + 1;
+                            }
+                          },
+                          _ => {
+                            new_elems.push (*arg_ptr);
+                            ()
+                          }
+                        }
+                        let tup = IrTerm::new_tuple new_elems;
+                        tup.pos <- arg_ptr.pos;
+                        new_arg <- tup;
+                      }
+                      let new_fun = IrTerm::new_var method_name;
+                      new_fun.pos <- fun_ptr.pos;
+                      let rewritten = IrTerm::new_app_term (ctx.mod_reg, new_fun, new_arg, none_t, pos);
+                      return infer_term_res (ctx, state, expect_returns, &rewritten, parent_is_app_type, expect_type);
                     },
                     _ => ()
                   }
-                  let adj = adjust_receiver (ctx.mod_reg, &recv_term, &obj_type, &expected_receiver);
-                  let new_arg = adj;
-                  if !is_multi_arg {
-                    let bad_args = match arg_ptr.data {
-                      tuple_t elems => elems.size () > 0,
-                      _ => false
-                    };
-                    if bad_args {
-                      let err = StringBuilder::mk ctx.reg;
-                      err.append "method ";
-                      err.append method_name;
-                      err.append " takes no arguments, but was called with arguments";
-                      return infer_err (err.freeze ());
-                    }
-                  } else {
-                    let new_elems = Vec::mk ctx.mod_reg;
-                    new_elems.push adj;
-                    match arg_ptr.data {
-                      tuple_t elems => {
-                        let en = elems.size ();
-                        let ei = 0;
-                        for ei < en {
-                          new_elems.push (elems.get ei);
-                          ei <- ei + 1;
-                        }
-                      },
-                      _ => {
-                        new_elems.push (*arg_ptr);
-                        ()
-                      }
-                    }
-                    let tup = IrTerm::new_tuple new_elems;
-                    tup.pos <- arg_ptr.pos;
-                    new_arg <- tup;
-                  }
-                  let new_fun = IrTerm::new_var method_name;
-                  new_fun.pos <- fun_ptr.pos;
-                  let rewritten = IrTerm::new_app_term (ctx.mod_reg, new_fun, new_arg, none_t, pos);
-                  return infer_term_res (ctx, state, expect_returns, &rewritten, parent_is_app_type, expect_type);
-                },
-                _ => ()
-              }
+                }
+              },
+              some _ => ()
             }
-          }
+          },
+          none _ => ()
         }
       },
       _ => ()
@@ -355,13 +372,14 @@ fn infer_app_term(
   let rf = infer_term_res (ctx, state, expect_returns, fun_ptr, false, &none_t)?;
   let fun_term = rf.0;
 
-  if !(fun_term.typ.has_value ()) {
-    let ra = infer_term_res (ctx, state, expect_returns, arg_ptr, false, &none_t)?;
-    let out = IrTerm::new_app_term (ctx.mod_reg, fun_term, ra.0, term.typ, pos);
-    return infer_ok (out, *ctx);
-  }
-
-  let ftyp = fun_term.typ.get_value ();
+  let ftyp = match fun_term.typ {
+    some v => v,
+    none _ => {
+      let ra = infer_term_res (ctx, state, expect_returns, arg_ptr, false, &none_t)?;
+      let out = IrTerm::new_app_term (ctx.mod_reg, fun_term, ra.0, term.typ, pos);
+      return infer_ok (out, *ctx);
+    }
+  };
   match ftyp.data {
     fun_t f => {
       let arg_type = f.arg.get ();
@@ -407,11 +425,13 @@ fn infer_app_type(
   let none_t = Optional::none ();
   let rf = infer_term_res (ctx, state, expect_returns, fun_ptr, true, &none_t)?;
   let fun_term = rf.0;
-  if !(fun_term.typ.has_value ()) {
-    let out = IrTerm::new_app_type (ctx.mod_reg, fun_term, arg_type, term.typ, pos);
-    return infer_ok (out, *ctx);
-  }
-  let ftyp = fun_term.typ.get_value ();
+  let ftyp = match fun_term.typ {
+    some v => v,
+    none _ => {
+      let out = IrTerm::new_app_type (ctx.mod_reg, fun_term, arg_type, term.typ, pos);
+      return infer_ok (out, *ctx);
+    }
+  };
   match ftyp.data {
     forall_t fa => {
       let typ = IrType::substitute_var (fa.body.as_raw (), ctx.mod_reg, fa.param.var, &arg_type);
@@ -451,10 +471,12 @@ fn infer_block(
   let out_typ = term.typ;
   if n > 0 {
     let last_t = new_terms.get (n - 1);
-    if last_t.typ.has_value () {
-      let lt = last_t.typ.get_value ();
-      unify (&cur_ctx, state, evar, &lt);
-      out_typ <- Optional::some lt;
+    match last_t.typ {
+      some lt => {
+        unify (&cur_ctx, state, evar, &lt);
+        out_typ <- Optional::some lt;
+      },
+      none _ => ()
     }
   }
   let blk = IrTerm::new_block (new_terms, out_typ, pos);
@@ -490,23 +512,27 @@ fn infer_const(
   if !parent_is_app_type {
     let def_name = if lit.is_int () { "i64" } else { "f64" };
     let def_s = String::from_view (ctx.mod_reg, def_name);
-    if expect_type.has_value () || ctx.contains_const (&def_s) {
+    let has_expect_or_def = match *expect_type {
+      some _ => true,
+      none _ => ctx.contains_const (&def_s)
+    };
+    if has_expect_or_def {
       let def_t = IrType::new_name def_s;
-      let target_t = if expect_type.has_value () {
-        let et = expect_type.get_value ();
-        if ctx.contains_const (&def_s) {
-          match et.data {
-            exist_var_t eid => {
-              let dm = state.defaults;
-              dm.insert (eid, def_t);
-              ()
-            },
-            _ => ()
+      let target_t = match *expect_type {
+        some et => {
+          if ctx.contains_const (&def_s) {
+            match et.data {
+              exist_var_t eid => {
+                let dm = state.defaults;
+                dm.insert (eid, def_t);
+                ()
+              },
+              _ => ()
+            }
           }
-        }
-        et
-      } else {
-        state.new_evar_with_default def_t
+          et
+        },
+        none _ => state.new_evar_with_default def_t
       };
       let wrapped = IrTerm::new_app_type (ctx.mod_reg, *term, target_t, none_t, pos);
       let opt_t = Optional::some target_t;
@@ -597,15 +623,17 @@ fn infer_lambda(
 
   let has_fun_expect = false;
   let expect_body = state.new_evar ();
-  if expect_type.has_value () {
-    let et = expect_type.get_value ();
-    match et.data {
-      fun_t ft => {
-        expect_body <- ft.ret.get ();
-        has_fun_expect <- true;
-      },
-      _ => ()
-    }
+  match *expect_type {
+    some et => {
+      match et.data {
+        fun_t ft => {
+          expect_body <- ft.ret.get ();
+          has_fun_expect <- true;
+        },
+        _ => ()
+      }
+    },
+    none _ => ()
   }
 
   expect_returns.push expect_body;
@@ -615,10 +643,14 @@ fn infer_lambda(
   let body_pair = rb?;
 
   let body_term = body_pair.0;
-  if !has_fun_expect && body_term.typ.has_value () {
-    let bt = body_term.typ.get_value ();
-    unify (&fn_ctx, state, &expect_body, &bt);
-    ()
+  if !has_fun_expect {
+    match body_term.typ {
+      some bt => {
+        unify (&fn_ctx, state, &expect_body, &bt);
+        ()
+      },
+      none _ => ()
+    }
   }
   let typ = IrType::new_fun (ctx.mod_reg, arg.typ, expect_body);
   unify (ctx, state, evar, &typ);
@@ -637,34 +669,38 @@ fn infer_let(
   pos: Pos 'm
 ) -> Result (IrTerm 'm, Context 'm 'r) (String 'r) {
   let none_t = Optional::none ();
-  if !(var_type_opt.has_value ()) {
-    let rv = infer_term_res (ctx, state, expect_returns, val_ptr, false, &none_t)?;
-    let val_term = rv.0;
-    if !(val_term.typ.has_value ()) {
-      let err = StringBuilder::mk ctx.reg;
-      err.append "failed to infer type for let variable ";
-      err.append var_name;
-      err.append "; please add a type annotation";
-      return infer_err (err.freeze ());
+  let var_type = match var_type_opt {
+    some v => v,
+    none _ => {
+      let rv = infer_term_res (ctx, state, expect_returns, val_ptr, false, &none_t)?;
+      let val_term = rv.0;
+      let raw_vt = match val_term.typ {
+        some v => v,
+        none _ => {
+          let err = StringBuilder::mk ctx.reg;
+          err.append "failed to infer type for let variable ";
+          err.append var_name;
+          err.append "; please add a type annotation";
+          return infer_err (err.freeze ());
+        }
+      };
+      let var_type = predicate_type (ctx, &raw_vt);
+      let next_ctx = if var_name == "_" {
+        *ctx
+      } else {
+        ctx.add_bind_unchecked (Binding::new_term_def (var_name, var_type))
+      };
+      unify (&next_ctx, state, evar, &var_type);
+      let out = IrTerm::new_let (ctx.mod_reg, 
+        var_name,
+        Optional::some var_type,
+        val_term,
+        Optional::some var_type,
+        pos
+      );
+      return infer_ok (out, next_ctx);
     }
-    let raw_vt = val_term.typ.get_value ();
-    let var_type = predicate_type (ctx, &raw_vt);
-    let next_ctx = if var_name == "_" {
-      *ctx
-    } else {
-      ctx.add_bind_unchecked (Binding::new_term_def (var_name, var_type))
-    };
-    unify (&next_ctx, state, evar, &var_type);
-    let out = IrTerm::new_let (ctx.mod_reg, 
-      var_name,
-      Optional::some var_type,
-      val_term,
-      Optional::some var_type,
-      pos
-    );
-    return infer_ok (out, next_ctx);
-  }
-  let var_type = var_type_opt.get_value ();
+  };
   let next_ctx = if var_name == "_" {
     *ctx
   } else {
@@ -697,11 +733,13 @@ fn infer_match(
   let none_t = Optional::none ();
   let rt = infer_term_res (ctx, state, expect_returns, scr_ptr, false, &none_t)?;
   let scr_term = rt.0;
-  if !(scr_term.typ.has_value ()) {
-    let out = IrTerm::new_match (ctx.mod_reg, scr_term, arms, term.typ, pos);
-    return infer_ok (out, *ctx);
-  }
-  let scr_t = scr_term.typ.get_value ();
+  let scr_t = match scr_term.typ {
+    some v => v,
+    none _ => {
+      let out = IrTerm::new_match (ctx.mod_reg, scr_term, arms, term.typ, pos);
+      return infer_ok (out, *ctx);
+    }
+  };
   let obj_type = reduce_and_predicate_type (ctx, &scr_t);
   match obj_type.data {
     variant_t tags => {
@@ -756,11 +794,17 @@ fn infer_match(
           arm_ctx <- arm_ctx.add_bind_unchecked (Binding::new_term_def (arm.arg, tag_type));
         }
 
-        let expect_arm = if match_type.has_value () { match_type } else { *expect_type };
+        let expect_arm = match match_type { some _ => match_type, none _ => *expect_type };
         let rb = infer_term_res (&arm_ctx, state, expect_returns, arm.body.as_raw (), false, &expect_arm)?;
         let bterm = rb.0;
-        if !(match_type.has_value ()) && bterm.typ.has_value () {
-          match_type <- bterm.typ;
+        match match_type {
+          none _ => {
+            match bterm.typ {
+              some _ => { match_type <- bterm.typ; },
+              none _ => ()
+            }
+          },
+          some _ => ()
         }
         new_arms.push (struct {
           tag = arm.tag,
@@ -788,10 +832,12 @@ fn infer_match(
       }
 
       let out_typ = term.typ;
-      if match_type.has_value () {
-        let mt = match_type.get_value ();
-        unify (ctx, state, evar, &mt);
-        out_typ <- match_type;
+      match match_type {
+        some mt => {
+          unify (ctx, state, evar, &mt);
+          out_typ <- match_type;
+        },
+        none _ => ()
       }
       let out = IrTerm::new_match (ctx.mod_reg, scr_term, new_arms, out_typ, pos);
       infer_ok (out, *ctx)
@@ -819,15 +865,17 @@ fn infer_return(
   let opt_rt = Optional::some ret_type;
   let re = infer_term_res (ctx, state, expect_returns, expr_ptr, false, &opt_rt)?;
   let expr_term = re.0;
-  if expr_term.typ.has_value () {
-    let et = expr_term.typ.get_value ();
-    match subtype_res (ctx, &et, &ret_type) {
-      ok _ => (),
-      err _ => {
-        unify (ctx, state, &ret_type, &et)?;
-        ()
+  match expr_term.typ {
+    some et => {
+      match subtype_res (ctx, &et, &ret_type) {
+        ok _ => (),
+        err _ => {
+          unify (ctx, state, &ret_type, &et)?;
+          ()
+        }
       }
-    }
+    },
+    none _ => ()
   }
   let out = IrTerm::new_return (ctx.mod_reg, expr_term, Optional::some (*evar), pos);
   infer_ok (out, *ctx)
@@ -859,10 +907,12 @@ fn infer_region(
   reg_ctx <- reg_ctx.add_bind_unchecked (Binding::new_term_def (name, handle_ty));
   let rb = infer_term_res (&reg_ctx, state, expect_returns, body_ptr, false, expect_type)?;
   let out_typ = rb.0.typ;
-  if out_typ.has_value () {
-    let bt = out_typ.get_value ();
-    unify (ctx, state, evar, &bt);
-    ()
+  match out_typ {
+    some bt => {
+      unify (ctx, state, evar, &bt);
+      ()
+    },
+    none _ => ()
   }
   let out = IrTerm::new_region (ctx.mod_reg, name, parent, rb.0, out_typ, pos);
   infer_ok (out, *ctx)
@@ -895,10 +945,12 @@ fn infer_try(
 
   let re = infer_term_res (ctx, state, expect_returns, expr_ptr, false, &none_t)?;
   let expr_term = re.0;
-  if !(expr_term.typ.has_value ()) {
-    return infer_err "'?' operator operand has no type";
-  }
-  let expr_typ = expr_term.typ.get_value ();
+  let expr_typ = match expr_term.typ {
+    some v => v,
+    none _ => {
+      return infer_err "'?' operator operand has no type";
+    }
+  };
   let expr_solved = state.solve_type (&expr_typ);
   let expr_base = expr_solved.base_name ();
   let expr_args = expr_solved.app_args ctx.mod_reg;
@@ -972,15 +1024,17 @@ fn infer_struct(
 ) -> Result (IrTerm 'm, Context 'm 'r) (String 'r) {
   let none_t = Optional::none ();
   let struct_type = none_t;
-  if expect_type.has_value () {
-    let et = expect_type.get_value ();
-    let red = reduce_and_predicate_type (ctx, &et);
-    match red.data {
-      struct_t _ => {
-        struct_type <- Optional::some red;
-      },
-      _ => ()
-    }
+  match *expect_type {
+    some et => {
+      let red = reduce_and_predicate_type (ctx, &et);
+      match red.data {
+        struct_t _ => {
+          struct_type <- Optional::some red;
+        },
+        _ => ()
+      }
+    },
+    none _ => ()
   }
   let new_vals = Vec::mk ctx.mod_reg;
   let result_fields = Vec::mk ctx.mod_reg;
@@ -989,26 +1043,27 @@ fn infer_struct(
   for i < n {
     let lv = values.get i;
     let field_expect = none_t;
-    if struct_type.has_value () {
-      let st = struct_type.get_value ();
-      match st.data {
-        struct_t sfields => {
-          field_expect <- ir_find_named_type_by_label (&sfields, &(lv.label));
-        },
-        _ => ()
-      }
+    match struct_type {
+      some st => {
+        match st.data {
+          struct_t sfields => {
+            field_expect <- ir_find_named_type_by_label (&sfields, &(lv.label));
+          },
+          _ => ()
+        }
+      },
+      none _ => ()
     }
     let rv = infer_term_res (ctx, state, expect_returns, lv.value.as_raw (), false, &field_expect)?;
     let vt = rv.0;
     new_vals.push (struct { label = lv.label, value = ctx.mod_reg.alloc vt });
-    let ftyp = if vt.typ.has_value () { vt.typ.get_value () } else { IrType::new_unit () };
+    let ftyp = match vt.typ { some v => v, none _ => IrType::new_unit () };
     result_fields.push (struct { id = lv.label, typ = ctx.mod_reg.alloc ftyp });
     i <- i + 1;
   }
-  let final_t = if struct_type.has_value () {
-    struct_type.get_value ()
-  } else {
-    IrType::new_struct result_fields
+  let final_t = match struct_type {
+    some st => st,
+    none _ => IrType::new_struct result_fields
   };
   unify (ctx, state, evar, &final_t);
   let out = IrTerm::new_struct (new_vals, Optional::some final_t, pos);
@@ -1027,16 +1082,18 @@ fn infer_tuple(
   let none_t = Optional::none ();
   let tuple_type = none_t;
   let tuple_elems = Vec::empty ();
-  if expect_type.has_value () {
-    let et = expect_type.get_value ();
-    let red = reduce_and_predicate_type (ctx, &et);
-    match red.data {
-      tuple_t te => {
-        tuple_type <- Optional::some red;
-        tuple_elems <- te;
-      },
-      _ => ()
-    }
+  match *expect_type {
+    some et => {
+      let red = reduce_and_predicate_type (ctx, &et);
+      match red.data {
+        tuple_t te => {
+          tuple_type <- Optional::some red;
+          tuple_elems <- te;
+        },
+        _ => ()
+      }
+    },
+    none _ => ()
   }
   let new_elems = Vec::mk ctx.mod_reg;
   let result_elems = Vec::mk ctx.mod_reg;
@@ -1045,15 +1102,14 @@ fn infer_tuple(
   let i = 0;
   for i < n {
     let e = elems.get i;
-    let elem_expect = if tuple_type.has_value () && i < tn {
-      Optional::some (tuple_elems.get i)
-    } else {
-      none_t
+    let elem_expect = match tuple_type {
+      some _ => if i < tn { Optional::some (tuple_elems.get i) } else { none_t },
+      none _ => none_t
     };
     let re = infer_term_res (ctx, state, expect_returns, &e, false, &elem_expect)?;
     let et = re.0;
     new_elems.push et;
-    let etyp = if et.typ.has_value () { et.typ.get_value () } else { IrType::new_unit () };
+    let etyp = match et.typ { some v => v, none _ => IrType::new_unit () };
     result_elems.push etyp;
     i <- i + 1;
   }
@@ -1084,10 +1140,13 @@ fn infer_type_abs(
   let rb = infer_term_res (&abs_ctx, state, expect_returns, body_ptr, false, &none_t)?;
   let bterm = rb.0;
   let out_typ = term.typ;
-  if bterm.typ.has_value () {
-    let ft = IrType::new_forall (ctx.mod_reg, param, bterm.typ.get_value ());
-    unify (ctx, state, evar, &ft);
-    out_typ <- Optional::some ft;
+  match bterm.typ {
+    some bt => {
+      let ft = IrType::new_forall (ctx.mod_reg, param, bt);
+      unify (ctx, state, evar, &ft);
+      out_typ <- Optional::some ft;
+    },
+    none _ => ()
   }
   let out = IrTerm::new_type_abs (ctx.mod_reg, param, bterm, out_typ, pos);
   infer_ok (out, *ctx)
@@ -1101,12 +1160,14 @@ fn infer_var(
   term: &IrTerm 'm
 ) -> Result (IrTerm 'm, Context 'm 'r) (String 'r) {
   let opt_t = ctx.lookup_term id;
-  if opt_t.has_value () {
-    let vt = opt_t.get_value ();
-    unify (ctx, state, evar, &vt);
-    let out = *term;
-    out.typ <- opt_t;
-    return infer_ok (out, *ctx);
+  match opt_t {
+    some vt => {
+      unify (ctx, state, evar, &vt);
+      let out = *term;
+      out.typ <- opt_t;
+      return infer_ok (out, *ctx);
+    },
+    none _ => ()
   }
   let err = StringBuilder::mk ctx.reg;
   err.append "term variable \"";
@@ -1207,14 +1268,16 @@ pub fn infer_function(ctx: &Context 'm 'r, f: &IrFunction 'm) -> (Optional (Stri
       state.apply_defaults ();
       let solved_body = solve_term (&fn_ctx, &state, &(pair.0));
       let opt_unsolved = find_unsolved_let_evar (&solved_body);
-      if opt_unsolved.has_value () {
-        let vname = opt_unsolved.get_value ();
-        let err = StringBuilder::mk ctx.reg;
-        err.append "cannot infer type for let variable \"";
-        err.append vname;
-        err.append "\"; please add a type annotation";
-        let emsg = err.freeze ();
-        return (Optional::some emsg, *f, *ctx);
+      match opt_unsolved {
+        some vname => {
+          let err = StringBuilder::mk ctx.reg;
+          err.append "cannot infer type for let variable \"";
+          err.append vname;
+          err.append "\"; please add a type annotation";
+          let emsg = err.freeze ();
+          return (Optional::some emsg, *f, *ctx);
+        },
+        none _ => ()
       }
       let out_fn = *f;
       out_fn.body <- solved_body;

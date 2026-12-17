@@ -43,10 +43,10 @@ fn print_types_bind ['m: Region](p: &CppPrinter 'm, types: &Vec 'm (IrType 'm)) 
 }
 
 fn callee_expects_single_param ['m: Region](id: &IrTerm 'm) -> bool {
-  if !(id.typ.has_value ()) {
-    return false;
-  }
-  let t = id.typ.get_value ();
+  let t = match id.typ {
+    some ty => ty,
+    none _ => return false
+  };
   let body = t.forall_body ();
   match body.data {
     fun_t fn_t => {
@@ -103,10 +103,10 @@ fn is_type_abs_term ['m: Region](t: &IrTerm 'm) -> bool {
 fn filter_non_region_type_args ['m: Region](mod_reg: RegionHandle 'm, fun_term: &IrTerm 'm, types: &Vec 'm (IrType 'm)) -> Vec 'm (IrType 'm) {
   let out = Vec::mk mod_reg;
   let n = types.size ();
-  if !(fun_term.typ.has_value ()) {
-    return *types;
-  }
-  let cur = fun_term.typ.get_value ();
+  let cur = match fun_term.typ {
+    some ty => ty,
+    none _ => return *types
+  };
   let i = 0;
   for i < n {
     let is_reg = match cur.data {
@@ -259,60 +259,63 @@ fn print_app_term_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
       if sep_pos >= 0 {
         let trait_name = vv.substr (0, sep_pos);
         let method_name = vv.substr (sep_pos + 2, vv.size () - (sep_pos + 2));
-        let opt_td = p.find_trait_decl trait_name;
-        if opt_td.has_value () {
-          p.write "::";
-          let tc = trait_cpp_name (p.mod_reg, trait_name);
-          p.write tc;
-          p.write "<";
-          print_types_bind (p, &types);
-          p.write ">::";
-          p.write method_name;
-          p.write "(";
-          print_arg_terms_for_callee (p, &id, &arg);
-          p.write ")";
-          return ();
+        match p.find_trait_decl trait_name {
+          some _ => {
+            p.write "::";
+            let tc = trait_cpp_name (p.mod_reg, trait_name);
+            p.write tc;
+            p.write "<";
+            print_types_bind (p, &types);
+            p.write ">::";
+            p.write method_name;
+            p.write "(";
+            print_arg_terms_for_callee (p, &id, &arg);
+            p.write ")";
+            return ();
+          },
+          none _ => ()
         }
 
-        let opt_d = p.find_decl trait_name;
-        if opt_d.has_value () {
-          let d = opt_d.get_value ();
-          if is_type_decl (&d) {
-            let arity = decl_arity (&d);
-            let tn = types.size ();
-            if tn >= arity {
-              let type_args = Vec::mk p.mod_reg;
-              let method_args = Vec::mk p.mod_reg;
-              let ti = 0;
-              for ti < arity {
-                type_args.push (types.get ti);
-                ti <- ti + 1;
+        match p.find_decl trait_name {
+          some d => {
+            if is_type_decl (&d) {
+              let arity = decl_arity (&d);
+              let tn = types.size ();
+              if tn >= arity {
+                let type_args = Vec::mk p.mod_reg;
+                let method_args = Vec::mk p.mod_reg;
+                let ti = 0;
+                for ti < arity {
+                  type_args.push (types.get ti);
+                  ti <- ti + 1;
+                }
+                for ti < tn {
+                  method_args.push (types.get ti);
+                  ti <- ti + 1;
+                }
+                let mapped_type = inherent_cpp_name (p.mod_reg, trait_name);
+                p.write "::";
+                p.write mapped_type;
+                if arity > 0 {
+                  p.write "<";
+                  print_types_bind (p, &type_args);
+                  p.write ">";
+                }
+                p.write "::";
+                p.write method_name;
+                if method_args.size () > 0 {
+                  p.write "<";
+                  print_types_bind (p, &method_args);
+                  p.write ">";
+                }
+                p.write "(";
+                print_arg_terms_for_callee (p, &id, &arg);
+                p.write ")";
+                return ();
               }
-              for ti < tn {
-                method_args.push (types.get ti);
-                ti <- ti + 1;
-              }
-              let mapped_type = inherent_cpp_name (p.mod_reg, trait_name);
-              p.write "::";
-              p.write mapped_type;
-              if arity > 0 {
-                p.write "<";
-                print_types_bind (p, &type_args);
-                p.write ">";
-              }
-              p.write "::";
-              p.write method_name;
-              if method_args.size () > 0 {
-                p.write "<";
-                print_types_bind (p, &method_args);
-                p.write ">";
-              }
-              p.write "(";
-              print_arg_terms_for_callee (p, &id, &arg);
-              p.write ")";
-              return ();
             }
-          }
+          },
+          none _ => ()
         }
       }
     },
@@ -361,10 +364,12 @@ fn print_let_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
       let old_pos = p.position;
       p.auto_type <- auto_flag;
       p.position <- variant { Position bind_position = () };
-      if c.var_type.has_value () {
-        let vt = c.var_type.get_value ();
-        print_type (p, &vt);
-        p.write " ";
+      match c.var_type {
+        some vt => {
+          print_type (p, &vt);
+          p.write " ";
+        },
+        none _ => ()
       }
       p.write c.var;
       p.auto_type <- old_auto;
@@ -461,7 +466,10 @@ fn print_match_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
           if needs_break { p.write "break;\n"; }
           p.write "}\n";
         } else {
-          let idx = if arm.index.has_value () { arm.index.get_value () } else { 0 };
+          let idx = match arm.index {
+            some i => i,
+            none _ => 0
+          };
           p.write "case ";
           p.out.append_i64 idx;
           p.write ": {\n";
@@ -513,13 +521,14 @@ fn find_field_name ['m: Region](fields: &Vec 'm (NamedType 'm (IrType 'm)), labe
     i <- i + 1;
   }
   if found.empty () {
-    let opt_idx = parse_i64 (*label);
-    if opt_idx.has_value () {
-      let idx = opt_idx.get_value ();
-      if idx >= 0 && idx < n {
-        let f = fields.get idx;
-        found <- f.id;
-      }
+    match parse_i64 (*label) {
+      some idx => {
+        if idx >= 0 && idx < n {
+          let f = fields.get idx;
+          found <- f.id;
+        }
+      },
+      none _ => ()
     }
   }
   found
@@ -542,12 +551,12 @@ fn find_tag_index ['m: Region](tags: &Vec 'm (NamedType 'm (IrType 'm)), label: 
 fn print_projection_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
   match term.data {
     projection c => {
-      let obj_type = if c.reduced_type.has_value () {
-        c.reduced_type.get_value ()
-      } else if term.typ.has_value () {
-        term.typ.get_value ()
-      } else {
-        IrType::new_name ""
+      let obj_type = match c.reduced_type {
+        some rt => rt,
+        none _ => match term.typ {
+          some tt => tt,
+          none _ => IrType::new_name ""
+        }
       };
       match obj_type.data {
         mu_t m => {
@@ -567,17 +576,18 @@ fn print_projection_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> ()
           }
         },
         tuple_t elems => {
-          let opt_idx = parse_i64 c.label;
-          if opt_idx.has_value () {
-            let idx = opt_idx.get_value ();
-            if idx >= 0 && idx < elems.size () {
-              p.write "std::get<";
-              p.out.append_i64 idx;
-              p.write ">(";
-              print_term (p, c.term.as_raw ());
-              p.write ")";
-              return ();
-            }
+          match parse_i64 c.label {
+            some idx => {
+              if idx >= 0 && idx < elems.size () {
+                p.write "std::get<";
+                p.out.append_i64 idx;
+                p.write ">(";
+                print_term (p, c.term.as_raw ());
+                p.write ")";
+                return ();
+              }
+            },
+            none _ => ()
           }
         },
         variant_t tags => {
@@ -747,67 +757,75 @@ fn print_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
       let was_last = emit_last_term_prefix p;
       print_type (p, &(inj.variant_type));
       p.write "(";
-      if inj.tag_index.has_value () {
-        p.write "std::in_place_index<";
-        p.out.append_i64 (inj.tag_index.get_value ());
-        p.write ">, ";
+      match inj.tag_index {
+        some idx => {
+          p.write "std::in_place_index<";
+          p.out.append_i64 idx;
+          p.write ">, ";
+        },
+        none _ => ()
       }
       let val_term = inj.value.as_raw ();
       match val_term.data {
         struct_t _ => {
           let tag_type: IrType 'm = IrType::new_name "";
           let found_tag_type = false;
-          if inj.tag_index.has_value () {
-            let vname = inj.variant_type.base_name ();
-            if vname != "" {
-              let opt_vd = p.find_decl vname;
-              if opt_vd.has_value () {
-                let vd = opt_vd.get_value ();
-                match vd.data {
-                  alias_decl ad => {
-                    let vparams = ad.typ.lambda_vars p.mod_reg;
-                    let vbody = ad.typ.lambda_body ();
-                    match vbody.data {
-                      mu_t m => {
-                        vbody <- m.body.get ();
-                      },
-                      _ => ()
-                    }
-                    match vbody.data {
-                      variant_t tags => {
-                        let idx = inj.tag_index.get_value ();
-                        if idx >= 0 && idx < tags.size () {
-                          let tag = tags.get idx;
-                          tag_type <- tag.typ.get ();
-                          let vargs = inj.variant_type.app_args p.mod_reg;
-                          let pn = vparams.size ();
-                          let an = vargs.size ();
-                          let pi = 0;
-                          for pi < pn && pi < an {
-                            let vp = vparams.get pi;
-                            let va = vargs.get pi;
-                            tag_type <- tag_type.substitute_var (p.mod_reg, vp, &va);
-                            pi <- pi + 1;
-                          }
-                          found_tag_type <- true;
+          match inj.tag_index {
+            some idx => {
+              let vname = inj.variant_type.base_name ();
+              if vname != "" {
+                match p.find_decl vname {
+                  some vd => {
+                    match vd.data {
+                      alias_decl ad => {
+                        let vparams = ad.typ.lambda_vars p.mod_reg;
+                        let vbody = ad.typ.lambda_body ();
+                        match vbody.data {
+                          mu_t m => {
+                            vbody <- m.body.get ();
+                          },
+                          _ => ()
                         }
-                        ()
+                        match vbody.data {
+                          variant_t tags => {
+                            if idx >= 0 && idx < tags.size () {
+                              let tag = tags.get idx;
+                              tag_type <- tag.typ.get ();
+                              let vargs = inj.variant_type.app_args p.mod_reg;
+                              let pn = vparams.size ();
+                              let an = vargs.size ();
+                              let pi = 0;
+                              for pi < pn && pi < an {
+                                let vp = vparams.get pi;
+                                let va = vargs.get pi;
+                                tag_type <- tag_type.substitute_var (p.mod_reg, vp, &va);
+                                pi <- pi + 1;
+                              }
+                              found_tag_type <- true;
+                            }
+                            ()
+                          },
+                          _ => ()
+                        }
                       },
                       _ => ()
                     }
                   },
-                  _ => ()
+                  none _ => ()
                 }
               }
-            }
+            },
+            none _ => ()
           }
           let old_pos = p.position;
           p.position <- variant { Position bind_position = () };
           if found_tag_type {
             print_type (p, &tag_type);
-          } else if val_term.typ.has_value () {
-            let vt = val_term.typ.get_value ();
-            print_type (p, &vt);
+          } else {
+            match val_term.typ {
+              some vt => print_type (p, &vt),
+              none _ => ()
+            }
           }
           p.position <- old_pos;
         },

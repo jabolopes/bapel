@@ -108,8 +108,7 @@ fn named_ids_equal ['m: Region](a: &Vec 'm (NamedType 'm (IrType 'm)), b: &Vec '
 pub fn match_mu_shape_in_list ['m: Region](list: &Vec 'm (IrDecl 'm), tbody: &IrType 'm) -> Optional (IrDecl 'm) {
   let n = list.size ();
   let i = 0;
-  let found = Optional::none ();
-  for i < n && !(found.has_value ()) {
+  for i < n {
     let d = list.get i;
     match d.data {
       alias_decl ad => {
@@ -122,7 +121,7 @@ pub fn match_mu_shape_in_list ['m: Region](list: &Vec 'm (IrDecl 'm), tbody: &Ir
                 match dbody.data {
                   struct_t dfields => {
                     if named_ids_equal (&tfields, &dfields) {
-                      found <- Optional::some d;
+                      return Optional::some d;
                     }
                     ()
                   },
@@ -133,7 +132,7 @@ pub fn match_mu_shape_in_list ['m: Region](list: &Vec 'm (IrDecl 'm), tbody: &Ir
                 match dbody.data {
                   variant_t dtags => {
                     if named_ids_equal (&ttags, &dtags) {
-                      found <- Optional::some d;
+                      return Optional::some d;
                     }
                     ()
                   },
@@ -150,19 +149,18 @@ pub fn match_mu_shape_in_list ['m: Region](list: &Vec 'm (IrDecl 'm), tbody: &Ir
     }
     i <- i + 1;
   }
-  found
+  Optional::none ()
 }
 
 pub fn find_trait_decl_in_list ['m: Region, 's: Region](list: &Vec 'm (IrDecl 'm), id: String 's) -> Optional (IrDecl 'm) {
   let n = list.size ();
   let i = 0;
-  let found = Optional::none ();
-  for i < n && !(found.has_value ()) {
+  for i < n {
     let d = list.get i;
     match d.data {
       trait_decl td => {
         if String::eq (td.id, id) {
-          found <- Optional::some d;
+          return Optional::some d;
         }
         ()
       },
@@ -170,7 +168,7 @@ pub fn find_trait_decl_in_list ['m: Region, 's: Region](list: &Vec 'm (IrDecl 'm
     }
     i <- i + 1;
   }
-  found
+  Optional::none ()
 }
 
 impl ['m: Region] CppPrinter 'm {
@@ -206,13 +204,13 @@ impl ['m: Region] CppPrinter 'm {
 
   fn find_decl ['s: Region](self: &Self, id: String 's) -> Optional (IrDecl 'm) {
     let m = self.mod;
-    let r1 = find_decl_in_list (self.mod_reg, &(m.decls), id);
-    if r1.has_value () {
-      return r1;
+    match find_decl_in_list (self.mod_reg, &(m.decls), id) {
+      some d => return Optional::some d,
+      none _ => ()
     }
-    let r2 = find_decl_in_list (self.mod_reg, &(m.import_decls), id);
-    if r2.has_value () {
-      return r2;
+    match find_decl_in_list (self.mod_reg, &(m.import_decls), id) {
+      some d => return Optional::some d,
+      none _ => ()
     }
     find_decl_in_list (self.mod_reg, &(m.ffi_decls), id)
   }
@@ -321,20 +319,30 @@ impl ['m: Region] CppPrinter 'm {
   fn find_decl_for_type(self: &Self, typ: &IrType 'm) -> Optional (IrDecl 'm) {
     let m = self.mod;
     let target_hash = CppPrinter::canonical_hash_type (self, typ);
-    let r1 = CppPrinter::find_decl_for_hash_in_list (self, &(m.decls), target_hash);
-    if r1.has_value () { return r1; }
-    let r2 = CppPrinter::find_decl_for_hash_in_list (self, &(m.import_decls), target_hash);
-    if r2.has_value () { return r2; }
-    let r3 = CppPrinter::find_decl_for_hash_in_list (self, &(m.ffi_decls), target_hash);
-    if r3.has_value () { return r3; }
+    match CppPrinter::find_decl_for_hash_in_list (self, &(m.decls), target_hash) {
+      some d => return Optional::some d,
+      none _ => ()
+    }
+    match CppPrinter::find_decl_for_hash_in_list (self, &(m.import_decls), target_hash) {
+      some d => return Optional::some d,
+      none _ => ()
+    }
+    match CppPrinter::find_decl_for_hash_in_list (self, &(m.ffi_decls), target_hash) {
+      some d => return Optional::some d,
+      none _ => ()
+    }
 
     match typ.data {
       mu_t tm => {
         let tbody = tm.body.as_raw ();
-        let m1 = match_mu_shape_in_list (&(m.decls), tbody);
-        if m1.has_value () { return m1; }
-        let m2 = match_mu_shape_in_list (&(m.import_decls), tbody);
-        if m2.has_value () { return m2; }
+        match match_mu_shape_in_list (&(m.decls), tbody) {
+          some d => return Optional::some d,
+          none _ => ()
+        }
+        match match_mu_shape_in_list (&(m.import_decls), tbody) {
+          some d => return Optional::some d,
+          none _ => ()
+        }
         match_mu_shape_in_list (&(m.ffi_decls), tbody)
       },
       _ => Optional::none ()
@@ -344,11 +352,15 @@ impl ['m: Region] CppPrinter 'm {
   fn find_trait_decl ['s: Region](self: &Self, id: String 's) -> Optional (IrDecl 'm) {
     let m = self.mod;
     let decls = m.decls;
-    let r1 = find_trait_decl_in_list (&decls, id);
-    if r1.has_value () { return r1; }
+    match find_trait_decl_in_list (&decls, id) {
+      some d => return Optional::some d,
+      none _ => ()
+    }
     let import_decls = m.import_decls;
-    let r2 = find_trait_decl_in_list (&import_decls, id);
-    if r2.has_value () { return r2; }
+    match find_trait_decl_in_list (&import_decls, id) {
+      some d => return Optional::some d,
+      none _ => ()
+    }
     let ffi_decls = m.ffi_decls;
     find_trait_decl_in_list (&ffi_decls, id)
   }
@@ -375,17 +387,19 @@ impl ['m: Region] CppPrinter 'm {
       let type_pfx = id.substr (0, last_pos);
       let method_name = id.substr (last_pos + 2, id.size () - (last_pos + 2));
       let opt_d = CppPrinter::find_decl (self, type_pfx);
-      if opt_d.has_value () {
-        let d = opt_d.get_value ();
-        if is_type_decl (&d) {
-          let res = StringBuilder::mk self.mod_reg;
-          res.append "::";
-          let inh = inherent_cpp_name (self.mod_reg, type_pfx);
-          res.append inh;
-          res.append "::";
-          res.append method_name;
-          return res.freeze ();
-        }
+      match opt_d {
+        some d => {
+          if is_type_decl (&d) {
+            let res = StringBuilder::mk self.mod_reg;
+            res.append "::";
+            let inh = inherent_cpp_name (self.mod_reg, type_pfx);
+            res.append inh;
+            res.append "::";
+            res.append method_name;
+            return res.freeze ();
+          }
+        },
+        none _ => ()
       }
       let res = StringBuilder::mk self.mod_reg;
       res.append "::";

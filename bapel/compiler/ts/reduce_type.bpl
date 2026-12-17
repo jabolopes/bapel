@@ -21,12 +21,10 @@ pub fn reduce_whnf(ctx: &Context 'm 'r, typ: &IrType 'm) -> IrType 'm {
       }
     },
     name_t name => {
-      let opt_a = ctx.lookup_alias (&name);
-      if opt_a.has_value () {
-        let ad = opt_a.get_value ();
-        return reduce_whnf (ctx, &(ad.typ));
+      match ctx.lookup_alias (&name) {
+        some ad => reduce_whnf (ctx, &(ad.typ)),
+        none _ => *typ
       }
-      *typ
     },
     _ => *typ
   }

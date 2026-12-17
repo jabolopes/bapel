@@ -100,28 +100,29 @@ fn gen_name_type(
   name_sb.append hash;
   let name = name_sb.freeze ();
 
-  let existing = anonymous_types.get (&hash);
-  if existing.has_value () {
-    let cur = existing.get_value ();
-    if export_flag && !cur.alias_decl.export_flag {
-      let updated_decl = struct {
-        data = cur.alias_decl.data,
-        export_flag = true,
-        pos = cur.alias_decl.pos
-      };
+  match anonymous_types.get (&hash) {
+    some cur => {
+      if export_flag && !cur.alias_decl.export_flag {
+        let updated_decl = struct {
+          data = cur.alias_decl.data,
+          export_flag = true,
+          pos = cur.alias_decl.pos
+        };
+        anonymous_types.insert (hash, struct {
+          name_type = cur.name_type,
+          alias_decl = updated_decl
+        });
+        ()
+      }
+    },
+    none _ => {
+      let new_decl = IrDecl::new_alias (name, decl_kind, decl_type, export_flag);
       anonymous_types.insert (hash, struct {
-        name_type = cur.name_type,
-        alias_decl = updated_decl
+        name_type = IrType::new_name name,
+        alias_decl = new_decl
       });
       ()
     }
-  } else {
-    let new_decl = IrDecl::new_alias (name, decl_kind, decl_type, export_flag);
-    anonymous_types.insert (hash, struct {
-      name_type = IrType::new_name name,
-      alias_decl = new_decl
-    });
-    ()
   }
 
   let ref_t = IrType::new_name name;
@@ -238,10 +239,11 @@ fn record_anonymous_types(typ: &IrType 'm,
       let ki = 0;
       for ki < kn {
         let k = keys.get ki;
-        let opt_t = mu_subst.get (&k);
-        if opt_t.has_value () {
-          let target = opt_t.get_value ();
-          mapped <- mapped.substitute_var (mod_reg, k, &target);
+        match mu_subst.get (&k) {
+          some target => {
+            mapped <- mapped.substitute_var (mod_reg, k, &target);
+          },
+          none _ => ()
         }
         ki <- ki + 1;
       }
@@ -392,32 +394,33 @@ fn topo_sort_alias_decls(decls: &Vec 'm (IrDecl 'm)) -> Vec 'm (IrDecl 'm) {
         let ri = 0;
         for ri < rn {
           let ref_name = ref_names.get ri;
-          let opt_idx = nodes_by_name.get (&ref_name);
-          if opt_idx.has_value () {
-            let target_idx = opt_idx.get_value ();
-            if target_idx != j {
-              let skip = false;
-              if is_anonym {
-                let target_decl = decls.get target_idx;
-                match target_decl.data {
-                  alias_decl tad => {
-                    if tad.typ.is_mu_alias () {
-                      let target_refs = decl_refs.get target_idx;
-                      if target_refs.contains (&(ad.id)) {
-                        skip <- true;
+          match nodes_by_name.get (&ref_name) {
+            some target_idx => {
+              if target_idx != j {
+                let skip = false;
+                if is_anonym {
+                  let target_decl = decls.get target_idx;
+                  match target_decl.data {
+                    alias_decl tad => {
+                      if tad.typ.is_mu_alias () {
+                        let target_refs = decl_refs.get target_idx;
+                        if target_refs.contains (&(ad.id)) {
+                          skip <- true;
+                        }
                       }
-                    }
-                    ()
-                  },
-                  _ => ()
+                      ()
+                    },
+                    _ => ()
+                  }
+                }
+                if !skip {
+                  let target_adj = adj.get target_idx;
+                  target_adj.push j;
+                  in_degree.set (j, in_degree.get j + 1);
                 }
               }
-              if !skip {
-                let target_adj = adj.get target_idx;
-                target_adj.push j;
-                in_degree.set (j, in_degree.get j + 1);
-              }
-            }
+            },
+            none _ => ()
           }
           ri <- ri + 1;
         }
@@ -662,11 +665,12 @@ pub fn record_anonymous_types_from_module(mod_in: &IrTypedModule 'm) -> IrTypedM
   let aki = 0;
   for aki < akn {
     let k = anon_keys.get aki;
-    let opt_a = anonymous_types.get (&k);
-    if opt_a.has_value () {
-      let a = opt_a.get_value ();
-      new_decls.push a.alias_decl;
-      ()
+    match anonymous_types.get (&k) {
+      some a => {
+        new_decls.push a.alias_decl;
+        ()
+      },
+      none _ => ()
     }
     aki <- aki + 1;
   }

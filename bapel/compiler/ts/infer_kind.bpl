@@ -13,11 +13,15 @@ pub fn infer_kind(ctx: &Context 'm 'r, typ: &IrType 'm) -> (Optional (IrKind 'm)
   match typ.data {
     app_t a => {
       let f_res = infer_kind (ctx, a.fun.as_raw ());
-      if !(f_res.0.has_value ()) { return f_res; }
+      let fk = match f_res.0 {
+        some k => k,
+        none _ => return f_res
+      };
       let a_res = infer_kind (ctx, a.arg.as_raw ());
-      if !(a_res.0.has_value ()) { return a_res; }
-      let fk = f_res.0.get_value ();
-      let ak = a_res.0.get_value ();
+      let ak = match a_res.0 {
+        some k => k,
+        none _ => return a_res
+      };
       match fk {
         arrow_kind arr => {
           let lk: IrKind 'm = arr.left.get ();
@@ -45,8 +49,10 @@ pub fn infer_kind(ctx: &Context 'm 'r, typ: &IrType 'm) -> (Optional (IrKind 'm)
       let new_ctx = res.0;
       let body = res.2;
       let b_res = infer_kind (&new_ctx, &body);
-      if !(b_res.0.has_value ()) { return b_res; }
-      let bk = b_res.0.get_value ();
+      let bk = match b_res.0 {
+        some k => k,
+        none _ => return b_res
+      };
       if !(bk.is_type_kind ()) {
         let err = StringBuilder::mk ctx.reg;
         err.append "expected type ";
@@ -63,8 +69,10 @@ pub fn infer_kind(ctx: &Context 'm 'r, typ: &IrType 'm) -> (Optional (IrKind 'm)
       let new_ctx = res.0;
       let body = res.2;
       let b_res = infer_kind (&new_ctx, &body);
-      if !(b_res.0.has_value ()) { return b_res; }
-      let rk = b_res.0.get_value ();
+      let rk = match b_res.0 {
+        some k => k,
+        none _ => return b_res
+      };
       (Optional::some (IrKind::new_arrow (ctx.mod_reg, l.kind, rk)), empty_s)
     },
     mu_t m => {
@@ -76,8 +84,10 @@ pub fn infer_kind(ctx: &Context 'm 'r, typ: &IrType 'm) -> (Optional (IrKind 'm)
       let new_ctx = res.0;
       let body = res.2;
       let b_res = infer_kind (&new_ctx, &body);
-      if !(b_res.0.has_value ()) { return b_res; }
-      let bk = b_res.0.get_value ();
+      let bk = match b_res.0 {
+        some k => k,
+        none _ => return b_res
+      };
       if !(bk.is_type_kind ()) {
         let err = StringBuilder::mk ctx.reg;
         err.append "expected mu type body ";
@@ -89,15 +99,13 @@ pub fn infer_kind(ctx: &Context 'm 'r, typ: &IrType 'm) -> (Optional (IrKind 'm)
       (Optional::some bk, empty_s)
     },
     name_t name => {
-      let opt_a = ctx.lookup_alias (&name);
-      if opt_a.has_value () {
-        let ad = opt_a.get_value ();
-        return infer_kind (ctx, &(ad.typ));
+      match ctx.lookup_alias (&name) {
+        some ad => return infer_kind (ctx, &(ad.typ)),
+        none _ => ()
       }
-      let opt_c = ctx.lookup_const (&name);
-      if opt_c.has_value () {
-        let cd = opt_c.get_value ();
-        return (Optional::some cd.kind, empty_s);
+      match ctx.lookup_const (&name) {
+        some cd => return (Optional::some cd.kind, empty_s),
+        none _ => ()
       }
       let err = StringBuilder::mk ctx.reg;
       err.append "type \"";
@@ -109,10 +117,9 @@ pub fn infer_kind(ctx: &Context 'm 'r, typ: &IrType 'm) -> (Optional (IrKind 'm)
     tuple_t _ => (Optional::some (IrKind::new_type ()), empty_s),
     variant_t _ => (Optional::some (IrKind::new_type ()), empty_s),
     var_t v => {
-      let opt_tp = ctx.lookup_type_param (&v);
-      if opt_tp.has_value () {
-        let tp = opt_tp.get_value ();
-        return (Optional::some tp.kind, empty_s);
+      match ctx.lookup_type_param (&v) {
+        some tp => return (Optional::some tp.kind, empty_s),
+        none _ => ()
       }
       let err = StringBuilder::mk ctx.reg;
       err.append "type parameter \"";

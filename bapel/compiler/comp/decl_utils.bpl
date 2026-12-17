@@ -114,14 +114,15 @@ fn comp_topo_sort_alias_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec
         let ki = 0;
         for ki < kn {
           let nm = keys.get ki;
-          let opt = name_to_id.get (&nm);
-          if opt.has_value () {
-            let dep_idx = opt.get_value ();
-            if dep_idx != i2 {
-              let row = adj.get dep_idx;
-              row.push i2;
-              in_deg.set (i2, in_deg.get i2 + 1);
-            }
+          match name_to_id.get (&nm) {
+            some dep_idx => {
+              if dep_idx != i2 {
+                let row = adj.get dep_idx;
+                row.push i2;
+                in_deg.set (i2, in_deg.get i2 + 1);
+              }
+            },
+            none _ => ()
           }
           ki <- ki + 1;
         }

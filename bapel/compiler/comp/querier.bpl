@@ -117,8 +117,9 @@ fn prepare_file_decls ['m: Region](mod_reg: RegionHandle 'm, f: &IrFile 'm) -> (
   let cleaned_tis = clean_trait_impls (mod_reg, &(f.trait_impls));
   let synth_tis = comp_synthesize_variant_constructors (mod_reg, &decls, &cleaned_tis);
   let fin_res = comp_finalize_decls (mod_reg, &decls);
-  if fin_res.0.has_value () {
-    return (fin_res.0, *f);
+  match fin_res.0 {
+    some err => { return (Optional::some err, *f); },
+    none _ => ()
   }
   let out_f = *f;
   out_f.file_imports <- cleaned_imps;
@@ -195,32 +196,32 @@ pub fn comp_query_source_file ['m: Region, 's: Region](
   if filename.ends_with ".h" {
     let decls = Vec::mk mod_reg;
     let open_ok = region tmp : Global {
-      let opt_content = fs::read_file (tmp, filename);
-      if !(opt_content.has_value ()) {
-        false
-      } else {
-        let cs = opt_content.get_value ();
-        let clen = cs.size ();
-        let pos = 0;
-        for pos < clen {
-          let nl = cs.find ("\n", pos);
-          let line_end = if nl < 0 { clen } else { nl };
-          let line = cs.substr (pos, line_end - pos);
-          let idx = line.find ("@bpl:", 0);
-          if idx >= 0 {
-            let raw_v = line.substr (idx + 5, line.size () - (idx + 5));
-            let opt_decl = normalize_annotation_decl (tmp, raw_v);
-            if opt_decl.has_value () {
-              let ds = opt_decl.get_value ();
-              match parser_ffi::parse_decl (mod_reg, ds, "<stdin>") {
-                ok d => { decls.push d; () },
-                err _ => ()
+      match fs::read_file (tmp, filename) {
+        none _ => false,
+        some cs => {
+          let clen = cs.size ();
+          let pos = 0;
+          for pos < clen {
+            let nl = cs.find ("\n", pos);
+            let line_end = if nl < 0 { clen } else { nl };
+            let line = cs.substr (pos, line_end - pos);
+            let idx = line.find ("@bpl:", 0);
+            if idx >= 0 {
+              let raw_v = line.substr (idx + 5, line.size () - (idx + 5));
+              match normalize_annotation_decl (tmp, raw_v) {
+                some ds => {
+                  match parser_ffi::parse_decl (mod_reg, ds, "<stdin>") {
+                    ok d => { decls.push d; () },
+                    err _ => ()
+                  }
+                },
+                none _ => ()
               }
             }
+            pos <- if nl < 0 { clen } else { nl + 1 };
           }
-          pos <- if nl < 0 { clen } else { nl + 1 };
+          true
         }
-        true
       }
     };
     if !open_ok {
@@ -409,9 +410,9 @@ impl ['s: Region] CompQuerier 's {
 
   fn query_module ['m: Region](self: &Self, module_id: &ModuleID 'm) -> Result (CompSourceFileQuery 's) (String 's) {
     let key = String::from_view (self.reg, module_id.name);
-    let opt = self.cache.get (&key);
-    if opt.has_value () {
-      return Result::ok (opt.get_value ());
+    match self.cache.get (&key) {
+      some v => { return Result::ok v; },
+      none _ => ()
     }
 
     let base_fn = self.finder.base_source_filename (self.reg, module_id);

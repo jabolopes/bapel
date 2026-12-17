@@ -16,10 +16,9 @@ pub fn ts_match_type ['m: Region, 'r: Region](
   match pattern.data {
     var_t pv => {
       if vars.contains (&pv) {
-        let opt_s = subs.get (&pv);
-        if opt_s.has_value () {
-          let existing = opt_s.get_value ();
-          return existing.equals target;
+        match subs.get (&pv) {
+          some existing => return existing.equals target,
+          none _ => ()
         }
         subs.insert (pv, *target);
         return true;
@@ -253,14 +252,14 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
     if *name == "Static" || *name == "Global" {
       return true;
     }
-    let opt_p = self.lookup_region_parent name;
-    if opt_p.has_value () { return true; }
-    let opt_tp = self.lookup_type_param name;
-    if opt_tp.has_value () {
-      let tp = opt_tp.get_value ();
-      return tp.kind.is_region_kind ();
+    match self.lookup_region_parent name {
+      some _ => return true,
+      none _ => ()
     }
-    false
+    match self.lookup_type_param name {
+      some tp => tp.kind.is_region_kind (),
+      none _ => false
+    }
   }
 
   fn region_outlives(self: &Self, a: &String 'm, b: &String 'm) -> bool {
@@ -270,9 +269,10 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
     let cur = *b;
     let steps = 0;
     for steps < 64 {
-      let opt_p = self.lookup_region_parent (&cur);
-      if !(opt_p.has_value ()) { return false; }
-      let parent = opt_p.get_value ();
+      let parent = match self.lookup_region_parent (&cur) {
+        some p => p,
+        none _ => return false
+      };
       if parent == *a { return true; }
       cur <- parent;
       steps <- steps + 1;
@@ -294,18 +294,22 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
   }
 
   fn lookup_const(self: &Self, name: &String 'm) -> Optional (ConstBindData 'm) {
-    let opt_rp = self.lookup_region_parent name;
-    if opt_rp.has_value () {
-      let cbd = struct { name = *name, kind = IrKind::new_region ['m] () };
-      return Optional::some cbd;
+    match self.lookup_region_parent name {
+      some _ => {
+        let cbd = struct { name = *name, kind = IrKind::new_region ['m] () };
+        return Optional::some cbd;
+      },
+      none _ => ()
     }
     let m = self.consts;
     m.get name
   }
 
   fn contains_const(self: &Self, name: &String 'm) -> bool {
-    let opt_rp = self.lookup_region_parent name;
-    if opt_rp.has_value () { return true; }
+    match self.lookup_region_parent name {
+      some _ => return true,
+      none _ => ()
+    }
     let m = self.consts;
     m.contains name
   }
@@ -321,25 +325,26 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
   }
 
   fn lookup_type_param(self: &Self, tvar: &String 'm) -> Optional (TypeParamBindData 'm) {
-    let res = Optional::none ();
     let cur = self.head;
-    for cur.is_set () && !(res.has_value ()) {
+    for cur.is_set () {
       match cur.bind {
         type_param_bind tp => {
           if tp.name == *tvar {
-            res <- Optional::some tp;
+            return Optional::some tp;
           }
         },
         _ => ()
       }
       cur <- cur.next;
     }
-    res
+    Optional::none ()
   }
 
   fn contains_type_param(self: &Self, tvar: &String 'm) -> bool {
-    let opt = self.lookup_type_param tvar;
-    opt.has_value ()
+    match self.lookup_type_param tvar {
+      some _ => true,
+      none _ => false
+    }
   }
 
   fn contains_type_param_in_scope(self: &Self, tvar: &String 'm) -> bool {
@@ -609,9 +614,11 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
       if !is_ptr { peeling <- false; }
     }
 
-    let opt_mu = self.lookup_mu_alias_name (&value_type);
-    if opt_mu.has_value () {
-      value_type <- IrType::new_name (opt_mu.get_value ());
+    match self.lookup_mu_alias_name (&value_type) {
+      some mu_name => {
+        value_type <- IrType::new_name mu_name;
+      },
+      none _ => ()
     }
 
     let base_name = value_type.base_name ();
@@ -621,9 +628,9 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
       sb.append "::";
       sb.append (*method_name);
       let inh_name = sb.freeze ();
-      let opt_t = self.lookup_term (&inh_name);
-      if opt_t.has_value () {
-        return (true, inh_name, opt_t.get_value ());
+      match self.lookup_term (&inh_name) {
+        some t => return (true, inh_name, t),
+        none _ => ()
       }
     }
 
@@ -636,35 +643,38 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
 
     match value_type.data {
       var_t v => {
-        let opt_tp = self.lookup_type_param (&v);
-        if opt_tp.has_value () {
-          let tp = opt_tp.get_value ();
-          let bn = tp.bounds.size ();
-          let bi = 0;
-          let found = false;
-          let found_name: String 'm = "";
-          let found_type = empty_t;
-          for bi < bn && !found {
-            let b = tp.bounds.get bi;
-            let tname = b.base_name ();
-            if tname != "" {
-              let sb = StringBuilder::mk self.mod_reg;
-              sb.append tname;
-              sb.append "::";
-              sb.append (*method_name);
-              let tm_name = sb.freeze ();
-              let opt_t = self.lookup_term (&tm_name);
-              if opt_t.has_value () {
-                found <- true;
-                found_name <- tm_name;
-                found_type <- opt_t.get_value ();
+        match self.lookup_type_param (&v) {
+          some tp => {
+            let bn = tp.bounds.size ();
+            let bi = 0;
+            let found = false;
+            let found_name: String 'm = "";
+            let found_type = empty_t;
+            for bi < bn && !found {
+              let b = tp.bounds.get bi;
+              let tname = b.base_name ();
+              if tname != "" {
+                let sb = StringBuilder::mk self.mod_reg;
+                sb.append tname;
+                sb.append "::";
+                sb.append (*method_name);
+                let tm_name = sb.freeze ();
+                match self.lookup_term (&tm_name) {
+                  some t => {
+                    found <- true;
+                    found_name <- tm_name;
+                    found_type <- t;
+                  },
+                  none _ => ()
+                }
               }
+              bi <- bi + 1;
             }
-            bi <- bi + 1;
-          }
-          if found {
-            return (true, found_name, found_type);
-          }
+            if found {
+              return (true, found_name, found_type);
+            }
+          },
+          none _ => ()
         }
       },
       _ => ()
@@ -691,9 +701,9 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
           sb.append "::";
           sb.append (*method_name);
           let tm_name = sb.freeze ();
-          let opt_t = self.lookup_term (&tm_name);
-          if opt_t.has_value () {
-            return (true, tm_name, opt_t.get_value ());
+          match self.lookup_term (&tm_name) {
+            some t => return (true, tm_name, t),
+            none _ => ()
           }
         }
       }

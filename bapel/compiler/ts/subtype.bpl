@@ -11,39 +11,42 @@ scope ['m: Region, 'r: Region] {
 pub fn satisfies_bound(ctx: &Context 'm 'r, self_type: &IrType 'm, bound: &IrType 'm) -> Optional (String 'r) {
   match self_type.data {
     var_t v => {
-      let opt_tp = ctx.lookup_type_param (&v);
-      if opt_tp.has_value () {
-        let tp = opt_tp.get_value ();
-        let n = tp.bounds.size ();
-        let i = 0;
-        let matched = false;
-        for i < n && !matched {
-          let b = tp.bounds.get i;
-          if b.equals bound {
-            matched <- true;
+      match ctx.lookup_type_param (&v) {
+        some tp => {
+          let n = tp.bounds.size ();
+          let i = 0;
+          let matched = false;
+          for i < n && !matched {
+            let b = tp.bounds.get i;
+            if b.equals bound {
+              matched <- true;
+            }
+            i <- i + 1;
           }
-          i <- i + 1;
-        }
-        if matched {
-          return Optional::none ();
-        }
+          if matched {
+            return Optional::none ();
+          }
+        },
+        none _ => ()
       }
     },
     _ => ()
   }
 
-  let opt_impl = ctx.lookup_trait_impl (bound, self_type);
-  if opt_impl.has_value () {
-    return Optional::none ();
+  match ctx.lookup_trait_impl (bound, self_type) {
+    some _ => return Optional::none (),
+    none _ => ()
   }
 
-  let opt_alias = ctx.lookup_mu_alias_name self_type;
-  if opt_alias.has_value () {
-    let alias_type = IrType::new_name (opt_alias.get_value ());
-    let opt_impl2 = ctx.lookup_trait_impl (bound, &alias_type);
-    if opt_impl2.has_value () {
-      return Optional::none ();
-    }
+  match ctx.lookup_mu_alias_name self_type {
+    some alias_name => {
+      let alias_type = IrType::new_name alias_name;
+      match ctx.lookup_trait_impl (bound, &alias_type) {
+        some _ => return Optional::none (),
+        none _ => ()
+      }
+    },
+    none _ => ()
   }
 
   let err = StringBuilder::mk ctx.reg;
@@ -57,13 +60,15 @@ pub fn satisfies_bound(ctx: &Context 'm 'r, self_type: &IrType 'm, bound: &IrTyp
 pub fn satisfies_bounds(ctx: &Context 'm 'r, self_type: &IrType 'm, bounds: &Vec 'm (IrType 'm)) -> Optional (String 'r) {
   let n = bounds.size ();
   let i = 0;
-  let err = Optional::none ();
-  for i < n && !(err.has_value ()) {
+  for i < n {
     let b = bounds.get i;
-    err <- satisfies_bound (ctx, self_type, &b);
+    match satisfies_bound (ctx, self_type, &b) {
+      some e => return Optional::some e,
+      none _ => ()
+    }
     i <- i + 1;
   }
-  err
+  Optional::none ()
 }
 
 }

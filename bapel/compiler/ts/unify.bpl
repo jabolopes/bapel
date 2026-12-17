@@ -64,10 +64,12 @@ impl ['m: Region] UnificationState 'm {
       let sol = self.get_solution (&ev);
       match sol.data {
         exist_var_t uid => {
-          let opt_d = dm.get (&k);
-          if opt_d.has_value () {
-            sm.insert (uid, opt_d.get_value ());
-            ()
+          match dm.get (&k) {
+            some d => {
+              sm.insert (uid, d);
+              ()
+            },
+            none _ => ()
           }
         },
         _ => ()
@@ -100,11 +102,10 @@ impl ['m: Region] UnificationState 'm {
     match evar.data {
       exist_var_t id => {
         let m = self.solutions;
-        let opt = m.get (&id);
-        if !(opt.has_value ()) {
-          return *evar;
-        }
-        let sol = opt.get_value ();
+        let sol = match m.get (&id) {
+          some s => s,
+          none _ => return *evar
+        };
         if self.is_assigned (&sol) {
           let final_sol = self.get_solution (&sol);
           m.insert (id, final_sol);
@@ -226,11 +227,10 @@ fn try_join_region_types(
   }
   let lr = String::from_view (ctx.mod_reg, lp.1);
   let rr = String::from_view (ctx.mod_reg, rp.1);
-  let opt_j = ctx.region_join (&lr, &rr);
-  if !(opt_j.has_value ()) {
-    return Optional::none ();
-  }
-  let jname = opt_j.get_value ();
+  let jname = match ctx.region_join (&lr, &rr) {
+    some j => j,
+    none _ => return Optional::none ()
+  };
   let jreg = if ctx.contains_type_param (&jname) {
     IrType::new_var jname
   } else {
@@ -260,20 +260,24 @@ fn unify_impl(
   if state.is_assigned left {
     let sol = state.get_solution left;
     let rsol = state.solve_type right;
-    let opt_jty = try_join_region_types (ctx, state, &sol, &rsol, assumed);
-    if opt_jty.has_value () {
-      state.solve_evar (left, opt_jty.get_value ());
-      return Result::ok ();
+    match try_join_region_types (ctx, state, &sol, &rsol, assumed) {
+      some jty => {
+        state.solve_evar (left, jty);
+        return Result::ok ();
+      },
+      none _ => ()
     }
     return unify_impl (ctx, state, &sol, right, assumed);
   }
   if state.is_assigned right {
     let sol = state.get_solution right;
     let lsol = state.solve_type left;
-    let opt_jty = try_join_region_types (ctx, state, &lsol, &sol, assumed);
-    if opt_jty.has_value () {
-      state.solve_evar (right, opt_jty.get_value ());
-      return Result::ok ();
+    match try_join_region_types (ctx, state, &lsol, &sol, assumed) {
+      some jty => {
+        state.solve_evar (right, jty);
+        return Result::ok ();
+      },
+      none _ => ()
     }
     return unify_impl (ctx, state, left, &sol, assumed);
   }
@@ -367,10 +371,9 @@ fn unify_impl(
 
   match left.data {
     name_t ln => {
-      let opt_a = ctx.lookup_alias (&ln);
-      if opt_a.has_value () {
-        let ad = opt_a.get_value ();
-        return unify_impl (ctx, state, &(ad.typ), right, assumed);
+      match ctx.lookup_alias (&ln) {
+        some ad => return unify_impl (ctx, state, &(ad.typ), right, assumed),
+        none _ => ()
       }
     },
     _ => ()
@@ -378,10 +381,9 @@ fn unify_impl(
 
   match right.data {
     name_t rn => {
-      let opt_a = ctx.lookup_alias (&rn);
-      if opt_a.has_value () {
-        let ad = opt_a.get_value ();
-        return unify_impl (ctx, state, left, &(ad.typ), assumed);
+      match ctx.lookup_alias (&rn) {
+        some ad => return unify_impl (ctx, state, left, &(ad.typ), assumed),
+        none _ => ()
       }
     },
     _ => ()

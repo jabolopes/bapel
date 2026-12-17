@@ -616,15 +616,14 @@ impl ['m: Region] IrType 'm {
       variant_t tags => {
         let n = tags.size ();
         let i = 0;
-        let found = Optional::none ();
-        for i < n && !(found.has_value ()) {
+        for i < n {
           let t = tags.get i;
           if t.id == *tag_name {
-            found <- Optional::some i;
+            return Optional::some i;
           }
           i <- i + 1;
         }
-        found
+        Optional::none ()
       },
       _ => Optional::none ()
     }
@@ -676,11 +675,13 @@ impl ['m: Region] IrType 'm {
       struct_t fields => ir_find_named_type_by_label (&fields, label),
       tuple_t elems => {
         let opt_idx = parse_i64 (*label);
-        if opt_idx.has_value () {
-          let idx = opt_idx.get_value ();
-          if idx >= 0 && idx < elems.size () {
-            return Optional::some (elems.get idx);
-          }
+        match opt_idx {
+          some idx => {
+            if idx >= 0 && idx < elems.size () {
+              return Optional::some (elems.get idx);
+            }
+          },
+          none _ => ()
         }
         Optional::none ()
       },
@@ -701,12 +702,14 @@ pub fn ir_find_named_type_by_label ['m: Region](items: &Vec 'm (NamedType 'm (Ir
     i <- i + 1;
   }
   let opt_idx = parse_i64 (*label);
-  if opt_idx.has_value () {
-    let idx = opt_idx.get_value ();
-    if idx >= 0 && idx < n {
-      let f = items.get idx;
-      return Optional::some (f.typ.get ());
-    }
+  match opt_idx {
+    some idx => {
+      if idx >= 0 && idx < n {
+        let f = items.get idx;
+        return Optional::some (f.typ.get ());
+      }
+    },
+    none _ => ()
   }
   Optional::none ()
 }

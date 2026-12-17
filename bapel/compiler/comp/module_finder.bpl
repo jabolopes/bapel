@@ -60,23 +60,29 @@ impl ['s: Region] CompModuleFinder 's {
       } else {
         name <- name.substr (0, idx);
       }
-      let opt = self.modules_by_prefix.get (&name);
-      if opt.has_value () {
-        res <- opt;
-        done <- true;
-      } else if name.empty () {
-        done <- true;
+      match self.modules_by_prefix.get (&name) {
+        some v => {
+          res <- Optional::some v;
+          done <- true;
+        },
+        none _ => {
+          if name.empty () {
+            done <- true;
+          }
+        }
       }
     }
     res
   }
 
   fn base_source_filename ['r: Region, 'm: Region](self: &Self, reg: RegionHandle 'r, module_id: &ModuleID 'm) -> Filename 'r {
-    let opt_pkg = self.lookup_module_by_name module_id;
-    if !(opt_pkg.has_value ()) {
-      opt_pkg <- self.lookup_module_by_prefix module_id;
-    }
-    let pkg: String 's = if opt_pkg.has_value () { opt_pkg.get_value () } else { "" };
+    let pkg: String 's = match self.lookup_module_by_name module_id {
+      some v => v,
+      none _ => match self.lookup_module_by_prefix module_id {
+        some v => v,
+        none _ => ""
+      }
+    };
     let norm = region tmp : Global {
       let to_file = module_id.to_filename tmp;
       let sb = StringBuilder::mk tmp;
