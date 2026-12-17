@@ -10,7 +10,7 @@ imports {
 
 scope ['m: Region, 'r: Region] {
 pub fn infer_kind(ctx: &Context 'm 'r, typ: &IrType 'm) -> (Optional (IrKind 'm), String 'r) {
-  let empty_s = String::from_view (ctx.reg, "");
+  let empty_s: String 'r = "";
   match typ.data {
     app_t a => {
       let f_res = infer_kind (ctx, a.fun.as_raw ());
@@ -35,7 +35,7 @@ pub fn infer_kind(ctx: &Context 'm 'r, typ: &IrType 'm) -> (Optional (IrKind 'm)
         },
         _ => (
           Optional::none (),
-          String::from_view (ctx.reg, "expected arrow kind (∗ -> ∗) in type application")
+          "expected arrow kind (∗ -> ∗) in type application"
         )
       }
     },
@@ -70,7 +70,8 @@ pub fn infer_kind(ctx: &Context 'm 'r, typ: &IrType 'm) -> (Optional (IrKind 'm)
     },
     mu_t m => {
       if !(m.kind.is_type_kind ()) {
-        return (Optional::none (), String::from_view (ctx.reg, "recursive mu type must have kind *"));
+        let msg: String 'r = "recursive mu type must have kind *";
+        return (Optional::none (), msg);
       }
       let res = ctx.add_fresh_type typ;
       let new_ctx = res.0;
@@ -101,7 +102,7 @@ pub fn infer_kind(ctx: &Context 'm 'r, typ: &IrType 'm) -> (Optional (IrKind 'm)
       }
       let err = StringBuilder::mk ctx.reg;
       err.append "type \"";
-      err.append (name.view ());
+      err.append name;
       err.append "\" is undefined";
       (Optional::none (), err.freeze ())
     },
@@ -116,7 +117,7 @@ pub fn infer_kind(ctx: &Context 'm 'r, typ: &IrType 'm) -> (Optional (IrKind 'm)
       }
       let err = StringBuilder::mk ctx.reg;
       err.append "type parameter \"";
-      err.append (v.view ());
+      err.append v;
       err.append "\" is undefined";
       (Optional::none (), err.freeze ())
     }

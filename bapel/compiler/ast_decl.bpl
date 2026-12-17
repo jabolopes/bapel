@@ -76,7 +76,7 @@ impl ['m: Region] AstFunction 'm {
     }
     if self.export_flag { sb.append "pub "; () }
     sb.append "fn ";
-    sb.append (self.id.view ());
+    sb.append self.id;
     let tpn = self.type_params.size ();
     if tpn > 0 {
       sb.append " [";
@@ -85,7 +85,7 @@ impl ['m: Region] AstFunction 'm {
         if ti > 0 { sb.append ", "; () }
         let tp = self.type_params.get ti;
         sb.append "'";
-        sb.append (tp.var.view ());
+        sb.append tp.var;
         let bn = tp.bounds.size ();
         if bn > 0 {
           sb.append ": ";
@@ -108,7 +108,7 @@ impl ['m: Region] AstFunction 'm {
     for ai < an {
       if ai > 0 { sb.append ", "; () }
       let a = self.args.get ai;
-      sb.append (a.id.view ());
+      sb.append a.id;
       sb.append ": ";
       ir_type_write ['m, 'r] (sb, &(a.typ));
       ai <- ai + 1;
@@ -128,7 +128,7 @@ impl ['m: Region] AstSourceFile 'm {
         ast_impl_file _ => { sb.append "implements "; () }
       }
       let mids = self.module_id.to_string (tmp, with_pos);
-      sb.append (mids.view ());
+      sb.append mids;
       sb.append "\n";
 
       let imn = self.file_imports.size ();
@@ -136,7 +136,7 @@ impl ['m: Region] AstSourceFile 'm {
         sb.append "\n";
         if with_pos {
           let ps = self.imports_pos.to_string tmp;
-          sb.append (ps.view ());
+          sb.append ps;
           sb.append "\n";
           ()
         }
@@ -146,7 +146,7 @@ impl ['m: Region] AstSourceFile 'm {
           let id = self.file_imports.get i;
           let ids = id.to_string (tmp, with_pos);
           sb.append "  ";
-          sb.append (ids.view ());
+          sb.append ids;
           sb.append "\n";
           i <- i + 1;
         }
@@ -159,7 +159,7 @@ impl ['m: Region] AstSourceFile 'm {
         sb.append "\n";
         if with_pos {
           let ps = self.impls_pos.to_string tmp;
-          sb.append (ps.view ());
+          sb.append ps;
           sb.append "\n";
           ()
         }
@@ -169,7 +169,7 @@ impl ['m: Region] AstSourceFile 'm {
           let fn_v = self.file_impls.get i;
           let fns = fn_v.to_string (tmp, with_pos);
           sb.append "  ";
-          sb.append (fns.view ());
+          sb.append fns;
           sb.append "\n";
           i <- i + 1;
         }
@@ -182,7 +182,7 @@ impl ['m: Region] AstSourceFile 'm {
         sb.append "\n";
         if with_pos {
           let ps = self.flags_pos.to_string tmp;
-          sb.append (ps.view ());
+          sb.append ps;
           sb.append "\n";
           ()
         }
@@ -192,7 +192,7 @@ impl ['m: Region] AstSourceFile 'm {
           let fl_v = self.file_flags.get i;
           let fls = fl_v.to_string (tmp, with_pos);
           sb.append "  ";
-          sb.append (fls.view ());
+          sb.append fls;
           sb.append "\n";
           i <- i + 1;
         }
@@ -208,7 +208,7 @@ impl ['m: Region] AstSourceFile 'm {
         match s {
           ast_decl_source d => {
             let ds = d.to_bpl_string (tmp, with_pos);
-            sb.append (ds.view ());
+            sb.append ds;
             ()
           },
           ast_fn_source f => {
@@ -223,7 +223,7 @@ impl ['m: Region] AstSourceFile 'm {
             }
             if tr.export_flag { sb.append "pub "; () }
             sb.append "trait ";
-            sb.append (tr.id.view ());
+            sb.append tr.id;
             let tpn = tr.type_params.size ();
             if tpn > 0 {
               sb.append " [";
@@ -232,7 +232,7 @@ impl ['m: Region] AstSourceFile 'm {
                 if ti > 0 { sb.append ", "; () }
                 let tp = tr.type_params.get ti;
                 sb.append "'";
-                sb.append (tp.var.view ());
+                sb.append tp.var;
                 ti <- ti + 1;
               }
               sb.append "]";
@@ -251,14 +251,14 @@ impl ['m: Region] AstSourceFile 'm {
                 ()
               }
               sb.append "fn ";
-              sb.append (m.id.view ());
+              sb.append m.id;
               sb.append "(";
               let an = m.args.size ();
               let ai = 0;
               for ai < an {
                 if ai > 0 { sb.append ", "; () }
                 let a = m.args.get ai;
-                sb.append (a.id.view ());
+                sb.append a.id;
                 sb.append ": ";
                 ir_type_write ['m, 'r] (&sb, &(a.typ));
                 ai <- ai + 1;
@@ -287,7 +287,7 @@ impl ['m: Region] AstSourceFile 'm {
                 if ti > 0 { sb.append ", "; () }
                 let tp = im.type_params.get ti;
                 sb.append "'";
-                sb.append (tp.var.view ());
+                sb.append tp.var;
                 ti <- ti + 1;
               }
               sb.append "]";
@@ -328,7 +328,7 @@ impl ['m: Region] AstSourceFile 'm {
     if is_impl && self.file_impls.size () > 0 {
       let sb = StringBuilder::mk reg;
       sb.append "implementation file \"";
-      sb.append (self.module_id.name.view ());
+      sb.append self.module_id.name;
       sb.append "\" has an 'impls' section. The 'impls' section can only be used in base files";
       return Optional::make_optional (sb.freeze ());
     }
@@ -338,11 +338,11 @@ impl ['m: Region] AstSourceFile 'm {
       let i = 0;
       for i < n {
         let f = self.file_impls.get i;
-        let k = String::from_view (tmp, f.value.view ());
+        let k = String::from_view (tmp, f.value);
         if seen.contains (&k) {
           let sb = StringBuilder::mk reg;
           sb.append "file \"";
-          sb.append (self.module_id.name.view ());
+          sb.append self.module_id.name;
           sb.append "\" has an 'impls' section that contains duplicated implementation files";
           return Optional::make_optional (sb.freeze ());
         }

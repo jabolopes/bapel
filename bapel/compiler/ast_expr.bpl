@@ -286,7 +286,7 @@ impl ['m: Region] AstExpr 'm {
         sb.append "variant{";
         ir_type_write ['m, 'r] (sb, &(inj.variant_type));
         sb.append " ";
-        sb.append (inj.tag.view ());
+        sb.append inj.tag;
         sb.append " = ";
         if inj.value.is_set () { AstExpr::write_bpl ['m, 'r] (inj.value.as_raw (), reg, sb); }
         sb.append "}";
@@ -294,7 +294,7 @@ impl ['m: Region] AstExpr 'm {
       },
       ast_lambda lam => {
         sb.append "\\(";
-        sb.append (lam.arg.id.view ());
+        sb.append lam.arg.id;
         sb.append ": ";
         ir_type_write ['m, 'r] (sb, &(lam.arg.typ));
         sb.append ") -> ";
@@ -303,7 +303,7 @@ impl ['m: Region] AstExpr 'm {
       },
       ast_let lt => {
         sb.append "let ";
-        sb.append (lt.var.view ());
+        sb.append lt.var;
         if lt.var_type.has_value () {
           sb.append ": ";
           let vt = lt.var_type.get_value ();
@@ -321,12 +321,12 @@ impl ['m: Region] AstExpr 'm {
         if n == 1 {
           let a = m.arms.get 0;
           sb.append " ";
-          if a.tag.view () == "_" {
+          if a.tag == "_" {
             sb.append "_ -> ";
           } else {
-            sb.append (a.tag.view ());
+            sb.append a.tag;
             sb.append " ";
-            sb.append (a.arg.view ());
+            sb.append a.arg;
             sb.append " -> ";
           }
           if a.body.is_set () { AstExpr::write_bpl ['m, 'r] (a.body.as_raw (), reg, sb); }
@@ -338,12 +338,12 @@ impl ['m: Region] AstExpr 'm {
           for i < n {
             let a = m.arms.get i;
             sb.append "    ";
-            if a.tag.view () == "_" {
+            if a.tag == "_" {
               sb.append "_ -> ";
             } else {
-              sb.append (a.tag.view ());
+              sb.append a.tag;
               sb.append " ";
-              sb.append (a.arg.view ());
+              sb.append a.arg;
               sb.append " -> ";
             }
             if a.body.is_set () { AstExpr::write_bpl ['m, 'r] (a.body.as_raw (), reg, sb); }
@@ -357,7 +357,7 @@ impl ['m: Region] AstExpr 'm {
       ast_projection p => {
         if p.expr.is_set () { AstExpr::write_bpl ['m, 'r] (p.expr.as_raw (), reg, sb); }
         sb.append ".";
-        sb.append (p.label.view ());
+        sb.append p.label;
         ()
       },
       ast_return r => {
@@ -382,7 +382,7 @@ impl ['m: Region] AstExpr 'm {
         for i < n {
           if i > 0 { sb.append ", "; () }
           let lv = vals.get i;
-          sb.append (lv.label.view ());
+          sb.append lv.label;
           sb.append " = ";
           if lv.value.is_set () { AstExpr::write_bpl ['m, 'r] (lv.value.as_raw (), reg, sb); }
           i <- i + 1;
@@ -411,7 +411,7 @@ impl ['m: Region] AstExpr 'm {
         ()
       },
       ast_var v => {
-        sb.append (v.view ());
+        sb.append v;
         ()
       },
       ast_for f => {
@@ -426,9 +426,9 @@ impl ['m: Region] AstExpr 'm {
       },
       ast_region r => {
         sb.append "region ";
-        sb.append (r.name.view ());
+        sb.append r.name;
         sb.append " : ";
-        sb.append (r.parent.view ());
+        sb.append r.parent;
         sb.append " ";
         if r.body.is_set () { AstExpr::write_bpl ['m, 'r] (r.body.as_raw (), reg, sb); }
         ()

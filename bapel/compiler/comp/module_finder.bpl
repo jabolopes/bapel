@@ -55,7 +55,8 @@ impl ['s: Region] CompModuleFinder 's {
     for !done {
       let idx = rfind_char (name, '.');
       if idx < 0 {
-        name <- String::from_view (self.reg, "");
+        let empty_s: String 's = "";
+        name <- empty_s;
       } else {
         name <- name.substr (0, idx);
       }

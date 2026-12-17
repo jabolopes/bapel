@@ -361,7 +361,7 @@ impl ['m: Region] IrType 'm {
   fn substitute_var(self: &Self, reg: RegionHandle 'm, var_name: String 'm, target: &IrType 'm) -> IrType 'm {
     match self.data {
       var_t v => {
-        if v.view () == var_name {
+        if v == var_name {
           return *target;
         }
         *self
@@ -379,11 +379,11 @@ impl ['m: Region] IrType 'm {
         IrType::substitute_var ['m] (fn_t.ret.as_raw (), reg, var_name, target)
       ),
       forall_t fa => {
-        if fa.param.var.view () == var_name {
+        if fa.param.var == var_name {
           return *self;
         }
         let target_captures = match target.data {
-          var_t tv => tv.view () == fa.param.var.view (),
+          var_t tv => tv == fa.param.var,
           _ => false
         };
         let p_var = fa.param.var;
@@ -391,7 +391,7 @@ impl ['m: Region] IrType 'm {
         let body_t = *(fa.body.as_raw ());
         if target_captures {
           let sb = StringBuilder::mk reg;
-          sb.append (p_var.view ());
+          sb.append p_var;
           sb.append "_";
           let renamed = sb.freeze ();
           let renamed_var = IrType::new_var renamed;
@@ -400,10 +400,10 @@ impl ['m: Region] IrType 'm {
           let rbi = 0;
           for rbi < rbn {
             let b = p_bounds.get rbi;
-            rb.push (IrType::substitute_var (&b, reg, p_var.view (), &renamed_var));
+            rb.push (IrType::substitute_var (&b, reg, p_var, &renamed_var));
             rbi <- rbi + 1;
           }
-          body_t <- IrType::substitute_var (&body_t, reg, p_var.view (), &renamed_var);
+          body_t <- IrType::substitute_var (&body_t, reg, p_var, &renamed_var);
           p_var <- renamed;
           p_bounds <- rb;
         }
@@ -423,13 +423,13 @@ impl ['m: Region] IrType 'm {
         IrType::new_forall (reg, new_param, IrType::substitute_var (&body_t, reg, var_name, target))
       },
       lambda_t l => {
-        if l.var.view () == var_name {
+        if l.var == var_name {
           return *self;
         }
         IrType::new_lambda ['m] (reg, l.var, l.kind, IrType::substitute_var (l.body.as_raw (), reg, var_name, target))
       },
       mu_t m => {
-        if m.var.view () == var_name {
+        if m.var == var_name {
           return *self;
         }
         IrType::new_mu ['m] (reg, m.var, m.kind, IrType::substitute_var (m.body.as_raw (), reg, var_name, target))
@@ -604,7 +604,7 @@ impl ['m: Region] IrType 'm {
   fn unfold_mu(self: &Self, reg: RegionHandle 'm) -> IrType 'm {
     match self.data {
       mu_t m => {
-        let unfolded = IrType::substitute_var (m.body.as_raw (), reg, m.var.view (), self);
+        let unfolded = IrType::substitute_var (m.body.as_raw (), reg, m.var, self);
         unfolded.pos <- self.pos;
         unfolded
       },
@@ -620,7 +620,7 @@ impl ['m: Region] IrType 'm {
         let found = Optional::none ();
         for i < n && !(found.has_value ()) {
           let t = tags.get i;
-          if t.id.view () == tag_name.view () {
+          if t.id == *tag_name {
             found <- Optional::make_optional i;
           }
           i <- i + 1;
@@ -676,7 +676,7 @@ impl ['m: Region] IrType 'm {
     match self.data {
       struct_t fields => ir_find_named_type_by_label (&fields, label),
       tuple_t elems => {
-        let opt_idx = parse_i64 (label.view ());
+        let opt_idx = parse_i64 (*label);
         if opt_idx.has_value () {
           let idx = opt_idx.get_value ();
           if idx >= 0 && idx < elems.size () {
@@ -696,12 +696,12 @@ pub fn ir_find_named_type_by_label ['m: Region](items: &Vec 'm (NamedType 'm (Ir
   let i = 0;
   for i < n {
     let f = items.get i;
-    if f.id.view () == label.view () {
+    if f.id == *label {
       return Optional::make_optional (*(f.typ.as_raw ()));
     }
     i <- i + 1;
   }
-  let opt_idx = parse_i64 (label.view ());
+  let opt_idx = parse_i64 (*label);
   if opt_idx.has_value () {
     let idx = opt_idx.get_value ();
     if idx >= 0 && idx < n {
@@ -801,7 +801,7 @@ fn fun_arg_needs_parens ['m: Region](t: &IrType 'm) -> bool {
 }
 
 pub fn ir_struct_field_write ['m: Region, 'r: Region](sb: &StringBuilder 'r, f: &NamedType 'm (IrType 'm)) -> () {
-  sb.append (f.id.view ());
+  sb.append f.id;
   sb.append ": ";
   if !(f.typ.is_set ()) {
     sb.append "()";
@@ -812,7 +812,7 @@ pub fn ir_struct_field_write ['m: Region, 'r: Region](sb: &StringBuilder 'r, f: 
 }
 
 pub fn ir_variant_tag_write ['m: Region, 'r: Region](sb: &StringBuilder 'r, t: &NamedType 'm (IrType 'm)) -> () {
-  sb.append (t.id.view ());
+  sb.append t.id;
   sb.append " ";
   if !(t.typ.is_set ()) {
     sb.append "()";
@@ -824,7 +824,7 @@ pub fn ir_variant_tag_write ['m: Region, 'r: Region](sb: &StringBuilder 'r, t: &
 
 impl ['m: Region] FunctionArg 'm {
   fn write_str ['r: Region](self: &Self, sb: &StringBuilder 'r) -> () {
-    sb.append (self.id.view ());
+    sb.append self.id;
     sb.append ": ";
     self.typ.write_str sb;
   }
@@ -832,7 +832,7 @@ impl ['m: Region] FunctionArg 'm {
 
 pub fn ir_type_param_write ['m: Region, 'r: Region](sb: &StringBuilder 'r, tp: &TypeParam 'm (IrType 'm)) -> () {
   sb.append "'";
-  sb.append (tp.var.view ());
+  sb.append tp.var;
   let bn = tp.bounds.size ();
   if bn > 0 {
     sb.append ": ";
@@ -933,7 +933,7 @@ pub fn ir_type_write ['m: Region, 'r: Region](sb: &StringBuilder 'r, t: &IrType 
     },
     lambda_t l => {
       sb.append "fun (";
-      sb.append (l.var.view ());
+      sb.append l.var;
       sb.append ") (";
       if l.body.is_set () {
         ir_type_write ['m, 'r] (sb, l.body.as_raw ());
@@ -943,7 +943,7 @@ pub fn ir_type_write ['m: Region, 'r: Region](sb: &StringBuilder 'r, t: &IrType 
     },
     mu_t m => {
       sb.append "mu '";
-      sb.append (m.var.view ());
+      sb.append m.var;
       sb.append ". ";
       if m.body.is_set () {
         ir_type_write ['m, 'r] (sb, m.body.as_raw ());
@@ -951,7 +951,7 @@ pub fn ir_type_write ['m: Region, 'r: Region](sb: &StringBuilder 'r, t: &IrType 
       ()
     },
     name_t n => {
-      sb.append (n.view ());
+      sb.append n;
       ()
     },
     struct_t fields => {
@@ -1004,11 +1004,11 @@ pub fn ir_type_write ['m: Region, 'r: Region](sb: &StringBuilder 'r, t: &IrType 
     },
     var_t v => {
       if v.empty () || v.starts_with "'" {
-        sb.append (v.view ());
+        sb.append v;
         ()
       } else {
         sb.append "'";
-        sb.append (v.view ());
+        sb.append v;
         ()
       }
     }
@@ -1166,7 +1166,8 @@ fn pick_fresh_binder ['m: Region](reg: RegionHandle 'm, t: &IrType 'm, binder_va
     }
     idx <- idx + 1;
   }
-  String::from_view (reg, "t0")
+  let fallback: String 'm = "t0";
+  fallback
 }
 
 pub fn ir_substitute_type ['m: Region](reg: RegionHandle 'm, t: &IrType 'm, source: &IrType 'm, target: &IrType 'm) -> IrType 'm {

@@ -20,7 +20,7 @@ fn resolve_module_import_rec ['s: Region, 'r: Region](
   if visiting.contains (&norm) {
     let sb = StringBuilder::mk q.reg;
     sb.append "import cycle with module \"";
-    sb.append (module_id.name.view ());
+    sb.append module_id.name;
     sb.append "\"";
     return Result::err (sb.freeze ());
   }
@@ -91,18 +91,18 @@ fn comp_resolve_module ['s: Region](
     for imi < imn {
       let im = old_impls.get imi;
       let impl_fn = q.finder.impl_source_filename (reg, &base_fn, &(im.relative_filename));
-      let impl_key = String::from_view (tmp, impl_fn.value.view ());
+      let impl_key = String::from_view (tmp, impl_fn.value);
       if seen_impls.contains (&impl_key) {
         let sb = StringBuilder::mk reg;
         sb.append "duplicate implementation file \"";
-        sb.append (impl_fn.value.view ());
+        sb.append impl_fn.value;
         sb.append "\" in impls section";
         return Result::err (sb.freeze ());
       }
       seen_impls.insert impl_key;
       new_impls.push (struct { relative_filename = impl_fn });
 
-      let path_v = impl_fn.value.view ();
+      let path_v = impl_fn.value;
       if path_v.ends_with ".bpl" {
         let impl_desugared = (comp_parse_and_desugar_file (reg, path_v, false))?;
         if impl_desugared.module_id.name != mod.module_id.name {
@@ -110,9 +110,9 @@ fn comp_resolve_module ['s: Region](
           sb.append "implementation file \"";
           sb.append path_v;
           sb.append "\" declares module \"";
-          sb.append (impl_desugared.module_id.name.view ());
+          sb.append impl_desugared.module_id.name;
           sb.append "\", expected \"";
-          sb.append (mod.module_id.name.view ());
+          sb.append mod.module_id.name;
           sb.append "\"";
           return Result::err (sb.freeze ());
         }

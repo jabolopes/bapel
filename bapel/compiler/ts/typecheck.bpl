@@ -11,7 +11,7 @@ imports {
 fn prepend_pos ['m: Region, 'r: Region, 's: Region](reg: RegionHandle 'r, pos: &Pos 'm, err: String 's) -> String 'r {
   let s = StringBuilder::mk reg;
   let fp = pos.to_error_string reg;
-  s.append (fp.view ());
+  s.append fp;
   s.append ":\n";
   s.append err;
   s.freeze ()
@@ -52,7 +52,8 @@ fn resolve_trait_method_app(ctx: &Context 'm 'r, term: &IrTerm 'm) -> (bool, Str
     },
     _ => ()
   }
-  (false, String::from_view (ctx.mod_reg, ""), type_args)
+  let empty_s: String 'm = "";
+  (false, empty_s, type_args)
 }
 
 fn typecheck_term_res(
@@ -62,7 +63,7 @@ fn typecheck_term_res(
 ) -> Result (Context 'm 'r) (String 'r) {
   match typecheck_term_impl (ctx, expect_returns, term) {
     ok out_ctx => Result::ok out_ctx,
-    err msg => Result::err (prepend_pos (ctx.reg, &(term.pos), msg.view ()))
+    err msg => Result::err (prepend_pos (ctx.reg, &(term.pos), msg))
   }
 }
 
@@ -76,7 +77,7 @@ fn typecheck_app_term(
   typecheck_term_res (ctx, expect_returns, fun_ptr)?;
   typecheck_term_res (ctx, expect_returns, arg_ptr)?;
   if !(fun_ptr.typ.has_value ()) {
-    return Result::err (String::from_view (ctx.reg, "expected term to have function type"));
+    return Result::err "expected term to have function type";
   }
   let ft = fun_ptr.typ.get_value ();
   match ft.data {
@@ -91,7 +92,7 @@ fn typecheck_app_term(
       }
       Result::ok (*ctx)
     },
-    _ => Result::err (String::from_view (ctx.reg, "expected term to have function type"))
+    _ => Result::err "expected term to have function type"
   }
 }
 
@@ -104,7 +105,7 @@ fn typecheck_app_type(
 ) -> Result (Context 'm 'r) (String 'r) {
   typecheck_term_res (ctx, expect_returns, fun_ptr)?;
   if !(fun_ptr.typ.has_value ()) {
-    return Result::err (String::from_view (ctx.reg, "expected term to have forall type"));
+    return Result::err "expected term to have forall type";
   }
   let ft = fun_ptr.typ.get_value ();
   match ft.data {
@@ -116,7 +117,7 @@ fn typecheck_app_type(
       }
       let arg_kind = kres.0.get_value ();
       if !forall_type.param.kind.equals &arg_kind {
-        return Result::err (String::from_view (ctx.reg, "expected argument in type application to match forall type's kind"));
+        return Result::err "expected argument in type application to match forall type's kind";
       }
       let be = satisfies_bounds (ctx, arg_type, &(forall_type.param.bounds));
       if be.has_value () { return Result::err (be.get_value ()); }
@@ -142,14 +143,14 @@ fn typecheck_app_type(
         }
       }
 
-      let typ = IrType::substitute_var (forall_type.body.as_raw (), ctx.mod_reg, forall_type.param.var.view (), arg_type);
+      let typ = IrType::substitute_var (forall_type.body.as_raw (), ctx.mod_reg, forall_type.param.var, arg_type);
       if term.typ.has_value () {
         let tt = term.typ.get_value ();
         subtype_res (ctx, &typ, &tt)?;
       }
       Result::ok (*ctx)
     },
-    _ => Result::err (String::from_view (ctx.reg, "expected term to have forall type"))
+    _ => Result::err "expected term to have forall type"
   }
 }
 
@@ -185,13 +186,13 @@ fn typecheck_const(
 ) -> Result (Context 'm 'r) (String 'r) {
   if lit.is_rune () {
     if term.typ.has_value () {
-      let typ = IrType::new_name (String::from_view (ctx.mod_reg, "i8"));
+      let typ: IrType 'm = IrType::new_name "i8";
       let tt = term.typ.get_value ();
       subtype_res (ctx, &typ, &tt)?;
     }
   } else if lit.is_str () {
     if term.typ.has_value () {
-      let typ = IrType::new_app (ctx.mod_reg, IrType::new_name (String::from_view (ctx.mod_reg, "String")), IrType::new_name (String::from_view (ctx.mod_reg, "Static")));
+      let typ = IrType::new_app (ctx.mod_reg, IrType::new_name "String", IrType::new_name "Static");
       let tt = term.typ.get_value ();
       subtype_res (ctx, &typ, &tt)?;
     }
@@ -204,7 +205,7 @@ fn typecheck_const(
       }
       let k = kres.0.get_value ();
       if !(k.is_type_kind ()) {
-        return Result::err (String::from_view (ctx.reg, "expected type to have kind *"));
+        return Result::err "expected type to have kind *";
       }
     }
   }
@@ -229,15 +230,15 @@ fn typecheck_injection(
       }
       let k = kres.0.get_value ();
       if !(k.is_type_kind ()) {
-        return Result::err (String::from_view (ctx.reg, "expected variant type to have kind *"));
+        return Result::err "expected variant type to have kind *";
       }
       let found = false;
-      let tag_type = IrType::new_name (String::from_view (ctx.mod_reg, ""));
+      let tag_type: IrType 'm = IrType::new_name "";
       let n = tags.size ();
       let i = 0;
       for i < n && !found {
         let tag = tags.get i;
-        if tag.id.view () == tag_name.view () {
+        if tag.id == *tag_name {
           tag_type <- *(tag.typ.as_raw ());
           found <- true;
         }
@@ -246,7 +247,7 @@ fn typecheck_injection(
       if !found {
         let err = StringBuilder::mk ctx.reg;
         err.append "tag ";
-        err.append (tag_name.view ());
+        err.append (*tag_name);
         err.append " not found in variant";
         return Result::err (err.freeze ());
       }
@@ -261,7 +262,7 @@ fn typecheck_injection(
       }
       Result::ok (*ctx)
     },
-    _ => Result::err (String::from_view (ctx.reg, "expected variant type"))
+    _ => Result::err "expected variant type"
   }
 }
 
@@ -278,7 +279,7 @@ fn typecheck_lambda(
   }
   let k = kres.0.get_value ();
   if !(k.is_type_kind ()) {
-    return Result::err (String::from_view (ctx.reg, "expected lambda argument to have kind *"));
+    return Result::err "expected lambda argument to have kind *";
   }
   let empty_tps = Vec::empty ();
   let args = Vec::mk ctx.mod_reg;
@@ -313,7 +314,7 @@ fn typecheck_lambda(
     let lt = last.get li;
     match lt.data {
       return_t _ => {
-        return Result::err (String::from_view (ctx.reg, "redundant 'return' statement as the last term of a function"));
+        return Result::err "redundant 'return' statement as the last term of a function";
       },
       _ => ()
     }
@@ -358,15 +359,15 @@ fn typecheck_let(
     }
     let k = kres.0.get_value ();
     if !(k.is_type_kind ()) {
-      return Result::err (String::from_view (ctx.reg, "expected let variable to have kind *"));
+      return Result::err "expected let variable to have kind *";
     }
   }
 
-  let is_wildcard = var_name.view () == "_";
+  let is_wildcard = var_name == "_";
   if !is_wildcard && ctx.contains_term_def_in_scope (&var_name) {
     let err = StringBuilder::mk ctx.reg;
     err.append "Context is not wellformed: term \"";
-    err.append (var_name.view ());
+    err.append var_name;
     err.append "\" is already defined";
     return Result::err (err.freeze ());
   }
@@ -418,19 +419,19 @@ fn typecheck_match(
       for ai < an {
         let arm = arms.get ai;
         if has_wildcard {
-          return Result::err (String::from_view (ctx.reg, "unreachable match arm after wildcard \"_\""));
+          return Result::err "unreachable match arm after wildcard \"_\"";
         }
         let arm_ctx = *ctx;
-        if arm.tag.view () == "_" {
+        if arm.tag == "_" {
           if arm.index.has_value () {
-            return Result::err (String::from_view (ctx.reg, "wildcard match arm must not have a tag index"));
+            return Result::err "wildcard match arm must not have a tag index";
           }
           has_wildcard <- true;
         } else {
           if !(arm.index.has_value ()) {
             let msg = StringBuilder::mk ctx.reg;
             msg.append "invalid tag index for match arm \"";
-            msg.append (arm.tag.view ());
+            msg.append arm.tag;
             msg.append "\"";
             return Result::err (msg.freeze ());
           }
@@ -438,22 +439,22 @@ fn typecheck_match(
           if idx < 0 || idx >= tn {
             let msg = StringBuilder::mk ctx.reg;
             msg.append "invalid tag index for match arm \"";
-            msg.append (arm.tag.view ());
+            msg.append arm.tag;
             msg.append "\"";
             return Result::err (msg.freeze ());
           }
           let tag = tags.get idx;
-          if tag.id.view () != arm.tag.view () {
+          if tag.id != arm.tag {
             let msg = StringBuilder::mk ctx.reg;
             msg.append "invalid tag index for match arm \"";
-            msg.append (arm.tag.view ());
+            msg.append arm.tag;
             msg.append "\"";
             return Result::err (msg.freeze ());
           }
           if seen.contains (&idx) {
             let msg = StringBuilder::mk ctx.reg;
             msg.append "duplicate match arm for tag \"";
-            msg.append (arm.tag.view ());
+            msg.append arm.tag;
             msg.append "\"";
             return Result::err (msg.freeze ());
           }
@@ -485,7 +486,7 @@ fn typecheck_match(
             let tag = tags.get ti;
             let msg = StringBuilder::mk ctx.reg;
             msg.append "non-exhaustive match: missing tag \"";
-            msg.append (tag.id.view ());
+            msg.append tag.id;
             msg.append "\" of variant type";
             return Result::err (msg.freeze ());
           }
@@ -500,7 +501,7 @@ fn typecheck_match(
       }
       Result::ok (*ctx)
     },
-    _ => Result::err (String::from_view (ctx.reg, "expected variant type in match"))
+    _ => Result::err "expected variant type in match"
   }
 }
 
@@ -514,13 +515,13 @@ fn typecheck_region(
   if !(ctx.is_region_in_scope (&parent)) {
     let msg = StringBuilder::mk ctx.reg;
     msg.append "unknown parent region \"";
-    msg.append (parent.view ());
+    msg.append parent;
     msg.append "\"";
     return Result::err (msg.freeze ());
   }
   let reg_ctx = ctx.add_bind_unchecked (Binding::new_region (name, parent));
   let handle_ty = IrType::new_app (ctx.mod_reg, 
-    IrType::new_name (String::from_view (ctx.mod_reg, "RegionHandle")),
+    IrType::new_name "RegionHandle",
     IrType::new_name name
   );
   reg_ctx <- reg_ctx.add_bind_unchecked (Binding::new_term_def (name, handle_ty));
@@ -564,7 +565,7 @@ fn typecheck_term_impl(
     return_t expr => {
       let en = expect_returns.size ();
       if en == 0 {
-        return Result::err (String::from_view (ctx.reg, "return statement must be inside a function or lambda"));
+        return Result::err "return statement must be inside a function or lambda";
       }
       let expr_ptr = expr.as_raw ();
       typecheck_term_res (ctx, expect_returns, expr_ptr)?;
@@ -628,7 +629,7 @@ fn typecheck_term_impl(
       }
       let err = StringBuilder::mk ctx.reg;
       err.append "variable \"";
-      err.append (id.view ());
+      err.append id;
       err.append "\" is undefined";
       Result::err (err.freeze ())
     }
@@ -684,7 +685,7 @@ fn typecheck_function_res(ctx: &Context 'm 'r, f: &IrFunction 'm) -> Result (Con
       match subtype_res (&fn_ctx, &(f.ret_type), &ltt) {
         ok _ => (),
         err e => {
-          return Result::err (prepend_pos (ctx.reg, &(lt.pos), e.view ()));
+          return Result::err (prepend_pos (ctx.reg, &(lt.pos), e));
         }
       }
     }

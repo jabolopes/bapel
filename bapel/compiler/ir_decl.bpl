@@ -74,7 +74,7 @@ pub type IrTraitImpl ['m: Region] = struct {
 impl ['m: Region] IrSignature 'm {
   fn write_bpl ['r: Region](sig: &Self, sb: &StringBuilder 'r) -> () {
     sb.append "fn ";
-    sb.append (sig.id.view ());
+    sb.append sig.id;
     let nt = sig.type_params.size ();
     if nt > 0 {
       sb.append " [";
@@ -83,7 +83,7 @@ impl ['m: Region] IrSignature 'm {
         if i > 0 { sb.append ", "; () }
         let tp = sig.type_params.get i;
         sb.append "'";
-        sb.append (tp.var.view ());
+        sb.append tp.var;
         i <- i + 1;
       }
       sb.append "]";
@@ -205,13 +205,13 @@ impl ['m: Region] IrDecl 'm {
     }
     match d.data {
       term_decl term => {
-        sb.append (term.id.view ());
+        sb.append term.id;
         sb.append ": ";
         ir_type_write ['m, 'r] (sb, &term.typ);
       },
       alias_decl alias => {
         sb.append "type ";
-        sb.append (alias.id.view ());
+        sb.append alias.id;
         if alias.kind.is_type_kind () {
           sb.append " = ";
           ()
@@ -225,7 +225,7 @@ impl ['m: Region] IrDecl 'm {
       },
       name_decl name => {
         sb.append "type ";
-        sb.append (name.id.view ());
+        sb.append name.id;
         if !(name.kind.is_type_kind ()) {
           sb.append " :: ";
           name.kind.write_bpl sb;
@@ -234,7 +234,7 @@ impl ['m: Region] IrDecl 'm {
       },
       trait_decl tr => {
         sb.append "trait ";
-        sb.append (tr.id.view ());
+        sb.append tr.id;
         let nt = tr.type_params.size ();
         if nt > 0 {
           sb.append " [";
@@ -243,7 +243,7 @@ impl ['m: Region] IrDecl 'm {
             if i > 0 { sb.append ", "; () }
             let tp = tr.type_params.get i;
             sb.append "'";
-            sb.append (tp.var.view ());
+            sb.append tp.var;
             i <- i + 1;
           }
           sb.append "]";
@@ -272,7 +272,7 @@ impl ['m: Region] IrDecl 'm {
             if i > 0 { sb.append ", "; () }
             let tp = im.type_params.get i;
             sb.append "'";
-            sb.append (tp.var.view ());
+            sb.append tp.var;
             i <- i + 1;
           }
           sb.append "]";
@@ -354,7 +354,7 @@ impl ['m: Region] IrFunction 'm {
       ()
     }
     sb.append "fn ";
-    sb.append (f.id.view ());
+    sb.append f.id;
     let nt = f.type_params.size ();
     if nt > 0 {
       sb.append "[";
@@ -363,7 +363,7 @@ impl ['m: Region] IrFunction 'm {
         if i > 0 { sb.append ", "; () }
         let tp = f.type_params.get i;
         sb.append "'";
-        sb.append (tp.var.view ());
+        sb.append tp.var;
         sb.append " ";
         tp.kind.write_bpl sb;
         i <- i + 1;
@@ -472,7 +472,7 @@ impl ['m: Region] IrTraitImpl 'm {
         if i > 0 { sb.append ", "; () }
         let tp = ti.type_params.get i;
         sb.append "'";
-        sb.append (tp.var.view ());
+        sb.append tp.var;
         i <- i + 1;
       }
       sb.append "]";
@@ -526,7 +526,7 @@ impl ['m: Region] IrTraitImpl 'm {
     for i < n {
       let m = ti.methods.get i;
       sb.append ":";
-      sb.append (m.id.view ());
+      sb.append m.id;
       i <- i + 1;
     }
     sb.freeze ()

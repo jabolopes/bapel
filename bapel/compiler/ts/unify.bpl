@@ -249,7 +249,7 @@ fn try_join_region_types(
       let ctor_name = if lp.0 <= 2 { "RegionPtr" } else { "Slice" };
       let jty = IrType::new_app (
         ctx.mod_reg,
-        IrType::new_app (ctx.mod_reg, IrType::new_name (String::from_view (ctx.mod_reg, ctor_name.view ())), jreg),
+        IrType::new_app (ctx.mod_reg, IrType::new_name (String::from_view (ctx.mod_reg, ctor_name)), jreg),
         jelem
       );
       Optional::make_optional jty
@@ -327,7 +327,7 @@ fn unify_impl(
   match left.data {
     forall_t lf => {
       let evar = state.new_evar ();
-      let new_body = IrType::substitute_var (lf.body.as_raw (), ctx.mod_reg, lf.param.var.view (), &evar);
+      let new_body = IrType::substitute_var (lf.body.as_raw (), ctx.mod_reg, lf.param.var, &evar);
       return unify_impl (ctx, state, &new_body, right, assumed);
       ()
     },
@@ -343,7 +343,7 @@ fn unify_impl(
         let tp = res.1;
         let body = res.2;
         let fresh_v = IrType::new_var tp.var;
-        let right_body = IrType::substitute_var (rm.body.as_raw (), ctx.mod_reg, rm.var.view (), &fresh_v);
+        let right_body = IrType::substitute_var (rm.body.as_raw (), ctx.mod_reg, rm.var, &fresh_v);
         let r = unify_impl (&new_ctx, state, &body, &right_body, assumed);
         assumed.pop_back ();
         return r;
@@ -403,7 +403,7 @@ fn unify_impl(
           err e1s => {
             let err = StringBuilder::mk ctx.reg;
             err.append "mismatch in function types: ";
-            err.append (e1s.view ());
+            err.append e1s;
             return Result::err (err.freeze ());
           }
         }
@@ -412,7 +412,7 @@ fn unify_impl(
           err e2s => {
             let err = StringBuilder::mk ctx.reg;
             err.append "mismatch in argument types: ";
-            err.append (e2s.view ());
+            err.append e2s;
             return Result::err (err.freeze ());
           }
         }
@@ -428,7 +428,7 @@ fn unify_impl(
           err e1s => {
             let err = StringBuilder::mk ctx.reg;
             err.append "mismatch in array element types: ";
-            err.append (e1s.view ());
+            err.append e1s;
             return Result::err (err.freeze ());
           }
         }
@@ -453,7 +453,7 @@ fn unify_impl(
         let tp = res.1;
         let body = res.2;
         let fresh_v = IrType::new_var tp.var;
-        let right_body = IrType::substitute_var (rl.body.as_raw (), ctx.mod_reg, rl.var.view (), &fresh_v);
+        let right_body = IrType::substitute_var (rl.body.as_raw (), ctx.mod_reg, rl.var, &fresh_v);
         return unify_impl (&new_ctx, state, &body, &right_body, assumed);
         ()
       },
@@ -548,7 +548,7 @@ pub fn unify(ctx: &Context 'm 'r, state: &UnificationState 'm, left: &IrType 'm,
     ok _ => Result::ok (),
     err msg => {
       let err = StringBuilder::mk ctx.reg;
-      err.append (msg.view ());
+      err.append msg;
       err.append "\n  unifying ";
       ir_type_write ['m, 'r] (&err, left);
       err.append " and ";

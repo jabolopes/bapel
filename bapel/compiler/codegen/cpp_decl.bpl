@@ -79,7 +79,7 @@ fn print_alias_decl ['m: Region, 's: Region](p: &CppPrinter 'm, id: String 's, t
           if i > 0 { p.write ", "; }
           p.write "typename ";
           let tv = lvars.get i;
-          p.write (tv.view ());
+          p.write tv;
           i <- i + 1;
         }
         p.write "> ";
@@ -91,7 +91,7 @@ fn print_alias_decl ['m: Region, 's: Region](p: &CppPrinter 'm, id: String 's, t
       let self_name = StringBuilder::mk p.mod_reg;
       self_name.append "::";
       let cid = p.to_id id;
-      self_name.append (cid.view ());
+      self_name.append cid;
       let tn = tvars.size ();
       if tn > 0 {
         self_name.append "<";
@@ -99,7 +99,7 @@ fn print_alias_decl ['m: Region, 's: Region](p: &CppPrinter 'm, id: String 's, t
         for ti < tn {
           if ti > 0 { self_name.append ", "; () }
           let tv = tvars.get ti;
-          self_name.append (tv.view ());
+          self_name.append tv;
           ti <- ti + 1;
         }
         self_name.append ">";
@@ -133,7 +133,7 @@ fn print_alias_decl ['m: Region, 's: Region](p: &CppPrinter 'm, id: String 's, t
         let f = fields.get i;
         print_type (p, f.typ.as_raw ());
         p.write " ";
-        p.write (f.id.view ());
+        p.write f.id;
         p.write ";\n";
         i <- i + 1;
       }
@@ -163,8 +163,8 @@ fn print_alias_decl ['m: Region, 's: Region](p: &CppPrinter 'm, id: String 's, t
       for i < n {
         let tag = tags.get i;
         p.write ", (";
-        let tid = p.to_id (tag.id.view ());
-        p.write (tid.view ());
+        let tid = p.to_id tag.id;
+        p.write tid;
         p.write ", (";
         let old_pos = p.position;
         p.position <- variant { Position bind_position = () };
@@ -182,8 +182,8 @@ fn print_alias_decl ['m: Region, 's: Region](p: &CppPrinter 'm, id: String 's, t
 fn print_trait_decl ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
   match d.data {
     trait_decl td => {
-      let tname_r = trait_cpp_name (p.mod_reg, td.id.view ());
-      let ns_res = open_namespace (p, tname_r.view ());
+      let tname_r = trait_cpp_name (p.mod_reg, td.id);
+      let ns_res = open_namespace (p, tname_r);
       let base_id = ns_res.1;
       p.write "template <typename Self";
       let tps = td.type_params;
@@ -192,7 +192,7 @@ fn print_trait_decl ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
       for i < n {
         let tp = tps.get i;
         p.write ", typename ";
-        p.write (tp.var.view ());
+        p.write tp.var;
         i <- i + 1;
       }
       p.write ">\nstruct ";
@@ -216,7 +216,7 @@ fn print_decl ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
     },
     name_decl _ => (),
     alias_decl ad => {
-      let ns_res = open_namespace (p, ad.id.view ());
+      let ns_res = open_namespace (p, ad.id);
       let base_id = ns_res.1;
       match ad.typ.data {
         lambda_t _ => {
@@ -229,7 +229,7 @@ fn print_decl ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
               if i > 0 { p.write ", "; }
               p.write "typename ";
               let tv = tvars.get i;
-              p.write (tv.view ());
+              p.write tv;
               i <- i + 1;
             }
             p.write "> ";
@@ -246,11 +246,11 @@ fn print_decl ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
       close_namespace (p, ns_res.0);
     },
     term_decl td => {
-      if p.has_function (td.id.view ()) { return (); }
+      if p.has_function td.id { return (); }
       let typ = td.typ;
       match typ.data {
         forall_t _ => {
-          let ns_res = open_namespace (p, td.id.view ());
+          let ns_res = open_namespace (p, td.id);
           let base_id = ns_res.1;
           let tvars = typ.forall_type_params p.mod_reg;
           print_template_params (p, &tvars, false);
@@ -259,7 +259,7 @@ fn print_decl ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
           close_namespace (p, ns_res.0);
         },
         fun_t fn_t => {
-          let ns_res = open_namespace (p, td.id.view ());
+          let ns_res = open_namespace (p, td.id);
           let base_id = ns_res.1;
           let old_pos = p.position;
           p.position <- variant { Position bind_position = () };
@@ -273,7 +273,7 @@ fn print_decl ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
           close_namespace (p, ns_res.0);
         },
         app_t _ => {
-          let ns_res = open_namespace (p, td.id.view ());
+          let ns_res = open_namespace (p, td.id);
           let base_id = ns_res.1;
           let old_pos = p.position;
           p.position <- variant { Position bind_position = () };
@@ -284,7 +284,7 @@ fn print_decl ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
           close_namespace (p, ns_res.0);
         },
         array_t _ => {
-          let ns_res = open_namespace (p, td.id.view ());
+          let ns_res = open_namespace (p, td.id);
           let base_id = ns_res.1;
           let old_pos = p.position;
           p.position <- variant { Position bind_position = () };
@@ -295,7 +295,7 @@ fn print_decl ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
           close_namespace (p, ns_res.0);
         },
         exist_var_t _ => {
-          let ns_res = open_namespace (p, td.id.view ());
+          let ns_res = open_namespace (p, td.id);
           let base_id = ns_res.1;
           let old_pos = p.position;
           p.position <- variant { Position bind_position = () };
@@ -306,7 +306,7 @@ fn print_decl ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
           close_namespace (p, ns_res.0);
         },
         name_t _ => {
-          let ns_res = open_namespace (p, td.id.view ());
+          let ns_res = open_namespace (p, td.id);
           let base_id = ns_res.1;
           let old_pos = p.position;
           p.position <- variant { Position bind_position = () };
@@ -317,7 +317,7 @@ fn print_decl ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
           close_namespace (p, ns_res.0);
         },
         tuple_t _ => {
-          let ns_res = open_namespace (p, td.id.view ());
+          let ns_res = open_namespace (p, td.id);
           let base_id = ns_res.1;
           let old_pos = p.position;
           p.position <- variant { Position bind_position = () };
@@ -328,7 +328,7 @@ fn print_decl ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
           close_namespace (p, ns_res.0);
         },
         var_t _ => {
-          let ns_res = open_namespace (p, td.id.view ());
+          let ns_res = open_namespace (p, td.id);
           let base_id = ns_res.1;
           let old_pos = p.position;
           p.position <- variant { Position bind_position = () };
@@ -354,7 +354,7 @@ fn print_type_def ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
 
   match d.data {
     name_decl nd => {
-      let nt = IrType::new_name (String::from_view (p.mod_reg, nd.id.view ()));
+      let nt = IrType::new_name (String::from_view (p.mod_reg, nd.id));
       print_type (p, &nt);
       p.write ";\n";
     },
@@ -362,12 +362,12 @@ fn print_type_def ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
       let is_anonym = ad.id.starts_with "__anonym_";
       if is_anonym {
         p.write "#ifndef ";
-        p.write (ad.id.view ());
+        p.write ad.id;
         p.write "_DEFINED\n#define ";
-        p.write (ad.id.view ());
+        p.write ad.id;
         p.write "_DEFINED\n";
       }
-      let ns_res = open_namespace (p, ad.id.view ());
+      let ns_res = open_namespace (p, ad.id);
       let base_id = ns_res.1;
       let empty_tvars = Vec::mk p.mod_reg;
       print_alias_decl (p, base_id, &(ad.typ), &empty_tvars);
@@ -383,7 +383,7 @@ fn print_type_def ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
 }
 
 fn print_function_signature ['m: Region](p: &CppPrinter 'm, f: &IrFunction 'm) -> () {
-  let ns_res = open_namespace (p, f.id.view ());
+  let ns_res = open_namespace (p, f.id);
   let base_id = ns_res.1;
   let tps = f.type_params;
   print_template_params (p, &tps, false);
@@ -402,7 +402,7 @@ fn print_function_signature ['m: Region](p: &CppPrinter 'm, f: &IrFunction 'm) -
     let a = args.get i;
     print_type (p, &(a.typ));
     p.write " ";
-    p.write (a.id.view ());
+    p.write a.id;
     i <- i + 1;
   }
   p.write ");\n";
@@ -459,7 +459,7 @@ fn print_function_body ['m: Region](p: &CppPrinter 'm, body: &IrTerm 'm, ret_typ
 }
 
 fn print_function_full ['m: Region](p: &CppPrinter 'm, f: &IrFunction 'm) -> () {
-  let ns_res = open_namespace (p, f.id.view ());
+  let ns_res = open_namespace (p, f.id);
   let base_id = ns_res.1;
   let tps = f.type_params;
   print_template_params (p, &tps, true);
@@ -478,7 +478,7 @@ fn print_function_full ['m: Region](p: &CppPrinter 'm, f: &IrFunction 'm) -> () 
     let a = args.get i;
     print_type (p, &(a.typ));
     p.write " ";
-    p.write (a.id.view ());
+    p.write a.id;
     i <- i + 1;
   }
   p.write ")\n";
@@ -500,7 +500,7 @@ fn print_impl_methods ['m: Region](p: &CppPrinter 'm, methods: &Vec 'm (IrFuncti
     print_type (p, &(m.ret_type));
     p.position <- old_pos;
     p.write " ";
-    p.write (m.id.view ());
+    p.write m.id;
     p.write "(";
     let margs = m.args;
     let an = margs.size ();
@@ -510,7 +510,7 @@ fn print_impl_methods ['m: Region](p: &CppPrinter 'm, methods: &Vec 'm (IrFuncti
       let a = margs.get ai;
       print_type (p, &(a.typ));
       p.write " ";
-      p.write (a.id.view ());
+      p.write a.id;
       ai <- ai + 1;
     }
     p.write ") ";
@@ -555,7 +555,7 @@ fn print_trait_impl ['m: Region](p: &CppPrinter 'm, ti: &IrTraitImpl 'm) -> () {
   match ti.case_val {
     inherent_impl _ => {
       let inh_r = inherent_cpp_name (p.mod_reg, base_name);
-      let ns_res = open_namespace (p, inh_r.view ());
+      let ns_res = open_namespace (p, inh_r);
       let base_id = ns_res.1;
       if tn > 0 {
         p.write "template <";
@@ -564,7 +564,7 @@ fn print_trait_impl ['m: Region](p: &CppPrinter 'm, ti: &IrTraitImpl 'm) -> () {
           if i > 0 { p.write ", "; }
           let tp = tps.get i;
           p.write "typename ";
-          p.write (tp.var.view ());
+          p.write tp.var;
           i <- i + 1;
         }
         p.write ">\n";
@@ -581,7 +581,7 @@ fn print_trait_impl ['m: Region](p: &CppPrinter 'm, ti: &IrTraitImpl 'm) -> () {
     trait_impl _ => {
       let trait_name = ti.trait_type.base_name ();
       let tcpp_r = trait_cpp_name (p.mod_reg, trait_name);
-      let ns_res = open_namespace (p, tcpp_r.view ());
+      let ns_res = open_namespace (p, tcpp_r);
       let base_id = ns_res.1;
       if tn > 0 {
         p.write "template <";
@@ -590,7 +590,7 @@ fn print_trait_impl ['m: Region](p: &CppPrinter 'm, ti: &IrTraitImpl 'm) -> () {
           if i > 0 { p.write ", "; }
           let tp = tps.get i;
           p.write "typename ";
-          p.write (tp.var.view ());
+          p.write tp.var;
           i <- i + 1;
         }
         p.write ">\n";
@@ -631,14 +631,14 @@ fn print_module_top ['m: Region](p: &CppPrinter 'm) -> () {
     mode_private_header _ => {
       p.write "#pragma once\n\n#include \"";
       let h_path = to_header_path (p.mod_reg, &(mod_ref.module_id));
-      p.write (h_path.view ());
+      p.write h_path;
       p.write "\"\n\n";
     },
     mode_source _ => {
       p.write "\n#include \"";
       let h_path = to_header_path (p.mod_reg, &(mod_ref.module_id));
       let priv_prefix = if h_path.ends_with ".h" { h_path.substr (0, h_path.size () - 2) } else { h_path };
-      p.write (priv_prefix.view ());
+      p.write priv_prefix;
       p.write "_private.h";
       p.write "\"\n\n";
     }
@@ -658,7 +658,7 @@ fn print_imports ['m: Region](p: &CppPrinter 'm) -> () {
       let imp = imps.get i;
       p.write "#include \"";
       let hp = to_header_path (p.mod_reg, &(imp.module_id));
-      p.write (hp.view ());
+      p.write hp;
       p.write "\"\n";
       i <- i + 1;
     }

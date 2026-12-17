@@ -11,8 +11,8 @@ imports {
 pub fn filter_exported_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> Vec 'm (IrDecl 'm) {
   let out = Vec::mk mod_reg;
   region tmp : Global {
-    let exported_types = Set::mk tmp;
-    exported_types.insert (String::from_view (tmp, "Ptr"));
+    let exported_types = Set::mk [tmp, String tmp] tmp;
+    exported_types.insert "Ptr";
 
     let n = decls.size ();
     let i = 0;
@@ -20,8 +20,8 @@ pub fn filter_exported_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 
       let d = decls.get i;
       if d.export_flag {
         match d.data {
-          name_decl nd => { exported_types.insert (String::from_view (tmp, nd.id.view ())); () },
-          alias_decl ad => { exported_types.insert (String::from_view (tmp, ad.id.view ())); () },
+          name_decl nd => { exported_types.insert (String::from_view (tmp, nd.id)); () },
+          alias_decl ad => { exported_types.insert (String::from_view (tmp, ad.id)); () },
           _ => ()
         }
       }
@@ -136,11 +136,11 @@ fn replace_all ['r: Region, 's1: Region, 's2: Region](reg: RegionHandle 'r, src:
     let idx = src.find (from, pos);
     if idx < 0 {
       let rem = src.substr (pos, slen - pos);
-      sb.append (rem.view ());
+      sb.append rem;
       pos <- slen;
     } else {
       let chunk = src.substr (pos, idx - pos);
-      sb.append (chunk.view ());
+      sb.append chunk;
       sb.append to;
       pos <- idx + from_len;
     }
@@ -313,7 +313,7 @@ fn comp_parse_and_desugar_file ['m: Region, 's: Region](
   let fli = 0;
   for fli < fln {
     let fl = pf.file_flags.get fli;
-    mod_flags.push (String::from_view (mod_reg, fl.value.view ()));
+    mod_flags.push (String::from_view (mod_reg, fl.value));
     fli <- fli + 1;
   }
 
@@ -408,7 +408,7 @@ impl ['s: Region] CompQuerier 's {
   }
 
   fn query_module ['m: Region](self: &Self, module_id: &ModuleID 'm) -> Result (CompSourceFileQuery 's) (String 's) {
-    let key = String::from_view (self.reg, module_id.name.view ());
+    let key = String::from_view (self.reg, module_id.name);
     let opt = self.cache.get (&key);
     if opt.has_value () {
       return Result::ok (opt.get_value ());
@@ -418,11 +418,11 @@ impl ['s: Region] CompQuerier 's {
     if base_fn.value.empty () {
       let sb = StringBuilder::mk self.reg;
       sb.append "could not find module ";
-      sb.append (module_id.name.view ());
+      sb.append module_id.name;
       return Result::err (sb.freeze ());
     }
 
-    let base_q = (comp_query_source_file (self.reg, base_fn.value.view ()))?;
+    let base_q = (comp_query_source_file (self.reg, base_fn.value))?;
     let all_decls = Vec::mk ['s, IrDecl 's] self.reg;
     let bn = base_q.decls.size ();
     let bi = 0;
@@ -438,7 +438,7 @@ impl ['s: Region] CompQuerier 's {
     for ii < in_n {
       let rel = base_q.file_impls.get ii;
       let impl_fn = self.finder.impl_source_filename (self.reg, &base_fn, &rel);
-      match comp_query_source_file (self.reg, impl_fn.value.view ()) {
+      match comp_query_source_file (self.reg, impl_fn.value) {
         ok iq => {
           let idn = iq.decls.size ();
           let idi = 0;

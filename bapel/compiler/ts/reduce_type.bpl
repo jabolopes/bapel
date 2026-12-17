@@ -15,7 +15,7 @@ pub fn reduce_whnf(ctx: &Context 'm 'r, typ: &IrType 'm) -> IrType 'm {
       let fun = reduce_whnf (ctx, a.fun.as_raw ());
       match fun.data {
         lambda_t l => {
-          let sub = IrType::substitute_var (l.body.as_raw (), ctx.mod_reg, l.var.view (), a.arg.as_raw ());
+          let sub = IrType::substitute_var (l.body.as_raw (), ctx.mod_reg, l.var, a.arg.as_raw ());
           reduce_whnf (ctx, &sub)
         },
         _ => IrType::new_app (ctx.mod_reg, fun, *(a.arg.as_raw ()))

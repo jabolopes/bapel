@@ -38,7 +38,7 @@ impl ['m: Region] Pos 'm {
     }
     let s = StringBuilder::mk reg;
     s.append "in \"";
-    s.append (p.filename.view ());
+    s.append p.filename;
     s.append "\" ";
     if p.begin_line == p.end_line {
       s.append "in line ";
@@ -57,7 +57,7 @@ impl ['m: Region] Pos 'm {
       return ();
     }
     s.append "/* ";
-    s.append (p.filename.view ());
+    s.append p.filename;
     s.append ":";
     s.append_i64 p.begin_line;
     if p.begin_line != p.end_line {
@@ -81,7 +81,7 @@ impl ['m: Region] Pos 'm {
     }
     let s = StringBuilder::mk reg;
     s.append "in \"";
-    s.append (p.filename.view ());
+    s.append p.filename;
     s.append "\" in ";
     if p.begin_line == p.end_line {
       s.append "line ";
@@ -130,7 +130,7 @@ impl ['m: Region] ModuleID 'm {
       s.append (self.pos.to_comment_string reg);
       ()
     }
-    s.append (self.name.view ());
+    s.append self.name;
     s.freeze ()
   }
 }
@@ -149,7 +149,7 @@ impl ['m: Region] Filename 'm {
       ()
     }
     s.append "\"";
-    s.append (self.value.view ());
+    s.append self.value;
     s.append "\"";
     s.freeze ()
   }
@@ -209,14 +209,14 @@ impl ['m: Region] IrLiteral 'm {
       rune_lit r => {
         let s = StringBuilder::mk reg;
         s.append "'";
-        s.append (r.view ());
+        s.append r;
         s.append "'";
         s.freeze ()
       },
       str_lit st => {
         let s = StringBuilder::mk reg;
         s.append "\"";
-        s.append (st.view ());
+        s.append st;
         s.append "\"";
         s.freeze ()
       }

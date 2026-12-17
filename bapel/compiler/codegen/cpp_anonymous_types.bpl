@@ -98,7 +98,7 @@ fn gen_name_type(
   let hash = fnv1a_hash_str (mod_reg, type_str);
   let name_sb = StringBuilder::mk mod_reg;
   name_sb.append "__anonym_";
-  name_sb.append (hash.view ());
+  name_sb.append hash;
   let name = name_sb.freeze ();
 
   let existing = anonymous_types.get (&hash);
@@ -242,7 +242,7 @@ fn record_anonymous_types(typ: &IrType 'm,
         let opt_t = mu_subst.get (&k);
         if opt_t.has_value () {
           let target = opt_t.get_value ();
-          mapped <- mapped.substitute_var (mod_reg, k.view (), &target);
+          mapped <- mapped.substitute_var (mod_reg, k, &target);
         }
         ki <- ki + 1;
       }
@@ -296,7 +296,7 @@ fn record_anonymous_types_in_alias(
       }
       let mu_subst = Map::mk mod_reg;
       let has_mu = false;
-      let mu_var = String::from_view (mod_reg, "");
+      let mu_var = "";
       let mu_kind = IrKind::new_type ();
       match cur.data {
         mu_t m => {
@@ -371,7 +371,7 @@ fn topo_sort_alias_decls(decls: &Vec 'm (IrDecl 'm)) -> Vec 'm (IrDecl 'm) {
         ad.typ.get_free_names (&refs);
       },
       _ => {
-        nodes_by_name.insert (String::from_view (mod_reg, ""), i);
+        nodes_by_name.insert ("", i);
         ()
       }
     }

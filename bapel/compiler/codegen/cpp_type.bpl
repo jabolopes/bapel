@@ -159,7 +159,7 @@ fn try_print_generic_struct_in_list ['m: Region](
                     }
                     j <- j + 1;
                   }
-                  let filtered = filter_non_region_type_app_args (p, did.view (), &raw_args);
+                  let filtered = filter_non_region_type_app_args (p, did, &raw_args);
                   let fn_n = filtered.size ();
                   if fn_n > 0 {
                     p.write "<";
@@ -332,7 +332,7 @@ fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
           if i > 0 { p.write ", "; }
           p.write "typename ";
           let tv = non_reg_vars.get i;
-          p.write (tv.view ());
+          p.write tv;
           i <- i + 1;
         }
         p.write "> ";
@@ -350,7 +350,7 @@ fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
       p.write ")>";
     },
     name_t n => {
-      let nv = n.view ();
+      let nv = n;
       if nv == "bool" {
         p.write "bool";
       } else if nv == "i8" {
@@ -373,7 +373,7 @@ fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
           p.write "::";
         }
         let cid = p.to_id nv;
-        p.write (cid.view ());
+        p.write cid;
       }
     },
     struct_t fields => {
@@ -406,7 +406,7 @@ fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
         let f = fields.get fi;
         print_type (p, f.typ.as_raw ());
         p.write " ";
-        p.write (f.id.view ());
+        p.write f.id;
         p.write ";";
         fi <- fi + 1;
       }
@@ -469,8 +469,8 @@ fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
         print_type (p, tag.typ.as_raw ());
         p.position <- old_pos;
         p.write "/* ";
-        let cid = p.to_id (tag.id.view ());
-        p.write (cid.view ());
+        let cid = p.to_id tag.id;
+        p.write cid;
         p.write " */";
         ti <- ti + 1;
       }
@@ -494,9 +494,9 @@ fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
       let opt_s = self_names.get (&v);
       if opt_s.has_value () {
         let s = opt_s.get_value ();
-        p.write (s.view ());
+        p.write s;
       } else {
-        p.write (v.view ());
+        p.write v;
       }
     },
     _ => ()
@@ -511,9 +511,9 @@ fn sfinae_constraint ['m: Region](p: &CppPrinter 'm, vk_var: String 'm, bound: &
 
   let out = StringBuilder::mk p.mod_reg;
   out.append "(sizeof(::";
-  out.append (tname.view ());
+  out.append tname;
   out.append "<";
-  out.append (vk_var.view ());
+  out.append vk_var;
   let an = args.size ();
   let ai = 0;
   for ai < an {
@@ -523,7 +523,7 @@ fn sfinae_constraint ['m: Region](p: &CppPrinter 'm, vk_var: String 'm, bound: &
     print_type (&temp, &a);
     let sb = temp.out;
     let ts = sb.freeze ();
-    out.append (ts.view ());
+    out.append ts;
     ai <- ai + 1;
   }
   out.append ">) > 0)";
@@ -554,7 +554,7 @@ fn print_template_params ['m: Region](
     if i > 0 { p.write ", "; }
     let tp = non_reg.get i;
     p.write "typename ";
-    p.write (tp.var.view ());
+    p.write tp.var;
     i <- i + 1;
   }
 
@@ -583,7 +583,7 @@ fn print_template_params ['m: Region](
       for ci < cn {
         if ci > 0 { p.write " && "; }
         let c = constraints.get ci;
-        p.write (c.view ());
+        p.write c;
         ci <- ci + 1;
       }
       p.write ">";

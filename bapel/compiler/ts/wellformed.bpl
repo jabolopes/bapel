@@ -55,7 +55,7 @@ fn is_wellformed_type_res(ctx: &Context 'm 'r, t: &IrType 'm) -> Result () (Stri
     },
     mu_t m => {
       if !(m.kind.is_type_kind ()) {
-        return Result::err (String::from_view (ctx.reg, "recursive mu type must have kind *"));
+        return Result::err "recursive mu type must have kind *";
       }
       let body_ptr = m.body.as_raw ();
       match body_ptr.data {
@@ -80,7 +80,7 @@ fn is_wellformed_type_res(ctx: &Context 'm 'r, t: &IrType 'm) -> Result () (Stri
       }
       let err = StringBuilder::mk ctx.reg;
       err.append "type \"";
-      err.append (name.view ());
+      err.append name;
       err.append "\" is undefined";
       Result::err (err.freeze ())
     },
@@ -179,7 +179,7 @@ fn is_wellformed_decl_res(ctx: &Context 'm 'r, d: &IrDecl 'm) -> Result () (Stri
       if has_duplicate_rstrings (&tp_ids) {
         let err = StringBuilder::mk ctx.reg;
         err.append "trait \"";
-        err.append (td.id.view ());
+        err.append td.id;
         err.append "\" contains duplicate type parameters";
         return Result::err (err.freeze ());
       }
@@ -194,12 +194,12 @@ fn is_wellformed_decl_res(ctx: &Context 'm 'r, d: &IrDecl 'm) -> Result () (Stri
       if has_duplicate_rstrings (&m_ids) {
         let err = StringBuilder::mk ctx.reg;
         err.append "trait \"";
-        err.append (td.id.view ());
+        err.append td.id;
         err.append "\" contains duplicate methods";
         return Result::err (err.freeze ());
       }
       let trait_ctx = ctx.enter_scope ();
-      trait_ctx <- trait_ctx.add_tvar (String::from_view (ctx.mod_reg, "Self"));
+      trait_ctx <- trait_ctx.add_tvar "Self";
       let ti2 = 0;
       for ti2 < tn {
         let tp = td.type_params.get ti2;

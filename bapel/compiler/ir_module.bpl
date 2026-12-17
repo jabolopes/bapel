@@ -93,7 +93,7 @@ impl ['m: Region] IrFile 'm {
 
   fn write_bpl ['r: Region](f: &Self, reg: RegionHandle 'r, sb: &StringBuilder 'r, with_pos: bool) -> () {
     sb.append "file \"";
-    sb.append (f.filename.value.view ());
+    sb.append f.filename.value;
     sb.append "\" (";
     let cs = IrFile::case_string f;
     sb.append cs;
@@ -106,7 +106,7 @@ impl ['m: Region] IrFile 'm {
         let imp = f.file_imports.get i;
         sb.append "    ";
         let ms = imp.module_id.to_string (reg, with_pos);
-        sb.append (ms.view ());
+        sb.append ms;
         sb.append "\n";
         i <- i + 1;
       }
@@ -165,7 +165,7 @@ impl ['m: Region] IrModule 'm {
   fn to_bpl_string ['r: Region](m: &Self, tmp: RegionHandle 'r, with_pos: bool) -> String 'r {
     let sb = StringBuilder::mk tmp;
     sb.append "module ";
-    sb.append (m.module_id.name.view ());
+    sb.append m.module_id.name;
     sb.append "\n";
     let ni = m.mod_imports.size ();
     if ni > 0 {
@@ -174,10 +174,10 @@ impl ['m: Region] IrModule 'm {
       for i < ni {
         let imp = m.mod_imports.get i;
         sb.append "  ";
-        sb.append (imp.module_id.name.view ());
+        sb.append imp.module_id.name;
         if !(imp.resolved_filename.value.empty ()) {
           sb.append " \"";
-          sb.append (imp.resolved_filename.value.view ());
+          sb.append imp.resolved_filename.value;
           sb.append "\"";
           ()
         }
@@ -194,7 +194,7 @@ impl ['m: Region] IrModule 'm {
       for i < nim {
         let im = m.mod_impls.get i;
         sb.append "  \"";
-        sb.append (im.relative_filename.value.view ());
+        sb.append im.relative_filename.value;
         sb.append "\"\n";
         i <- i + 1;
       }
@@ -208,7 +208,7 @@ impl ['m: Region] IrModule 'm {
       for i < nfl {
         let fl = m.mod_flags.get i;
         sb.append "  \"";
-        sb.append (fl.view ());
+        sb.append fl;
         sb.append "\"\n";
         i <- i + 1;
       }
@@ -245,7 +245,7 @@ impl ['m: Region] IrTypedModule 'm {
   fn to_bpl_string ['r: Region](m: &Self, tmp: RegionHandle 'r, with_pos: bool) -> String 'r {
     let sb = StringBuilder::mk tmp;
     sb.append "module ";
-    sb.append (m.module_id.name.view ());
+    sb.append m.module_id.name;
     sb.append "\n";
     let ni = m.mod_imports.size ();
     if ni > 0 {
@@ -254,9 +254,9 @@ impl ['m: Region] IrTypedModule 'm {
       for i < ni {
         let imp = m.mod_imports.get i;
         sb.append "  ";
-        sb.append (imp.module_id.name.view ());
+        sb.append imp.module_id.name;
         sb.append " \"";
-        sb.append (imp.resolved_filename.value.view ());
+        sb.append imp.resolved_filename.value;
         sb.append "\"\n";
         i <- i + 1;
       }
@@ -270,7 +270,7 @@ impl ['m: Region] IrTypedModule 'm {
       for i < nim {
         let im = m.mod_impls.get i;
         sb.append "  \"";
-        sb.append (im.relative_filename.value.view ());
+        sb.append im.relative_filename.value;
         sb.append "\"\n";
         i <- i + 1;
       }
@@ -284,7 +284,7 @@ impl ['m: Region] IrTypedModule 'm {
       for i < nfl {
         let fl = m.mod_flags.get i;
         sb.append "  \"";
-        sb.append (fl.view ());
+        sb.append fl;
         sb.append "\"\n";
         i <- i + 1;
       }

@@ -21,7 +21,7 @@ pub fn rfind_colon_colon ['r: Region](s: String 'r) -> i64 {
 
 fn to_header_path ['m: Region](reg: RegionHandle 'm, module_id: &ModuleID 'm) -> String 'm {
   let out = StringBuilder::mk reg;
-  let sv = module_id.name.view ();
+  let sv = module_id.name;
   let n = sv.size ();
   let i = 0;
   for i < n {
@@ -110,7 +110,7 @@ fn is_cpp_statement ['m: Region](term: &IrTerm 'm) -> bool {
       let fun_term = at.fun.as_raw ();
       match fun_term.data {
         var_t v => {
-          let sv = v.view ();
+          let sv = v;
           if sv == "ifthen" { return true; }
           if sv == "ifelse" { return true; }
           false
@@ -119,7 +119,7 @@ fn is_cpp_statement ['m: Region](term: &IrTerm 'm) -> bool {
           let inner = ap.fun.as_raw ();
           match inner.data {
             var_t v => {
-              let sv = v.view ();
+              let sv = v;
               if sv == "ifthen" { return true; }
               if sv == "ifelse" { return true; }
               false

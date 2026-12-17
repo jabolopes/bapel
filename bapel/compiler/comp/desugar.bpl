@@ -55,7 +55,7 @@ fn sub_args ['m: Region](mod_reg: RegionHandle 'm,
 }
 
 fn comp_substitute_self_in_function ['m: Region](mod_reg: RegionHandle 'm, fn_: &IrFunction 'm, self_type: &IrType 'm) -> IrFunction 'm {
-  let self_name = IrType::new_name (String::from_view (mod_reg, "Self"));
+  let self_name: IrType 'm = IrType::new_name "Self";
   let new_tps = sub_type_params (mod_reg, &fn_.type_params, &self_name, self_type);
   let new_args = sub_args (mod_reg, &fn_.args, &self_name, self_type);
   let new_ret = ir_substitute_type (mod_reg, &fn_.ret_type, &self_name, self_type);
@@ -74,8 +74,8 @@ fn comp_substitute_self_in_function ['m: Region](mod_reg: RegionHandle 'm, fn_: 
 fn comp_desugar_trait_decl ['m: Region](mod_reg: RegionHandle 'm, d: &IrDecl 'm) -> IrDecl 'm {
   match d.data {
     trait_decl td => {
-      let self_name = IrType::new_name (String::from_view (mod_reg, "Self"));
-      let self_var = IrType::new_var (String::from_view (mod_reg, "Self"));
+      let self_name: IrType 'm = IrType::new_name "Self";
+      let self_var: IrType 'm = IrType::new_var "Self";
       let new_tps = sub_type_params (mod_reg, &td.type_params, &self_name, &self_var);
       let new_methods = Vec::mk mod_reg;
       let nm = td.methods.size ();
@@ -179,7 +179,7 @@ fn comp_synthesize_variant_constructors ['m: Region](mod_reg: RegionHandle 'm,
             let tii = 0;
             for tii < tin && existing_idx < 0 {
               let ti = out_tis.get tii;
-              if is_inherent_case (&ti.case_val) && ti.type_name.base_name () == ad.id.view () {
+              if is_inherent_case (&ti.case_val) && ti.type_name.base_name () == ad.id {
                 existing_idx <- tii;
               }
               tii <- tii + 1;
@@ -217,7 +217,7 @@ fn comp_synthesize_variant_constructors ['m: Region](mod_reg: RegionHandle 'm,
                     IrTerm::new_tuple tuple_vars
                   },
                   _ => {
-                    let val_name = String::from_view (mod_reg, "val");
+                    let val_name = "val";
                     args.push (struct { id = val_name, typ = tag_typ });
                     IrTerm::new_var val_name
                   }
@@ -324,7 +324,7 @@ fn comp_synthesize_query_variant_constructors ['m: Region](mod_reg: RegionHandle
                 let od = out_decls.get oi;
                 match od.data {
                   impl_decl id => {
-                    if is_inherent_case (&id.case_val) && id.type_name.base_name () == ad.id.view () {
+                    if is_inherent_case (&id.case_val) && id.type_name.base_name () == ad.id {
                       existing_idx <- oi;
                     }
                   },
@@ -363,7 +363,7 @@ fn comp_synthesize_query_variant_constructors ['m: Region](mod_reg: RegionHandle
                       }
                     },
                     _ => {
-                      args.push (struct { id = String::from_view (mod_reg, "val"), typ = tag_typ });
+                      args.push (struct { id = "val", typ = tag_typ });
                       ()
                     }
                   }

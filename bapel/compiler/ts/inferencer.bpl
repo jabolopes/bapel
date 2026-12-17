@@ -9,21 +9,21 @@ imports {
 
 
 fn wrap_ptr_get ['m: Region](mod_reg: RegionHandle 'm, cur_term: IrTerm 'm, inner: IrType 'm, pos: Pos 'm) -> IrTerm 'm {
-  let a_var = IrType::new_var (String::from_view (mod_reg, "a"));
-  let ptr_a = IrType::new_app (mod_reg, IrType::new_name (String::from_view (mod_reg, "Ptr")), a_var);
-  let tp_a = struct {
-    var = String::from_view (mod_reg, "a"),
+  let a_var: IrType 'm = IrType::new_var "a";
+  let ptr_a = IrType::new_app (mod_reg, IrType::new_name "Ptr", a_var);
+  let tp_a: TypeParam 'm (IrType 'm) = struct {
+    var = "a",
     kind = IrKind::new_type ['m] (),
     bounds = Vec::mk ['m, IrType 'm] mod_reg
   };
   let ptr_get_ty = IrType::new_forall (mod_reg, 
     tp_a,
-    IrType::new_fun (mod_reg, ptr_a, IrType::new_var (String::from_view (mod_reg, "a")))
+    IrType::new_fun (mod_reg, ptr_a, IrType::new_var "a")
   );
-  let ptr_inner = IrType::new_app (mod_reg, IrType::new_name (String::from_view (mod_reg, "Ptr")), inner);
+  let ptr_inner = IrType::new_app (mod_reg, IrType::new_name "Ptr", inner);
   let inst_ty = IrType::new_fun (mod_reg, ptr_inner, inner);
   let var_term: IrTerm 'm = struct {
-    data = variant { (IrTermData 'm (IrTerm 'm)) var_t = String::from_view (mod_reg, "Ptr::get") },
+    data = variant { (IrTermData 'm (IrTerm 'm)) var_t = "Ptr::get" },
     typ = Optional::make_optional ptr_get_ty,
     pos = pos
   };
@@ -34,29 +34,29 @@ fn wrap_ptr_get ['m: Region](mod_reg: RegionHandle 'm, cur_term: IrTerm 'm, inne
 fn wrap_region_ptr_get ['m: Region](mod_reg: RegionHandle 'm, cur_term: IrTerm 'm, kind_id: i64, reg: IrType 'm, inner: IrType 'm, pos: Pos 'm) -> IrTerm 'm {
   let ctor_name = if kind_id == 1 { "RegionPtr" } else { "RegionMutPtr" };
   let fn_name = if kind_id == 1 { "RegionPtr::get" } else { "RegionMutPtr::get" };
-  let r_var = IrType::new_var (String::from_view (mod_reg, "r"));
-  let a_var = IrType::new_var (String::from_view (mod_reg, "a"));
-  let rptr_ra = IrType::new_app (mod_reg, IrType::new_app (mod_reg, IrType::new_name (String::from_view (mod_reg, ctor_name.view ())), r_var), a_var);
-  let tp_r = struct {
-    var = String::from_view (mod_reg, "r"),
+  let r_var: IrType 'm = IrType::new_var "r";
+  let a_var: IrType 'm = IrType::new_var "a";
+  let rptr_ra = IrType::new_app (mod_reg, IrType::new_app (mod_reg, IrType::new_name (String::from_view (mod_reg, ctor_name)), r_var), a_var);
+  let tp_r: TypeParam 'm (IrType 'm) = struct {
+    var = "r",
     kind = IrKind::new_region ['m] (),
     bounds = Vec::mk ['m, IrType 'm] mod_reg
   };
-  let tp_a = struct {
-    var = String::from_view (mod_reg, "a"),
+  let tp_a: TypeParam 'm (IrType 'm) = struct {
+    var = "a",
     kind = IrKind::new_type ['m] (),
     bounds = Vec::mk ['m, IrType 'm] mod_reg
   };
   let fn_ty = IrType::new_forall (mod_reg, 
     tp_r,
-    IrType::new_forall (mod_reg, tp_a, IrType::new_fun (mod_reg, rptr_ra, IrType::new_var (String::from_view (mod_reg, "a"))))
+    IrType::new_forall (mod_reg, tp_a, IrType::new_fun (mod_reg, rptr_ra, IrType::new_var "a"))
   );
-  let rptr_reg_a = IrType::new_app (mod_reg, IrType::new_app (mod_reg, IrType::new_name (String::from_view (mod_reg, ctor_name.view ())), reg), IrType::new_var (String::from_view (mod_reg, "a")));
-  let inst1_ty = IrType::new_forall (mod_reg, tp_a, IrType::new_fun (mod_reg, rptr_reg_a, IrType::new_var (String::from_view (mod_reg, "a"))));
-  let rptr_reg_inner = IrType::new_app (mod_reg, IrType::new_app (mod_reg, IrType::new_name (String::from_view (mod_reg, ctor_name.view ())), reg), inner);
+  let rptr_reg_a = IrType::new_app (mod_reg, IrType::new_app (mod_reg, IrType::new_name (String::from_view (mod_reg, ctor_name)), reg), IrType::new_var "a");
+  let inst1_ty = IrType::new_forall (mod_reg, tp_a, IrType::new_fun (mod_reg, rptr_reg_a, IrType::new_var "a"));
+  let rptr_reg_inner = IrType::new_app (mod_reg, IrType::new_app (mod_reg, IrType::new_name (String::from_view (mod_reg, ctor_name)), reg), inner);
   let inst2_ty = IrType::new_fun (mod_reg, rptr_reg_inner, inner);
   let var_term: IrTerm 'm = struct {
-    data = variant { (IrTermData 'm (IrTerm 'm)) var_t = String::from_view (mod_reg, fn_name.view ()) },
+    data = variant { (IrTermData 'm (IrTerm 'm)) var_t = String::from_view (mod_reg, fn_name) },
     typ = Optional::make_optional fn_ty,
     pos = pos
   };
@@ -68,7 +68,7 @@ fn wrap_region_ptr_get ['m: Region](mod_reg: RegionHandle 'm, cur_term: IrTerm '
 fn adjust_receiver ['m: Region](mod_reg: RegionHandle 'm, recv: &IrTerm 'm, expects_ptr: bool, is_ptr: bool) -> IrTerm 'm {
   if expects_ptr && !is_ptr {
     return IrTerm::new_app_term (mod_reg, 
-      IrTerm::new_var (String::from_view (mod_reg, "Ptr::mk")),
+      IrTerm::new_var "Ptr::mk",
       *recv,
       Optional::none (),
       recv.pos
@@ -76,7 +76,7 @@ fn adjust_receiver ['m: Region](mod_reg: RegionHandle 'm, recv: &IrTerm 'm, expe
   }
   if !expects_ptr && is_ptr {
     return IrTerm::new_app_term (mod_reg, 
-      IrTerm::new_var (String::from_view (mod_reg, "Ptr::get")),
+      IrTerm::new_var "Ptr::get",
       *recv,
       Optional::none (),
       recv.pos
@@ -190,7 +190,7 @@ fn infer_projection(
   err.append "type ";
   ir_type_write ['m, 'r] (&err, &obj_type);
   err.append " has no field or method named \"";
-  err.append (label.view ());
+  err.append label;
   err.append "\"";
   infer_err (err.freeze ())
 }
@@ -226,7 +226,7 @@ fn infer_term_res(
     },
     err msg => {
       let err = StringBuilder::mk ctx.reg;
-      err.append (msg.view ());
+      err.append msg;
       err.append "\n  inferring ";
       term.write_compact &err;
       infer_err (err.freeze ())
@@ -295,7 +295,7 @@ fn infer_app_term(
                     if bad_args {
                       let err = StringBuilder::mk ctx.reg;
                       err.append "method ";
-                      err.append (method_name.view ());
+                      err.append method_name;
                       err.append " takes no arguments, but was called with arguments";
                       return infer_err (err.freeze ());
                     }
@@ -397,7 +397,7 @@ fn infer_app_type(
   let ftyp = fun_term.typ.get_value ();
   match ftyp.data {
     forall_t fa => {
-      let typ = IrType::substitute_var (fa.body.as_raw (), ctx.mod_reg, fa.param.var.view (), &arg_type);
+      let typ = IrType::substitute_var (fa.body.as_raw (), ctx.mod_reg, fa.param.var, &arg_type);
       unify (ctx, state, evar, &typ);
       let out = IrTerm::new_app_type (ctx.mod_reg, fun_term, arg_type, Optional::make_optional typ, pos);
       return infer_ok (out, *ctx);
@@ -457,14 +457,14 @@ fn infer_const(
 ) -> Result (IrTerm 'm, Context 'm 'r) (String 'r) {
   let none_t = Optional::none ();
   if lit.is_rune () {
-    let typ = IrType::new_name (String::from_view (ctx.mod_reg, "i8"));
+    let typ: IrType 'm = IrType::new_name "i8";
     unify (ctx, state, evar, &typ);
     let out = *term;
     out.typ <- Optional::make_optional typ;
     return infer_ok (out, *ctx);
   }
   if lit.is_str () {
-    let typ = IrType::new_app (ctx.mod_reg, IrType::new_name (String::from_view (ctx.mod_reg, "String")), IrType::new_name (String::from_view (ctx.mod_reg, "Static")));
+    let typ = IrType::new_app (ctx.mod_reg, IrType::new_name "String", IrType::new_name "Static");
     unify (ctx, state, evar, &typ);
     let out = *term;
     out.typ <- Optional::make_optional typ;
@@ -496,12 +496,12 @@ fn infer_const(
       return infer_term_res (ctx, state, expect_returns, &wrapped, parent_is_app_type, &opt_t);
     }
   }
-  let tp = struct {
-    var = String::from_view (ctx.mod_reg, "a"),
+  let tp: TypeParam 'm (IrType 'm) = struct {
+    var = "a",
     kind = IrKind::new_type ['m] (),
     bounds = Vec::mk ['m, IrType 'm] ctx.mod_reg
   };
-  let typ = IrType::new_forall (ctx.mod_reg, tp, IrType::new_var (String::from_view (ctx.mod_reg, "a")));
+  let typ = IrType::new_forall (ctx.mod_reg, tp, IrType::new_var "a");
   unify (ctx, state, evar, &typ);
   let out = *term;
   out.typ <- Optional::make_optional typ;
@@ -527,7 +527,7 @@ fn infer_injection(
       let tag_type = IrType::new_unit ();
       for ti < tn && found_idx < 0 {
         let tag = tags.get ti;
-        if tag.id.view () == tag_name.view () {
+        if tag.id == tag_name {
           found_idx <- ti;
           tag_type <- *(tag.typ.as_raw ());
         }
@@ -536,7 +536,7 @@ fn infer_injection(
       if found_idx < 0 {
         let err = StringBuilder::mk ctx.reg;
         err.append "tag ";
-        err.append (tag_name.view ());
+        err.append tag_name;
         err.append " is not a valid tag in variant type ";
         ir_type_write ['m, 'r] (&err, &vt);
         return infer_err (err.freeze ());
@@ -626,13 +626,13 @@ fn infer_let(
     if !(val_term.typ.has_value ()) {
       let err = StringBuilder::mk ctx.reg;
       err.append "failed to infer type for let variable ";
-      err.append (var_name.view ());
+      err.append var_name;
       err.append "; please add a type annotation";
       return infer_err (err.freeze ());
     }
     let raw_vt = val_term.typ.get_value ();
     let var_type = predicate_type (ctx, &raw_vt);
-    let next_ctx = if var_name.view () == "_" {
+    let next_ctx = if var_name == "_" {
       *ctx
     } else {
       ctx.add_bind_unchecked (Binding::new_term_def (var_name, var_type))
@@ -648,7 +648,7 @@ fn infer_let(
     return infer_ok (out, next_ctx);
   }
   let var_type = var_type_opt.get_value ();
-  let next_ctx = if var_name.view () == "_" {
+  let next_ctx = if var_name == "_" {
     *ctx
   } else {
     ctx.add_bind_unchecked (Binding::new_term_def (var_name, var_type))
@@ -700,11 +700,11 @@ fn infer_match(
       for ai < an {
         let arm = arms.get ai;
         if has_wildcard {
-          return infer_err (String::from_view (ctx.reg, "unreachable match arm after wildcard \"_\""));
+          return infer_err "unreachable match arm after wildcard \"_\"";
         }
         let arm_ctx = *ctx;
         let arm_idx = Optional::none ();
-        if arm.tag.view () == "_" {
+        if arm.tag == "_" {
           has_wildcard <- true;
         } else {
           let found_idx = 0 - 1;
@@ -712,7 +712,7 @@ fn infer_match(
           let ti = 0;
           for ti < tn && found_idx < 0 {
             let tag = tags.get ti;
-            if tag.id.view () == arm.tag.view () {
+            if tag.id == arm.tag {
               found_idx <- ti;
               tag_type <- *(tag.typ.as_raw ());
             }
@@ -721,7 +721,7 @@ fn infer_match(
           if found_idx < 0 {
             let msg = StringBuilder::mk ctx.reg;
             msg.append "tag ";
-            msg.append (arm.tag.view ());
+            msg.append arm.tag;
             msg.append " is not a valid tag of variant type ";
             ir_type_write ['m, 'r] (&msg, &obj_type);
             return infer_err (msg.freeze ());
@@ -729,7 +729,7 @@ fn infer_match(
           if seen.contains (&found_idx) {
             let msg = StringBuilder::mk ctx.reg;
             msg.append "duplicate match arm for tag \"";
-            msg.append (arm.tag.view ());
+            msg.append arm.tag;
             msg.append "\"";
             return infer_err (msg.freeze ());
           }
@@ -761,7 +761,7 @@ fn infer_match(
             let tag = tags.get ti;
             let msg = StringBuilder::mk ctx.reg;
             msg.append "non-exhaustive match: missing tag \"";
-            msg.append (tag.id.view ());
+            msg.append tag.id;
             msg.append "\" of variant type ";
             ir_type_write ['m, 'r] (&msg, &obj_type);
             return infer_err (msg.freeze ());
@@ -796,7 +796,7 @@ fn infer_return(
 ) -> Result (IrTerm 'm, Context 'm 'r) (String 'r) {
   let en = expect_returns.size ();
   if en == 0 {
-    return infer_err (String::from_view (ctx.reg, "return statement must be inside a function or lambda"));
+    return infer_err "return statement must be inside a function or lambda";
   }
   let ret_type = expect_returns.get (en - 1);
   let opt_rt = Optional::make_optional ret_type;
@@ -824,13 +824,13 @@ fn infer_region(
   if !(ctx.is_region_in_scope (&parent)) {
     let msg = StringBuilder::mk ctx.reg;
     msg.append "unknown parent region \"";
-    msg.append (parent.view ());
+    msg.append parent;
     msg.append "\"";
     return infer_err (msg.freeze ());
   }
   let reg_ctx = ctx.add_bind_unchecked (Binding::new_region (name, parent));
   let handle_ty = IrType::new_app (ctx.mod_reg, 
-    IrType::new_name (String::from_view (ctx.mod_reg, "RegionHandle")),
+    IrType::new_name "RegionHandle",
     IrType::new_name name
   );
   reg_ctx <- reg_ctx.add_bind_unchecked (Binding::new_term_def (name, handle_ty));
@@ -856,7 +856,7 @@ fn infer_try(
   let none_t = Optional::none ();
   let en = expect_returns.size ();
   if en == 0 {
-    return infer_err (String::from_view (ctx.reg, "'?' operator must be inside a function or lambda"));
+    return infer_err "'?' operator must be inside a function or lambda";
   }
   let ret_type = expect_returns.get (en - 1);
   let ret_solved = state.solve_type (&ret_type);
@@ -873,7 +873,7 @@ fn infer_try(
   let re = infer_term_res (ctx, state, expect_returns, expr_ptr, false, &none_t)?;
   let expr_term = re.0;
   if !(expr_term.typ.has_value ()) {
-    return infer_err (String::from_view (ctx.reg, "'?' operator operand has no type"));
+    return infer_err "'?' operator operand has no type";
   }
   let expr_typ = expr_term.typ.get_value ();
   let expr_solved = state.solve_type (&expr_typ);
@@ -894,18 +894,18 @@ fn infer_try(
   let ok_var_name = "__try_v";
   let err_var_name = "__try_e";
   let ok_body = IrTerm::mk (
-    variant { (IrTermData 'm (IrTerm 'm)) var_t = String::from_view (ctx.mod_reg, ok_var_name.view ()) },
+    variant { (IrTermData 'm (IrTerm 'm)) var_t = String::from_view (ctx.mod_reg, ok_var_name) },
     Optional::make_optional ok_type,
     pos
   );
   let err_var = IrTerm::mk (
-    variant { (IrTermData 'm (IrTerm 'm)) var_t = String::from_view (ctx.mod_reg, err_var_name.view ()) },
+    variant { (IrTermData 'm (IrTerm 'm)) var_t = String::from_view (ctx.mod_reg, err_var_name) },
     Optional::make_optional err_type,
     pos
   );
   let err_inj = IrTerm::new_injection (ctx.mod_reg, 
     ret_solved,
-    String::from_view (ctx.mod_reg, "err"),
+    "err",
     err_var,
     Optional::make_optional 1,
     Optional::make_optional ret_solved,
@@ -916,16 +916,16 @@ fn infer_try(
     Optional::make_optional ret_solved,
     pos
   );
-  let arms = Vec::mk ctx.mod_reg;
+  let arms = Vec::mk ['m, MatchArm 'm (IrTerm 'm)] ctx.mod_reg;
   arms.push (struct {
-    tag = String::from_view (ctx.mod_reg, "ok"),
-    arg = String::from_view (ctx.mod_reg, ok_var_name.view ()),
+    tag = "ok",
+    arg = String::from_view (ctx.mod_reg, ok_var_name),
     body = ctx.mod_reg.alloc ok_body,
     index = Optional::make_optional 0
   });
   arms.push (struct {
-    tag = String::from_view (ctx.mod_reg, "err"),
-    arg = String::from_view (ctx.mod_reg, err_var_name.view ()),
+    tag = "err",
+    arg = String::from_view (ctx.mod_reg, err_var_name),
     body = ctx.mod_reg.alloc err_ret,
     index = Optional::make_optional 1
   });
@@ -1087,7 +1087,7 @@ fn infer_var(
   }
   let err = StringBuilder::mk ctx.reg;
   err.append "term variable \"";
-  err.append (id.view ());
+  err.append (*id);
   err.append "\" is undefined";
   infer_err (err.freeze ())
 }
@@ -1188,7 +1188,7 @@ pub fn infer_function(ctx: &Context 'm 'r, f: &IrFunction 'm) -> (Optional (Stri
         let vname = opt_unsolved.get_value ();
         let err = StringBuilder::mk ctx.reg;
         err.append "cannot infer type for let variable \"";
-        err.append (vname.view ());
+        err.append vname;
         err.append "\"; please add a type annotation";
         let emsg = err.freeze ();
         return (Optional::make_optional emsg, *f, *ctx);

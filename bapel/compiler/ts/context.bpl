@@ -38,9 +38,9 @@ pub fn ts_match_type ['m: Region, 'r: Region](
       mu_t tm => {
         if !pm.kind.equals (&(tm.kind)) { return false; }
         let mu_name = "__mu";
-        let mu_var = IrType::new_var (String::from_view (mod_reg, "__mu"));
-        let p_body = IrType::substitute_var (pm.body.as_raw (), mod_reg, pm.var.view (), &mu_var);
-        let t_body = IrType::substitute_var (tm.body.as_raw (), mod_reg, tm.var.view (), &mu_var);
+        let mu_var: IrType 'm = IrType::new_var "__mu";
+        let p_body = IrType::substitute_var (pm.body.as_raw (), mod_reg, pm.var, &mu_var);
+        let t_body = IrType::substitute_var (tm.body.as_raw (), mod_reg, tm.var, &mu_var);
         ts_match_type ['m] (mod_reg, &p_body, &t_body, vars, subs)
       },
       _ => false
@@ -244,14 +244,14 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
       }
       cur <- cur.next;
     }
-    if name.view () == "Global" {
-      return Optional::make_optional (String::from_view (self.mod_reg, "Static"));
+    if *name == "Global" {
+      return Optional::make_optional "Static";
     }
     Optional::none ()
   }
 
   fn is_region_in_scope(self: &Self, name: &String 'm) -> bool {
-    if name.view () == "Static" || name.view () == "Global" {
+    if *name == "Static" || *name == "Global" {
       return true;
     }
     let opt_p = self.lookup_region_parent name;
@@ -265,7 +265,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
   }
 
   fn region_outlives(self: &Self, a: &String 'm, b: &String 'm) -> bool {
-    if *a == *b || a.view () == "Static" {
+    if *a == *b || *a == "Static" {
       return true;
     }
     let cur = *b;
@@ -472,8 +472,8 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
   }
 
   fn gen_fresh_var_name(self: &Self) -> (String 'm, i64) {
-    let alphabet = String::from_view (self.mod_reg, "abcdefghijklmnopqrstuvwxyz");
-    let found = String::from_view (self.mod_reg, "");
+    let alphabet: String 'm = "abcdefghijklmnopqrstuvwxyz";
+    let found: String 'm = "";
     let i = 0;
     for i < 26 && found.empty () {
       let cand = alphabet.substr (i, 1);
@@ -506,7 +506,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
         let bi = 0;
         for bi < bn {
           let b: IrType 'm = fa.param.bounds.get bi;
-          new_bounds.push (b.substitute_var (self.mod_reg, fa.param.var.view (), &fresh_var));
+          new_bounds.push (b.substitute_var (self.mod_reg, fa.param.var, &fresh_var));
           bi <- bi + 1;
         }
         let tp = struct {
@@ -514,7 +514,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
           kind = fa.param.kind,
           bounds = new_bounds
         };
-        let body = IrType::substitute_var (fa.body.as_raw (), self.mod_reg, fa.param.var.view (), &fresh_var);
+        let body = IrType::substitute_var (fa.body.as_raw (), self.mod_reg, fa.param.var, &fresh_var);
         let next_ctx = self.add_bind_unchecked (Binding::new_type_param (tp.var, tp.kind, tp.bounds));
         let next_ctx2 = next_ctx;
         next_ctx2.tvar_gen <- gen + 1;
@@ -535,7 +535,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
         let bi = 0;
         for bi < bn {
           let b: IrType 'm = fa.param.bounds.get bi;
-          new_bounds.push (b.substitute_var (self.mod_reg, fa.param.var.view (), &fresh_var));
+          new_bounds.push (b.substitute_var (self.mod_reg, fa.param.var, &fresh_var));
           bi <- bi + 1;
         }
         let tp = struct {
@@ -543,7 +543,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
           kind = fa.param.kind,
           bounds = new_bounds
         };
-        let body = IrType::substitute_var (fa.body.as_raw (), self.mod_reg, fa.param.var.view (), &fresh_var);
+        let body = IrType::substitute_var (fa.body.as_raw (), self.mod_reg, fa.param.var, &fresh_var);
         let next_ctx = self.add_bind_unchecked (Binding::new_type_param (tp.var, tp.kind, tp.bounds));
         let next_ctx2 = next_ctx;
         next_ctx2.tvar_gen <- fres.1;
@@ -558,7 +558,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
           kind = l.kind,
           bounds = Vec::mk ['m, IrType 'm] self.mod_reg
         };
-        let body = IrType::substitute_var (l.body.as_raw (), self.mod_reg, l.var.view (), &fresh_var);
+        let body = IrType::substitute_var (l.body.as_raw (), self.mod_reg, l.var, &fresh_var);
         let next_ctx = self.add_bind_unchecked (Binding::new_type_param (tp.var, tp.kind, tp.bounds));
         let next_ctx2 = next_ctx;
         next_ctx2.tvar_gen <- fres.1;
@@ -573,15 +573,15 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
           kind = m.kind,
           bounds = Vec::mk ['m, IrType 'm] self.mod_reg
         };
-        let body = IrType::substitute_var (m.body.as_raw (), self.mod_reg, m.var.view (), &fresh_var);
+        let body = IrType::substitute_var (m.body.as_raw (), self.mod_reg, m.var, &fresh_var);
         let next_ctx = self.add_bind_unchecked (Binding::new_type_param (tp.var, tp.kind, tp.bounds));
         let next_ctx2 = next_ctx;
         next_ctx2.tvar_gen <- fres.1;
         (next_ctx2, tp, body)
       },
       _ => {
-        let empty_tp = struct {
-          var = String::from_view (self.mod_reg, ""),
+        let empty_tp: TypeParam 'm (IrType 'm) = struct {
+          var = "",
           kind = IrKind::new_type (),
           bounds = Vec::mk ['m, IrType 'm] self.mod_reg
         };
@@ -620,7 +620,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
       let sb = StringBuilder::mk self.mod_reg;
       sb.append base_name;
       sb.append "::";
-      sb.append (method_name.view ());
+      sb.append (*method_name);
       let inh_name = sb.freeze ();
       let opt_t = self.lookup_term (&inh_name);
       if opt_t.has_value () {
@@ -636,7 +636,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
           let bn = tp.bounds.size ();
           let bi = 0;
           let found = false;
-          let found_name = String::from_view (self.mod_reg, "");
+          let found_name: String 'm = "";
           let found_type = empty_t;
           for bi < bn && !found {
             let b = tp.bounds.get bi;
@@ -645,7 +645,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
               let sb = StringBuilder::mk self.mod_reg;
               sb.append tname;
               sb.append "::";
-              sb.append (method_name.view ());
+              sb.append (*method_name);
               let tm_name = sb.freeze ();
               let opt_t = self.lookup_term (&tm_name);
               if opt_t.has_value () {
@@ -683,7 +683,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
           let sb = StringBuilder::mk self.mod_reg;
           sb.append tname;
           sb.append "::";
-          sb.append (method_name.view ());
+          sb.append (*method_name);
           let tm_name = sb.freeze ();
           let opt_t = self.lookup_term (&tm_name);
           if opt_t.has_value () {
@@ -693,7 +693,8 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
       }
       idx <- idx - 1;
     }
-    (false, String::from_view (self.mod_reg, ""), empty_t)
+    let empty_s: String 'm = "";
+    (false, empty_s, empty_t)
   }
 
   fn add_symbol(self: &Self, d: &IrDecl 'm) -> (Optional (String 'r), Context 'm 'r) {
@@ -723,16 +724,16 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
             mt <- IrType::new_forall (self.mod_reg, td.type_params.get tpi, mt);
             tpi <- tpi - 1;
           }
-          let self_tp = struct {
-            var = String::from_view (self.mod_reg, "Self"),
+          let self_tp: TypeParam 'm (IrType 'm) = struct {
+            var = "Self",
             kind = IrKind::new_type ['m] (),
             bounds = Vec::mk ['m, IrType 'm] self.mod_reg
           };
           mt <- IrType::new_forall (self.mod_reg, self_tp, mt);
           let sb = StringBuilder::mk self.mod_reg;
-          sb.append (td.id.view ());
+          sb.append td.id;
           sb.append "::";
-          sb.append (m.id.view ());
+          sb.append m.id;
           c <- c.add_bind_unchecked (Binding::new_term_decl (sb.freeze (), mt));
           mi <- mi + 1;
         }
@@ -759,7 +760,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
             let sb = StringBuilder::mk self.mod_reg;
             sb.append bn;
             sb.append "::";
-            sb.append (m.id.view ());
+            sb.append m.id;
             let mname = sb.freeze ();
             let args = Vec::mk self.mod_reg;
             let an = m.args.size ();

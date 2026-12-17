@@ -403,14 +403,14 @@ impl ['m: Region] IrTerm 'm {
           ()
         },
         float_lit _ => { sb.append "<float>"; () },
-        rune_lit v => { sb.append (v.view ()); () },
-        str_lit v => { sb.append (v.view ()); () }
+        rune_lit v => { sb.append v; () },
+        str_lit v => { sb.append v; () }
       },
       injection c => {
         sb.append "variant{";
         ir_type_write ['m, 'r] (sb, &(c.variant_type));
         sb.append " ";
-        sb.append (c.tag.view ());
+        sb.append c.tag;
         sb.append " = ";
         IrTerm::write_compact ['m, 'r] (c.value.as_raw (), sb);
         sb.append "}";
@@ -418,7 +418,7 @@ impl ['m: Region] IrTerm 'm {
       },
       lambda c => {
         sb.append "\\(";
-        sb.append (c.arg.id.view ());
+        sb.append c.arg.id;
         sb.append ": ";
         ir_type_write ['m, 'r] (sb, &(c.arg.typ));
         sb.append ") -> ";
@@ -426,7 +426,7 @@ impl ['m: Region] IrTerm 'm {
       },
       let_t c => {
         sb.append "let ";
-        sb.append (c.var.view ());
+        sb.append c.var;
         if c.var_type.has_value () {
           sb.append ": ";
           let vt = c.var_type.get_value ();
@@ -444,9 +444,9 @@ impl ['m: Region] IrTerm 'm {
         for i < n {
           let arm = c.arms.get i;
           sb.append "\n  ";
-          sb.append (arm.tag.view ());
+          sb.append arm.tag;
           sb.append " ";
-          sb.append (arm.arg.view ());
+          sb.append arm.arg;
           sb.append " -> ";
           IrTerm::write_compact ['m, 'r] (arm.body.as_raw (), sb);
           i <- i + 1;
@@ -457,7 +457,7 @@ impl ['m: Region] IrTerm 'm {
       projection c => {
         IrTerm::write_compact ['m, 'r] (c.term.as_raw (), sb);
         sb.append ".";
-        sb.append (c.label.view ());
+        sb.append c.label;
         ()
       },
       return_t expr => {
@@ -471,7 +471,7 @@ impl ['m: Region] IrTerm 'm {
         for i < n {
           if i > 0 { sb.append ", "; () }
           let lv = values.get i;
-          sb.append (lv.label.view ());
+          sb.append lv.label;
           sb.append " = ";
           IrTerm::write_compact ['m, 'r] (lv.value.as_raw (), sb);
           i <- i + 1;
@@ -494,11 +494,11 @@ impl ['m: Region] IrTerm 'm {
       },
       type_abs c => {
         sb.append "/\\'";
-        sb.append (c.param.var.view ());
+        sb.append c.param.var;
         sb.append ". ";
         IrTerm::write_compact ['m, 'r] (c.body.as_raw (), sb);
       },
-      var_t id => { sb.append (id.view ()); () },
+      var_t id => { sb.append id; () },
       loop_t b => {
         sb.append "loop ";
         IrTerm::write_compact ['m, 'r] (b.as_raw (), sb);
@@ -513,9 +513,9 @@ impl ['m: Region] IrTerm 'm {
       },
       region_t r => {
         sb.append "region ";
-        sb.append (r.name.view ());
+        sb.append r.name;
         sb.append " : ";
-        sb.append (r.parent.view ());
+        sb.append r.parent;
         sb.append " ";
         IrTerm::write_compact ['m, 'r] (r.body.as_raw (), sb);
       }
@@ -620,12 +620,12 @@ impl ['m: Region] IrTerm 'm {
           sb.append "  ";
           if pos < 0 {
             let rem = ts.substr (start, tlen - start);
-            sb.append (rem.view ());
+            sb.append rem;
             sb.append "\n";
             start <- tlen;
           } else {
             let line = ts.substr (start, pos - start + 1);
-            sb.append (line.view ());
+            sb.append line;
             start <- pos + 1;
           }
         }
@@ -652,7 +652,7 @@ impl ['m: Region] IrTerm 'm {
       ir_type_write ['m, 'r] (sb, &inj.variant_type);
       if type_needs_p { sb.append ")"; () }
       sb.append " ";
-      sb.append (inj.tag.view ());
+      sb.append inj.tag;
       sb.append " = ";
       if inj.value.is_set () {
         IrTerm::write_bpl ['m, 'r] (inj.value.as_raw (), reg, sb);
@@ -662,7 +662,7 @@ impl ['m: Region] IrTerm 'm {
     },
     lambda l => {
       sb.append "\\(";
-      sb.append (l.arg.id.view ());
+      sb.append l.arg.id;
       sb.append ": ";
       ir_type_write ['m, 'r] (sb, &l.arg.typ);
       sb.append ") -> ";
@@ -673,7 +673,7 @@ impl ['m: Region] IrTerm 'm {
     },
     let_t lt => {
       sb.append "let ";
-      sb.append (lt.var.view ());
+      sb.append lt.var;
       if lt.var_type.has_value () {
         sb.append ": ";
         let vt = lt.var_type.get_value ();
@@ -695,13 +695,13 @@ impl ['m: Region] IrTerm 'm {
       if n == 1 {
         let arm = m.arms.get 0;
         sb.append " ";
-        if arm.tag.view () == "_" {
+        if arm.tag == "_" {
           sb.append "_ -> ";
           ()
         } else {
-          sb.append (arm.tag.view ());
+          sb.append arm.tag;
           sb.append " ";
-          sb.append (arm.arg.view ());
+          sb.append arm.arg;
           sb.append " -> ";
           ()
         }
@@ -717,13 +717,13 @@ impl ['m: Region] IrTerm 'm {
           if i > 0 { sb.append "\n"; () }
           sb.append "    ";
           let arm = m.arms.get i;
-          if arm.tag.view () == "_" {
+          if arm.tag == "_" {
             sb.append "_ -> ";
             ()
           } else {
-            sb.append (arm.tag.view ());
+            sb.append arm.tag;
             sb.append " ";
-            sb.append (arm.arg.view ());
+            sb.append arm.arg;
             sb.append " -> ";
             ()
           }
@@ -745,7 +745,7 @@ impl ['m: Region] IrTerm 'm {
         IrTerm::write_bpl ['m, 'r] (p.term.as_raw (), reg, sb);
       }
       sb.append ".";
-      sb.append (p.label.view ());
+      sb.append p.label;
       ()
     },
     return_t r => {
@@ -774,9 +774,9 @@ impl ['m: Region] IrTerm 'm {
     },
     region_t r => {
       sb.append "region ";
-      sb.append (r.name.view ());
+      sb.append r.name;
       sb.append " : ";
-      sb.append (r.parent.view ());
+      sb.append r.parent;
       sb.append " ";
       if r.body.is_set () {
         IrTerm::write_bpl ['m, 'r] (r.body.as_raw (), reg, sb);
@@ -790,7 +790,7 @@ impl ['m: Region] IrTerm 'm {
       for i < n {
         if i > 0 { sb.append ", "; () }
         let lv = vals.get i;
-        sb.append (lv.label.view ());
+        sb.append lv.label;
         sb.append " = ";
         if lv.value.is_set () {
           IrTerm::write_bpl ['m, 'r] (lv.value.as_raw (), reg, sb);
@@ -822,7 +822,7 @@ impl ['m: Region] IrTerm 'm {
       }
       ()
     },
-    var_t v => { sb.append (v.view ()); () }
+    var_t v => { sb.append v; () }
   }
 
   if has_typ {

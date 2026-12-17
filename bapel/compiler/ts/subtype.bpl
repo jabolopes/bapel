@@ -101,10 +101,10 @@ fn extract_region_ptr ['m: Region](t: &IrType 'm) -> (i64, String 'm, IrType 'm)
           let reg = inner_app.arg.as_raw ();
           let kind_id = match ctor.data {
             name_t cn => {
-              if cn.view () == "RegionPtr" { 1 }
-              else if cn.view () == "RegionMutPtr" { 2 }
-              else if cn.view () == "Slice" { 3 }
-              else if cn.view () == "MutSlice" { 4 }
+              if cn == "RegionPtr" { 1 }
+              else if cn == "RegionMutPtr" { 2 }
+              else if cn == "Slice" { 3 }
+              else if cn == "MutSlice" { 4 }
               else { 0 }
             },
             _ => 0
@@ -157,7 +157,7 @@ fn subtype_check_impl(
           let tvar = res.1;
           let right_body = res.2;
           let fresh_v = IrType::new_var tvar.var;
-          let left_body = IrType::substitute_var (lm.body.as_raw (), ctx.mod_reg, lm.var.view (), &fresh_v);
+          let left_body = IrType::substitute_var (lm.body.as_raw (), ctx.mod_reg, lm.var, &fresh_v);
           let r = subtype_check_impl (&new_ctx, &left_body, &right_body, assumed);
           assumed.pop_back ();
           return r;
@@ -212,7 +212,7 @@ fn subtype_check_impl(
       } else {
         // Expected mutable (RegionMutPtr / MutSlice): invariant in region and element.
         if lp.0 != rp.0 {
-          return Result::err (String::from_view (ctx.reg, "cannot convert read-only region pointer/slice to mutable"));
+          return Result::err "cannot convert read-only region pointer/slice to mutable";
         }
         if lp.1 != rp.1 {
           let msg = StringBuilder::mk ctx.reg;
@@ -236,7 +236,7 @@ fn subtype_check_impl(
           err e1s => {
             let err = StringBuilder::mk ctx.reg;
             err.append "mismatch in function types: ";
-            err.append (e1s.view ());
+            err.append e1s;
             return Result::err (err.freeze ());
           }
         }
@@ -245,7 +245,7 @@ fn subtype_check_impl(
           err e2s => {
             let err = StringBuilder::mk ctx.reg;
             err.append "mismatch in argument types: ";
-            err.append (e2s.view ());
+            err.append e2s;
             return Result::err (err.freeze ());
           }
         }
@@ -260,7 +260,7 @@ fn subtype_check_impl(
           err e1s => {
             let err = StringBuilder::mk ctx.reg;
             err.append "mismatch in array element types: ";
-            err.append (e1s.view ());
+            err.append e1s;
             return Result::err (err.freeze ());
           }
         }
@@ -291,7 +291,7 @@ fn subtype_check_impl(
         let i = 0;
         for i < lbn && bounds_ok {
           let lb_raw: IrType 'm = lf.param.bounds.get i;
-          let lb = lb_raw.substitute_var (ctx.mod_reg, lf.param.var.view (), &fresh_v);
+          let lb = lb_raw.substitute_var (ctx.mod_reg, lf.param.var, &fresh_v);
           let found = false;
           let j = 0;
           for j < rbn && !found {
@@ -307,10 +307,10 @@ fn subtype_check_impl(
           i <- i + 1;
         }
         if !bounds_ok {
-          return Result::err (String::from_view (ctx.reg, "bounds mismatch: right bounds do not satisfy left bounds"));
+          return Result::err "bounds mismatch: right bounds do not satisfy left bounds";
         }
 
-        let left_body = IrType::substitute_var (lf.body.as_raw (), ctx.mod_reg, lf.param.var.view (), &fresh_v);
+        let left_body = IrType::substitute_var (lf.body.as_raw (), ctx.mod_reg, lf.param.var, &fresh_v);
         return subtype_check_impl (&new_ctx, &left_body, &right_body, assumed);
       },
       _ => ()
@@ -322,7 +322,7 @@ fn subtype_check_impl(
         let tvar = res.1;
         let right_body = res.2;
         let fresh_v = IrType::new_var tvar.var;
-        let left_body = IrType::substitute_var (ll.body.as_raw (), ctx.mod_reg, ll.var.view (), &fresh_v);
+        let left_body = IrType::substitute_var (ll.body.as_raw (), ctx.mod_reg, ll.var, &fresh_v);
         return subtype_check_impl (&new_ctx, &left_body, &right_body, assumed);
       },
       _ => ()
@@ -353,9 +353,9 @@ fn subtype_check_impl(
           if a.id != b.id {
             let msg = StringBuilder::mk ctx.reg;
             msg.append "field name mismatch: ";
-            msg.append (a.id.view ());
+            msg.append a.id;
             msg.append " != ";
-            msg.append (b.id.view ());
+            msg.append b.id;
             return Result::err (msg.freeze ());
           }
           subtype_check_impl (ctx, a.typ.as_raw (), b.typ.as_raw (), assumed)?;
@@ -407,9 +407,9 @@ fn subtype_check_impl(
           if a.id != b.id {
             let msg = StringBuilder::mk ctx.reg;
             msg.append "tag name mismatch: ";
-            msg.append (a.id.view ());
+            msg.append a.id;
             msg.append " != ";
-            msg.append (b.id.view ());
+            msg.append b.id;
             return Result::err (msg.freeze ());
           }
           subtype_check_impl (ctx, a.typ.as_raw (), b.typ.as_raw (), assumed)?;
@@ -452,7 +452,7 @@ fn subtype_res(ctx: &Context 'm 'r, left: &IrType 'm, right: &IrType 'm) -> Resu
     ok _ => Result::ok (),
     err msg => {
       let err = StringBuilder::mk ctx.reg;
-      err.append (msg.view ());
+      err.append msg;
       err.append "\n  subtyping ";
       ir_type_write ['m, 'r] (&err, left);
       err.append " and ";

@@ -48,7 +48,7 @@ pub fn ast_desugar_expr ['m: Region](reg: RegionHandle 'm, expr: &AstExpr 'm) ->
         let brk_v = Vec::mk ['m, IrTerm 'm] reg;
         brk_v.push (IrTerm::new_break (none_t, pos));
         let break_block = IrTerm::new_block (brk_v, none_t, pos);
-        let ifelse_var = IrTerm::new_var (String::from_view (reg, "ifelse"));
+        let ifelse_var: IrTerm 'm = IrTerm::new_var "ifelse";
         ifelse_var.pos <- pos;
         let arg_v = Vec::mk ['m, IrTerm 'm] reg;
         arg_v.push cond;

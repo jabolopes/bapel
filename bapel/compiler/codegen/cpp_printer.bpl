@@ -37,9 +37,9 @@ pub fn hash_type ['m: Region](mod_reg: RegionHandle 'm, typ: &IrType 'm) -> Stri
 pub fn canonical_mu_hash ['m: Region](mod_reg: RegionHandle 'm, typ: &IrType 'm) -> String 'm {
   match typ.data {
     mu_t m => {
-      let mu_name = String::from_view (mod_reg, "__mu");
+      let mu_name: String 'm = "__mu";
       let target = IrType::new_var mu_name;
-      let norm_body = IrType::substitute_var (m.body.as_raw (), mod_reg, m.var.view (), &target);
+      let norm_body = IrType::substitute_var (m.body.as_raw (), mod_reg, m.var, &target);
       let norm = IrType::new_mu (mod_reg, mu_name, m.kind, norm_body);
       hash_type (mod_reg, &norm)
     },
@@ -83,7 +83,8 @@ pub fn find_mu_name_in_list ['m: Region](mod_reg: RegionHandle 'm, list: &Vec 'm
     }
     i <- i + 1;
   }
-  String::from_view (mod_reg, "")
+  let empty: String 'm = "";
+  empty
 }
 
 fn named_ids_equal ['m: Region](a: &Vec 'm (NamedType 'm (IrType 'm)), b: &Vec 'm (NamedType 'm (IrType 'm))) -> bool {
@@ -183,7 +184,7 @@ impl ['m: Region] CppPrinter 'm {
       position = variant { Position type_position = () },
       auto_type = false,
       last_term = false,
-      var_destination = String::from_view (mod_reg, ""),
+      var_destination = "",
       mu_self_names = Map::mk mod_reg,
       in_variant_base = false,
       mod = mod
@@ -381,7 +382,7 @@ impl ['m: Region] CppPrinter 'm {
           let res = StringBuilder::mk self.mod_reg;
           res.append "::";
           let inh = inherent_cpp_name (self.mod_reg, type_pfx);
-          res.append (inh.view ());
+          res.append inh;
           res.append "::";
           res.append method_name;
           return res.freeze ();

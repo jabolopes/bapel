@@ -16,7 +16,7 @@ fn is_if_app_term(term: &IrTerm 'm) -> bool {
       let id = app_res.0;
       match id.data {
         var_t vname => {
-          let vv = vname.view ();
+          let vv = vname;
           vv == "ifthen" || vv == "ifelse"
         },
         _ => false

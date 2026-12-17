@@ -21,10 +21,10 @@ type SymbolStatus ['m: Region] = struct {
 }
 
 fn operator_type ['m: Region, 's: Region](mod_reg: RegionHandle 'm, op: String 's) -> IrType 'm {
-  let bool_t = IrType::new_name (String::from_view (mod_reg, "bool"));
-  let a_var = IrType::new_var (String::from_view (mod_reg, "a"));
+  let bool_t: IrType 'm = IrType::new_name "bool";
+  let a_var: IrType 'm = IrType::new_var "a";
   let tp_a: TypeParam 'm (IrType 'm) = struct {
-    var = String::from_view (mod_reg, "a"),
+    var = "a",
     kind = IrKind::new_type (),
     bounds = Vec::mk mod_reg
   };
@@ -57,39 +57,39 @@ pub fn new_default_context(mod_reg: RegionHandle 'm, reg: RegionHandle 'r) -> Co
   let ctx = Context::empty ['m, 'r] (mod_reg, reg);
   let k = IrKind::new_type ();
 
-  ctx <- ctx.add_bind_unchecked (Binding::new_const (String::from_view (mod_reg, "bool"), k));
-  ctx <- ctx.add_bind_unchecked (Binding::new_const (String::from_view (mod_reg, "i8"), k));
-  ctx <- ctx.add_bind_unchecked (Binding::new_const (String::from_view (mod_reg, "i16"), k));
-  ctx <- ctx.add_bind_unchecked (Binding::new_const (String::from_view (mod_reg, "i32"), k));
-  ctx <- ctx.add_bind_unchecked (Binding::new_const (String::from_view (mod_reg, "i64"), k));
-  ctx <- ctx.add_bind_unchecked (Binding::new_const (String::from_view (mod_reg, "f32"), k));
-  ctx <- ctx.add_bind_unchecked (Binding::new_const (String::from_view (mod_reg, "f64"), k));
-  ctx <- ctx.add_bind_unchecked (Binding::new_const (String::from_view (mod_reg, "void"), k));
+  ctx <- ctx.add_bind_unchecked (Binding::new_const ("bool", k));
+  ctx <- ctx.add_bind_unchecked (Binding::new_const ("i8", k));
+  ctx <- ctx.add_bind_unchecked (Binding::new_const ("i16", k));
+  ctx <- ctx.add_bind_unchecked (Binding::new_const ("i32", k));
+  ctx <- ctx.add_bind_unchecked (Binding::new_const ("i64", k));
+  ctx <- ctx.add_bind_unchecked (Binding::new_const ("f32", k));
+  ctx <- ctx.add_bind_unchecked (Binding::new_const ("f64", k));
+  ctx <- ctx.add_bind_unchecked (Binding::new_const ("void", k));
 
-  let bool_t = IrType::new_name (String::from_view (mod_reg, "bool"));
-  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl (String::from_view (mod_reg, "true"), bool_t));
-  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl (String::from_view (mod_reg, "false"), bool_t));
+  let bool_t: IrType 'm = IrType::new_name "bool";
+  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl ("true", bool_t));
+  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl ("false", bool_t));
 
-  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl (String::from_view (mod_reg, "||"), operator_type (mod_reg, "||")));
-  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl (String::from_view (mod_reg, "&&"), operator_type (mod_reg, "&&")));
-  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl (String::from_view (mod_reg, "!="), operator_type (mod_reg, "!=")));
-  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl (String::from_view (mod_reg, "=="), operator_type (mod_reg, "==")));
-  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl (String::from_view (mod_reg, ">"), operator_type (mod_reg, ">")));
-  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl (String::from_view (mod_reg, ">="), operator_type (mod_reg, ">=")));
-  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl (String::from_view (mod_reg, "<"), operator_type (mod_reg, "<")));
-  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl (String::from_view (mod_reg, "<="), operator_type (mod_reg, "<=")));
-  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl (String::from_view (mod_reg, "+"), operator_type (mod_reg, "+")));
-  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl (String::from_view (mod_reg, "-"), operator_type (mod_reg, "-")));
-  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl (String::from_view (mod_reg, "*"), operator_type (mod_reg, "*")));
-  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl (String::from_view (mod_reg, "/"), operator_type (mod_reg, "/")));
-  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl (String::from_view (mod_reg, "!"), operator_type (mod_reg, "!")));
+  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl ("||", operator_type (mod_reg, "||")));
+  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl ("&&", operator_type (mod_reg, "&&")));
+  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl ("!=", operator_type (mod_reg, "!=")));
+  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl ("==", operator_type (mod_reg, "==")));
+  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl (">", operator_type (mod_reg, ">")));
+  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl (">=", operator_type (mod_reg, ">=")));
+  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl ("<", operator_type (mod_reg, "<")));
+  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl ("<=", operator_type (mod_reg, "<=")));
+  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl ("+", operator_type (mod_reg, "+")));
+  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl ("-", operator_type (mod_reg, "-")));
+  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl ("*", operator_type (mod_reg, "*")));
+  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl ("/", operator_type (mod_reg, "/")));
+  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl ("!", operator_type (mod_reg, "!")));
 
-  let tp_a = struct {
-    var = String::from_view (mod_reg, "a"),
+  let tp_a: TypeParam 'm (IrType 'm) = struct {
+    var = "a",
     kind = k,
     bounds = Vec::mk ['m, IrType 'm] ctx.mod_reg
   };
-  let a_var = IrType::new_var (String::from_view (mod_reg, "a"));
+  let a_var: IrType 'm = IrType::new_var "a";
   let unit_t = IrType::new_unit ();
 
   // ifthen: forall ['a] (bool, 'a) -> ()
@@ -97,7 +97,7 @@ pub fn new_default_context(mod_reg: RegionHandle 'm, reg: RegionHandle 'r) -> Co
   ifthen_args.push bool_t;
   ifthen_args.push a_var;
   ctx <- ctx.add_bind_unchecked (Binding::new_term_decl (
-    String::from_view (mod_reg, "ifthen"),
+    "ifthen",
     IrType::new_forall (mod_reg, tp_a, IrType::new_fun (mod_reg, IrType::new_tuple ifthen_args, unit_t))
   ));
 
@@ -107,7 +107,7 @@ pub fn new_default_context(mod_reg: RegionHandle 'm, reg: RegionHandle 'r) -> Co
   ifelse_args.push a_var;
   ifelse_args.push a_var;
   ctx <- ctx.add_bind_unchecked (Binding::new_term_decl (
-    String::from_view (mod_reg, "ifelse"),
+    "ifelse",
     IrType::new_forall (mod_reg, tp_a, IrType::new_fun (mod_reg, IrType::new_tuple ifelse_args, a_var))
   ));
 
@@ -115,12 +115,12 @@ pub fn new_default_context(mod_reg: RegionHandle 'm, reg: RegionHandle 'r) -> Co
   let rk = IrKind::new_region ();
   let rhandle_k = IrKind::new_arrow (mod_reg, rk, k);
   let rptr_k = IrKind::new_arrow (mod_reg, rk, IrKind::new_arrow (mod_reg, k, k));
-  ctx <- ctx.add_bind_unchecked (Binding::new_const (String::from_view (mod_reg, "Static"), rk));
-  ctx <- ctx.add_bind_unchecked (Binding::new_const (String::from_view (mod_reg, "Global"), rk));
-  ctx <- ctx.add_bind_unchecked (Binding::new_const (String::from_view (mod_reg, "RegionHandle"), rhandle_k));
-  ctx <- ctx.add_bind_unchecked (Binding::new_const (String::from_view (mod_reg, "String"), rhandle_k));
-  ctx <- ctx.add_bind_unchecked (Binding::new_const (String::from_view (mod_reg, "RegionPtr"), rptr_k));
-  ctx <- ctx.add_bind_unchecked (Binding::new_const (String::from_view (mod_reg, "RegionMutPtr"), rptr_k));
+  ctx <- ctx.add_bind_unchecked (Binding::new_const ("Static", rk));
+  ctx <- ctx.add_bind_unchecked (Binding::new_const ("Global", rk));
+  ctx <- ctx.add_bind_unchecked (Binding::new_const ("RegionHandle", rhandle_k));
+  ctx <- ctx.add_bind_unchecked (Binding::new_const ("String", rhandle_k));
+  ctx <- ctx.add_bind_unchecked (Binding::new_const ("RegionPtr", rptr_k));
+  ctx <- ctx.add_bind_unchecked (Binding::new_const ("RegionMutPtr", rptr_k));
 
   ctx
 }
@@ -137,7 +137,7 @@ fn check_function_in_ctx(
     e.append ps;
     e.append ":\n";
     let msg = ri.0.get_value ();
-    e.append (msg.view ());
+    e.append msg;
     return Result::err (e.freeze ());
   }
   if options.skip_term_typechecker {
@@ -147,7 +147,7 @@ fn check_function_in_ctx(
   let rt = typecheck_function (ctx, &(ri.1));
   if rt.0.has_value () {
     let rtm = rt.0.get_value ();
-    return Result::err (String::from_view (ctx.reg, rtm.view ()));
+    return Result::err (String::from_view (ctx.reg, rtm));
   }
   let pair = (ri.1, rt.1);
   Result::ok pair
@@ -240,7 +240,7 @@ fn check_trait_impl_in_ctx(
     if !(opt_idx.has_value ()) {
       let e = StringBuilder::mk ctx.reg;
       e.append "method \"";
-      e.append (tm.id.view ());
+      e.append tm.id;
       e.append "\" of trait ";
       ir_type_write ['m, 'r] (&e, &(ti.trait_type));
       e.append " is not implemented for ";
@@ -260,7 +260,7 @@ fn check_trait_impl_in_ctx(
       for k < tr.type_params.size () && k < trait_args.size () {
         let tp = tr.type_params.get k;
         let ta = trait_args.get k;
-        st <- IrType::substitute_var (&st, ctx.mod_reg, tp.var.view (), &ta);
+        st <- IrType::substitute_var (&st, ctx.mod_reg, tp.var, &ta);
         k <- k + 1;
       }
       exp_args.push st;
@@ -271,7 +271,7 @@ fn check_trait_impl_in_ctx(
     for rk < tr.type_params.size () && rk < trait_args.size () {
       let tp = tr.type_params.get rk;
       let ta = trait_args.get rk;
-      exp_ret <- IrType::substitute_var (&exp_ret, ctx.mod_reg, tp.var.view (), &ta);
+      exp_ret <- IrType::substitute_var (&exp_ret, ctx.mod_reg, tp.var, &ta);
       rk <- rk + 1;
     }
     let exp_arg_t = if ean == 1 { exp_args.get 0 } else { IrType::new_tuple exp_args };
@@ -293,7 +293,7 @@ fn check_trait_impl_in_ctx(
     if sub1.has_value () || sub2.has_value () {
       let e = StringBuilder::mk ctx.reg;
       e.append "method \"";
-      e.append (impl_m.id.view ());
+      e.append impl_m.id;
       e.append "\" has type ";
       ir_type_write ['m, 'r] (&e, &act_type);
       e.append " that does not match trait signature ";
@@ -394,7 +394,7 @@ pub fn typecheck_module ['m: Region](
               let ps = d.pos.to_string mod_reg;
               e.append ps;
               e.append ": symbol \"";
-              e.append (td.id.view ());
+              e.append td.id;
               e.append "\" already declared";
               err <- Optional::make_optional (e.freeze ());
             } else {
@@ -546,7 +546,7 @@ pub fn typecheck_module ['m: Region](
               e.append ps;
               e.append ": ";
               let wfs = wf.get_value ();
-              e.append (wfs.view ());
+              e.append wfs;
               err <- Optional::make_optional (e.freeze ());
             }
             fdi <- fdi + 1;
@@ -615,7 +615,7 @@ pub fn typecheck_module ['m: Region](
           let ps = d.pos.to_string mod_reg;
           e.append ps;
           e.append ": symbol \"";
-          e.append (id.view ());
+          e.append id;
           e.append "\" already defined";
           err <- Optional::make_optional (e.freeze ());
         } else {
@@ -673,7 +673,7 @@ pub fn typecheck_module ['m: Region](
         let ps = st.sym_decl.pos.to_string mod_reg;
         e.append ps;
         e.append ": symbol \"";
-        e.append (k.view ());
+        e.append k;
         e.append "\" is declared but not defined";
         err <- Optional::make_optional (e.freeze ());
       }
