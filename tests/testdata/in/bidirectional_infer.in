@@ -2,7 +2,6 @@ module bidirectional_infer
 
 imports {
   bapel.core
-  bapel.stl
 }
 
 pub type Pair = struct {
@@ -10,8 +9,8 @@ pub type Pair = struct {
   y: i64
 }
 
-pub fn make_vec() -> stl::vector i64 {
-  let v: stl::vector i64 = stl::vector::mk ();
+pub fn make_vec() -> Optional i64 {
+  let v: Optional i64 = Optional::none ();
   v
 }
 
@@ -23,20 +22,20 @@ pub fn make_err_lit() -> Result i64 i32 {
   Result::err 7
 }
 
-pub fn make_ok_vec() -> Result (stl::vector i64) i32 {
-  Result::ok (stl::vector::mk ())
+pub fn make_ok_vec() -> Result (Optional i64) i32 {
+  Result::ok (Optional::none ())
 }
 
 pub fn make_ok_struct() -> Result Pair i32 {
   Result::ok (struct { x = 1, y = 2 })
 }
 
-pub fn make_ok_tuple() -> Result (i64, i32) stl::string {
+pub fn make_ok_tuple() -> Result (i64, i32) (String Static) {
   Result::ok (10, 20)
 }
 
-pub fn make_vec_annotated() -> stl::vector i64 {
-  let v: stl::vector i64 = stl::vector::mk [i64] ();
+pub fn make_vec_annotated() -> Optional i64 {
+  let v: Optional i64 = Optional::none [i64] ();
   v
 }
 

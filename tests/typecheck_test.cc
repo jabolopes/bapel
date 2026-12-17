@@ -65,7 +65,7 @@ TEST(TypecheckTest, MultiFileModule) {
   comp::TypecheckOptions options;
 
   // 1. Equal-weight type, fn, trait, and impl blocks across base and impl files,
-  //    plus per-file import scoping (impl imports bapel.stl, base does not).
+  //    plus per-file import scoping (impl imports bapel.core, base does not).
   std::string ok_base = tmp_dir + "/ok_mod.bpl";
   std::string ok_impl = tmp_dir + "/ok_mod_impl.bpl";
   write_file(ok_base,
@@ -81,10 +81,9 @@ TEST(TypecheckTest, MultiFileModule) {
       "implements ok_mod\n"
       "imports {\n"
       "  bapel.core\n"
-      "  bapel.stl\n"
       "}\n"
       "pub type Label = struct { id: i64 }\n"
-      "pub fn make_str() -> stl::string { stl::string::from_view \"hi\" }\n"
+      "pub fn make_str() -> String Static { \"hi\" }\n"
       "pub trait Tagged {\n"
       "  fn tag(self: Self) -> i64\n"
       "}\n"
@@ -104,7 +103,7 @@ TEST(TypecheckTest, MultiFileModule) {
     ASSERT_EQ(mod.trait_impls.size(), static_cast<size_t>(2));
   }
 
-  // 2. Per-file import scoping: base file must NOT see String imported only by impl file.
+  // 2. Per-file import scoping: base file must NOT see Vec imported only by impl file.
   std::string bad_base = tmp_dir + "/bad_scope.bpl";
   std::string bad_impl = tmp_dir + "/bad_scope_impl.bpl";
   write_file(bad_base,
@@ -112,20 +111,20 @@ TEST(TypecheckTest, MultiFileModule) {
       "impls {\n"
       "  \"bad_scope_impl.bpl\"\n"
       "}\n"
-      "pub type Leak = struct { s: stl::string }\n");
+      "pub type Leak = struct { v: Vec Global i64 }\n");
   write_file(bad_impl,
       "implements bad_scope\n"
       "imports {\n"
-      "  bapel.stl\n"
+      "  bapel.region\n"
       "}\n"
-      "pub type Ok = struct { s: stl::string }\n");
+      "pub type Ok = struct { v: Vec Global i64 }\n");
 
   {
     ::IrTypedModule mod;
     std::string err;
     bool ok = comp::typecheck_module_from_file(querier, options, bad_base, mod, err);
     ASSERT_FALSE(ok);
-    ASSERT_TRUE(err.find("stl::string") != std::string::npos);
+    ASSERT_TRUE(err.find("Vec") != std::string::npos);
   }
 
   // 3. Whole-module typechecking of bapel/compiler/ir.bpl (6 files).

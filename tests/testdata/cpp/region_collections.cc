@@ -1,7 +1,6 @@
 
 #include "bapel/core.h"
 #include "bapel/region.h"
-#include "bapel/stl.h"
 #include "region_collections_private.h"
 
 int64_t testRegionCollections() {
@@ -33,15 +32,14 @@ int64_t testRegionCollections() {
           ::inherents::Ptr<::StringBuilder>::mk(sb));
       ::String rs2 = ::RegionHandle::copy_string(r, rs);
       int64_t slen = ::inherents::String::size(rs2);
-      ::Map<::stl::string, int64_t> m =
-          ::inherents::Map::mk<::stl::string, int64_t>(r);
-      ::inherents::Map::insert<::stl::string, int64_t>(
-          ::inherents::Ptr<::Map<::stl::string, int64_t>>::mk(m),
-          ::stl::inherents::string::from_view("a"), static_cast<int64_t>(7));
-      ::stl::string k = ::stl::inherents::string::from_view("a");
-      ::Optional<int64_t> opt = ::inherents::Map::get<::stl::string, int64_t>(
-          ::inherents::Ptr<::Map<::stl::string, int64_t>>::mk(m),
-          ::inherents::Ptr<::stl::string>::mk(k));
+      ::Map<::String, int64_t> m = ::inherents::Map::mk<::String, int64_t>(r);
+      ::inherents::Map::insert<::String, int64_t>(
+          ::inherents::Ptr<::Map<::String, int64_t>>::mk(m), "a",
+          static_cast<int64_t>(7));
+      ::String k = "a";
+      ::Optional<int64_t> opt = ::inherents::Map::get<::String, int64_t>(
+          ::inherents::Ptr<::Map<::String, int64_t>>::mk(m),
+          ::inherents::Ptr<::String>::mk(k));
       int64_t mv;
       if (::inherents::Optional<int64_t>::has_value(
               ::inherents::Ptr<::Optional<int64_t>>::mk(opt))) {

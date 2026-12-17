@@ -3,7 +3,6 @@ module region_collections
 imports {
   bapel.core
   bapel.region
-  bapel.stl
 }
 
 fn testRegionCollections() -> i64 {
@@ -23,9 +22,9 @@ fn testRegionCollections() -> i64 {
     let rs2: String r = r.copy_string rs;
     let slen: i64 = rs2.size ();
 
-    let m: Map r stl::string i64 = Map::mk [r, stl::string, i64] r;
-    m.insert (stl::string::from_view "a", 7);
-    let k: stl::string = stl::string::from_view "a";
+    let m: Map r (String r) i64 = Map::mk [r, String r, i64] r;
+    m.insert ("a", 7);
+    let k: String r = "a";
     let opt: Optional i64 = m.get (&k);
     let mv: i64 = if opt.has_value () { opt.get_value () } else { 0 };
     sum + slen + mv

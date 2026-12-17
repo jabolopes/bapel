@@ -2,7 +2,7 @@
 module coherence_violation
 
 imports {
-  bapel.stl
+  bapel.core
 }
 
 trait MyTrait {

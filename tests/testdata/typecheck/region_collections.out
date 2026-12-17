@@ -3,7 +3,6 @@ module region_collections
 imports {
   bapel.core "bapel/core.bpl"
   bapel.region "bapel/region.bpl"
-  bapel.stl "bapel/stl.bpl"
 }
 
 importDecls {
@@ -13,13 +12,9 @@ importDecls {
   /* bapel.core:12 */ pub type Optional :: ∗ -> ∗
   /* bapel.core:1 */ pub type Ptr :: ∗ -> ∗
   /* bapel.region:1 */ pub type Set :: Region -> ∗ -> ∗
-  /* bapel.stl:15 */ pub type SharedPtr :: ∗ -> ∗
   /* bapel.region:1 */ pub type StringBuilder :: Region -> ∗
-  /* bapel.stl:16 */ pub type UniquePtr :: ∗ -> ∗
   /* bapel.region:1 */ pub type Vec :: Region -> ∗ -> ∗
   /* bapel.core:1 */ pub type core::AbsPoint
-  /* bapel.stl:13 */ pub type stl::string
-  /* bapel.stl:14 */ pub type stl::vector :: ∗ -> ∗
   /* bapel.region:1 */ pub type MutSlice :: Region -> ∗ -> ∗ = fun (r) (fun (a) (struct{data: RegionMutPtr 'r 'a, len: i64}))
   /* bapel.region:1 */ pub type Slice :: Region -> ∗ -> ∗ = fun (r) (fun (a) (struct{data: RegionPtr 'r 'a, len: i64}))
   /* bapel.core:1 */ pub type core::Point = struct{x: i32, y: i32}
@@ -76,11 +71,6 @@ importDecls {
   /* bapel.region:1 */ pub Set::remove: forall ['r, 'k] (Ptr (Set 'r 'k), Ptr 'k) -> bool
   /* bapel.region:1 */ pub Set::size: forall ['r, 'k] Ptr (Set 'r 'k) -> i64
   /* bapel.region:1 */ pub Set::values: forall ['r, 'k] Ptr (Set 'r 'k) -> Vec 'r 'k
-  /* bapel.stl:1 */ pub SharedPtrImpl::get: forall ['a] Ptr (SharedPtr 'a) -> Ptr 'a
-  /* bapel.stl:1 */ pub SharedPtrImpl::is_null: forall ['a] Ptr (SharedPtr 'a) -> bool
-  /* bapel.stl:1 */ pub SharedPtrImpl::make_shared: forall ['a] 'a -> SharedPtr 'a
-  /* bapel.stl:1 */ pub SharedPtrImpl::null: forall ['a] () -> SharedPtr 'a
-  /* bapel.stl:1 */ pub SharedPtrImpl::use_count: forall ['a] Ptr (SharedPtr 'a) -> i64
   /* bapel.region:1 */ pub Slice::get: forall ['r, 'a] (Slice 'r 'a, i64) -> 'a
   /* bapel.region:1 */ pub Slice::size: forall ['r, 'a] Slice 'r 'a -> i64
   /* bapel.region:1 */ pub String::at: forall ['r] (String 'r, i64) -> i8
@@ -98,28 +88,6 @@ importDecls {
   /* bapel.region:1 */ pub StringBuilder::freeze: forall ['r] Ptr (StringBuilder 'r) -> String 'r
   /* bapel.region:1 */ pub StringBuilder::mk: forall ['r] RegionHandle 'r -> StringBuilder 'r
   /* bapel.region:1 */ pub StringBuilder::size: forall ['r] Ptr (StringBuilder 'r) -> i64
-  /* bapel.stl:1 */ pub StringImpl::append: forall ['r] (Ptr stl::string, String 'r) -> ()
-  /* bapel.stl:1 */ pub StringImpl::at: (Ptr stl::string, i64) -> i8
-  /* bapel.stl:1 */ pub StringImpl::concat: (Ptr stl::string, Ptr stl::string) -> stl::string
-  /* bapel.stl:1 */ pub StringImpl::empty: Ptr stl::string -> bool
-  /* bapel.stl:1 */ pub StringImpl::ends_with: (Ptr stl::string, Ptr stl::string) -> bool
-  /* bapel.stl:1 */ pub StringImpl::find: (Ptr stl::string, Ptr stl::string, i64) -> i64
-  /* bapel.stl:1 */ pub StringImpl::from_char: i8 -> stl::string
-  /* bapel.stl:1 */ pub StringImpl::from_view: forall ['r] String 'r -> stl::string
-  /* bapel.stl:1 */ pub StringImpl::front: Ptr stl::string -> i8
-  /* bapel.stl:1 */ pub StringImpl::push_back: (Ptr stl::string, i8) -> ()
-  /* bapel.stl:1 */ pub StringImpl::replace: (Ptr stl::string, i64, i64, Ptr stl::string) -> stl::string
-  /* bapel.stl:1 */ pub StringImpl::reserve: (Ptr stl::string, i64) -> ()
-  /* bapel.stl:1 */ pub StringImpl::rfind: (Ptr stl::string, Ptr stl::string) -> i64
-  /* bapel.stl:1 */ pub StringImpl::size: Ptr stl::string -> i64
-  /* bapel.stl:1 */ pub StringImpl::starts_with: (Ptr stl::string, Ptr stl::string) -> bool
-  /* bapel.stl:1 */ pub StringImpl::substr: (Ptr stl::string, i64, i64) -> stl::string
-  /* bapel.stl:1 */ pub StringImpl::view: Ptr stl::string -> String Global
-  /* bapel.stl:1 */ pub UniquePtrImpl::get: forall ['a] Ptr (UniquePtr 'a) -> Ptr 'a
-  /* bapel.stl:1 */ pub UniquePtrImpl::is_null: forall ['a] Ptr (UniquePtr 'a) -> bool
-  /* bapel.stl:1 */ pub UniquePtrImpl::make_unique: forall ['a] 'a -> UniquePtr 'a
-  /* bapel.stl:1 */ pub UniquePtrImpl::null: forall ['a] () -> UniquePtr 'a
-  /* bapel.stl:1 */ pub UniquePtrImpl::reset: forall ['a] Ptr (UniquePtr 'a) -> ()
   /* bapel.region:1 */ pub Vec::as_mut_slice: forall ['r, 'a] Ptr (Vec 'r 'a) -> MutSlice 'r 'a
   /* bapel.region:1 */ pub Vec::as_slice: forall ['r, 'a] Ptr (Vec 'r 'a) -> Slice 'r 'a
   /* bapel.region:1 */ pub Vec::empty: forall ['r, 'a] () -> Vec 'r 'a
@@ -131,15 +99,6 @@ importDecls {
   /* bapel.region:1 */ pub Vec::set: forall ['r, 'a] (Ptr (Vec 'r 'a), i64, 'a) -> ()
   /* bapel.region:1 */ pub Vec::size: forall ['r, 'a] Ptr (Vec 'r 'a) -> i64
   /* bapel.region:1 */ pub Vec::sort: forall ['r, 'a] Ptr (Vec 'r 'a) -> ()
-  /* bapel.stl:1 */ pub VectorImpl::dedup: forall ['a] Ptr (stl::vector 'a) -> ()
-  /* bapel.stl:1 */ pub VectorImpl::get: forall ['a] (Ptr (stl::vector 'a), i64) -> 'a
-  /* bapel.stl:1 */ pub VectorImpl::get_ptr: forall ['a] (Ptr (stl::vector 'a), i64) -> Ptr 'a
-  /* bapel.stl:1 */ pub VectorImpl::mk: forall ['a] () -> stl::vector 'a
-  /* bapel.stl:1 */ pub VectorImpl::pop_back: forall ['a] Ptr (stl::vector 'a) -> ()
-  /* bapel.stl:1 */ pub VectorImpl::push_back: forall ['a] (Ptr (stl::vector 'a), 'a) -> ()
-  /* bapel.stl:1 */ pub VectorImpl::set: forall ['a] (Ptr (stl::vector 'a), i64, 'a) -> ()
-  /* bapel.stl:1 */ pub VectorImpl::size: forall ['a] Ptr (stl::vector 'a) -> i64
-  /* bapel.stl:1 */ pub VectorImpl::sort: forall ['a] Ptr (stl::vector 'a) -> ()
   /* bapel.core:1 */ pub arr::get: forall ['a] (['a, 10], i64) -> 'a
   /* bapel.core:1 */ pub arr::mk: forall ['a] () -> ['a, 10]
   /* bapel.core:1 */ pub arr::set: forall ['a] (['a, 10], i64, 'a) -> ()
@@ -158,9 +117,7 @@ importDecls {
   /* bapel.core:1 */ pub core::print: forall ['a] 'a -> ()
   /* bapel.core:1 */ pub core::squareRoot: f32 -> f32
   /* bapel.core:1 */ pub core::time: () -> (i64, i64)
-  /* bapel.stl:1 */ pub getline: forall ['s] (Ptr 's, Ptr stl::string) -> bool
   /* bapel.core:1 */ pub parse_i64: forall ['r] String 'r -> Optional i64
-  /* bapel.stl:1 */ pub to_string: forall ['a] 'a -> stl::string
   /* bapel.core:121-128 */ impl ['t, 'e] Error for Result 't 'e {
   fn error_code(self: Ptr (Result 't 'e)) -> ErrorCode
 }
@@ -200,60 +157,14 @@ importDecls {
   fn ok(val: 't) -> Result 't 'e
   fn err(val: 'e) -> Result 't 'e
 }
-  /* bapel.stl:116-132 */ impl ['a] SharedPtr 'a {
-  fn make_shared(val: 'a) -> SharedPtr 'a
-  fn null() -> SharedPtr 'a
-  fn is_null(ptr: Ptr (SharedPtr 'a)) -> bool
-  fn get(ptr: Ptr (SharedPtr 'a)) -> Ptr 'a
-  fn use_count(ptr: Ptr (SharedPtr 'a)) -> i64
-}
-  /* bapel.stl:134-150 */ impl ['a] UniquePtr 'a {
-  fn make_unique(val: 'a) -> UniquePtr 'a
-  fn null() -> UniquePtr 'a
-  fn is_null(ptr: Ptr (UniquePtr 'a)) -> bool
-  fn get(ptr: Ptr (UniquePtr 'a)) -> Ptr 'a
-  fn reset(ptr: Ptr (UniquePtr 'a)) -> ()
-}
-  /* bapel.stl:18-85 */ impl stl::string {
-  fn empty(s: Ptr stl::string) -> bool
-  fn front(s: Ptr stl::string) -> i8
-  fn at(s: Ptr stl::string, i: i64) -> i8
-  fn size(s: Ptr stl::string) -> i64
-  fn view(s: Ptr stl::string) -> String Global
-  fn from_view ['r](v: String 'r) -> stl::string
-  fn from_char(c: i8) -> stl::string
-  fn concat(a: Ptr stl::string, b: Ptr stl::string) -> stl::string
-  fn append ['r](s: Ptr stl::string, other: String 'r) -> ()
-  fn push_back(s: Ptr stl::string, c: i8) -> ()
-  fn reserve(s: Ptr stl::string, cap: i64) -> ()
-  fn substr(s: Ptr stl::string, pos: i64, len: i64) -> stl::string
-  fn find(s: Ptr stl::string, target: Ptr stl::string, pos: i64) -> i64
-  fn rfind(s: Ptr stl::string, target: Ptr stl::string) -> i64
-  fn replace(s: Ptr stl::string, pos: i64, count: i64, to: Ptr stl::string) -> stl::string
-  fn starts_with(s: Ptr stl::string, pref: Ptr stl::string) -> bool
-  fn ends_with(s: Ptr stl::string, suff: Ptr stl::string) -> bool
-  fn trim_prefix(s: Ptr stl::string, pref: Ptr stl::string) -> bool
-  fn trim_suffix(s: Ptr stl::string, suff: Ptr stl::string) -> bool
-}
-  /* bapel.stl:87-115 */ impl ['a] stl::vector 'a {
-  fn mk() -> stl::vector 'a
-  fn push_back(v: Ptr (stl::vector 'a), val: 'a) -> ()
-  fn pop_back(v: Ptr (stl::vector 'a)) -> ()
-  fn size(v: Ptr (stl::vector 'a)) -> i64
-  fn get(v: Ptr (stl::vector 'a), index: i64) -> 'a
-  fn get_ptr(v: Ptr (stl::vector 'a), index: i64) -> Ptr 'a
-  fn set_at(v: Ptr (stl::vector 'a), index: i64, val: 'a) -> ()
-  fn sort(v: Ptr (stl::vector 'a)) -> ()
-  fn dedup(v: Ptr (stl::vector 'a)) -> ()
-}
 }
 
 decls {
-  /* tests/testdata/in/region_collections.in:9-33 */ testRegionCollections: () -> i64
+  /* tests/testdata/in/region_collections.in:8-32 */ testRegionCollections: () -> i64
 }
 
 functions {
-  /* tests/testdata/in/region_collections.in:9-33 */fn testRegionCollections() -> i64 {
+  /* tests/testdata/in/region_collections.in:8-32 */fn testRegionCollections() -> i64 {
   region r : Global {
     (let v: Vec r i64 = (((Vec::mk:(forall ['a, 'b] RegionHandle 'a -> Vec 'a 'b) [r]):(forall ['a] RegionHandle r -> Vec r 'a) [i64]):(RegionHandle r -> Vec r i64) r:(RegionHandle r)):(Vec r i64)):(Vec r i64)
     (((Vec::push:(forall ['a, 'b] (Ptr (Vec 'a 'b), 'b) -> bool) [r]):(forall ['a] (Ptr (Vec r 'a), 'a) -> bool) [i64]):((Ptr (Vec r i64), i64) -> bool) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Vec r i64]):(Vec r i64 -> Ptr (Vec r i64)) v:(Vec r i64)):(Ptr (Vec r i64)), (10:(forall ['a] 'a) [i64]):i64):(Ptr (Vec r i64), i64)):bool
@@ -268,10 +179,10 @@ functions {
     (let rs: String r = ((StringBuilder::freeze:(forall ['a] Ptr (StringBuilder 'a) -> String 'a) [r]):(Ptr (StringBuilder r) -> String r) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [StringBuilder r]):(StringBuilder r -> Ptr (StringBuilder r)) sb:(StringBuilder r)):(Ptr (StringBuilder r)))):(String r)):(String r)
     (let rs2: String r = (((RegionHandle::copy_string:(forall ['a, 'b] (RegionHandle 'a, String 'b) -> String 'a) [r]):(forall ['a] (RegionHandle r, String 'a) -> String r) [r]):((RegionHandle r, String r) -> String r) (r:(RegionHandle r), rs:(String r)):(RegionHandle r, String r)):(String r)):(String r)
     (let slen: i64 = ((String::size:(forall ['a] String 'a -> i64) [r]):(String r -> i64) rs2:(String r)):i64):i64
-    (let m: Map r stl::string i64 = ((((Map::mk:(forall ['a, 'b, 'c] RegionHandle 'a -> Map 'a 'b 'c) [r]):(forall ['a, 'b] RegionHandle r -> Map r 'a 'b) [stl::string]):(forall ['a] RegionHandle r -> Map r stl::string 'a) [i64]):(RegionHandle r -> Map r stl::string i64) r:(RegionHandle r)):(Map r stl::string i64)):(Map r stl::string i64)
-    ((((Map::insert:(forall ['a, 'b, 'c] (Ptr (Map 'a 'b 'c), 'b, 'c) -> bool) [r]):(forall ['a, 'b] (Ptr (Map r 'a 'b), 'a, 'b) -> bool) [stl::string]):(forall ['a] (Ptr (Map r stl::string 'a), stl::string, 'a) -> bool) [i64]):((Ptr (Map r stl::string i64), stl::string, i64) -> bool) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Map r stl::string i64]):(Map r stl::string i64 -> Ptr (Map r stl::string i64)) m:(Map r stl::string i64)):(Ptr (Map r stl::string i64)), ((stl::string::from_view:(forall ['a] String 'a -> stl::string) [Static]):(String Static -> stl::string) "a":(String Static)):stl::string, (7:(forall ['a] 'a) [i64]):i64):(Ptr (Map r stl::string i64), stl::string, i64)):bool
-    (let k: stl::string = ((stl::string::from_view:(forall ['a] String 'a -> stl::string) [Static]):(String Static -> stl::string) "a":(String Static)):stl::string):stl::string
-    (let opt: Optional i64 = ((((Map::get:(forall ['a, 'b, 'c] (Ptr (Map 'a 'b 'c), Ptr 'b) -> Optional 'c) [r]):(forall ['a, 'b] (Ptr (Map r 'a 'b), Ptr 'a) -> Optional 'b) [stl::string]):(forall ['a] (Ptr (Map r stl::string 'a), Ptr stl::string) -> Optional 'a) [i64]):((Ptr (Map r stl::string i64), Ptr stl::string) -> Optional i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Map r stl::string i64]):(Map r stl::string i64 -> Ptr (Map r stl::string i64)) m:(Map r stl::string i64)):(Ptr (Map r stl::string i64)), ((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [stl::string]):(stl::string -> Ptr stl::string) k:stl::string):(Ptr stl::string)):(Ptr (Map r stl::string i64), Ptr stl::string)):(Optional i64)):(Optional i64)
+    (let m: Map r (String r) i64 = ((((Map::mk:(forall ['a, 'b, 'c] RegionHandle 'a -> Map 'a 'b 'c) [r]):(forall ['a, 'b] RegionHandle r -> Map r 'a 'b) [String r]):(forall ['a] RegionHandle r -> Map r (String r) 'a) [i64]):(RegionHandle r -> Map r (String r) i64) r:(RegionHandle r)):(Map r (String r) i64)):(Map r (String r) i64)
+    ((((Map::insert:(forall ['a, 'b, 'c] (Ptr (Map 'a 'b 'c), 'b, 'c) -> bool) [r]):(forall ['a, 'b] (Ptr (Map r 'a 'b), 'a, 'b) -> bool) [String r]):(forall ['a] (Ptr (Map r (String r) 'a), String r, 'a) -> bool) [i64]):((Ptr (Map r (String r) i64), String r, i64) -> bool) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Map r (String r) i64]):(Map r (String r) i64 -> Ptr (Map r (String r) i64)) m:(Map r (String r) i64)):(Ptr (Map r (String r) i64)), "a":(String Static), (7:(forall ['a] 'a) [i64]):i64):(Ptr (Map r (String r) i64), String Static, i64)):bool
+    (let k: String r = "a":(String Static)):(String r)
+    (let opt: Optional i64 = ((((Map::get:(forall ['a, 'b, 'c] (Ptr (Map 'a 'b 'c), Ptr 'b) -> Optional 'c) [r]):(forall ['a, 'b] (Ptr (Map r 'a 'b), Ptr 'a) -> Optional 'b) [String r]):(forall ['a] (Ptr (Map r (String r) 'a), Ptr (String r)) -> Optional 'a) [i64]):((Ptr (Map r (String r) i64), Ptr (String r)) -> Optional i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Map r (String r) i64]):(Map r (String r) i64 -> Ptr (Map r (String r) i64)) m:(Map r (String r) i64)):(Ptr (Map r (String r) i64)), ((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [String r]):(String r -> Ptr (String r)) k:(String r)):(Ptr (String r))):(Ptr (Map r (String r) i64), Ptr (String r))):(Optional i64)):(Optional i64)
     (let mv: i64 = ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [i64]):((bool, i64, i64) -> i64) (((Optional::has_value:(forall ['a] Ptr (Optional 'a) -> bool) [i64]):(Ptr (Optional i64) -> bool) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Optional i64]):(Optional i64 -> Ptr (Optional i64)) opt:(Optional i64)):(Ptr (Optional i64)))):bool, {
       ((Optional::get_value:(forall ['a] Ptr (Optional 'a) -> 'a) [i64]):(Ptr (Optional i64) -> i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Optional i64]):(Optional i64 -> Ptr (Optional i64)) opt:(Optional i64)):(Ptr (Optional i64)))):i64
     }:i64, {

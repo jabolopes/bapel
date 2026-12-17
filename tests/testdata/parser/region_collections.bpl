@@ -1,13 +1,12 @@
 module /* tests/testdata/in/region_collections.in:1 */region_collections
 
-in "tests/testdata/in/region_collections.in" in lines 3-7
+in "tests/testdata/in/region_collections.in" in lines 3-6
 imports {
   /* tests/testdata/in/region_collections.in:4 */bapel.core
   /* tests/testdata/in/region_collections.in:5 */bapel.region
-  /* tests/testdata/in/region_collections.in:6 */bapel.stl
 }
 
-in "tests/testdata/in/region_collections.in" in lines 9-33 fn testRegionCollections() -> i64 {
+in "tests/testdata/in/region_collections.in" in lines 8-32 fn testRegionCollections() -> i64 {
   region r : Global {
   let v: Vec r i64 = Vec::mk [r, i64] r
   v.push 10
@@ -22,9 +21,9 @@ in "tests/testdata/in/region_collections.in" in lines 9-33 fn testRegionCollecti
   let rs: String r = sb.freeze ()
   let rs2: String r = r.copy_string rs
   let slen: i64 = rs2.size ()
-  let m: Map r stl::string i64 = Map::mk [r, stl::string, i64] r
-  m.insert (stl::string::from_view "a", 7)
-  let k: stl::string = stl::string::from_view "a"
+  let m: Map r (String r) i64 = Map::mk [r, String r, i64] r
+  m.insert ("a", 7)
+  let k: String r = "a"
   let opt: Optional i64 = m.get (Ptr::mk k)
   let mv: i64 = ifelse (opt.has_value (), {
   opt.get_value ()

@@ -2,11 +2,11 @@
 module bad_recursive_type_partial_app
 
 imports {
-  bapel.stl
+  bapel.core
 }
 
 type Partial ['a, 'b] = struct {
   x: 'a,
   y: 'b,
-  next: SharedPtr (Partial 'a)
+  next: Ptr (Partial 'a)
 }

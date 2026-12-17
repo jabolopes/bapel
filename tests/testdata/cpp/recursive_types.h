@@ -12,36 +12,35 @@
 
 #include "bapel/core.h"
 #include "bapel/core_variant.h"
-#include "bapel/stl.h"
+#include "bapel/region.h"
 
 struct Expr;
 template <typename a>
 struct Tree;
 struct IntList;
 struct Node;
-#ifndef __anonym_9642821253775059453_DEFINED
-#define __anonym_9642821253775059453_DEFINED
-struct __anonym_9642821253775059453 {
-  ::SharedPtr<::Expr> fun;
-  ::SharedPtr<::Expr> arg;
+#ifndef __anonym_13646094790499329021_DEFINED
+#define __anonym_13646094790499329021_DEFINED
+struct __anonym_13646094790499329021 {
+  const ::Expr* fun;
+  const ::Expr* arg;
 };
 #endif
-BAPEL_VARIANT(Expr, (lit, (int64_t)), (app, (__anonym_9642821253775059453)));
+BAPEL_VARIANT(Expr, (lit, (int64_t)), (app, (__anonym_13646094790499329021)));
 template <typename a>
 BAPEL_VARIANT(Tree, (leaf, (a)),
-              (branch,
-               (std::tuple<::SharedPtr<::Tree<a>>, ::SharedPtr<::Tree<a>>>)));
+              (branch, (std::tuple<const ::Tree<a>*, const ::Tree<a>*>)));
 BAPEL_VARIANT(IntList, (nil, (std::monostate)),
-              (cons, (std::tuple<int64_t, ::SharedPtr<::IntList>>)));
+              (cons, (std::tuple<int64_t, const ::IntList*>)));
 struct Node {
   int64_t val;
-  ::SharedPtr<::Node> next;
+  const ::Node* next;
 };
 ::Node mkNode(int64_t v);
-int64_t sumList(::Ptr<::IntList> l);
+int64_t sumList(const ::IntList* l);
 template <typename a>
 ::Tree<a> mkLeaf(a x);
-::Expr mkApp(::SharedPtr<::Expr> f, ::SharedPtr<::Expr> a);
+::Expr mkApp(const ::Expr* f, const ::Expr* a);
 template <typename a>
 ::Tree<a> mkLeaf(a x) {
   return ::Tree<a>(std::in_place_index<0>, x);
@@ -54,7 +53,7 @@ struct IntList {
     return ::IntList(std::in_place_index<0>, std::monostate());
   }
 
-  static inline ::IntList cons(int64_t v0, ::SharedPtr<::IntList> v1) {
+  static inline ::IntList cons(int64_t v0, const ::IntList* v1) {
     return ::IntList(std::in_place_index<1>, std::make_tuple(v0, v1));
   }
 };
@@ -67,8 +66,7 @@ struct Tree {
     return ::Tree<a>(std::in_place_index<0>, val);
   }
 
-  static inline ::Tree<a> branch(::SharedPtr<::Tree<a>> v0,
-                                 ::SharedPtr<::Tree<a>> v1) {
+  static inline ::Tree<a> branch(const ::Tree<a>* v0, const ::Tree<a>* v1) {
     return ::Tree<a>(std::in_place_index<1>, std::make_tuple(v0, v1));
   }
 };

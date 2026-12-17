@@ -2,17 +2,21 @@ module recursive_types
 
 imports {
   bapel.core "bapel/core.bpl"
-  bapel.stl "bapel/stl.bpl"
+  bapel.region "bapel/region.bpl"
 }
 
 importDecls {
+  /* bapel.region:1 */ pub type GlobalMutPtr :: ∗ -> ∗
+  /* bapel.region:1 */ pub type GlobalPtr :: ∗ -> ∗
+  /* bapel.region:1 */ pub type Map :: Region -> ∗ -> ∗ -> ∗
   /* bapel.core:12 */ pub type Optional :: ∗ -> ∗
   /* bapel.core:1 */ pub type Ptr :: ∗ -> ∗
-  /* bapel.stl:15 */ pub type SharedPtr :: ∗ -> ∗
-  /* bapel.stl:16 */ pub type UniquePtr :: ∗ -> ∗
+  /* bapel.region:1 */ pub type Set :: Region -> ∗ -> ∗
+  /* bapel.region:1 */ pub type StringBuilder :: Region -> ∗
+  /* bapel.region:1 */ pub type Vec :: Region -> ∗ -> ∗
   /* bapel.core:1 */ pub type core::AbsPoint
-  /* bapel.stl:13 */ pub type stl::string
-  /* bapel.stl:14 */ pub type stl::vector :: ∗ -> ∗
+  /* bapel.region:1 */ pub type MutSlice :: Region -> ∗ -> ∗ = fun (r) (fun (a) (struct{data: RegionMutPtr 'r 'a, len: i64}))
+  /* bapel.region:1 */ pub type Slice :: Region -> ∗ -> ∗ = fun (r) (fun (a) (struct{data: RegionPtr 'r 'a, len: i64}))
   /* bapel.core:1 */ pub type core::Point = struct{x: i32, y: i32}
   /* bapel.core:1 */ pub type String :: Region -> ∗ = fun (r) (struct{data: RegionPtr 'r i8, len: i64})
   /* bapel.core:73-91 */ pub type ErrorCode = variant{ok (), cancelled (), unknown (), invalid_argument (), deadline_exceeded (), not_found (), already_exists (), permission_denied (), resource_exhausted (), failed_precondition (), aborted (), out_of_range (), unimplemented (), internal (), unavailable (), data_loss (), unauthenticated ()}
@@ -20,6 +24,27 @@ importDecls {
   /* bapel.core:117-119 */ pub trait Error {
   fn error_code(self: Ptr 'Self) -> ErrorCode
 }
+  /* bapel.region:1 */ pub Global::alloc: forall ['a] 'a -> GlobalMutPtr 'a
+  /* bapel.region:1 */ pub Global::is_oom: () -> bool
+  /* bapel.region:1 */ pub GlobalMutPtr::as_ptr: forall ['a] GlobalMutPtr 'a -> GlobalPtr 'a
+  /* bapel.region:1 */ pub GlobalMutPtr::as_raw: forall ['a] GlobalMutPtr 'a -> Ptr 'a
+  /* bapel.region:1 */ pub GlobalMutPtr::get: forall ['a] GlobalMutPtr 'a -> 'a
+  /* bapel.region:1 */ pub GlobalMutPtr::is_set: forall ['a] GlobalMutPtr 'a -> bool
+  /* bapel.region:1 */ pub GlobalMutPtr::set: forall ['a] (GlobalMutPtr 'a, 'a) -> ()
+  /* bapel.region:1 */ pub GlobalMutPtr::unset: forall ['a] () -> GlobalMutPtr 'a
+  /* bapel.region:1 */ pub GlobalPtr::get: forall ['a] GlobalPtr 'a -> 'a
+  /* bapel.region:1 */ pub GlobalPtr::is_set: forall ['a] GlobalPtr 'a -> bool
+  /* bapel.region:1 */ pub GlobalPtr::unset: forall ['a] () -> GlobalPtr 'a
+  /* bapel.region:1 */ pub Map::contains: forall ['r, 'k, 'v] (Ptr (Map 'r 'k 'v), Ptr 'k) -> bool
+  /* bapel.region:1 */ pub Map::get: forall ['r, 'k, 'v] (Ptr (Map 'r 'k 'v), Ptr 'k) -> Optional 'v
+  /* bapel.region:1 */ pub Map::insert: forall ['r, 'k, 'v] (Ptr (Map 'r 'k 'v), 'k, 'v) -> bool
+  /* bapel.region:1 */ pub Map::keys: forall ['r, 'k, 'v] Ptr (Map 'r 'k 'v) -> Vec 'r 'k
+  /* bapel.region:1 */ pub Map::mk: forall ['r, 'k, 'v] RegionHandle 'r -> Map 'r 'k 'v
+  /* bapel.region:1 */ pub Map::remove: forall ['r, 'k, 'v] (Ptr (Map 'r 'k 'v), Ptr 'k) -> bool
+  /* bapel.region:1 */ pub Map::size: forall ['r, 'k, 'v] Ptr (Map 'r 'k 'v) -> i64
+  /* bapel.region:1 */ pub MutSlice::get: forall ['r, 'a] (MutSlice 'r 'a, i64) -> 'a
+  /* bapel.region:1 */ pub MutSlice::set: forall ['r, 'a] (MutSlice 'r 'a, i64, 'a) -> ()
+  /* bapel.region:1 */ pub MutSlice::size: forall ['r, 'a] MutSlice 'r 'a -> i64
   /* bapel.core:1 */ pub OptionalImpl::get_value: forall ['a] Ptr (Optional 'a) -> 'a
   /* bapel.core:1 */ pub OptionalImpl::has_value: forall ['a] Ptr (Optional 'a) -> bool
   /* bapel.core:1 */ pub OptionalImpl::make_optional: forall ['a] 'a -> Optional 'a
@@ -27,42 +52,53 @@ importDecls {
   /* bapel.core:1 */ pub Ptr::get: forall ['a] Ptr 'a -> 'a
   /* bapel.core:1 */ pub Ptr::mk: forall ['a] 'a -> Ptr 'a
   /* bapel.core:1 */ pub Ptr::set: forall ['a] (Ptr 'a, 'a) -> ()
-  /* bapel.stl:1 */ pub SharedPtrImpl::get: forall ['a] Ptr (SharedPtr 'a) -> Ptr 'a
-  /* bapel.stl:1 */ pub SharedPtrImpl::is_null: forall ['a] Ptr (SharedPtr 'a) -> bool
-  /* bapel.stl:1 */ pub SharedPtrImpl::make_shared: forall ['a] 'a -> SharedPtr 'a
-  /* bapel.stl:1 */ pub SharedPtrImpl::null: forall ['a] () -> SharedPtr 'a
-  /* bapel.stl:1 */ pub SharedPtrImpl::use_count: forall ['a] Ptr (SharedPtr 'a) -> i64
-  /* bapel.stl:1 */ pub StringImpl::append: forall ['r] (Ptr stl::string, String 'r) -> ()
-  /* bapel.stl:1 */ pub StringImpl::at: (Ptr stl::string, i64) -> i8
-  /* bapel.stl:1 */ pub StringImpl::concat: (Ptr stl::string, Ptr stl::string) -> stl::string
-  /* bapel.stl:1 */ pub StringImpl::empty: Ptr stl::string -> bool
-  /* bapel.stl:1 */ pub StringImpl::ends_with: (Ptr stl::string, Ptr stl::string) -> bool
-  /* bapel.stl:1 */ pub StringImpl::find: (Ptr stl::string, Ptr stl::string, i64) -> i64
-  /* bapel.stl:1 */ pub StringImpl::from_char: i8 -> stl::string
-  /* bapel.stl:1 */ pub StringImpl::from_view: forall ['r] String 'r -> stl::string
-  /* bapel.stl:1 */ pub StringImpl::front: Ptr stl::string -> i8
-  /* bapel.stl:1 */ pub StringImpl::push_back: (Ptr stl::string, i8) -> ()
-  /* bapel.stl:1 */ pub StringImpl::replace: (Ptr stl::string, i64, i64, Ptr stl::string) -> stl::string
-  /* bapel.stl:1 */ pub StringImpl::reserve: (Ptr stl::string, i64) -> ()
-  /* bapel.stl:1 */ pub StringImpl::rfind: (Ptr stl::string, Ptr stl::string) -> i64
-  /* bapel.stl:1 */ pub StringImpl::size: Ptr stl::string -> i64
-  /* bapel.stl:1 */ pub StringImpl::starts_with: (Ptr stl::string, Ptr stl::string) -> bool
-  /* bapel.stl:1 */ pub StringImpl::substr: (Ptr stl::string, i64, i64) -> stl::string
-  /* bapel.stl:1 */ pub StringImpl::view: Ptr stl::string -> String Global
-  /* bapel.stl:1 */ pub UniquePtrImpl::get: forall ['a] Ptr (UniquePtr 'a) -> Ptr 'a
-  /* bapel.stl:1 */ pub UniquePtrImpl::is_null: forall ['a] Ptr (UniquePtr 'a) -> bool
-  /* bapel.stl:1 */ pub UniquePtrImpl::make_unique: forall ['a] 'a -> UniquePtr 'a
-  /* bapel.stl:1 */ pub UniquePtrImpl::null: forall ['a] () -> UniquePtr 'a
-  /* bapel.stl:1 */ pub UniquePtrImpl::reset: forall ['a] Ptr (UniquePtr 'a) -> ()
-  /* bapel.stl:1 */ pub VectorImpl::dedup: forall ['a] Ptr (stl::vector 'a) -> ()
-  /* bapel.stl:1 */ pub VectorImpl::get: forall ['a] (Ptr (stl::vector 'a), i64) -> 'a
-  /* bapel.stl:1 */ pub VectorImpl::get_ptr: forall ['a] (Ptr (stl::vector 'a), i64) -> Ptr 'a
-  /* bapel.stl:1 */ pub VectorImpl::mk: forall ['a] () -> stl::vector 'a
-  /* bapel.stl:1 */ pub VectorImpl::pop_back: forall ['a] Ptr (stl::vector 'a) -> ()
-  /* bapel.stl:1 */ pub VectorImpl::push_back: forall ['a] (Ptr (stl::vector 'a), 'a) -> ()
-  /* bapel.stl:1 */ pub VectorImpl::set: forall ['a] (Ptr (stl::vector 'a), i64, 'a) -> ()
-  /* bapel.stl:1 */ pub VectorImpl::size: forall ['a] Ptr (stl::vector 'a) -> i64
-  /* bapel.stl:1 */ pub VectorImpl::sort: forall ['a] Ptr (stl::vector 'a) -> ()
+  /* bapel.region:1 */ pub RegionHandle::alloc: forall ['r, 'a] (RegionHandle 'r, 'a) -> RegionMutPtr 'r 'a
+  /* bapel.region:1 */ pub RegionHandle::copy_string: forall ['r, 's] (RegionHandle 'r, String 's) -> String 'r
+  /* bapel.region:1 */ pub RegionHandle::defer: forall ['r] (RegionHandle 'r, () -> ()) -> bool
+  /* bapel.region:1 */ pub RegionHandle::is_oom: forall ['r] RegionHandle 'r -> bool
+  /* bapel.region:1 */ pub RegionMutPtr::as_ptr: forall ['r, 'a] RegionMutPtr 'r 'a -> RegionPtr 'r 'a
+  /* bapel.region:1 */ pub RegionMutPtr::as_raw: forall ['r, 'a] RegionMutPtr 'r 'a -> Ptr 'a
+  /* bapel.region:1 */ pub RegionMutPtr::get: forall ['r, 'a] RegionMutPtr 'r 'a -> 'a
+  /* bapel.region:1 */ pub RegionMutPtr::is_set: forall ['r, 'a] RegionMutPtr 'r 'a -> bool
+  /* bapel.region:1 */ pub RegionMutPtr::set: forall ['r, 'a] (RegionMutPtr 'r 'a, 'a) -> ()
+  /* bapel.region:1 */ pub RegionMutPtr::unset: forall ['r, 'a] () -> RegionMutPtr 'r 'a
+  /* bapel.region:1 */ pub RegionPtr::get: forall ['r, 'a] RegionPtr 'r 'a -> 'a
+  /* bapel.region:1 */ pub RegionPtr::is_set: forall ['r, 'a] RegionPtr 'r 'a -> bool
+  /* bapel.region:1 */ pub RegionPtr::unset: forall ['r, 'a] () -> RegionPtr 'r 'a
+  /* bapel.region:1 */ pub Set::contains: forall ['r, 'k] (Ptr (Set 'r 'k), Ptr 'k) -> bool
+  /* bapel.region:1 */ pub Set::insert: forall ['r, 'k] (Ptr (Set 'r 'k), 'k) -> bool
+  /* bapel.region:1 */ pub Set::mk: forall ['r, 'k] RegionHandle 'r -> Set 'r 'k
+  /* bapel.region:1 */ pub Set::remove: forall ['r, 'k] (Ptr (Set 'r 'k), Ptr 'k) -> bool
+  /* bapel.region:1 */ pub Set::size: forall ['r, 'k] Ptr (Set 'r 'k) -> i64
+  /* bapel.region:1 */ pub Set::values: forall ['r, 'k] Ptr (Set 'r 'k) -> Vec 'r 'k
+  /* bapel.region:1 */ pub Slice::get: forall ['r, 'a] (Slice 'r 'a, i64) -> 'a
+  /* bapel.region:1 */ pub Slice::size: forall ['r, 'a] Slice 'r 'a -> i64
+  /* bapel.region:1 */ pub String::at: forall ['r] (String 'r, i64) -> i8
+  /* bapel.region:1 */ pub String::empty: forall ['r] String 'r -> bool
+  /* bapel.region:1 */ pub String::ends_with: forall ['r, 's] (String 'r, String 's) -> bool
+  /* bapel.region:1 */ pub String::eq: forall ['r, 's] (String 'r, String 's) -> bool
+  /* bapel.region:1 */ pub String::find: forall ['r, 's] (String 'r, String 's, i64) -> i64
+  /* bapel.region:1 */ pub String::from_view: forall ['r, 's] (RegionHandle 'r, String 's) -> String 'r
+  /* bapel.region:1 */ pub String::size: forall ['r] String 'r -> i64
+  /* bapel.region:1 */ pub String::starts_with: forall ['r, 's] (String 'r, String 's) -> bool
+  /* bapel.region:1 */ pub String::substr: forall ['r] (String 'r, i64, i64) -> String 'r
+  /* bapel.region:1 */ pub StringBuilder::append: forall ['r, 's] (Ptr (StringBuilder 'r), String 's) -> bool
+  /* bapel.region:1 */ pub StringBuilder::append_char: forall ['r] (Ptr (StringBuilder 'r), i8) -> bool
+  /* bapel.region:1 */ pub StringBuilder::append_i64: forall ['r] (Ptr (StringBuilder 'r), i64) -> bool
+  /* bapel.region:1 */ pub StringBuilder::freeze: forall ['r] Ptr (StringBuilder 'r) -> String 'r
+  /* bapel.region:1 */ pub StringBuilder::mk: forall ['r] RegionHandle 'r -> StringBuilder 'r
+  /* bapel.region:1 */ pub StringBuilder::size: forall ['r] Ptr (StringBuilder 'r) -> i64
+  /* bapel.region:1 */ pub Vec::as_mut_slice: forall ['r, 'a] Ptr (Vec 'r 'a) -> MutSlice 'r 'a
+  /* bapel.region:1 */ pub Vec::as_slice: forall ['r, 'a] Ptr (Vec 'r 'a) -> Slice 'r 'a
+  /* bapel.region:1 */ pub Vec::empty: forall ['r, 'a] () -> Vec 'r 'a
+  /* bapel.region:1 */ pub Vec::get: forall ['r, 'a] (Ptr (Vec 'r 'a), i64) -> 'a
+  /* bapel.region:1 */ pub Vec::get_ptr: forall ['r, 'a] (Ptr (Vec 'r 'a), i64) -> Ptr 'a
+  /* bapel.region:1 */ pub Vec::mk: forall ['r, 'a] RegionHandle 'r -> Vec 'r 'a
+  /* bapel.region:1 */ pub Vec::pop_back: forall ['r, 'a] Ptr (Vec 'r 'a) -> ()
+  /* bapel.region:1 */ pub Vec::push: forall ['r, 'a] (Ptr (Vec 'r 'a), 'a) -> bool
+  /* bapel.region:1 */ pub Vec::set: forall ['r, 'a] (Ptr (Vec 'r 'a), i64, 'a) -> ()
+  /* bapel.region:1 */ pub Vec::size: forall ['r, 'a] Ptr (Vec 'r 'a) -> i64
+  /* bapel.region:1 */ pub Vec::sort: forall ['r, 'a] Ptr (Vec 'r 'a) -> ()
   /* bapel.core:1 */ pub arr::get: forall ['a] (['a, 10], i64) -> 'a
   /* bapel.core:1 */ pub arr::mk: forall ['a] () -> ['a, 10]
   /* bapel.core:1 */ pub arr::set: forall ['a] (['a, 10], i64, 'a) -> ()
@@ -81,9 +117,7 @@ importDecls {
   /* bapel.core:1 */ pub core::print: forall ['a] 'a -> ()
   /* bapel.core:1 */ pub core::squareRoot: f32 -> f32
   /* bapel.core:1 */ pub core::time: () -> (i64, i64)
-  /* bapel.stl:1 */ pub getline: forall ['s] (Ptr 's, Ptr stl::string) -> bool
   /* bapel.core:1 */ pub parse_i64: forall ['r] String 'r -> Optional i64
-  /* bapel.stl:1 */ pub to_string: forall ['a] 'a -> stl::string
   /* bapel.core:121-128 */ impl ['t, 'e] Error for Result 't 'e {
   fn error_code(self: Ptr (Result 't 'e)) -> ErrorCode
 }
@@ -123,63 +157,17 @@ importDecls {
   fn ok(val: 't) -> Result 't 'e
   fn err(val: 'e) -> Result 't 'e
 }
-  /* bapel.stl:116-132 */ impl ['a] SharedPtr 'a {
-  fn make_shared(val: 'a) -> SharedPtr 'a
-  fn null() -> SharedPtr 'a
-  fn is_null(ptr: Ptr (SharedPtr 'a)) -> bool
-  fn get(ptr: Ptr (SharedPtr 'a)) -> Ptr 'a
-  fn use_count(ptr: Ptr (SharedPtr 'a)) -> i64
-}
-  /* bapel.stl:134-150 */ impl ['a] UniquePtr 'a {
-  fn make_unique(val: 'a) -> UniquePtr 'a
-  fn null() -> UniquePtr 'a
-  fn is_null(ptr: Ptr (UniquePtr 'a)) -> bool
-  fn get(ptr: Ptr (UniquePtr 'a)) -> Ptr 'a
-  fn reset(ptr: Ptr (UniquePtr 'a)) -> ()
-}
-  /* bapel.stl:18-85 */ impl stl::string {
-  fn empty(s: Ptr stl::string) -> bool
-  fn front(s: Ptr stl::string) -> i8
-  fn at(s: Ptr stl::string, i: i64) -> i8
-  fn size(s: Ptr stl::string) -> i64
-  fn view(s: Ptr stl::string) -> String Global
-  fn from_view ['r](v: String 'r) -> stl::string
-  fn from_char(c: i8) -> stl::string
-  fn concat(a: Ptr stl::string, b: Ptr stl::string) -> stl::string
-  fn append ['r](s: Ptr stl::string, other: String 'r) -> ()
-  fn push_back(s: Ptr stl::string, c: i8) -> ()
-  fn reserve(s: Ptr stl::string, cap: i64) -> ()
-  fn substr(s: Ptr stl::string, pos: i64, len: i64) -> stl::string
-  fn find(s: Ptr stl::string, target: Ptr stl::string, pos: i64) -> i64
-  fn rfind(s: Ptr stl::string, target: Ptr stl::string) -> i64
-  fn replace(s: Ptr stl::string, pos: i64, count: i64, to: Ptr stl::string) -> stl::string
-  fn starts_with(s: Ptr stl::string, pref: Ptr stl::string) -> bool
-  fn ends_with(s: Ptr stl::string, suff: Ptr stl::string) -> bool
-  fn trim_prefix(s: Ptr stl::string, pref: Ptr stl::string) -> bool
-  fn trim_suffix(s: Ptr stl::string, suff: Ptr stl::string) -> bool
-}
-  /* bapel.stl:87-115 */ impl ['a] stl::vector 'a {
-  fn mk() -> stl::vector 'a
-  fn push_back(v: Ptr (stl::vector 'a), val: 'a) -> ()
-  fn pop_back(v: Ptr (stl::vector 'a)) -> ()
-  fn size(v: Ptr (stl::vector 'a)) -> i64
-  fn get(v: Ptr (stl::vector 'a), index: i64) -> 'a
-  fn get_ptr(v: Ptr (stl::vector 'a), index: i64) -> Ptr 'a
-  fn set_at(v: Ptr (stl::vector 'a), index: i64, val: 'a) -> ()
-  fn sort(v: Ptr (stl::vector 'a)) -> ()
-  fn dedup(v: Ptr (stl::vector 'a)) -> ()
-}
 }
 
 decls {
-  /* tests/testdata/in/recursive_types.in:10-13 */ pub type Node = mu 'self. struct{val: i64, next: SharedPtr 'self}
-  /* tests/testdata/in/recursive_types.in:23-26 */ pub type IntList = mu 'self. variant{nil (), cons (i64, SharedPtr 'self)}
-  /* tests/testdata/in/recursive_types.in:36-39 */ pub type Tree :: ∗ -> ∗ = fun (a) (mu 'self. variant{leaf 'a, branch (SharedPtr 'self, SharedPtr 'self)})
-  /* tests/testdata/in/recursive_types.in:46-52 */ pub type Expr = mu 'self. variant{lit i64, app struct{fun: SharedPtr 'self, arg: SharedPtr 'self}}
-  /* tests/testdata/in/recursive_types.in:54-56 */ pub mkApp: (SharedPtr Expr, SharedPtr Expr) -> Expr
+  /* tests/testdata/in/recursive_types.in:10-13 */ pub type Node = mu 'self. struct{val: i64, next: RegionPtr Global 'self}
+  /* tests/testdata/in/recursive_types.in:23-26 */ pub type IntList = mu 'self. variant{nil (), cons (i64, RegionPtr Global 'self)}
+  /* tests/testdata/in/recursive_types.in:36-39 */ pub type Tree :: ∗ -> ∗ = fun (a) (mu 'self. variant{leaf 'a, branch (RegionPtr Global 'self, RegionPtr Global 'self)})
+  /* tests/testdata/in/recursive_types.in:46-52 */ pub type Expr = mu 'self. variant{lit i64, app struct{fun: RegionPtr Global 'self, arg: RegionPtr Global 'self}}
+  /* tests/testdata/in/recursive_types.in:54-56 */ pub mkApp: (RegionPtr Global Expr, RegionPtr Global Expr) -> Expr
   /* tests/testdata/in/recursive_types.in:41-43 */ pub mkLeaf: forall ['a] 'a -> Tree 'a
   /* tests/testdata/in/recursive_types.in:15-20 */ pub mkNode: i64 -> Node
-  /* tests/testdata/in/recursive_types.in:28-33 */ pub sumList: Ptr IntList -> i64
+  /* tests/testdata/in/recursive_types.in:28-33 */ pub sumList: RegionPtr Global IntList -> i64
 }
 
 traitImpls {
@@ -187,16 +175,16 @@ traitImpls {
   pub fn nil() -> IntList {
   (variant{IntList nil = ():()}):IntList
 }:IntList
-  pub fn cons(v0: i64, v1: SharedPtr IntList) -> IntList {
-  (variant{IntList cons = (v0:i64, v1:(SharedPtr IntList)):(i64, SharedPtr IntList)}):IntList
+  pub fn cons(v0: i64, v1: RegionPtr Global IntList) -> IntList {
+  (variant{IntList cons = (v0:i64, v1:(RegionPtr Global IntList)):(i64, RegionPtr Global IntList)}):IntList
 }:IntList
 }
   /* tests/testdata/in/recursive_types.in:36-39 */impl ['a] Tree 'a {
   pub fn leaf(val: 'a) -> Tree 'a {
   (variant{(Tree 'a) leaf = val:'a}):(Tree 'a)
 }:(Tree 'a)
-  pub fn branch(v0: SharedPtr (Tree 'a), v1: SharedPtr (Tree 'a)) -> Tree 'a {
-  (variant{(Tree 'a) branch = (v0:(SharedPtr (Tree 'a)), v1:(SharedPtr (Tree 'a))):(SharedPtr (Tree 'a), SharedPtr (Tree 'a))}):(Tree 'a)
+  pub fn branch(v0: RegionPtr Global (Tree 'a), v1: RegionPtr Global (Tree 'a)) -> Tree 'a {
+  (variant{(Tree 'a) branch = (v0:(RegionPtr Global (Tree 'a)), v1:(RegionPtr Global (Tree 'a))):(RegionPtr Global (Tree 'a), RegionPtr Global (Tree 'a))}):(Tree 'a)
 }:(Tree 'a)
 }
   /* tests/testdata/in/recursive_types.in:46-52 */impl Expr {
@@ -208,17 +196,17 @@ traitImpls {
 
 functions {
   /* tests/testdata/in/recursive_types.in:15-20 */pub fn mkNode(v: i64) -> Node {
-  struct{val = v:i64, next = ((SharedPtr::null:(forall ['a] () -> SharedPtr 'a) [Node]):(() -> SharedPtr Node) ():()):(SharedPtr Node)}:struct{val: i64, next: SharedPtr mu 'a. struct{val: i64, next: SharedPtr 'a}}
-}:struct{val: i64, next: SharedPtr mu 'a. struct{val: i64, next: SharedPtr 'a}}
-  /* tests/testdata/in/recursive_types.in:28-33 */pub fn sumList(l: Ptr IntList) -> i64 {
-  (case ((Ptr::get:(forall ['a] Ptr 'a -> 'a) [IntList]):(Ptr IntList -> IntList) l:(Ptr IntList)):IntList {
+  struct{val = v:i64, next = (((RegionPtr::unset:(forall ['a, 'b] () -> RegionPtr 'a 'b) [Global]):(forall ['a] () -> RegionPtr Global 'a) [Node]):(() -> RegionPtr Global Node) ():()):(RegionPtr Global Node)}:struct{val: i64, next: RegionPtr Global mu 'a. struct{val: i64, next: RegionPtr Global 'a}}
+}:struct{val: i64, next: RegionPtr Global mu 'a. struct{val: i64, next: RegionPtr Global 'a}}
+  /* tests/testdata/in/recursive_types.in:28-33 */pub fn sumList(l: RegionPtr Global IntList) -> i64 {
+  (case (((RegionPtr::get:(forall ['a, 'b] RegionPtr 'a 'b -> 'b) [Global]):(forall ['a] RegionPtr Global 'a -> 'a) [IntList]):(RegionPtr Global IntList -> IntList) l:(RegionPtr Global IntList)):IntList {
       nil u -> (0:(forall ['a] 'a) [i64]):i64
-      cons pair -> ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) ((pair:(i64, SharedPtr mu 'a. variant{nil (), cons (i64, SharedPtr 'a)}).0):i64, (sumList:(Ptr IntList -> i64) (((SharedPtr::get:(forall ['a] Ptr (SharedPtr 'a) -> Ptr 'a) [IntList]):(Ptr (SharedPtr IntList) -> Ptr IntList) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [SharedPtr IntList]):(SharedPtr IntList -> Ptr (SharedPtr IntList)) (pair:(i64, SharedPtr mu 'a. variant{nil (), cons (i64, SharedPtr 'a)}).1):(SharedPtr mu 'a. variant{nil (), cons (i64, SharedPtr 'a)})):(Ptr (SharedPtr IntList)))):(Ptr IntList))):i64):(i64, i64)):i64}):i64
+      cons pair -> ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) ((pair:(i64, RegionPtr Global mu 'a. variant{nil (), cons (i64, RegionPtr Global 'a)}).0):i64, (sumList:(RegionPtr Global IntList -> i64) (pair:(i64, RegionPtr Global mu 'a. variant{nil (), cons (i64, RegionPtr Global 'a)}).1):(RegionPtr Global mu 'a. variant{nil (), cons (i64, RegionPtr Global 'a)})):i64):(i64, i64)):i64}):i64
 }:i64
   /* tests/testdata/in/recursive_types.in:41-43 */pub fn mkLeaf['a ∗](x: 'a) -> Tree 'a {
   (variant{(Tree 'a) leaf = x:'a}):(Tree 'a)
 }:(Tree 'a)
-  /* tests/testdata/in/recursive_types.in:54-56 */pub fn mkApp(f: SharedPtr Expr, a: SharedPtr Expr) -> Expr {
-  (variant{Expr app = struct{fun = f:(SharedPtr Expr), arg = a:(SharedPtr Expr)}:struct{fun: SharedPtr mu 'a. variant{lit i64, app struct{fun: SharedPtr 'a, arg: SharedPtr 'a}}, arg: SharedPtr mu 'a. variant{lit i64, app struct{fun: SharedPtr 'a, arg: SharedPtr 'a}}}}):Expr
+  /* tests/testdata/in/recursive_types.in:54-56 */pub fn mkApp(f: RegionPtr Global Expr, a: RegionPtr Global Expr) -> Expr {
+  (variant{Expr app = struct{fun = f:(RegionPtr Global Expr), arg = a:(RegionPtr Global Expr)}:struct{fun: RegionPtr Global mu 'a. variant{lit i64, app struct{fun: RegionPtr Global 'a, arg: RegionPtr Global 'a}}, arg: RegionPtr Global mu 'a. variant{lit i64, app struct{fun: RegionPtr Global 'a, arg: RegionPtr Global 'a}}}}):Expr
 }:Expr
 }
