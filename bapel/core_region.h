@@ -615,7 +615,7 @@ struct String {
 };
 }  // namespace inherents
 
-// @bpl: pub type Slice ['r: Region, 'a]
+// @bpl: pub type Slice ['r: Region, 'a] = struct { data: 'r.Ptr 'a, len: i64 }
 template <typename A>
 using Slice = bapel::Slice<A>;
 
@@ -632,7 +632,7 @@ struct Slice {
 };
 }  // namespace inherents
 
-// @bpl: pub type MutSlice ['r: Region, 'a]
+// @bpl: pub type MutSlice ['r: Region, 'a] = struct { data: 'r.MutPtr 'a, len: i64 }
 template <typename A>
 using MutSlice = bapel::MutSlice<A>;
 

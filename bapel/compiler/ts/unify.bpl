@@ -225,12 +225,6 @@ fn try_join_region_types(
   if lp.0 == 0 || rp.0 == 0 || (lp.0 == rp.0 && lp.1 == rp.1) {
     return Optional::none ();
   }
-  let same_family =
-    (lp.0 <= 2 && rp.0 <= 2) ||
-    ((lp.0 == 3 || lp.0 == 4) && (rp.0 == 3 || rp.0 == 4));
-  if !same_family {
-    return Optional::none ();
-  }
   let lr = String::from_view (ctx.mod_reg, lp.1);
   let rr = String::from_view (ctx.mod_reg, rp.1);
   let opt_j = ctx.region_join (&lr, &rr);
@@ -246,10 +240,9 @@ fn try_join_region_types(
   match unify_impl (ctx, state, &(lp.2), &(rp.2), assumed) {
     ok _ => {
       let jelem = state.solve_type (&(lp.2));
-      let ctor_name = if lp.0 <= 2 { "RegionPtr" } else { "Slice" };
       let jty = IrType::new_app (
         ctx.mod_reg,
-        IrType::new_app (ctx.mod_reg, IrType::new_name (String::from_view (ctx.mod_reg, ctor_name)), jreg),
+        IrType::new_app (ctx.mod_reg, IrType::new_name (String::from_view (ctx.mod_reg, "RegionPtr")), jreg),
         jelem
       );
       Optional::make_optional jty

@@ -103,8 +103,6 @@ fn extract_region_ptr ['m: Region](t: &IrType 'm) -> (i64, String 'm, IrType 'm)
             name_t cn => {
               if cn == "RegionPtr" { 1 }
               else if cn == "RegionMutPtr" { 2 }
-              else if cn == "Slice" { 3 }
-              else if cn == "MutSlice" { 4 }
               else { 0 }
             },
             _ => 0
@@ -186,45 +184,39 @@ fn subtype_check_impl(
   }
 
   // Region-indexed subtyping (left <: right, i.e., left is actual/subtype, right is expected/supertype):
-  // - RegionPtr r T (1) / Slice r T (3): covariant in r (outlives) and T
-  // - RegionMutPtr r T (2) downgrades to RegionPtr r T (1); MutSlice r T (4) downgrades to Slice r T (3)
-  // - RegionMutPtr r T (2) and MutSlice r T (4) are invariant in r and T
+  // - RegionPtr r T (1): covariant in r (outlives) and T
+  // - RegionMutPtr r T (2) downgrades to RegionPtr r T (1); invariant in r and T
   let lp = extract_region_ptr (&left);
   let rp = extract_region_ptr (&right);
   if lp.0 != 0 && rp.0 != 0 {
-    let same_family =
-      (lp.0 <= 2 && rp.0 <= 2) ||
-      ((lp.0 == 3 || lp.0 == 4) && (rp.0 == 3 || rp.0 == 4));
-    if same_family {
-      if rp.0 == 1 || rp.0 == 3 {
-        // Expected read-only (RegionPtr / Slice).
-        let lr = String::from_view (ctx.mod_reg, lp.1);
-        let rr = String::from_view (ctx.mod_reg, rp.1);
-        if !(ctx.region_outlives (&lr, &rr)) {
-          let msg = StringBuilder::mk ctx.reg;
-          msg.append "region ";
-          msg.append lp.1;
-          msg.append " does not outlive region ";
-          msg.append rp.1;
-          return Result::err (msg.freeze ());
-        }
-        return subtype_check_impl (ctx, &(lp.2), &(rp.2), assumed);
-      } else {
-        // Expected mutable (RegionMutPtr / MutSlice): invariant in region and element.
-        if lp.0 != rp.0 {
-          return Result::err "cannot convert read-only region pointer/slice to mutable";
-        }
-        if lp.1 != rp.1 {
-          let msg = StringBuilder::mk ctx.reg;
-          msg.append "mutable region pointer/slice is invariant: expected region ";
-          msg.append rp.1;
-          msg.append ", got ";
-          msg.append lp.1;
-          return Result::err (msg.freeze ());
-        }
-        subtype_check_impl (ctx, &(lp.2), &(rp.2), assumed)?;
-        return subtype_check_impl (ctx, &(rp.2), &(lp.2), assumed);
+    if rp.0 == 1 {
+      // Expected read-only (RegionPtr).
+      let lr = String::from_view (ctx.mod_reg, lp.1);
+      let rr = String::from_view (ctx.mod_reg, rp.1);
+      if !(ctx.region_outlives (&lr, &rr)) {
+        let msg = StringBuilder::mk ctx.reg;
+        msg.append "region ";
+        msg.append lp.1;
+        msg.append " does not outlive region ";
+        msg.append rp.1;
+        return Result::err (msg.freeze ());
       }
+      return subtype_check_impl (ctx, &(lp.2), &(rp.2), assumed);
+    } else {
+      // Expected mutable (RegionMutPtr): invariant in region and element.
+      if lp.0 != rp.0 {
+        return Result::err "cannot convert read-only region pointer/slice to mutable";
+      }
+      if lp.1 != rp.1 {
+        let msg = StringBuilder::mk ctx.reg;
+        msg.append "mutable region pointer/slice is invariant: expected region ";
+        msg.append rp.1;
+        msg.append ", got ";
+        msg.append lp.1;
+        return Result::err (msg.freeze ());
+      }
+      subtype_check_impl (ctx, &(lp.2), &(rp.2), assumed)?;
+      return subtype_check_impl (ctx, &(rp.2), &(lp.2), assumed);
     }
   }
 
