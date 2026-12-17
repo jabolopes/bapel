@@ -1,4 +1,4 @@
 in "tests/testdata/in/bad_assign_type.in" in lines 9-12:
 in "tests/testdata/in/bad_assign_type.in" in line 11:
-expected type i64; got bool
-  subtyping i64 and bool
+expected type bool; got i64
+  subtyping bool and i64
