@@ -12,6 +12,7 @@ impls {
   "comp/desugar.bpl"
   "comp/module_finder.bpl"
   "comp/querier.bpl"
+  "comp/resolve_names.bpl"
   "comp/normalizer.bpl"
   "comp/typecheck_module.bpl"
 }

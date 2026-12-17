@@ -210,7 +210,8 @@ pub fn comp_normalize_module ['s: Region, 'f: Region](
     files = files
   };
   let resolved = (comp_resolve_module (q, &mod))?;
-  let rew = rewrite_self_recursive_module (reg, &resolved);
+  let named = comp_resolve_names (reg, &resolved);
+  let rew = rewrite_self_recursive_module (reg, &named);
   match rew.0 {
     some err => { return Result::err err; },
     none _ => ()

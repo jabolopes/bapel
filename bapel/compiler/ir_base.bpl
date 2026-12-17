@@ -20,7 +20,7 @@ impl ['m: Region] IrSymbol 'm {
   }
 
   fn equals(a: &Self, b: &Self) -> bool {
-    a.module_id == b.module_id && a.name == b.name
+    a.name == b.name && (a.module_id.empty () || b.module_id.empty () || a.module_id == b.module_id)
   }
 }
 
