@@ -5,8 +5,8 @@ impls {
 }
 
 ffiDecls {
-  /* <stdin>:1 */ pub Ptr::get: forall ['a] Ptr 'a -> 'a
-  /* <stdin>:1 */ pub Ptr::mk: forall ['a] 'a -> Ptr 'a
+  /* tests/testdata/in/ptr.h:8 */ pub Ptr::get: forall ['a] Ptr 'a -> 'a
+  /* tests/testdata/in/ptr.h:7 */ pub Ptr::mk: forall ['a] 'a -> Ptr 'a
 }
 
 decls {

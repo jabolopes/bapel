@@ -176,4 +176,92 @@ TEST(TypecheckTest, MultiFileModule) {
     ASSERT_TRUE(printed.find("impl PubT") != std::string::npos);
     ASSERT_TRUE(printed.find("PrivT") == std::string::npos);
   }
+
+  // 5. Direct-only imports: transitive imports are rejected.
+  std::string mod_a_file = tmp_dir + "/mod_a.bpl";
+  std::string mod_b_file = tmp_dir + "/mod_b.bpl";
+  std::string mod_c_file = tmp_dir + "/mod_c.bpl";
+  write_file(mod_a_file,
+      "module mod_a\n"
+      "pub fn a_fn() -> i64 { 1 }\n");
+  write_file(mod_b_file,
+      "module mod_b\n"
+      "imports {\n"
+      "  mod_a\n"
+      "}\n"
+      "pub fn b_fn() -> i64 { a_fn () }\n");
+  write_file(mod_c_file,
+      "module mod_c\n"
+      "imports {\n"
+      "  mod_b\n"
+      "}\n"
+      "pub fn c_fn() -> i64 { a_fn () }\n");
+
+  {
+    comp::ModuleFinder local_finder({{"mod_a", tmp_dir}, {"mod_b", tmp_dir}}, {{"", "."}});
+    comp::Querier local_querier(local_finder);
+    IrTypedModule mod;
+    std::string err;
+    bool ok = comp::typecheck_module_from_file(local_querier, options, mod_c_file, mod, err);
+    ASSERT_FALSE(ok);
+  }
+
+  // 6. Shadowing: local > current module > imported module.
+  std::string shad_imp = tmp_dir + "/shad_imp.bpl";
+  std::string shad_cur = tmp_dir + "/shad_cur.bpl";
+  write_file(shad_imp,
+      "module shad_imp\n"
+      "pub fn target() -> i64 { 10 }\n");
+  write_file(shad_cur,
+      "module shad_cur\n"
+      "imports {\n"
+      "  shad_imp\n"
+      "}\n"
+      "pub fn target() -> i64 { 20 }\n"
+      "pub fn use_cur() -> i64 { target () }\n"
+      "pub fn use_local(target: i64) -> i64 { target }\n");
+
+  {
+    comp::ModuleFinder local_finder({{"shad_imp", tmp_dir}}, {{"", "."}});
+    comp::Querier local_querier(local_finder);
+    IrTypedModule mod;
+    std::string err;
+    bool ok = comp::typecheck_module_from_file(local_querier, options, shad_cur, mod, err);
+    ASSERT_TRUE(ok);
+  }
+
+  // 7. Same-name imports across sibling files in a multi-file module.
+  std::string sib_a = tmp_dir + "/sib_a.bpl";
+  std::string sib_b = tmp_dir + "/sib_b.bpl";
+  std::string sib_dir = tmp_dir + "/sib_mod";
+  std::filesystem::create_directories(sib_dir);
+  std::string sib_f1 = sib_dir + "/f1.bpl";
+  std::string sib_f2 = sib_dir + "/f2.bpl";
+  write_file(sib_a,
+      "module sib_a\n"
+      "pub fn get_val() -> i64 { 1 }\n");
+  write_file(sib_b,
+      "module sib_b\n"
+      "pub fn get_val() -> i64 { 2 }\n");
+  write_file(sib_f1,
+      "module sib_mod\n"
+      "imports {\n"
+      "  sib_a\n"
+      "}\n"
+      "pub fn from_a() -> i64 { get_val () }\n");
+  write_file(sib_f2,
+      "module sib_mod\n"
+      "imports {\n"
+      "  sib_b\n"
+      "}\n"
+      "pub fn from_b() -> i64 { get_val () }\n");
+
+  {
+    comp::ModuleFinder local_finder({{"sib_a", tmp_dir}, {"sib_b", tmp_dir}}, {{"", "."}});
+    comp::Querier local_querier(local_finder);
+    IrTypedModule mod;
+    std::string err;
+    bool ok = comp::typecheck_module_from_file(local_querier, options, sib_f1, mod, err);
+    ASSERT_TRUE(ok);
+  }
 }

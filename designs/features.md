@@ -333,6 +333,21 @@ Silent implicit deep copies of heap-owning values are one of the largest sources
   - Pair with regions/borrowing (`designs/regions.md`) so `match` borrows its scrutinee immutably and supports by-reference arm bindings (`tag &u` / `match &expr`), eliminating payload copies.
   - Make `Vector` / `Map` indexing return `&T` by default (like `get_ptr`) so reading elements never copies accidentally.
 
+---
+
+## 28. Optional Unity `main.cc` Build Mode
+
+**Status:** Proposed.
+
+### Motivation
+Now that every Bapel module is isolated under `namespace modules::<module_id>` (with private symbols under `::internal` and anonymous types deduplicated under `::anonymous::` with `BAPEL_ANONYMOUS_<hash>` include guards), multiple module `.cc` files can be `#include`d into a single translation unit without symbol collisions.
+
+### Planned Direction
+Keep per-module `.h` / `_private.h` / `.cc` generation for C++ interop, and add an optional unity build flag to `./bpl build` that emits a single `main.cc` `#include`-ing all module `.cc` files:
+- Heavy C++ headers (STL, runtime headers, etc.) are parsed once per build instead of once per module.
+- Enables cross-module inlining without LTO.
+
+
 
 
 

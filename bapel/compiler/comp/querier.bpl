@@ -201,6 +201,7 @@ pub fn comp_query_source_file ['m: Region, 's: Region](
         some cs => {
           let clen = cs.size ();
           let pos = 0;
+          let line_no = 1;
           for pos < clen {
             let nl = cs.find ("\n", pos);
             let line_end = if nl < 0 { clen } else { nl };
@@ -210,9 +211,12 @@ pub fn comp_query_source_file ['m: Region, 's: Region](
               let raw_v = line.substr (idx + 5, line.size () - (idx + 5));
               match normalize_annotation_decl (tmp, raw_v) {
                 some ds => {
-                  // TODO: pass actual header filename and line number instead of "<stdin>".
-                  match parser_ffi::parse_decl (mod_reg, ds, "<stdin>") {
-                    ok d => { decls.push d; () },
+                  match parser_ffi::parse_decl (mod_reg, ds, filename) {
+                    ok d => {
+                      d.pos <- Pos::mk (String::from_view (mod_reg, filename), line_no, line_no);
+                      decls.push d;
+                      ()
+                    },
                     err _ => ()
                   }
                 },
@@ -220,6 +224,7 @@ pub fn comp_query_source_file ['m: Region, 's: Region](
               }
             }
             pos <- if nl < 0 { clen } else { nl + 1 };
+            line_no <- line_no + 1;
           }
           true
         }
