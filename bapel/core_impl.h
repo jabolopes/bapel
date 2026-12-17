@@ -1,6 +1,8 @@
 #pragma once
 
 #include <cassert>
+#include <charconv>
+#include "bapel/stl_optional.h"
 #include <cerrno>
 #include <cstdint>
 #include <ctime>
@@ -45,6 +47,24 @@ inline std::ostream& operator<<(std::ostream& os, const RegionString& s) {
 
 // @bpl: pub type String ['r: Region] = struct { data: 'r.Ptr i8, len: i64 }
 using String = bapel::RegionString;
+
+// @bpl: pub parse_i64: forall ['r: Region] String 'r -> Optional i64
+inline Optional<int64_t> parse_i64(std::string_view s) {
+  if (s.empty()) {
+    return std::nullopt;
+  }
+  int base = 10;
+  if (s.size() > 2 && s[0] == '0' && (s[1] == 'x' || s[1] == 'X')) {
+    base = 16;
+    s.remove_prefix(2);
+  }
+  int64_t val = 0;
+  auto res = std::from_chars(s.data(), s.data() + s.size(), val, base);
+  if (res.ec != std::errc() || res.ptr != s.data() + s.size()) {
+    return std::nullopt;
+  }
+  return std::make_optional(val);
+}
 
 namespace core {
 

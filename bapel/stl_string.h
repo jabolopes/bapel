@@ -22,23 +22,7 @@ inline bool getline(Stream* is, stl::string* s) {
   return static_cast<bool>(std::getline(*is, *s));
 }
 
-// @bpl: pub parse_i64: forall ['r: Region] String 'r -> Optional i64
-inline Optional<int64_t> parse_i64(std::string_view s) {
-  if (s.empty()) {
-    return std::nullopt;
-  }
-  int base = 10;
-  if (s.size() > 2 && s[0] == '0' && (s[1] == 'x' || s[1] == 'X')) {
-    base = 16;
-    s.remove_prefix(2);
-  }
-  int64_t val = 0;
-  auto res = std::from_chars(s.data(), s.data() + s.size(), val, base);
-  if (res.ec != std::errc() || res.ptr != s.data() + s.size()) {
-    return std::nullopt;
-  }
-  return std::make_optional(val);
-}
+
 
 // @bpl: pub StringImpl::empty: &stl::string -> bool
 // @bpl: pub StringImpl::front: &stl::string -> i8

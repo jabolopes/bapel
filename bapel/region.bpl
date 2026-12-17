@@ -2,7 +2,6 @@ module bapel.region
 
 imports {
   bapel.core
-  bapel.stl
 }
 
 impls {

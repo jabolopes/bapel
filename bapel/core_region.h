@@ -574,7 +574,6 @@ inline bapel::RegionString copy_string(bapel::Region* r, std::string_view sv) {
 // @bpl: pub String::starts_with: forall ['r: Region, 's: Region] (String 'r, String 's) -> bool
 // @bpl: pub String::ends_with: forall ['r: Region, 's: Region] (String 'r, String 's) -> bool
 // @bpl: pub String::eq: forall ['r: Region, 's: Region] (String 'r, String 's) -> bool
-// @bpl: pub String::to_string: forall ['r: Region] String 'r -> stl::string
 namespace inherents {
 struct String {
   String() = delete;
@@ -584,7 +583,6 @@ struct String {
   }
   static inline int64_t size(::String s) { return s.size(); }
   static inline bool empty(::String s) { return s.empty(); }
-  static inline std::string to_string(::String s) { return std::string(s.sv); }
   static inline bool eq(::String a, ::String b) { return a.sv == b.sv; }
   static inline char at(::String s, int64_t idx) {
     return s.sv[static_cast<size_t>(idx)];
@@ -711,7 +709,6 @@ using StringBuilder = bapel::StringBuilder;
 // @bpl: pub StringBuilder::append_i64: forall ['r: Region] (Ptr (StringBuilder 'r), i64) -> bool
 // @bpl: pub StringBuilder::size: forall ['r: Region] Ptr (StringBuilder 'r) -> i64
 // @bpl: pub StringBuilder::freeze: forall ['r: Region] Ptr (StringBuilder 'r) -> String 'r
-// @bpl: pub StringBuilder::to_string: forall ['r: Region] Ptr (StringBuilder 'r) -> stl::string
 namespace inherents {
 struct StringBuilder {
   StringBuilder() = delete;
@@ -728,10 +725,6 @@ struct StringBuilder {
   }
   static inline int64_t size(::StringBuilder* sb) { return sb->size(); }
   static inline ::String freeze(::StringBuilder* sb) { return sb->freeze(); }
-  static inline std::string to_string(::StringBuilder* sb) {
-    auto rs = sb->freeze();
-    return std::string(rs.view());
-  }
 };
 }  // namespace inherents
 
