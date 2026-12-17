@@ -12,6 +12,3 @@
 
 #include "bapel/core.h"
 #include "bapel/core_variant.h"
-
-namespace modules::context1 {}
-using namespace ::modules::context1;

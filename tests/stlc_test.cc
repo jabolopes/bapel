@@ -4,6 +4,13 @@
 #include <string>
 #include <vector>
 
+using namespace ::modules::bapel_core;
+using namespace ::modules::bapel_compiler_ir;
+using namespace ::modules::bapel_compiler_ast;
+using namespace ::modules::bapel_compiler_ts;
+using namespace ::modules::bapel_compiler_comp;
+using namespace ::modules::bapel_compiler_codegen_cpp;
+
 TEST(StlcTest, InferTerm) {
   auto matches = tests::glob("tests/testdata/stlc/*.stlc.in");
   ASSERT_FALSE(matches.empty());
@@ -22,7 +29,7 @@ TEST(StlcTest, InferTerm) {
       options.skip_term_typechecker = true;
       options.skip_undefined_term_checks = true;
 
-      ::IrTypedModule mod;
+      IrTypedModule mod;
       std::string err;
       bool ok = comp::typecheck_module_from_file(querier, options, inFile, mod, err);
 
@@ -65,7 +72,7 @@ TEST(StlcTest, TypecheckTerm) {
       options.skip_term_typechecker = false;
       options.skip_undefined_term_checks = true;
 
-      ::IrTypedModule mod;
+      IrTypedModule mod;
       std::string err;
       bool ok = comp::typecheck_module_from_file(querier, options, inFile, mod, err);
 

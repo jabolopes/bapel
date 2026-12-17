@@ -21,5 +21,3 @@ namespace traits {
 template <typename Self, typename elem>
 struct Indexable;
 }
-namespace modules::parameterized_traits {}
-using namespace ::modules::parameterized_traits;

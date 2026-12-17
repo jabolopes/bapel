@@ -119,5 +119,3 @@ struct Expr {
   }
 };
 }  // namespace inherents
-namespace modules::recursive_types {}
-using namespace ::modules::recursive_types;

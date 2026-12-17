@@ -41,5 +41,3 @@ struct Opt {
   }
 };
 }  // namespace inherents
-namespace modules::scoping {}
-using namespace ::modules::scoping;

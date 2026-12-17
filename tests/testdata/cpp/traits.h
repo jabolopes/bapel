@@ -189,5 +189,3 @@ struct IntList {
   }
 };
 }  // namespace inherents
-namespace modules::traits {}
-using namespace ::modules::traits;

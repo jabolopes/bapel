@@ -10,32 +10,36 @@
 #include <string_view>
 
 namespace parser_ffi {
+using namespace ::modules::bapel_core;
+using namespace ::modules::bapel_compiler_ir;
+using namespace ::modules::bapel_compiler_ast;
+
 
 // @bpl: pub parser_ffi::parse_file: forall ['m: Region, 's: Region] (RegionHandle 'm, String 's) -> Result (ParsedFile 'm) (String 'm)
-inline ::Result<::ParsedFile, bapel::RegionString> parse_file(
+inline Result<ParsedFile, bapel::RegionString> parse_file(
     bapel::Region* reg, std::string_view filepath) {
   auto res = parser::parse_source_file_from_file(std::string(filepath), reg);
   if (!res.ok) {
     std::string msg = res.error().empty()
                           ? ("failed to parse source file: " + std::string(filepath))
                           : res.error();
-    return ::inherents::Result<::ParsedFile, bapel::RegionString>::err(
+    return ::inherents::Result<ParsedFile, bapel::RegionString>::err(
         reg->copy_string(msg));
   }
-  ::ParsedFile pf = ::ast_desugar_source_file(reg, ::inherents::Ptr<::AstSourceFile>::mk(res.value));
-  return ::inherents::Result<::ParsedFile, bapel::RegionString>::ok(std::move(pf));
+  ParsedFile pf = ast_desugar_source_file(reg, ::inherents::Ptr<AstSourceFile>::mk(res.value));
+  return ::inherents::Result<ParsedFile, bapel::RegionString>::ok(std::move(pf));
 }
 
 // @bpl: pub parser_ffi::parse_decl: forall ['m: Region, 's: Region, 'f: Region] (RegionHandle 'm, String 's, String 'f) -> Result (IrDecl 'm) (String 'm)
-inline ::Result<::IrDecl, bapel::RegionString> parse_decl(
+inline Result<IrDecl, bapel::RegionString> parse_decl(
     bapel::Region* reg, std::string_view decl_text, std::string_view filename) {
   auto res = parser::parse_decl(std::string(decl_text), std::string(filename), reg);
   if (!res.ok) {
     std::string msg = res.error().empty() ? "failed to parse decl" : res.error();
-    return ::inherents::Result<::IrDecl, bapel::RegionString>::err(
+    return ::inherents::Result<IrDecl, bapel::RegionString>::err(
         reg->copy_string(msg));
   }
-  return ::inherents::Result<::IrDecl, bapel::RegionString>::ok(
+  return ::inherents::Result<IrDecl, bapel::RegionString>::ok(
       std::move(res.value));
 }
 

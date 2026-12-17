@@ -4,6 +4,13 @@
 #include <string>
 #include <vector>
 
+using namespace ::modules::bapel_core;
+using namespace ::modules::bapel_compiler_ir;
+using namespace ::modules::bapel_compiler_ast;
+using namespace ::modules::bapel_compiler_ts;
+using namespace ::modules::bapel_compiler_comp;
+using namespace ::modules::bapel_compiler_codegen_cpp;
+
 TEST(NormalizeTest, GoldenFiles) {
   auto matches = tests::glob("tests/testdata/in/*.in");
   ASSERT_FALSE(matches.empty());
@@ -18,7 +25,7 @@ TEST(NormalizeTest, GoldenFiles) {
 
       std::string wantFile = tests::replace_string(tests::replace_extension(inFile, ".out"), "tests/testdata/in/", "tests/testdata/normalize/");
 
-      ::IrModule mod;
+      IrModule mod;
       std::string err;
       bool ok = comp::normalize_module(querier, inFile, mod, err);
 

@@ -7,6 +7,13 @@
 #include <string>
 #include <vector>
 
+using namespace ::modules::bapel_core;
+using namespace ::modules::bapel_compiler_ir;
+using namespace ::modules::bapel_compiler_ast;
+using namespace ::modules::bapel_compiler_ts;
+using namespace ::modules::bapel_compiler_comp;
+using namespace ::modules::bapel_compiler_codegen_cpp;
+
 namespace stdfs = std::filesystem;
 
 TEST(CppPrinterTest, GoldenFiles) {

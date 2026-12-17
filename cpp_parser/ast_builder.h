@@ -12,30 +12,34 @@
 #include <vector>
 
 namespace ast {
+using namespace ::modules::bapel_core;
+using namespace ::modules::bapel_compiler_ir;
+using namespace ::modules::bapel_compiler_ast;
+
 
 struct ID {
   std::string value;
-  ::Pos pos;
+  Pos pos;
 };
 
 struct SourceFileHeader {
-  ::AstSourceFileCase case_val = ::inherents::AstSourceFileCase::ast_base_file();
-  ::ModuleID module_id;
+  AstSourceFileCase case_val = ::inherents::AstSourceFileCase::ast_base_file();
+  ModuleID module_id;
 };
 
 struct Imports {
-  std::vector<::ModuleID> ids;
-  ::Pos pos;
+  std::vector<ModuleID> ids;
+  Pos pos;
 };
 
 struct Impls {
-  std::vector<::Filename> filenames;
-  ::Pos pos;
+  std::vector<Filename> filenames;
+  Pos pos;
 };
 
 struct Flags {
-  std::vector<::Filename> filenames;
-  ::Pos pos;
+  std::vector<Filename> filenames;
+  Pos pos;
 };
 
 template <typename T>
@@ -45,28 +49,28 @@ inline bapel::Vec<T> to_bpl_vec(bapel::Region* reg, const std::vector<T>& v) {
   return out;
 }
 
-inline ID new_id(std::string value, ::Pos pos) {
+inline ID new_id(std::string value, Pos pos) {
   return ID{std::move(value), std::move(pos)};
 }
 
-inline ::Pos pos_from_token(::String filename, antlr4::Token* token) {
-  if (token == nullptr) return ::Pos{filename, 0, 0};
+inline Pos pos_from_token(::String filename, antlr4::Token* token) {
+  if (token == nullptr) return Pos{filename, 0, 0};
   int64_t line = static_cast<int64_t>(token->getLine());
-  return ::Pos{filename, line, line};
+  return Pos{filename, line, line};
 }
 
-inline ::Pos pos_from_context(::String filename, antlr4::ParserRuleContext* ctx) {
-  if (ctx == nullptr || ctx->getStart() == nullptr) return ::Pos{filename, 0, 0};
+inline Pos pos_from_context(::String filename, antlr4::ParserRuleContext* ctx) {
+  if (ctx == nullptr || ctx->getStart() == nullptr) return Pos{filename, 0, 0};
   int64_t start_line = static_cast<int64_t>(ctx->getStart()->getLine());
   int64_t stop_line = ctx->getStop() != nullptr ? static_cast<int64_t>(ctx->getStop()->getLine()) : start_line;
-  return ::Pos{filename, start_line, stop_line};
+  return Pos{filename, start_line, stop_line};
 }
 
-inline ::Pos make_pos(const ::Pos& p1, const ::Pos& p2) {
+inline Pos make_pos(const Pos& p1, const Pos& p2) {
   ::String fn = !p1.filename.empty() ? p1.filename : p2.filename;
   int64_t start = p1.begin_line > 0 ? p1.begin_line : p2.begin_line;
   int64_t stop = p2.end_line > 0 ? p2.end_line : p1.end_line;
-  return ::Pos{fn, start, stop};
+  return Pos{fn, start, stop};
 }
 
 inline int64_t parse_number(const std::string& arg) {
@@ -87,34 +91,34 @@ inline bool parse_float(const std::string& arg, int64_t& integer, int64_t& decim
   return true;
 }
 
-inline ::IrLiteral new_number_literal(const ::Pos& pos, const std::string& text) {
+inline IrLiteral new_number_literal(const Pos& pos, const std::string& text) {
   if (text.find('.') != std::string::npos) {
     int64_t integer = 0, decimal = 0;
     parse_float(text, integer, decimal);
-    return ::IrLiteral::mk_float_lit(::FloatLit{integer, decimal});
+    return IrLiteral::mk_float_lit(FloatLit{integer, decimal});
   }
   int64_t val = parse_number(text);
-  return ::IrLiteral::mk_int_lit(val);
+  return IrLiteral::mk_int_lit(val);
 }
 
-inline ::IrLiteral parse_rune_literal(bapel::Region* reg, const ::Pos& pos, std::string text) {
+inline IrLiteral parse_rune_literal(bapel::Region* reg, const Pos& pos, std::string text) {
   if (text.size() >= 2 && text.front() == '\'' && text.back() == '\'') {
     text = text.substr(1, text.size() - 2);
   }
-  return ::IrLiteral::mk_rune_lit(reg->copy_string(text));
+  return IrLiteral::mk_rune_lit(reg->copy_string(text));
 }
 
-inline ::IrLiteral parse_string_literal(bapel::Region* reg, const ::Pos& pos, std::string text) {
+inline IrLiteral parse_string_literal(bapel::Region* reg, const Pos& pos, std::string text) {
   if (text.size() >= 2 && text.front() == '"' && text.back() == '"') {
     text = text.substr(1, text.size() - 2);
   } else if (text.size() >= 2 && text.front() == '`' && text.back() == '`') {
     text = text.substr(1, text.size() - 2);
   }
-  return ::IrLiteral::mk_str_lit(reg->copy_string(text));
+  return IrLiteral::mk_str_lit(reg->copy_string(text));
 }
 
-inline ::AstExpr call(bapel::Region* reg, ::Pos pos, ::AstExpr id, const std::vector<::IrType>& types, std::vector<::AstExpr> args) {
-  ::AstExpr expr = std::move(id);
+inline AstExpr call(bapel::Region* reg, Pos pos, AstExpr id, const std::vector<IrType>& types, std::vector<AstExpr> args) {
+  AstExpr expr = std::move(id);
   for (const auto& typ : types) {
     expr = ::inherents::AstExpr::new_app_type(reg, std::move(expr), typ, pos);
   }
@@ -127,7 +131,7 @@ inline ::AstExpr call(bapel::Region* reg, ::Pos pos, ::AstExpr id, const std::ve
   return ::inherents::AstExpr::new_app_term(reg, std::move(expr), ::inherents::AstExpr::new_tuple(to_bpl_vec(reg, args), pos), pos);
 }
 
-inline ::AstExpr lambda_dsl(bapel::Region* reg, ::Pos pos, const std::vector<::TypeParam<::IrType>>& tvars, const std::vector<::FunctionArg>& args, ::AstExpr body, size_t tvar_idx = 0, size_t arg_idx = 0) {
+inline AstExpr lambda_dsl(bapel::Region* reg, Pos pos, const std::vector<TypeParam<IrType>>& tvars, const std::vector<FunctionArg>& args, AstExpr body, size_t tvar_idx = 0, size_t arg_idx = 0) {
   if (tvar_idx < tvars.size()) {
     return ::inherents::AstExpr::new_type_abs(reg, tvars[tvar_idx], lambda_dsl(reg, pos, tvars, args, std::move(body), tvar_idx + 1, arg_idx), pos);
   }
@@ -137,23 +141,23 @@ inline ::AstExpr lambda_dsl(bapel::Region* reg, ::Pos pos, const std::vector<::T
   return body;
 }
 
-inline ::AstExpr new_bin_op_expr(bapel::Region* reg, ::AstExpr op_expr, const std::vector<::IrType>& type_args, ::AstExpr t1, ::AstExpr t2) {
-  ::Pos pos = make_pos(t1.pos, t2.pos);
-  std::vector<::AstExpr> args;
+inline AstExpr new_bin_op_expr(bapel::Region* reg, AstExpr op_expr, const std::vector<IrType>& type_args, AstExpr t1, AstExpr t2) {
+  Pos pos = make_pos(t1.pos, t2.pos);
+  std::vector<AstExpr> args;
   args.push_back(std::move(t1));
   args.push_back(std::move(t2));
   return call(reg, pos, std::move(op_expr), type_args, std::move(args));
 }
 
-inline ::AstExpr new_unary_op_expr(bapel::Region* reg, ::AstExpr op_expr, const std::vector<::IrType>& type_args, ::AstExpr operand) {
-  ::Pos pos = make_pos(op_expr.pos, operand.pos);
+inline AstExpr new_unary_op_expr(bapel::Region* reg, AstExpr op_expr, const std::vector<IrType>& type_args, AstExpr operand) {
+  Pos pos = make_pos(op_expr.pos, operand.pos);
   if (op_expr.data.index() == 14 && std::get<14>(op_expr.data).view() == "-") {
-    std::vector<::AstExpr> args;
-    args.push_back(::inherents::AstExpr::new_const(::IrLiteral::mk_int_lit(0), pos));
+    std::vector<AstExpr> args;
+    args.push_back(::inherents::AstExpr::new_const(IrLiteral::mk_int_lit(0), pos));
     args.push_back(std::move(operand));
     return call(reg, pos, std::move(op_expr), type_args, std::move(args));
   }
-  std::vector<::AstExpr> args;
+  std::vector<AstExpr> args;
   args.push_back(std::move(operand));
   return call(reg, pos, std::move(op_expr), type_args, std::move(args));
 }
@@ -163,7 +167,7 @@ public:
   explicit AstBuilder(std::string filename, bapel::Region* reg = bapel::global_ctx().region)
       : filename_(reg->copy_string(filename)), reg_(reg) {}
 
-  ::AstSourceFile make_source_file(SourceFileHeader header,
+  AstSourceFile make_source_file(SourceFileHeader header,
                                    bapelParser::ImportsSectionContext* imp_ctx,
                                    bapelParser::ImplsSectionContext* impl_ctx,
                                    bapelParser::FlagsSectionContext* flag_ctx,
@@ -174,12 +178,12 @@ public:
     if (impl_ctx) im = impl_ctx->accept(this).as<Impls>();
     Flags fl;
     if (flag_ctx) fl = flag_ctx->accept(this).as<Flags>();
-    std::vector<::AstSource> body;
-    if (src_ctx) body = src_ctx->accept(this).as<std::vector<::AstSource>>();
-    return ::AstSourceFile{
+    std::vector<AstSource> body;
+    if (src_ctx) body = src_ctx->accept(this).as<std::vector<AstSource>>();
+    return AstSourceFile{
         .case_val = header.case_val,
         .module_id = std::move(header.module_id),
-        .filename = ::Filename{::String(""), ::Pos{}},
+        .filename = Filename{::String(""), Pos{}},
         .file_imports = to_bpl_vec(reg_, imp.ids),
         .imports_pos = imp.pos,
         .file_impls = to_bpl_vec(reg_, im.filenames),
@@ -201,19 +205,19 @@ public:
   }
 
   antlrcpp::Any visitModuleHeader(bapelParser::ModuleHeaderContext *ctx) override {
-    ::ModuleID mid = ctx->moduleID()->accept(this).as<::ModuleID>();
+    ModuleID mid = ctx->moduleID()->accept(this).as<ModuleID>();
     return SourceFileHeader{::inherents::AstSourceFileCase::ast_base_file(), std::move(mid)};
   }
 
   antlrcpp::Any visitImplementsHeader(bapelParser::ImplementsHeaderContext *ctx) override {
-    ::ModuleID mid = ctx->moduleID()->accept(this).as<::ModuleID>();
+    ModuleID mid = ctx->moduleID()->accept(this).as<ModuleID>();
     return SourceFileHeader{::inherents::AstSourceFileCase::ast_impl_file(), std::move(mid)};
   }
 
   antlrcpp::Any visitImportsSection(bapelParser::ImportsSectionContext *ctx) override {
-    std::vector<::ModuleID> ids;
+    std::vector<ModuleID> ids;
     for (auto* mid : ctx->moduleID()) {
-      ids.push_back(mid->accept(this).as<::ModuleID>());
+      ids.push_back(mid->accept(this).as<ModuleID>());
     }
     Imports imp;
     imp.ids = std::move(ids);
@@ -222,9 +226,9 @@ public:
   }
 
   antlrcpp::Any visitImplsSection(bapelParser::ImplsSectionContext *ctx) override {
-    std::vector<::Filename> fns;
+    std::vector<Filename> fns;
     for (auto* fn : ctx->filename()) {
-      fns.push_back(fn->accept(this).as<::Filename>());
+      fns.push_back(fn->accept(this).as<Filename>());
     }
     Impls im;
     im.filenames = std::move(fns);
@@ -233,9 +237,9 @@ public:
   }
 
   antlrcpp::Any visitFlagsSection(bapelParser::FlagsSectionContext *ctx) override {
-    std::vector<::Filename> fns;
+    std::vector<Filename> fns;
     for (auto* fn : ctx->filename()) {
-      fns.push_back(fn->accept(this).as<::Filename>());
+      fns.push_back(fn->accept(this).as<Filename>());
     }
     Flags fl;
     fl.filenames = std::move(fns);
@@ -253,7 +257,7 @@ public:
       first = false;
       name += text;
     }
-    return ::ModuleID{reg_->copy_string(name), pos_from_context(filename_, ctx)};
+    return ModuleID{reg_->copy_string(name), pos_from_context(filename_, ctx)};
   }
 
   antlrcpp::Any visitFilename(bapelParser::FilenameContext *ctx) override {
@@ -261,41 +265,41 @@ public:
     if (text.size() >= 2 && text.front() == '"' && text.back() == '"') {
       text = text.substr(1, text.size() - 2);
     }
-    return ::Filename{reg_->copy_string(text), pos_from_context(filename_, ctx)};
+    return Filename{reg_->copy_string(text), pos_from_context(filename_, ctx)};
   }
 
   void collect_sources(const std::vector<bapelParser::SourceContext*>& src_ctxs,
-                       std::vector<::AstSource>& out) {
+                       std::vector<AstSource>& out) {
     for (auto* src : src_ctxs) {
       if (src->scopeBlock()) {
         auto* sb = src->scopeBlock();
-        std::vector<::TypeParam<::IrType>> scope_tvars = sb->typeAbstraction()->accept(this).as<std::vector<::TypeParam<::IrType>>>();
-        std::vector<::FunctionArg> scope_args;
+        std::vector<TypeParam<IrType>> scope_tvars = sb->typeAbstraction()->accept(this).as<std::vector<TypeParam<IrType>>>();
+        std::vector<FunctionArg> scope_args;
         if (sb->functionArgs()) {
-          scope_args = sb->functionArgs()->accept(this).as<std::vector<::FunctionArg>>();
+          scope_args = sb->functionArgs()->accept(this).as<std::vector<FunctionArg>>();
         }
-        std::vector<::AstSource> inner;
+        std::vector<AstSource> inner;
         collect_sources(sb->source(), inner);
         for (auto& item : inner) {
           if (item.index() == 1) {
             auto& fn = std::get<1>(item);
-            bapel::Vec<::TypeParam<::IrType>> tps = to_bpl_vec(reg_, scope_tvars);
+            bapel::Vec<TypeParam<IrType>> tps = to_bpl_vec(reg_, scope_tvars);
             for (int64_t i = 0; i < fn.type_params.size(); ++i) tps.push(fn.type_params.at(i));
             fn.type_params = tps;
             if (!scope_args.empty()) {
-              bapel::Vec<::FunctionArg> args = to_bpl_vec(reg_, scope_args);
+              bapel::Vec<FunctionArg> args = to_bpl_vec(reg_, scope_args);
               for (int64_t i = 0; i < fn.args.size(); ++i) args.push(fn.args.at(i));
               fn.args = args;
             }
           } else if (item.index() == 3) {
             auto& impl = std::get<3>(item);
-            bapel::Vec<::TypeParam<::IrType>> tps = to_bpl_vec(reg_, scope_tvars);
+            bapel::Vec<TypeParam<IrType>> tps = to_bpl_vec(reg_, scope_tvars);
             for (int64_t i = 0; i < impl.type_params.size(); ++i) tps.push(impl.type_params.at(i));
             impl.type_params = tps;
             if (!scope_args.empty()) {
               for (int64_t mi = 0; mi < impl.methods.size(); ++mi) {
                 auto& m = impl.methods.at(mi);
-                bapel::Vec<::FunctionArg> args = to_bpl_vec(reg_, scope_args);
+                bapel::Vec<FunctionArg> args = to_bpl_vec(reg_, scope_args);
                 for (int64_t i = 0; i < m.args.size(); ++i) args.push(m.args.at(i));
                 m.args = args;
               }
@@ -304,47 +308,47 @@ public:
           out.push_back(std::move(item));
         }
       } else {
-        out.push_back(src->accept(this).as<::AstSource>());
+        out.push_back(src->accept(this).as<AstSource>());
       }
     }
   }
 
   antlrcpp::Any visitSources(bapelParser::SourcesContext *ctx) override {
-    std::vector<::AstSource> sources;
+    std::vector<AstSource> sources;
     collect_sources(ctx->source(), sources);
     return sources;
   }
 
   antlrcpp::Any visitSource(bapelParser::SourceContext *ctx) override {
     if (ctx->declNoExport()) {
-      return ctx->declNoExport()->accept(this).as<::AstSource>();
+      return ctx->declNoExport()->accept(this).as<AstSource>();
     }
     if (ctx->functionNoExport()) {
-      ::AstSource fn_src = ctx->functionNoExport()->accept(this).as<::AstSource>();
+      AstSource fn_src = ctx->functionNoExport()->accept(this).as<AstSource>();
       if (ctx->getStart()->getText() == "pub" && fn_src.index() == 1) {
         std::get<1>(fn_src).export_flag = true;
       }
       return fn_src;
     }
     if (ctx->traitDecl()) {
-      ::AstTrait trait = ctx->traitDecl()->accept(this).as<::AstTrait>();
+      AstTrait trait = ctx->traitDecl()->accept(this).as<AstTrait>();
       if (ctx->getStart()->getText() == "pub") {
         trait.export_flag = true;
       }
       return ::inherents::AstSource::ast_trait_source(std::move(trait));
     }
     if (ctx->implBlock()) {
-      return ctx->implBlock()->accept(this).as<::AstSource>();
+      return ctx->implBlock()->accept(this).as<AstSource>();
     }
-    return ::inherents::AstSource::ast_decl_source(::IrDecl{});
+    return ::inherents::AstSource::ast_decl_source(IrDecl{});
   }
 
   antlrcpp::Any visitDeclNoExport(bapelParser::DeclNoExportContext *ctx) override {
-    ::IrDecl decl;
+    IrDecl decl;
     if (ctx->declNoTerm()) {
-      decl = ctx->declNoTerm()->accept(this).as<::IrDecl>();
+      decl = ctx->declNoTerm()->accept(this).as<IrDecl>();
     } else {
-      decl = ctx->termDecl()->accept(this).as<::IrDecl>();
+      decl = ctx->termDecl()->accept(this).as<IrDecl>();
       if (ctx->getStart()->getText() == "pub") {
         decl.export_flag = true;
       }
@@ -354,15 +358,15 @@ public:
 
   antlrcpp::Any visitFunctionNoExport(bapelParser::FunctionNoExportContext *ctx) override {
     ID id = ctx->id()->accept(this).as<ID>();
-    std::vector<::TypeParam<::IrType>> tvars;
+    std::vector<TypeParam<IrType>> tvars;
     if (ctx->typeAbstraction()) {
-      tvars = ctx->typeAbstraction()->accept(this).as<std::vector<::TypeParam<::IrType>>>();
+      tvars = ctx->typeAbstraction()->accept(this).as<std::vector<TypeParam<IrType>>>();
     }
-    std::vector<::FunctionArg> fun_args = ctx->functionArgs()->accept(this).as<std::vector<::FunctionArg>>();
-    ::IrType ret_type = ctx->type_()->accept(this).as<::IrType>();
-    ::AstExpr body = ctx->blockExpr()->accept(this).as<::AstExpr>();
+    std::vector<FunctionArg> fun_args = ctx->functionArgs()->accept(this).as<std::vector<FunctionArg>>();
+    IrType ret_type = ctx->type_()->accept(this).as<IrType>();
+    AstExpr body = ctx->blockExpr()->accept(this).as<AstExpr>();
 
-    ::AstFunction fn{
+    AstFunction fn{
         .export_flag = false,
         .id = reg_->copy_string(id.value),
         .type_params = to_bpl_vec(reg_, tvars),
@@ -375,21 +379,21 @@ public:
   }
 
   antlrcpp::Any visitFunctionArgs(bapelParser::FunctionArgsContext *ctx) override {
-    std::vector<::FunctionArg> args;
+    std::vector<FunctionArg> args;
     for (auto* arg : ctx->arg()) {
-      args.push_back(arg->accept(this).as<::FunctionArg>());
+      args.push_back(arg->accept(this).as<FunctionArg>());
     }
     return args;
   }
 
   antlrcpp::Any visitArg(bapelParser::ArgContext *ctx) override {
     std::string id_text = ctx->IDENTIFIER()->getText();
-    ::IrType typ = ctx->type_()->accept(this).as<::IrType>();
-    return ::FunctionArg{bapel::global_ctx().region->copy_string(id_text), std::move(typ)};
+    IrType typ = ctx->type_()->accept(this).as<IrType>();
+    return FunctionArg{bapel::global_ctx().region->copy_string(id_text), std::move(typ)};
   }
 
   antlrcpp::Any visitDecl(bapelParser::DeclContext *ctx) override {
-    ::IrDecl decl = ctx->unexportedDecl()->accept(this).as<::IrDecl>();
+    IrDecl decl = ctx->unexportedDecl()->accept(this).as<IrDecl>();
     if (ctx->getStart()->getText() == "pub") {
       decl.export_flag = true;
     }
@@ -398,13 +402,13 @@ public:
 
   antlrcpp::Any visitUnexportedDecl(bapelParser::UnexportedDeclContext *ctx) override {
     if (ctx->termDecl()) {
-      return ctx->termDecl()->accept(this).as<::IrDecl>();
+      return ctx->termDecl()->accept(this).as<IrDecl>();
     }
-    return ctx->typeDecl()->accept(this).as<::IrDecl>();
+    return ctx->typeDecl()->accept(this).as<IrDecl>();
   }
 
   antlrcpp::Any visitDeclNoTerm(bapelParser::DeclNoTermContext *ctx) override {
-    ::IrDecl decl = ctx->typeDecl()->accept(this).as<::IrDecl>();
+    IrDecl decl = ctx->typeDecl()->accept(this).as<IrDecl>();
     if (ctx->getStart()->getText() == "pub") {
       decl.export_flag = true;
     }
@@ -413,52 +417,52 @@ public:
 
   antlrcpp::Any visitTermDecl(bapelParser::TermDeclContext *ctx) override {
     ID id = ctx->id()->accept(this).as<ID>();
-    ::IrType typ = ctx->type_()->accept(this).as<::IrType>();
-    ::IrType qtyp = ::inherents::IrType::quantify(reg_, typ);
+    IrType typ = ctx->type_()->accept(this).as<IrType>();
+    IrType qtyp = ::inherents::IrType::quantify(reg_, typ);
     qtyp.pos = typ.pos;
-    ::IrDecl decl = ::inherents::IrDecl::new_term(bapel::global_ctx().region->copy_string(id.value), std::move(qtyp), false, Pos{});
+    IrDecl decl = ::inherents::IrDecl::new_term(bapel::global_ctx().region->copy_string(id.value), std::move(qtyp), false, Pos{});
     decl.pos = make_pos(id.pos, typ.pos);
     return decl;
   }
 
   antlrcpp::Any visitTypeDecl(bapelParser::TypeDeclContext *ctx) override {
     ID id = ctx->id()->accept(this).as<ID>();
-    std::vector<::TypeParam<::IrType>> tvars;
+    std::vector<TypeParam<IrType>> tvars;
     if (ctx->typeAbstraction()) {
-      tvars = ctx->typeAbstraction()->accept(this).as<std::vector<::TypeParam<::IrType>>>();
+      tvars = ctx->typeAbstraction()->accept(this).as<std::vector<TypeParam<IrType>>>();
     }
-    ::IrKind kind = ::IrKind::mk_type_kind();
+    IrKind kind = IrKind::mk_type_kind();
     for (int i = static_cast<int>(tvars.size()) - 1; i >= 0; --i) {
       kind = ::inherents::IrKind::new_arrow(reg_, tvars[i].kind, std::move(kind));
     }
     if (ctx->type_()) {
-      ::IrType typ = ctx->type_()->accept(this).as<::IrType>();
+      IrType typ = ctx->type_()->accept(this).as<IrType>();
       auto tv = to_bpl_vec(reg_, tvars);
-      ::IrDecl decl = ::inherents::IrDecl::new_alias(reg_->copy_string(id.value), kind, ::inherents::IrType::mk_lambda_vars(reg_, &tv, std::move(typ)), false);
+      IrDecl decl = ::inherents::IrDecl::new_alias(reg_->copy_string(id.value), kind, ::inherents::IrType::mk_lambda_vars(reg_, &tv, std::move(typ)), false);
       decl.pos = make_pos(id.pos, typ.pos);
       return decl;
     } else {
-      ::IrDecl decl = ::inherents::IrDecl::new_name(bapel::global_ctx().region->copy_string(id.value), kind, false);
+      IrDecl decl = ::inherents::IrDecl::new_name(bapel::global_ctx().region->copy_string(id.value), kind, false);
       decl.pos = id.pos;
       return decl;
     }
   }
 
   antlrcpp::Any visitTypeAbstraction(bapelParser::TypeAbstractionContext *ctx) override {
-    std::vector<::TypeParam<::IrType>> tvars;
+    std::vector<TypeParam<IrType>> tvars;
     for (auto* tvar : ctx->boundedTvar()) {
-      tvars.push_back(tvar->accept(this).as<::TypeParam<::IrType>>());
+      tvars.push_back(tvar->accept(this).as<TypeParam<IrType>>());
     }
     return tvars;
   }
 
   antlrcpp::Any visitBoundedTvar(bapelParser::BoundedTvarContext *ctx) override {
-    ::TypeParam<::IrType> tvar = ctx->tvar()->accept(this).as<::TypeParam<::IrType>>();
+    TypeParam<IrType> tvar = ctx->tvar()->accept(this).as<TypeParam<IrType>>();
     if (ctx->traitBound()) {
-      auto raw_bounds = ctx->traitBound()->accept(this).as<std::vector<::IrType>>();
+      auto raw_bounds = ctx->traitBound()->accept(this).as<std::vector<IrType>>();
       for (auto& b : raw_bounds) {
         if (::inherents::IrType::to_string(&b, reg_).view() == "Region") {
-          tvar.kind = ::IrKind::mk_region_kind();
+          tvar.kind = IrKind::mk_region_kind();
         } else {
           tvar.bounds.push(std::move(b));
         }
@@ -468,16 +472,16 @@ public:
   }
 
   antlrcpp::Any visitTraitBound(bapelParser::TraitBoundContext *ctx) override {
-    std::vector<::IrType> bounds;
+    std::vector<IrType> bounds;
     for (auto* typ : ctx->type_()) {
-      bounds.push_back(typ->accept(this).as<::IrType>());
+      bounds.push_back(typ->accept(this).as<IrType>());
     }
     return bounds;
   }
 
   antlrcpp::Any visitTvar(bapelParser::TvarContext *ctx) override {
     std::string id_text = ctx->IDENTIFIER()->getText();
-    return ::TypeParam<::IrType>{bapel::global_ctx().region->copy_string(id_text), ::IrKind::mk_type_kind(), bapel::Vec<::IrType>(bapel::global_ctx().region)};
+    return TypeParam<IrType>{bapel::global_ctx().region->copy_string(id_text), IrKind::mk_type_kind(), bapel::Vec<IrType>(bapel::global_ctx().region)};
   }
 
   antlrcpp::Any visitType_(bapelParser::Type_Context *ctx) override {
@@ -486,10 +490,10 @@ public:
 
   antlrcpp::Any visitForallType(bapelParser::ForallTypeContext *ctx) override {
     if (ctx->typeAbstraction()) {
-      std::vector<::TypeParam<::IrType>> tvars = ctx->typeAbstraction()->accept(this).as<std::vector<::TypeParam<::IrType>>>();
-      ::IrType sub_type = ctx->functionType()->accept(this).as<::IrType>();
+      std::vector<TypeParam<IrType>> tvars = ctx->typeAbstraction()->accept(this).as<std::vector<TypeParam<IrType>>>();
+      IrType sub_type = ctx->functionType()->accept(this).as<IrType>();
       auto tv = to_bpl_vec(reg_, tvars);
-      ::IrType forall = ::inherents::IrType::mk_forall_vars(reg_, &tv, std::move(sub_type));
+      IrType forall = ::inherents::IrType::mk_forall_vars(reg_, &tv, std::move(sub_type));
       forall.pos = pos_from_context(filename_, ctx);
       return forall;
     }
@@ -498,10 +502,10 @@ public:
 
   antlrcpp::Any visitFunctionType(bapelParser::FunctionTypeContext *ctx) override {
     if (ctx->functionType()) {
-      ::IrType arg = ctx->ptrType()->accept(this).as<::IrType>();
-      ::IrType ret = ctx->functionType()->accept(this).as<::IrType>();
+      IrType arg = ctx->ptrType()->accept(this).as<IrType>();
+      IrType ret = ctx->functionType()->accept(this).as<IrType>();
       Pos pos = make_pos(arg.pos, ret.pos);
-      ::IrType typ = ::inherents::IrType::new_fun(reg_, std::move(arg), std::move(ret));
+      IrType typ = ::inherents::IrType::new_fun(reg_, std::move(arg), std::move(ret));
       typ.pos = pos;
       return typ;
     }
@@ -510,10 +514,10 @@ public:
 
   antlrcpp::Any visitAppType(bapelParser::AppTypeContext *ctx) override {
     if (ctx->appType()) {
-      ::IrType fun = ctx->appType()->accept(this).as<::IrType>();
-      ::IrType arg = ctx->primaryType()->accept(this).as<::IrType>();
+      IrType fun = ctx->appType()->accept(this).as<IrType>();
+      IrType arg = ctx->primaryType()->accept(this).as<IrType>();
       Pos pos = make_pos(fun.pos, arg.pos);
-      ::IrType typ = ::inherents::IrType::new_app(reg_, std::move(fun), std::move(arg));
+      IrType typ = ::inherents::IrType::new_app(reg_, std::move(fun), std::move(arg));
       typ.pos = pos;
       return typ;
     }
@@ -523,11 +527,11 @@ public:
   antlrcpp::Any visitPtrType(bapelParser::PtrTypeContext *ctx) override {
     if (ctx->AMP()) {
       ID id = new_id("Ptr", pos_from_token(filename_, ctx->AMP()->getSymbol()));
-      ::IrType name_typ = ::inherents::IrType::new_name(reg_->copy_string(id.value));
+      IrType name_typ = ::inherents::IrType::new_name(reg_->copy_string(id.value));
       name_typ.pos = id.pos;
-      ::IrType typ = ctx->ptrType()->accept(this).as<::IrType>();
+      IrType typ = ctx->ptrType()->accept(this).as<IrType>();
       Pos pos = make_pos(id.pos, typ.pos);
-      ::IrType res = ::inherents::IrType::new_app(reg_, std::move(name_typ), std::move(typ));
+      IrType res = ::inherents::IrType::new_app(reg_, std::move(name_typ), std::move(typ));
       res.pos = pos;
       return res;
     }
@@ -543,13 +547,13 @@ public:
     if (ctx->SINGLE_QUOTE()) {
       antlr4::Token* id_token = ctx->IDENTIFIER()->getSymbol();
       ID id = new_id(id_token->getText(), pos_from_token(filename_, id_token));
-      ::IrType typ = ::inherents::IrType::new_var(reg_->copy_string(id.value));
+      IrType typ = ::inherents::IrType::new_var(reg_->copy_string(id.value));
       typ.pos = id.pos;
       return typ;
     }
     if (ctx->id()) {
       ID id = ctx->id()->accept(this).as<ID>();
-      ::IrType typ = ::inherents::IrType::new_name(reg_->copy_string(id.value));
+      IrType typ = ::inherents::IrType::new_name(reg_->copy_string(id.value));
       typ.pos = id.pos;
       return typ;
     }
@@ -561,18 +565,18 @@ public:
     auto ids = ctx->IDENTIFIER();
     std::string reg_name = ids[0]->getText();
     std::string ptr_kind = ids[1]->getText();
-    ::IrType reg_type = ctx->SINGLE_QUOTE() ? ::inherents::IrType::new_var(reg_->copy_string(reg_name)) : ::inherents::IrType::new_name(reg_->copy_string(reg_name));
+    IrType reg_type = ctx->SINGLE_QUOTE() ? ::inherents::IrType::new_var(reg_->copy_string(reg_name)) : ::inherents::IrType::new_name(reg_->copy_string(reg_name));
     reg_type.pos = pos;
     std::string ctor_name = (ptr_kind == "MutPtr") ? "RegionMutPtr" : "RegionPtr";
-    ::IrType ctor_type = ::inherents::IrType::new_name(reg_->copy_string(ctor_name));
+    IrType ctor_type = ::inherents::IrType::new_name(reg_->copy_string(ctor_name));
     ctor_type.pos = pos;
-    ::IrType res = ::inherents::IrType::new_app(reg_, std::move(ctor_type), std::move(reg_type));
+    IrType res = ::inherents::IrType::new_app(reg_, std::move(ctor_type), std::move(reg_type));
     res.pos = pos;
     return res;
   }
 
   antlrcpp::Any visitArrayType(bapelParser::ArrayTypeContext *ctx) override {
-    ::IrType elem_type = ctx->type_()->accept(this).as<::IrType>();
+    IrType elem_type = ctx->type_()->accept(this).as<IrType>();
     int64_t length = LLONG_MAX;
     if (ctx->INT_LITERAL()) {
       length = parse_number(ctx->INT_LITERAL()->getText());
@@ -580,75 +584,75 @@ public:
         length = -length;
       }
     }
-    ::IrType typ = ::inherents::IrType::new_array(reg_, std::move(elem_type), length);
+    IrType typ = ::inherents::IrType::new_array(reg_, std::move(elem_type), length);
     typ.pos = pos_from_context(filename_, ctx);
     return typ;
   }
 
   antlrcpp::Any visitStructType(bapelParser::StructTypeContext *ctx) override {
-    std::vector<::NamedType<::IrType>> fields;
+    std::vector<NamedType<IrType>> fields;
     if (ctx->fields()) {
-      fields = ctx->fields()->accept(this).as<std::vector<::NamedType<::IrType>>>();
+      fields = ctx->fields()->accept(this).as<std::vector<NamedType<IrType>>>();
     }
-    ::IrType typ = ::inherents::IrType::new_struct(to_bpl_vec(reg_, fields));
+    IrType typ = ::inherents::IrType::new_struct(to_bpl_vec(reg_, fields));
     typ.pos = pos_from_context(filename_, ctx);
     return typ;
   }
 
   antlrcpp::Any visitFields(bapelParser::FieldsContext *ctx) override {
-    std::vector<::NamedType<::IrType>> fields;
+    std::vector<NamedType<IrType>> fields;
     for (auto* field : ctx->field()) {
-      fields.push_back(field->accept(this).as<::NamedType<::IrType>>());
+      fields.push_back(field->accept(this).as<NamedType<IrType>>());
     }
     return fields;
   }
 
   antlrcpp::Any visitField(bapelParser::FieldContext *ctx) override {
     ID id = ctx->id()->accept(this).as<ID>();
-    ::IrType typ = ctx->type_()->accept(this).as<::IrType>();
-    return ::NamedType<::IrType>{reg_->copy_string(id.value), ::RegionHandle::alloc<::IrType>(reg_, std::move(typ))};
+    IrType typ = ctx->type_()->accept(this).as<IrType>();
+    return NamedType<IrType>{reg_->copy_string(id.value), ::RegionHandle::alloc<IrType>(reg_, std::move(typ))};
   }
 
   antlrcpp::Any visitTupleType(bapelParser::TupleTypeContext *ctx) override {
-    std::vector<::IrType> elems;
+    std::vector<IrType> elems;
     if (ctx->tupleTypeArgs()) {
-      elems = ctx->tupleTypeArgs()->accept(this).as<std::vector<::IrType>>();
+      elems = ctx->tupleTypeArgs()->accept(this).as<std::vector<IrType>>();
     }
-    ::IrType typ = (elems.size() == 1) ? std::move(elems[0]) : ::inherents::IrType::new_tuple(to_bpl_vec(reg_, elems));
+    IrType typ = (elems.size() == 1) ? std::move(elems[0]) : ::inherents::IrType::new_tuple(to_bpl_vec(reg_, elems));
     typ.pos = pos_from_context(filename_, ctx);
     return typ;
   }
 
   antlrcpp::Any visitTupleTypeArgs(bapelParser::TupleTypeArgsContext *ctx) override {
-    std::vector<::IrType> elems;
+    std::vector<IrType> elems;
     for (auto* typ : ctx->type_()) {
-      elems.push_back(typ->accept(this).as<::IrType>());
+      elems.push_back(typ->accept(this).as<IrType>());
     }
     return elems;
   }
 
   antlrcpp::Any visitVariantType(bapelParser::VariantTypeContext *ctx) override {
-    std::vector<::NamedType<::IrType>> tags;
+    std::vector<NamedType<IrType>> tags;
     if (ctx->tags()) {
-      tags = ctx->tags()->accept(this).as<std::vector<::NamedType<::IrType>>>();
+      tags = ctx->tags()->accept(this).as<std::vector<NamedType<IrType>>>();
     }
-    ::IrType typ = ::inherents::IrType::new_variant(to_bpl_vec(reg_, tags));
+    IrType typ = ::inherents::IrType::new_variant(to_bpl_vec(reg_, tags));
     typ.pos = pos_from_context(filename_, ctx);
     return typ;
   }
 
   antlrcpp::Any visitTags(bapelParser::TagsContext *ctx) override {
-    std::vector<::NamedType<::IrType>> tags;
+    std::vector<NamedType<IrType>> tags;
     for (auto* tag : ctx->tag()) {
-      tags.push_back(tag->accept(this).as<::NamedType<::IrType>>());
+      tags.push_back(tag->accept(this).as<NamedType<IrType>>());
     }
     return tags;
   }
 
   antlrcpp::Any visitTag(bapelParser::TagContext *ctx) override {
     ID id = ctx->id()->accept(this).as<ID>();
-    ::IrType typ = ctx->type_()->accept(this).as<::IrType>();
-    return ::NamedType<::IrType>{reg_->copy_string(id.value), ::RegionHandle::alloc<::IrType>(reg_, std::move(typ))};
+    IrType typ = ctx->type_()->accept(this).as<IrType>();
+    return NamedType<IrType>{reg_->copy_string(id.value), ::RegionHandle::alloc<IrType>(reg_, std::move(typ))};
   }
 
   antlrcpp::Any visitExpression(bapelParser::ExpressionContext *ctx) override {
@@ -679,13 +683,13 @@ public:
     if (ctx->tupleExpr()) {
       return ctx->tupleExpr()->accept(this);
     }
-    ::Pos pos = pos_from_context(filename_, ctx);
-    ::AstExpr base;
+    Pos pos = pos_from_context(filename_, ctx);
+    AstExpr base;
     if (ctx->id()) {
       ID id = ctx->id()->accept(this).as<ID>();
       base = ::inherents::AstExpr::new_var(reg_->copy_string(id.value), id.pos);
     } else {
-      ::AstExpr inner = ctx->primaryExpr()->accept(this).as<::AstExpr>();
+      AstExpr inner = ctx->primaryExpr()->accept(this).as<AstExpr>();
       base = ::inherents::AstExpr::new_app_term(reg_, ::inherents::AstExpr::new_var(reg_->copy_string("Ptr::get"), pos), std::move(inner), pos);
     }
     // Apply any `.field` / `.0` projections in source order.
@@ -701,14 +705,14 @@ public:
   }
 
   antlrcpp::Any visitAssignTerm(bapelParser::AssignTermContext *ctx) override {
-    ::AstExpr ret = ctx->assignLhs()->accept(this).as<::AstExpr>();
-    ::AstExpr arg = ctx->expression()->accept(this).as<::AstExpr>();
-    ::Pos pos = make_pos(arg.pos, ret.pos);
+    AstExpr ret = ctx->assignLhs()->accept(this).as<AstExpr>();
+    AstExpr arg = ctx->expression()->accept(this).as<AstExpr>();
+    Pos pos = make_pos(arg.pos, ret.pos);
     return ::inherents::AstExpr::new_assign(reg_, std::move(arg), std::move(ret), pos);
   }
 
   antlrcpp::Any visitReturnTerm(bapelParser::ReturnTermContext *ctx) override {
-    ::AstExpr expr = ctx->expressionWithoutBlock()->accept(this).as<::AstExpr>();
+    AstExpr expr = ctx->expressionWithoutBlock()->accept(this).as<AstExpr>();
     return ::inherents::AstExpr::new_return(reg_, std::move(expr), pos_from_context(filename_, ctx));
   }
 
@@ -721,60 +725,60 @@ public:
   }
 
   antlrcpp::Any visitIfTerm(bapelParser::IfTermContext *ctx) override {
-    ::AstExpr condition = ctx->expressionWithoutBlock()->accept(this).as<::AstExpr>();
-    ::AstExpr then_branch = ctx->blockExpr(0)->accept(this).as<::AstExpr>();
-    ::Pos pos = pos_from_context(filename_, ctx);
+    AstExpr condition = ctx->expressionWithoutBlock()->accept(this).as<AstExpr>();
+    AstExpr then_branch = ctx->blockExpr(0)->accept(this).as<AstExpr>();
+    Pos pos = pos_from_context(filename_, ctx);
     if (ctx->blockExpr().size() > 1) {
-      ::AstExpr else_branch = ctx->blockExpr(1)->accept(this).as<::AstExpr>();
-      std::vector<::AstExpr> args = {std::move(condition), std::move(then_branch), std::move(else_branch)};
+      AstExpr else_branch = ctx->blockExpr(1)->accept(this).as<AstExpr>();
+      std::vector<AstExpr> args = {std::move(condition), std::move(then_branch), std::move(else_branch)};
       return ::inherents::AstExpr::new_app_term(reg_, ::inherents::AstExpr::new_var(reg_->copy_string("ifelse"), pos), ::inherents::AstExpr::new_tuple(to_bpl_vec(reg_, args), pos), pos);
     } else if (ctx->ifTerm()) {
-      ::AstExpr else_branch = ctx->ifTerm()->accept(this).as<::AstExpr>();
-      std::vector<::AstExpr> args = {std::move(condition), std::move(then_branch), std::move(else_branch)};
+      AstExpr else_branch = ctx->ifTerm()->accept(this).as<AstExpr>();
+      std::vector<AstExpr> args = {std::move(condition), std::move(then_branch), std::move(else_branch)};
       return ::inherents::AstExpr::new_app_term(reg_, ::inherents::AstExpr::new_var(reg_->copy_string("ifelse"), pos), ::inherents::AstExpr::new_tuple(to_bpl_vec(reg_, args), pos), pos);
     }
-    std::vector<::AstExpr> unit_elems;
-    std::vector<::AstExpr> else_terms = {::inherents::AstExpr::new_tuple(to_bpl_vec(reg_, unit_elems), pos)};
-    ::AstExpr else_branch = ::inherents::AstExpr::new_block(to_bpl_vec(reg_, else_terms), pos);
-    std::vector<::AstExpr> args = {std::move(condition), std::move(then_branch), std::move(else_branch)};
+    std::vector<AstExpr> unit_elems;
+    std::vector<AstExpr> else_terms = {::inherents::AstExpr::new_tuple(to_bpl_vec(reg_, unit_elems), pos)};
+    AstExpr else_branch = ::inherents::AstExpr::new_block(to_bpl_vec(reg_, else_terms), pos);
+    std::vector<AstExpr> args = {std::move(condition), std::move(then_branch), std::move(else_branch)};
     return ::inherents::AstExpr::new_app_term(reg_, ::inherents::AstExpr::new_var(reg_->copy_string("ifelse"), pos), ::inherents::AstExpr::new_tuple(to_bpl_vec(reg_, args), pos), pos);
   }
 
   antlrcpp::Any visitForTerm(bapelParser::ForTermContext *ctx) override {
-    ::AstExpr body = ctx->blockExpr()->accept(this).as<::AstExpr>();
+    AstExpr body = ctx->blockExpr()->accept(this).as<AstExpr>();
     if (ctx->expressionWithoutBlock()) {
-      ::AstExpr condition = ctx->expressionWithoutBlock()->accept(this).as<::AstExpr>();
+      AstExpr condition = ctx->expressionWithoutBlock()->accept(this).as<AstExpr>();
       return ::inherents::AstExpr::new_for(reg_, std::move(condition), std::move(body), pos_from_context(filename_, ctx));
     }
     return ::inherents::AstExpr::new_for_infinite(reg_, std::move(body), pos_from_context(filename_, ctx));
   }
 
   antlrcpp::Any visitLambdaTerm(bapelParser::LambdaTermContext *ctx) override {
-    std::vector<::TypeParam<::IrType>> tvars;
+    std::vector<TypeParam<IrType>> tvars;
     if (ctx->typeAbstraction()) {
-      tvars = ctx->typeAbstraction()->accept(this).as<std::vector<::TypeParam<::IrType>>>();
+      tvars = ctx->typeAbstraction()->accept(this).as<std::vector<TypeParam<IrType>>>();
     }
-    std::vector<::FunctionArg> fun_args = ctx->functionArgs()->accept(this).as<std::vector<::FunctionArg>>();
-    ::AstExpr body = ctx->blockExpr()->accept(this).as<::AstExpr>();
+    std::vector<FunctionArg> fun_args = ctx->functionArgs()->accept(this).as<std::vector<FunctionArg>>();
+    AstExpr body = ctx->blockExpr()->accept(this).as<AstExpr>();
     return lambda_dsl(reg_, pos_from_context(filename_, ctx), tvars, fun_args, std::move(body));
   }
 
   antlrcpp::Any visitMatchTerm(bapelParser::MatchTermContext *ctx) override {
-    ::AstExpr expr = ctx->expression()->accept(this).as<::AstExpr>();
-    std::vector<::AstMatchArm<::AstExpr>> arms = ctx->matchArms()->accept(this).as<std::vector<::AstMatchArm<::AstExpr>>>();
+    AstExpr expr = ctx->expression()->accept(this).as<AstExpr>();
+    std::vector<AstMatchArm<AstExpr>> arms = ctx->matchArms()->accept(this).as<std::vector<AstMatchArm<AstExpr>>>();
     return ::inherents::AstExpr::new_match(reg_, std::move(expr), to_bpl_vec(reg_, arms), pos_from_context(filename_, ctx));
   }
 
   antlrcpp::Any visitMatchArms(bapelParser::MatchArmsContext *ctx) override {
-    std::vector<::AstMatchArm<::AstExpr>> arms;
+    std::vector<AstMatchArm<AstExpr>> arms;
     for (auto* arm : ctx->matchArm()) {
-      arms.push_back(arm->accept(this).as<::AstMatchArm<::AstExpr>>());
+      arms.push_back(arm->accept(this).as<AstMatchArm<AstExpr>>());
     }
     return arms;
   }
 
   antlrcpp::Any visitMatchArm(bapelParser::MatchArmContext *ctx) override {
-    ::AstExpr body = ctx->expression()->accept(this).as<::AstExpr>();
+    AstExpr body = ctx->expression()->accept(this).as<AstExpr>();
     std::string tag_str, arg_str;
     if (ctx->id()) {
       ID tag = ctx->id()->accept(this).as<ID>();
@@ -783,7 +787,7 @@ public:
     } else {
       std::string ident = ctx->IDENTIFIER()->getText();
       if (ident != "_") {
-        ::Pos err_pos = pos_from_context(filename_, ctx);
+        Pos err_pos = pos_from_context(filename_, ctx);
         throw std::runtime_error(
             std::string(::inherents::Pos::to_string(&err_pos, reg_).view()) +
             ": invalid match arm pattern \"" + ident + "\" (expected \"_\" or \"<tag> <var>\")");
@@ -791,10 +795,10 @@ public:
       tag_str = "_";
       arg_str = "";
     }
-    return ::AstMatchArm<::AstExpr>{
+    return AstMatchArm<AstExpr>{
         .tag = reg_->copy_string(tag_str),
         .arg = reg_->copy_string(arg_str),
-        .body = ::RegionHandle::alloc<::AstExpr>(reg_, std::move(body)),
+        .body = ::RegionHandle::alloc<AstExpr>(reg_, std::move(body)),
         .index = ::inherents::Optional<int64_t>::none(),
     };
   }
@@ -803,32 +807,32 @@ public:
     auto ids = ctx->IDENTIFIER();
     std::string name = ids[0]->getText();
     std::string parent = ids[1]->getText();
-    ::AstExpr body = ctx->blockExpr()->accept(this).as<::AstExpr>();
+    AstExpr body = ctx->blockExpr()->accept(this).as<AstExpr>();
     return ::inherents::AstExpr::new_region(reg_, reg_->copy_string(name), reg_->copy_string(parent), std::move(body), pos_from_context(filename_, ctx));
   }
 
   antlrcpp::Any visitBlockExpr(bapelParser::BlockExprContext *ctx) override {
-    std::vector<::AstExpr> exprs = ctx->blockStatements()->accept(this).as<std::vector<::AstExpr>>();
+    std::vector<AstExpr> exprs = ctx->blockStatements()->accept(this).as<std::vector<AstExpr>>();
     return ::inherents::AstExpr::new_block(to_bpl_vec(reg_, exprs), pos_from_context(filename_, ctx));
   }
 
   antlrcpp::Any visitBlockStatements(bapelParser::BlockStatementsContext *ctx) override {
-    std::vector<::AstExpr> exprs;
+    std::vector<AstExpr> exprs;
     if (ctx->statements()) {
-      exprs = ctx->statements()->accept(this).as<std::vector<::AstExpr>>();
+      exprs = ctx->statements()->accept(this).as<std::vector<AstExpr>>();
       if (ctx->expressionWithoutBlock()) {
-        exprs.push_back(ctx->expressionWithoutBlock()->accept(this).as<::AstExpr>());
+        exprs.push_back(ctx->expressionWithoutBlock()->accept(this).as<AstExpr>());
       }
       return exprs;
     }
-    exprs.push_back(ctx->expressionWithoutBlock()->accept(this).as<::AstExpr>());
+    exprs.push_back(ctx->expressionWithoutBlock()->accept(this).as<AstExpr>());
     return exprs;
   }
 
   antlrcpp::Any visitStatements(bapelParser::StatementsContext *ctx) override {
-    std::vector<::AstExpr> exprs;
+    std::vector<AstExpr> exprs;
     for (auto* stmt : ctx->statement()) {
-      exprs.push_back(stmt->accept(this).as<::AstExpr>());
+      exprs.push_back(stmt->accept(this).as<AstExpr>());
     }
     return exprs;
   }
@@ -840,12 +844,12 @@ public:
 
   antlrcpp::Any visitLetStatement(bapelParser::LetStatementContext *ctx) override {
     ID id = ctx->id()->accept(this).as<ID>();
-    ::AstExpr value = ctx->expression()->accept(this).as<::AstExpr>();
-    ::Optional<::IrType> var_type = ::inherents::Optional<::IrType>::none();
+    AstExpr value = ctx->expression()->accept(this).as<AstExpr>();
+    Optional<IrType> var_type = ::inherents::Optional<IrType>::none();
     if (ctx->type_()) {
-      var_type = ::Optional<::IrType>::mk_some(ctx->type_()->accept(this).as<::IrType>());
+      var_type = Optional<IrType>::mk_some(ctx->type_()->accept(this).as<IrType>());
     }
-    ::Pos pos = make_pos(id.pos, value.pos);
+    Pos pos = make_pos(id.pos, value.pos);
     return ::inherents::AstExpr::new_let(reg_, reg_->copy_string(id.value), std::move(var_type), std::move(value), pos);
   }
 
@@ -860,10 +864,10 @@ public:
 
   antlrcpp::Any visitLogicalOrExpr(bapelParser::LogicalOrExprContext *ctx) override {
     if (ctx->logicalOrExpr()) {
-      ::AstExpr left = ctx->logicalOrExpr()->accept(this).as<::AstExpr>();
-      ::AstExpr right = ctx->logicalAndExpr()->accept(this).as<::AstExpr>();
+      AstExpr left = ctx->logicalOrExpr()->accept(this).as<AstExpr>();
+      AstExpr right = ctx->logicalAndExpr()->accept(this).as<AstExpr>();
       antlr4::Token* op_tok = ctx->OR()->getSymbol();
-      ::AstExpr op_expr = ::inherents::AstExpr::new_var(reg_->copy_string(op_tok->getText()), pos_from_token(filename_, op_tok));
+      AstExpr op_expr = ::inherents::AstExpr::new_var(reg_->copy_string(op_tok->getText()), pos_from_token(filename_, op_tok));
       return new_bin_op_expr(reg_, std::move(op_expr), {}, std::move(left), std::move(right));
     }
     return ctx->logicalAndExpr()->accept(this);
@@ -871,10 +875,10 @@ public:
 
   antlrcpp::Any visitLogicalAndExpr(bapelParser::LogicalAndExprContext *ctx) override {
     if (ctx->logicalAndExpr()) {
-      ::AstExpr left = ctx->logicalAndExpr()->accept(this).as<::AstExpr>();
-      ::AstExpr right = ctx->equalityExpr()->accept(this).as<::AstExpr>();
+      AstExpr left = ctx->logicalAndExpr()->accept(this).as<AstExpr>();
+      AstExpr right = ctx->equalityExpr()->accept(this).as<AstExpr>();
       antlr4::Token* op_tok = ctx->AND()->getSymbol();
-      ::AstExpr op_expr = ::inherents::AstExpr::new_var(reg_->copy_string(op_tok->getText()), pos_from_token(filename_, op_tok));
+      AstExpr op_expr = ::inherents::AstExpr::new_var(reg_->copy_string(op_tok->getText()), pos_from_token(filename_, op_tok));
       return new_bin_op_expr(reg_, std::move(op_expr), {}, std::move(left), std::move(right));
     }
     return ctx->equalityExpr()->accept(this);
@@ -882,13 +886,13 @@ public:
 
   antlrcpp::Any visitEqualityExpr(bapelParser::EqualityExprContext *ctx) override {
     if (ctx->equalityExpr()) {
-      ::AstExpr left = ctx->equalityExpr()->accept(this).as<::AstExpr>();
-      ::AstExpr right = ctx->comparisonExpr()->accept(this).as<::AstExpr>();
+      AstExpr left = ctx->equalityExpr()->accept(this).as<AstExpr>();
+      AstExpr right = ctx->comparisonExpr()->accept(this).as<AstExpr>();
       antlr4::Token* op_tok = ctx->NE() ? ctx->NE()->getSymbol() : ctx->EQ()->getSymbol();
-      ::AstExpr op_expr = ::inherents::AstExpr::new_var(reg_->copy_string(op_tok->getText()), pos_from_token(filename_, op_tok));
-      std::vector<::IrType> type_args;
+      AstExpr op_expr = ::inherents::AstExpr::new_var(reg_->copy_string(op_tok->getText()), pos_from_token(filename_, op_tok));
+      std::vector<IrType> type_args;
       if (ctx->typeApplicativeArgs()) {
-        type_args = ctx->typeApplicativeArgs()->accept(this).as<std::vector<::IrType>>();
+        type_args = ctx->typeApplicativeArgs()->accept(this).as<std::vector<IrType>>();
       }
       return new_bin_op_expr(reg_, std::move(op_expr), type_args, std::move(left), std::move(right));
     }
@@ -897,17 +901,17 @@ public:
 
   antlrcpp::Any visitComparisonExpr(bapelParser::ComparisonExprContext *ctx) override {
     if (ctx->comparisonExpr()) {
-      ::AstExpr left = ctx->comparisonExpr()->accept(this).as<::AstExpr>();
-      ::AstExpr right = ctx->additiveExpr()->accept(this).as<::AstExpr>();
+      AstExpr left = ctx->comparisonExpr()->accept(this).as<AstExpr>();
+      AstExpr right = ctx->additiveExpr()->accept(this).as<AstExpr>();
       antlr4::Token* op_tok = nullptr;
       if (ctx->GT()) op_tok = ctx->GT()->getSymbol();
       else if (ctx->GE()) op_tok = ctx->GE()->getSymbol();
       else if (ctx->LT()) op_tok = ctx->LT()->getSymbol();
       else op_tok = ctx->LE()->getSymbol();
-      ::AstExpr op_expr = ::inherents::AstExpr::new_var(reg_->copy_string(op_tok->getText()), pos_from_token(filename_, op_tok));
-      std::vector<::IrType> type_args;
+      AstExpr op_expr = ::inherents::AstExpr::new_var(reg_->copy_string(op_tok->getText()), pos_from_token(filename_, op_tok));
+      std::vector<IrType> type_args;
       if (ctx->typeApplicativeArgs()) {
-        type_args = ctx->typeApplicativeArgs()->accept(this).as<std::vector<::IrType>>();
+        type_args = ctx->typeApplicativeArgs()->accept(this).as<std::vector<IrType>>();
       }
       return new_bin_op_expr(reg_, std::move(op_expr), type_args, std::move(left), std::move(right));
     }
@@ -916,13 +920,13 @@ public:
 
   antlrcpp::Any visitAdditiveExpr(bapelParser::AdditiveExprContext *ctx) override {
     if (ctx->additiveExpr()) {
-      ::AstExpr left = ctx->additiveExpr()->accept(this).as<::AstExpr>();
-      ::AstExpr right = ctx->multiplicativeExpr()->accept(this).as<::AstExpr>();
+      AstExpr left = ctx->additiveExpr()->accept(this).as<AstExpr>();
+      AstExpr right = ctx->multiplicativeExpr()->accept(this).as<AstExpr>();
       antlr4::Token* op_tok = ctx->PLUS() ? ctx->PLUS()->getSymbol() : ctx->MINUS()->getSymbol();
-      ::AstExpr op_expr = ::inherents::AstExpr::new_var(reg_->copy_string(op_tok->getText()), pos_from_token(filename_, op_tok));
-      std::vector<::IrType> type_args;
+      AstExpr op_expr = ::inherents::AstExpr::new_var(reg_->copy_string(op_tok->getText()), pos_from_token(filename_, op_tok));
+      std::vector<IrType> type_args;
       if (ctx->typeApplicativeArgs()) {
-        type_args = ctx->typeApplicativeArgs()->accept(this).as<std::vector<::IrType>>();
+        type_args = ctx->typeApplicativeArgs()->accept(this).as<std::vector<IrType>>();
       }
       return new_bin_op_expr(reg_, std::move(op_expr), type_args, std::move(left), std::move(right));
     }
@@ -931,13 +935,13 @@ public:
 
   antlrcpp::Any visitMultiplicativeExpr(bapelParser::MultiplicativeExprContext *ctx) override {
     if (ctx->multiplicativeExpr()) {
-      ::AstExpr left = ctx->multiplicativeExpr()->accept(this).as<::AstExpr>();
-      ::AstExpr right = ctx->unaryExpr()->accept(this).as<::AstExpr>();
+      AstExpr left = ctx->multiplicativeExpr()->accept(this).as<AstExpr>();
+      AstExpr right = ctx->unaryExpr()->accept(this).as<AstExpr>();
       antlr4::Token* op_tok = ctx->MUL() ? ctx->MUL()->getSymbol() : ctx->DIV()->getSymbol();
-      ::AstExpr op_expr = ::inherents::AstExpr::new_var(reg_->copy_string(op_tok->getText()), pos_from_token(filename_, op_tok));
-      std::vector<::IrType> type_args;
+      AstExpr op_expr = ::inherents::AstExpr::new_var(reg_->copy_string(op_tok->getText()), pos_from_token(filename_, op_tok));
+      std::vector<IrType> type_args;
       if (ctx->typeApplicativeArgs()) {
-        type_args = ctx->typeApplicativeArgs()->accept(this).as<std::vector<::IrType>>();
+        type_args = ctx->typeApplicativeArgs()->accept(this).as<std::vector<IrType>>();
       }
       return new_bin_op_expr(reg_, std::move(op_expr), type_args, std::move(left), std::move(right));
     }
@@ -946,12 +950,12 @@ public:
 
   antlrcpp::Any visitUnaryExpr(bapelParser::UnaryExprContext *ctx) override {
     if (ctx->unaryExpr()) {
-      ::AstExpr operand = ctx->unaryExpr()->accept(this).as<::AstExpr>();
+      AstExpr operand = ctx->unaryExpr()->accept(this).as<AstExpr>();
       antlr4::Token* op_tok = ctx->NOT() ? ctx->NOT()->getSymbol() : ctx->MINUS()->getSymbol();
-      ::AstExpr op_expr = ::inherents::AstExpr::new_var(reg_->copy_string(op_tok->getText()), pos_from_token(filename_, op_tok));
-      std::vector<::IrType> type_args;
+      AstExpr op_expr = ::inherents::AstExpr::new_var(reg_->copy_string(op_tok->getText()), pos_from_token(filename_, op_tok));
+      std::vector<IrType> type_args;
       if (ctx->typeApplicativeArgs()) {
-        type_args = ctx->typeApplicativeArgs()->accept(this).as<std::vector<::IrType>>();
+        type_args = ctx->typeApplicativeArgs()->accept(this).as<std::vector<IrType>>();
       }
       return new_unary_op_expr(reg_, std::move(op_expr), type_args, std::move(operand));
     }
@@ -960,23 +964,23 @@ public:
 
   antlrcpp::Any visitApplicativeExpr(bapelParser::ApplicativeExprContext *ctx) override {
     if (ctx->applicativeExpr()) {
-      ::AstExpr fun = ctx->applicativeExpr()->accept(this).as<::AstExpr>();
+      AstExpr fun = ctx->applicativeExpr()->accept(this).as<AstExpr>();
       if (ctx->QUESTION()) {
-        ::Pos pos = fun.pos;
+        Pos pos = fun.pos;
         return ::inherents::AstExpr::new_try(reg_, std::move(fun), pos);
       }
-      ::AstExpr arg = ctx->basePrimaryExpr()->accept(this).as<::AstExpr>();
-      ::Pos pos = make_pos(fun.pos, arg.pos);
+      AstExpr arg = ctx->basePrimaryExpr()->accept(this).as<AstExpr>();
+      Pos pos = make_pos(fun.pos, arg.pos);
       return ::inherents::AstExpr::new_app_term(reg_, std::move(fun), std::move(arg), pos);
     }
     return ctx->typeApplicativeExpr()->accept(this);
   }
 
   antlrcpp::Any visitTypeApplicativeExpr(bapelParser::TypeApplicativeExprContext *ctx) override {
-    ::AstExpr primary = ctx->primaryExpr()->accept(this).as<::AstExpr>();
+    AstExpr primary = ctx->primaryExpr()->accept(this).as<AstExpr>();
     if (ctx->typeApplicativeArgs()) {
-      std::vector<::IrType> type_args = ctx->typeApplicativeArgs()->accept(this).as<std::vector<::IrType>>();
-      ::Pos pos = primary.pos;
+      std::vector<IrType> type_args = ctx->typeApplicativeArgs()->accept(this).as<std::vector<IrType>>();
+      Pos pos = primary.pos;
       for (auto& typ : type_args) {
         primary = ::inherents::AstExpr::new_app_type(reg_, std::move(primary), std::move(typ), pos);
       }
@@ -988,32 +992,32 @@ public:
     if (ctx->tupleTypeArgs()) {
       return ctx->tupleTypeArgs()->accept(this);
     }
-    return std::vector<::IrType>{ctx->type_()->accept(this).as<::IrType>()};
+    return std::vector<IrType>{ctx->type_()->accept(this).as<IrType>()};
   }
 
   antlrcpp::Any visitPrimaryExpr(bapelParser::PrimaryExprContext *ctx) override {
     if (ctx->MUL()) {
-      ::Pos mul_pos = pos_from_token(filename_, ctx->MUL()->getSymbol());
-      ::AstExpr id = ::inherents::AstExpr::new_var(reg_->copy_string("Ptr::get"), mul_pos);
-      ::AstExpr expr = ctx->primaryExpr()->accept(this).as<::AstExpr>();
-      ::Pos pos = make_pos(id.pos, expr.pos);
-      std::vector<::AstExpr> args;
+      Pos mul_pos = pos_from_token(filename_, ctx->MUL()->getSymbol());
+      AstExpr id = ::inherents::AstExpr::new_var(reg_->copy_string("Ptr::get"), mul_pos);
+      AstExpr expr = ctx->primaryExpr()->accept(this).as<AstExpr>();
+      Pos pos = make_pos(id.pos, expr.pos);
+      std::vector<AstExpr> args;
       args.push_back(std::move(expr));
       return call(reg_, pos, std::move(id), {}, std::move(args));
     }
     if (ctx->basePrimaryExpr()) {
       return ctx->basePrimaryExpr()->accept(this);
     }
-    return ::AstExpr{};
+    return AstExpr{};
   }
 
   antlrcpp::Any visitBasePrimaryExpr(bapelParser::BasePrimaryExprContext *ctx) override {
     if (ctx->AMP()) {
-      ::Pos amp_pos = pos_from_token(filename_, ctx->AMP()->getSymbol());
-      ::AstExpr id = ::inherents::AstExpr::new_var(reg_->copy_string("Ptr::mk"), amp_pos);
-      ::AstExpr target = ctx->projectionExpr()->accept(this).as<::AstExpr>();
-      ::Pos pos = make_pos(id.pos, target.pos);
-      std::vector<::AstExpr> args;
+      Pos amp_pos = pos_from_token(filename_, ctx->AMP()->getSymbol());
+      AstExpr id = ::inherents::AstExpr::new_var(reg_->copy_string("Ptr::mk"), amp_pos);
+      AstExpr target = ctx->projectionExpr()->accept(this).as<AstExpr>();
+      Pos pos = make_pos(id.pos, target.pos);
+      std::vector<AstExpr> args;
       args.push_back(std::move(target));
       return call(reg_, pos, std::move(id), {}, std::move(args));
     }
@@ -1022,22 +1026,22 @@ public:
     }
     if (ctx->INT_LITERAL()) {
       antlr4::Token* tok = ctx->INT_LITERAL()->getSymbol();
-      ::Pos pos = pos_from_token(filename_, tok);
+      Pos pos = pos_from_token(filename_, tok);
       return ::inherents::AstExpr::new_const(new_number_literal(pos, tok->getText()), pos);
     }
     if (ctx->FLOAT_LITERAL()) {
       antlr4::Token* tok = ctx->FLOAT_LITERAL()->getSymbol();
-      ::Pos pos = pos_from_token(filename_, tok);
+      Pos pos = pos_from_token(filename_, tok);
       return ::inherents::AstExpr::new_const(new_number_literal(pos, tok->getText()), pos);
     }
-    return ::AstExpr{};
+    return AstExpr{};
   }
 
   antlrcpp::Any visitProjectionExpr(bapelParser::ProjectionExprContext *ctx) override {
     if (ctx->projectionExpr()) {
-      ::AstExpr expr = ctx->projectionExpr()->accept(this).as<::AstExpr>();
+      AstExpr expr = ctx->projectionExpr()->accept(this).as<AstExpr>();
       std::string label;
-      ::Pos label_pos;
+      Pos label_pos;
       if (ctx->INT_LITERAL()) {
         antlr4::Token* tok = ctx->INT_LITERAL()->getSymbol();
         label = tok->getText();
@@ -1047,7 +1051,7 @@ public:
         label = tok->getText();
         label_pos = pos_from_token(filename_, tok);
       }
-      ::Pos pos = make_pos(expr.pos, label_pos);
+      Pos pos = make_pos(expr.pos, label_pos);
       return ::inherents::AstExpr::new_projection(reg_, std::move(expr), reg_->copy_string(label), pos);
     }
     return ctx->derefExpr()->accept(this);
@@ -1057,12 +1061,12 @@ public:
     if (ctx->injectionExpr()) return ctx->injectionExpr()->accept(this);
     if (ctx->RUNE_LITERAL()) {
       antlr4::Token* tok = ctx->RUNE_LITERAL()->getSymbol();
-      ::Pos pos = pos_from_token(filename_, tok);
+      Pos pos = pos_from_token(filename_, tok);
       return ::inherents::AstExpr::new_const(parse_rune_literal(reg_, pos, tok->getText()), pos);
     }
     if (ctx->STRING_LITERAL()) {
       antlr4::Token* tok = ctx->STRING_LITERAL()->getSymbol();
-      ::Pos pos = pos_from_token(filename_, tok);
+      Pos pos = pos_from_token(filename_, tok);
       return ::inherents::AstExpr::new_const(parse_string_literal(reg_, pos, tok->getText()), pos);
     }
     if (ctx->structExpr()) return ctx->structExpr()->accept(this);
@@ -1072,29 +1076,29 @@ public:
   }
 
   antlrcpp::Any visitInjectionExpr(bapelParser::InjectionExprContext *ctx) override {
-    ::IrType variant_type = ctx->type_()->accept(this).as<::IrType>();
-    ::AstLabelValue<::AstExpr> lv = ctx->labelValue()->accept(this).as<::AstLabelValue<::AstExpr>>();
+    IrType variant_type = ctx->type_()->accept(this).as<IrType>();
+    AstLabelValue<AstExpr> lv = ctx->labelValue()->accept(this).as<AstLabelValue<AstExpr>>();
     return ::inherents::AstExpr::new_injection(reg_, std::move(variant_type), lv.label, *lv.value, pos_from_context(filename_, ctx));
   }
 
   antlrcpp::Any visitStructExpr(bapelParser::StructExprContext *ctx) override {
-    std::vector<::AstLabelValue<::AstExpr>> values;
+    std::vector<AstLabelValue<AstExpr>> values;
     if (ctx->labelValues()) {
-      values = ctx->labelValues()->accept(this).as<std::vector<::AstLabelValue<::AstExpr>>>();
+      values = ctx->labelValues()->accept(this).as<std::vector<AstLabelValue<AstExpr>>>();
     }
     return ::inherents::AstExpr::new_struct(to_bpl_vec(reg_, values), pos_from_context(filename_, ctx));
   }
 
   antlrcpp::Any visitLabelValues(bapelParser::LabelValuesContext *ctx) override {
-    std::vector<::AstLabelValue<::AstExpr>> values;
+    std::vector<AstLabelValue<AstExpr>> values;
     for (auto* lv : ctx->labelValue()) {
-      values.push_back(lv->accept(this).as<::AstLabelValue<::AstExpr>>());
+      values.push_back(lv->accept(this).as<AstLabelValue<AstExpr>>());
     }
     return values;
   }
 
   antlrcpp::Any visitLabelValue(bapelParser::LabelValueContext *ctx) override {
-    ::AstExpr value = ctx->expression()->accept(this).as<::AstExpr>();
+    AstExpr value = ctx->expression()->accept(this).as<AstExpr>();
     std::string label_str;
     if (ctx->id()) {
       ID id = ctx->id()->accept(this).as<ID>();
@@ -1102,24 +1106,24 @@ public:
     } else {
       label_str = ctx->INT_LITERAL()->getText();
     }
-    return ::AstLabelValue<::AstExpr>{
+    return AstLabelValue<AstExpr>{
         .label = reg_->copy_string(label_str),
-        .value = ::RegionHandle::alloc<::AstExpr>(reg_, std::move(value)),
+        .value = ::RegionHandle::alloc<AstExpr>(reg_, std::move(value)),
     };
   }
 
   antlrcpp::Any visitTupleExpr(bapelParser::TupleExprContext *ctx) override {
-    std::vector<::AstExpr> elems;
+    std::vector<AstExpr> elems;
     if (ctx->tupleExprArgs()) {
-      elems = ctx->tupleExprArgs()->accept(this).as<std::vector<::AstExpr>>();
+      elems = ctx->tupleExprArgs()->accept(this).as<std::vector<AstExpr>>();
     }
     return ::inherents::AstExpr::new_tuple(to_bpl_vec(reg_, elems), pos_from_context(filename_, ctx));
   }
 
   antlrcpp::Any visitTupleExprArgs(bapelParser::TupleExprArgsContext *ctx) override {
-    std::vector<::AstExpr> elems;
+    std::vector<AstExpr> elems;
     for (auto* expr : ctx->expression()) {
-      elems.push_back(expr->accept(this).as<::AstExpr>());
+      elems.push_back(expr->accept(this).as<AstExpr>());
     }
     return elems;
   }
@@ -1144,15 +1148,15 @@ public:
 
   antlrcpp::Any visitTraitDecl(bapelParser::TraitDeclContext *ctx) override {
     ID id = ctx->id()->accept(this).as<ID>();
-    std::vector<::TypeParam<::IrType>> tvars;
+    std::vector<TypeParam<IrType>> tvars;
     if (ctx->typeAbstraction()) {
-      tvars = ctx->typeAbstraction()->accept(this).as<std::vector<::TypeParam<::IrType>>>();
+      tvars = ctx->typeAbstraction()->accept(this).as<std::vector<TypeParam<IrType>>>();
     }
-    std::vector<::AstSignature> methods;
+    std::vector<AstSignature> methods;
     for (auto* m : ctx->traitMethod()) {
-      methods.push_back(m->accept(this).as<::AstSignature>());
+      methods.push_back(m->accept(this).as<AstSignature>());
     }
-    return ::AstTrait{
+    return AstTrait{
         .export_flag = false,
         .id = reg_->copy_string(id.value),
         .type_params = to_bpl_vec(reg_, tvars),
@@ -1163,9 +1167,9 @@ public:
 
   antlrcpp::Any visitTraitMethod(bapelParser::TraitMethodContext *ctx) override {
     ID id = ctx->id()->accept(this).as<ID>();
-    std::vector<::FunctionArg> fun_args = ctx->functionArgs()->accept(this).as<std::vector<::FunctionArg>>();
-    ::IrType ret_type = ctx->type_()->accept(this).as<::IrType>();
-    return ::AstSignature{
+    std::vector<FunctionArg> fun_args = ctx->functionArgs()->accept(this).as<std::vector<FunctionArg>>();
+    IrType ret_type = ctx->type_()->accept(this).as<IrType>();
+    return AstSignature{
         .id = reg_->copy_string(id.value),
         .args = to_bpl_vec(reg_, fun_args),
         .ret_type = std::move(ret_type),
@@ -1174,20 +1178,20 @@ public:
   }
 
   antlrcpp::Any visitTraitImpl(bapelParser::TraitImplContext *ctx) override {
-    std::vector<::TypeParam<::IrType>> tvars;
+    std::vector<TypeParam<IrType>> tvars;
     if (ctx->typeAbstraction()) {
-      tvars = ctx->typeAbstraction()->accept(this).as<std::vector<::TypeParam<::IrType>>>();
+      tvars = ctx->typeAbstraction()->accept(this).as<std::vector<TypeParam<IrType>>>();
     }
-    ::IrType trait_type = ctx->type_(0)->accept(this).as<::IrType>();
-    ::IrType target_type = ctx->type_(1)->accept(this).as<::IrType>();
-    std::vector<::AstFunction> methods;
+    IrType trait_type = ctx->type_(0)->accept(this).as<IrType>();
+    IrType target_type = ctx->type_(1)->accept(this).as<IrType>();
+    std::vector<AstFunction> methods;
     for (auto* fn_ctx : ctx->functionNoExport()) {
-      ::AstSource fn_src = fn_ctx->accept(this).as<::AstSource>();
+      AstSource fn_src = fn_ctx->accept(this).as<AstSource>();
       if (fn_src.index() == 1) {
         methods.push_back(std::get<1>(fn_src));
       }
     }
-    ::AstImpl impl{
+    AstImpl impl{
         .case_val = ::inherents::ImplCase::trait_impl(),
         .type_params = to_bpl_vec(reg_, tvars),
         .trait_type = std::move(trait_type),
@@ -1199,22 +1203,22 @@ public:
   }
 
   antlrcpp::Any visitInherentImpl(bapelParser::InherentImplContext *ctx) override {
-    std::vector<::TypeParam<::IrType>> tvars;
+    std::vector<TypeParam<IrType>> tvars;
     if (ctx->typeAbstraction()) {
-      tvars = ctx->typeAbstraction()->accept(this).as<std::vector<::TypeParam<::IrType>>>();
+      tvars = ctx->typeAbstraction()->accept(this).as<std::vector<TypeParam<IrType>>>();
     }
-    ::IrType target_type = ctx->type_()->accept(this).as<::IrType>();
-    std::vector<::AstFunction> methods;
+    IrType target_type = ctx->type_()->accept(this).as<IrType>();
+    std::vector<AstFunction> methods;
     for (auto* fn_ctx : ctx->functionNoExport()) {
-      ::AstSource fn_src = fn_ctx->accept(this).as<::AstSource>();
+      AstSource fn_src = fn_ctx->accept(this).as<AstSource>();
       if (fn_src.index() == 1) {
         methods.push_back(std::get<1>(fn_src));
       }
     }
-    ::AstImpl impl{
+    AstImpl impl{
         .case_val = ::inherents::ImplCase::inherent_impl(),
         .type_params = to_bpl_vec(reg_, tvars),
-        .trait_type = ::IrType{},
+        .trait_type = IrType{},
         .type_name = std::move(target_type),
         .methods = to_bpl_vec(reg_, methods),
         .pos = pos_from_context(filename_, ctx),

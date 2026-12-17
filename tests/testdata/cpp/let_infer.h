@@ -17,6 +17,3 @@
 namespace modules::let_infer {
 int64_t test_let_infer();
 }
-
-namespace modules::let_infer {}
-using namespace ::modules::let_infer;

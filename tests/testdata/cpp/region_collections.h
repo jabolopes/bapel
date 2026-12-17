@@ -13,6 +13,3 @@
 #include "bapel/core.h"
 #include "bapel/core_variant.h"
 #include "bapel/region.h"
-
-namespace modules::region_collections {}
-using namespace ::modules::region_collections;

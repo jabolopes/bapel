@@ -120,5 +120,3 @@ struct One {
   }
 };
 }  // namespace inherents
-namespace modules::variants {}
-using namespace ::modules::variants;

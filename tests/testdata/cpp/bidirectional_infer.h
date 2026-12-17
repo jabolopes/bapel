@@ -46,6 +46,3 @@ namespace modules::bidirectional_infer {
 namespace modules::bidirectional_infer {
 ::modules::bapel_core::Result<int64_t, int32_t> make_ok_lit_annotated();
 }
-
-namespace modules::bidirectional_infer {}
-using namespace ::modules::bidirectional_infer;

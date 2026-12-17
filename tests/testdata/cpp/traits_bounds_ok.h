@@ -197,5 +197,3 @@ struct IntList {
   }
 };
 }  // namespace inherents
-namespace modules::traits_bounds_ok {}
-using namespace ::modules::traits_bounds_ok;

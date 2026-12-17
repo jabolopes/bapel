@@ -3,6 +3,10 @@
 
 #include <string>
 
+using namespace ::modules::bapel_core;
+using namespace ::modules::bapel_compiler_ir;
+using namespace ::modules::bapel_compiler_ast;
+
 TEST(ParserTest, GoldenFiles) {
   auto matches = tests::glob("tests/testdata/in/*.in");
   ASSERT_FALSE(matches.empty());
@@ -28,7 +32,7 @@ TEST(ParserTest, GoldenFiles) {
       }
 
       bapel::ArenaRegion tmp_reg;
-      std::string got = res.ok ? std::string(::inherents::AstSourceFile::to_string(::inherents::Ptr<::AstSourceFile>::mk(res.value), &tmp_reg.region, true /* with_pos */).view()) : res.error();
+      std::string got = res.ok ? std::string(::inherents::AstSourceFile::to_string(::inherents::Ptr<AstSourceFile>::mk(res.value), &tmp_reg.region, true /* with_pos */).view()) : res.error();
       // Ensure trailing newline
       if (got.empty() || got.back() != '\n') {
         got += "\n";

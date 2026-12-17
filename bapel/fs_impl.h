@@ -95,15 +95,15 @@ inline ::String lexically_normal(Reg* reg, std::string_view path) {
 
 // @bpl: pub fs::read_file: forall ['r: Region, 'p: Region] (RegionHandle 'r, String 'p) -> Optional (String 'r)
 template <typename Reg>
-inline ::Optional<::String> read_file(Reg* reg, std::string_view path) {
+inline ::modules::bapel_core::Optional<::String> read_file(Reg* reg, std::string_view path) {
     std::ifstream file(std::string(path).c_str());
     if (!file.is_open()) {
-        return ::Optional<::String>::mk_none(std::monostate{});
+        return ::modules::bapel_core::Optional<::String>::mk_none(std::monostate{});
     }
     std::ostringstream buffer;
     buffer << file.rdbuf();
     std::string content = buffer.str();
-    return ::Optional<::String>::mk_some(reg->copy_string(content));
+    return ::modules::bapel_core::Optional<::String>::mk_some(reg->copy_string(content));
 }
 
 // @bpl: pub fs::write_file: forall ['p: Region, 'c: Region] (String 'p, String 'c) -> bool

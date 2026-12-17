@@ -11,6 +11,3 @@
 #include <vector>
 
 #include "bapel/core_variant.h"
-
-namespace modules::lets {}
-using namespace ::modules::lets;

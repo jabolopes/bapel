@@ -14,6 +14,10 @@
 #include <vector>
 
 namespace parser {
+using namespace ::modules::bapel_core;
+using namespace ::modules::bapel_compiler_ir;
+using namespace ::modules::bapel_compiler_ast;
+
 
 template <typename T>
 struct ParseResult {
@@ -28,11 +32,11 @@ struct ParseResult {
   explicit operator bool() const { return ok; }
 };
 
-inline ParseResult<::AstSourceFile> parse_source_file(
+inline ParseResult<AstSourceFile> parse_source_file(
     const std::string& input_code,
     const std::string& filename = "<inline>",
     bapel::Region* reg = bapel::global_ctx().region) {
-  ParseResult<::AstSourceFile> result;
+  ParseResult<AstSourceFile> result;
   antlr4::ANTLRInputStream stream(input_code);
   bapelLexer lexer(&stream);
   ast::BapelErrorListener error_listener(filename);
@@ -52,10 +56,10 @@ inline ParseResult<::AstSourceFile> parse_source_file(
   }
 
   ast::AstBuilder builder(filename, reg);
-  ::AstSourceFile sf = tree->accept(&builder).as<::AstSourceFile>();
-  sf.filename = ::Filename{reg->copy_string(filename), ::Pos{}};
+  AstSourceFile sf = tree->accept(&builder).as<AstSourceFile>();
+  sf.filename = Filename{reg->copy_string(filename), Pos{}};
 
-  auto val_err = ::inherents::AstSourceFile::validate(::inherents::Ptr<::AstSourceFile>::mk(sf), reg);
+  auto val_err = ::inherents::AstSourceFile::validate(::inherents::Ptr<AstSourceFile>::mk(sf), reg);
   if (val_err.index() == 1) {
     result.ok = false;
     result.errors.push_back(std::string(std::get<1>(val_err).view()));
@@ -67,12 +71,12 @@ inline ParseResult<::AstSourceFile> parse_source_file(
   return result;
 }
 
-inline ParseResult<::AstSourceFile> parse_source_file_from_file(
+inline ParseResult<AstSourceFile> parse_source_file_from_file(
     const std::string& filepath,
     bapel::Region* reg = bapel::global_ctx().region) {
   std::ifstream file(filepath);
   if (!file.is_open()) {
-    ParseResult<::AstSourceFile> result;
+    ParseResult<AstSourceFile> result;
     result.ok = false;
     result.errors = {"failed to open file: " + filepath};
     return result;
@@ -82,11 +86,11 @@ inline ParseResult<::AstSourceFile> parse_source_file_from_file(
   return parse_source_file(buffer.str(), filepath, reg);
 }
 
-inline ParseResult<::IrDecl> parse_decl(
+inline ParseResult<IrDecl> parse_decl(
     const std::string& input_code,
     const std::string& filename = "<inline>",
     bapel::Region* reg = bapel::global_ctx().region) {
-  ParseResult<::IrDecl> result;
+  ParseResult<IrDecl> result;
   antlr4::ANTLRInputStream stream(input_code);
   bapelLexer lexer(&stream);
   ast::BapelErrorListener error_listener(filename);
@@ -106,7 +110,7 @@ inline ParseResult<::IrDecl> parse_decl(
   }
 
   ast::AstBuilder builder(filename, reg);
-  ::IrDecl decl = tree->accept(&builder).as<::IrDecl>();
+  IrDecl decl = tree->accept(&builder).as<IrDecl>();
 
   result.ok = true;
   result.value = std::move(decl);
@@ -187,7 +191,7 @@ inline std::tuple<int64_t, std::string> run_impl(const std::vector<std::string>&
     }
     auto& sf = res.value;
     bapel::ArenaRegion tmp_reg;
-    out << ::inherents::AstSourceFile::to_string(::inherents::Ptr<::AstSourceFile>::mk(sf), &tmp_reg.region, with_pos).view() << "\n";
+    out << ::inherents::AstSourceFile::to_string(::inherents::Ptr<::modules::bapel_compiler_ast::AstSourceFile>::mk(sf), &tmp_reg.region, with_pos).view() << "\n";
     return {0, out.str()};
   } else if (symbol == "Decl") {
     auto res = parser::parse_decl(input_code, filename);
@@ -199,7 +203,7 @@ inline std::tuple<int64_t, std::string> run_impl(const std::vector<std::string>&
       return {1, err_out};
     }
     bapel::ArenaRegion tmp_reg;
-    out << ::inherents::IrDecl::to_bpl_string(const_cast<::IrDecl*>(&res.value), &tmp_reg.region, false).view() << "\n";
+    out << ::inherents::IrDecl::to_bpl_string(const_cast<::modules::bapel_compiler_ir::IrDecl*>(&res.value), &tmp_reg.region, false).view() << "\n";
     return {0, out.str()};
   }
 
