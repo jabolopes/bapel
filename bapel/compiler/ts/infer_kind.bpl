@@ -98,7 +98,8 @@ pub fn infer_kind(ctx: &Context 'm 'r, typ: &IrType 'm) -> (Optional (IrKind 'm)
       }
       (Optional::some bk, empty_s)
     },
-    name_t name => {
+    name_t sym => {
+      let name = sym.name;
       match ctx.lookup_alias (&name) {
         some ad => return infer_kind (ctx, &(ad.typ)),
         none _ => ()

@@ -349,7 +349,7 @@ fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
       p.write ")>";
     },
     name_t n => {
-      let nv = n;
+      let nv = n.name;
       if nv == "bool" {
         p.write "bool";
       } else if nv == "i8" {
@@ -364,10 +364,10 @@ fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
         p.write "float";
       } else if nv == "f64" {
         p.write "double";
-      } else if n.starts_with "__anonym_" {
+      } else if nv.starts_with "__anonym_" {
         p.write nv;
       } else {
-        if n.find ("::", 0) < 0 {
+        if nv.find ("::", 0) < 0 {
           match p.find_decl nv {
             some _ => p.write "::",
             none _ => ()

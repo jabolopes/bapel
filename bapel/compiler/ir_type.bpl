@@ -44,7 +44,7 @@ pub type IrTypeData ['m: Region, 't] = variant {
     kind: IrKind 'm,
     body: 'm.MutPtr 't
   },
-  name_t String 'm,
+  name_t (IrSymbol 'm),
   struct_t Vec 'm (NamedType 'm 't),
   tuple_t Vec 'm 't,
   variant_t Vec 'm (NamedType 'm 't),
@@ -67,7 +67,7 @@ impl ['m: Region] IrType 'm {
   }
 
   fn new_name(name: String 'm) -> IrType 'm {
-    IrType::mk (variant { (IrTypeData 'm (IrType 'm)) name_t = name }, Pos::empty ())
+    IrType::mk (variant { (IrTypeData 'm (IrType 'm)) name_t = IrSymbol::mk name }, Pos::empty ())
   }
 
   fn new_var(var: String 'm) -> IrType 'm {
@@ -188,7 +188,7 @@ impl ['m: Region] IrType 'm {
 
   fn base_name(self: &Self) -> String 'm {
     match self.data {
-      name_t n => n,
+      name_t n => n.name,
       app_t _ => {
         let fun = IrType::app_fun self;
         IrType::base_name (&fun)
@@ -479,7 +479,7 @@ impl ['m: Region] IrType 'm {
   fn get_free_names ['r: Region](self: &Self, out: &Set 'r (String 'm)) -> () {
     match self.data {
       name_t n => {
-        out.insert n;
+        out.insert n.name;
         ()
       },
       app_t a => {
@@ -761,7 +761,7 @@ pub fn ir_type_equals ['m: Region](a: &IrType 'm, b: &IrType 'm) -> bool {
       _ => false
     },
     name_t na => match b.data {
-      name_t nb => na == nb,
+      name_t nb => na.equals (&nb),
       _ => false
     },
     struct_t sa => match b.data {
@@ -953,7 +953,7 @@ pub fn ir_type_write ['m: Region, 'r: Region](sb: &StringBuilder 'r, t: &IrType 
       ()
     },
     name_t n => {
-      sb.append n;
+      sb.append n.name;
       ()
     },
     struct_t fields => {

@@ -45,10 +45,13 @@ fn resolve_module_import_rec ['s: Region, 'r: Region](
     di <- di + 1;
   }
 
+  let imp_mod_name = String::from_view (q.reg, module_id.name);
   let dcn = mq.decls.size ();
   let dci = 0;
   for dci < dcn {
-    mod.import_decls.push (mq.decls.get dci);
+    let d = mq.decls.get dci;
+    d.module_id <- imp_mod_name;
+    mod.import_decls.push d;
     dci <- dci + 1;
   }
 
@@ -159,6 +162,14 @@ fn comp_resolve_module ['s: Region](
         none _ => ()
       }
       let prep_file = prep.1;
+      let ldn = prep_file.decls.size ();
+      let ldi = 0;
+      for ldi < ldn {
+        let ld = prep_file.decls.get ldi;
+        ld.module_id <- mod.module_id.name;
+        prep_file.decls.set (ldi, ld);
+        ldi <- ldi + 1;
+      }
       mod.files.set (fi, prep_file);
 
       let iin = prep_file.file_imports.size ();

@@ -31,7 +31,7 @@ fn rewrite_type_self_rec(
 ) -> Result (IrType 'm) (String 'm) {
   match typ.data {
     name_t n => {
-      if n == *alias_id {
+      if n.name == *alias_id {
         if params.size () == 0 {
           let v = IrType::new_var (*self_var);
           v.pos <- typ.pos;
@@ -44,7 +44,7 @@ fn rewrite_type_self_rec(
     app_t a => {
       let head = typ.app_fun ();
       let is_self_app = match head.data {
-        name_t n => n == *alias_id,
+        name_t n => n.name == *alias_id,
         _ => false
       };
       if is_self_app {

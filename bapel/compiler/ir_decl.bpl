@@ -57,6 +57,7 @@ pub type IrDeclData ['m: Region] = variant {
 
 pub type IrDecl ['m: Region] = struct {
   data: IrDeclData 'm,
+  module_id: String 'm,
   export_flag: bool,
   pos: Pos 'm
 }
@@ -110,6 +111,7 @@ impl ['m: Region] IrDecl 'm {
           typ = typ
         }
       },
+      module_id = "",
       export_flag = export_flag,
       pos = pos
     }
@@ -123,6 +125,7 @@ impl ['m: Region] IrDecl 'm {
           typ = typ
         }
       },
+      module_id = "",
       export_flag = export_flag,
       pos = Pos::empty ()
     }
@@ -136,6 +139,7 @@ impl ['m: Region] IrDecl 'm {
           methods = methods
         }
       },
+      module_id = "",
       export_flag = export_flag,
       pos = pos
     }
@@ -148,6 +152,7 @@ impl ['m: Region] IrDecl 'm {
           kind = kind
         }
       },
+      module_id = "",
       export_flag = export_flag,
       pos = Pos::empty ()
     }
@@ -163,6 +168,7 @@ impl ['m: Region] IrDecl 'm {
           methods = methods
         }
       },
+      module_id = "",
       export_flag = false,
       pos = pos
     }

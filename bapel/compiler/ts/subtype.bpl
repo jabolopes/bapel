@@ -105,15 +105,15 @@ fn extract_region_ptr ['m: Region](t: &IrType 'm) -> (i64, String 'm, IrType 'm)
           let reg = inner_app.arg.as_raw ();
           let kind_id = match ctor.data {
             name_t cn => {
-              if cn == "RegionPtr" { 1 }
-              else if cn == "RegionMutPtr" { 2 }
+              if cn.name == "RegionPtr" { 1 }
+              else if cn.name == "RegionMutPtr" { 2 }
               else { 0 }
             },
             _ => 0
           };
           if kind_id == 0 { return (0, empty, unit_t); }
           let reg_name: String 'm = match reg.data {
-            name_t rn => rn,
+            name_t rn => rn.name,
             var_t rv => rv,
             _ => empty
           };
@@ -423,7 +423,7 @@ fn subtype_check_impl(
     },
     name_t ln => match right.data {
       name_t rn => {
-        if ln == rn && ctx.contains_const (&ln) {
+        if ln.name == rn.name && ctx.contains_const (&(ln.name)) {
           return Result::ok ();
         }
       },

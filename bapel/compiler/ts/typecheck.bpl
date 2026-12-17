@@ -40,7 +40,8 @@ fn resolve_trait_method_app(ctx: &Context 'm 'r, term: &IrTerm 'm) -> (bool, Str
     i <- i - 1;
   }
   match curr.data {
-    var_t vid => {
+    var_t sym => {
+      let vid = sym.name;
       let pos = vid.find ("::", 0);
       if pos >= 0 {
         let trait_name = vid.substr (0, pos);
@@ -680,7 +681,8 @@ fn typecheck_term_impl(
       }
       Result::ok (*ctx)
     },
-    var_t id => {
+    var_t sym => {
+      let id = sym.name;
       let opt_t = ctx.lookup_term (&id);
       match opt_t {
         some vt => {

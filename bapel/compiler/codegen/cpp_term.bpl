@@ -158,7 +158,7 @@ fn print_app_term_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
 
   match id.data {
     var_t vname => {
-      let vv = vname;
+      let vv = vname.name;
       if vv == "ifthen" {
         match arg.data {
           tuple_t elems => {
@@ -325,7 +325,7 @@ fn print_app_term_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
   print_term (p, &id);
   match id.data {
     var_t vname => {
-      if !is_operator vname && types.size () > 0 {
+      if !is_operator vname.name && types.size () > 0 {
         p.write "<";
         print_types_bind (p, &types);
         p.write ">";
@@ -408,7 +408,7 @@ fn is_pure_lvalue_path ['m: Region](term: &IrTerm 'm) -> bool {
       }
       match cur.data {
         var_t vname => {
-          if vname == "Ptr::get" {
+          if vname.name == "Ptr::get" {
             return is_pure_lvalue_path ['m] (at.arg.as_raw ());
           }
           false
@@ -959,7 +959,7 @@ fn print_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
     },
     var_t v => {
       let was_last = emit_last_term_prefix p;
-      let cid = p.to_id v;
+      let cid = p.to_id v.name;
       p.write cid;
       restore_last_term (p, was_last);
     }

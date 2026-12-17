@@ -15,7 +15,7 @@ fn is_if_app_term(term: &IrTerm 'm) -> bool {
       let id = app_res.0;
       match id.data {
         var_t vname => {
-          let vv = vname;
+          let vv = vname.name;
           vv == "ifthen" || vv == "ifelse"
         },
         _ => false
@@ -67,7 +67,7 @@ fn hoist_expr(term: &IrTerm 'm,
     );
     stmts.push let_term;
     return IrTerm::mk (
-      variant { (IrTermData 'm (IrTerm 'm)) var_t = name },
+      variant { (IrTermData 'm (IrTerm 'm)) var_t = IrSymbol::mk name },
       term.typ,
       term.pos
     )

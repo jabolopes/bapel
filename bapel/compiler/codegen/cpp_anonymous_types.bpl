@@ -105,6 +105,7 @@ fn gen_name_type(
       if export_flag && !cur.alias_decl.export_flag {
         let updated_decl = struct {
           data = cur.alias_decl.data,
+          module_id = cur.alias_decl.module_id,
           export_flag = true,
           pos = cur.alias_decl.pos
         };
@@ -344,6 +345,7 @@ fn record_anonymous_types_in_alias(
       let updated = IrDecl::new_alias (ad.id, ad.kind, cur, d.export_flag);
       struct {
         data = updated.data,
+        module_id = d.module_id,
         export_flag = d.export_flag,
         pos = d.pos
       }

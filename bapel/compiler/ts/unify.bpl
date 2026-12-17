@@ -371,7 +371,7 @@ fn unify_impl(
 
   match left.data {
     name_t ln => {
-      match ctx.lookup_alias (&ln) {
+      match ctx.lookup_alias (&(ln.name)) {
         some ad => return unify_impl (ctx, state, &(ad.typ), right, assumed),
         none _ => ()
       }
@@ -381,7 +381,7 @@ fn unify_impl(
 
   match right.data {
     name_t rn => {
-      match ctx.lookup_alias (&rn) {
+      match ctx.lookup_alias (&(rn.name)) {
         some ad => return unify_impl (ctx, state, left, &(ad.typ), assumed),
         none _ => ()
       }
@@ -511,7 +511,7 @@ fn unify_impl(
     },
     name_t ln => match right.data {
       name_t rn => {
-        if ln == rn && ctx.contains_const (&ln) {
+        if ln.name == rn.name && ctx.contains_const (&(ln.name)) {
           return Result::ok ();
         }
       },

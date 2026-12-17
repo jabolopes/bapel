@@ -73,7 +73,8 @@ fn is_wellformed_type_res(ctx: &Context 'm 'r, t: &IrType 'm) -> Result () (Stri
       let body = res.2;
       is_wellformed_type_res (&new_ctx, &body)
     },
-    name_t name => {
+    name_t sym => {
+      let name = sym.name;
       if ctx.contains_alias (&name) || ctx.contains_const (&name) || ctx.contains_trait (&name) {
         return Result::ok ();
       }

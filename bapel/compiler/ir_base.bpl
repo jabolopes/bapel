@@ -4,6 +4,26 @@ imports {
   bapel.core
 }
 
+pub type IrSymbol ['m: Region] = struct {
+  module_id: String 'm,
+  name: String 'm,
+  is_internal: bool
+}
+
+impl ['m: Region] IrSymbol 'm {
+  fn mk(name: String 'm) -> IrSymbol 'm {
+    struct { module_id = "", name = name, is_internal = false }
+  }
+
+  fn resolved(module_id: String 'm, name: String 'm, is_internal: bool) -> IrSymbol 'm {
+    struct { module_id = module_id, name = name, is_internal = is_internal }
+  }
+
+  fn equals(a: &Self, b: &Self) -> bool {
+    a.module_id == b.module_id && a.name == b.name
+  }
+}
+
 pub type Pos ['m: Region] = struct {
   filename: String 'm,
   begin_line: i64,

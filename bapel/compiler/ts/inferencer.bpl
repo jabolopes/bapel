@@ -22,7 +22,7 @@ fn wrap_ptr_get ['m: Region](mod_reg: RegionHandle 'm, cur_term: IrTerm 'm, inne
   let ptr_inner = IrType::new_app (mod_reg, IrType::new_name "Ptr", inner);
   let inst_ty = IrType::new_fun (mod_reg, ptr_inner, inner);
   let var_term: IrTerm 'm = struct {
-    data = variant { (IrTermData 'm (IrTerm 'm)) var_t = "Ptr::get" },
+    data = variant { (IrTermData 'm (IrTerm 'm)) var_t = IrSymbol::mk "Ptr::get" },
     typ = Optional::some ptr_get_ty,
     pos = pos
   };
@@ -55,7 +55,7 @@ fn wrap_region_ptr_get ['m: Region](mod_reg: RegionHandle 'm, cur_term: IrTerm '
   let rptr_reg_inner = IrType::new_app (mod_reg, IrType::new_app (mod_reg, IrType::new_name (String::from_view (mod_reg, ctor_name)), reg), inner);
   let inst2_ty = IrType::new_fun (mod_reg, rptr_reg_inner, inner);
   let var_term: IrTerm 'm = struct {
-    data = variant { (IrTermData 'm (IrTerm 'm)) var_t = String::from_view (mod_reg, fn_name) },
+    data = variant { (IrTermData 'm (IrTerm 'm)) var_t = IrSymbol::mk (String::from_view (mod_reg, fn_name)) },
     typ = Optional::some fn_ty,
     pos = pos
   };
@@ -965,12 +965,12 @@ fn infer_try(
   let ok_var_name = "__try_v";
   let err_var_name = "__try_e";
   let ok_body = IrTerm::mk (
-    variant { (IrTermData 'm (IrTerm 'm)) var_t = String::from_view (ctx.mod_reg, ok_var_name) },
+    variant { (IrTermData 'm (IrTerm 'm)) var_t = IrSymbol::mk (String::from_view (ctx.mod_reg, ok_var_name)) },
     Optional::some ok_type,
     pos
   );
   let err_var = IrTerm::mk (
-    variant { (IrTermData 'm (IrTerm 'm)) var_t = String::from_view (ctx.mod_reg, err_var_name) },
+    variant { (IrTermData 'm (IrTerm 'm)) var_t = IrSymbol::mk (String::from_view (ctx.mod_reg, err_var_name)) },
     Optional::some err_type,
     pos
   );
@@ -1224,7 +1224,7 @@ fn infer_term_impl(
     struct_t values => infer_struct (ctx, state, expect_returns, evar, &values, expect_type, pos),
     tuple_t elems => infer_tuple (ctx, state, expect_returns, evar, &elems, expect_type, pos),
     type_abs c => infer_type_abs (ctx, state, expect_returns, evar, c.param, c.body.as_raw (), term, pos),
-    var_t id => infer_var (ctx, state, evar, &id, term)
+    var_t sym => infer_var (ctx, state, evar, &(sym.name), term)
   }
 }
 

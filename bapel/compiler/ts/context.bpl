@@ -29,7 +29,7 @@ pub fn ts_match_type ['m: Region, 'r: Region](
       }
     },
     name_t pn => match target.data {
-      name_t tn => pn == tn,
+      name_t tn => pn.name == tn.name,
       _ => false
     },
     mu_t pm => match target.data {

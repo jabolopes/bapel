@@ -109,7 +109,7 @@ fn is_cpp_statement ['m: Region](term: &IrTerm 'm) -> bool {
       let fun_term = at.fun.as_raw ();
       match fun_term.data {
         var_t v => {
-          let sv = v;
+          let sv = v.name;
           if sv == "ifthen" { return true; }
           if sv == "ifelse" { return true; }
           false
@@ -118,7 +118,7 @@ fn is_cpp_statement ['m: Region](term: &IrTerm 'm) -> bool {
           let inner = ap.fun.as_raw ();
           match inner.data {
             var_t v => {
-              let sv = v;
+              let sv = v.name;
               if sv == "ifthen" { return true; }
               if sv == "ifelse" { return true; }
               false

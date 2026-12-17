@@ -72,7 +72,7 @@ pub type IrTermData ['m: Region, 'e] = variant {
     param: TypeParam 'm (IrType 'm),
     body: 'm.MutPtr 'e
   },
-  var_t String 'm
+  var_t (IrSymbol 'm)
 }
 
 pub type IrTerm ['m: Region] = struct {
@@ -88,7 +88,7 @@ impl ['m: Region] IrTerm 'm {
 
   fn new_var(id: String 'm) -> IrTerm 'm {
     IrTerm::mk (
-      variant { (IrTermData 'm (IrTerm 'm)) var_t = id },
+      variant { (IrTermData 'm (IrTerm 'm)) var_t = IrSymbol::mk id },
       Optional::none (),
       Pos::empty ()
     )
@@ -499,7 +499,7 @@ impl ['m: Region] IrTerm 'm {
         sb.append ". ";
         IrTerm::write_compact ['m, 'r] (c.body.as_raw (), sb);
       },
-      var_t id => { sb.append id; () },
+      var_t id => { sb.append id.name; () },
       loop_t b => {
         sb.append "loop ";
         IrTerm::write_compact ['m, 'r] (b.as_raw (), sb);
@@ -827,7 +827,7 @@ impl ['m: Region] IrTerm 'm {
       }
       ()
     },
-    var_t v => { sb.append v; () }
+    var_t v => { sb.append v.name; () }
   }
 
   match self.typ {
