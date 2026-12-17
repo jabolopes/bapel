@@ -141,6 +141,8 @@ importDecls {
   /* bapel.region:1 */ pub String::to_string: forall ['r] String 'r -> stl::string
   /* bapel.region:1 */ pub String::view: forall ['r] String 'r -> String 'r
   /* bapel.region:1 */ pub StringBuilder::append: forall ['r, 's] (Ptr (StringBuilder 'r), String 's) -> bool
+  /* bapel.region:1 */ pub StringBuilder::append_char: forall ['r] (Ptr (StringBuilder 'r), i8) -> bool
+  /* bapel.region:1 */ pub StringBuilder::append_i64: forall ['r] (Ptr (StringBuilder 'r), i64) -> bool
   /* bapel.region:1 */ pub StringBuilder::freeze: forall ['r] Ptr (StringBuilder 'r) -> String 'r
   /* bapel.region:1 */ pub StringBuilder::mk: forall ['r] RegionHandle 'r -> StringBuilder 'r
   /* bapel.region:1 */ pub StringBuilder::size: forall ['r] Ptr (StringBuilder 'r) -> i64
@@ -225,13 +227,13 @@ importDecls {
   /* bapel.stl:1 */ pub fs::exists: stl::string -> bool
   /* bapel.stl:1 */ pub fs::extension: stl::string -> stl::string
   /* bapel.stl:1 */ pub fs::join: (stl::string, stl::string) -> stl::string
-  /* bapel.stl:1 */ pub fs::lexically_normal: stl::string -> stl::string
+  /* bapel.stl:1 */ pub fs::lexically_normal: forall ['r, 'p] (RegionHandle 'r, String 'p) -> String 'r
   /* bapel.stl:1 */ pub fs::parent_path: stl::string -> stl::string
-  /* bapel.stl:1 */ pub fs::read_file: Ptr stl::string -> Optional stl::string
+  /* bapel.stl:1 */ pub fs::read_file: forall ['r, 'p] (RegionHandle 'r, String 'p) -> Optional (String 'r)
   /* bapel.stl:1 */ pub fs::remove: stl::string -> bool
   /* bapel.stl:1 */ pub fs::set_current_path: stl::string -> bool
   /* bapel.stl:1 */ pub fs::stem: stl::string -> stl::string
-  /* bapel.stl:1 */ pub fs::write_file: (Ptr stl::string, Ptr stl::string) -> bool
+  /* bapel.stl:1 */ pub fs::write_file: forall ['r] (Ptr stl::string, String 'r) -> bool
   /* bapel.stl:1 */ pub getline: forall ['s] (Ptr 's, Ptr stl::string) -> bool
   /* bapel.stl:1 */ pub parse_i64: forall ['r] String 'r -> Optional i64
   /* bapel.stl:1 */ pub to_string: forall ['a] 'a -> stl::string

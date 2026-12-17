@@ -147,13 +147,13 @@ importDecls {
   /* bapel.stl:1 */ pub fs::exists: stl::string -> bool
   /* bapel.stl:1 */ pub fs::extension: stl::string -> stl::string
   /* bapel.stl:1 */ pub fs::join: (stl::string, stl::string) -> stl::string
-  /* bapel.stl:1 */ pub fs::lexically_normal: stl::string -> stl::string
+  /* bapel.stl:1 */ pub fs::lexically_normal: forall ['r, 'p] (RegionHandle 'r, String 'p) -> String 'r
   /* bapel.stl:1 */ pub fs::parent_path: stl::string -> stl::string
-  /* bapel.stl:1 */ pub fs::read_file: Ptr stl::string -> Optional stl::string
+  /* bapel.stl:1 */ pub fs::read_file: forall ['r, 'p] (RegionHandle 'r, String 'p) -> Optional (String 'r)
   /* bapel.stl:1 */ pub fs::remove: stl::string -> bool
   /* bapel.stl:1 */ pub fs::set_current_path: stl::string -> bool
   /* bapel.stl:1 */ pub fs::stem: stl::string -> stl::string
-  /* bapel.stl:1 */ pub fs::write_file: (Ptr stl::string, Ptr stl::string) -> bool
+  /* bapel.stl:1 */ pub fs::write_file: forall ['r] (Ptr stl::string, String 'r) -> bool
   /* bapel.stl:1 */ pub getline: forall ['s] (Ptr 's, Ptr stl::string) -> bool
   /* bapel.stl:1 */ pub parse_i64: forall ['r] String 'r -> Optional i64
   /* bapel.stl:1 */ pub to_string: forall ['a] 'a -> stl::string
