@@ -138,14 +138,12 @@ importDecls {
   /* bapel.region:1 */ pub String::size: forall ['r] String 'r -> i64
   /* bapel.region:1 */ pub String::starts_with: forall ['r, 's] (String 'r, String 's) -> bool
   /* bapel.region:1 */ pub String::substr: forall ['r] (String 'r, i64, i64) -> String 'r
-  /* bapel.region:1 */ pub String::to_string: forall ['r] String 'r -> stl::string
   /* bapel.region:1 */ pub StringBuilder::append: forall ['r, 's] (Ptr (StringBuilder 'r), String 's) -> bool
   /* bapel.region:1 */ pub StringBuilder::append_char: forall ['r] (Ptr (StringBuilder 'r), i8) -> bool
   /* bapel.region:1 */ pub StringBuilder::append_i64: forall ['r] (Ptr (StringBuilder 'r), i64) -> bool
   /* bapel.region:1 */ pub StringBuilder::freeze: forall ['r] Ptr (StringBuilder 'r) -> String 'r
   /* bapel.region:1 */ pub StringBuilder::mk: forall ['r] RegionHandle 'r -> StringBuilder 'r
   /* bapel.region:1 */ pub StringBuilder::size: forall ['r] Ptr (StringBuilder 'r) -> i64
-  /* bapel.region:1 */ pub StringBuilder::to_string: forall ['r] Ptr (StringBuilder 'r) -> stl::string
   /* bapel.stl:1 */ pub StringImpl::append: forall ['r] (Ptr stl::string, String 'r) -> ()
   /* bapel.stl:1 */ pub StringImpl::at: (Ptr stl::string, i64) -> i8
   /* bapel.stl:1 */ pub StringImpl::concat: (Ptr stl::string, Ptr stl::string) -> stl::string
@@ -221,7 +219,7 @@ importDecls {
   /* bapel.core:1 */ pub core::squareRoot: f32 -> f32
   /* bapel.core:1 */ pub core::time: () -> (i64, i64)
   /* bapel.stl:1 */ pub getline: forall ['s] (Ptr 's, Ptr stl::string) -> bool
-  /* bapel.stl:1 */ pub parse_i64: forall ['r] String 'r -> Optional i64
+  /* bapel.core:1 */ pub parse_i64: forall ['r] String 'r -> Optional i64
   /* bapel.stl:1 */ pub to_string: forall ['a] 'a -> stl::string
   /* bapel.core:121-128 */ impl ['t, 'e] Error for Result 't 'e {
   fn error_code(self: Ptr (Result 't 'e)) -> ErrorCode

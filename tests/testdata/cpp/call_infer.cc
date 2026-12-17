@@ -1,7 +1,6 @@
 
 #include "bapel/core.h"
 #include "bapel/region.h"
-#include "bapel/stl.h"
 #include "call_infer_private.h"
 
 ::Optional<int64_t> test_opt(bool flag) {
