@@ -210,6 +210,7 @@ pub fn ast_desugar_source_file ['m: Region](reg: RegionHandle 'm, sf: &AstSource
           trait_impl _ => IrTraitImpl::new_trait_impl (im.type_params, im.trait_type, im.type_name, ir_methods, im.pos),
           inherent_impl _ => IrTraitImpl::new_inherent_impl (im.type_params, im.type_name, ir_methods, im.pos)
         };
+        ti.is_extern <- im.is_extern;
         trait_impls.push ti;
         ()
       }

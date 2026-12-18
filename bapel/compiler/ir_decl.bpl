@@ -60,6 +60,7 @@ pub type IrDecl ['m: Region] = struct {
   data: IrDeclData 'm,
   module_id: String 'm,
   export_flag: bool,
+  is_extern: bool,
   pos: Pos 'm
 }
 
@@ -69,6 +70,7 @@ pub type IrTraitImpl ['m: Region] = struct {
   trait_type: IrType 'm,
   type_name: IrType 'm,
   methods: Vec 'm (IrFunction 'm),
+  is_extern: bool,
   pos: Pos 'm
 }
 
@@ -114,6 +116,7 @@ impl ['m: Region] IrDecl 'm {
       },
       module_id = "",
       export_flag = export_flag,
+      is_extern = false,
       pos = pos
     }
   }
@@ -128,6 +131,7 @@ impl ['m: Region] IrDecl 'm {
       },
       module_id = "",
       export_flag = export_flag,
+      is_extern = false,
       pos = Pos::empty ()
     }
   }
@@ -142,6 +146,7 @@ impl ['m: Region] IrDecl 'm {
       },
       module_id = "",
       export_flag = export_flag,
+      is_extern = false,
       pos = pos
     }
   }
@@ -155,6 +160,7 @@ impl ['m: Region] IrDecl 'm {
       },
       module_id = "",
       export_flag = export_flag,
+      is_extern = false,
       pos = Pos::empty ()
     }
   }
@@ -171,6 +177,7 @@ impl ['m: Region] IrDecl 'm {
       },
       module_id = "",
       export_flag = false,
+      is_extern = false,
       pos = pos
     }
   }
@@ -444,6 +451,7 @@ impl ['m: Region] IrTraitImpl 'm {
       trait_type = trait_type,
       type_name = type_name,
       methods = methods,
+      is_extern = false,
       pos = pos
     }
   }
@@ -460,6 +468,7 @@ impl ['m: Region] IrTraitImpl 'm {
       trait_type = IrType::new_unit (),
       type_name = type_name,
       methods = methods,
+      is_extern = false,
       pos = pos
     }
   }

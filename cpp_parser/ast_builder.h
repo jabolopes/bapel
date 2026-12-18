@@ -307,6 +307,52 @@ public:
           }
           out.push_back(std::move(item));
         }
+      } else if (src->externBlock()) {
+        auto* eb = src->externBlock();
+        for (auto* item : eb->externItem()) {
+          if (item->declNoExport()) {
+            AstSource s = item->declNoExport()->accept(this).as<AstSource>();
+            if (s.index() == 0) {
+              std::get<0>(s).is_extern = true;
+            }
+            out.push_back(std::move(s));
+          } else if (item->FN()) {
+            std::string id = item->id()->getText();
+            std::vector<TypeParam<IrType>> tvars;
+            if (item->typeAbstraction()) {
+              tvars = item->typeAbstraction()->accept(this).as<std::vector<TypeParam<IrType>>>();
+            }
+            std::vector<FunctionArg> args = item->functionArgs()->accept(this).as<std::vector<FunctionArg>>();
+            IrType ret_type = item->type_()->accept(this).as<IrType>();
+            IrType arg_type;
+            if (args.empty()) {
+              arg_type = ::modules::bapel_compiler_ir::inherents::IrType::new_tuple(bapel::Vec<IrType>(reg_));
+            } else if (args.size() == 1) {
+              arg_type = args[0].typ;
+            } else {
+              bapel::Vec<IrType> elems(reg_);
+              for (const auto& a : args) elems.push(a.typ);
+              arg_type = ::modules::bapel_compiler_ir::inherents::IrType::new_tuple(elems);
+            }
+            IrType fn_type = ::modules::bapel_compiler_ir::inherents::IrType::new_fun(reg_, arg_type, ret_type);
+            if (!tvars.empty()) {
+              bapel::Vec<TypeParam<IrType>> tps = to_bpl_vec(reg_, tvars);
+              fn_type = ::modules::bapel_compiler_ir::inherents::IrType::mk_forall_vars(reg_, &tps, fn_type);
+            }
+            bool is_pub = (item->PUB() != nullptr);
+            IrDecl decl = ::modules::bapel_compiler_ir::inherents::IrDecl::new_term(
+                reg_->copy_string(id), fn_type, is_pub, pos_from_context(filename_, item));
+            decl.is_extern = true;
+            out.push_back(::modules::bapel_compiler_ast::inherents::AstSource::ast_decl_source(std::move(decl)));
+          } else if (item->traitDecl()) {
+            AstTrait trait = item->traitDecl()->accept(this).as<AstTrait>();
+            trait.export_flag = (item->PUB() != nullptr);
+            trait.is_extern = true;
+            out.push_back(::modules::bapel_compiler_ast::inherents::AstSource::ast_trait_source(std::move(trait)));
+          } else if (item->externImplBlock()) {
+            out.push_back(item->externImplBlock()->accept(this).as<AstSource>());
+          }
+        }
       } else {
         out.push_back(src->accept(this).as<AstSource>());
       }
@@ -1161,6 +1207,7 @@ public:
         .id = reg_->copy_string(id.value),
         .type_params = to_bpl_vec(reg_, tvars),
         .methods = to_bpl_vec(reg_, methods),
+        .is_extern = false,
         .pos = pos_from_context(filename_, ctx),
     };
   }
@@ -1197,6 +1244,7 @@ public:
         .trait_type = std::move(trait_type),
         .type_name = std::move(target_type),
         .methods = to_bpl_vec(reg_, methods),
+        .is_extern = false,
         .pos = pos_from_context(filename_, ctx),
     };
     return ::modules::bapel_compiler_ast::inherents::AstSource::ast_impl_source(std::move(impl));
@@ -1221,6 +1269,74 @@ public:
         .trait_type = IrType{},
         .type_name = std::move(target_type),
         .methods = to_bpl_vec(reg_, methods),
+        .is_extern = false,
+        .pos = pos_from_context(filename_, ctx),
+    };
+    return ::modules::bapel_compiler_ast::inherents::AstSource::ast_impl_source(std::move(impl));
+  }
+
+  antlrcpp::Any visitExternMethod(bapelParser::ExternMethodContext *ctx) override {
+    std::string id = ctx->id()->getText();
+    std::vector<TypeParam<IrType>> tvars;
+    if (ctx->typeAbstraction()) {
+      tvars = ctx->typeAbstraction()->accept(this).as<std::vector<TypeParam<IrType>>>();
+    }
+    std::vector<FunctionArg> args = ctx->functionArgs()->accept(this).as<std::vector<FunctionArg>>();
+    IrType ret_type = ctx->type_()->accept(this).as<IrType>();
+    Pos pos = pos_from_context(filename_, ctx);
+    AstExpr empty_body{};
+    AstFunction fn{
+        .export_flag = false,
+        .id = reg_->copy_string(id),
+        .type_params = to_bpl_vec(reg_, tvars),
+        .args = to_bpl_vec(reg_, args),
+        .ret_type = std::move(ret_type),
+        .body = std::move(empty_body),
+        .pos = pos,
+    };
+    return fn;
+  }
+
+  antlrcpp::Any visitExternTraitImpl(bapelParser::ExternTraitImplContext *ctx) override {
+    std::vector<TypeParam<IrType>> tvars;
+    if (ctx->typeAbstraction()) {
+      tvars = ctx->typeAbstraction()->accept(this).as<std::vector<TypeParam<IrType>>>();
+    }
+    IrType trait_type = ctx->type_(0)->accept(this).as<IrType>();
+    IrType target_type = ctx->type_(1)->accept(this).as<IrType>();
+    std::vector<AstFunction> methods;
+    for (auto* m_ctx : ctx->externMethod()) {
+      methods.push_back(m_ctx->accept(this).as<AstFunction>());
+    }
+    AstImpl impl{
+        .case_val = ::modules::bapel_compiler_ir::inherents::ImplCase::trait_impl(),
+        .type_params = to_bpl_vec(reg_, tvars),
+        .trait_type = std::move(trait_type),
+        .type_name = std::move(target_type),
+        .methods = to_bpl_vec(reg_, methods),
+        .is_extern = true,
+        .pos = pos_from_context(filename_, ctx),
+    };
+    return ::modules::bapel_compiler_ast::inherents::AstSource::ast_impl_source(std::move(impl));
+  }
+
+  antlrcpp::Any visitExternInherentImpl(bapelParser::ExternInherentImplContext *ctx) override {
+    std::vector<TypeParam<IrType>> tvars;
+    if (ctx->typeAbstraction()) {
+      tvars = ctx->typeAbstraction()->accept(this).as<std::vector<TypeParam<IrType>>>();
+    }
+    IrType target_type = ctx->type_()->accept(this).as<IrType>();
+    std::vector<AstFunction> methods;
+    for (auto* m_ctx : ctx->externMethod()) {
+      methods.push_back(m_ctx->accept(this).as<AstFunction>());
+    }
+    AstImpl impl{
+        .case_val = ::modules::bapel_compiler_ir::inherents::ImplCase::inherent_impl(),
+        .type_params = to_bpl_vec(reg_, tvars),
+        .trait_type = IrType{},
+        .type_name = std::move(target_type),
+        .methods = to_bpl_vec(reg_, methods),
+        .is_extern = true,
         .pos = pos_from_context(filename_, ctx),
     };
     return ::modules::bapel_compiler_ast::inherents::AstSource::ast_impl_source(std::move(impl));

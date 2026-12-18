@@ -254,6 +254,7 @@ fn print_module_using ['m: Region](p: &CppPrinter 'm, id: String 'm, is_internal
 }
 
 fn print_decl ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
+  if d.is_extern { return (); }
   let m = p.mode;
   if !should_emit_in_header (&m, d.export_flag) { return (); }
 
@@ -329,6 +330,7 @@ fn print_decl ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
 }
 
 fn print_type_def ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
+  if d.is_extern { return (); }
   let m = p.mode;
   if !should_emit_in_header (&m, d.export_flag) { return (); }
 
@@ -525,6 +527,7 @@ fn group_inherent_impls ['m: Region](reg: RegionHandle 'm, tis: &Vec 'm (IrTrait
               trait_type = existing.trait_type,
               type_name = existing.type_name,
               methods = merged_methods,
+              is_extern = existing.is_extern,
               pos = existing.pos
             });
             ()
@@ -580,6 +583,7 @@ fn print_impl_method_decls ['m: Region](p: &CppPrinter 'm, methods: &Vec 'm (IrF
 }
 
 fn print_impl_struct_decl ['m: Region](p: &CppPrinter 'm, ti: &IrTraitImpl 'm) -> () {
+  if ti.is_extern { return (); }
   let exported = impl_is_exported (p, ti);
   let m = p.mode;
   if !should_emit_in_header (&m, exported) { return (); }
@@ -646,6 +650,7 @@ fn print_impl_struct_decl ['m: Region](p: &CppPrinter 'm, ti: &IrTraitImpl 'm) -
 }
 
 fn print_impl_method_defs ['m: Region](p: &CppPrinter 'm, ti: &IrTraitImpl 'm, want_generic: bool) -> () {
+  if ti.is_extern { return (); }
   let exported = impl_is_exported (p, ti);
   let mode = p.mode;
   if want_generic {

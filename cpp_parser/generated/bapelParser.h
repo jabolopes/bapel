@@ -16,43 +16,45 @@ public:
     IMPORTS = 6, IMPLS = 7, FLAGS = 8, IN = 9, PUB = 10, DECL = 11, FN = 12, 
     TYPE = 13, FORALL = 14, STRUCT = 15, VARIANT = 16, MATCH = 17, REGION = 18, 
     SCOPE = 19, LET = 20, RETURN = 21, IF = 22, ELSE = 23, FOR = 24, BREAK = 25, 
-    CONTINUE = 26, TRAIT = 27, IMPL = 28, DOUBLE_COLON = 29, ARROW = 30, 
-    FAT_ARROW = 31, LARROW = 32, OR = 33, AND = 34, NE = 35, EQ = 36, GE = 37, 
-    LE = 38, GT = 39, LT = 40, PLUS = 41, MINUS = 42, MUL = 43, DIV = 44, 
-    NOT = 45, AMP = 46, DOT = 47, ASSIGN = 48, COMMA = 49, SEMI = 50, COLON = 51, 
-    LBRACE = 52, RBRACE = 53, LPAREN = 54, RPAREN = 55, LBRACKET = 56, RBRACKET = 57, 
-    SINGLE_QUOTE = 58, QUESTION = 59, IDENTIFIER = 60, INT_LITERAL = 61, 
-    FLOAT_LITERAL = 62, RUNE_LITERAL = 63, STRING_LITERAL = 64, RAW_STRING_LITERAL = 65, 
-    UNTERMINATED_RUNE_LITERAL = 66, UNTERMINATED_STRING_LITERAL = 67, UNTERMINATED_RAW_STRING_LITERAL = 68, 
-    UNTERMINATED_BLOCK_COMMENT = 69, WS = 70, LINE_COMMENT = 71, BLOCK_COMMENT = 72
+    CONTINUE = 26, TRAIT = 27, IMPL = 28, EXTERN = 29, DOUBLE_COLON = 30, 
+    ARROW = 31, FAT_ARROW = 32, LARROW = 33, OR = 34, AND = 35, NE = 36, 
+    EQ = 37, GE = 38, LE = 39, GT = 40, LT = 41, PLUS = 42, MINUS = 43, 
+    MUL = 44, DIV = 45, NOT = 46, AMP = 47, DOT = 48, ASSIGN = 49, COMMA = 50, 
+    SEMI = 51, COLON = 52, LBRACE = 53, RBRACE = 54, LPAREN = 55, RPAREN = 56, 
+    LBRACKET = 57, RBRACKET = 58, SINGLE_QUOTE = 59, QUESTION = 60, IDENTIFIER = 61, 
+    INT_LITERAL = 62, FLOAT_LITERAL = 63, RUNE_LITERAL = 64, STRING_LITERAL = 65, 
+    RAW_STRING_LITERAL = 66, UNTERMINATED_RUNE_LITERAL = 67, UNTERMINATED_STRING_LITERAL = 68, 
+    UNTERMINATED_RAW_STRING_LITERAL = 69, UNTERMINATED_BLOCK_COMMENT = 70, 
+    WS = 71, LINE_COMMENT = 72, BLOCK_COMMENT = 73
   };
 
   enum {
     RuleSourceFile = 0, RuleModuleHeader = 1, RuleImplementsHeader = 2, 
     RuleWorkspace = 3, RulePackagesSection = 4, RulePackageRule = 5, RuleImportsSection = 6, 
     RuleImplsSection = 7, RuleFlagsSection = 8, RuleModuleID = 9, RuleFilename = 10, 
-    RuleSources = 11, RuleSource = 12, RuleScopeBlock = 13, RuleTraitDecl = 14, 
-    RuleTraitMethod = 15, RuleImplBlock = 16, RuleDeclNoExport = 17, RuleFunctionNoExport = 18, 
-    RuleFunctionArgs = 19, RuleArg = 20, RuleDecl = 21, RuleUnexportedDecl = 22, 
-    RuleDeclNoTerm = 23, RuleTermDecl = 24, RuleTypeDecl = 25, RuleTypeAbstraction = 26, 
-    RuleBoundedTvar = 27, RuleTvar = 28, RuleTraitBound = 29, RuleType_ = 30, 
-    RuleForallType = 31, RuleFunctionType = 32, RulePtrType = 33, RuleAppType = 34, 
-    RulePrimaryType = 35, RuleRegionPtrType = 36, RuleArrayType = 37, RuleStructType = 38, 
-    RuleFields = 39, RuleField = 40, RuleTupleType = 41, RuleTupleTypeArgs = 42, 
-    RuleVariantType = 43, RuleTags = 44, RuleTag = 45, RuleExpression = 46, 
-    RuleExpressionWithoutBlock = 47, RuleExpressionWithBlock = 48, RuleAssignLhs = 49, 
-    RuleAssignTerm = 50, RuleReturnTerm = 51, RuleBreakTerm = 52, RuleContinueTerm = 53, 
-    RuleIfTerm = 54, RuleForTerm = 55, RuleLambdaTerm = 56, RuleMatchTerm = 57, 
-    RuleMatchArms = 58, RuleMatchArm = 59, RuleRegionTerm = 60, RuleBlockExpr = 61, 
-    RuleBlockStatements = 62, RuleStatements = 63, RuleStatement = 64, RuleLetStatement = 65, 
-    RuleExpressionStatement = 66, RuleOperatorExpr = 67, RuleLogicalOrExpr = 68, 
-    RuleLogicalAndExpr = 69, RuleEqualityExpr = 70, RuleComparisonExpr = 71, 
-    RuleAdditiveExpr = 72, RuleMultiplicativeExpr = 73, RuleUnaryExpr = 74, 
-    RuleApplicativeExpr = 75, RuleTypeApplicativeExpr = 76, RuleTypeApplicativeArgs = 77, 
-    RuleBasePrimaryExpr = 78, RulePrimaryExpr = 79, RuleProjectionExpr = 80, 
-    RuleDerefExpr = 81, RuleInjectionExpr = 82, RuleStructExpr = 83, RuleLabelValues = 84, 
-    RuleLabelValue = 85, RuleTupleExpr = 86, RuleTupleExprArgs = 87, RuleVarExpr = 88, 
-    RuleId = 89, RuleIdTokens = 90
+    RuleSources = 11, RuleSource = 12, RuleExternBlock = 13, RuleExternItem = 14, 
+    RuleExternImplBlock = 15, RuleExternMethod = 16, RuleScopeBlock = 17, 
+    RuleTraitDecl = 18, RuleTraitMethod = 19, RuleImplBlock = 20, RuleDeclNoExport = 21, 
+    RuleFunctionNoExport = 22, RuleFunctionArgs = 23, RuleArg = 24, RuleDecl = 25, 
+    RuleUnexportedDecl = 26, RuleDeclNoTerm = 27, RuleTermDecl = 28, RuleTypeDecl = 29, 
+    RuleTypeAbstraction = 30, RuleBoundedTvar = 31, RuleTvar = 32, RuleTraitBound = 33, 
+    RuleType_ = 34, RuleForallType = 35, RuleFunctionType = 36, RulePtrType = 37, 
+    RuleAppType = 38, RulePrimaryType = 39, RuleRegionPtrType = 40, RuleArrayType = 41, 
+    RuleStructType = 42, RuleFields = 43, RuleField = 44, RuleTupleType = 45, 
+    RuleTupleTypeArgs = 46, RuleVariantType = 47, RuleTags = 48, RuleTag = 49, 
+    RuleExpression = 50, RuleExpressionWithoutBlock = 51, RuleExpressionWithBlock = 52, 
+    RuleAssignLhs = 53, RuleAssignTerm = 54, RuleReturnTerm = 55, RuleBreakTerm = 56, 
+    RuleContinueTerm = 57, RuleIfTerm = 58, RuleForTerm = 59, RuleLambdaTerm = 60, 
+    RuleMatchTerm = 61, RuleMatchArms = 62, RuleMatchArm = 63, RuleRegionTerm = 64, 
+    RuleBlockExpr = 65, RuleBlockStatements = 66, RuleStatements = 67, RuleStatement = 68, 
+    RuleLetStatement = 69, RuleExpressionStatement = 70, RuleOperatorExpr = 71, 
+    RuleLogicalOrExpr = 72, RuleLogicalAndExpr = 73, RuleEqualityExpr = 74, 
+    RuleComparisonExpr = 75, RuleAdditiveExpr = 76, RuleMultiplicativeExpr = 77, 
+    RuleUnaryExpr = 78, RuleApplicativeExpr = 79, RuleTypeApplicativeExpr = 80, 
+    RuleTypeApplicativeArgs = 81, RuleBasePrimaryExpr = 82, RulePrimaryExpr = 83, 
+    RuleProjectionExpr = 84, RuleDerefExpr = 85, RuleInjectionExpr = 86, 
+    RuleStructExpr = 87, RuleLabelValues = 88, RuleLabelValue = 89, RuleTupleExpr = 90, 
+    RuleTupleExprArgs = 91, RuleVarExpr = 92, RuleId = 93, RuleIdTokens = 94
   };
 
   explicit bapelParser(antlr4::TokenStream *input);
@@ -78,6 +80,10 @@ public:
   class FilenameContext;
   class SourcesContext;
   class SourceContext;
+  class ExternBlockContext;
+  class ExternItemContext;
+  class ExternImplBlockContext;
+  class ExternMethodContext;
   class ScopeBlockContext;
   class TraitDeclContext;
   class TraitMethodContext;
@@ -384,6 +390,7 @@ public:
     TraitDeclContext *traitDecl();
     ImplBlockContext *implBlock();
     ScopeBlockContext *scopeBlock();
+    ExternBlockContext *externBlock();
 
 
     virtual antlrcpp::Any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
@@ -391,6 +398,110 @@ public:
   };
 
   SourceContext* source();
+
+  class  ExternBlockContext : public antlr4::ParserRuleContext {
+  public:
+    ExternBlockContext(antlr4::ParserRuleContext *parent, size_t invokingState);
+    virtual size_t getRuleIndex() const override;
+    antlr4::tree::TerminalNode *EXTERN();
+    antlr4::tree::TerminalNode *LBRACE();
+    antlr4::tree::TerminalNode *RBRACE();
+    std::vector<ExternItemContext *> externItem();
+    ExternItemContext* externItem(size_t i);
+
+
+    virtual antlrcpp::Any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
+   
+  };
+
+  ExternBlockContext* externBlock();
+
+  class  ExternItemContext : public antlr4::ParserRuleContext {
+  public:
+    ExternItemContext(antlr4::ParserRuleContext *parent, size_t invokingState);
+    virtual size_t getRuleIndex() const override;
+    DeclNoExportContext *declNoExport();
+    antlr4::tree::TerminalNode *FN();
+    IdContext *id();
+    FunctionArgsContext *functionArgs();
+    antlr4::tree::TerminalNode *ARROW();
+    Type_Context *type_();
+    antlr4::tree::TerminalNode *PUB();
+    TypeAbstractionContext *typeAbstraction();
+    TraitDeclContext *traitDecl();
+    ExternImplBlockContext *externImplBlock();
+
+
+    virtual antlrcpp::Any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
+   
+  };
+
+  ExternItemContext* externItem();
+
+  class  ExternImplBlockContext : public antlr4::ParserRuleContext {
+  public:
+    ExternImplBlockContext(antlr4::ParserRuleContext *parent, size_t invokingState);
+   
+    ExternImplBlockContext() = default;
+    void copyFrom(ExternImplBlockContext *context);
+    using antlr4::ParserRuleContext::copyFrom;
+
+    virtual size_t getRuleIndex() const override;
+
+   
+  };
+
+  class  ExternTraitImplContext : public ExternImplBlockContext {
+  public:
+    ExternTraitImplContext(ExternImplBlockContext *ctx);
+
+    antlr4::tree::TerminalNode *IMPL();
+    std::vector<Type_Context *> type_();
+    Type_Context* type_(size_t i);
+    antlr4::tree::TerminalNode *FOR();
+    antlr4::tree::TerminalNode *LBRACE();
+    antlr4::tree::TerminalNode *RBRACE();
+    TypeAbstractionContext *typeAbstraction();
+    std::vector<ExternMethodContext *> externMethod();
+    ExternMethodContext* externMethod(size_t i);
+
+    virtual antlrcpp::Any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
+  };
+
+  class  ExternInherentImplContext : public ExternImplBlockContext {
+  public:
+    ExternInherentImplContext(ExternImplBlockContext *ctx);
+
+    antlr4::tree::TerminalNode *IMPL();
+    Type_Context *type_();
+    antlr4::tree::TerminalNode *LBRACE();
+    antlr4::tree::TerminalNode *RBRACE();
+    TypeAbstractionContext *typeAbstraction();
+    std::vector<ExternMethodContext *> externMethod();
+    ExternMethodContext* externMethod(size_t i);
+
+    virtual antlrcpp::Any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
+  };
+
+  ExternImplBlockContext* externImplBlock();
+
+  class  ExternMethodContext : public antlr4::ParserRuleContext {
+  public:
+    ExternMethodContext(antlr4::ParserRuleContext *parent, size_t invokingState);
+    virtual size_t getRuleIndex() const override;
+    antlr4::tree::TerminalNode *FN();
+    IdContext *id();
+    FunctionArgsContext *functionArgs();
+    antlr4::tree::TerminalNode *ARROW();
+    Type_Context *type_();
+    TypeAbstractionContext *typeAbstraction();
+
+
+    virtual antlrcpp::Any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
+   
+  };
+
+  ExternMethodContext* externMethod();
 
   class  ScopeBlockContext : public antlr4::ParserRuleContext {
   public:

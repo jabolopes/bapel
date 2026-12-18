@@ -260,6 +260,7 @@ fn comp_synthesize_variant_constructors ['m: Region](mod_reg: RegionHandle 'm,
                   trait_type = IrType::new_unit ['m] (),
                   type_name = self_type,
                   methods = new_methods,
+                  is_extern = d.is_extern,
                   pos = d.pos
                 };
                 out_tis.push new_ti;

@@ -445,12 +445,12 @@ fn resolve_decl ['m: Region, 'r: Region](env: &ResolveEnv 'm 'r, d: IrDecl 'm) -
     term_decl td => {
       let rt = resolve_type (env, td.typ);
       let out = IrDecl::new_term (td.id, rt, d.export_flag, d.pos);
-      struct { data = out.data, module_id = d.module_id, export_flag = d.export_flag, pos = d.pos }
+      struct { data = out.data, module_id = d.module_id, export_flag = d.export_flag, is_extern = d.is_extern, pos = d.pos }
     },
     alias_decl ad => {
       let rt = resolve_type (env, ad.typ);
       let out = IrDecl::new_alias (ad.id, ad.kind, rt, d.export_flag);
-      struct { data = out.data, module_id = d.module_id, export_flag = d.export_flag, pos = d.pos }
+      struct { data = out.data, module_id = d.module_id, export_flag = d.export_flag, is_extern = d.is_extern, pos = d.pos }
     },
     trait_decl td => {
       let saved_t = env.tscope.size ();
@@ -472,7 +472,7 @@ fn resolve_decl ['m: Region, 'r: Region](env: &ResolveEnv 'm 'r, d: IrDecl 'm) -
       }
       pop_scope_to (&(env.tscope), saved_t);
       let out = IrDecl::new_trait (td.id, new_tps, new_methods, d.export_flag, d.pos);
-      struct { data = out.data, module_id = d.module_id, export_flag = d.export_flag, pos = d.pos }
+      struct { data = out.data, module_id = d.module_id, export_flag = d.export_flag, is_extern = d.is_extern, pos = d.pos }
     },
     impl_decl id => {
       let saved_t = env.tscope.size ();
@@ -496,7 +496,7 @@ fn resolve_decl ['m: Region, 'r: Region](env: &ResolveEnv 'm 'r, d: IrDecl 'm) -
       }
       pop_scope_to (&(env.tscope), saved_t);
       let out = IrDecl::new_impl (id.case_val, new_tps, rtt, rtn, new_methods, d.pos);
-      struct { data = out.data, module_id = d.module_id, export_flag = d.export_flag, pos = d.pos }
+      struct { data = out.data, module_id = d.module_id, export_flag = d.export_flag, is_extern = d.is_extern, pos = d.pos }
     },
     _ => d
   }
@@ -532,6 +532,7 @@ fn resolve_trait_impl ['m: Region, 'r: Region](
     trait_type = rtt,
     type_name = rtn,
     methods = new_methods,
+    is_extern = ti.is_extern,
     pos = ti.pos
   }
 }

@@ -71,6 +71,26 @@ public:
     return visitChildren(ctx);
   }
 
+  virtual antlrcpp::Any visitExternBlock(bapelParser::ExternBlockContext *ctx) override {
+    return visitChildren(ctx);
+  }
+
+  virtual antlrcpp::Any visitExternItem(bapelParser::ExternItemContext *ctx) override {
+    return visitChildren(ctx);
+  }
+
+  virtual antlrcpp::Any visitExternTraitImpl(bapelParser::ExternTraitImplContext *ctx) override {
+    return visitChildren(ctx);
+  }
+
+  virtual antlrcpp::Any visitExternInherentImpl(bapelParser::ExternInherentImplContext *ctx) override {
+    return visitChildren(ctx);
+  }
+
+  virtual antlrcpp::Any visitExternMethod(bapelParser::ExternMethodContext *ctx) override {
+    return visitChildren(ctx);
+  }
+
   virtual antlrcpp::Any visitScopeBlock(bapelParser::ScopeBlockContext *ctx) override {
     return visitChildren(ctx);
   }

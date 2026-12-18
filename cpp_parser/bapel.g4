@@ -31,7 +31,20 @@ source: declNoExport
       | PUB traitDecl
       | implBlock
       | scopeBlock
+      | externBlock
       ;
+
+externBlock: EXTERN LBRACE externItem* RBRACE;
+externItem: declNoExport
+          | PUB? FN id typeAbstraction? functionArgs ARROW type_
+          | traitDecl
+          | PUB traitDecl
+          | externImplBlock
+          ;
+externImplBlock: IMPL typeAbstraction? type_ FOR type_ LBRACE externMethod* RBRACE # externTraitImpl
+               | IMPL typeAbstraction? type_ LBRACE externMethod* RBRACE            # externInherentImpl
+               ;
+externMethod: FN id typeAbstraction? functionArgs ARROW type_;
 
 scopeBlock: SCOPE typeAbstraction functionArgs? LBRACE source* RBRACE;
 
@@ -309,6 +322,7 @@ BREAK: 'break';
 CONTINUE: 'continue';
 TRAIT: 'trait';
 IMPL: 'impl';
+EXTERN: 'extern';
 
 
 DOUBLE_COLON: '::';

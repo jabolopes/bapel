@@ -538,14 +538,19 @@ pub fn typecheck_module ['m: Region](
   let tii = 0;
   for tii < tin && (match err { none _ => true, some _ => false }) {
     let ti = mod.trait_impls.get tii;
-    let r = check_trait_impl_in_ctx (&ctx, &options, &local_types, &ti);
-    match r {
-      ok checked_ti => {
-        out_trait_impls.push checked_ti;
-        ()
-      },
-      err msg => {
-        err <- Optional::some (String::from_view (mod_reg, msg));
+    if ti.is_extern {
+      out_trait_impls.push ti;
+      ()
+    } else {
+      let r = check_trait_impl_in_ctx (&ctx, &options, &local_types, &ti);
+      match r {
+        ok checked_ti => {
+          out_trait_impls.push checked_ti;
+          ()
+        },
+        err msg => {
+          err <- Optional::some (String::from_view (mod_reg, msg));
+        }
       }
     }
     tii <- tii + 1;
@@ -565,7 +570,7 @@ pub fn typecheck_module ['m: Region](
       let opt_st = symbols.get (&k);
       match opt_st {
         some st => {
-          if st.declared && !(st.defined) {
+          if st.declared && !(st.defined) && !(st.sym_decl.is_extern) {
             let e = StringBuilder::mk mod_reg;
             let ps = st.sym_decl.pos.to_string mod_reg;
             e.append ps;

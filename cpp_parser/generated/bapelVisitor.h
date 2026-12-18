@@ -47,6 +47,16 @@ public:
 
     virtual antlrcpp::Any visitSource(bapelParser::SourceContext *context) = 0;
 
+    virtual antlrcpp::Any visitExternBlock(bapelParser::ExternBlockContext *context) = 0;
+
+    virtual antlrcpp::Any visitExternItem(bapelParser::ExternItemContext *context) = 0;
+
+    virtual antlrcpp::Any visitExternTraitImpl(bapelParser::ExternTraitImplContext *context) = 0;
+
+    virtual antlrcpp::Any visitExternInherentImpl(bapelParser::ExternInherentImplContext *context) = 0;
+
+    virtual antlrcpp::Any visitExternMethod(bapelParser::ExternMethodContext *context) = 0;
+
     virtual antlrcpp::Any visitScopeBlock(bapelParser::ScopeBlockContext *context) = 0;
 
     virtual antlrcpp::Any visitTraitDecl(bapelParser::TraitDeclContext *context) = 0;

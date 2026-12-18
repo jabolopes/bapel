@@ -229,6 +229,7 @@ fn gen_name_type(
           data = cur.alias_decl.data,
           module_id = cur.alias_decl.module_id,
           export_flag = true,
+          is_extern = cur.alias_decl.is_extern,
           pos = cur.alias_decl.pos
         };
         anonymous_types.types.insert (hash, struct {
@@ -470,6 +471,7 @@ fn record_anonymous_types_in_alias(
         data = updated.data,
         module_id = d.module_id,
         export_flag = d.export_flag,
+        is_extern = d.is_extern,
         pos = d.pos
       }
     },
@@ -622,6 +624,7 @@ pub fn record_anonymous_types_from_module(mod_in: &IrTypedModule 'm) -> IrTypedM
       trait_type = ti.trait_type,
       type_name = ti.type_name,
       methods = new_methods,
+      is_extern = ti.is_extern,
       pos = ti.pos
     });
     tii <- tii + 1;

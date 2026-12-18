@@ -26,6 +26,7 @@ pub type AstFunction ['m: Region] = struct {
 
 pub type AstTrait ['m: Region] = struct {
   export_flag: bool,
+  is_extern: bool,
   id: String 'm,
   type_params: Vec 'm (TypeParam 'm (IrType 'm)),
   methods: Vec 'm (AstSignature 'm),
@@ -38,6 +39,7 @@ pub type AstImpl ['m: Region] = struct {
   trait_type: IrType 'm,
   type_name: IrType 'm,
   methods: Vec 'm (AstFunction 'm),
+  is_extern: bool,
   pos: Pos 'm
 }
 
