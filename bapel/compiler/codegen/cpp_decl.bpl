@@ -253,52 +253,6 @@ fn print_module_using ['m: Region](p: &CppPrinter 'm, id: String 'm, is_internal
   close_module_ns p;
 }
 
-fn is_ffi_namespace_type ['m: Region](name: String 'm) -> bool {
-  name == "Global" || name == "RegionHandle" || name == "RegionPtr" || name == "RegionMutPtr"
-}
-
-fn print_ffi_forwards ['m: Region](p: &CppPrinter 'm) -> () {
-  let m = p.mode;
-  if is_mode_source (&m) { return (); }
-  let mod_ref = p.mod;
-  let mns = mod_cpp_ns (p.mod_reg, mod_ref.module_id.name);
-  let ffi_decls = mod_ref.ffi_decls;
-  let seen_inh = Set::mk ['m, String 'm] p.mod_reg;
-  let n = ffi_decls.size ();
-  let i = 0;
-  for i < n {
-    let d = ffi_decls.get i;
-    if should_emit_in_header (&m, d.export_flag) {
-      match d.data {
-        alias_decl ad => print_module_using (p, ad.id, !(d.export_flag)),
-        name_decl nd => print_module_using (p, nd.id, !(d.export_flag)),
-        term_decl td => {
-          if is_inherent_ffi_name td.id {
-            let sep = td.id.find ("::", 0);
-            let tpfx = td.id.substr (0, sep);
-            if !is_ffi_namespace_type tpfx && !(seen_inh.contains (&tpfx)) {
-              seen_inh.insert tpfx;
-              let target_mns = match p.find_decl tpfx {
-                some td_decl => if !(td_decl.module_id.empty ()) { mod_cpp_ns (p.mod_reg, td_decl.module_id) } else { mns },
-                none _ => mns
-              };
-              p.write "namespace modules::";
-              p.write target_mns;
-              p.write "::inherents {\nusing ::inherents::";
-              p.write tpfx;
-              p.write ";\n}\n";
-            }
-          } else {
-            print_module_using (p, td.id, !(d.export_flag));
-          }
-        },
-        _ => ()
-      }
-    }
-    i <- i + 1;
-  }
-}
-
 fn print_decl ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
   let m = p.mode;
   if !should_emit_in_header (&m, d.export_flag) { return (); }
@@ -749,7 +703,6 @@ fn print_module_content ['m: Region](p: &CppPrinter 'm) -> () {
   print_module_top p;
   print_impls p;
   print_imports p;
-  print_ffi_forwards p;
 
   let decls = mod_ref.decls;
   print_decls (p, &decls);

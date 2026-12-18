@@ -15,4 +15,10 @@ struct Ptr {
   static inline ::Ptr<A> mk(A&& a) { return &a; }
   static inline A& get(::Ptr<A> ptr) { return *ptr; }
 };
-}
+}  // namespace inherents
+
+namespace modules::parameterized_traits::inherents { using ::inherents::Ptr; }
+namespace modules::traits::inherents { using ::inherents::Ptr; }
+namespace modules::traits_bounds_ok::inherents { using ::inherents::Ptr; }
+namespace modules::traits_inherent_impl::inherents { using ::inherents::Ptr; }
+namespace modules::traits_temporaries::inherents { using ::inherents::Ptr; }

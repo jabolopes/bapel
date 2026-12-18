@@ -14,12 +14,6 @@
 #include "tests/testdata/in/ptr.h"
 #include "tests/testdata/in/vector.h"
 
-namespace modules::traits::inherents {
-using ::inherents::Ptr;
-}
-namespace modules::traits {
-using ::vector_get;
-}
 namespace modules::traits {
 struct IntList;
 }
