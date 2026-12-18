@@ -7,23 +7,24 @@ imports {
   bapel.region
 }
 
-pub type CppPrinter ['m: Region] = struct {
+pub type CppPrinter ['m: Region, 'o: Region] = struct {
   mod_reg: RegionHandle 'm,
-  out: StringBuilder 'm,
+  out_reg: RegionHandle 'o,
+  out: StringBuilder 'o,
   mode: PrinterMode,
   idgen: i64,
   position: Position,
   auto_type: bool,
   last_term: bool,
   var_destination: String 'm,
-  mu_self_names: Map 'm (String 'm) (String 'm),
+  mu_self_names: Map 'o (String 'm) (String 'm),
   in_variant_base: bool,
   mod: &IrTypedModule 'm,
-  decl_by_id: Map 'm (String 'm) (IrDecl 'm),
-  trait_by_id: Map 'm (String 'm) (IrDecl 'm),
-  fn_names: Set 'm (String 'm),
-  mu_name_by_hash: Map 'm (String 'm) (String 'm),
-  decl_by_hash: Map 'm (String 'm) (IrDecl 'm)
+  decl_by_id: Map 'o (String 'm) (IrDecl 'm),
+  trait_by_id: Map 'o (String 'm) (IrDecl 'm),
+  fn_names: Set 'o (String 'm),
+  mu_name_by_hash: Map 'o (String 'm) (String 'm),
+  decl_by_hash: Map 'o (String 'm) (IrDecl 'm)
 }
 
 pub fn is_type_decl ['m: Region](d: &IrDecl 'm) -> bool {
@@ -169,7 +170,7 @@ pub fn find_trait_decl_in_list ['m: Region, 's: Region](list: &Vec 'm (IrDecl 'm
   Optional::none ()
 }
 
-impl ['m: Region] CppPrinter 'm {
+impl ['m: Region, 'o: Region] CppPrinter 'm 'o {
   fn index_decls_pass1(self: &Self, list: &Vec 'm (IrDecl 'm)) -> () {
     let n = list.size ();
     let i = 0;
@@ -226,24 +227,25 @@ impl ['m: Region] CppPrinter 'm {
     ()
   }
 
-  fn mk(mod_reg: RegionHandle 'm, mode: PrinterMode, mod: &IrTypedModule 'm) -> Self {
-    let p: CppPrinter 'm = struct {
+  fn mk(mod_reg: RegionHandle 'm, out_reg: RegionHandle 'o, mode: PrinterMode, mod: &IrTypedModule 'm) -> Self {
+    let p: CppPrinter 'm 'o = struct {
       mod_reg = mod_reg,
-      out = StringBuilder::mk ['m] mod_reg,
+      out_reg = out_reg,
+      out = StringBuilder::mk ['o] out_reg,
       mode = mode,
       idgen = 0,
       position = variant { Position type_position = () },
       auto_type = false,
       last_term = false,
       var_destination = "",
-      mu_self_names = Map::mk mod_reg,
+      mu_self_names = Map::mk out_reg,
       in_variant_base = false,
       mod = mod,
-      decl_by_id = Map::mk mod_reg,
-      trait_by_id = Map::mk mod_reg,
-      fn_names = Set::mk mod_reg,
-      mu_name_by_hash = Map::mk mod_reg,
-      decl_by_hash = Map::mk mod_reg
+      decl_by_id = Map::mk out_reg,
+      trait_by_id = Map::mk out_reg,
+      fn_names = Set::mk out_reg,
+      mu_name_by_hash = Map::mk out_reg,
+      decl_by_hash = Map::mk out_reg
     };
     CppPrinter::index_decls_pass1 (&p, &(mod.decls));
     CppPrinter::index_decls_pass1 (&p, &(mod.import_decls));

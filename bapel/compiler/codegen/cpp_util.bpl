@@ -87,7 +87,7 @@ pub fn anonymous_hash_suffix ['r: Region](id: String 'r) -> String 'r {
   id.substr (20, id.size () - 20)
 }
 
-fn write_module_qualified ['m: Region](p: &CppPrinter 'm, mod_id: String 'm, is_internal: bool, cid: String 'm) -> () {
+fn write_module_qualified ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, mod_id: String 'm, is_internal: bool, cid: String 'm) -> () {
   p.write "::modules::";
   p.write (mod_cpp_ns (p.mod_reg, mod_id));
   if is_internal {

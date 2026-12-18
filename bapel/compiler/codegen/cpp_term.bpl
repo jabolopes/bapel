@@ -7,7 +7,7 @@ imports {
   bapel.region
 }
 
-fn emit_last_term_prefix ['m: Region](p: &CppPrinter 'm) -> bool {
+fn emit_last_term_prefix ['m: Region, 'o: Region](p: &CppPrinter 'm 'o) -> bool {
   let was_last = p.last_term;
   if was_last {
     let dest = p.var_destination;
@@ -22,14 +22,14 @@ fn emit_last_term_prefix ['m: Region](p: &CppPrinter 'm) -> bool {
   was_last
 }
 
-fn restore_last_term ['m: Region](p: &CppPrinter 'm, was_last: bool) -> () {
+fn restore_last_term ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, was_last: bool) -> () {
   if was_last {
     p.last_term <- true;
   }
   ()
 }
 
-fn print_types_bind ['m: Region](p: &CppPrinter 'm, types: &Vec 'm (IrType 'm)) -> () {
+fn print_types_bind ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, types: &Vec 'm (IrType 'm)) -> () {
   let old_pos = p.position;
   p.position <- variant { Position bind_position = () };
   let n = types.size ();
@@ -61,7 +61,7 @@ fn callee_expects_single_param ['m: Region](id: &IrTerm 'm) -> bool {
   }
 }
 
-fn print_arg_terms_for_callee ['m: Region](p: &CppPrinter 'm, id: &IrTerm 'm, arg: &IrTerm 'm) -> () {
+fn print_arg_terms_for_callee ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, id: &IrTerm 'm, arg: &IrTerm 'm) -> () {
   match arg.data {
     tuple_t elems => {
       if callee_expects_single_param id {
@@ -127,7 +127,7 @@ fn filter_non_region_type_args ['m: Region](mod_reg: RegionHandle 'm, fun_term: 
   out
 }
 
-fn print_app_type_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
+fn print_app_type_term ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, term: &IrTerm 'm) -> () {
   let app_res = term.app_types p.mod_reg;
   let arg = app_res.0;
   let types = app_res.1;
@@ -151,7 +151,7 @@ fn print_app_type_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
   }
 }
 
-fn print_app_term_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
+fn print_app_term_term ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, term: &IrTerm 'm) -> () {
   let app_res = term.app_args p.mod_reg;
   let id = app_res.0;
   let types = filter_non_region_type_args (p.mod_reg, &id, &(app_res.1));
@@ -324,7 +324,7 @@ fn print_app_term_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
   p.write ")";
 }
 
-fn print_let_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
+fn print_let_term ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, term: &IrTerm 'm) -> () {
   match term.data {
     let_t c => {
       let val_term: &IrTerm 'm = c.value.as_raw ();
@@ -406,7 +406,7 @@ fn is_pure_lvalue_path ['m: Region](term: &IrTerm 'm) -> bool {
   }
 }
 
-fn print_match_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
+fn print_match_term ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, term: &IrTerm 'm) -> () {
   match term.data {
     match_t c => {
       let by_ref = is_pure_lvalue_path ['m] (c.term.as_raw ());
@@ -532,7 +532,8 @@ fn find_tag_index ['m: Region](tags: &Vec 'm (NamedType 'm (IrType 'm)), label: 
   found
 }
 
-fn print_projection_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
+scope ['m: Region, 'o: Region] {
+fn print_projection_term(p: &CppPrinter 'm 'o, term: &IrTerm 'm) -> () {
   match term.data {
     projection c => {
       let obj_type = match c.reduced_type {
@@ -598,7 +599,7 @@ fn print_projection_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> ()
   }
 }
 
-fn print_lambda_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
+fn print_lambda_term(p: &CppPrinter 'm 'o, term: &IrTerm 'm) -> () {
   let fn_res = term.to_function p.mod_reg;
   let tvars = fn_res.0;
   let args = fn_res.1;
@@ -655,8 +656,8 @@ fn print_lambda_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
   p.last_term <- old_last;
 }
 
-fn resolve_injection_tag_type ['m: Region](
-  p: &CppPrinter 'm,
+fn resolve_injection_tag_type(
+  p: &CppPrinter 'm 'o,
   variant_type: &IrType 'm,
   tag_index: Optional i64
 ) -> Optional (IrType 'm) {
@@ -709,7 +710,7 @@ fn resolve_injection_tag_type ['m: Region](
   Optional::none ()
 }
 
-fn print_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
+fn print_term(p: &CppPrinter 'm 'o, term: &IrTerm 'm) -> () {
   match term.data {
     app_type _ => {
       let was_last = emit_last_term_prefix p;
@@ -941,4 +942,5 @@ fn print_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
     }
   }
   ()
+}
 }

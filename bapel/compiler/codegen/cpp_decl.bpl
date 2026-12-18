@@ -7,7 +7,8 @@ imports {
   bapel.region
 }
 
-fn open_namespace ['m: Region, 's: Region](p: &CppPrinter 'm, id_sv: String 's) -> (bool, String 's) {
+scope ['m: Region, 'o: Region] {
+fn open_namespace ['s: Region](p: &CppPrinter 'm 'o, id_sv: String 's) -> (bool, String 's) {
   let pos = rfind_colon_colon id_sv;
   if pos < 0 {
     return (false, id_sv);
@@ -20,11 +21,13 @@ fn open_namespace ['m: Region, 's: Region](p: &CppPrinter 'm, id_sv: String 's) 
   (true, base_id)
 }
 
-fn close_namespace ['m: Region](p: &CppPrinter 'm, opened: bool) -> () {
+fn close_namespace(p: &CppPrinter 'm 'o, opened: bool) -> () {
   if opened {
     p.write " }";
   }
   ()
+}
+
 }
 
 fn is_mode_public(mode: &PrinterMode) -> bool {
@@ -52,7 +55,8 @@ fn should_emit_in_header(m: &PrinterMode, export_flag: bool) -> bool {
   (is_mode_public m && export_flag) || (is_mode_private m && !export_flag)
 }
 
-fn print_typename_template_header ['m: Region](p: &CppPrinter 'm, tvars: &Vec 'm (String 'm)) -> () {
+scope ['m: Region, 'o: Region] {
+fn print_typename_template_header(p: &CppPrinter 'm 'o, tvars: &Vec 'm (String 'm)) -> () {
   let n = tvars.size ();
   if n > 0 {
     p.write "template <";
@@ -67,6 +71,8 @@ fn print_typename_template_header ['m: Region](p: &CppPrinter 'm, tvars: &Vec 'm
     p.write "> ";
   }
   ()
+}
+
 }
 
 fn non_region_lambda_vars ['m: Region](reg: RegionHandle 'm, typ: &IrType 'm) -> Vec 'm (String 'm) {
@@ -88,7 +94,8 @@ fn non_region_lambda_vars ['m: Region](reg: RegionHandle 'm, typ: &IrType 'm) ->
   out
 }
 
-fn print_alias_decl ['m: Region, 's: Region](p: &CppPrinter 'm, id: String 's, typ: &IrType 'm, tvars: &Vec 'm (String 'm), is_internal: bool) -> () {
+scope ['m: Region, 'o: Region] {
+fn print_alias_decl ['s: Region](p: &CppPrinter 'm 'o, id: String 's, typ: &IrType 'm, tvars: &Vec 'm (String 'm), is_internal: bool) -> () {
   match typ.data {
     lambda_t _ => {
       let lvars = non_region_lambda_vars (p.mod_reg, typ);
@@ -202,7 +209,7 @@ fn print_alias_decl ['m: Region, 's: Region](p: &CppPrinter 'm, id: String 's, t
   }
 }
 
-fn print_trait_decl ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
+fn print_trait_decl(p: &CppPrinter 'm 'o, d: &IrDecl 'm) -> () {
   match d.data {
     trait_decl td => {
       let mod_ref = p.mod;
@@ -228,7 +235,7 @@ fn print_trait_decl ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
   }
 }
 
-fn open_module_ns ['m: Region](p: &CppPrinter 'm, is_internal: bool) -> () {
+fn open_module_ns(p: &CppPrinter 'm 'o, is_internal: bool) -> () {
   let mod_ref = p.mod;
   let mns = mod_cpp_ns (p.mod_reg, mod_ref.module_id.name);
   p.write "namespace modules::";
@@ -239,11 +246,11 @@ fn open_module_ns ['m: Region](p: &CppPrinter 'm, is_internal: bool) -> () {
   p.write " {\n";
 }
 
-fn close_module_ns ['m: Region](p: &CppPrinter 'm) -> () {
+fn close_module_ns(p: &CppPrinter 'm 'o) -> () {
   p.write "}\n";
 }
 
-fn print_module_using ['m: Region](p: &CppPrinter 'm, id: String 'm, is_internal: bool) -> () {
+fn print_module_using(p: &CppPrinter 'm 'o, id: String 'm, is_internal: bool) -> () {
   open_module_ns (p, is_internal);
   let ns_res = open_namespace (p, id);
   p.write "using ::";
@@ -253,7 +260,7 @@ fn print_module_using ['m: Region](p: &CppPrinter 'm, id: String 'm, is_internal
   close_module_ns p;
 }
 
-fn print_decl ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
+fn print_decl(p: &CppPrinter 'm 'o, d: &IrDecl 'm) -> () {
   if d.is_extern { return (); }
   let m = p.mode;
   if !should_emit_in_header (&m, d.export_flag) { return (); }
@@ -329,7 +336,7 @@ fn print_decl ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
   ()
 }
 
-fn print_type_def ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
+fn print_type_def(p: &CppPrinter 'm 'o, d: &IrDecl 'm) -> () {
   if d.is_extern { return (); }
   let m = p.mode;
   if !should_emit_in_header (&m, d.export_flag) { return (); }
@@ -364,7 +371,7 @@ fn print_type_def ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
   }
 }
 
-fn print_function_signature ['m: Region](p: &CppPrinter 'm, f: &IrFunction 'm) -> () {
+fn print_function_signature(p: &CppPrinter 'm 'o, f: &IrFunction 'm) -> () {
   let is_main = f.id == "main";
   if !is_main { open_module_ns (p, !(f.export_flag)); }
   let ns_res = open_namespace (p, f.id);
@@ -394,6 +401,8 @@ fn print_function_signature ['m: Region](p: &CppPrinter 'm, f: &IrFunction 'm) -
   if !is_main { close_module_ns p; }
 }
 
+}
+
 fn is_unit_type ['m: Region](t: &IrType 'm) -> bool {
   match t.data {
     tuple_t elems => elems.size () == 0,
@@ -401,7 +410,7 @@ fn is_unit_type ['m: Region](t: &IrType 'm) -> bool {
   }
 }
 
-fn print_function_body ['m: Region](p: &CppPrinter 'm, body: &IrTerm 'm, ret_type: &IrType 'm) -> () {
+fn print_function_body ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, body: &IrTerm 'm, ret_type: &IrType 'm) -> () {
   let hoisted = hoist_function_body (p.mod_reg, body);
   let old_last = p.last_term;
   p.last_term <- true;
@@ -443,7 +452,7 @@ fn print_function_body ['m: Region](p: &CppPrinter 'm, body: &IrTerm 'm, ret_typ
   ()
 }
 
-fn print_function_full ['m: Region](p: &CppPrinter 'm, f: &IrFunction 'm) -> () {
+fn print_function_full ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, f: &IrFunction 'm) -> () {
   let is_main = f.id == "main";
   if !is_main { open_module_ns (p, !(f.export_flag)); }
   let ns_res = open_namespace (p, f.id);
@@ -490,7 +499,7 @@ fn non_region_type_vars ['m: Region](reg: RegionHandle 'm, tps_raw: &Vec 'm (Typ
   tvars
 }
 
-fn impl_is_exported ['m: Region](p: &CppPrinter 'm, ti: &IrTraitImpl 'm) -> bool {
+fn impl_is_exported ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, ti: &IrTraitImpl 'm) -> bool {
   let base_name = ti.type_name.base_name ();
   if base_name != "" {
     match p.find_decl base_name {
@@ -550,7 +559,8 @@ fn group_inherent_impls ['m: Region](reg: RegionHandle 'm, tis: &Vec 'm (IrTrait
   out
 }
 
-fn print_impl_method_decls ['m: Region](p: &CppPrinter 'm, methods: &Vec 'm (IrFunction 'm)) -> () {
+scope ['m: Region, 'o: Region] {
+fn print_impl_method_decls(p: &CppPrinter 'm 'o, methods: &Vec 'm (IrFunction 'm)) -> () {
   let mn = methods.size ();
   let mi = 0;
   for mi < mn {
@@ -582,7 +592,7 @@ fn print_impl_method_decls ['m: Region](p: &CppPrinter 'm, methods: &Vec 'm (IrF
   ()
 }
 
-fn print_impl_struct_decl ['m: Region](p: &CppPrinter 'm, ti: &IrTraitImpl 'm) -> () {
+fn print_impl_struct_decl(p: &CppPrinter 'm 'o, ti: &IrTraitImpl 'm) -> () {
   if ti.is_extern { return (); }
   let exported = impl_is_exported (p, ti);
   let m = p.mode;
@@ -649,7 +659,7 @@ fn print_impl_struct_decl ['m: Region](p: &CppPrinter 'm, ti: &IrTraitImpl 'm) -
   ()
 }
 
-fn print_impl_method_defs ['m: Region](p: &CppPrinter 'm, ti: &IrTraitImpl 'm, want_generic: bool) -> () {
+fn print_impl_method_defs(p: &CppPrinter 'm 'o, ti: &IrTraitImpl 'm, want_generic: bool) -> () {
   if ti.is_extern { return (); }
   let exported = impl_is_exported (p, ti);
   let mode = p.mode;
@@ -776,7 +786,7 @@ fn print_impl_method_defs ['m: Region](p: &CppPrinter 'm, ti: &IrTraitImpl 'm, w
   ()
 }
 
-fn print_module_top ['m: Region](p: &CppPrinter 'm) -> () {
+fn print_module_top(p: &CppPrinter 'm 'o) -> () {
   let mod_ref = p.mod;
   match p.mode {
     mode_public_header _ => {
@@ -800,7 +810,7 @@ fn print_module_top ['m: Region](p: &CppPrinter 'm) -> () {
   ()
 }
 
-fn print_imports ['m: Region](p: &CppPrinter 'm) -> () {
+fn print_imports(p: &CppPrinter 'm 'o) -> () {
   let m = p.mode;
   if is_mode_public (&m) || is_mode_source (&m) {
     let mod_ref = p.mod;
@@ -821,7 +831,7 @@ fn print_imports ['m: Region](p: &CppPrinter 'm) -> () {
   ()
 }
 
-fn print_impls ['m: Region](p: &CppPrinter 'm) -> () {
+fn print_impls(p: &CppPrinter 'm 'o) -> () {
   let m = p.mode;
   if !is_mode_public (&m) { return (); }
   let mod_ref = p.mod;
@@ -842,7 +852,7 @@ fn print_impls ['m: Region](p: &CppPrinter 'm) -> () {
   p.write "\n";
 }
 
-fn print_decls ['m: Region](p: &CppPrinter 'm, decls: &Vec 'm (IrDecl 'm)) -> () {
+fn print_decls(p: &CppPrinter 'm 'o, decls: &Vec 'm (IrDecl 'm)) -> () {
   let n = decls.size ();
   let i = 0;
   for i < n {
@@ -869,6 +879,8 @@ fn print_decls ['m: Region](p: &CppPrinter 'm, decls: &Vec 'm (IrDecl 'm)) -> ()
   ()
 }
 
+}
+
 fn has_non_region_type_params ['m: Region](tps: &Vec 'm (TypeParam 'm (IrType 'm))) -> bool {
   let n = tps.size ();
   let i = 0;
@@ -882,7 +894,7 @@ fn has_non_region_type_params ['m: Region](tps: &Vec 'm (TypeParam 'm (IrType 'm
   false
 }
 
-fn print_module_content ['m: Region](p: &CppPrinter 'm) -> () {
+fn print_module_content ['m: Region, 'o: Region](p: &CppPrinter 'm 'o) -> () {
   let mod_ref = p.mod;
   print_module_top p;
   print_imports p;
@@ -949,9 +961,13 @@ fn print_module_content ['m: Region](p: &CppPrinter 'm) -> () {
   ()
 }
 
-pub fn print_module_to_string ['m: Region](mod_reg: RegionHandle 'm, mod_in: &IrTypedModule 'm, mode: PrinterMode) -> String 'm {
-  let p = CppPrinter::mk (mod_reg, mode, mod_in);
+pub fn print_module_to_string_in ['m: Region, 'o: Region](mod_reg: RegionHandle 'm, out_reg: RegionHandle 'o, mod_in: &IrTypedModule 'm, mode: PrinterMode) -> String 'o {
+  let p = CppPrinter::mk (mod_reg, out_reg, mode, mod_in);
   print_module_content (&p);
   let sb = p.out;
   sb.freeze ()
+}
+
+pub fn print_module_to_string ['m: Region](mod_reg: RegionHandle 'm, mod_in: &IrTypedModule 'm, mode: PrinterMode) -> String 'm {
+  print_module_to_string_in (mod_reg, mod_reg, mod_in, mode)
 }

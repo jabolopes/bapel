@@ -23,8 +23,10 @@ fn print_module_to_file ['m: Region, 'p: Region](
   mode: PrinterMode,
   filename: String 'p
 ) -> bool {
-  let content = print_module_to_string (mod_reg, mod, mode);
-  write_file (filename, content)
+  region codegen_file_reg : Global {
+    let content = print_module_to_string_in (mod_reg, codegen_file_reg, mod, mode);
+    write_file (filename, content)
+  }
 }
 
 fn compile_typed_module ['s: Region, 'p: Region](

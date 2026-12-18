@@ -108,7 +108,8 @@ fn match_type ['m: Region](
   }
 }
 
-fn write_decl_name ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
+scope ['m: Region, 'o: Region] {
+fn write_decl_name(p: &CppPrinter 'm 'o, d: &IrDecl 'm) -> () {
   let did = IrDecl::id (d, p.mod_reg);
   if is_anonymous_type_id did {
     p.write "::";
@@ -124,8 +125,8 @@ fn write_decl_name ['m: Region](p: &CppPrinter 'm, d: &IrDecl 'm) -> () {
   }
 }
 
-fn try_print_generic_struct_in_list ['m: Region](
-  p: &CppPrinter 'm,
+fn try_print_generic_struct_in_list(
+  p: &CppPrinter 'm 'o,
   list: &Vec 'm (IrDecl 'm),
   typ: &IrType 'm
 ) -> bool {
@@ -196,8 +197,8 @@ fn try_print_generic_struct_in_list ['m: Region](
   matched
 }
 
-fn filter_non_region_type_app_args ['m: Region, 's: Region](
-  p: &CppPrinter 'm,
+fn filter_non_region_type_app_args ['s: Region](
+  p: &CppPrinter 'm 'o,
   fun_bn: String 's,
   args: &Vec 'm (IrType 'm)
 ) -> Vec 'm (IrType 'm) {
@@ -259,7 +260,7 @@ fn filter_non_region_type_app_args ['m: Region, 's: Region](
   out
 }
 
-fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
+fn print_type(p: &CppPrinter 'm 'o, typ: &IrType 'm) -> () {
   if p.auto_type {
     p.write "auto";
     return ();
@@ -511,7 +512,7 @@ fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
   ()
 }
 
-fn sfinae_constraint ['m: Region](p: &CppPrinter 'm, vk_var: String 'm, bound: &IrType 'm) -> String 'm {
+fn sfinae_constraint(p: &CppPrinter 'm 'o, vk_var: String 'm, bound: &IrType 'm) -> String 'm {
   let trait_name = bound.base_name ();
   let args = bound.app_args p.mod_reg;
   let tmod = match p.find_trait_decl trait_name {
@@ -529,7 +530,7 @@ fn sfinae_constraint ['m: Region](p: &CppPrinter 'm, vk_var: String 'm, bound: &
   let ai = 0;
   for ai < an {
     out.append ", ";
-    let temp = CppPrinter::mk (p.mod_reg, p.mode, p.mod);
+    let temp = CppPrinter::mk (p.mod_reg, p.out_reg, p.mode, p.mod);
     let a = args.get ai;
     print_type (&temp, &a);
     let sb = temp.out;
@@ -541,8 +542,8 @@ fn sfinae_constraint ['m: Region](p: &CppPrinter 'm, vk_var: String 'm, bound: &
   out.freeze ()
 }
 
-fn print_template_params ['m: Region](
-  p: &CppPrinter 'm,
+fn print_template_params(
+  p: &CppPrinter 'm 'o,
   tvars: &Vec 'm (TypeParam 'm (IrType 'm)),
   is_definition: bool
 ) -> () {
@@ -601,4 +602,5 @@ fn print_template_params ['m: Region](
     }
   }
   p.write "> ";
+}
 }
