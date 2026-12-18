@@ -247,7 +247,11 @@ class StringBuilder {
   bool append(std::string_view sv) {
     if (sv.empty()) return true;
     int64_t needed = buf_.size() + static_cast<int64_t>(sv.size());
-    if (!buf_.reserve(needed)) return false;
+    if (needed > buf_.capacity()) {
+      int64_t new_cap = buf_.capacity() == 0 ? 64 : buf_.capacity() * 2;
+      while (new_cap < needed) new_cap *= 2;
+      if (!buf_.reserve(new_cap)) return false;
+    }
     for (char ch : sv) {
       if (!buf_.push(ch)) return false;
     }
