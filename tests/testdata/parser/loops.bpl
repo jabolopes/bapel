@@ -8,7 +8,7 @@ imports {
 in "tests/testdata/in/loops.in" in lines 8-15 fn testLoop() -> () {
   let i: i64 = 0
   for < (i, 10) {
-  core::print [i8] 1
+  print [i8] 1
   i <- + (i, 1)
 }
   ()
@@ -58,7 +58,7 @@ in "tests/testdata/in/loops.in" in lines 30-39 fn testTailForLoop(n: i64) -> () 
 }, {
   ()
 })
-  core::print [i8] 1
+  print [i8] 1
 }
 }
 

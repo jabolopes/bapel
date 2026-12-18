@@ -42,18 +42,18 @@ inline std::ostream& operator<<(std::ostream& os, const RegionString& s) {
 
 }  // namespace bapel
 
+namespace modules::bapel_core {
+
 // @bpl: pub type String ['r: Region] = struct { data: 'r.Ptr i8, len: i64 }
 using String = bapel::RegionString;
 
-namespace core {
-
-// @bpl: pub core::abort: forall ['a] () -> 'a
+// @bpl: pub abort: forall ['a] () -> 'a
 template <typename T>
 [[noreturn]] inline T abort() {
   std::abort();
 }
 
-// @bpl: pub core::parse_i64_raw: forall ['r: Region] String 'r -> (bool, i64)
+// @bpl: pub parse_i64_raw: forall ['r: Region] String 'r -> (bool, i64)
 inline std::tuple<bool, int64_t> parse_i64_raw(std::string_view s) {
   if (s.empty()) {
     return {false, 0};
@@ -71,22 +71,22 @@ inline std::tuple<bool, int64_t> parse_i64_raw(std::string_view s) {
   return {true, val};
 }
 
-// @bpl: pub core::i8_to_i32: i8 -> i32
+// @bpl: pub i8_to_i32: i8 -> i32
 inline int32_t i8_to_i32(char c) { return c; }
 
-// @bpl: pub core::i16_to_i32: i16 -> i32
+// @bpl: pub i16_to_i32: i16 -> i32
 inline int32_t i16_to_i32(int16_t c) { return c; }
 
-// @bpl: pub core::i8_to_i64: i8 -> i64
+// @bpl: pub i8_to_i64: i8 -> i64
 inline int64_t i8_to_i64(char c) { return c; }
 
-// @bpl: pub core::i16_to_i64: i16 -> i64
+// @bpl: pub i16_to_i64: i16 -> i64
 inline int64_t i16_to_i64(int16_t c) { return c; }
 
-// @bpl: pub core::i32_to_i64: i32 -> i64
+// @bpl: pub i32_to_i64: i32 -> i64
 inline int64_t i32_to_i64(int32_t c) { return c; }
 
-// @bpl: pub core::i64_to_i32: i64 -> i32
+// @bpl: pub i64_to_i32: i64 -> i32
 inline int32_t i64_to_i32(int64_t c) { return c; }
 
 template <typename T1, typename T2>
@@ -99,18 +99,31 @@ std::ostream& operator<<(std::ostream& os, std::tuple<T1, T2> const& v) {
             << std::endl;
 }
 
-// @bpl: pub core::print: forall ['a] 'a -> ()
+// @bpl: pub print: forall ['a] 'a -> ()
 template <typename T>
 std::monostate print(const T& value) {
   std::cout << value << std::endl;
   return std::monostate();
 }
 
-// @bpl: pub core::eprint: forall ['a] 'a -> ()
+// @bpl: pub eprint: forall ['a] 'a -> ()
 template <typename T>
 std::monostate eprint(const T& value) {
   std::cerr << value << std::endl;
   return std::monostate();
 }
 
-}  // namespace core
+}  // namespace modules::bapel_core
+
+// Temporary 1-cycle bootstrap bridge for print_ffi_decls (removed at end of Phase 0).
+using ::modules::bapel_core::String;
+using ::modules::bapel_core::abort;
+using ::modules::bapel_core::parse_i64_raw;
+using ::modules::bapel_core::i8_to_i32;
+using ::modules::bapel_core::i16_to_i32;
+using ::modules::bapel_core::i8_to_i64;
+using ::modules::bapel_core::i16_to_i64;
+using ::modules::bapel_core::i32_to_i64;
+using ::modules::bapel_core::i64_to_i32;
+using ::modules::bapel_core::print;
+using ::modules::bapel_core::eprint;

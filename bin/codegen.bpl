@@ -85,7 +85,7 @@ fn print_query_result ['s: Region](q: &CompSourceFileQuery 's) -> () {
       let sb = StringBuilder::mk tmp;
       sb.append "import ";
       sb.append imp.name;
-      core::print [String tmp] (sb.freeze ());
+      print [String tmp] (sb.freeze ());
       imi <- imi + 1;
     }
     let in_n = q.file_impls.size ();
@@ -95,7 +95,7 @@ fn print_query_result ['s: Region](q: &CompSourceFileQuery 's) -> () {
       let sb = StringBuilder::mk tmp;
       sb.append "impl ";
       sb.append im.value;
-      core::print [String tmp] (sb.freeze ());
+      print [String tmp] (sb.freeze ());
       ii <- ii + 1;
     }
     let fn_n = q.file_flags.size ();
@@ -105,14 +105,14 @@ fn print_query_result ['s: Region](q: &CompSourceFileQuery 's) -> () {
       let sb = StringBuilder::mk tmp;
       sb.append "flag ";
       sb.append fl.value;
-      core::print [String tmp] (sb.freeze ());
+      print [String tmp] (sb.freeze ());
       fi <- fi + 1;
     }
     let dn = q.decls.size ();
     let di = 0;
     for di < dn {
       let d = q.decls.get di;
-      core::print [String tmp] (d.to_bpl_string (tmp, false));
+      print [String tmp] (d.to_bpl_string (tmp, false));
       di <- di + 1;
     }
     ()

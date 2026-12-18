@@ -12,7 +12,7 @@ pub type Optional ['a] = variant {
 }
 
 pub fn parse_i64 ['r: Region](s: String 'r) -> Optional i64 {
-  let r = core::parse_i64_raw s;
+  let r = parse_i64_raw s;
   if r.0 { Optional::some r.1 } else { Optional::none () }
 }
 

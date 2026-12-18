@@ -57,7 +57,7 @@ fn execInDir ['r: Region, 'c: Region, 'a: Region, 'd: Region](
   }
   let res = exec (reg, cmd, args);
   if !set_current_path origPath {
-    core::print [String Static] "Warning: failed to restore CWD";
+    print [String Static] "Warning: failed to restore CWD";
     ()
   }
   res
@@ -139,7 +139,7 @@ fn buildImpls ['r: Region, 'a: Region](
     if ext != ".bpl" {
       let dst = join (reg, "out", fullImplPath);
       if !copyFile (fullImplPath, dst) {
-        core::print [String 'r] (concat2 (reg, "Failed to copy impl: ", fullImplPath));
+        print [String 'r] (concat2 (reg, "Failed to copy impl: ", fullImplPath));
         return 1;
       }
       if ext == ".cc" || ext == ".cpp" {
@@ -194,7 +194,7 @@ fn buildModule ['r: Region, 's: Region](
   let baseFn = session.finder.base_source_filename (session.reg, &mid);
   let baseFile = String::from_view (reg, baseFn.value);
   if !exists baseFile {
-    core::print [String 'r] (concat2 (reg, "File not found: ", baseFile));
+    print [String 'r] (concat2 (reg, "File not found: ", baseFile));
     return 1;
   }
   let baseFileDir = parent_path (reg, baseFile);
@@ -213,7 +213,7 @@ fn buildModule ['r: Region, 's: Region](
       sb.append ":\n";
       sb.append e;
       sb.append "\n";
-      core::eprint [String 'r] (sb.freeze ());
+      eprint [String 'r] (sb.freeze ());
       return 1;
     }
   };
@@ -246,12 +246,12 @@ fn buildModule ['r: Region, 's: Region](
   let outHeader = concat2 (reg, outPath, ".h");
   let outDir = parent_path (reg, outHeader);
   if !create_directories outDir {
-    core::print [String 'r] (concat2 (reg, "Failed to create directory: ", outDir));
+    print [String 'r] (concat2 (reg, "Failed to create directory: ", outDir));
     return 1;
   }
   let ccRes = compile_typed_module (session.reg, &typed, outPath);
   if ccRes != 0 {
-    core::print [String 'r] (concat2 (reg, "Failed to compile: ", baseFile));
+    print [String 'r] (concat2 (reg, "Failed to compile: ", baseFile));
     return ccRes;
   }
 
@@ -360,7 +360,7 @@ fn ensureWorkspaceSetup() -> bool {
 
 fn build ['r: Region](reg: RegionHandle 'r, moduleID: String 'r) -> i64 {
   if !ensureWorkspaceSetup () {
-    core::print [String Static] "Failed to setup workspace";
+    print [String Static] "Failed to setup workspace";
     return 1;
   }
 
@@ -375,7 +375,7 @@ fn build ['r: Region](reg: RegionHandle 'r, moduleID: String 'r) -> i64 {
   }
 
   if !writeBuildFile (reg, &targets) {
-    core::print [String Static] "Failed to write BUILD file";
+    print [String Static] "Failed to write BUILD file";
     return 1;
   }
 
@@ -392,8 +392,8 @@ fn build ['r: Region](reg: RegionHandle 'r, moduleID: String 'r) -> i64 {
 
   let bazelRes = execInDir (reg, "bazel", &bazelArgs, "out");
   if bazelRes.0 != 0 {
-    core::print [String Static] "Bazel build failed";
-    core::print [String 'r] bazelRes.1;
+    print [String Static] "Bazel build failed";
+    print [String 'r] bazelRes.1;
     return bazelRes.0;
   }
 
@@ -401,7 +401,7 @@ fn build ['r: Region](reg: RegionHandle 'r, moduleID: String 'r) -> i64 {
   let outputPath = join (reg, "out", moduleID);
 
   if !copyFile (bazelBinPath, outputPath) {
-    core::print [String Static] "Failed to copy built binary";
+    print [String Static] "Failed to copy built binary";
     return 1;
   }
 
@@ -426,7 +426,7 @@ pub fn main(argc: Argc, argv: Argv) -> i32 {
     let count = args.size ();
 
     if count < 2 {
-      core::print [String Static] "expected subcommand, e.g., 'parse', 'cc', 'build', 'query'";
+      print [String Static] "expected subcommand, e.g., 'parse', 'cc', 'build', 'query'";
       return 1;
     }
 
@@ -437,25 +437,25 @@ pub fn main(argc: Argc, argv: Argv) -> i32 {
       let rc: i32 = region session_reg : Global {
         let session = mk_session_querier session_reg;
         let res = typechecker_run (&session, &subArgs);
-        core::print [String session_reg] res.1;
-        core::i64_to_i32 res.0
+        print [String session_reg] res.1;
+        i64_to_i32 res.0
       };
       return rc;
     }
 
     if command == "build" {
       if count < 3 {
-        core::print [String Static] "usage: bpl build <module>";
+        print [String Static] "usage: bpl build <module>";
         return 1;
       }
       let buildTarget = args.get 2;
       let err = build (main_reg, buildTarget);
-      return core::i64_to_i32 err;
+      return i64_to_i32 err;
     }
 
     if command == "query" {
       if count < 3 {
-        core::print [String Static] "usage: bpl query <input>";
+        print [String Static] "usage: bpl query <input>";
         return 1;
       }
       let input = args.get 2;
@@ -464,14 +464,14 @@ pub fn main(argc: Argc, argv: Argv) -> i32 {
         if is_file {
           match comp_query_source_file (qreg, input) {
             ok res => { print_query_result (&res); 0 },
-            err e => { core::eprint [String qreg] e; 1 }
+            err e => { eprint [String qreg] e; 1 }
           }
         } else {
           let session = mk_session_querier qreg;
           let mid: ModuleID qreg = struct { name = String::from_view (qreg, input), pos = Pos::empty () };
           match session.query_module (&mid) {
             ok res => { print_query_result (&res); 0 },
-            err e => { core::eprint [String qreg] e; 1 }
+            err e => { eprint [String qreg] e; 1 }
           }
         }
       };
@@ -481,11 +481,11 @@ pub fn main(argc: Argc, argv: Argv) -> i32 {
     if command == "parse" {
       let subArgs = getSubArgs (main_reg, &args, 2);
       let res = bapel_parser::run (main_reg, &subArgs);
-      core::print [String main_reg] res.1;
-      return core::i64_to_i32 res.0;
+      print [String main_reg] res.1;
+      return i64_to_i32 res.0;
     }
 
-    core::print [String main_reg] (concat2 (main_reg, "unknown command: ", command));
+    print [String main_reg] (concat2 (main_reg, "unknown command: ", command));
     1
   }
 }

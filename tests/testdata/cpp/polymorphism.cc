@@ -4,7 +4,7 @@
 
 namespace modules::polymorphism::internal {
 std::monostate callPolymorphic() {
-  return ::modules::bapel_core::core::print<int8_t>(static_cast<int8_t>(1));
+  return ::modules::bapel_core::print<int8_t>(static_cast<int8_t>(1));
 }
 
 }  // namespace modules::polymorphism::internal

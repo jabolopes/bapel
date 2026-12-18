@@ -9,13 +9,13 @@ importDecls {
   /* bapel.region:446 */ pub type GlobalMutPtr :: ∗ -> ∗
   /* bapel.region:442 */ pub type GlobalPtr :: ∗ -> ∗
   /* bapel.region:731 */ pub type Map :: Region -> ∗ -> ∗ -> ∗
-  /* bapel.core:5 */ pub type Ptr :: ∗ -> ∗
+  /* bapel.core:7 */ pub type Ptr :: ∗ -> ∗
   /* bapel.region:769 */ pub type Set :: Region -> ∗ -> ∗
   /* bapel.region:703 */ pub type StringBuilder :: Region -> ∗
   /* bapel.region:656 */ pub type Vec :: Region -> ∗ -> ∗
   /* bapel.region:633 */ pub type MutSlice :: Region -> ∗ -> ∗ = fun (r) (fun (a) (struct{data: RegionMutPtr 'r 'a, len: i64}))
   /* bapel.region:616 */ pub type Slice :: Region -> ∗ -> ∗ = fun (r) (fun (a) (struct{data: RegionPtr 'r 'a, len: i64}))
-  /* bapel.core:45 */ pub type String :: Region -> ∗ = fun (r) (struct{data: RegionPtr 'r i8, len: i64})
+  /* bapel.core:47 */ pub type String :: Region -> ∗ = fun (r) (struct{data: RegionPtr 'r i8, len: i64})
   /* bapel.core:63-81 */ pub type ErrorCode = variant{ok (), cancelled (), unknown (), invalid_argument (), deadline_exceeded (), not_found (), already_exists (), permission_denied (), resource_exhausted (), failed_precondition (), aborted (), out_of_range (), unimplemented (), internal (), unavailable (), data_loss (), unauthenticated ()}
   /* bapel.core:19-22 */ pub type Result :: ∗ -> ∗ -> ∗ = fun (t) (fun (e) (variant{ok 't, err 'e}))
   /* bapel.core:9-12 */ pub type Optional :: ∗ -> ∗ = fun (a) (variant{none (), some 'a})
@@ -43,9 +43,9 @@ importDecls {
   /* bapel.region:638 */ pub MutSlice::get: forall ['r, 'a] (MutSlice 'r 'a, i64) -> 'a
   /* bapel.region:639 */ pub MutSlice::set: forall ['r, 'a] (MutSlice 'r 'a, i64, 'a) -> ()
   /* bapel.region:637 */ pub MutSlice::size: forall ['r, 'a] MutSlice 'r 'a -> i64
-  /* bapel.core:10 */ pub Ptr::get: forall ['a] Ptr 'a -> 'a
-  /* bapel.core:9 */ pub Ptr::mk: forall ['a] 'a -> Ptr 'a
-  /* bapel.core:11 */ pub Ptr::set: forall ['a] (Ptr 'a, 'a) -> ()
+  /* bapel.core:12 */ pub Ptr::get: forall ['a] Ptr 'a -> 'a
+  /* bapel.core:11 */ pub Ptr::mk: forall ['a] 'a -> Ptr 'a
+  /* bapel.core:13 */ pub Ptr::set: forall ['a] (Ptr 'a, 'a) -> ()
   /* bapel.region:543 */ pub RegionHandle::alloc: forall ['r, 'a] (RegionHandle 'r, 'a) -> RegionMutPtr 'r 'a
   /* bapel.region:546 */ pub RegionHandle::copy_string: forall ['r, 's] (RegionHandle 'r, String 's) -> String 'r
   /* bapel.region:545 */ pub RegionHandle::defer: forall ['r] (RegionHandle 'r, () -> ()) -> bool
@@ -93,17 +93,17 @@ importDecls {
   /* bapel.region:667 */ pub Vec::set: forall ['r, 'a] (Ptr (Vec 'r 'a), i64, 'a) -> ()
   /* bapel.region:664 */ pub Vec::size: forall ['r, 'a] Ptr (Vec 'r 'a) -> i64
   /* bapel.region:668 */ pub Vec::sort: forall ['r, 'a] Ptr (Vec 'r 'a) -> ()
-  /* bapel.core:50 */ pub core::abort: forall ['a] () -> 'a
-  /* bapel.core:109 */ pub core::eprint: forall ['a] 'a -> ()
-  /* bapel.core:77 */ pub core::i16_to_i32: i16 -> i32
-  /* bapel.core:83 */ pub core::i16_to_i64: i16 -> i64
-  /* bapel.core:86 */ pub core::i32_to_i64: i32 -> i64
-  /* bapel.core:89 */ pub core::i64_to_i32: i64 -> i32
-  /* bapel.core:74 */ pub core::i8_to_i32: i8 -> i32
-  /* bapel.core:80 */ pub core::i8_to_i64: i8 -> i64
-  /* bapel.core:56 */ pub core::parse_i64_raw: forall ['r] String 'r -> (bool, i64)
-  /* bapel.core:102 */ pub core::print: forall ['a] 'a -> ()
+  /* bapel.core:50 */ pub abort: forall ['a] () -> 'a
+  /* bapel.core:109 */ pub eprint: forall ['a] 'a -> ()
+  /* bapel.core:77 */ pub i16_to_i32: i16 -> i32
+  /* bapel.core:83 */ pub i16_to_i64: i16 -> i64
+  /* bapel.core:86 */ pub i32_to_i64: i32 -> i64
+  /* bapel.core:89 */ pub i64_to_i32: i64 -> i32
+  /* bapel.core:74 */ pub i8_to_i32: i8 -> i32
+  /* bapel.core:80 */ pub i8_to_i64: i8 -> i64
   /* bapel.core:14-17 */ pub parse_i64: forall ['r] String 'r -> Optional i64
+  /* bapel.core:56 */ pub parse_i64_raw: forall ['r] String 'r -> (bool, i64)
+  /* bapel.core:102 */ pub print: forall ['a] 'a -> ()
   /* bapel.core:111-118 */ impl ['t, 'e] Error for Result 't 'e {
   fn error_code(self: Ptr (Result 't 'e)) -> ErrorCode
 }
