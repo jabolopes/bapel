@@ -9,9 +9,27 @@ imports {
 
 
 fn has_duplicate_rstrings ['m: Region, 'r: Region](ids: &Vec 'r (String 'm)) -> bool {
+  let n = ids.size ();
+  if n <= 1 {
+    return false;
+  }
+  if n <= 16 {
+    let i = 0;
+    for i < n {
+      let si = ids.get i;
+      let j = i + 1;
+      for j < n {
+        if si == ids.get j {
+          return true;
+        }
+        j <- j + 1;
+      }
+      i <- i + 1;
+    }
+    return false;
+  }
   region tmp : Global {
     let seen = Set::mk tmp;
-    let n = ids.size ();
     let i = 0;
     let dup = false;
     for i < n && !dup {
