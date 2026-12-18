@@ -885,8 +885,8 @@ fn has_non_region_type_params ['m: Region](tps: &Vec 'm (TypeParam 'm (IrType 'm
 fn print_module_content ['m: Region](p: &CppPrinter 'm) -> () {
   let mod_ref = p.mod;
   print_module_top p;
-  print_impls p;
   print_imports p;
+  print_impls p;
 
   let decls = mod_ref.decls;
   print_decls (p, &decls);
