@@ -128,14 +128,15 @@ int64_t acceptSlice(::modules::bapel_collections::Slice<int64_t> s) {
 
 }  // namespace modules::region_lattice::internal
 namespace modules::region_lattice::internal {
-int64_t acceptStr(::String s) {
+int64_t acceptStr(::modules::bapel_core::String s) {
   return ::modules::bapel_core::inherents::String::size(s);
 }
 
 }  // namespace modules::region_lattice::internal
 namespace modules::region_lattice::internal {
 int64_t testCovariantSliceAndString(
-    bool cond, ::modules::bapel_collections::Slice<int64_t> gs, ::String gstr) {
+    bool cond, ::modules::bapel_collections::Slice<int64_t> gs,
+    ::modules::bapel_core::String gstr) {
   {
     std::pmr::monotonic_buffer_resource __arena_rpc(
         bapel::global_region().alloc);
@@ -154,15 +155,16 @@ int64_t testCovariantSliceAndString(
                   ::modules::bapel_collections::Vec<int64_t>>::mk(v));
       ::modules::bapel_collections::Slice<int64_t> s1 = ms;
       ::modules::bapel_collections::Slice<int64_t> s2 = gs;
-      ::String rs1 = gstr;
-      ::String rs2 = ::RegionHandle::copy_string(rpc, "hi");
+      ::modules::bapel_core::String rs1 = gstr;
+      ::modules::bapel_core::String rs2 =
+          ::RegionHandle::copy_string(rpc, "hi");
       ::modules::bapel_collections::Slice<int64_t> js;
       if (cond) {
         js = gs;
       } else {
         js = ms;
       };
-      ::String jstr;
+      ::modules::bapel_core::String jstr;
       if (cond) {
         jstr = gstr;
       } else {

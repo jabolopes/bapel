@@ -32,7 +32,7 @@ TEST(ParserTest, GoldenFiles) {
       }
 
       bapel::ArenaRegion tmp_reg;
-      std::string got = res.ok ? std::string(::modules::bapel_compiler_ast::inherents::AstSourceFile::to_string(::inherents::Ptr<AstSourceFile>::mk(res.value), &tmp_reg.region, true /* with_pos */).view()) : res.error();
+      std::string got = res.ok ? std::string(::modules::bapel_compiler_ast::inherents::AstSourceFile::to_string(::modules::bapel_core::inherents::Ptr<AstSourceFile>::mk(res.value), &tmp_reg.region, true /* with_pos */).view()) : res.error();
       // Ensure trailing newline
       if (got.empty() || got.back() != '\n') {
         got += "\n";

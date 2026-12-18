@@ -59,7 +59,7 @@ inline ParseResult<AstSourceFile> parse_source_file(
   AstSourceFile sf = tree->accept(&builder).as<AstSourceFile>();
   sf.filename = Filename{reg->copy_string(filename), Pos{}};
 
-  auto val_err = ::modules::bapel_compiler_ast::inherents::AstSourceFile::validate(::inherents::Ptr<AstSourceFile>::mk(sf), reg);
+  auto val_err = ::modules::bapel_compiler_ast::inherents::AstSourceFile::validate(::modules::bapel_core::inherents::Ptr<AstSourceFile>::mk(sf), reg);
   if (val_err.index() == 1) {
     result.ok = false;
     result.errors.push_back(std::string(std::get<1>(val_err).view()));
@@ -191,7 +191,7 @@ inline std::tuple<int64_t, std::string> run_impl(const std::vector<std::string>&
     }
     auto& sf = res.value;
     bapel::ArenaRegion tmp_reg;
-    out << ::modules::bapel_compiler_ast::inherents::AstSourceFile::to_string(::inherents::Ptr<::modules::bapel_compiler_ast::AstSourceFile>::mk(sf), &tmp_reg.region, with_pos).view() << "\n";
+    out << ::modules::bapel_compiler_ast::inherents::AstSourceFile::to_string(::modules::bapel_core::inherents::Ptr<::modules::bapel_compiler_ast::AstSourceFile>::mk(sf), &tmp_reg.region, with_pos).view() << "\n";
     return {0, out.str()};
   } else if (symbol == "Decl") {
     auto res = parser::parse_decl(input_code, filename);
@@ -212,7 +212,7 @@ inline std::tuple<int64_t, std::string> run_impl(const std::vector<std::string>&
 
 // @bpl: pub bapel_parser::run: forall ['r: Region, 'a: Region] (RegionHandle 'r, Ptr (Vec 'a (String 'a))) -> (i64, String 'r)
 template <typename Reg>
-inline std::tuple<int64_t, ::String> run(Reg* reg, ::Vec<::String>* args) {
+inline std::tuple<int64_t, ::modules::bapel_core::String> run(Reg* reg, ::modules::bapel_collections::Vec<::modules::bapel_core::String>* args) {
   std::vector<std::string> v;
   int64_t n = args->size();
   v.reserve(n);

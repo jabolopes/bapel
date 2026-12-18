@@ -275,7 +275,7 @@ fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
         return ();
       }
       if fun_bn == "String" && args.size () == 1 {
-        p.write "::String";
+        p.write "::modules::bapel_core::String";
         return ();
       }
       if (fun_bn == "RegionPtr" || fun_bn == "RegionMutPtr") && args.size () == 2 {

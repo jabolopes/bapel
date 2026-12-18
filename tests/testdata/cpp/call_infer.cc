@@ -56,19 +56,25 @@ int64_t test_collections() {
           ::modules::bapel_core::inherents::Ptr<
               ::modules::bapel_collections::Vec<int64_t>>::mk(v),
           static_cast<int64_t>(10));
-      ::modules::bapel_collections::Map<::String, int64_t> m =
-          ::modules::bapel_collections::inherents::Map::mk<::String, int64_t>(
-              r);
-      ::String k = ::modules::bapel_core::inherents::String::from_view(r, "a");
-      ::modules::bapel_collections::inherents::Map::insert<::String, int64_t>(
+      ::modules::bapel_collections::Map<::modules::bapel_core::String, int64_t>
+          m = ::modules::bapel_collections::inherents::Map::mk<
+              ::modules::bapel_core::String, int64_t>(r);
+      ::modules::bapel_core::String k =
+          ::modules::bapel_core::inherents::String::from_view(r, "a");
+      ::modules::bapel_collections::inherents::Map::insert<
+          ::modules::bapel_core::String, int64_t>(
           ::modules::bapel_core::inherents::Ptr<
-              ::modules::bapel_collections::Map<::String, int64_t>>::mk(m),
+              ::modules::bapel_collections::Map<::modules::bapel_core::String,
+                                                int64_t>>::mk(m),
           k, static_cast<int64_t>(20));
-      ::modules::bapel_collections::Set<::String> s =
-          ::modules::bapel_collections::inherents::Set::mk<::String>(r);
-      ::modules::bapel_collections::inherents::Set::insert<::String>(
+      ::modules::bapel_collections::Set<::modules::bapel_core::String> s =
+          ::modules::bapel_collections::inherents::Set::mk<
+              ::modules::bapel_core::String>(r);
+      ::modules::bapel_collections::inherents::Set::insert<
+          ::modules::bapel_core::String>(
           ::modules::bapel_core::inherents::Ptr<
-              ::modules::bapel_collections::Set<::String>>::mk(s),
+              ::modules::bapel_collections::Set<
+                  ::modules::bapel_core::String>>::mk(s),
           k);
       ::modules::call_infer::internal::Holder h = {
           .items =
@@ -78,14 +84,16 @@ int64_t test_collections() {
       return ((::modules::bapel_collections::inherents::Vec::size<int64_t>(
                   ::modules::bapel_core::inherents::Ptr<
                       ::modules::bapel_collections::Vec<int64_t>>::mk(v))) +
-              (::modules::bapel_collections::inherents::Map::size<::String,
-                                                                  int64_t>(
+              (::modules::bapel_collections::inherents::Map::size<
+                  ::modules::bapel_core::String, int64_t>(
                   ::modules::bapel_core::inherents::Ptr<
-                      ::modules::bapel_collections::Map<::String,
-                                                        int64_t>>::mk(m)))) +
-             (::modules::bapel_collections::inherents::Set::size<::String>(
+                      ::modules::bapel_collections::Map<
+                          ::modules::bapel_core::String, int64_t>>::mk(m)))) +
+             (::modules::bapel_collections::inherents::Set::size<
+                 ::modules::bapel_core::String>(
                  ::modules::bapel_core::inherents::Ptr<
-                     ::modules::bapel_collections::Set<::String>>::mk(s)));
+                     ::modules::bapel_collections::Set<
+                         ::modules::bapel_core::String>>::mk(s)));
     }
   };
 }

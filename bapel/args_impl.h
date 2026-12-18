@@ -27,8 +27,8 @@ inline std::monostate init(Argc argc, Argv argv) {
 
 // @bpl: pub get_args: forall ['r: Region] RegionHandle 'r -> Vec 'r (String 'r)
 template <typename Reg>
-inline ::Vec<::String> get_args(Reg* reg) {
-    ::Vec<::String> out(reg);
+inline ::modules::bapel_collections::Vec<::modules::bapel_core::String> get_args(Reg* reg) {
+    ::modules::bapel_collections::Vec<::modules::bapel_core::String> out(reg);
     for (const auto& s : internal::main_args) {
         out.push(reg->copy_string(s));
     }
@@ -37,8 +37,3 @@ inline ::Vec<::String> get_args(Reg* reg) {
 
 } // namespace modules::bapel_args
 
-// Temporary 1-cycle bootstrap bridge for print_ffi_decls (removed at end of Phase 0).
-using ::modules::bapel_args::Argc;
-using ::modules::bapel_args::Argv;
-using ::modules::bapel_args::init;
-using ::modules::bapel_args::get_args;

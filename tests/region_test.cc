@@ -21,19 +21,19 @@ struct TrackedResource {
 
 TEST(RegionTest, GlobalAllocAndAccess) {
   auto p = ::modules::bapel_region::global_alloc<TestPoint>(TestPoint{10, 20});
-  EXPECT_TRUE(inherents::GlobalMutPtr<TestPoint>::is_set(p));
+  EXPECT_TRUE(::modules::bapel_region::inherents::GlobalMutPtr<TestPoint>::is_set(p));
   EXPECT_FALSE(::modules::bapel_region::global_is_oom());
-  EXPECT_EQ(inherents::GlobalMutPtr<TestPoint>::get(p).x, 10);
-  EXPECT_EQ(inherents::GlobalMutPtr<TestPoint>::get(p).y, 20);
+  EXPECT_EQ(::modules::bapel_region::inherents::GlobalMutPtr<TestPoint>::get(p).x, 10);
+  EXPECT_EQ(::modules::bapel_region::inherents::GlobalMutPtr<TestPoint>::get(p).y, 20);
 
-  inherents::GlobalMutPtr<TestPoint>::set(p, TestPoint{30, 40});
-  auto rp = inherents::GlobalMutPtr<TestPoint>::as_ptr(p);
-  EXPECT_TRUE(inherents::GlobalPtr<TestPoint>::is_set(rp));
-  EXPECT_EQ(inherents::GlobalPtr<TestPoint>::get(rp).x, 30);
-  EXPECT_EQ(inherents::GlobalPtr<TestPoint>::get(rp).y, 40);
+  ::modules::bapel_region::inherents::GlobalMutPtr<TestPoint>::set(p, TestPoint{30, 40});
+  auto rp = ::modules::bapel_region::inherents::GlobalMutPtr<TestPoint>::as_ptr(p);
+  EXPECT_TRUE(::modules::bapel_region::inherents::GlobalPtr<TestPoint>::is_set(rp));
+  EXPECT_EQ(::modules::bapel_region::inherents::GlobalPtr<TestPoint>::get(rp).x, 30);
+  EXPECT_EQ(::modules::bapel_region::inherents::GlobalPtr<TestPoint>::get(rp).y, 40);
 
-  auto unset_p = inherents::GlobalPtr<int64_t>::unset();
-  EXPECT_FALSE(inherents::GlobalPtr<int64_t>::is_set(unset_p));
+  auto unset_p = ::modules::bapel_region::inherents::GlobalPtr<int64_t>::unset();
+  EXPECT_FALSE(::modules::bapel_region::inherents::GlobalPtr<int64_t>::is_set(unset_p));
 }
 
 TEST(RegionTest, BoundedArenaStickyOom) {
@@ -211,23 +211,23 @@ TEST(RegionTest, SetInsertContainsRemoveAndOom) {
 
 TEST(RegionTest, StringMethodsAndHashKey) {
   bapel::ArenaRegion ar;
-  auto s = inherents::String::from_view(&ar.region, "hello_world");
-  EXPECT_FALSE(inherents::String::empty(s));
-  EXPECT_EQ(inherents::String::size(s), 11);
-  EXPECT_EQ(inherents::String::at(s, 0), 'h');
-  EXPECT_EQ(inherents::String::at(s, 5), '_');
-  EXPECT_EQ(inherents::String::substr(s, 0, 5).view(), "hello");
-  EXPECT_EQ(inherents::String::substr(s, 6, -1).view(), "world");
-  EXPECT_EQ(inherents::String::find(s, "world", 0), 6);
-  EXPECT_EQ(inherents::String::find(s, "xyz", 0), -1);
-  EXPECT_TRUE(inherents::String::starts_with(s, "hello"));
-  EXPECT_FALSE(inherents::String::starts_with(s, "world"));
-  EXPECT_TRUE(inherents::String::ends_with(s, "world"));
-  EXPECT_FALSE(inherents::String::ends_with(s, "hello"));
+  auto s = ::modules::bapel_core::inherents::String::from_view(&ar.region, "hello_world");
+  EXPECT_FALSE(::modules::bapel_core::inherents::String::empty(s));
+  EXPECT_EQ(::modules::bapel_core::inherents::String::size(s), 11);
+  EXPECT_EQ(::modules::bapel_core::inherents::String::at(s, 0), 'h');
+  EXPECT_EQ(::modules::bapel_core::inherents::String::at(s, 5), '_');
+  EXPECT_EQ(::modules::bapel_core::inherents::String::substr(s, 0, 5).view(), "hello");
+  EXPECT_EQ(::modules::bapel_core::inherents::String::substr(s, 6, -1).view(), "world");
+  EXPECT_EQ(::modules::bapel_core::inherents::String::find(s, "world", 0), 6);
+  EXPECT_EQ(::modules::bapel_core::inherents::String::find(s, "xyz", 0), -1);
+  EXPECT_TRUE(::modules::bapel_core::inherents::String::starts_with(s, "hello"));
+  EXPECT_FALSE(::modules::bapel_core::inherents::String::starts_with(s, "world"));
+  EXPECT_TRUE(::modules::bapel_core::inherents::String::ends_with(s, "world"));
+  EXPECT_FALSE(::modules::bapel_core::inherents::String::ends_with(s, "hello"));
 
   // Map and Set keyed by RegionString, plus Vec<RegionString>::sort
-  auto a = inherents::String::from_view(&ar.region, "beta");
-  auto b = inherents::String::from_view(&ar.region, "alpha");
+  auto a = ::modules::bapel_core::inherents::String::from_view(&ar.region, "beta");
+  auto b = ::modules::bapel_core::inherents::String::from_view(&ar.region, "alpha");
   bapel::Set<bapel::RegionString> set(&ar.region);
   EXPECT_TRUE(set.insert(a));
   EXPECT_TRUE(set.insert(b));

@@ -31,9 +31,10 @@ namespace modules::region_lattice::internal {
 int64_t acceptSlice(::modules::bapel_collections::Slice<int64_t> s);
 }
 namespace modules::region_lattice::internal {
-int64_t acceptStr(::String s);
+int64_t acceptStr(::modules::bapel_core::String s);
 }
 namespace modules::region_lattice::internal {
 int64_t testCovariantSliceAndString(
-    bool cond, ::modules::bapel_collections::Slice<int64_t> gs, ::String gstr);
+    bool cond, ::modules::bapel_collections::Slice<int64_t> gs,
+    ::modules::bapel_core::String gstr);
 }

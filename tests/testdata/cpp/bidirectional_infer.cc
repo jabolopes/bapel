@@ -43,10 +43,11 @@ make_ok_struct() {
 
 }  // namespace modules::bidirectional_infer
 namespace modules::bidirectional_infer {
-::modules::bapel_core::Result<std::tuple<int64_t, int32_t>, ::String>
+::modules::bapel_core::Result<std::tuple<int64_t, int32_t>,
+                              ::modules::bapel_core::String>
 make_ok_tuple() {
   return ::modules::bapel_core::inherents::
-      Result<std::tuple<int64_t, int32_t>, ::String>::ok(
+      Result<std::tuple<int64_t, int32_t>, ::modules::bapel_core::String>::ok(
           std::make_tuple(static_cast<int64_t>(10), static_cast<int32_t>(20)));
 }
 

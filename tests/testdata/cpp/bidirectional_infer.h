@@ -37,7 +37,8 @@ namespace modules::bidirectional_infer {
 make_ok_struct();
 }
 namespace modules::bidirectional_infer {
-::modules::bapel_core::Result<std::tuple<int64_t, int32_t>, ::String>
+::modules::bapel_core::Result<std::tuple<int64_t, int32_t>,
+                              ::modules::bapel_core::String>
 make_ok_tuple();
 }
 namespace modules::bidirectional_infer {

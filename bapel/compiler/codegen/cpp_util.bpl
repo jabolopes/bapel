@@ -102,13 +102,6 @@ fn write_module_qualified ['m: Region](p: &CppPrinter 'm, mod_id: String 'm, is_
   }
 }
 
-pub fn is_inherent_ffi_name ['m: Region](name: String 'm) -> bool {
-  let idx = name.find ("::", 0);
-  if idx <= 0 { return false; }
-  let c = name.at 0;
-  c >= 'A' && c <= 'Z'
-}
-
 fn is_operator ['r: Region](v: String 'r) -> bool {
   if v == "+" { return true; }
   if v == "-" { return true; }

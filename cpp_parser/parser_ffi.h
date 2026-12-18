@@ -26,7 +26,7 @@ inline Result<ParsedFile, bapel::RegionString> parse_file(
     return ::modules::bapel_core::inherents::Result<ParsedFile, bapel::RegionString>::err(
         reg->copy_string(msg));
   }
-  ParsedFile pf = ast_desugar_source_file(reg, ::inherents::Ptr<AstSourceFile>::mk(res.value));
+  ParsedFile pf = ast_desugar_source_file(reg, ::modules::bapel_core::inherents::Ptr<AstSourceFile>::mk(res.value));
   return ::modules::bapel_core::inherents::Result<ParsedFile, bapel::RegionString>::ok(std::move(pf));
 }
 

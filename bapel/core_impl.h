@@ -115,15 +115,6 @@ std::monostate eprint(const T& value) {
 
 }  // namespace modules::bapel_core
 
-// Temporary 1-cycle bootstrap bridge for print_ffi_decls (removed at end of Phase 0).
+// Temporary 1-cycle bootstrap bridge for cpp_type.bpl's ::String.
 using ::modules::bapel_core::String;
-using ::modules::bapel_core::abort;
-using ::modules::bapel_core::parse_i64_raw;
-using ::modules::bapel_core::i8_to_i32;
-using ::modules::bapel_core::i16_to_i32;
-using ::modules::bapel_core::i8_to_i64;
-using ::modules::bapel_core::i16_to_i64;
-using ::modules::bapel_core::i32_to_i64;
-using ::modules::bapel_core::i64_to_i32;
-using ::modules::bapel_core::print;
-using ::modules::bapel_core::eprint;
+

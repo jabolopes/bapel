@@ -6,7 +6,8 @@
 namespace modules::recursive_types {
 ::modules::recursive_types::Node mkNode(int64_t v) {
   return {.val = v,
-          .next = ::RegionPtr::unset<::modules::recursive_types::Node>()};
+          .next = ::modules::bapel_region::RegionPtr::unset<
+              ::modules::recursive_types::Node>()};
 }
 
 }  // namespace modules::recursive_types

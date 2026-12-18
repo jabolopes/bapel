@@ -88,9 +88,3 @@ struct StringBuilder {
 
 }  // namespace modules::bapel_core
 
-// Temporary 1-cycle bootstrap bridge for print_ffi_decls (removed at end of Phase 0).
-using ::modules::bapel_core::StringBuilder;
-namespace inherents {
-using ::modules::bapel_core::inherents::String;
-using ::modules::bapel_core::inherents::StringBuilder;
-}

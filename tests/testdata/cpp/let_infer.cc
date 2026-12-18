@@ -29,9 +29,10 @@ int64_t test_let_infer() {
           ::modules::bapel_core::inherents::Ptr<
               ::modules::bapel_core::StringBuilder>::mk(sb),
           "hi");
-      ::String s = ::modules::bapel_core::inherents::StringBuilder::freeze(
-          ::modules::bapel_core::inherents::Ptr<
-              ::modules::bapel_core::StringBuilder>::mk(sb));
+      ::modules::bapel_core::String s =
+          ::modules::bapel_core::inherents::StringBuilder::freeze(
+              ::modules::bapel_core::inherents::Ptr<
+                  ::modules::bapel_core::StringBuilder>::mk(sb));
       int64_t j = static_cast<int64_t>(0);
       while (true) {
         if ((j) < (n)) {

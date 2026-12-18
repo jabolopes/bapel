@@ -128,15 +128,8 @@ inline bapel::RegionString copy_string(bapel::Region* r, std::string_view sv) {
 
 }  // namespace modules::bapel_region
 
-// Temporary 1-cycle bootstrap bridge for print_ffi_decls (removed at end of Phase 0).
-using ::modules::bapel_region::GlobalPtr;
-using ::modules::bapel_region::GlobalMutPtr;
-using ::modules::bapel_region::global_alloc;
-using ::modules::bapel_region::global_is_oom;
+// Temporary 1-cycle bootstrap bridge for cpp_term.bpl's is_inherent_ffi_name.
 namespace RegionPtr = ::modules::bapel_region::RegionPtr;
 namespace RegionMutPtr = ::modules::bapel_region::RegionMutPtr;
 namespace RegionHandle = ::modules::bapel_region::RegionHandle;
-namespace inherents {
-using ::modules::bapel_region::inherents::GlobalPtr;
-using ::modules::bapel_region::inherents::GlobalMutPtr;
-}
+

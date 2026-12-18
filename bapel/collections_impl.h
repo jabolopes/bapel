@@ -161,16 +161,3 @@ struct Set {
 
 }  // namespace modules::bapel_collections
 
-// Temporary 1-cycle bootstrap bridge for print_ffi_decls (removed at end of Phase 0).
-using ::modules::bapel_collections::Slice;
-using ::modules::bapel_collections::MutSlice;
-using ::modules::bapel_collections::Vec;
-using ::modules::bapel_collections::Map;
-using ::modules::bapel_collections::Set;
-namespace inherents {
-using ::modules::bapel_collections::inherents::Slice;
-using ::modules::bapel_collections::inherents::MutSlice;
-using ::modules::bapel_collections::inherents::Vec;
-using ::modules::bapel_collections::inherents::Map;
-using ::modules::bapel_collections::inherents::Set;
-}
