@@ -15,16 +15,20 @@ extern {
   pub global_alloc: forall ['a] 'a -> GlobalMutPtr 'a
   pub global_is_oom: () -> bool
 
-  pub GlobalPtr::unset: forall ['a] () -> GlobalPtr 'a
-  pub GlobalPtr::is_set: forall ['a] GlobalPtr 'a -> bool
-  pub GlobalPtr::get: forall ['a] GlobalPtr 'a -> 'a
+  impl ['a] (GlobalPtr 'a) {
+    fn unset() -> GlobalPtr 'a
+    fn is_set(p: GlobalPtr 'a) -> bool
+    fn get(p: GlobalPtr 'a) -> 'a
+  }
 
-  pub GlobalMutPtr::unset: forall ['a] () -> GlobalMutPtr 'a
-  pub GlobalMutPtr::is_set: forall ['a] GlobalMutPtr 'a -> bool
-  pub GlobalMutPtr::get: forall ['a] GlobalMutPtr 'a -> 'a
-  pub GlobalMutPtr::set: forall ['a] (GlobalMutPtr 'a, 'a) -> ()
-  pub GlobalMutPtr::as_ptr: forall ['a] GlobalMutPtr 'a -> GlobalPtr 'a
-  pub GlobalMutPtr::as_raw: forall ['a] GlobalMutPtr 'a -> Ptr 'a
+  impl ['a] (GlobalMutPtr 'a) {
+    fn unset() -> GlobalMutPtr 'a
+    fn is_set(p: GlobalMutPtr 'a) -> bool
+    fn get(p: GlobalMutPtr 'a) -> 'a
+    fn set(p: GlobalMutPtr 'a, v: 'a) -> ()
+    fn as_ptr(p: GlobalMutPtr 'a) -> GlobalPtr 'a
+    fn as_raw(p: GlobalMutPtr 'a) -> Ptr 'a
+  }
 
   pub RegionPtr::unset: forall ['r: Region, 'a] () -> 'r.Ptr 'a
   pub RegionPtr::is_set: forall ['r: Region, 'a] 'r.Ptr 'a -> bool

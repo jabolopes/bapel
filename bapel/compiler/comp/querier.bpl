@@ -40,6 +40,7 @@ pub fn filter_exported_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 
         _ => d.export_flag
       };
       if keep {
+        d.export_flag <- true;
         out.push d;
         ()
       }

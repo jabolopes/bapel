@@ -22,27 +22,33 @@ extern {
   pub eprint: forall ['a] 'a -> ()
 
   pub type Ptr ['a]
-  pub Ptr::mk: forall ['a] 'a -> Ptr 'a
-  pub Ptr::get: forall ['a] Ptr 'a -> 'a
-  pub Ptr::set: forall ['a] (Ptr 'a, 'a) -> ()
+  impl ['a] (Ptr 'a) {
+    fn mk(a: 'a) -> Ptr 'a
+    fn get(p: Ptr 'a) -> 'a
+    fn set(p: Ptr 'a, a: 'a) -> ()
+  }
 
-  pub String::from_view: forall ['r: Region, 's: Region] (RegionHandle 'r, String 's) -> String 'r
-  pub String::size: forall ['r: Region] String 'r -> i64
-  pub String::empty: forall ['r: Region] String 'r -> bool
-  pub String::at: forall ['r: Region] (String 'r, i64) -> i8
-  pub String::substr: forall ['r: Region] (String 'r, i64, i64) -> String 'r
-  pub String::find: forall ['r: Region, 's: Region] (String 'r, String 's, i64) -> i64
-  pub String::starts_with: forall ['r: Region, 's: Region] (String 'r, String 's) -> bool
-  pub String::ends_with: forall ['r: Region, 's: Region] (String 'r, String 's) -> bool
-  pub String::eq: forall ['r: Region, 's: Region] (String 'r, String 's) -> bool
+  impl ['r: Region] (String 'r) {
+    fn from_view ['s: Region](r: RegionHandle 'r, s: String 's) -> String 'r
+    fn size(s: String 'r) -> i64
+    fn empty(s: String 'r) -> bool
+    fn at(s: String 'r, i: i64) -> i8
+    fn substr(s: String 'r, pos: i64, len: i64) -> String 'r
+    fn find ['s: Region](s: String 'r, needle: String 's, pos: i64) -> i64
+    fn starts_with ['s: Region](s: String 'r, pfx: String 's) -> bool
+    fn ends_with ['s: Region](s: String 'r, suffix: String 's) -> bool
+    fn eq ['s: Region](a: String 'r, b: String 's) -> bool
+  }
 
   pub type StringBuilder ['r: Region]
-  pub StringBuilder::mk: forall ['r: Region] RegionHandle 'r -> StringBuilder 'r
-  pub StringBuilder::append: forall ['r: Region, 's: Region] (Ptr (StringBuilder 'r), String 's) -> bool
-  pub StringBuilder::append_char: forall ['r: Region] (Ptr (StringBuilder 'r), i8) -> bool
-  pub StringBuilder::append_i64: forall ['r: Region] (Ptr (StringBuilder 'r), i64) -> bool
-  pub StringBuilder::size: forall ['r: Region] Ptr (StringBuilder 'r) -> i64
-  pub StringBuilder::freeze: forall ['r: Region] Ptr (StringBuilder 'r) -> String 'r
+  impl ['r: Region] (StringBuilder 'r) {
+    fn mk(r: RegionHandle 'r) -> StringBuilder 'r
+    fn append ['s: Region](sb: Ptr (StringBuilder 'r), s: String 's) -> bool
+    fn append_char(sb: Ptr (StringBuilder 'r), c: i8) -> bool
+    fn append_i64(sb: Ptr (StringBuilder 'r), n: i64) -> bool
+    fn size(sb: Ptr (StringBuilder 'r)) -> i64
+    fn freeze(sb: Ptr (StringBuilder 'r)) -> String 'r
+  }
 }
 
 pub type Optional ['a] = variant {
