@@ -100,6 +100,16 @@ inline bapel::RegionString copy_string(bapel::Region* r, std::string_view sv) {
 }
 }  // namespace RegionHandle
 
+inline std::monostate region_stats_enable() {
+  bapel::region_stats_enabled() = true;
+  return std::monostate();
+}
+
+inline std::monostate region_stats_dump() {
+  bapel::dump_region_stats();
+  return std::monostate();
+}
+
 }  // namespace modules::bapel_region
 
 // Until Phase 4 converts RegionPtr/RegionMutPtr/RegionHandle to extern impls,

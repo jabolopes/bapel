@@ -46,9 +46,8 @@ std::tuple<::modules::bapel_core::Optional<int64_t>, int64_t> test_tuple(
 namespace modules::call_infer {
 int64_t test_collections() {
   {
-    std::pmr::monotonic_buffer_resource __arena_r(bapel::global_region().alloc);
-    bapel::Region __reg_r(&__arena_r);
-    bapel::Region* r = &__reg_r;
+    bapel::ArenaRegion __arena_r("r", &bapel::global_region());
+    bapel::Region* r = &__arena_r.region;
     {
       ::modules::bapel_collections::Vec<int64_t> v =
           ::modules::bapel_collections::inherents::Vec::mk<int64_t>(r);

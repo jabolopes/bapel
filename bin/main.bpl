@@ -359,18 +359,27 @@ fn ensureWorkspaceSetup() -> bool {
   true
 }
 
-fn build ['r: Region](reg: RegionHandle 'r, moduleID: String 'r) -> i64 {
+fn build ['r: Region](reg: RegionHandle 'r, moduleID: String 'r, codegenOnly: bool, showStats: bool) -> i64 {
   if !ensureWorkspaceSetup () {
     print [String Static] "Failed to setup workspace";
     return 1;
   }
 
+  let t0 = monotonic_now_ns ();
   let builtModules = Vec::mk ['r, String 'r] reg;
   let targets = Vec::mk ['r, BazelTarget 'r] reg;
   let err: i64 = region session_reg : Global {
     let session = mk_session_querier session_reg;
     buildModule (reg, &session, moduleID, &builtModules, true, &targets)
   };
+  let t1 = monotonic_now_ns ();
+  if showStats {
+    let ms = (t1 - t0) / 1000000;
+    let sb = StringBuilder::mk reg;
+    sb.append "PHASE compile_and_codegen ms=";
+    sb.append (i64_to_string (reg, ms));
+    eprint [String 'r] (sb.freeze ());
+  }
   if err != 0 {
     return err;
   }
@@ -378,6 +387,10 @@ fn build ['r: Region](reg: RegionHandle 'r, moduleID: String 'r) -> i64 {
   if !writeBuildFile (reg, &targets) {
     print [String Static] "Failed to write BUILD file";
     return 1;
+  }
+
+  if codegenOnly {
+    return 0;
   }
 
   let targetName = sanitizeTargetName (reg, moduleID);
@@ -391,7 +404,16 @@ fn build ['r: Region](reg: RegionHandle 'r, moduleID: String 'r) -> i64 {
   bazelArgs.push "build";
   bazelArgs.push bazelTarget;
 
+  let t2 = monotonic_now_ns ();
   let bazelRes = execInDir (reg, "bazel", &bazelArgs, "out");
+  let t3 = monotonic_now_ns ();
+  if showStats {
+    let ms = (t3 - t2) / 1000000;
+    let sb2 = StringBuilder::mk reg;
+    sb2.append "PHASE bazel ms=";
+    sb2.append (i64_to_string (reg, ms));
+    eprint [String 'r] (sb2.freeze ());
+  }
   if bazelRes.0 != 0 {
     print [String Static] "Bazel build failed";
     print [String 'r] bazelRes.1;
@@ -422,8 +444,27 @@ fn getSubArgs ['r: Region](reg: RegionHandle 'r, args: &Vec 'r (String 'r), star
 
 pub fn main(argc: Argc, argv: Argv) -> i32 {
   init (argc, argv);
-  region main_reg : Global {
-    let args = get_args main_reg;
+  let showStats = false;
+  let rc: i32 = region main_reg : Global {
+    let rawArgs = get_args main_reg;
+    let args = Vec::mk [main_reg, String main_reg] main_reg;
+    let codegenOnly = false;
+    let rawCount = rawArgs.size ();
+    let i = 0;
+    for i < rawCount {
+      let a = rawArgs.get i;
+      if i > 0 && a == "--stats" {
+        showStats <- true;
+        region_stats_enable ();
+      } else if i > 0 && a == "--codegen-only" {
+        codegenOnly <- true;
+      } else {
+        args.push a;
+        ()
+      };
+      i <- i + 1;
+    }
+
     let count = args.size ();
 
     if count < 2 {
@@ -435,58 +476,66 @@ pub fn main(argc: Argc, argv: Argv) -> i32 {
 
     if command == "cc" {
       let subArgs = getSubArgs (main_reg, &args, 2);
-      let rc: i32 = region session_reg : Global {
+      let t0 = monotonic_now_ns ();
+      let cc_rc: i32 = region session_reg : Global {
         let session = mk_session_querier session_reg;
         let res = typechecker_run (&session, &subArgs);
         print [String session_reg] res.1;
         i64_to_i32 res.0
       };
-      return rc;
-    }
-
-    if command == "build" {
-      if count < 3 {
-        print [String Static] "usage: bpl build <module>";
-        return 1;
+      let t1 = monotonic_now_ns ();
+      if showStats {
+        let ms = (t1 - t0) / 1000000;
+        let sb = StringBuilder::mk main_reg;
+        sb.append "PHASE cc ms=";
+        sb.append (i64_to_string (main_reg, ms));
+        eprint [String main_reg] (sb.freeze ());
       }
-      let buildTarget = args.get 2;
-      let err = build (main_reg, buildTarget);
-      return i64_to_i32 err;
-    }
-
-    if command == "query" {
+      cc_rc
+    } else if command == "build" {
+      if count < 3 {
+        print [String Static] "usage: bpl build [--codegen-only] [--stats] <module>";
+        1
+      } else {
+        let buildTarget = args.get 2;
+        let err = build (main_reg, buildTarget, codegenOnly, showStats);
+        i64_to_i32 err
+      }
+    } else if command == "query" {
       if count < 3 {
         print [String Static] "usage: bpl query <input>";
-        return 1;
-      }
-      let input = args.get 2;
-      let is_file = exists input || input.starts_with "./" || input.ends_with ".bpl";
-      let rc: i32 = region qreg : Global {
-        if is_file {
-          match comp_query_source_file (qreg, input) {
-            ok res => { print_query_result (&res); 0 },
-            err e => { eprint [String qreg] e; 1 }
-          }
-        } else {
-          let session = mk_session_querier qreg;
-          let mid: ModuleID qreg = struct { name = String::from_view (qreg, input), pos = Pos::empty () };
-          match session.query_module (&mid) {
-            ok res => { print_query_result (&res); 0 },
-            err e => { eprint [String qreg] e; 1 }
+        1
+      } else {
+        let input = args.get 2;
+        let is_file = exists input || input.starts_with "./" || input.ends_with ".bpl";
+        region qreg : Global {
+          if is_file {
+            match comp_query_source_file (qreg, input) {
+              ok res => { print_query_result (&res); 0 },
+              err e => { eprint [String qreg] e; 1 }
+            }
+          } else {
+            let session = mk_session_querier qreg;
+            let mid: ModuleID qreg = struct { name = String::from_view (qreg, input), pos = Pos::empty () };
+            match session.query_module (&mid) {
+              ok res => { print_query_result (&res); 0 },
+              err e => { eprint [String qreg] e; 1 }
+            }
           }
         }
-      };
-      return rc;
-    }
-
-    if command == "parse" {
+      }
+    } else if command == "parse" {
       let subArgs = getSubArgs (main_reg, &args, 2);
       let res = bapel_parser::run (main_reg, &subArgs);
       print [String main_reg] res.1;
-      return i64_to_i32 res.0;
+      i64_to_i32 res.0
+    } else {
+      print [String main_reg] (concat2 (main_reg, "unknown command: ", command));
+      1
     }
-
-    print [String main_reg] (concat2 (main_reg, "unknown command: ", command));
-    1
+  };
+  if showStats {
+    region_stats_dump ();
   }
+  rc
 }

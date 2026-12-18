@@ -863,25 +863,21 @@ fn print_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
       p.last_term <- old_last;
     },
     region_t r => {
-      p.write "{\nstd::pmr::monotonic_buffer_resource __arena_";
+      p.write "{\nbapel::ArenaRegion __arena_";
       p.write r.name;
-      p.write "(";
+      p.write "(\"";
+      p.write r.name;
+      p.write "\", ";
       if r.parent == "Global" {
-        p.write "bapel::global_region().alloc";
+        p.write "&bapel::global_region()";
       } else {
-        p.write "__reg_";
         p.write r.parent;
-        p.write ".alloc";
       }
-      p.write ");\nbapel::Region __reg_";
-      p.write r.name;
-      p.write "(&__arena_";
-      p.write r.name;
       p.write ");\nbapel::Region* ";
       p.write r.name;
-      p.write " = &__reg_";
+      p.write " = &__arena_";
       p.write r.name;
-      p.write ";\n";
+      p.write ".region;\n";
       print_term (p, r.body.as_raw ());
       p.write "\n}";
     },

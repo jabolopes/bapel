@@ -17,10 +17,8 @@ namespace modules::region_ops::internal {
 int64_t testRegionAllocAndDefer() {
   int64_t result = static_cast<int64_t>(0);
   {
-    std::pmr::monotonic_buffer_resource __arena_rpc(
-        bapel::global_region().alloc);
-    bapel::Region __reg_rpc(&__arena_rpc);
-    bapel::Region* rpc = &__reg_rpc;
+    bapel::ArenaRegion __arena_rpc("rpc", &bapel::global_region());
+    bapel::Region* rpc = &__arena_rpc.region;
     {
       ::modules::region_ops::Node* p =
           ::RegionHandle::alloc<::modules::region_ops::Node>(
@@ -35,9 +33,8 @@ int64_t testRegionAllocAndDefer() {
         result = (static_cast<int64_t>(0)) - (static_cast<int64_t>(1));
       };
       {
-        std::pmr::monotonic_buffer_resource __arena_child(__reg_rpc.alloc);
-        bapel::Region __reg_child(&__arena_child);
-        bapel::Region* child = &__reg_child;
+        bapel::ArenaRegion __arena_child("child", rpc);
+        bapel::Region* child = &__arena_child.region;
         {
           ::modules::region_ops::Node* c =
               ::RegionHandle::alloc<::modules::region_ops::Node>(

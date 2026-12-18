@@ -2,6 +2,7 @@
 #include <string>
 #include <vector>
 #include <tuple>
+#include <chrono>
 #include <cstdio>
 #include <sys/wait.h>
 #include "bapel/collections.h"
@@ -32,6 +33,11 @@ inline std::tuple<int64_t, ::modules::bapel_core::String> exec(Reg* reg, std::st
     int status = pclose(pipe);
     int exit_code = WEXITSTATUS(status);
     return { exit_code, reg->copy_string(result) };
+}
+
+inline int64_t monotonic_now_ns() {
+    auto now = std::chrono::steady_clock::now().time_since_epoch();
+    return std::chrono::duration_cast<std::chrono::nanoseconds>(now).count();
 }
 
 } // namespace modules::bapel_os

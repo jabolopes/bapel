@@ -40,10 +40,8 @@ int64_t readWithOffset(int64_t offset, const ::modules::region_scope::Node* p) {
 namespace modules::region_scope::internal {
 int64_t testRegionScope() {
   {
-    std::pmr::monotonic_buffer_resource __arena_rpc(
-        bapel::global_region().alloc);
-    bapel::Region __reg_rpc(&__arena_rpc);
-    bapel::Region* rpc = &__reg_rpc;
+    bapel::ArenaRegion __arena_rpc("rpc", &bapel::global_region());
+    bapel::Region* rpc = &__arena_rpc.region;
     {
       ::modules::region_scope::Node* a =
           ::modules::region_scope::internal::makeNode(rpc,

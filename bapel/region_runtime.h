@@ -5,7 +5,9 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <cstdio>
 #include <cstring>
+#include <map>
 #include <memory_resource>
 #include <new>
 #include <optional>
@@ -34,19 +36,118 @@ inline Slice<uint8_t> RegionString::as_bytes() const {
   return Slice<uint8_t>(reinterpret_cast<const uint8_t*>(sv.data()), sv.size());
 }
 
+class CountingResource : public std::pmr::memory_resource {
+ public:
+  explicit CountingResource(std::pmr::memory_resource* upstream = std::pmr::new_delete_resource())
+      : upstream_(upstream ? upstream : std::pmr::new_delete_resource()) {}
+
+  uint64_t chunk_allocs() const { return chunk_allocs_; }
+  uint64_t chunk_frees() const { return chunk_frees_; }
+  uint64_t chunk_bytes() const { return chunk_bytes_; }
+
+ protected:
+  void* do_allocate(size_t bytes, size_t alignment) override {
+    void* p = upstream_->allocate(bytes, alignment);
+    ++chunk_allocs_;
+    chunk_bytes_ += bytes;
+    return p;
+  }
+
+  void do_deallocate(void* p, size_t bytes, size_t alignment) override {
+    upstream_->deallocate(p, bytes, alignment);
+    ++chunk_frees_;
+  }
+
+  bool do_is_equal(const std::pmr::memory_resource& other) const noexcept override {
+    return this == &other;
+  }
+
+ private:
+  std::pmr::memory_resource* upstream_;
+  uint64_t chunk_allocs_ = 0;
+  uint64_t chunk_frees_ = 0;
+  uint64_t chunk_bytes_ = 0;
+};
+
+struct RegionStatsEntry {
+  uint64_t instances = 0;
+  uint64_t total_bytes = 0;
+  uint64_t peak_bytes = 0;
+  uint64_t alloc_count = 0;
+  uint64_t chunk_allocs = 0;
+  uint64_t chunk_frees = 0;
+  uint64_t chunk_bytes = 0;
+};
+
+inline bool& region_stats_enabled() {
+  static bool enabled = false;
+  return enabled;
+}
+
+inline std::map<std::string, RegionStatsEntry>& region_stats_table() {
+  static std::map<std::string, RegionStatsEntry> table;
+  return table;
+}
+
+inline void record_region_stats(const std::string& path, uint64_t bytes, uint64_t allocs,
+                                uint64_t c_allocs, uint64_t c_frees, uint64_t c_bytes) {
+  auto& entry = region_stats_table()[path];
+  ++entry.instances;
+  entry.total_bytes += bytes;
+  if (bytes > entry.peak_bytes) entry.peak_bytes = bytes;
+  entry.alloc_count += allocs;
+  entry.chunk_allocs += c_allocs;
+  entry.chunk_frees += c_frees;
+  entry.chunk_bytes += c_bytes;
+}
+
 struct Region {
   std::pmr::memory_resource* alloc = nullptr;
   bool oom = false;
   DeferNode* defer_head = nullptr;
+  uint64_t bytes_allocated_ = 0;
+  uint64_t alloc_count_ = 0;
+  const char* name_ = nullptr;
+  Region* parent_ = nullptr;
+  CountingResource* upstream_ = nullptr;
+  bool stats_flushed_ = false;
 
   Region() = default;
-  explicit Region(std::pmr::memory_resource* a, bool is_oom = false)
-      : alloc(a), oom(is_oom), defer_head(nullptr) {}
+  explicit Region(std::pmr::memory_resource* a, bool is_oom = false,
+                  const char* name = nullptr, Region* parent = nullptr,
+                  CountingResource* upstream = nullptr)
+      : alloc(a), oom(is_oom), defer_head(nullptr),
+        name_(name), parent_(parent), upstream_(upstream) {}
 
   Region(const Region&) = delete;
   Region& operator=(const Region&) = delete;
 
-  ~Region() { run_defers(); }
+  ~Region() {
+    run_defers();
+    flush_stats();
+  }
+
+  std::string stats_path() const {
+    if (!name_) return "Global";
+    if (!parent_) return std::string(name_);
+    return parent_->stats_path() + "/" + name_;
+  }
+
+  void flush_stats() {
+    if (stats_flushed_) return;
+    stats_flushed_ = true;
+    if (!region_stats_enabled() || !name_) return;
+    uint64_t ca = upstream_ ? upstream_->chunk_allocs() : 0;
+    uint64_t cf = upstream_ ? upstream_->chunk_frees() : 0;
+    uint64_t cb = upstream_ ? upstream_->chunk_bytes() : 0;
+    record_region_stats(stats_path(), bytes_allocated_, alloc_count_, ca, cf, cb);
+  }
+
+  uint64_t bytes_allocated() const { return bytes_allocated_; }
+  uint64_t alloc_count() const { return alloc_count_; }
+  uint64_t chunk_allocs() const { return upstream_ ? upstream_->chunk_allocs() : 0; }
+  uint64_t chunk_frees() const { return upstream_ ? upstream_->chunk_frees() : 0; }
+  uint64_t chunk_bytes() const { return upstream_ ? upstream_->chunk_bytes() : 0; }
 
   void run_defers() {
     while (defer_head != nullptr) {
@@ -66,7 +167,10 @@ struct Region {
       return nullptr;
     }
     try {
-      return alloc->allocate(bytes, alignment);
+      void* p = alloc->allocate(bytes, alignment);
+      bytes_allocated_ += bytes;
+      ++alloc_count_;
+      return p;
     } catch (const std::bad_alloc&) {
       oom = true;
       return nullptr;
@@ -402,8 +506,32 @@ inline std::pmr::unsynchronized_pool_resource& global_pool() {
 }
 
 inline Region& global_region() {
-  static Region r{&global_pool(), false};
+  static Region r{&global_pool(), false, "Global", nullptr, nullptr};
   return r;
+}
+
+inline void dump_region_stats() {
+  const auto& g = global_region();
+  std::fprintf(stderr,
+               "REGION Global instances=1 peak=%llu total=%llu allocs=%llu chunk_allocs=%llu chunk_frees=%llu chunk_bytes=%llu\n",
+               static_cast<unsigned long long>(g.bytes_allocated()),
+               static_cast<unsigned long long>(g.bytes_allocated()),
+               static_cast<unsigned long long>(g.alloc_count()),
+               static_cast<unsigned long long>(g.chunk_allocs()),
+               static_cast<unsigned long long>(g.chunk_frees()),
+               static_cast<unsigned long long>(g.chunk_bytes()));
+  for (const auto& [path, e] : region_stats_table()) {
+    std::fprintf(stderr,
+                 "REGION %s instances=%llu peak=%llu total=%llu allocs=%llu chunk_allocs=%llu chunk_frees=%llu chunk_bytes=%llu\n",
+                 path.c_str(),
+                 static_cast<unsigned long long>(e.instances),
+                 static_cast<unsigned long long>(e.peak_bytes),
+                 static_cast<unsigned long long>(e.total_bytes),
+                 static_cast<unsigned long long>(e.alloc_count),
+                 static_cast<unsigned long long>(e.chunk_allocs),
+                 static_cast<unsigned long long>(e.chunk_frees),
+                 static_cast<unsigned long long>(e.chunk_bytes));
+  }
 }
 
 inline Context& global_ctx() {
@@ -412,11 +540,23 @@ inline Context& global_ctx() {
 }
 
 struct ArenaRegion {
+  CountingResource counting;
   std::pmr::monotonic_buffer_resource arena;
   Region region;
 
-  explicit ArenaRegion(std::pmr::memory_resource* upstream = global_region().alloc)
-      : arena(upstream), region(&arena) {}
+  explicit ArenaRegion(std::pmr::memory_resource* upstream = std::pmr::new_delete_resource())
+      : counting(upstream), arena(&counting), region(&arena, false, nullptr, nullptr, &counting) {}
+
+  ArenaRegion(const char* name, Region* parent,
+              std::pmr::memory_resource* upstream = std::pmr::new_delete_resource())
+      : counting(upstream), arena(&counting), region(&arena, false, name, parent, &counting) {}
+
+  ~ArenaRegion() {
+    region.run_defers();
+    arena.release();
+    region.flush_stats();
+  }
+
   ArenaRegion(const ArenaRegion&) = delete;
   ArenaRegion& operator=(const ArenaRegion&) = delete;
 };

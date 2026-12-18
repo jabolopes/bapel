@@ -10,9 +10,8 @@ int64_t test_let_infer() {
   double x = static_cast<double>(1.5);
   (void)(x);
   {
-    std::pmr::monotonic_buffer_resource __arena_r(bapel::global_region().alloc);
-    bapel::Region __reg_r(&__arena_r);
-    bapel::Region* r = &__reg_r;
+    bapel::ArenaRegion __arena_r("r", &bapel::global_region());
+    bapel::Region* r = &__arena_r.region;
     {
       ::modules::bapel_collections::Vec<int64_t> v =
           ::modules::bapel_collections::inherents::Vec::mk<int64_t>(r);

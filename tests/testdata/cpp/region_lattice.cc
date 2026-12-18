@@ -23,10 +23,8 @@ std::monostate testCovariantPtr(const ::modules::region_lattice::Node* sp,
   ::modules::region_lattice::internal::acceptGlobal(sp);
   ::modules::region_lattice::internal::acceptGlobal(gmp);
   {
-    std::pmr::monotonic_buffer_resource __arena_rpc(
-        bapel::global_region().alloc);
-    bapel::Region __reg_rpc(&__arena_rpc);
-    bapel::Region* rpc = &__reg_rpc;
+    bapel::ArenaRegion __arena_rpc("rpc", &bapel::global_region());
+    bapel::Region* rpc = &__arena_rpc.region;
     {
       const ::modules::region_lattice::Node* p1 = sp;
       const ::modules::region_lattice::Node* p2 = gp;
@@ -35,9 +33,8 @@ std::monostate testCovariantPtr(const ::modules::region_lattice::Node* sp,
       ::modules::region_lattice::internal::acceptAny(p2);
       ::modules::region_lattice::internal::acceptAny(p3);
       {
-        std::pmr::monotonic_buffer_resource __arena_child(__reg_rpc.alloc);
-        bapel::Region __reg_child(&__arena_child);
-        bapel::Region* child = &__reg_child;
+        bapel::ArenaRegion __arena_child("child", rpc);
+        bapel::Region* child = &__arena_child.region;
         {
           const ::modules::region_lattice::Node* p4 = p1;
           return ::modules::region_lattice::internal::acceptAny(p4);
@@ -53,10 +50,8 @@ namespace modules::region_lattice::internal {
 const ::modules::region_lattice::Node* testNonEscapingReturn(
     const ::modules::region_lattice::Node* gp) {
   {
-    std::pmr::monotonic_buffer_resource __arena_rpc(
-        bapel::global_region().alloc);
-    bapel::Region __reg_rpc(&__arena_rpc);
-    bapel::Region* rpc = &__reg_rpc;
+    bapel::ArenaRegion __arena_rpc("rpc", &bapel::global_region());
+    bapel::Region* rpc = &__arena_rpc.region;
     {
       return gp;
     }
@@ -85,10 +80,8 @@ std::monostate testRegionJoin(bool cond,
                               const ::modules::region_lattice::Node* gp,
                               ::modules::region_lattice::Node* gmp) {
   {
-    std::pmr::monotonic_buffer_resource __arena_rpc(
-        bapel::global_region().alloc);
-    bapel::Region __reg_rpc(&__arena_rpc);
-    bapel::Region* rpc = &__reg_rpc;
+    bapel::ArenaRegion __arena_rpc("rpc", &bapel::global_region());
+    bapel::Region* rpc = &__arena_rpc.region;
     {
       ::modules::region_lattice::Node* p_rpc =
           ::RegionHandle::alloc<::modules::region_lattice::Node>(
@@ -138,10 +131,8 @@ int64_t testCovariantSliceAndString(
     bool cond, ::modules::bapel_collections::Slice<int64_t> gs,
     ::modules::bapel_core::String gstr) {
   {
-    std::pmr::monotonic_buffer_resource __arena_rpc(
-        bapel::global_region().alloc);
-    bapel::Region __reg_rpc(&__arena_rpc);
-    bapel::Region* rpc = &__reg_rpc;
+    bapel::ArenaRegion __arena_rpc("rpc", &bapel::global_region());
+    bapel::Region* rpc = &__arena_rpc.region;
     {
       ::modules::bapel_collections::Vec<int64_t> v =
           ::modules::bapel_collections::inherents::Vec::mk<int64_t>(rpc);

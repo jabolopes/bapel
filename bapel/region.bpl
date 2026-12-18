@@ -45,4 +45,7 @@ extern {
   pub RegionHandle::is_oom: forall ['r: Region] RegionHandle 'r -> bool
   pub RegionHandle::defer: forall ['r: Region] (RegionHandle 'r, () -> ()) -> bool
   pub RegionHandle::copy_string: forall ['r: Region, 's: Region] (RegionHandle 'r, String 's) -> String 'r
+
+  pub region_stats_enable: () -> ()
+  pub region_stats_dump: () -> ()
 }
