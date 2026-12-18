@@ -224,3 +224,7 @@ inline std::tuple<int64_t, ::String> run(Reg* reg, ::Vec<::String>* args) {
 }
 
 } // namespace bapel_parser
+
+namespace modules::bapel_compiler_parser::bapel_parser {
+using ::bapel_parser::run;
+} // namespace modules::bapel_compiler_parser::bapel_parser

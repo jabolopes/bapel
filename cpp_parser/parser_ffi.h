@@ -44,3 +44,8 @@ inline Result<IrDecl, bapel::RegionString> parse_decl(
 }
 
 }  // namespace parser_ffi
+
+namespace modules::bapel_compiler_parser::parser_ffi {
+using ::parser_ffi::parse_file;
+using ::parser_ffi::parse_decl;
+}  // namespace modules::bapel_compiler_parser::parser_ffi
