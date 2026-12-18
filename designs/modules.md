@@ -210,11 +210,10 @@ Only the term's type signature is exposed in the module's public interface
 incremental builds. (Generic/template functions emit their bodies in `.h` as
 required by C++ template instantiation.)
 
-Standalone `decl` declarations (e.g., `pub decl f: () -> ()`) are also supported
-for C++ `@bpl` FFI declarations, self-contained typechecking tests without
-imports, or separating a declaration from its definition across files. When both
-a declaration and a definition exist, there may be at most one of each across
-the module, in any order, with matching types.
+Standalone `decl` declarations (e.g., `pub decl f: () -> ()`) and `extern { ... }`
+blocks (for C++ FFI types, functions, traits, and signature-only `impl` blocks)
+are also supported. When both a declaration and a definition exist, there may
+be at most one of each across the module, in any order, with matching types.
 
 ## Traits and `impl` blocks
 
@@ -368,10 +367,6 @@ importDecls {
   ...
 }
 
-ffiDecls {
-  /* path/to/my_module_ffi.h:1 */ pub ffi_helper: () -> ()
-}
-
 decls {
   /* path/to/my_module.bpl:10 */ pub type Foo = struct{x: i64}
   /* path/to/my_module_impl.bpl:6 */ pub foo_fn: Foo -> i64
@@ -445,10 +440,6 @@ importDecls {
   ...
 }
 
-ffiDecls {
-  /* path/to/my_module_ffi.h:1 */ pub ffi_helper: () -> ()
-}
-
 decls {
   /* path/to/my_module.bpl:10 */ pub type Foo = struct{x: i64}
   /* path/to/my_module_impl.bpl:6 */ pub foo_fn: Foo -> i64
@@ -465,10 +456,11 @@ functions {
 ```
 
 Key properties:
-* **Explicit `ffiDecls` separation:** `@bpl:` declarations from `.h` FFI files
-  are collected into `ffiDecls` (separate from `.bpl` `decls`) with their
-  actual header filename and line number, so downstream codegen `#include`s the
-  `.h` headers without re-emitting their declarations.
+* **Unified `decls` with `is_extern`:** External FFI declarations live in
+  `extern { ... }` blocks inside `.bpl` files (with `is_extern = true`),
+  keeping `.h` files in `impls { ... }` purely for `#include`. `ModuleChecker`
+  skips body/undefined-term checks for `is_extern` items, and `CppPrinter`
+  skips emitting C++ declarations for them.
 * **Direct codegen input:** `CppPrinter` consumes `IrTypedModule` directly,
   emitting one `<module>.h`, `<module>_private.h`, and `<module>.cc`.
 * **Empty sections omitted:** Sections with no entries are omitted.
