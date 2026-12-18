@@ -44,12 +44,7 @@ std::monostate unit_match_exhaustive(::modules::returns::internal::Choice t);
 namespace modules::returns::inherents {
 struct Choice {
   Choice() = delete;
-  static inline ::modules::returns::internal::Choice a(int64_t val) {
-    return ::modules::returns::internal::Choice(std::in_place_index<0>, val);
-  }
-
-  static inline ::modules::returns::internal::Choice b(int64_t val) {
-    return ::modules::returns::internal::Choice(std::in_place_index<1>, val);
-  }
+  static ::modules::returns::internal::Choice a(int64_t val);
+  static ::modules::returns::internal::Choice b(int64_t val);
 };
 }  // namespace modules::returns::inherents

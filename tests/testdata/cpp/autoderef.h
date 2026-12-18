@@ -27,14 +27,7 @@ struct Outer {
 namespace modules::autoderef::inherents {
 struct Point {
   Point() = delete;
-  static inline int64_t sum(
-      ::modules::bapel_core::Ptr<::modules::autoderef::Point> self) {
-    return (::modules::bapel_core::inherents::Ptr<
-                ::modules::autoderef::Point>::get(self)
-                .x) +
-           (::modules::bapel_core::inherents::Ptr<
-                ::modules::autoderef::Point>::get(self)
-                .y);
-  }
+  static int64_t sum(
+      ::modules::bapel_core::Ptr<::modules::autoderef::Point> self);
 };
 }  // namespace modules::autoderef::inherents

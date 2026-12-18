@@ -33,3 +33,9 @@ namespace modules::anonymous_structs {
 }
 
 }  // namespace modules::anonymous_structs
+namespace modules::anonymous_structs::inherents {
+::modules::anonymous_structs::Expr Expr::lit(int64_t val) {
+  return ::modules::anonymous_structs::Expr(std::in_place_index<0>, val);
+}
+
+}  // namespace modules::anonymous_structs::inherents

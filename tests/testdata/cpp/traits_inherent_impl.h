@@ -74,154 +74,72 @@ namespace modules::traits_inherent_impl::inherents {
 template <typename a>
 struct Vector {
   Vector() = delete;
-  static inline a get(::modules::traits_inherent_impl::Ptr<
-                          ::modules::traits_inherent_impl::Vector<a>>
-                          v,
-                      int64_t i) {
-    return ::modules::traits_inherent_impl::vector_get<a>(v, i);
-  }
+  static a get(::modules::traits_inherent_impl::Ptr<
+                   ::modules::traits_inherent_impl::Vector<a>>
+                   v,
+               int64_t i);
 };
 }  // namespace modules::traits_inherent_impl::inherents
 namespace modules::traits_inherent_impl::inherents {
 struct Point {
   Point() = delete;
-  static inline ::modules::traits_inherent_impl::Point mk(int64_t x,
-                                                          int64_t y) {
-    return {.x = x, .y = y};
-  }
-
-  static inline int64_t sum(::modules::traits_inherent_impl::Ptr<
-                            ::modules::traits_inherent_impl::Point>
-                                p) {
-    return (::modules::traits_inherent_impl::inherents::Ptr<
-                ::modules::traits_inherent_impl::Point>::get(p)
-                .x) +
-           (::modules::traits_inherent_impl::inherents::Ptr<
-                ::modules::traits_inherent_impl::Point>::get(p)
-                .y);
-  }
-
-  static inline ::modules::traits_inherent_impl::Point add(
+  static ::modules::traits_inherent_impl::Point mk(int64_t x, int64_t y);
+  static int64_t sum(::modules::traits_inherent_impl::Ptr<
+                     ::modules::traits_inherent_impl::Point>
+                         p);
+  static ::modules::traits_inherent_impl::Point add(
       ::modules::traits_inherent_impl::Ptr<
           ::modules::traits_inherent_impl::Point>
           a,
       ::modules::traits_inherent_impl::Ptr<
           ::modules::traits_inherent_impl::Point>
-          b) {
-    return {.x = (::modules::traits_inherent_impl::inherents::Ptr<
-                      ::modules::traits_inherent_impl::Point>::get(a)
-                      .x) +
-                 (::modules::traits_inherent_impl::inherents::Ptr<
-                      ::modules::traits_inherent_impl::Point>::get(b)
-                      .x),
-            .y = (::modules::traits_inherent_impl::inherents::Ptr<
-                      ::modules::traits_inherent_impl::Point>::get(a)
-                      .y) +
-                 (::modules::traits_inherent_impl::inherents::Ptr<
-                      ::modules::traits_inherent_impl::Point>::get(b)
-                      .y)};
-  }
+          b);
 };
 }  // namespace modules::traits_inherent_impl::inherents
 namespace modules::traits_inherent_impl::inherents {
 struct Node {
   Node() = delete;
-  static inline int64_t get_val(::modules::traits_inherent_impl::Ptr<
-                                ::modules::traits_inherent_impl::Node>
-                                    n) {
-    return ::modules::traits_inherent_impl::inherents::Ptr<
-               ::modules::traits_inherent_impl::Node>::get(n)
-        .val;
-  }
-
-  static inline int64_t next_val(::modules::traits_inherent_impl::Ptr<
-                                 ::modules::traits_inherent_impl::Node>
-                                     n) {
-    return ::modules::traits_inherent_impl::inherents::Node::get_val(
-        ::modules::traits_inherent_impl::inherents::Ptr<
-            ::modules::traits_inherent_impl::Node>::get(n)
-            .next);
-  }
+  static int64_t get_val(::modules::traits_inherent_impl::Ptr<
+                         ::modules::traits_inherent_impl::Node>
+                             n);
+  static int64_t next_val(::modules::traits_inherent_impl::Ptr<
+                          ::modules::traits_inherent_impl::Node>
+                              n);
 };
 }  // namespace modules::traits_inherent_impl::inherents
 namespace modules::traits_inherent_impl::inherents {
 struct Color {
   Color() = delete;
-  static inline bool is_red(::modules::traits_inherent_impl::Ptr<
-                            ::modules::traits_inherent_impl::Color>
-                                c) {
-    {
-      const auto& __v_0 = ::modules::traits_inherent_impl::inherents::Ptr<
-          ::modules::traits_inherent_impl::Color>::get(c);
-      if (__v_0.index() == 0) {
-        auto u = std::get<0>(__v_0);
-        return true;
-      } else {
-        return false;
-      }
-    };
-  }
-
-  static inline ::modules::traits_inherent_impl::Color red() {
-    return ::modules::traits_inherent_impl::Color(std::in_place_index<0>,
-                                                  std::monostate());
-  }
-
-  static inline ::modules::traits_inherent_impl::Color green() {
-    return ::modules::traits_inherent_impl::Color(std::in_place_index<1>,
-                                                  std::monostate());
-  }
+  static bool is_red(::modules::traits_inherent_impl::Ptr<
+                     ::modules::traits_inherent_impl::Color>
+                         c);
+  static ::modules::traits_inherent_impl::Color red();
+  static ::modules::traits_inherent_impl::Color green();
 };
 }  // namespace modules::traits_inherent_impl::inherents
 namespace modules::traits_inherent_impl::inherents {
 struct IntList {
   IntList() = delete;
-  static inline bool is_nil(::modules::traits_inherent_impl::Ptr<
-                            ::modules::traits_inherent_impl::IntList>
-                                l) {
-    {
-      const auto& __v_1 = ::modules::traits_inherent_impl::inherents::Ptr<
-          ::modules::traits_inherent_impl::IntList>::get(l);
-      if (__v_1.index() == 0) {
-        auto u = std::get<0>(__v_1);
-        return true;
-      } else {
-        return false;
-      }
-    };
-  }
-
-  static inline int64_t sum(::modules::traits_inherent_impl::Ptr<
-                            ::modules::traits_inherent_impl::IntList>
-                                l) {
-    {
-      const auto& __v_2 = ::modules::traits_inherent_impl::inherents::Ptr<
-          ::modules::traits_inherent_impl::IntList>::get(l);
-      if (__v_2.index() == 0) {
-        auto u = std::get<0>(__v_2);
-        return static_cast<int64_t>(0);
-      } else if (__v_2.index() == 1) {
-        auto pair = std::get<1>(__v_2);
-        return (std::get<0>(pair)) +
-               (::modules::traits_inherent_impl::inherents::IntList::sum(
-                   std::get<1>(pair)));
-      } else {
-        __builtin_unreachable();
-      }
-    };
-  }
-
-  static inline ::modules::traits_inherent_impl::IntList nil() {
-    return ::modules::traits_inherent_impl::IntList(std::in_place_index<0>,
-                                                    std::monostate());
-  }
-
-  static inline ::modules::traits_inherent_impl::IntList cons(
+  static bool is_nil(::modules::traits_inherent_impl::Ptr<
+                     ::modules::traits_inherent_impl::IntList>
+                         l);
+  static int64_t sum(::modules::traits_inherent_impl::Ptr<
+                     ::modules::traits_inherent_impl::IntList>
+                         l);
+  static ::modules::traits_inherent_impl::IntList nil();
+  static ::modules::traits_inherent_impl::IntList cons(
       int64_t v0, ::modules::traits_inherent_impl::Ptr<
                       ::modules::traits_inherent_impl::IntList>
-                      v1) {
-    return ::modules::traits_inherent_impl::IntList(std::in_place_index<1>,
-                                                    std::make_tuple(v0, v1));
-  }
+                      v1);
 };
+}  // namespace modules::traits_inherent_impl::inherents
+namespace modules::traits_inherent_impl::inherents {
+template <typename a>
+inline a Vector<a>::get(::modules::traits_inherent_impl::Ptr<
+                            ::modules::traits_inherent_impl::Vector<a>>
+                            v,
+                        int64_t i) {
+  return ::modules::traits_inherent_impl::vector_get<a>(v, i);
+}
+
 }  // namespace modules::traits_inherent_impl::inherents

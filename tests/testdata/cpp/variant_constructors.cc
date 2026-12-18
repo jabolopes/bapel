@@ -33,3 +33,21 @@ namespace modules::variant_constructors {
 }
 
 }  // namespace modules::variant_constructors
+namespace modules::variant_constructors::inherents {
+::modules::variant_constructors::Color Color::red() {
+  return ::modules::variant_constructors::Color(std::in_place_index<0>,
+                                                std::monostate());
+}
+
+::modules::variant_constructors::Color Color::green() {
+  return ::modules::variant_constructors::Color(std::in_place_index<1>,
+                                                std::monostate());
+}
+
+::modules::variant_constructors::Color Color::rgb(int32_t v0, int32_t v1,
+                                                  int32_t v2) {
+  return ::modules::variant_constructors::Color(std::in_place_index<2>,
+                                                std::make_tuple(v0, v1, v2));
+}
+
+}  // namespace modules::variant_constructors::inherents

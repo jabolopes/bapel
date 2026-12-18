@@ -32,12 +32,19 @@ namespace modules::scoping::inherents {
 template <typename a>
 struct Opt {
   Opt() = delete;
-  static inline ::modules::scoping::Opt<a> none() {
-    return ::modules::scoping::Opt<a>(std::in_place_index<0>, std::monostate());
-  }
-
-  static inline ::modules::scoping::Opt<a> some(a val) {
-    return ::modules::scoping::Opt<a>(std::in_place_index<1>, val);
-  }
+  static ::modules::scoping::Opt<a> none();
+  static ::modules::scoping::Opt<a> some(a val);
 };
+}  // namespace modules::scoping::inherents
+namespace modules::scoping::inherents {
+template <typename a>
+inline ::modules::scoping::Opt<a> Opt<a>::none() {
+  return ::modules::scoping::Opt<a>(std::in_place_index<0>, std::monostate());
+}
+
+template <typename a>
+inline ::modules::scoping::Opt<a> Opt<a>::some(a val) {
+  return ::modules::scoping::Opt<a>(std::in_place_index<1>, val);
+}
+
 }  // namespace modules::scoping::inherents

@@ -473,14 +473,88 @@ fn print_function_full ['m: Region](p: &CppPrinter 'm, f: &IrFunction 'm) -> () 
   if !is_main { close_module_ns p; }
 }
 
-fn print_impl_methods ['m: Region](p: &CppPrinter 'm, methods: &Vec 'm (IrFunction 'm)) -> () {
+fn non_region_type_vars ['m: Region](reg: RegionHandle 'm, tps_raw: &Vec 'm (TypeParam 'm (IrType 'm))) -> Vec 'm (String 'm) {
+  let tvars = Vec::mk reg;
+  let raw_n = tps_raw.size ();
+  let ri = 0;
+  for ri < raw_n {
+    let tp = tps_raw.get ri;
+    if !(tp.kind.is_region_kind ()) {
+      tvars.push tp.var;
+      ()
+    }
+    ri <- ri + 1;
+  }
+  tvars
+}
+
+fn impl_is_exported ['m: Region](p: &CppPrinter 'm, ti: &IrTraitImpl 'm) -> bool {
+  let base_name = ti.type_name.base_name ();
+  if base_name != "" {
+    match p.find_decl base_name {
+      some d => return d.export_flag,
+      none _ => ()
+    }
+  }
+  false
+}
+
+fn group_inherent_impls ['m: Region](reg: RegionHandle 'm, tis: &Vec 'm (IrTraitImpl 'm)) -> Vec 'm (IrTraitImpl 'm) {
+  let out: Vec 'm (IrTraitImpl 'm) = Vec::mk reg;
+  let inh_idx = Map::mk ['m, String 'm, i64] reg;
+  let n = tis.size ();
+  let i = 0;
+  for i < n {
+    let ti = tis.get i;
+    match ti.case_val {
+      inherent_impl _ => {
+        let bn = ti.type_name.base_name ();
+        match inh_idx.get (&bn) {
+          some idx => {
+            let existing = out.get idx;
+            let merged_methods = existing.methods;
+            let mn = ti.methods.size ();
+            let mi = 0;
+            for mi < mn {
+              merged_methods.push (ti.methods.get mi);
+              mi <- mi + 1;
+            }
+            out.set (idx, struct {
+              case_val = existing.case_val,
+              type_params = existing.type_params,
+              trait_type = existing.trait_type,
+              type_name = existing.type_name,
+              methods = merged_methods,
+              pos = existing.pos
+            });
+            ()
+          },
+          none _ => {
+            let idx = out.size ();
+            inh_idx.insert (bn, idx);
+            out.push ti;
+            ()
+          }
+        }
+      },
+      trait_impl _ => {
+        out.push ti;
+        ()
+      }
+    }
+    i <- i + 1;
+  }
+  out
+}
+
+fn print_impl_method_decls ['m: Region](p: &CppPrinter 'm, methods: &Vec 'm (IrFunction 'm)) -> () {
   let mn = methods.size ();
   let mi = 0;
   for mi < mn {
     let m = methods.get mi;
     let mtps = m.type_params;
     print_template_params (p, &mtps, false);
-    p.write "  static inline ";
+    p.write "  static ";
     let old_pos = p.position;
     p.position <- variant { Position bind_position = () };
     print_type (p, &(m.ret_type));
@@ -499,41 +573,20 @@ fn print_impl_methods ['m: Region](p: &CppPrinter 'm, methods: &Vec 'm (IrFuncti
       p.write a.id;
       ai <- ai + 1;
     }
-    p.write ") ";
-    print_function_body (p, &(m.body), &(m.ret_type));
-    p.write "\n";
+    p.write ");\n";
     mi <- mi + 1;
   }
   ()
 }
 
-fn print_trait_impl ['m: Region](p: &CppPrinter 'm, ti: &IrTraitImpl 'm) -> () {
-  let exported = false;
-  let base_name = ti.type_name.base_name ();
-  if base_name != "" {
-    match p.find_decl base_name {
-      some d => {
-        exported <- d.export_flag;
-      },
-      none _ => ()
-    }
-  }
-
+fn print_impl_struct_decl ['m: Region](p: &CppPrinter 'm, ti: &IrTraitImpl 'm) -> () {
+  let exported = impl_is_exported (p, ti);
   let m = p.mode;
   if !should_emit_in_header (&m, exported) { return (); }
 
+  let base_name = ti.type_name.base_name ();
   let tps_raw = ti.type_params;
-  let tvars = Vec::mk p.mod_reg;
-  let raw_n = tps_raw.size ();
-  let ri = 0;
-  for ri < raw_n {
-    let tp = tps_raw.get ri;
-    if !(tp.kind.is_region_kind ()) {
-      tvars.push tp.var;
-      ()
-    }
-    ri <- ri + 1;
-  }
+  let tvars = non_region_type_vars (p.mod_reg, &tps_raw);
   let tn = tvars.size ();
   let methods = ti.methods;
 
@@ -549,7 +602,7 @@ fn print_trait_impl ['m: Region](p: &CppPrinter 'm, ti: &IrTraitImpl 'm) -> () {
       p.write " {\n  ";
       p.write base_id;
       p.write "() = delete;\n";
-      print_impl_methods (p, &methods);
+      print_impl_method_decls (p, &methods);
       p.write "};\n";
       close_namespace (p, ns_res.0);
     },
@@ -584,11 +637,137 @@ fn print_trait_impl ['m: Region](p: &CppPrinter 'm, ti: &IrTraitImpl 'm) -> () {
       }
       p.position <- old_pos;
       p.write "> {\n";
-      print_impl_methods (p, &methods);
+      print_impl_method_decls (p, &methods);
       p.write "};\n";
       close_namespace (p, ns_res.0);
     }
   }
+  ()
+}
+
+fn print_impl_method_defs ['m: Region](p: &CppPrinter 'm, ti: &IrTraitImpl 'm, want_generic: bool) -> () {
+  let exported = impl_is_exported (p, ti);
+  let mode = p.mode;
+  if want_generic {
+    if !should_emit_in_header (&mode, exported) { return (); }
+  } else {
+    if !is_mode_source (&mode) { return (); }
+  }
+
+  let base_name = ti.type_name.base_name ();
+  let tps_raw = ti.type_params;
+  let tvars = non_region_type_vars (p.mod_reg, &tps_raw);
+  let tn = tvars.size ();
+  let impl_is_generic = tn > 0;
+  let methods = ti.methods;
+  let mn = methods.size ();
+
+  // Check if any method matches want_generic before opening namespace.
+  let any_match = false;
+  let ci = 0;
+  for ci < mn {
+    let cm = methods.get ci;
+    let cmtps = cm.type_params;
+    let m_generic = impl_is_generic || has_non_region_type_params (&cmtps);
+    if m_generic == want_generic {
+      any_match <- true;
+      break;
+    }
+    ci <- ci + 1;
+  }
+  if !any_match { return (); }
+
+  let ns_target = match ti.case_val {
+    inherent_impl _ => {
+      let mod_ref = p.mod;
+      inherent_cpp_name (p.mod_reg, mod_ref.module_id.name, base_name)
+    },
+    trait_impl _ => {
+      let trait_name = ti.trait_type.base_name ();
+      let tmod = match p.find_trait_decl trait_name {
+        some td_ => td_.module_id,
+        none _ => ""
+      };
+      trait_cpp_name (p.mod_reg, tmod, trait_name)
+    }
+  };
+  let ns_res = open_namespace (p, ns_target);
+  let base_id = ns_res.1;
+
+  let mi = 0;
+  for mi < mn {
+    let m = methods.get mi;
+    let mtps = m.type_params;
+    let m_is_generic = has_non_region_type_params (&mtps);
+    let is_gen = impl_is_generic || m_is_generic;
+    if is_gen == want_generic {
+      if impl_is_generic {
+        print_typename_template_header (p, &tvars);
+      }
+      if m_is_generic {
+        print_template_params (p, &mtps, false);
+      }
+      if want_generic {
+        p.write "inline ";
+      }
+      let old_pos = p.position;
+      p.position <- variant { Position bind_position = () };
+      print_type (p, &(m.ret_type));
+      p.position <- old_pos;
+      p.write " ";
+      p.write base_id;
+      match ti.case_val {
+        inherent_impl _ => {
+          if tn > 0 {
+            p.write "<";
+            let tvi = 0;
+            for tvi < tn {
+              if tvi > 0 { p.write ", "; }
+              p.write (tvars.get tvi);
+              tvi <- tvi + 1;
+            }
+            p.write ">";
+          }
+        },
+        trait_impl _ => {
+          p.write "<";
+          let old_pos2 = p.position;
+          p.position <- variant { Position bind_position = () };
+          print_type (p, &(ti.type_name));
+          let targs = ti.trait_type.app_args p.mod_reg;
+          let an = targs.size ();
+          let ai = 0;
+          for ai < an {
+            p.write ", ";
+            let a = targs.get ai;
+            print_type (p, &a);
+            ai <- ai + 1;
+          }
+          p.position <- old_pos2;
+          p.write ">";
+        }
+      }
+      p.write "::";
+      p.write m.id;
+      p.write "(";
+      let margs = m.args;
+      let an = margs.size ();
+      let ai = 0;
+      for ai < an {
+        if ai > 0 { p.write ", "; }
+        let a = margs.get ai;
+        print_type (p, &(a.typ));
+        p.write " ";
+        p.write a.id;
+        ai <- ai + 1;
+      }
+      p.write ") ";
+      print_function_body (p, &(m.body), &(m.ret_type));
+      p.write "\n";
+    }
+    mi <- mi + 1;
+  }
+  close_namespace (p, ns_res.0);
   ()
 }
 
@@ -710,6 +889,9 @@ fn print_module_content ['m: Region](p: &CppPrinter 'm) -> () {
   let m = p.mode;
   let fns = mod_ref.functions;
   let fn_len = fns.size ();
+  let raw_tis = mod_ref.trait_impls;
+  let tis = group_inherent_impls (p.mod_reg, &raw_tis);
+  let tin = tis.size ();
 
   if is_mode_public (&m) || is_mode_private (&m) {
     let i = 0;
@@ -719,6 +901,12 @@ fn print_module_content ['m: Region](p: &CppPrinter 'm) -> () {
         print_function_signature (p, &f);
       }
       i <- i + 1;
+    }
+    let ti = 0;
+    for ti < tin {
+      let impl_item = tis.get ti;
+      print_impl_struct_decl (p, &impl_item);
+      ti <- ti + 1;
     }
     let j = 0;
     for j < fn_len {
@@ -730,6 +918,12 @@ fn print_module_content ['m: Region](p: &CppPrinter 'm) -> () {
       }
       j <- j + 1;
     }
+    let ti2 = 0;
+    for ti2 < tin {
+      let impl_item = tis.get ti2;
+      print_impl_method_defs (p, &impl_item, true);
+      ti2 <- ti2 + 1;
+    }
   } else if is_mode_source (&m) {
     let i = 0;
     for i < fn_len {
@@ -740,16 +934,12 @@ fn print_module_content ['m: Region](p: &CppPrinter 'm) -> () {
       }
       i <- i + 1;
     }
-    return ();
-  }
-
-  let tis = mod_ref.trait_impls;
-  let tin = tis.size ();
-  let ti = 0;
-  for ti < tin {
-    let impl_item = tis.get ti;
-    print_trait_impl (p, &impl_item);
-    ti <- ti + 1;
+    let ti = 0;
+    for ti < tin {
+      let impl_item = tis.get ti;
+      print_impl_method_defs (p, &impl_item, false);
+      ti <- ti + 1;
+    }
   }
   ()
 }

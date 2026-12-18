@@ -40,36 +40,31 @@ namespace modules::variant_constructors {
 namespace modules::variant_constructors::inherents {
 struct Color {
   Color() = delete;
-  static inline ::modules::variant_constructors::Color red() {
-    return ::modules::variant_constructors::Color(std::in_place_index<0>,
-                                                  std::monostate());
-  }
-
-  static inline ::modules::variant_constructors::Color green() {
-    return ::modules::variant_constructors::Color(std::in_place_index<1>,
-                                                  std::monostate());
-  }
-
-  static inline ::modules::variant_constructors::Color rgb(int32_t v0,
-                                                           int32_t v1,
-                                                           int32_t v2) {
-    return ::modules::variant_constructors::Color(std::in_place_index<2>,
-                                                  std::make_tuple(v0, v1, v2));
-  }
+  static ::modules::variant_constructors::Color red();
+  static ::modules::variant_constructors::Color green();
+  static ::modules::variant_constructors::Color rgb(int32_t v0, int32_t v1,
+                                                    int32_t v2);
 };
 }  // namespace modules::variant_constructors::inherents
 namespace modules::variant_constructors::inherents {
 template <typename a>
 struct MyOption {
   MyOption() = delete;
-  static inline ::modules::variant_constructors::MyOption<a> none() {
-    return ::modules::variant_constructors::MyOption<a>(std::in_place_index<0>,
-                                                        std::monostate());
-  }
-
-  static inline ::modules::variant_constructors::MyOption<a> some(a val) {
-    return ::modules::variant_constructors::MyOption<a>(std::in_place_index<1>,
-                                                        val);
-  }
+  static ::modules::variant_constructors::MyOption<a> none();
+  static ::modules::variant_constructors::MyOption<a> some(a val);
 };
+}  // namespace modules::variant_constructors::inherents
+namespace modules::variant_constructors::inherents {
+template <typename a>
+inline ::modules::variant_constructors::MyOption<a> MyOption<a>::none() {
+  return ::modules::variant_constructors::MyOption<a>(std::in_place_index<0>,
+                                                      std::monostate());
+}
+
+template <typename a>
+inline ::modules::variant_constructors::MyOption<a> MyOption<a>::some(a val) {
+  return ::modules::variant_constructors::MyOption<a>(std::in_place_index<1>,
+                                                      val);
+}
+
 }  // namespace modules::variant_constructors::inherents

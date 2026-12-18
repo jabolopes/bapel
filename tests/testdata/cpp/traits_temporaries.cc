@@ -25,3 +25,14 @@ int64_t run() {
 }
 
 }  // namespace modules::traits_temporaries::internal
+namespace modules::traits_temporaries::traits {
+int64_t Size<::modules::traits_temporaries::internal::S>::size(
+    ::modules::traits_temporaries::internal::Ptr<
+        ::modules::traits_temporaries::internal::S>
+        s) {
+  return ::modules::traits_temporaries::inherents::Ptr<
+             ::modules::traits_temporaries::internal::S>::get(s)
+      .x;
+}
+
+}  // namespace modules::traits_temporaries::traits

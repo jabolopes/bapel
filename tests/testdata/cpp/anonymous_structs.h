@@ -61,8 +61,6 @@ namespace modules::anonymous_structs {
 namespace modules::anonymous_structs::inherents {
 struct Expr {
   Expr() = delete;
-  static inline ::modules::anonymous_structs::Expr lit(int64_t val) {
-    return ::modules::anonymous_structs::Expr(std::in_place_index<0>, val);
-  }
+  static ::modules::anonymous_structs::Expr lit(int64_t val);
 };
 }  // namespace modules::anonymous_structs::inherents

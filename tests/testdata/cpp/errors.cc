@@ -161,3 +161,33 @@ int32_t check_helpers(int64_t x) {
 }
 
 }  // namespace modules::errors
+namespace modules::bapel_core::traits {
+::modules::bapel_core::ErrorCode Error<::modules::errors::MyError>::error_code(
+    ::modules::bapel_core::Ptr<::modules::errors::MyError> self) {
+  {
+    const auto& __v_5 =
+        ::modules::bapel_core::inherents::Ptr<::modules::errors::MyError>::get(
+            self);
+    if (__v_5.index() == 0) {
+      return ::modules::bapel_core::ErrorCode(std::in_place_index<3>,
+                                              std::monostate());
+    } else if (__v_5.index() == 1) {
+      return ::modules::bapel_core::ErrorCode(std::in_place_index<5>,
+                                              std::monostate());
+    } else {
+      __builtin_unreachable();
+    }
+  };
+}
+
+}  // namespace modules::bapel_core::traits
+namespace modules::errors::inherents {
+::modules::errors::MyError MyError::bad_input() {
+  return ::modules::errors::MyError(std::in_place_index<0>, std::monostate());
+}
+
+::modules::errors::MyError MyError::missing() {
+  return ::modules::errors::MyError(std::in_place_index<1>, std::monostate());
+}
+
+}  // namespace modules::errors::inherents

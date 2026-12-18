@@ -30,6 +30,20 @@ template <typename a>
 namespace modules::variants {
 ::modules::variants::One mkOne();
 }
+namespace modules::variants::inherents {
+template <typename a>
+struct Maybe {
+  Maybe() = delete;
+  static ::modules::variants::Maybe<a> none();
+  static ::modules::variants::Maybe<a> some(a val);
+};
+}  // namespace modules::variants::inherents
+namespace modules::variants::inherents {
+struct One {
+  One() = delete;
+  static ::modules::variants::One one(int64_t val);
+};
+}  // namespace modules::variants::inherents
 namespace modules::variants {
 template <typename a>
 ::modules::variants::Maybe<a> mkNone() {
@@ -100,23 +114,14 @@ template <typename a>
 }  // namespace modules::variants
 namespace modules::variants::inherents {
 template <typename a>
-struct Maybe {
-  Maybe() = delete;
-  static inline ::modules::variants::Maybe<a> none() {
-    return ::modules::variants::Maybe<a>(std::in_place_index<0>,
-                                         std::monostate());
-  }
+inline ::modules::variants::Maybe<a> Maybe<a>::none() {
+  return ::modules::variants::Maybe<a>(std::in_place_index<0>,
+                                       std::monostate());
+}
 
-  static inline ::modules::variants::Maybe<a> some(a val) {
-    return ::modules::variants::Maybe<a>(std::in_place_index<1>, val);
-  }
-};
-}  // namespace modules::variants::inherents
-namespace modules::variants::inherents {
-struct One {
-  One() = delete;
-  static inline ::modules::variants::One one(int64_t val) {
-    return ::modules::variants::One(std::in_place_index<0>, val);
-  }
-};
+template <typename a>
+inline ::modules::variants::Maybe<a> Maybe<a>::some(a val) {
+  return ::modules::variants::Maybe<a>(std::in_place_index<1>, val);
+}
+
 }  // namespace modules::variants::inherents

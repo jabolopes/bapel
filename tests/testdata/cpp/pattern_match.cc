@@ -46,3 +46,20 @@ int64_t always_zero(::modules::pattern_match::Color c) {
 }
 
 }  // namespace modules::pattern_match
+namespace modules::pattern_match::inherents {
+::modules::pattern_match::Color Color::red() {
+  return ::modules::pattern_match::Color(std::in_place_index<0>,
+                                         std::monostate());
+}
+
+::modules::pattern_match::Color Color::green() {
+  return ::modules::pattern_match::Color(std::in_place_index<1>,
+                                         std::monostate());
+}
+
+::modules::pattern_match::Color Color::blue() {
+  return ::modules::pattern_match::Color(std::in_place_index<2>,
+                                         std::monostate());
+}
+
+}  // namespace modules::pattern_match::inherents

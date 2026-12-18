@@ -54,3 +54,85 @@ int64_t test_int_list(
 }
 
 }  // namespace modules::traits_bounds_ok
+namespace modules::traits_bounds_ok::traits {
+int64_t Size<::modules::traits_bounds_ok::Point>::size(
+    ::modules::traits_bounds_ok::Ptr<::modules::traits_bounds_ok::Point> p) {
+  return (::modules::traits_bounds_ok::inherents::Ptr<
+              ::modules::traits_bounds_ok::Point>::get(p)
+              .x) +
+         (::modules::traits_bounds_ok::inherents::Ptr<
+              ::modules::traits_bounds_ok::Point>::get(p)
+              .y);
+}
+
+}  // namespace modules::traits_bounds_ok::traits
+namespace modules::traits_bounds_ok::traits {
+int64_t Size<::modules::traits_bounds_ok::Node>::size(
+    ::modules::traits_bounds_ok::Ptr<::modules::traits_bounds_ok::Node> n) {
+  return ::modules::traits_bounds_ok::inherents::Ptr<
+             ::modules::traits_bounds_ok::Node>::get(n)
+      .val;
+}
+
+}  // namespace modules::traits_bounds_ok::traits
+namespace modules::traits_bounds_ok::traits {
+int64_t Size<::modules::traits_bounds_ok::Color>::size(
+    ::modules::traits_bounds_ok::Ptr<::modules::traits_bounds_ok::Color> c) {
+  {
+    const auto& __v_0 = ::modules::traits_bounds_ok::inherents::Ptr<
+        ::modules::traits_bounds_ok::Color>::get(c);
+    if (__v_0.index() == 0) {
+      auto u = std::get<0>(__v_0);
+      return static_cast<int64_t>(1);
+    } else {
+      return static_cast<int64_t>(2);
+    }
+  };
+}
+
+}  // namespace modules::traits_bounds_ok::traits
+namespace modules::traits_bounds_ok::traits {
+int64_t Size<::modules::traits_bounds_ok::IntList>::size(
+    ::modules::traits_bounds_ok::Ptr<::modules::traits_bounds_ok::IntList> l) {
+  {
+    const auto& __v_1 = ::modules::traits_bounds_ok::inherents::Ptr<
+        ::modules::traits_bounds_ok::IntList>::get(l);
+    if (__v_1.index() == 0) {
+      auto u = std::get<0>(__v_1);
+      return static_cast<int64_t>(0);
+    } else if (__v_1.index() == 1) {
+      auto pair = std::get<1>(__v_1);
+      return std::get<0>(pair);
+    } else {
+      __builtin_unreachable();
+    }
+  };
+}
+
+}  // namespace modules::traits_bounds_ok::traits
+namespace modules::traits_bounds_ok::inherents {
+::modules::traits_bounds_ok::Color Color::red() {
+  return ::modules::traits_bounds_ok::Color(std::in_place_index<0>,
+                                            std::monostate());
+}
+
+::modules::traits_bounds_ok::Color Color::green() {
+  return ::modules::traits_bounds_ok::Color(std::in_place_index<1>,
+                                            std::monostate());
+}
+
+}  // namespace modules::traits_bounds_ok::inherents
+namespace modules::traits_bounds_ok::inherents {
+::modules::traits_bounds_ok::IntList IntList::nil() {
+  return ::modules::traits_bounds_ok::IntList(std::in_place_index<0>,
+                                              std::monostate());
+}
+
+::modules::traits_bounds_ok::IntList IntList::cons(
+    int64_t v0,
+    ::modules::traits_bounds_ok::Ptr<::modules::traits_bounds_ok::IntList> v1) {
+  return ::modules::traits_bounds_ok::IntList(std::in_place_index<1>,
+                                              std::make_tuple(v0, v1));
+}
+
+}  // namespace modules::traits_bounds_ok::inherents

@@ -14,6 +14,14 @@ namespace modules::variants::internal {
 template <typename a>
 ::modules::variants::internal::Choice<a> mkRight(int8_t value);
 }
+namespace modules::variants::inherents {
+template <typename a>
+struct Choice {
+  Choice() = delete;
+  static ::modules::variants::internal::Choice<a> left(a val);
+  static ::modules::variants::internal::Choice<a> right(int8_t val);
+};
+}  // namespace modules::variants::inherents
 namespace modules::variants::internal {
 template <typename a>
 ::modules::variants::internal::Choice<a> mkLeft(a value) {
@@ -84,16 +92,13 @@ template <typename a>
 }  // namespace modules::variants::internal
 namespace modules::variants::inherents {
 template <typename a>
-struct Choice {
-  Choice() = delete;
-  static inline ::modules::variants::internal::Choice<a> left(a val) {
-    return ::modules::variants::internal::Choice<a>(std::in_place_index<0>,
-                                                    val);
-  }
+inline ::modules::variants::internal::Choice<a> Choice<a>::left(a val) {
+  return ::modules::variants::internal::Choice<a>(std::in_place_index<0>, val);
+}
 
-  static inline ::modules::variants::internal::Choice<a> right(int8_t val) {
-    return ::modules::variants::internal::Choice<a>(std::in_place_index<1>,
-                                                    val);
-  }
-};
+template <typename a>
+inline ::modules::variants::internal::Choice<a> Choice<a>::right(int8_t val) {
+  return ::modules::variants::internal::Choice<a>(std::in_place_index<1>, val);
+}
+
 }  // namespace modules::variants::inherents

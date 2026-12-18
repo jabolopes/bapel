@@ -26,6 +26,14 @@ int64_t printSize(::modules::traits_temporaries::internal::Ptr<t> x);
 namespace modules::traits_temporaries::internal {
 int64_t run();
 }
+namespace modules::traits_temporaries::traits {
+template <>
+struct Size<::modules::traits_temporaries::internal::S> {
+  static int64_t size(::modules::traits_temporaries::internal::Ptr<
+                      ::modules::traits_temporaries::internal::S>
+                          s);
+};
+}  // namespace modules::traits_temporaries::traits
 namespace modules::traits_temporaries::internal {
 template <typename t, typename>
 int64_t printSize(::modules::traits_temporaries::internal::Ptr<t> x) {
@@ -33,15 +41,3 @@ int64_t printSize(::modules::traits_temporaries::internal::Ptr<t> x) {
 }
 
 }  // namespace modules::traits_temporaries::internal
-namespace modules::traits_temporaries::traits {
-template <>
-struct Size<::modules::traits_temporaries::internal::S> {
-  static inline int64_t size(::modules::traits_temporaries::internal::Ptr<
-                             ::modules::traits_temporaries::internal::S>
-                                 s) {
-    return ::modules::traits_temporaries::inherents::Ptr<
-               ::modules::traits_temporaries::internal::S>::get(s)
-        .x;
-  }
-};
-}  // namespace modules::traits_temporaries::traits

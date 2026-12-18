@@ -81,121 +81,61 @@ int64_t test_int_list(::modules::traits::Ptr<::modules::traits::IntList> l);
 namespace modules::traits::traits {
 template <typename a>
 struct Indexable<::modules::traits::Vector<a>, a> {
-  static inline a get(::modules::traits::Ptr<::modules::traits::Vector<a>> v,
-                      int64_t index) {
-    return ::modules::traits::vector_get<a>(v, index);
-  }
+  static a get(::modules::traits::Ptr<::modules::traits::Vector<a>> v,
+               int64_t index);
 };
 }  // namespace modules::traits::traits
 namespace modules::traits::traits {
 template <>
 struct Size<::modules::traits::Point> {
-  static inline int64_t size(
-      ::modules::traits::Ptr<::modules::traits::Point> p) {
-    return (::modules::traits::inherents::Ptr<::modules::traits::Point>::get(p)
-                .x) +
-           (::modules::traits::inherents::Ptr<::modules::traits::Point>::get(p)
-                .y);
-  }
+  static int64_t size(::modules::traits::Ptr<::modules::traits::Point> p);
 };
 }  // namespace modules::traits::traits
 namespace modules::traits::traits {
 template <>
 struct Add<::modules::traits::Point> {
-  static inline int64_t add(
-      ::modules::traits::Ptr<::modules::traits::Point> a,
-      ::modules::traits::Ptr<::modules::traits::Point> b) {
-    return (((::modules::traits::inherents::Ptr<::modules::traits::Point>::get(
-                  a)
-                  .x) +
-             (::modules::traits::inherents::Ptr<::modules::traits::Point>::get(
-                  a)
-                  .y)) +
-            (::modules::traits::inherents::Ptr<::modules::traits::Point>::get(b)
-                 .x)) +
-           (::modules::traits::inherents::Ptr<::modules::traits::Point>::get(b)
-                .y);
-  }
+  static int64_t add(::modules::traits::Ptr<::modules::traits::Point> a,
+                     ::modules::traits::Ptr<::modules::traits::Point> b);
 };
 }  // namespace modules::traits::traits
 namespace modules::traits::traits {
 template <>
 struct Size<::modules::traits::Node> {
-  static inline int64_t size(
-      ::modules::traits::Ptr<::modules::traits::Node> n) {
-    return (::modules::traits::inherents::Ptr<::modules::traits::Node>::get(n)
-                .val) +
-           (::modules::traits::traits::Size<::modules::traits::Node>::size(
-               ::modules::traits::inherents::Ptr<::modules::traits::Node>::get(
-                   n)
-                   .next));
-  }
+  static int64_t size(::modules::traits::Ptr<::modules::traits::Node> n);
 };
 }  // namespace modules::traits::traits
 namespace modules::traits::traits {
 template <>
 struct Size<::modules::traits::Color> {
-  static inline int64_t size(
-      ::modules::traits::Ptr<::modules::traits::Color> c) {
-    {
-      const auto& __v_0 =
-          ::modules::traits::inherents::Ptr<::modules::traits::Color>::get(c);
-      if (__v_0.index() == 0) {
-        auto u = std::get<0>(__v_0);
-        return static_cast<int64_t>(1);
-      } else {
-        return static_cast<int64_t>(2);
-      }
-    };
-  }
+  static int64_t size(::modules::traits::Ptr<::modules::traits::Color> c);
 };
 }  // namespace modules::traits::traits
 namespace modules::traits::traits {
 template <>
 struct Size<::modules::traits::IntList> {
-  static inline int64_t size(
-      ::modules::traits::Ptr<::modules::traits::IntList> l) {
-    {
-      const auto& __v_1 =
-          ::modules::traits::inherents::Ptr<::modules::traits::IntList>::get(l);
-      if (__v_1.index() == 0) {
-        auto u = std::get<0>(__v_1);
-        return static_cast<int64_t>(0);
-      } else if (__v_1.index() == 1) {
-        auto pair = std::get<1>(__v_1);
-        return (std::get<0>(pair)) +
-               (::modules::traits::traits::Size<
-                   ::modules::traits::IntList>::size(std::get<1>(pair)));
-      } else {
-        __builtin_unreachable();
-      }
-    };
-  }
+  static int64_t size(::modules::traits::Ptr<::modules::traits::IntList> l);
 };
 }  // namespace modules::traits::traits
 namespace modules::traits::inherents {
 struct Color {
   Color() = delete;
-  static inline ::modules::traits::Color red() {
-    return ::modules::traits::Color(std::in_place_index<0>, std::monostate());
-  }
-
-  static inline ::modules::traits::Color green() {
-    return ::modules::traits::Color(std::in_place_index<1>, std::monostate());
-  }
+  static ::modules::traits::Color red();
+  static ::modules::traits::Color green();
 };
 }  // namespace modules::traits::inherents
 namespace modules::traits::inherents {
 struct IntList {
   IntList() = delete;
-  static inline ::modules::traits::IntList nil() {
-    return ::modules::traits::IntList(std::in_place_index<0>, std::monostate());
-  }
-
-  static inline ::modules::traits::IntList cons(
-      int64_t v0, ::modules::traits::Ptr<::modules::traits::IntList> v1) {
-    return ::modules::traits::IntList(std::in_place_index<1>,
-                                      std::make_tuple(v0, v1));
-  }
+  static ::modules::traits::IntList nil();
+  static ::modules::traits::IntList cons(
+      int64_t v0, ::modules::traits::Ptr<::modules::traits::IntList> v1);
 };
 }  // namespace modules::traits::inherents
+namespace modules::traits::traits {
+template <typename a>
+inline a Indexable<::modules::traits::Vector<a>, a>::get(
+    ::modules::traits::Ptr<::modules::traits::Vector<a>> v, int64_t index) {
+  return ::modules::traits::vector_get<a>(v, index);
+}
+
+}  // namespace modules::traits::traits

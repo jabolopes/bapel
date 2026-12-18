@@ -28,19 +28,8 @@ int64_t always_zero(::modules::pattern_match::Color c);
 namespace modules::pattern_match::inherents {
 struct Color {
   Color() = delete;
-  static inline ::modules::pattern_match::Color red() {
-    return ::modules::pattern_match::Color(std::in_place_index<0>,
-                                           std::monostate());
-  }
-
-  static inline ::modules::pattern_match::Color green() {
-    return ::modules::pattern_match::Color(std::in_place_index<1>,
-                                           std::monostate());
-  }
-
-  static inline ::modules::pattern_match::Color blue() {
-    return ::modules::pattern_match::Color(std::in_place_index<2>,
-                                           std::monostate());
-  }
+  static ::modules::pattern_match::Color red();
+  static ::modules::pattern_match::Color green();
+  static ::modules::pattern_match::Color blue();
 };
 }  // namespace modules::pattern_match::inherents

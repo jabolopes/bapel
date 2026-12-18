@@ -53,33 +53,14 @@ int32_t check_helpers(int64_t x);
 namespace modules::bapel_core::traits {
 template <>
 struct Error<::modules::errors::MyError> {
-  static inline ::modules::bapel_core::ErrorCode error_code(
-      ::modules::bapel_core::Ptr<::modules::errors::MyError> self) {
-    {
-      const auto& __v_0 = ::modules::bapel_core::inherents::Ptr<
-          ::modules::errors::MyError>::get(self);
-      if (__v_0.index() == 0) {
-        return ::modules::bapel_core::ErrorCode(std::in_place_index<3>,
-                                                std::monostate());
-      } else if (__v_0.index() == 1) {
-        return ::modules::bapel_core::ErrorCode(std::in_place_index<5>,
-                                                std::monostate());
-      } else {
-        __builtin_unreachable();
-      }
-    };
-  }
+  static ::modules::bapel_core::ErrorCode error_code(
+      ::modules::bapel_core::Ptr<::modules::errors::MyError> self);
 };
 }  // namespace modules::bapel_core::traits
 namespace modules::errors::inherents {
 struct MyError {
   MyError() = delete;
-  static inline ::modules::errors::MyError bad_input() {
-    return ::modules::errors::MyError(std::in_place_index<0>, std::monostate());
-  }
-
-  static inline ::modules::errors::MyError missing() {
-    return ::modules::errors::MyError(std::in_place_index<1>, std::monostate());
-  }
+  static ::modules::errors::MyError bad_input();
+  static ::modules::errors::MyError missing();
 };
 }  // namespace modules::errors::inherents

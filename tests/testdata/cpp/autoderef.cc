@@ -52,3 +52,15 @@ int64_t readChained(::modules::bapel_core::Ptr<::modules::autoderef::Outer> o) {
 }
 
 }  // namespace modules::autoderef::internal
+namespace modules::autoderef::inherents {
+int64_t Point::sum(
+    ::modules::bapel_core::Ptr<::modules::autoderef::Point> self) {
+  return (::modules::bapel_core::inherents::Ptr<
+              ::modules::autoderef::Point>::get(self)
+              .x) +
+         (::modules::bapel_core::inherents::Ptr<
+              ::modules::autoderef::Point>::get(self)
+              .y);
+}
+
+}  // namespace modules::autoderef::inherents

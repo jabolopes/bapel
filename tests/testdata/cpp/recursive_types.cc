@@ -39,3 +39,22 @@ namespace modules::recursive_types {
 }
 
 }  // namespace modules::recursive_types
+namespace modules::recursive_types::inherents {
+::modules::recursive_types::IntList IntList::nil() {
+  return ::modules::recursive_types::IntList(std::in_place_index<0>,
+                                             std::monostate());
+}
+
+::modules::recursive_types::IntList IntList::cons(
+    int64_t v0, const ::modules::recursive_types::IntList* v1) {
+  return ::modules::recursive_types::IntList(std::in_place_index<1>,
+                                             std::make_tuple(v0, v1));
+}
+
+}  // namespace modules::recursive_types::inherents
+namespace modules::recursive_types::inherents {
+::modules::recursive_types::Expr Expr::lit(int64_t val) {
+  return ::modules::recursive_types::Expr(std::in_place_index<0>, val);
+}
+
+}  // namespace modules::recursive_types::inherents

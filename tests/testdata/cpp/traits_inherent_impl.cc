@@ -115,3 +115,135 @@ int64_t test_int_list(::modules::traits_inherent_impl::Ptr<
 }
 
 }  // namespace modules::traits_inherent_impl
+namespace modules::traits_inherent_impl::inherents {
+::modules::traits_inherent_impl::Point Point::mk(int64_t x, int64_t y) {
+  return {.x = x, .y = y};
+}
+
+int64_t Point::sum(
+    ::modules::traits_inherent_impl::Ptr<::modules::traits_inherent_impl::Point>
+        p) {
+  return (::modules::traits_inherent_impl::inherents::Ptr<
+              ::modules::traits_inherent_impl::Point>::get(p)
+              .x) +
+         (::modules::traits_inherent_impl::inherents::Ptr<
+              ::modules::traits_inherent_impl::Point>::get(p)
+              .y);
+}
+
+::modules::traits_inherent_impl::Point Point::add(
+    ::modules::traits_inherent_impl::Ptr<::modules::traits_inherent_impl::Point>
+        a,
+    ::modules::traits_inherent_impl::Ptr<::modules::traits_inherent_impl::Point>
+        b) {
+  return {.x = (::modules::traits_inherent_impl::inherents::Ptr<
+                    ::modules::traits_inherent_impl::Point>::get(a)
+                    .x) +
+               (::modules::traits_inherent_impl::inherents::Ptr<
+                    ::modules::traits_inherent_impl::Point>::get(b)
+                    .x),
+          .y = (::modules::traits_inherent_impl::inherents::Ptr<
+                    ::modules::traits_inherent_impl::Point>::get(a)
+                    .y) +
+               (::modules::traits_inherent_impl::inherents::Ptr<
+                    ::modules::traits_inherent_impl::Point>::get(b)
+                    .y)};
+}
+
+}  // namespace modules::traits_inherent_impl::inherents
+namespace modules::traits_inherent_impl::inherents {
+int64_t Node::get_val(
+    ::modules::traits_inherent_impl::Ptr<::modules::traits_inherent_impl::Node>
+        n) {
+  return ::modules::traits_inherent_impl::inherents::Ptr<
+             ::modules::traits_inherent_impl::Node>::get(n)
+      .val;
+}
+
+int64_t Node::next_val(
+    ::modules::traits_inherent_impl::Ptr<::modules::traits_inherent_impl::Node>
+        n) {
+  return ::modules::traits_inherent_impl::inherents::Node::get_val(
+      ::modules::traits_inherent_impl::inherents::Ptr<
+          ::modules::traits_inherent_impl::Node>::get(n)
+          .next);
+}
+
+}  // namespace modules::traits_inherent_impl::inherents
+namespace modules::traits_inherent_impl::inherents {
+bool Color::is_red(
+    ::modules::traits_inherent_impl::Ptr<::modules::traits_inherent_impl::Color>
+        c) {
+  {
+    const auto& __v_0 = ::modules::traits_inherent_impl::inherents::Ptr<
+        ::modules::traits_inherent_impl::Color>::get(c);
+    if (__v_0.index() == 0) {
+      auto u = std::get<0>(__v_0);
+      return true;
+    } else {
+      return false;
+    }
+  };
+}
+
+::modules::traits_inherent_impl::Color Color::red() {
+  return ::modules::traits_inherent_impl::Color(std::in_place_index<0>,
+                                                std::monostate());
+}
+
+::modules::traits_inherent_impl::Color Color::green() {
+  return ::modules::traits_inherent_impl::Color(std::in_place_index<1>,
+                                                std::monostate());
+}
+
+}  // namespace modules::traits_inherent_impl::inherents
+namespace modules::traits_inherent_impl::inherents {
+bool IntList::is_nil(::modules::traits_inherent_impl::Ptr<
+                     ::modules::traits_inherent_impl::IntList>
+                         l) {
+  {
+    const auto& __v_1 = ::modules::traits_inherent_impl::inherents::Ptr<
+        ::modules::traits_inherent_impl::IntList>::get(l);
+    if (__v_1.index() == 0) {
+      auto u = std::get<0>(__v_1);
+      return true;
+    } else {
+      return false;
+    }
+  };
+}
+
+int64_t IntList::sum(::modules::traits_inherent_impl::Ptr<
+                     ::modules::traits_inherent_impl::IntList>
+                         l) {
+  {
+    const auto& __v_2 = ::modules::traits_inherent_impl::inherents::Ptr<
+        ::modules::traits_inherent_impl::IntList>::get(l);
+    if (__v_2.index() == 0) {
+      auto u = std::get<0>(__v_2);
+      return static_cast<int64_t>(0);
+    } else if (__v_2.index() == 1) {
+      auto pair = std::get<1>(__v_2);
+      return (std::get<0>(pair)) +
+             (::modules::traits_inherent_impl::inherents::IntList::sum(
+                 std::get<1>(pair)));
+    } else {
+      __builtin_unreachable();
+    }
+  };
+}
+
+::modules::traits_inherent_impl::IntList IntList::nil() {
+  return ::modules::traits_inherent_impl::IntList(std::in_place_index<0>,
+                                                  std::monostate());
+}
+
+::modules::traits_inherent_impl::IntList IntList::cons(
+    int64_t v0, ::modules::traits_inherent_impl::Ptr<
+                    ::modules::traits_inherent_impl::IntList>
+                    v1) {
+  return ::modules::traits_inherent_impl::IntList(std::in_place_index<1>,
+                                                  std::make_tuple(v0, v1));
+}
+
+}  // namespace modules::traits_inherent_impl::inherents

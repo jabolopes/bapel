@@ -28,3 +28,9 @@ namespace modules::variants {
 }
 
 }  // namespace modules::variants
+namespace modules::variants::inherents {
+::modules::variants::One One::one(int64_t val) {
+  return ::modules::variants::One(std::in_place_index<0>, val);
+}
+
+}  // namespace modules::variants::inherents

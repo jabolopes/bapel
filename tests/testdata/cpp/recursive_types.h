@@ -73,6 +73,30 @@ namespace modules::recursive_types {
     const ::modules::recursive_types::Expr* f,
     const ::modules::recursive_types::Expr* a);
 }
+namespace modules::recursive_types::inherents {
+struct IntList {
+  IntList() = delete;
+  static ::modules::recursive_types::IntList nil();
+  static ::modules::recursive_types::IntList cons(
+      int64_t v0, const ::modules::recursive_types::IntList* v1);
+};
+}  // namespace modules::recursive_types::inherents
+namespace modules::recursive_types::inherents {
+template <typename a>
+struct Tree {
+  Tree() = delete;
+  static ::modules::recursive_types::Tree<a> leaf(a val);
+  static ::modules::recursive_types::Tree<a> branch(
+      const ::modules::recursive_types::Tree<a>* v0,
+      const ::modules::recursive_types::Tree<a>* v1);
+};
+}  // namespace modules::recursive_types::inherents
+namespace modules::recursive_types::inherents {
+struct Expr {
+  Expr() = delete;
+  static ::modules::recursive_types::Expr lit(int64_t val);
+};
+}  // namespace modules::recursive_types::inherents
 namespace modules::recursive_types {
 template <typename a>
 ::modules::recursive_types::Tree<a> mkLeaf(a x) {
@@ -81,41 +105,17 @@ template <typename a>
 
 }  // namespace modules::recursive_types
 namespace modules::recursive_types::inherents {
-struct IntList {
-  IntList() = delete;
-  static inline ::modules::recursive_types::IntList nil() {
-    return ::modules::recursive_types::IntList(std::in_place_index<0>,
-                                               std::monostate());
-  }
-
-  static inline ::modules::recursive_types::IntList cons(
-      int64_t v0, const ::modules::recursive_types::IntList* v1) {
-    return ::modules::recursive_types::IntList(std::in_place_index<1>,
-                                               std::make_tuple(v0, v1));
-  }
-};
-}  // namespace modules::recursive_types::inherents
-namespace modules::recursive_types::inherents {
 template <typename a>
-struct Tree {
-  Tree() = delete;
-  static inline ::modules::recursive_types::Tree<a> leaf(a val) {
-    return ::modules::recursive_types::Tree<a>(std::in_place_index<0>, val);
-  }
+inline ::modules::recursive_types::Tree<a> Tree<a>::leaf(a val) {
+  return ::modules::recursive_types::Tree<a>(std::in_place_index<0>, val);
+}
 
-  static inline ::modules::recursive_types::Tree<a> branch(
-      const ::modules::recursive_types::Tree<a>* v0,
-      const ::modules::recursive_types::Tree<a>* v1) {
-    return ::modules::recursive_types::Tree<a>(std::in_place_index<1>,
-                                               std::make_tuple(v0, v1));
-  }
-};
-}  // namespace modules::recursive_types::inherents
-namespace modules::recursive_types::inherents {
-struct Expr {
-  Expr() = delete;
-  static inline ::modules::recursive_types::Expr lit(int64_t val) {
-    return ::modules::recursive_types::Expr(std::in_place_index<0>, val);
-  }
-};
+template <typename a>
+inline ::modules::recursive_types::Tree<a> Tree<a>::branch(
+    const ::modules::recursive_types::Tree<a>* v0,
+    const ::modules::recursive_types::Tree<a>* v1) {
+  return ::modules::recursive_types::Tree<a>(std::in_place_index<1>,
+                                             std::make_tuple(v0, v1));
+}
+
 }  // namespace modules::recursive_types::inherents

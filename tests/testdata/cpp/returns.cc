@@ -156,3 +156,13 @@ std::monostate unit_match_exhaustive(::modules::returns::internal::Choice t) {
 }
 
 }  // namespace modules::returns::internal
+namespace modules::returns::inherents {
+::modules::returns::internal::Choice Choice::a(int64_t val) {
+  return ::modules::returns::internal::Choice(std::in_place_index<0>, val);
+}
+
+::modules::returns::internal::Choice Choice::b(int64_t val) {
+  return ::modules::returns::internal::Choice(std::in_place_index<1>, val);
+}
+
+}  // namespace modules::returns::inherents
