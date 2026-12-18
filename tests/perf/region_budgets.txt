@@ -3,7 +3,7 @@
 # Budgets include ~25% headroom over baseline (Global must remain 0).
 Global                0          0
 Global/main_reg       100000     100000
-Global/session_reg    68000000   68000000
-Global/mod_reg        470000000  1550000000
-Global/tc             42000000   155000000
-Global/tmp            600000     6500000
+Global/session_reg    65000000   65000000
+Global/mod_reg        410000000  1320000000
+Global/tc             38000000   140000000
+Global/tmp            550000     3200000
