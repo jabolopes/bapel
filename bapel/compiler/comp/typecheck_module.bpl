@@ -597,16 +597,25 @@ pub fn typecheck_module ['m: Region](
   }
 }
 
-pub fn comp_typecheck_module_from_file ['s: Region, 'f: Region](
+pub fn comp_typecheck_module_from_file_in ['s: Region, 'm: Region, 'f: Region](
+  mod_reg: RegionHandle 'm,
   q: &CompQuerier 's,
   options: TypecheckOptions,
   base_filename: String 'f
-) -> Result (IrTypedModule 's) (String 's) {
-  let mod = (comp_normalize_module (q, base_filename))?;
-  let res = typecheck_module (q.reg, options, &mod);
+) -> Result (IrTypedModule 'm) (String 'm) {
+  let mod = (comp_normalize_module_in (mod_reg, q, base_filename))?;
+  let res = typecheck_module (mod_reg, options, &mod);
   match res.0 {
     some msg => { return Result::err msg; },
     none _ => ()
   }
   Result::ok res.1
+}
+
+pub fn comp_typecheck_module_from_file ['s: Region, 'f: Region](
+  q: &CompQuerier 's,
+  options: TypecheckOptions,
+  base_filename: String 'f
+) -> Result (IrTypedModule 's) (String 's) {
+  comp_typecheck_module_from_file_in (q.reg, q, options, base_filename)
 }

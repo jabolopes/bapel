@@ -200,48 +200,6 @@ fn buildModule ['r: Region, 's: Region](
   }
   let baseFileDir = parent_path (reg, baseFile);
 
-  let opts: TypecheckOptions = struct {
-    skip_default_context = false,
-    skip_term_typechecker = false,
-    skip_undefined_term_checks = false
-  };
-  let typed = match comp_typecheck_module_from_file (session, opts, baseFile) {
-    ok m => m,
-    err e => {
-      let sb = StringBuilder::mk reg;
-      sb.append "Typecheck error in ";
-      sb.append baseFile;
-      sb.append ":\n";
-      sb.append e;
-      sb.append "\n";
-      eprint [String 'r] (sb.freeze ());
-      return 1;
-    }
-  };
-
-  let importsList = Vec::mk ['r, String 'r] reg;
-  let imn = typed.mod_imports.size ();
-  let imi = 0;
-  for imi < imn {
-    let imp = typed.mod_imports.get imi;
-    importsList.push (String::from_view (reg, imp.module_id.name));
-    imi <- imi + 1;
-  }
-  let implsList = Vec::mk ['r, String 'r] reg;
-  let inn = typed.mod_impls.size ();
-  let ini = 0;
-  for ini < inn {
-    let im = typed.mod_impls.get ini;
-    implsList.push (String::from_view (reg, im.relative_filename.value));
-    ini <- ini + 1;
-  }
-
-  let deps = Vec::mk ['r, String 'r] reg;
-  let err = buildImports (reg, session, &importsList, builtModules, &deps, targets);
-  if err != 0 {
-    return err;
-  }
-
   let baseOutputBasename = replaceChar (reg, moduleID, '.', '/');
   let outPath = join (reg, "out", baseOutputBasename);
   let outHeader = concat2 (reg, outPath, ".h");
@@ -250,10 +208,57 @@ fn buildModule ['r: Region, 's: Region](
     print [String 'r] (concat2 (reg, "Failed to create directory: ", outDir));
     return 1;
   }
-  let ccRes = compile_typed_module (session.reg, &typed, outPath);
+
+  let importsList = Vec::mk ['r, String 'r] reg;
+  let implsList = Vec::mk ['r, String 'r] reg;
+  let opts: TypecheckOptions = struct {
+    skip_default_context = false,
+    skip_term_typechecker = false,
+    skip_undefined_term_checks = false
+  };
+  let ccRes: i64 = region mod_reg : Global {
+    match comp_typecheck_module_from_file_in (mod_reg, session, opts, baseFile) {
+      ok typed => {
+        let imn = typed.mod_imports.size ();
+        let imi = 0;
+        for imi < imn {
+          let imp = typed.mod_imports.get imi;
+          importsList.push (String::from_view (reg, imp.module_id.name));
+          imi <- imi + 1;
+        }
+        let inn = typed.mod_impls.size ();
+        let ini = 0;
+        for ini < inn {
+          let im = typed.mod_impls.get ini;
+          implsList.push (String::from_view (reg, im.relative_filename.value));
+          ini <- ini + 1;
+        }
+        let res = compile_typed_module (mod_reg, &typed, outPath);
+        if res != 0 {
+          print [String 'r] (concat2 (reg, "Failed to compile: ", baseFile));
+        };
+        res
+      },
+      err e => {
+        let sb = StringBuilder::mk reg;
+        sb.append "Typecheck error in ";
+        sb.append baseFile;
+        sb.append ":\n";
+        sb.append e;
+        sb.append "\n";
+        eprint [String 'r] (sb.freeze ());
+        1
+      }
+    }
+  };
   if ccRes != 0 {
-    print [String 'r] (concat2 (reg, "Failed to compile: ", baseFile));
     return ccRes;
+  }
+
+  let deps = Vec::mk ['r, String 'r] reg;
+  let err = buildImports (reg, session, &importsList, builtModules, &deps, targets);
+  if err != 0 {
+    return err;
   }
 
   let srcs = Vec::mk ['r, String 'r] reg;

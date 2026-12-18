@@ -17,17 +17,18 @@ type IrUnresolvedModule ['m: Region] = struct {
   files: Vec 'm (IrFile 'm)
 }
 
-fn resolve_module_import_rec ['s: Region, 'r: Region](
+fn resolve_module_import_rec ['s: Region, 'm: Region, 'r: Region](
   q: &CompQuerier 's,
-  module_id: &ModuleID 's,
-  mod: &IrUnresolvedModule 's,
+  mod_reg: RegionHandle 'm,
+  module_id: &ModuleID 'm,
+  mod: &IrUnresolvedModule 'm,
   visiting: &Map 'r (String 'r) bool,
   completed: &Map 'r (String 'r) bool,
   tmp: RegionHandle 'r
-) -> Result () (String 's) {
+) -> Result () (String 'm) {
   let norm = module_id.to_filename tmp;
   if visiting.contains (&norm) {
-    let sb = StringBuilder::mk q.reg;
+    let sb = StringBuilder::mk mod_reg;
     sb.append "import cycle with module \"";
     sb.append module_id.name;
     sb.append "\"";
@@ -38,28 +39,39 @@ fn resolve_module_import_rec ['s: Region, 'r: Region](
   }
 
   visiting.insert (norm, true);
-  let mq = (q.query_module_exports module_id)?;
-  let imp_fn = q.finder.base_source_filename (q.reg, module_id);
-  let ri: IrResolvedImport 's = struct {
+  let mq = match q.query_module_exports module_id {
+    ok v => v,
+    err e => { return Result::err (String::from_view (mod_reg, e)); }
+  };
+  let imp_fn = q.finder.base_source_filename (mod_reg, module_id);
+  let deps = Vec::mk ['m, ModuleID 'm] mod_reg;
+  let dn = mq.file_imports.size ();
+  let di0 = 0;
+  for di0 < dn {
+    let dep_s = mq.file_imports.get di0;
+    deps.push (clone_module_id (&dep_s, mod_reg));
+    di0 <- di0 + 1;
+  }
+  let ri: IrResolvedImport 'm = struct {
     module_id = *module_id,
     resolved_filename = imp_fn,
-    deps = mq.file_imports
+    deps = deps
   };
   mod.mod_imports.push ri;
 
-  let dn = mq.file_imports.size ();
   let di = 0;
   for di < dn {
-    let dep = mq.file_imports.get di;
-    (resolve_module_import_rec ['s, 'r] (q, &dep, mod, visiting, completed, tmp))?;
+    let dep = deps.get di;
+    (resolve_module_import_rec ['s, 'm, 'r] (q, mod_reg, &dep, mod, visiting, completed, tmp))?;
     di <- di + 1;
   }
 
-  let imp_mod_name = String::from_view (q.reg, module_id.name);
+  let imp_mod_name = String::from_view (mod_reg, module_id.name);
   let dcn = mq.decls.size ();
   let dci = 0;
   for dci < dcn {
-    let d = mq.decls.get dci;
+    let d_s = mq.decls.get dci;
+    let d = clone_decl (&d_s, mod_reg);
     d.module_id <- imp_mod_name;
     mod.import_decls.push d;
     dci <- dci + 1;
@@ -70,12 +82,13 @@ fn resolve_module_import_rec ['s: Region, 'r: Region](
   Result::ok ()
 }
 
-fn comp_resolve_module ['s: Region](
+fn comp_resolve_module ['s: Region, 'm: Region](
   q: &CompQuerier 's,
-  mod_in: &IrUnresolvedModule 's
-) -> Result (IrUnresolvedModule 's) (String 's) {
+  mod_reg: RegionHandle 'm,
+  mod_in: &IrUnresolvedModule 'm
+) -> Result (IrUnresolvedModule 'm) (String 'm) {
   let mod = *mod_in;
-  let reg = q.reg;
+  let reg = mod_reg;
 
   region tmp : Global {
     let visiting = Map::mk [tmp, String tmp, bool] tmp;
@@ -88,9 +101,9 @@ fn comp_resolve_module ['s: Region](
 
     // 1. Resolve all impls declared in the base file.
     let old_impls = mod.mod_impls;
-    let new_impls = Vec::mk ['s, IrImpl 's] reg;
+    let new_impls = Vec::mk ['m, IrImpl 'm] reg;
     let base_fn = if mod.files.size () == 0 {
-      let ef: Filename 's = struct { value = "", pos = Pos::empty () };
+      let ef: Filename 'm = struct { value = "", pos = Pos::empty () };
       ef
     } else {
       let f0 = mod.files.get 0;
@@ -116,7 +129,7 @@ fn comp_resolve_module ['s: Region](
 
       let path_v = impl_fn.value;
       if path_v.ends_with ".bpl" {
-        let impl_desugared = (comp_parse_and_desugar_file (q, path_v, false))?;
+        let impl_desugared = (comp_parse_and_desugar_file (reg, path_v, false))?;
         if impl_desugared.module_id.name != mod.module_id.name {
           let sb = StringBuilder::mk reg;
           sb.append "implementation file \"";
@@ -176,7 +189,7 @@ fn comp_resolve_module ['s: Region](
       let ii = 0;
       for ii < iin {
         let imp = prep_file.file_imports.get ii;
-        (resolve_module_import_rec ['s, tmp] (q, &(imp.module_id), &mod, &visiting, &completed, tmp))?;
+        (resolve_module_import_rec ['s, 'm, tmp] (q, reg, &(imp.module_id), &mod, &visiting, &completed, tmp))?;
         ii <- ii + 1;
       }
       fi <- fi + 1;
@@ -193,28 +206,35 @@ fn comp_resolve_module ['s: Region](
   }
 }
 
-pub fn comp_normalize_module ['s: Region, 'f: Region](
+pub fn comp_normalize_module_in ['s: Region, 'm: Region, 'f: Region](
+  mod_reg: RegionHandle 'm,
   q: &CompQuerier 's,
   base_filename: String 'f
-) -> Result (IrModule 's) (String 's) {
-  let reg = q.reg;
-  let base = (comp_parse_and_desugar_file (q, base_filename, true))?;
-  let files = Vec::mk ['s, IrFile 's] reg;
+) -> Result (IrModule 'm) (String 'm) {
+  let base = (comp_parse_and_desugar_file (mod_reg, base_filename, true))?;
+  let files = Vec::mk ['m, IrFile 'm] mod_reg;
   files.push base.file;
-  let mod: IrUnresolvedModule 's = struct {
+  let mod: IrUnresolvedModule 'm = struct {
     module_id = base.module_id,
-    mod_imports = Vec::mk ['s, IrResolvedImport 's] reg,
+    mod_imports = Vec::mk ['m, IrResolvedImport 'm] mod_reg,
     mod_impls = base.mod_impls,
     mod_flags = base.mod_flags,
-    import_decls = Vec::mk ['s, IrDecl 's] reg,
+    import_decls = Vec::mk ['m, IrDecl 'm] mod_reg,
     files = files
   };
-  let resolved = (comp_resolve_module (q, &mod))?;
-  let named = comp_resolve_names (reg, &resolved);
-  let rew = rewrite_self_recursive_module (reg, &named);
+  let resolved = (comp_resolve_module (q, mod_reg, &mod))?;
+  let named = comp_resolve_names (mod_reg, &resolved);
+  let rew = rewrite_self_recursive_module (mod_reg, &named);
   match rew.0 {
     some err => { return Result::err err; },
     none _ => ()
   }
   Result::ok rew.1
+}
+
+pub fn comp_normalize_module ['s: Region, 'f: Region](
+  q: &CompQuerier 's,
+  base_filename: String 'f
+) -> Result (IrModule 's) (String 's) {
+  comp_normalize_module_in (q.reg, q, base_filename)
 }

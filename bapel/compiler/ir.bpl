@@ -10,5 +10,6 @@ impls {
   "ir_type.bpl"
   "ir_term.bpl"
   "ir_decl.bpl"
+  "ir_clone.bpl"
   "ir_module.bpl"
 }

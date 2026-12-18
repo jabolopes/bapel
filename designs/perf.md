@@ -117,3 +117,5 @@ Currently, `bin/main.bpl` creates a single `session_reg` that holds parsed ASTs,
    - Add the full-compiler region budget test in `tests/perf/` against the tightened region hierarchy.
    - Add unit-level `Global == 0` and `BoundedArena` tests in `tests/`.
    - Add `make bench`.
+4. **Phase 4 — Preserve Type Alias Names During Elaboration** (see `designs/features.md` Section 30):
+   - Avoid unfolding large `struct`/`variant` type aliases (`IrType`, `IrTerm`, `CppPrinter`, `Context`) into giant `IrType` trees during `reduce_type`/`subtype`/`unify`, cutting both per-module memory (~373 MB on `ts.bpl`) and clean C++ compile time (~15–17s).

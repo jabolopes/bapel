@@ -234,12 +234,11 @@ pub type CompDesugaredFile ['m: Region] = struct {
 }
 
 fn comp_parse_and_desugar_file ['m: Region, 'f: Region](
-  q: &CompQuerier 'm,
+  mod_reg: RegionHandle 'm,
   filename: String 'f,
   is_base: bool
 ) -> Result (CompDesugaredFile 'm) (String 'm) {
-  let mod_reg = q.reg;
-  let pf = (q.parse_file filename)?;
+  let pf = (parser_ffi::parse_file (mod_reg, filename))?;
 
   let mod_impls = Vec::mk ['m, IrImpl 'm] mod_reg;
   let imn = pf.file_impls.size ();
