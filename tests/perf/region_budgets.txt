@@ -5,5 +5,5 @@ Global                0          0
 Global/main_reg       100000     100000
 Global/session_reg    65000000   65000000
 Global/mod_reg        410000000  1320000000
-Global/tc             38000000   140000000
+Global/tc_reg         38000000   140000000
 Global/tmp            550000     3200000

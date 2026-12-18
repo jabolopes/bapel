@@ -342,17 +342,17 @@ pub fn typecheck_module ['m: Region](
     functions = Vec::mk mod_reg
   };
 
-  region tc : Global {
+  region tc_reg : Global {
   let base_ctx = if options.skip_default_context {
-    Context::empty ['m, tc] (mod_reg, tc)
+    Context::empty ['m, tc_reg] (mod_reg, tc_reg)
   } else {
-    new_default_context ['m, tc] (mod_reg, tc)
+    new_default_context ['m, tc_reg] (mod_reg, tc_reg)
   };
 
   // Step 1: Collect & topologically sort module-local declarations.
   let merged_decls = Vec::mk mod_reg;
-  let local_types = Set::mk tc;
-  let symbols = Map::mk [tc, String 'm, SymbolStatus 'm] tc;
+  let local_types = Set::mk tc_reg;
+  let symbols = Map::mk [tc_reg, String 'm, SymbolStatus 'm] tc_reg;
   let err = Optional::none ();
 
   let nd = mod.decls.size ();
