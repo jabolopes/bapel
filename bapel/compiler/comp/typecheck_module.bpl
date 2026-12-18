@@ -337,7 +337,6 @@ pub fn typecheck_module ['m: Region](
     mod_impls = mod.mod_impls,
     mod_flags = mod.mod_flags,
     import_decls = mod.import_decls,
-    ffi_decls = Vec::mk mod_reg,
     decls = Vec::mk mod_reg,
     trait_impls = Vec::mk mod_reg,
     functions = Vec::mk mod_reg
@@ -355,19 +354,6 @@ pub fn typecheck_module ['m: Region](
   let local_types = Set::mk tc;
   let symbols = Map::mk [tc, String 'm, SymbolStatus 'm] tc;
   let err = Optional::none ();
-
-  let nffi = mod.ffi_decls.size ();
-  let ffii = 0;
-  for ffii < nffi {
-    let d = mod.ffi_decls.get ffii;
-    merged_decls.push d;
-    match d.data {
-      name_decl nd => { local_types.insert nd.id; () },
-      alias_decl ad => { local_types.insert ad.id; () },
-      _ => ()
-    }
-    ffii <- ffii + 1;
-  }
 
   let nd = mod.decls.size ();
   let di = 0;
@@ -488,7 +474,6 @@ pub fn typecheck_module ['m: Region](
   }
 
   // Step 3: Infer & verify bodies across the module.
-  let out_ffi_decls = mod.ffi_decls;
   let out_decls = mod.decls;
   let out_trait_impls = Vec::mk mod_reg;
   let out_functions = Vec::mk mod_reg;
@@ -591,7 +576,6 @@ pub fn typecheck_module ['m: Region](
   }
 
   // Step 6: Clean & sort declarations into IrTypedModule 'm.
-  let cleaned_ffi = clean_decls (mod_reg, &out_ffi_decls);
   let fin_decls = comp_finalize_decls (mod_reg, &out_decls);
   match fin_decls.0 {
     some _ => { return (fin_decls.0, empty_typed); },
@@ -605,7 +589,6 @@ pub fn typecheck_module ['m: Region](
     mod_impls = mod.mod_impls,
     mod_flags = mod.mod_flags,
     import_decls = mod.import_decls,
-    ffi_decls = cleaned_ffi,
     decls = fin_decls.1,
     trait_impls = cleaned_impls,
     functions = out_functions

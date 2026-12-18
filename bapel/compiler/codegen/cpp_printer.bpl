@@ -201,11 +201,7 @@ impl ['m: Region] CppPrinter 'm {
       some d => return Optional::some d,
       none _ => ()
     }
-    match find_decl_in_list (self.mod_reg, &(m.import_decls), id) {
-      some d => return Optional::some d,
-      none _ => ()
-    }
-    find_decl_in_list (self.mod_reg, &(m.ffi_decls), id)
+    find_decl_in_list (self.mod_reg, &(m.import_decls), id)
   }
 
   fn normalize_mu_refs(self: &Self, typ: &IrType 'm) -> IrType 'm {
@@ -216,9 +212,6 @@ impl ['m: Region] CppPrinter 'm {
         let name = find_mu_name_in_list (self.mod_reg, &(m.decls), h);
         if name.empty () {
           name <- find_mu_name_in_list (self.mod_reg, &(m.import_decls), h);
-        }
-        if name.empty () {
-          name <- find_mu_name_in_list (self.mod_reg, &(m.ffi_decls), h);
         }
         if !(name.empty ()) {
           return IrType::new_name name;
@@ -328,10 +321,6 @@ impl ['m: Region] CppPrinter 'm {
       some d => return Optional::some d,
       none _ => ()
     }
-    match CppPrinter::find_decl_for_hash_in_list (self, &(m.ffi_decls), target_hash) {
-      some d => return Optional::some d,
-      none _ => ()
-    }
 
     match typ.data {
       mu_t tm => {
@@ -340,11 +329,7 @@ impl ['m: Region] CppPrinter 'm {
           some d => return Optional::some d,
           none _ => ()
         }
-        match match_mu_shape_in_list (&(m.import_decls), tbody) {
-          some d => return Optional::some d,
-          none _ => ()
-        }
-        match_mu_shape_in_list (&(m.ffi_decls), tbody)
+        match_mu_shape_in_list (&(m.import_decls), tbody)
       },
       _ => Optional::none ()
     }
@@ -356,11 +341,7 @@ impl ['m: Region] CppPrinter 'm {
       some d => return Optional::some d,
       none _ => ()
     }
-    match find_trait_decl_in_list (&(m.import_decls), id) {
-      some d => return Optional::some d,
-      none _ => ()
-    }
-    find_trait_decl_in_list (&(m.ffi_decls), id)
+    find_trait_decl_in_list (&(m.import_decls), id)
   }
 
   fn has_function ['s: Region](self: &Self, id: String 's) -> bool {

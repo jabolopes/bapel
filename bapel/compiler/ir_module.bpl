@@ -53,7 +53,6 @@ pub type IrModule ['m: Region] = struct {
   mod_impls: Vec 'm (IrImpl 'm),
   mod_flags: Vec 'm (String 'm),
   import_decls: Vec 'm (IrDecl 'm),
-  ffi_decls: Vec 'm (IrDecl 'm),
   decls: Vec 'm (IrDecl 'm),
   trait_impls: Vec 'm (IrTraitImpl 'm),
   functions: Vec 'm (IrFunction 'm)
@@ -65,7 +64,6 @@ pub type IrTypedModule ['m: Region] = struct {
   mod_impls: Vec 'm (IrImpl 'm),
   mod_flags: Vec 'm (String 'm),
   import_decls: Vec 'm (IrDecl 'm),
-  ffi_decls: Vec 'm (IrDecl 'm),
   decls: Vec 'm (IrDecl 'm),
   trait_impls: Vec 'm (IrTraitImpl 'm),
   functions: Vec 'm (IrFunction 'm)
@@ -232,20 +230,6 @@ impl ['m: Region] IrModule 'm {
       sb.append "}\n";
       ()
     }
-    let nffi = m.ffi_decls.size ();
-    if nffi > 0 {
-      sb.append "\nffiDecls {\n";
-      let i = 0;
-      for i < nffi {
-        let d = m.ffi_decls.get i;
-        sb.append "  ";
-        d.write_bpl (&sb, with_pos);
-        sb.append "\n";
-        i <- i + 1;
-      }
-      sb.append "}\n";
-      ()
-    }
     let nd = m.decls.size ();
     if nd > 0 {
       sb.append "\ndecls {\n";
@@ -348,20 +332,6 @@ impl ['m: Region] IrTypedModule 'm {
       let i = 0;
       for i < nid {
         let d = m.import_decls.get i;
-        sb.append "  ";
-        d.write_bpl (&sb, with_pos);
-        sb.append "\n";
-        i <- i + 1;
-      }
-      sb.append "}\n";
-      ()
-    }
-    let nffi = m.ffi_decls.size ();
-    if nffi > 0 {
-      sb.append "\nffiDecls {\n";
-      let i = 0;
-      for i < nffi {
-        let d = m.ffi_decls.get i;
         sb.append "  ";
         d.write_bpl (&sb, with_pos);
         sb.append "\n";

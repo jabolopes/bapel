@@ -243,12 +243,10 @@ fn rewrite_self_recursive_decls_res(decls: &Vec 'm (IrDecl 'm)) -> Result (Vec '
 
 fn rewrite_self_recursive_module_res(mod_in: &IrModule 'm) -> Result (IrModule 'm) (String 'm) {
   let new_imp = rewrite_self_recursive_decls_res (mod_reg, &(mod_in.import_decls))?;
-  let new_ffi = rewrite_self_recursive_decls_res (mod_reg, &(mod_in.ffi_decls))?;
   let new_decls = rewrite_self_recursive_decls_res (mod_reg, &(mod_in.decls))?;
 
   let out_mod = *mod_in;
   out_mod.import_decls <- new_imp;
-  out_mod.ffi_decls <- new_ffi;
   out_mod.decls <- new_decls;
   Result::ok out_mod
 }

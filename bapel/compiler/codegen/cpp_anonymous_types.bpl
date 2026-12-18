@@ -676,7 +676,6 @@ pub fn record_anonymous_types_from_module(mod_in: &IrTypedModule 'm) -> IrTypedM
     mod_impls = mod_in.mod_impls,
     mod_flags = mod_in.mod_flags,
     import_decls = mod_in.import_decls,
-    ffi_decls = mod_in.ffi_decls,
     decls = final_decls,
     trait_impls = new_trait_impls,
     functions = new_functions

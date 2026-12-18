@@ -729,7 +729,6 @@ fn comp_resolve_names ['m: Region](
       idi <- idi + 1;
     }
 
-    let out_ffi_decls = Vec::mk mod_reg;
     let out_decls = Vec::mk mod_reg;
     let out_trait_impls = Vec::mk mod_reg;
     let out_functions = Vec::mk mod_reg;
@@ -740,14 +739,7 @@ fn comp_resolve_names ['m: Region](
         file_ffi _ => true,
         _ => false
       };
-      if is_ffi {
-        let nd = f.decls.size ();
-        let di = 0;
-        for di < nd {
-          out_ffi_decls.push (f.decls.get di);
-          di <- di + 1;
-        }
-      } else {
+      if !is_ffi {
         let imp_types = Map::mk [tmp, String tmp, String 'm] tmp;
         let imp_terms = Map::mk [tmp, String tmp, String 'm] tmp;
         let nfi = f.file_imports.size ();
@@ -810,7 +802,6 @@ fn comp_resolve_names ['m: Region](
       mod_impls = mod.mod_impls,
       mod_flags = mod.mod_flags,
       import_decls = mod.import_decls,
-      ffi_decls = out_ffi_decls,
       decls = out_decls,
       trait_impls = out_trait_impls,
       functions = out_functions

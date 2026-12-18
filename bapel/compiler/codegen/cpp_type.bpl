@@ -411,8 +411,6 @@ fn print_type ['m: Region](p: &CppPrinter 'm, typ: &IrType 'm) -> () {
       if try_print_generic_struct_in_list (p, &decls, typ) { return (); }
       let import_decls = m.import_decls;
       if try_print_generic_struct_in_list (p, &import_decls, typ) { return (); }
-      let ffi_decls = m.ffi_decls;
-      if try_print_generic_struct_in_list (p, &ffi_decls, typ) { return (); }
 
       p.write "struct {";
       let fn_len = fields.size ();
