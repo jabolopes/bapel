@@ -13,11 +13,11 @@
 #include "bapel/core_variant.h"
 
 namespace modules::variants {
-BAPEL_VARIANT(One, (one, (int64_t)));
-}
-namespace modules::variants {
 template <typename a>
 BAPEL_VARIANT(Maybe, (none, (std::monostate)), (some, (a)));
+}
+namespace modules::variants {
+BAPEL_VARIANT(One, (one, (int64_t)));
 }
 namespace modules::variants {
 template <typename a>

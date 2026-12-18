@@ -15,10 +15,10 @@
 #include "tests/testdata/in/vector.h"
 
 namespace modules::traits_bounds_ok {
-struct IntList;
+struct Node;
 }
 namespace modules::traits_bounds_ok {
-struct Node;
+struct IntList;
 }
 namespace modules::traits_bounds_ok {
 using ::Ptr;
@@ -27,14 +27,11 @@ namespace modules::traits_bounds_ok {
 using ::Vector;
 }
 namespace modules::traits_bounds_ok {
-BAPEL_VARIANT(
-    IntList, (nil, (std::monostate)),
-    (cons, (std::tuple<int64_t, ::modules::traits_bounds_ok::Ptr<
-                                    ::modules::traits_bounds_ok::IntList>>)));
-}
-namespace modules::traits_bounds_ok {
-BAPEL_VARIANT(Color, (red, (std::monostate)), (green, (std::monostate)));
-}
+struct Point {
+  int64_t x;
+  int64_t y;
+};
+}  // namespace modules::traits_bounds_ok
 namespace modules::traits_bounds_ok {
 struct Node {
   int64_t val;
@@ -42,11 +39,14 @@ struct Node {
 };
 }  // namespace modules::traits_bounds_ok
 namespace modules::traits_bounds_ok {
-struct Point {
-  int64_t x;
-  int64_t y;
-};
-}  // namespace modules::traits_bounds_ok
+BAPEL_VARIANT(Color, (red, (std::monostate)), (green, (std::monostate)));
+}
+namespace modules::traits_bounds_ok {
+BAPEL_VARIANT(
+    IntList, (nil, (std::monostate)),
+    (cons, (std::tuple<int64_t, ::modules::traits_bounds_ok::Ptr<
+                                    ::modules::traits_bounds_ok::IntList>>)));
+}
 namespace modules::traits_bounds_ok::traits {
 template <typename Self>
 struct Size;

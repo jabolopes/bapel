@@ -20,12 +20,12 @@ struct Point {
 };
 }  // namespace modules::assignment
 namespace modules::assignment {
-struct OuterPtr {
-  ::modules::bapel_core::Ptr<::modules::assignment::Point> inner_ptr;
+struct Outer {
+  ::modules::assignment::Point inner;
 };
 }  // namespace modules::assignment
 namespace modules::assignment {
-struct Outer {
-  ::modules::assignment::Point inner;
+struct OuterPtr {
+  ::modules::bapel_core::Ptr<::modules::assignment::Point> inner_ptr;
 };
 }  // namespace modules::assignment

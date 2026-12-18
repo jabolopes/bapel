@@ -15,10 +15,10 @@
 #include "tests/testdata/in/vector.h"
 
 namespace modules::traits_inherent_impl {
-struct IntList;
+struct Node;
 }
 namespace modules::traits_inherent_impl {
-struct Node;
+struct IntList;
 }
 namespace modules::traits_inherent_impl {
 using ::Ptr;
@@ -27,15 +27,11 @@ namespace modules::traits_inherent_impl {
 using ::Vector;
 }
 namespace modules::traits_inherent_impl {
-BAPEL_VARIANT(
-    IntList, (nil, (std::monostate)),
-    (cons,
-     (std::tuple<int64_t, ::modules::traits_inherent_impl::Ptr<
-                              ::modules::traits_inherent_impl::IntList>>)));
-}
-namespace modules::traits_inherent_impl {
-BAPEL_VARIANT(Color, (red, (std::monostate)), (green, (std::monostate)));
-}
+struct Point {
+  int64_t x;
+  int64_t y;
+};
+}  // namespace modules::traits_inherent_impl
 namespace modules::traits_inherent_impl {
 struct Node {
   int64_t val;
@@ -44,11 +40,15 @@ struct Node {
 };
 }  // namespace modules::traits_inherent_impl
 namespace modules::traits_inherent_impl {
-struct Point {
-  int64_t x;
-  int64_t y;
-};
-}  // namespace modules::traits_inherent_impl
+BAPEL_VARIANT(Color, (red, (std::monostate)), (green, (std::monostate)));
+}
+namespace modules::traits_inherent_impl {
+BAPEL_VARIANT(
+    IntList, (nil, (std::monostate)),
+    (cons,
+     (std::tuple<int64_t, ::modules::traits_inherent_impl::Ptr<
+                              ::modules::traits_inherent_impl::IntList>>)));
+}
 namespace modules::traits_inherent_impl {
 int64_t test_vector(::modules::traits_inherent_impl::Ptr<
                     ::modules::traits_inherent_impl::Vector<int64_t>>

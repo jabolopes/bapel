@@ -182,11 +182,16 @@ fn write_type_for_hash ['m: Region](sb: &StringBuilder 'm, typ: &IrType 'm) -> (
   }
 }
 
+type AnonymState ['m: Region] = struct {
+  types: Map 'm (String 'm) (AnonymousType 'm),
+  order: Vec 'm (String 'm)
+}
+
 scope ['m: Region](mod_reg: RegionHandle 'm) {
 fn gen_name_type(
   typ: IrType 'm,
   export_flag: bool,
-  anonymous_types: &Map 'm (String 'm) (AnonymousType 'm),
+  anonymous_types: &AnonymState 'm,
   outer_reg_vars: &Set 'm (String 'm)
 ) -> IrType 'm {
   let bound = Vec::mk mod_reg;
@@ -217,7 +222,7 @@ fn gen_name_type(
   name_sb.append hash;
   let name = name_sb.freeze ();
 
-  match anonymous_types.get (&hash) {
+  match anonymous_types.types.get (&hash) {
     some cur => {
       if export_flag && !cur.alias_decl.export_flag {
         let updated_decl = struct {
@@ -226,7 +231,7 @@ fn gen_name_type(
           export_flag = true,
           pos = cur.alias_decl.pos
         };
-        anonymous_types.insert (hash, struct {
+        anonymous_types.types.insert (hash, struct {
           name_type = cur.name_type,
           alias_decl = updated_decl
         });
@@ -235,10 +240,11 @@ fn gen_name_type(
     },
     none _ => {
       let new_decl = IrDecl::new_alias (name, decl_kind, decl_type, export_flag);
-      anonymous_types.insert (hash, struct {
+      anonymous_types.types.insert (hash, struct {
         name_type = IrType::new_name name,
         alias_decl = new_decl
       });
+      anonymous_types.order.push hash;
       ()
     }
   }
@@ -256,7 +262,7 @@ fn gen_name_type(
 fn map_type_for_anonym(
   typ: &IrType 'm,
   export_flag: bool,
-  anonymous_types: &Map 'm (String 'm) (AnonymousType 'm),
+  anonymous_types: &AnonymState 'm,
   mu_subst: &Map 'm (String 'm) (IrType 'm),
   reg_vars: &Set 'm (String 'm)
 ) -> IrType 'm {
@@ -344,7 +350,7 @@ fn map_type_for_anonym(
 
 fn record_anonymous_types(typ: &IrType 'm,
   export_flag: bool,
-  anonymous_types: &Map 'm (String 'm) (AnonymousType 'm),
+  anonymous_types: &AnonymState 'm,
   mu_subst: &Map 'm (String 'm) (IrType 'm),
   reg_vars: &Set 'm (String 'm)
 ) -> IrType 'm {
@@ -373,7 +379,7 @@ fn record_anonymous_types(typ: &IrType 'm,
 
 fn record_anonymous_types_in_alias(
   d: &IrDecl 'm,
-  anonymous_types: &Map 'm (String 'm) (AnonymousType 'm)
+  anonymous_types: &AnonymState 'm
 ) -> IrDecl 'm {
   match d.data {
     alias_decl ad => {
@@ -474,162 +480,10 @@ fn record_anonymous_types_in_alias(
   }
 }
 
-fn topo_sort_alias_decls(decls: &Vec 'm (IrDecl 'm)) -> Vec 'm (IrDecl 'm) {
-  let n = decls.size ();
-  let nodes_by_name = Map::mk mod_reg;
-  let decl_refs = Vec::mk mod_reg;
-  let adj = Vec::mk mod_reg;
-  let in_degree = Vec::mk mod_reg;
-
-  let i = 0;
-  for i < n {
-    let d = decls.get i;
-    let refs = Set::mk mod_reg;
-    match d.data {
-      alias_decl ad => {
-        nodes_by_name.insert (ad.id, i);
-        ad.typ.get_free_names (&refs);
-      },
-      _ => ()
-    }
-    decl_refs.push refs;
-    adj.push (Vec::mk mod_reg);
-    in_degree.push 0;
-    i <- i + 1;
-  }
-
-  let j = 0;
-  for j < n {
-    let d = decls.get j;
-    match d.data {
-      alias_decl ad => {
-        let is_anonym = is_anonymous_type_id ad.id;
-        let refs_set = decl_refs.get j;
-        let ref_names = refs_set.values ();
-        let rn = ref_names.size ();
-        let ri = 0;
-        for ri < rn {
-          let ref_name = ref_names.get ri;
-          match nodes_by_name.get (&ref_name) {
-            some target_idx => {
-              if target_idx != j {
-                let skip = false;
-                if is_anonym {
-                  let target_decl = decls.get target_idx;
-                  match target_decl.data {
-                    alias_decl tad => {
-                      if tad.typ.is_mu_alias () {
-                        let target_refs = decl_refs.get target_idx;
-                        if target_refs.contains (&(ad.id)) {
-                          skip <- true;
-                        }
-                      }
-                      ()
-                    },
-                    _ => ()
-                  }
-                }
-                if !skip {
-                  let target_adj = adj.get target_idx;
-                  target_adj.push j;
-                  in_degree.set (j, in_degree.get j + 1);
-                }
-              }
-            },
-            none _ => ()
-          }
-          ri <- ri + 1;
-        }
-      },
-      _ => ()
-    }
-    j <- j + 1;
-  }
-
-  let zero_queue = Vec::mk mod_reg;
-  let k = 0;
-  for k < n {
-    if in_degree.get k == 0 {
-      zero_queue.push k;
-      ()
-    }
-    k <- k + 1;
-  }
-
-  let sorted = Vec::mk mod_reg;
-  let q_len = zero_queue.size ();
-  for q_len > 0 {
-    q_len <- q_len - 1;
-    let u = zero_queue.get q_len;
-    sorted.push (decls.get u);
-    let neighbors = adj.get u;
-    let nn = neighbors.size ();
-    let ni = 0;
-    for ni < nn {
-      let v = neighbors.get ni;
-      let deg = in_degree.get v - 1;
-      in_degree.set (v, deg);
-      if deg == 0 {
-        if q_len < zero_queue.size () {
-          zero_queue.set (q_len, v);
-        } else {
-          zero_queue.push v;
-          ()
-        }
-        q_len <- q_len + 1;
-      }
-      ni <- ni + 1;
-    }
-  }
-
-  if sorted.size () != n {
-    return *decls;
-  }
-  sorted
-}
-
-fn append_decls(out: &Vec 'm (IrDecl 'm), src: &Vec 'm (IrDecl 'm)) -> () {
-  let n = src.size ();
-  let i = 0;
-  for i < n {
-    out.push (src.get i);
-    i <- i + 1;
-  }
-}
-
-fn topo_sort_decls(decls: &Vec 'm (IrDecl 'm)) -> Vec 'm (IrDecl 'm) {
-  let name_decls = Vec::mk mod_reg;
-  let alias_decls = Vec::mk mod_reg;
-  let trait_decls = Vec::mk mod_reg;
-  let term_decls = Vec::mk mod_reg;
-
-  let n = decls.size ();
-  let i = 0;
-  for i < n {
-    let d = decls.get i;
-    match d.data {
-      name_decl _ => { name_decls.push d; () },
-      alias_decl _ => { alias_decls.push d; () },
-      trait_decl _ => { trait_decls.push d; () },
-      term_decl _ => { term_decls.push d; () },
-      impl_decl _ => ()
-    }
-    i <- i + 1;
-  }
-
-  let sorted_aliases = topo_sort_alias_decls (mod_reg, &alias_decls);
-  let out = Vec::mk mod_reg;
-  append_decls (mod_reg, &out, &name_decls);
-  append_decls (mod_reg, &out, &sorted_aliases);
-  append_decls (mod_reg, &out, &trait_decls);
-  append_decls (mod_reg, &out, &term_decls);
-  out
-}
-
 fn rewrite_args_for_anonym(
   args: &Vec 'm (FunctionArg 'm),
   export_flag: bool,
-  anonymous_types: &Map 'm (String 'm) (AnonymousType 'm),
+  anonymous_types: &AnonymState 'm,
   empty_mu: &Map 'm (String 'm) (IrType 'm),
   empty_reg_vars: &Set 'm (String 'm)
 ) -> Vec 'm (FunctionArg 'm) {
@@ -649,7 +503,7 @@ fn rewrite_args_for_anonym(
 
 fn rewrite_decl_for_anonym(
   d: &IrDecl 'm,
-  anonymous_types: &Map 'm (String 'm) (AnonymousType 'm),
+  anonymous_types: &AnonymState 'm,
   empty_mu: &Map 'm (String 'm) (IrType 'm),
   empty_reg_vars: &Set 'm (String 'm)
 ) -> IrDecl 'm {
@@ -691,19 +545,29 @@ fn rewrite_decl_for_anonym(
 }
 
 pub fn record_anonymous_types_from_module(mod_in: &IrTypedModule 'm) -> IrTypedModule 'm {
-  let anonymous_types = Map::mk mod_reg;
+  let anonymous_types: AnonymState 'm = struct {
+    types = Map::mk mod_reg,
+    order = Vec::mk mod_reg
+  };
   let empty_mu = Map::mk mod_reg;
   let empty_reg_vars = Set::mk mod_reg;
 
-  let new_decls = Vec::mk mod_reg;
+  let rewritten_decls = Vec::mk ['m, IrDecl 'm] mod_reg;
+  let decl_anon_starts = Vec::mk ['m, i64] mod_reg;
+  let decl_anon_ends = Vec::mk ['m, i64] mod_reg;
   let mod_decls = mod_in.decls;
   let dn = mod_decls.size ();
   let di = 0;
   for di < dn {
     let d = mod_decls.get di;
-    new_decls.push (rewrite_decl_for_anonym (mod_reg, &d, &anonymous_types, &empty_mu, &empty_reg_vars));
+    let start_idx = anonymous_types.order.size ();
+    rewritten_decls.push (rewrite_decl_for_anonym (mod_reg, &d, &anonymous_types, &empty_mu, &empty_reg_vars));
+    let end_idx = anonymous_types.order.size ();
+    decl_anon_starts.push start_idx;
+    decl_anon_ends.push end_idx;
     di <- di + 1;
   }
+  let after_decls_anon_count = anonymous_types.order.size ();
 
   let new_functions = Vec::mk ['m, IrFunction 'm] mod_reg;
   let mod_functions = mod_in.functions;
@@ -763,23 +627,40 @@ pub fn record_anonymous_types_from_module(mod_in: &IrTypedModule 'm) -> IrTypedM
     tii <- tii + 1;
   }
 
-  let anon_keys = anonymous_types.keys ();
-  anon_keys.sort ();
-  let akn = anon_keys.size ();
-  let aki = 0;
-  for aki < akn {
-    let k = anon_keys.get aki;
-    match anonymous_types.get (&k) {
+  let final_decls = Vec::mk ['m, IrDecl 'm] mod_reg;
+  let ri = 0;
+  for ri < dn {
+    let s = decl_anon_starts.get ri;
+    let e = decl_anon_ends.get ri;
+    let k = s;
+    for k < e {
+      let h = anonymous_types.order.get k;
+      match anonymous_types.types.get (&h) {
+        some a => {
+          final_decls.push a.alias_decl;
+          ()
+        },
+        none _ => ()
+      }
+      k <- k + 1;
+    }
+    final_decls.push (rewritten_decls.get ri);
+    ri <- ri + 1;
+  }
+  let total_anons = anonymous_types.order.size ();
+  let ak = after_decls_anon_count;
+  for ak < total_anons {
+    let h = anonymous_types.order.get ak;
+    match anonymous_types.types.get (&h) {
       some a => {
-        new_decls.push a.alias_decl;
+        final_decls.push a.alias_decl;
         ()
       },
       none _ => ()
     }
-    aki <- aki + 1;
+    ak <- ak + 1;
   }
 
-  let sorted_decls = topo_sort_decls (mod_reg, &new_decls);
   struct {
     module_id = mod_in.module_id,
     mod_imports = mod_in.mod_imports,
@@ -787,7 +668,7 @@ pub fn record_anonymous_types_from_module(mod_in: &IrTypedModule 'm) -> IrTypedM
     mod_flags = mod_in.mod_flags,
     import_decls = mod_in.import_decls,
     ffi_decls = mod_in.ffi_decls,
-    decls = sorted_decls,
+    decls = final_decls,
     trait_impls = new_trait_impls,
     functions = new_functions
   }

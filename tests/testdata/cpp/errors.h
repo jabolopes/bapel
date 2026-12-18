@@ -14,15 +14,15 @@
 #include "bapel/core_variant.h"
 
 namespace modules::errors {
+BAPEL_VARIANT(MyError, (bad_input, (std::monostate)),
+              (missing, (std::monostate)));
+}
+namespace modules::errors {
 struct Pair {
   int64_t a;
   int64_t b;
 };
 }  // namespace modules::errors
-namespace modules::errors {
-BAPEL_VARIANT(MyError, (bad_input, (std::monostate)),
-              (missing, (std::monostate)));
-}
 namespace modules::errors {
 ::modules::bapel_core::Result<int64_t, ::modules::errors::MyError> make_ok(
     int64_t x);

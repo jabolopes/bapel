@@ -291,6 +291,8 @@ impl ['m: Region] CppPrinter 'm {
   }
 
   fn find_decl_for_hash_in_list(self: &Self, list: &Vec 'm (IrDecl 'm), target_hash: String 'm) -> Optional (IrDecl 'm) {
+    let fallback: Optional (IrDecl 'm) = Optional::none ();
+    let has_fallback = false;
     let n = list.size ();
     let i = 0;
     for i < n {
@@ -298,7 +300,13 @@ impl ['m: Region] CppPrinter 'm {
       match d.data {
         alias_decl ad => {
           if CppPrinter::canonical_hash_type (self, &(ad.typ)) == target_hash {
-            return Optional::some (*d);
+            if is_anonymous_type_id ad.id {
+              return Optional::some (*d);
+            }
+            if !has_fallback {
+              fallback <- Optional::some (*d);
+              has_fallback <- true;
+            }
           }
           ()
         },
@@ -306,7 +314,7 @@ impl ['m: Region] CppPrinter 'm {
       }
       i <- i + 1;
     }
-    Optional::none ()
+    fallback
   }
 
   fn find_decl_for_type(self: &Self, typ: &IrType 'm) -> Optional (IrDecl 'm) {

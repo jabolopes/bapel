@@ -15,17 +15,35 @@
 #include "bapel/region.h"
 
 namespace modules::recursive_types {
-struct Expr;
+struct Node;
+}
+namespace modules::recursive_types {
+struct IntList;
 }
 namespace modules::recursive_types {
 template <typename a>
 struct Tree;
 }
 namespace modules::recursive_types {
-struct IntList;
+struct Expr;
 }
 namespace modules::recursive_types {
-struct Node;
+struct Node {
+  int64_t val;
+  const ::modules::recursive_types::Node* next;
+};
+}  // namespace modules::recursive_types
+namespace modules::recursive_types {
+BAPEL_VARIANT(
+    IntList, (nil, (std::monostate)),
+    (cons, (std::tuple<int64_t, const ::modules::recursive_types::IntList*>)));
+}
+namespace modules::recursive_types {
+template <typename a>
+BAPEL_VARIANT(Tree, (leaf, (a)),
+              (branch,
+               (std::tuple<const ::modules::recursive_types::Tree<a>*,
+                           const ::modules::recursive_types::Tree<a>*>)));
 }
 #ifndef BAPEL_ANONYMOUS_3018189094238766321
 #define BAPEL_ANONYMOUS_3018189094238766321
@@ -40,24 +58,6 @@ namespace modules::recursive_types {
 BAPEL_VARIANT(Expr, (lit, (int64_t)),
               (app, (::anonymous::__anonym_3018189094238766321)));
 }
-namespace modules::recursive_types {
-template <typename a>
-BAPEL_VARIANT(Tree, (leaf, (a)),
-              (branch,
-               (std::tuple<const ::modules::recursive_types::Tree<a>*,
-                           const ::modules::recursive_types::Tree<a>*>)));
-}
-namespace modules::recursive_types {
-BAPEL_VARIANT(
-    IntList, (nil, (std::monostate)),
-    (cons, (std::tuple<int64_t, const ::modules::recursive_types::IntList*>)));
-}
-namespace modules::recursive_types {
-struct Node {
-  int64_t val;
-  const ::modules::recursive_types::Node* next;
-};
-}  // namespace modules::recursive_types
 namespace modules::recursive_types {
 ::modules::recursive_types::Node mkNode(int64_t v);
 }

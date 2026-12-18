@@ -15,10 +15,10 @@
 #include "tests/testdata/in/vector.h"
 
 namespace modules::traits {
-struct IntList;
+struct Node;
 }
 namespace modules::traits {
-struct Node;
+struct IntList;
 }
 namespace modules::traits {
 using ::Ptr;
@@ -27,14 +27,11 @@ namespace modules::traits {
 using ::Vector;
 }
 namespace modules::traits {
-BAPEL_VARIANT(
-    IntList, (nil, (std::monostate)),
-    (cons, (std::tuple<int64_t,
-                       ::modules::traits::Ptr<::modules::traits::IntList>>)));
-}
-namespace modules::traits {
-BAPEL_VARIANT(Color, (red, (std::monostate)), (green, (std::monostate)));
-}
+struct Point {
+  int64_t x;
+  int64_t y;
+};
+}  // namespace modules::traits
 namespace modules::traits {
 struct Node {
   int64_t val;
@@ -42,11 +39,14 @@ struct Node {
 };
 }  // namespace modules::traits
 namespace modules::traits {
-struct Point {
-  int64_t x;
-  int64_t y;
-};
-}  // namespace modules::traits
+BAPEL_VARIANT(Color, (red, (std::monostate)), (green, (std::monostate)));
+}
+namespace modules::traits {
+BAPEL_VARIANT(
+    IntList, (nil, (std::monostate)),
+    (cons, (std::tuple<int64_t,
+                       ::modules::traits::Ptr<::modules::traits::IntList>>)));
+}
 namespace modules::traits::traits {
 template <typename Self>
 struct Add;

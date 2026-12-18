@@ -2,6 +2,20 @@
 
 #include "structs.h"
 
+namespace modules::structs::internal {
+struct Point {
+  int8_t x;
+  int16_t y;
+};
+}  // namespace modules::structs::internal
+#ifndef BAPEL_ANONYMOUS_17929389288086054735
+#define BAPEL_ANONYMOUS_17929389288086054735
+namespace anonymous {
+struct __anonym_17929389288086054735 {
+  int8_t x;
+};
+}  // namespace anonymous
+#endif
 #ifndef BAPEL_ANONYMOUS_6676189813872021938
 #define BAPEL_ANONYMOUS_6676189813872021938
 namespace anonymous {
@@ -11,20 +25,6 @@ struct __anonym_6676189813872021938 {
 };
 }  // namespace anonymous
 #endif
-#ifndef BAPEL_ANONYMOUS_17929389288086054735
-#define BAPEL_ANONYMOUS_17929389288086054735
-namespace anonymous {
-struct __anonym_17929389288086054735 {
-  int8_t x;
-};
-}  // namespace anonymous
-#endif
-namespace modules::structs::internal {
-struct Point {
-  int8_t x;
-  int16_t y;
-};
-}  // namespace modules::structs::internal
 namespace modules::structs::internal {
 ::anonymous::__anonym_6676189813872021938 mkStruct1();
 }
