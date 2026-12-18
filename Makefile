@@ -88,9 +88,11 @@ bootstrap: bpl
 	cp out/bin.main out/bpl.stage2
 	./out/bpl.stage2 build bin.main
 	cmp out/bpl.stage2 out/bin.main
-	cp out/bin.main bootstrap/bpl
 	rm -f bpl out/bpl.stage1 out/bpl.stage2
 	cp out/bin.main bpl
+	$(MAKE) perf-test
+	$(MAKE) bench
+	cp bpl bootstrap/bpl
 
 .PHONY: query
 query: bpl

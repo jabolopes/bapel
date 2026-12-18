@@ -8,6 +8,27 @@ imports {
 }
 
 
+type VarSubst ['m: Region] = struct {
+  var: String 'm,
+  val: IrType 'm
+}
+
+fn apply_substs ['m: Region, 'r: Region](
+  mod_reg: RegionHandle 'm,
+  typ: &IrType 'm,
+  substs: &Vec 'r (VarSubst 'm)
+) -> IrType 'm {
+  let out = *typ;
+  let n = substs.size ();
+  let i = 0;
+  for i < n {
+    let s = substs.get i;
+    out <- IrType::substitute_var (&out, mod_reg, s.var, &(s.val));
+    i <- i + 1;
+  }
+  out
+}
+
 scope ['m: Region, 'r: Region] {
 pub fn reduce_whnf(ctx: &Context 'm 'r, typ: &IrType 'm) -> IrType 'm {
   match typ.data {
@@ -139,9 +160,85 @@ pub fn predicate_type(ctx: &Context 'm 'r, typ: &IrType 'm) -> IrType 'm {
   out
 }
 
-pub fn reduce_and_predicate_type(ctx: &Context 'm 'r, typ: &IrType 'm) -> IrType 'm {
+pub fn resolve_head_unfolded(ctx: &Context 'm 'r, typ: &IrType 'm) -> IrType 'm {
   let red = reduce_whnf (ctx, typ);
-  let pred = predicate_type (ctx, &red);
-  pred.unfold_mu ctx.mod_reg
+  red.unfold_mu ctx.mod_reg
+}
+
+// Peels aliases, type applications, and mu binders down to the head structural type
+// WITHOUT substituting type arguments into the whole body; instead records (var -> arg)
+// substitutions in `substs` so callers can substitute ONLY into the single field/tag they need.
+fn peel_to_head(
+  ctx: &Context 'm 'r,
+  typ: &IrType 'm,
+  substs: &Vec 'r (VarSubst 'm)
+) -> IrType 'm {
+  let cur = *typ;
+  let args = Vec::mk ctx.reg;
+  for {
+    match cur.data {
+      app_t a => {
+        args.push (a.arg.get ());
+        cur <- a.fun.get ();
+      },
+      name_t sym => {
+        match ctx.lookup_alias_sym (&sym) {
+          some ad => {
+            cur <- ad.typ;
+          },
+          none _ => { break; }
+        }
+      },
+      lambda_t l => {
+        let an = args.size ();
+        if an > 0 {
+          let arg_val = args.get (an - 1);
+          args.pop_back ();
+          let resolved_arg = apply_substs (ctx.mod_reg, &arg_val, substs);
+          substs.push (struct { var = l.var, val = resolved_arg });
+          cur <- l.body.get ();
+        } else {
+          break;
+        }
+      },
+      mu_t m => {
+        let mu_val = apply_substs (ctx.mod_reg, &cur, substs);
+        substs.push (struct { var = m.var, val = mu_val });
+        cur <- m.body.get ();
+      },
+      _ => { break; }
+    }
+  }
+  cur
+}
+
+pub fn lookup_field_type(ctx: &Context 'm 'r, typ: &IrType 'm, label: &String 'm) -> Optional (IrType 'm) {
+  let substs = Vec::mk ctx.reg;
+  let head = peel_to_head (ctx, typ, &substs);
+  match head.lookup_projection_field label {
+    some ft => Optional::some (apply_substs (ctx.mod_reg, &ft, &substs)),
+    none _ => Optional::none ()
+  }
+}
+
+pub fn lookup_variant_tag_type(ctx: &Context 'm 'r, typ: &IrType 'm, tag_name: &String 'm) -> (i64, IrType 'm) {
+  let substs = Vec::mk ctx.reg;
+  let head = peel_to_head (ctx, typ, &substs);
+  match head.data {
+    variant_t tags => {
+      let tn = tags.size ();
+      let ti = 0;
+      for ti < tn {
+        let tag = tags.get ti;
+        if tag.id == *tag_name {
+          let tt = tag.typ.get ();
+          return (ti, apply_substs (ctx.mod_reg, &tt, &substs));
+        }
+        ti <- ti + 1;
+      }
+      (0 - 1, IrType::new_unit ())
+    },
+    _ => (0 - 2, IrType::new_unit ())
+  }
 }
 }

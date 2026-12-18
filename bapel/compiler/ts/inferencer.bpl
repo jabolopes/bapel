@@ -126,22 +126,22 @@ fn auto_deref_term(
 ) -> (IrTerm 'm, IrType 'm, IrType 'm) {
   let cur_term = obj_term;
   let cur_raw = state.solve_type obj_raw;
-  let obj_type = reduce_and_predicate_type (ctx, &cur_raw);
-  let deref_type = obj_type;
+  let obj_type = cur_raw;
+  let deref_type = cur_raw;
   for {
     let opt_inner = deref_type.unwrap_ptr ();
     match opt_inner {
       some inner => {
         cur_term <- wrap_ptr_get (ctx.mod_reg, cur_term, inner, pos);
         cur_raw <- state.solve_type (&inner);
-        deref_type <- reduce_and_predicate_type (ctx, &cur_raw);
+        deref_type <- cur_raw;
       },
       none _ => {
         let r_inner = deref_type.unwrap_region_ptr ();
         if r_inner.0 == 0 { break; }
         cur_term <- wrap_region_ptr_get (ctx.mod_reg, cur_term, r_inner.0, r_inner.1, r_inner.2, pos);
         cur_raw <- state.solve_type (&(r_inner.2));
-        deref_type <- reduce_and_predicate_type (ctx, &cur_raw);
+        deref_type <- cur_raw;
       }
     }
   }
@@ -177,7 +177,7 @@ fn infer_projection(
   let deref_type = deref.2;
   let opt_red = Optional::some deref_type;
 
-  let opt_field = deref_type.lookup_projection_field (&label);
+  let opt_field = lookup_field_type (ctx, &deref_type, &label);
   match opt_field {
     some ft => {
       unify (ctx, state, evar, &ft);
@@ -288,8 +288,7 @@ fn infer_app_term(
         let recv_term = rp.0;
         match recv_term.typ {
           some rtt => {
-            let obj_type = reduce_and_predicate_type (ctx, &rtt);
-            let opt_pf = obj_type.lookup_projection_field (&(proj.label));
+            let opt_pf = lookup_field_type (ctx, &rtt, &(proj.label));
             match opt_pf {
               none _ => {
                 let resolved_rtt = state.solve_type (&rtt);
@@ -312,7 +311,7 @@ fn infer_app_term(
                         },
                         _ => ()
                       }
-                      let adj = adjust_receiver (ctx.mod_reg, &recv_term, &obj_type, &expected_receiver);
+                      let adj = adjust_receiver (ctx.mod_reg, &recv_term, &resolved_rtt, &expected_receiver);
                       let new_arg = adj;
                       if !is_multi_arg {
                         let bad_args = match arg_ptr.data {
@@ -558,49 +557,34 @@ fn infer_injection(
   val_ptr: &IrTerm 'm,
   pos: Pos 'm
 ) -> Result (IrTerm 'm, Context 'm 'r) (String 'r) {
-  let vt = reduce_and_predicate_type (ctx, &variant_type);
-  match vt.data {
-    variant_t tags => {
-      let tn = tags.size ();
-      let ti = 0;
-      let found_idx = 0 - 1;
-      let tag_type = IrType::new_unit ();
-      for ti < tn && found_idx < 0 {
-        let tag = tags.get ti;
-        if tag.id == tag_name {
-          found_idx <- ti;
-          tag_type <- tag.typ.get ();
-        }
-        ti <- ti + 1;
-      }
-      if found_idx < 0 {
-        let err = StringBuilder::mk ctx.reg;
-        err.append "tag ";
-        err.append tag_name;
-        err.append " is not a valid tag in variant type ";
-        ir_type_write ['m, 'r] (&err, &vt);
-        return infer_err (err.freeze ());
-      }
-      let opt_tt = Optional::some tag_type;
-      let rv = infer_term_res (ctx, state, expect_returns, val_ptr, false, &opt_tt)?;
-      unify (ctx, state, evar, &variant_type);
-      let out = IrTerm::new_injection (ctx.mod_reg, 
-        variant_type,
-        tag_name,
-        rv.0,
-        Optional::some found_idx,
-        Optional::some variant_type,
-        pos
-      );
-      infer_ok (out, *ctx)
-    },
-    _ => {
-      let err = StringBuilder::mk ctx.reg;
-      err.append "expected variant type; got ";
-      ir_type_write ['m, 'r] (&err, &vt);
-      infer_err (err.freeze ())
-    }
+  let tag_res = lookup_variant_tag_type (ctx, &variant_type, &tag_name);
+  let found_idx = tag_res.0;
+  if found_idx == (0 - 2) {
+    let err = StringBuilder::mk ctx.reg;
+    err.append "expected variant type; got ";
+    ir_type_write ['m, 'r] (&err, &variant_type);
+    return infer_err (err.freeze ());
   }
+  if found_idx < 0 {
+    let err = StringBuilder::mk ctx.reg;
+    err.append "tag ";
+    err.append tag_name;
+    err.append " is not a valid tag in variant type ";
+    ir_type_write ['m, 'r] (&err, &variant_type);
+    return infer_err (err.freeze ());
+  }
+  let opt_tt = Optional::some tag_res.1;
+  let rv = infer_term_res (ctx, state, expect_returns, val_ptr, false, &opt_tt)?;
+  unify (ctx, state, evar, &variant_type);
+  let out = IrTerm::new_injection (ctx.mod_reg,
+    variant_type,
+    tag_name,
+    rv.0,
+    Optional::some found_idx,
+    Optional::some variant_type,
+    pos
+  );
+  infer_ok (out, *ctx)
 }
 
 fn infer_lambda(
@@ -737,7 +721,7 @@ fn infer_match(
       return infer_ok (out, *ctx);
     }
   };
-  let obj_type = reduce_and_predicate_type (ctx, &scr_t);
+  let obj_type = resolve_head_unfolded (ctx, &scr_t);
   match obj_type.data {
     variant_t tags => {
       let tn = tags.size ();
@@ -1023,7 +1007,7 @@ fn infer_struct(
   let struct_type = none_t;
   match *expect_type {
     some et => {
-      let red = reduce_and_predicate_type (ctx, &et);
+      let red = resolve_head_unfolded (ctx, &et);
       match red.data {
         struct_t _ => {
           struct_type <- Optional::some red;
@@ -1081,7 +1065,7 @@ fn infer_tuple(
   let tuple_elems = Vec::empty ();
   match *expect_type {
     some et => {
-      let red = reduce_and_predicate_type (ctx, &et);
+      let red = resolve_head_unfolded (ctx, &et);
       match red.data {
         tuple_t te => {
           tuple_type <- Optional::some red;

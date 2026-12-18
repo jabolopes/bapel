@@ -1,5 +1,5 @@
 in "tests/testdata/in/bad_assign_field.in" in lines 9-12:
-type struct{x: i64, y: i64} has no field or method named "nonexistent"
+type Point has no field or method named "nonexistent"
   inferring p.nonexistent
   inferring p.nonexistent <- 1
   inferring {

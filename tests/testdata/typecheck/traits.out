@@ -50,7 +50,7 @@ traitImpls {
 }
   /* tests/testdata/in/traits.in:65-69 */impl Size for Node {
   fn size(n: Ptr Node) -> i64 {
-  ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) ((((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Node]):(Ptr Node -> Node) n:(Ptr Node)):Node.val):i64, ((Size::size:(forall ['a] Ptr 'a -> i64) [mu 'a. struct{val: i64, next: Ptr 'a}]):(Ptr mu 'a. struct{val: i64, next: Ptr 'a} -> i64) (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Node]):(Ptr Node -> Node) n:(Ptr Node)):Node.next):(Ptr mu 'a. struct{val: i64, next: Ptr 'a})):i64):(i64, i64)):i64
+  ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) ((((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Node]):(Ptr Node -> Node) n:(Ptr Node)):Node.val):i64, ((Size::size:(forall ['a] Ptr 'a -> i64) [mu 'self. struct{val: i64, next: Ptr 'self}]):(Ptr mu 'self. struct{val: i64, next: Ptr 'self} -> i64) (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Node]):(Ptr Node -> Node) n:(Ptr Node)):Node.next):(Ptr mu 'a. struct{val: i64, next: Ptr 'a})):i64):(i64, i64)):i64
 }:i64
 }
   /* tests/testdata/in/traits.in:77-84 */impl Size for Color {
