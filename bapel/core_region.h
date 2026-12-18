@@ -128,7 +128,8 @@ inline bapel::RegionString copy_string(bapel::Region* r, std::string_view sv) {
 
 }  // namespace modules::bapel_region
 
-// Temporary 1-cycle bootstrap bridge for cpp_term.bpl's is_inherent_ffi_name.
+// Until Phase 4 converts RegionPtr/RegionMutPtr/RegionHandle to extern impls,
+// inferencer-synthesized method calls emit ::RegionHandle::* / ::RegionPtr::*.
 namespace RegionPtr = ::modules::bapel_region::RegionPtr;
 namespace RegionMutPtr = ::modules::bapel_region::RegionMutPtr;
 namespace RegionHandle = ::modules::bapel_region::RegionHandle;

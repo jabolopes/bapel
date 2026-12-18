@@ -53,13 +53,13 @@ inline ID new_id(std::string value, Pos pos) {
   return ID{std::move(value), std::move(pos)};
 }
 
-inline Pos pos_from_token(::String filename, antlr4::Token* token) {
+inline Pos pos_from_token(::modules::bapel_core::String filename, antlr4::Token* token) {
   if (token == nullptr) return Pos{filename, 0, 0};
   int64_t line = static_cast<int64_t>(token->getLine());
   return Pos{filename, line, line};
 }
 
-inline Pos pos_from_context(::String filename, antlr4::ParserRuleContext* ctx) {
+inline Pos pos_from_context(::modules::bapel_core::String filename, antlr4::ParserRuleContext* ctx) {
   if (ctx == nullptr || ctx->getStart() == nullptr) return Pos{filename, 0, 0};
   int64_t start_line = static_cast<int64_t>(ctx->getStart()->getLine());
   int64_t stop_line = ctx->getStop() != nullptr ? static_cast<int64_t>(ctx->getStop()->getLine()) : start_line;
@@ -67,7 +67,7 @@ inline Pos pos_from_context(::String filename, antlr4::ParserRuleContext* ctx) {
 }
 
 inline Pos make_pos(const Pos& p1, const Pos& p2) {
-  ::String fn = !p1.filename.empty() ? p1.filename : p2.filename;
+  ::modules::bapel_core::String fn = !p1.filename.empty() ? p1.filename : p2.filename;
   int64_t start = p1.begin_line > 0 ? p1.begin_line : p2.begin_line;
   int64_t stop = p2.end_line > 0 ? p2.end_line : p1.end_line;
   return Pos{fn, start, stop};
@@ -183,7 +183,7 @@ public:
     return AstSourceFile{
         .case_val = header.case_val,
         .module_id = std::move(header.module_id),
-        .filename = Filename{::String(""), Pos{}},
+        .filename = Filename{::modules::bapel_core::String(""), Pos{}},
         .file_imports = to_bpl_vec(reg_, imp.ids),
         .imports_pos = imp.pos,
         .file_impls = to_bpl_vec(reg_, im.filenames),
@@ -1227,7 +1227,7 @@ public:
   }
 
 private:
-  ::String filename_;
+  ::modules::bapel_core::String filename_;
   bapel::Region* reg_;
 };
 

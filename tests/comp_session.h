@@ -28,10 +28,10 @@ class ModuleFinder {
       : arena_(std::make_shared<bapel::ArenaRegion>()),
         inner_(::modules::bapel_compiler_comp::inherents::CompModuleFinder::empty(&arena_->region)) {
     for (const auto& [k, v] : by_name) {
-      ::modules::bapel_compiler_comp::inherents::CompModuleFinder::add_module(&inner_, ::String(k), ::String(v));
+      ::modules::bapel_compiler_comp::inherents::CompModuleFinder::add_module(&inner_, ::modules::bapel_core::String(k), ::modules::bapel_core::String(v));
     }
     for (const auto& [k, v] : by_prefix) {
-      ::modules::bapel_compiler_comp::inherents::CompModuleFinder::add_prefix(&inner_, ::String(k), ::String(v));
+      ::modules::bapel_compiler_comp::inherents::CompModuleFinder::add_prefix(&inner_, ::modules::bapel_core::String(k), ::modules::bapel_core::String(v));
     }
   }
   const CompModuleFinder& inner() const { return inner_; }

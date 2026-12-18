@@ -115,6 +115,3 @@ std::monostate eprint(const T& value) {
 
 }  // namespace modules::bapel_core
 
-// Temporary 1-cycle bootstrap bridge for cpp_type.bpl's ::String.
-using ::modules::bapel_core::String;
-
