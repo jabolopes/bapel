@@ -116,7 +116,7 @@ fn comp_resolve_module ['s: Region](
 
       let path_v = impl_fn.value;
       if path_v.ends_with ".bpl" {
-        let impl_desugared = (comp_parse_and_desugar_file (reg, path_v, false))?;
+        let impl_desugared = (comp_parse_and_desugar_file (q, path_v, false))?;
         if impl_desugared.module_id.name != mod.module_id.name {
           let sb = StringBuilder::mk reg;
           sb.append "implementation file \"";
@@ -198,7 +198,7 @@ pub fn comp_normalize_module ['s: Region, 'f: Region](
   base_filename: String 'f
 ) -> Result (IrModule 's) (String 's) {
   let reg = q.reg;
-  let base = (comp_parse_and_desugar_file (reg, base_filename, true))?;
+  let base = (comp_parse_and_desugar_file (q, base_filename, true))?;
   let files = Vec::mk ['s, IrFile 's] reg;
   files.push base.file;
   let mod: IrUnresolvedModule 's = struct {

@@ -336,3 +336,12 @@ During type inference and unification (`inferencer.bpl` / `reduce_type.bpl`), ty
 
 ### Planned Direction
 Keep alias `name_t` intact on elaborated `IrTerm`s (only unfolding lazily inside `reduce_type` / `subtype` / `unify` when checking structural compatibility or field/method access, without overwriting the term's annotated type). This also aligns with nominal keying for trait implementations and simplifies C++ codegen.
+
+---
+
+## 31. Rename Test Inputs from `.in` to `.bpl`
+
+**Status:** Proposed
+
+### Motivation
+Test inputs in `tests/testdata/in/*.in` still use the `.in` extension from when inputs and golden outputs lived in the same directory. Renaming them to `.bpl` gives editor syntax highlighting and lets `querier.bpl` check `!(filename.ends_with ".bpl")` without special-casing `.in`.

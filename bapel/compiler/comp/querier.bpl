@@ -168,13 +168,18 @@ pub fn comp_query_source_file ['m: Region, 's: Region](
     file_flags = Vec::mk mod_reg,
     decls = Vec::mk mod_reg
   };
-  if filename.ends_with ".cc" || filename.ends_with ".cpp" ||
-     filename.ends_with ".cxx" || filename.ends_with ".c" ||
-     filename.ends_with ".h" {
+  if !(filename.ends_with ".bpl") && !(filename.ends_with ".in") {
     return Result::ok empty_q;
   }
 
   let pf = (parser_ffi::parse_file (mod_reg, filename))?;
+  comp_query_parsed_file (mod_reg, &pf)
+}
+
+fn comp_query_parsed_file ['m: Region](
+  mod_reg: RegionHandle 'm,
+  pf: &ParsedFile 'm
+) -> Result (CompSourceFileQuery 'm) (String 'm) {
   let decls = Vec::mk mod_reg;
   let dn = pf.decls.size ();
   let di = 0;
@@ -228,12 +233,13 @@ pub type CompDesugaredFile ['m: Region] = struct {
   file: IrFile 'm
 }
 
-fn comp_parse_and_desugar_file ['m: Region, 's: Region](
-  mod_reg: RegionHandle 'm,
-  filename: String 's,
+fn comp_parse_and_desugar_file ['m: Region, 'f: Region](
+  q: &CompQuerier 'm,
+  filename: String 'f,
   is_base: bool
 ) -> Result (CompDesugaredFile 'm) (String 'm) {
-  let pf = (parser_ffi::parse_file (mod_reg, filename))?;
+  let mod_reg = q.reg;
+  let pf = (q.parse_file filename)?;
 
   let mod_impls = Vec::mk ['m, IrImpl 'm] mod_reg;
   let imn = pf.file_impls.size ();
@@ -324,7 +330,8 @@ fn comp_parse_and_desugar_file ['m: Region, 's: Region](
 pub type CompQuerier ['s: Region] = struct {
   reg: RegionHandle 's,
   finder: CompModuleFinder 's,
-  cache: Map 's (String 's) (CompSourceFileQuery 's)
+  cache: Map 's (String 's) (CompSourceFileQuery 's),
+  parsed_cache: Map 's (String 's) (ParsedFile 's)
 }
 
 impl ['s: Region] CompQuerier 's {
@@ -332,9 +339,35 @@ impl ['s: Region] CompQuerier 's {
     let q: CompQuerier 's = struct {
       reg = reg,
       finder = finder,
-      cache = Map::mk ['s, String 's, CompSourceFileQuery 's] reg
+      cache = Map::mk ['s, String 's, CompSourceFileQuery 's] reg,
+      parsed_cache = Map::mk ['s, String 's, ParsedFile 's] reg
     };
     q
+  }
+
+  fn parse_file ['r: Region](self: &Self, filename: String 'r) -> Result (ParsedFile 's) (String 's) {
+    let key = String::from_view (self.reg, filename);
+    match self.parsed_cache.get (&key) {
+      some pf => return Result::ok pf,
+      none _ => ()
+    }
+    let pf = (parser_ffi::parse_file (self.reg, filename))?;
+    self.parsed_cache.insert (key, pf);
+    Result::ok pf
+  }
+
+  fn query_source_file ['r: Region](self: &Self, filename: String 'r) -> Result (CompSourceFileQuery 's) (String 's) {
+    let empty_q: CompSourceFileQuery 's = struct {
+      file_imports = Vec::mk self.reg,
+      file_impls = Vec::mk self.reg,
+      file_flags = Vec::mk self.reg,
+      decls = Vec::mk self.reg
+    };
+    if !(filename.ends_with ".bpl") && !(filename.ends_with ".in") {
+      return Result::ok empty_q;
+    }
+    let pf = (self.parse_file filename)?;
+    comp_query_parsed_file (self.reg, &pf)
   }
 
   fn register_module ['r: Region](self: &Self, name: String 'r, query: CompSourceFileQuery 's) -> () {
@@ -358,7 +391,7 @@ impl ['s: Region] CompQuerier 's {
       return Result::err (sb.freeze ());
     }
 
-    let base_q = (comp_query_source_file (self.reg, base_fn.value))?;
+    let base_q = (self.query_source_file base_fn.value)?;
     let all_decls = Vec::mk ['s, IrDecl 's] self.reg;
     let bn = base_q.decls.size ();
     let bi = 0;
@@ -374,7 +407,7 @@ impl ['s: Region] CompQuerier 's {
     for ii < in_n {
       let rel = base_q.file_impls.get ii;
       let impl_fn = self.finder.impl_source_filename (self.reg, &base_fn, &rel);
-      match comp_query_source_file (self.reg, impl_fn.value) {
+      match self.query_source_file impl_fn.value {
         ok iq => {
           let idn = iq.decls.size ();
           let idi = 0;
