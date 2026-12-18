@@ -1204,10 +1204,10 @@ public:
     }
     return AstTrait{
         .export_flag = false,
+        .is_extern = false,
         .id = reg_->copy_string(id.value),
         .type_params = to_bpl_vec(reg_, tvars),
         .methods = to_bpl_vec(reg_, methods),
-        .is_extern = false,
         .pos = pos_from_context(filename_, ctx),
     };
   }

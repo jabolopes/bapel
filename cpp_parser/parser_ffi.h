@@ -29,21 +29,8 @@ inline Result<ParsedFile, bapel::RegionString> parse_file(
   return ::modules::bapel_core::inherents::Result<ParsedFile, bapel::RegionString>::ok(std::move(pf));
 }
 
-inline Result<IrDecl, bapel::RegionString> parse_decl(
-    bapel::Region* reg, std::string_view decl_text, std::string_view filename) {
-  auto res = parser::parse_decl(std::string(decl_text), std::string(filename), reg);
-  if (!res.ok) {
-    std::string msg = res.error().empty() ? "failed to parse decl" : res.error();
-    return ::modules::bapel_core::inherents::Result<IrDecl, bapel::RegionString>::err(
-        reg->copy_string(msg));
-  }
-  return ::modules::bapel_core::inherents::Result<IrDecl, bapel::RegionString>::ok(
-      std::move(res.value));
-}
-
 }  // namespace parser_ffi
 
 namespace modules::bapel_compiler_parser::parser_ffi {
 using ::parser_ffi::parse_file;
-using ::parser_ffi::parse_decl;
 }  // namespace modules::bapel_compiler_parser::parser_ffi

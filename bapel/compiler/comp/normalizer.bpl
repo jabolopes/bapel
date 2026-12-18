@@ -145,17 +145,7 @@ fn comp_resolve_module ['s: Region](
         let f = impl_desugared.file;
         f.filename <- impl_fn;
         mod.files.push f;
-      } else {
-        let sfq = (comp_query_source_file (reg, path_v))?;
-        let f: IrFile 's = struct {
-          case_val = variant { IrFileCase file_ffi = () },
-          filename = impl_fn,
-          file_imports = Vec::mk ['s, IrImport 's] reg,
-          decls = sfq.decls,
-          trait_impls = Vec::mk ['s, IrTraitImpl 's] reg,
-          functions = Vec::mk ['s, IrFunction 's] reg
-        };
-        mod.files.push f;
+        ()
       }
       imi <- imi + 1;
     }

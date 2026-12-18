@@ -1,9 +1,9 @@
 implements bapel.compiler.codegen.cpp
 
 imports {
+  bapel.compiler.ir
   bapel.core
   bapel.region
-  bapel.compiler.ir
 }
 
 pub fn rfind_colon_colon ['r: Region](s: String 'r) -> i64 {

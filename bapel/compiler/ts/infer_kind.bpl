@@ -1,9 +1,9 @@
 implements bapel.compiler.ts
 
 imports {
+  bapel.compiler.ir
   bapel.core
   bapel.region
-  bapel.compiler.ir
 }
 
 

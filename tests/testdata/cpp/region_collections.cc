@@ -74,7 +74,7 @@ int64_t testRegionCollections() {
       {
         const auto& __v_0 = opt;
         if (__v_0.index() == 1) {
-          auto v = std::get<1>(__v_0);
+          [[maybe_unused]] auto v = std::get<1>(__v_0);
           mv = v;
         } else if (__v_0.index() == 0) {
           mv = static_cast<int64_t>(0);

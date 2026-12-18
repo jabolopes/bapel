@@ -26,5 +26,4 @@ impls {
 extern {
   pub bapel_parser::run: forall ['r: Region, 'a: Region] (RegionHandle 'r, Ptr (Vec 'a (String 'a))) -> (i64, String 'r)
   pub parser_ffi::parse_file: forall ['m: Region, 's: Region] (RegionHandle 'm, String 's) -> Result (ParsedFile 'm) (String 'm)
-  pub parser_ffi::parse_decl: forall ['m: Region, 's: Region, 'f: Region] (RegionHandle 'm, String 's, String 'f) -> Result (IrDecl 'm) (String 'm)
 }

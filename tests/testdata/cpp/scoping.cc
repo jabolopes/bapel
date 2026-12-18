@@ -58,7 +58,7 @@ int64_t match_arm_shadow(::modules::scoping::Opt<bool> o) {
     if (__v_0.index() == 0) {
       b = false;
     } else if (__v_0.index() == 1) {
-      auto v = std::get<1>(__v_0);
+      [[maybe_unused]] auto v = std::get<1>(__v_0);
       b = v;
     }
   };

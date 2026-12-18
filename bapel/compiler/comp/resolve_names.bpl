@@ -735,11 +735,7 @@ fn comp_resolve_names ['m: Region](
     let fi2 = 0;
     for fi2 < nf {
       let f = mod.files.get fi2;
-      let is_ffi = match f.case_val {
-        file_ffi _ => true,
-        _ => false
-      };
-      if !is_ffi {
+      if true {
         let imp_types = Map::mk [tmp, String tmp, String 'm] tmp;
         let imp_terms = Map::mk [tmp, String tmp, String 'm] tmp;
         let nfi = f.file_imports.size ();

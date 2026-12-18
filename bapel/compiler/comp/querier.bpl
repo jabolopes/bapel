@@ -151,29 +151,6 @@ fn replace_all ['r: Region, 's1: Region, 's2: Region](reg: RegionHandle 'r, src:
   sb.freeze ()
 }
 
-fn normalize_annotation_decl ['r: Region](reg: RegionHandle 'r, raw: String 'r) -> Optional (String 'r) {
-  let n = raw.size ();
-  let first = 0;
-  for first < n && (raw.at first == ' ' || raw.at first == '\t' || raw.at first == '\r' || raw.at first == '\n') {
-    first <- first + 1;
-  }
-  if first >= n {
-    return Optional::none ();
-  }
-  let s = raw.substr (first, n - first);
-  if s.starts_with "export " {
-    let rest = s.substr (7, s.size () - 7);
-    let sb = StringBuilder::mk reg;
-    sb.append "pub ";
-    sb.append rest;
-    s <- sb.freeze ();
-  }
-  s <- replace_all ['r] (reg, s, "∗", "*");
-  s <- replace_all ['r] (reg, s, ":: * -> * -> *", "['a, 'b]");
-  s <- replace_all ['r] (reg, s, ":: * -> *", "['a]");
-  Optional::some s
-}
-
 pub type CompSourceFileQuery ['m: Region] = struct {
   file_imports: Vec 'm (ModuleID 'm),
   file_impls: Vec 'm (Filename 'm),
@@ -192,10 +169,8 @@ pub fn comp_query_source_file ['m: Region, 's: Region](
     decls = Vec::mk mod_reg
   };
   if filename.ends_with ".cc" || filename.ends_with ".cpp" ||
-     filename.ends_with ".cxx" || filename.ends_with ".c" {
-    return Result::ok empty_q;
-  }
-  if filename.ends_with ".h" {
+     filename.ends_with ".cxx" || filename.ends_with ".c" ||
+     filename.ends_with ".h" {
     return Result::ok empty_q;
   }
 

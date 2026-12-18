@@ -18,8 +18,7 @@ pub type IrImpl ['m: Region] = struct {
 
 pub type IrFileCase = variant {
   file_base (),
-  file_impl (),
-  file_ffi ()
+  file_impl ()
 }
 
 pub type IrResolvedImport ['m: Region] = struct {
@@ -87,8 +86,7 @@ impl ['m: Region] IrFile 'm {
   fn case_string(f: &Self) -> String Static {
     match f.case_val {
       file_base _ => "base",
-      file_impl _ => "impl",
-      file_ffi _ => "ffi"
+      file_impl _ => "impl"
     }
   }
 

@@ -457,9 +457,9 @@ fn print_match_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
           p.write ") {\n";
           if arm.arg != "_" {
             if by_ref {
-              p.write "auto ";
+              p.write "[[maybe_unused]] auto ";
             } else {
-              p.write "auto &";
+              p.write "[[maybe_unused]] auto &";
             }
             p.write arm.arg;
             p.write " = std::get<";
@@ -935,7 +935,7 @@ fn print_term ['m: Region](p: &CppPrinter 'm, term: &IrTerm 'm) -> () {
     var_t v => {
       let was_last = emit_last_term_prefix p;
       let cid = p.to_id v.name;
-      let is_root_ns = cid.starts_with "::modules::" || cid.starts_with "::inherents::" || cid.starts_with "::traits::";
+      let is_root_ns = cid.starts_with "::modules::";
       if !is_root_ns && !(v.module_id.empty ()) && v.module_id != "__unresolved" && v.name != "main" {
         write_module_qualified (p, v.module_id, v.is_internal, cid);
       } else {

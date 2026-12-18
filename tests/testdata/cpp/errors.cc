@@ -25,10 +25,10 @@ propagate_basic(int64_t x) {
   {
     auto __v_0 = ::modules::errors::make_ok(x);
     if (__v_0.index() == 0) {
-      auto& __try_v = std::get<0>(__v_0);
+      [[maybe_unused]] auto& __try_v = std::get<0>(__v_0);
       v = __try_v;
     } else if (__v_0.index() == 1) {
-      auto& __try_e = std::get<1>(__v_0);
+      [[maybe_unused]] auto& __try_e = std::get<1>(__v_0);
       return ::modules::bapel_core::Result<int64_t, ::modules::errors::MyError>(
           std::in_place_index<1>, __try_e);
       ;
@@ -47,10 +47,10 @@ propagate_nested(int64_t x) {
   {
     auto __v_1 = ::modules::errors::make_ok(x);
     if (__v_1.index() == 0) {
-      auto& __try_v = std::get<0>(__v_1);
+      [[maybe_unused]] auto& __try_v = std::get<0>(__v_1);
       __hoist_0 = __try_v;
     } else if (__v_1.index() == 1) {
-      auto& __try_e = std::get<1>(__v_1);
+      [[maybe_unused]] auto& __try_e = std::get<1>(__v_1);
       return ::modules::bapel_core::Result<::modules::errors::Pair,
                                            ::modules::errors::MyError>(
           std::in_place_index<1>, __try_e);
@@ -61,10 +61,10 @@ propagate_nested(int64_t x) {
   {
     auto __v_2 = ::modules::errors::make_ok((x) + (static_cast<int64_t>(1)));
     if (__v_2.index() == 0) {
-      auto& __try_v = std::get<0>(__v_2);
+      [[maybe_unused]] auto& __try_v = std::get<0>(__v_2);
       __hoist_1 = __try_v;
     } else if (__v_2.index() == 1) {
-      auto& __try_e = std::get<1>(__v_2);
+      [[maybe_unused]] auto& __try_e = std::get<1>(__v_2);
       return ::modules::bapel_core::Result<::modules::errors::Pair,
                                            ::modules::errors::MyError>(
           std::in_place_index<1>, __try_e);
@@ -88,10 +88,10 @@ propagate_in_loop(int64_t n) {
       {
         auto __v_3 = ::modules::errors::make_ok(i);
         if (__v_3.index() == 0) {
-          auto& __try_v = std::get<0>(__v_3);
+          [[maybe_unused]] auto& __try_v = std::get<0>(__v_3);
           v = __try_v;
         } else if (__v_3.index() == 1) {
-          auto& __try_e = std::get<1>(__v_3);
+          [[maybe_unused]] auto& __try_e = std::get<1>(__v_3);
           return ::modules::bapel_core::Result<int64_t,
                                                ::modules::errors::MyError>(
               std::in_place_index<1>, __try_e);
@@ -118,10 +118,10 @@ propagate_assign(int64_t x) {
   {
     auto __v_4 = ::modules::errors::make_ok(x);
     if (__v_4.index() == 0) {
-      auto& __try_v = std::get<0>(__v_4);
+      [[maybe_unused]] auto& __try_v = std::get<0>(__v_4);
       __hoist_0 = __try_v;
     } else if (__v_4.index() == 1) {
-      auto& __try_e = std::get<1>(__v_4);
+      [[maybe_unused]] auto& __try_e = std::get<1>(__v_4);
       return ::modules::bapel_core::Result<int64_t, ::modules::errors::MyError>(
           std::in_place_index<1>, __try_e);
       ;

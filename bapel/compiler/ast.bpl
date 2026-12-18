@@ -1,9 +1,9 @@
 module bapel.compiler.ast
 
 imports {
+  bapel.compiler.ir
   bapel.core
   bapel.region
-  bapel.compiler.ir
 }
 
 impls {

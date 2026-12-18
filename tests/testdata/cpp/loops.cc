@@ -152,10 +152,10 @@ namespace modules::loops::internal {
     {
       auto __v_0 = ::modules::loops::internal::checkStep(i);
       if (__v_0.index() == 0) {
-        auto& __try_v = std::get<0>(__v_0);
+        [[maybe_unused]] auto& __try_v = std::get<0>(__v_0);
         __hoist_0 = __try_v;
       } else if (__v_0.index() == 1) {
-        auto& __try_e = std::get<1>(__v_0);
+        [[maybe_unused]] auto& __try_e = std::get<1>(__v_0);
         return ::modules::bapel_core::Result<int64_t, int64_t>(
             std::in_place_index<1>, __try_e);
         ;
@@ -179,7 +179,7 @@ int64_t testBreakInMatch(::modules::bapel_core::Optional<int64_t> opt) {
     {
       const auto& __v_1 = opt;
       if (__v_1.index() == 1) {
-        auto v = std::get<1>(__v_1);
+        [[maybe_unused]] auto v = std::get<1>(__v_1);
         {
           sum = (sum) + (v);
           break;

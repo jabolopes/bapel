@@ -1,8 +1,8 @@
 module bapel.compiler.codegen.cpp
 
 imports {
-  bapel.core
   bapel.compiler.ir
+  bapel.core
 }
 
 impls {

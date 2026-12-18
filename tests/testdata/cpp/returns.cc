@@ -108,10 +108,10 @@ int64_t match_exhaustive_value(::modules::returns::internal::Choice t) {
   {
     const auto& __v_0 = t;
     if (__v_0.index() == 0) {
-      auto x = std::get<0>(__v_0);
+      [[maybe_unused]] auto x = std::get<0>(__v_0);
       return x;
     } else if (__v_0.index() == 1) {
-      auto y = std::get<1>(__v_0);
+      [[maybe_unused]] auto y = std::get<1>(__v_0);
       return (y) + (static_cast<int64_t>(1));
     } else {
       __builtin_unreachable();
@@ -125,7 +125,7 @@ int64_t match_wildcard_value(::modules::returns::internal::Choice t) {
   {
     const auto& __v_1 = t;
     if (__v_1.index() == 0) {
-      auto x = std::get<0>(__v_1);
+      [[maybe_unused]] auto x = std::get<0>(__v_1);
       return x;
     } else {
       return static_cast<int64_t>(0);
@@ -139,12 +139,12 @@ std::monostate unit_match_exhaustive(::modules::returns::internal::Choice t) {
   {
     const auto& __v_2 = t;
     if (__v_2.index() == 0) {
-      auto v = std::get<0>(__v_2);
+      [[maybe_unused]] auto v = std::get<0>(__v_2);
       {
         return ::modules::returns::internal::noop();
       };
     } else if (__v_2.index() == 1) {
-      auto v = std::get<1>(__v_2);
+      [[maybe_unused]] auto v = std::get<1>(__v_2);
       {
         return ::modules::returns::internal::noop();
       };

@@ -27,10 +27,10 @@ namespace modules::wildcard {
   {
     auto __v_0 = ::modules::wildcard::make_ok(x);
     if (__v_0.index() == 0) {
-      auto& __try_v = std::get<0>(__v_0);
+      [[maybe_unused]] auto& __try_v = std::get<0>(__v_0);
       (void)__try_v;
     } else if (__v_0.index() == 1) {
-      auto& __try_e = std::get<1>(__v_0);
+      [[maybe_unused]] auto& __try_e = std::get<1>(__v_0);
       return ::modules::bapel_core::Result<int64_t, int32_t>(
           std::in_place_index<1>, __try_e);
       ;
@@ -39,10 +39,10 @@ namespace modules::wildcard {
   {
     auto __v_1 = ::modules::wildcard::make_ok((x) + (static_cast<int64_t>(1)));
     if (__v_1.index() == 0) {
-      auto& __try_v = std::get<0>(__v_1);
+      [[maybe_unused]] auto& __try_v = std::get<0>(__v_1);
       (void)__try_v;
     } else if (__v_1.index() == 1) {
-      auto& __try_e = std::get<1>(__v_1);
+      [[maybe_unused]] auto& __try_e = std::get<1>(__v_1);
       return ::modules::bapel_core::Result<int64_t, int32_t>(
           std::in_place_index<1>, __try_e);
       ;
@@ -51,10 +51,10 @@ namespace modules::wildcard {
   {
     auto __v_2 = ::modules::wildcard::make_ok((x) + (static_cast<int64_t>(2)));
     if (__v_2.index() == 0) {
-      auto& __try_v = std::get<0>(__v_2);
+      [[maybe_unused]] auto& __try_v = std::get<0>(__v_2);
       (void)__try_v;
     } else if (__v_2.index() == 1) {
-      auto& __try_e = std::get<1>(__v_2);
+      [[maybe_unused]] auto& __try_e = std::get<1>(__v_2);
       return ::modules::bapel_core::Result<int64_t, int32_t>(
           std::in_place_index<1>, __try_e);
       ;
