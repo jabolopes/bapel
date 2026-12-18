@@ -338,3 +338,15 @@ Keep per-module `.h` / `_private.h` / `.cc` generation for C++ interop, and add 
 
 
 
+
+---
+
+## 29. Value-Based Fixed-Size Arrays (`[T, N]`)
+
+**Status:** Proposed
+
+### Motivation
+`bapel/core_array.h` was removed because it only supported hardcoded size-10 arrays (`['a, 10]`) via FFI helpers (`arr::mk`, `arr::get`, `arr::set`) and was not integrated with regions or general compile-time sizes.
+
+### Planned Direction
+Design native value-based fixed-size arrays (`[T, N]`) with array literal construction, indexing, and region/slice interoperability.

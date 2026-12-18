@@ -16,10 +16,10 @@ importDecls {
   /* bapel.region:633 */ pub type MutSlice :: Region -> ∗ -> ∗ = fun (r) (fun (a) (struct{data: RegionMutPtr 'r 'a, len: i64}))
   /* bapel.region:616 */ pub type Slice :: Region -> ∗ -> ∗ = fun (r) (fun (a) (struct{data: RegionPtr 'r 'a, len: i64}))
   /* bapel.core:45 */ pub type String :: Region -> ∗ = fun (r) (struct{data: RegionPtr 'r i8, len: i64})
-  /* bapel.core:64-82 */ pub type ErrorCode = variant{ok (), cancelled (), unknown (), invalid_argument (), deadline_exceeded (), not_found (), already_exists (), permission_denied (), resource_exhausted (), failed_precondition (), aborted (), out_of_range (), unimplemented (), internal (), unavailable (), data_loss (), unauthenticated ()}
-  /* bapel.core:20-23 */ pub type Result :: ∗ -> ∗ -> ∗ = fun (t) (fun (e) (variant{ok 't, err 'e}))
-  /* bapel.core:10-13 */ pub type Optional :: ∗ -> ∗ = fun (a) (variant{none (), some 'a})
-  /* bapel.core:108-110 */ pub trait Error {
+  /* bapel.core:63-81 */ pub type ErrorCode = variant{ok (), cancelled (), unknown (), invalid_argument (), deadline_exceeded (), not_found (), already_exists (), permission_denied (), resource_exhausted (), failed_precondition (), aborted (), out_of_range (), unimplemented (), internal (), unavailable (), data_loss (), unauthenticated ()}
+  /* bapel.core:19-22 */ pub type Result :: ∗ -> ∗ -> ∗ = fun (t) (fun (e) (variant{ok 't, err 'e}))
+  /* bapel.core:9-12 */ pub type Optional :: ∗ -> ∗ = fun (a) (variant{none (), some 'a})
+  /* bapel.core:107-109 */ pub trait Error {
   fn error_code(self: Ptr 'Self) -> ErrorCode
 }
   /* bapel.region:450 */ pub Global::alloc: forall ['a] 'a -> GlobalMutPtr 'a
@@ -93,9 +93,6 @@ importDecls {
   /* bapel.region:667 */ pub Vec::set: forall ['r, 'a] (Ptr (Vec 'r 'a), i64, 'a) -> ()
   /* bapel.region:664 */ pub Vec::size: forall ['r, 'a] Ptr (Vec 'r 'a) -> i64
   /* bapel.region:668 */ pub Vec::sort: forall ['r, 'a] Ptr (Vec 'r 'a) -> ()
-  /* bapel.core:16 */ pub arr::get: forall ['a] (['a, 10], i64) -> 'a
-  /* bapel.core:8 */ pub arr::mk: forall ['a] () -> ['a, 10]
-  /* bapel.core:22 */ pub arr::set: forall ['a] (['a, 10], i64, 'a) -> ()
   /* bapel.core:50 */ pub core::abort: forall ['a] () -> 'a
   /* bapel.core:109 */ pub core::eprint: forall ['a] 'a -> ()
   /* bapel.core:77 */ pub core::i16_to_i32: i16 -> i32
@@ -106,11 +103,11 @@ importDecls {
   /* bapel.core:80 */ pub core::i8_to_i64: i8 -> i64
   /* bapel.core:56 */ pub core::parse_i64_raw: forall ['r] String 'r -> (bool, i64)
   /* bapel.core:102 */ pub core::print: forall ['a] 'a -> ()
-  /* bapel.core:15-18 */ pub parse_i64: forall ['r] String 'r -> Optional i64
-  /* bapel.core:112-119 */ impl ['t, 'e] Error for Result 't 'e {
+  /* bapel.core:14-17 */ pub parse_i64: forall ['r] String 'r -> Optional i64
+  /* bapel.core:111-118 */ impl ['t, 'e] Error for Result 't 'e {
   fn error_code(self: Ptr (Result 't 'e)) -> ErrorCode
 }
-  /* bapel.core:64-82 */ pub impl ErrorCode {
+  /* bapel.core:63-81 */ pub impl ErrorCode {
   fn to_i32(self: Ptr ErrorCode) -> i32
   fn ok() -> ErrorCode
   fn cancelled() -> ErrorCode
@@ -130,11 +127,11 @@ importDecls {
   fn data_loss() -> ErrorCode
   fn unauthenticated() -> ErrorCode
 }
-  /* bapel.core:10-13 */ pub impl ['a] Optional 'a {
+  /* bapel.core:9-12 */ pub impl ['a] Optional 'a {
   fn none() -> Optional 'a
   fn some(val: 'a) -> Optional 'a
 }
-  /* bapel.core:20-23 */ pub impl ['t, 'e] Result 't 'e {
+  /* bapel.core:19-22 */ pub impl ['t, 'e] Result 't 'e {
   fn is_ok(self: Ptr (Result 't 'e)) -> bool
   fn is_err(self: Ptr (Result 't 'e)) -> bool
   fn unwrap_or(self: Ptr (Result 't 'e), default_val: 't) -> 't

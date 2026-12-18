@@ -4,10 +4,10 @@
 #include <variant>
 #include "bapel/region.h"
 
-// @bpl: pub type args::Argc
-// @bpl: pub type args::Argv
-namespace args {
+namespace modules::bapel_args {
 
+// @bpl: pub type Argc
+// @bpl: pub type Argv
 using Argc = int;
 using Argv = char**;
 
@@ -15,7 +15,7 @@ namespace internal {
 inline std::vector<std::string> main_args;
 } // namespace internal
 
-// @bpl: pub args::init: (args::Argc, args::Argv) -> ()
+// @bpl: pub init: (Argc, Argv) -> ()
 inline std::monostate init(Argc argc, Argv argv) {
     internal::main_args.clear();
     for (int i = 0; i < argc; ++i) {
@@ -24,7 +24,7 @@ inline std::monostate init(Argc argc, Argv argv) {
     return std::monostate();
 }
 
-// @bpl: pub args::get_args: forall ['r: Region] RegionHandle 'r -> Vec 'r (String 'r)
+// @bpl: pub get_args: forall ['r: Region] RegionHandle 'r -> Vec 'r (String 'r)
 template <typename Reg>
 inline ::Vec<::String> get_args(Reg* reg) {
     ::Vec<::String> out(reg);
@@ -34,4 +34,10 @@ inline ::Vec<::String> get_args(Reg* reg) {
     return out;
 }
 
-} // namespace args
+} // namespace modules::bapel_args
+
+// Temporary 1-cycle bootstrap bridge for print_ffi_decls (removed at end of Phase 0).
+using ::modules::bapel_args::Argc;
+using ::modules::bapel_args::Argv;
+using ::modules::bapel_args::init;
+using ::modules::bapel_args::get_args;

@@ -6,9 +6,9 @@
 #include <sys/wait.h>
 #include "bapel/region.h"
 
-namespace os {
+namespace modules::bapel_os {
 
-// @bpl: pub os::exec: forall ['r: Region, 'c: Region, 'a: Region] (RegionHandle 'r, String 'c, Ptr (Vec 'a (String 'a))) -> (i64, String 'r)
+// @bpl: pub exec: forall ['r: Region, 'c: Region, 'a: Region] (RegionHandle 'r, String 'c, Ptr (Vec 'a (String 'a))) -> (i64, String 'r)
 template <typename Reg>
 inline std::tuple<int64_t, ::String> exec(Reg* reg, std::string_view cmd_sv, ::Vec<::String>* args) {
     std::string cmd(cmd_sv);
@@ -34,4 +34,7 @@ inline std::tuple<int64_t, ::String> exec(Reg* reg, std::string_view cmd_sv, ::V
     return { exit_code, reg->copy_string(result) };
 }
 
-} // namespace os
+} // namespace modules::bapel_os
+
+// Temporary 1-cycle bootstrap bridge for print_ffi_decls (removed at end of Phase 0).
+using ::modules::bapel_os::exec;

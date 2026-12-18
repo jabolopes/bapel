@@ -93,7 +93,7 @@ impl ['s: Region] CompModuleFinder 's {
       }
       sb.append to_file;
       sb.append ".bpl";
-      fs::lexically_normal (reg, sb.freeze ())
+      lexically_normal (reg, sb.freeze ())
     };
     struct { value = norm, pos = Pos::empty () }
   }
@@ -113,7 +113,7 @@ impl ['s: Region] CompModuleFinder 's {
         ()
       }
       sb.append relative_impl_filename.value;
-      fs::lexically_normal (reg, sb.freeze ())
+      lexically_normal (reg, sb.freeze ())
     };
     struct { value = norm, pos = Pos::empty () }
   }

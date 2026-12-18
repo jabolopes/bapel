@@ -34,12 +34,12 @@ fn concat2 ['r: Region, 'a: Region, 'b: Region](reg: RegionHandle 'r, a: String 
 
 fn copyFile ['a: Region, 'b: Region](src: String 'a, dst: String 'b) -> bool {
   region tmp : Global {
-    let dstDir = fs::parent_path (tmp, dst);
-    if !fs::create_directories dstDir {
+    let dstDir = parent_path (tmp, dst);
+    if !create_directories dstDir {
       false
     } else {
-      fs::remove dst;
-      fs::copy (src, dst)
+      remove dst;
+      copy (src, dst)
     }
   }
 }
@@ -50,13 +50,13 @@ fn execInDir ['r: Region, 'c: Region, 'a: Region, 'd: Region](
   args: &Vec 'a (String 'a),
   dir: String 'd
 ) -> (i64, String 'r) {
-  let origPath = fs::current_path reg;
-  if !fs::set_current_path dir {
+  let origPath = current_path reg;
+  if !set_current_path dir {
     let msg: String 'r = "chdir failed";
     return (-1, msg);
   }
-  let res = os::exec (reg, cmd, args);
-  if !fs::set_current_path origPath {
+  let res = exec (reg, cmd, args);
+  if !set_current_path origPath {
     core::print [String Static] "Warning: failed to restore CWD";
     ()
   }
@@ -130,14 +130,14 @@ fn buildImpls ['r: Region, 'a: Region](
     let implFile = implFiles.get i;
     let fullImplPath: String 'r = if implFile.starts_with "../" {
       String::from_view (reg, implFile.substr (3, implFile.size () - 3))
-    } else if fs::exists implFile {
+    } else if exists implFile {
       String::from_view (reg, implFile)
     } else {
-      fs::join (reg, baseFileDir, implFile)
+      join (reg, baseFileDir, implFile)
     };
-    let ext = fs::extension (reg, implFile);
+    let ext = extension (reg, implFile);
     if ext != ".bpl" {
-      let dst = fs::join (reg, "out", fullImplPath);
+      let dst = join (reg, "out", fullImplPath);
       if !copyFile (fullImplPath, dst) {
         core::print [String 'r] (concat2 (reg, "Failed to copy impl: ", fullImplPath));
         return 1;
@@ -193,11 +193,11 @@ fn buildModule ['r: Region, 's: Region](
   let mid: ModuleID 's = struct { name = String::from_view (session.reg, moduleID), pos = Pos::empty () };
   let baseFn = session.finder.base_source_filename (session.reg, &mid);
   let baseFile = String::from_view (reg, baseFn.value);
-  if !fs::exists baseFile {
+  if !exists baseFile {
     core::print [String 'r] (concat2 (reg, "File not found: ", baseFile));
     return 1;
   }
-  let baseFileDir = fs::parent_path (reg, baseFile);
+  let baseFileDir = parent_path (reg, baseFile);
 
   let opts: TypecheckOptions = struct {
     skip_default_context = false,
@@ -242,10 +242,10 @@ fn buildModule ['r: Region, 's: Region](
   }
 
   let baseOutputBasename = replaceChar (reg, moduleID, '.', '/');
-  let outPath = fs::join (reg, "out", baseOutputBasename);
+  let outPath = join (reg, "out", baseOutputBasename);
   let outHeader = concat2 (reg, outPath, ".h");
-  let outDir = fs::parent_path (reg, outHeader);
-  if !fs::create_directories outDir {
+  let outDir = parent_path (reg, outHeader);
+  if !create_directories outDir {
     core::print [String 'r] (concat2 (reg, "Failed to create directory: ", outDir));
     return 1;
   }
@@ -339,20 +339,20 @@ fn writeBuildFile ['r: Region](reg: RegionHandle 'r, targets: &Vec 'r (BazelTarg
     sb.append ")\n\n";
     i <- i + 1;
   }
-  fs::write_file ("out/BUILD", sb.freeze ())
+  write_file ("out/BUILD", sb.freeze ())
 }
 
 fn ensureWorkspaceSetup() -> bool {
-  if !fs::create_directories "out" {
+  if !create_directories "out" {
     return false;
   }
-  if !fs::write_file ("out/WORKSPACE", "workspace(name = \"bapel_out\")\n") {
+  if !write_file ("out/WORKSPACE", "workspace(name = \"bapel_out\")\n") {
     return false;
   }
-  if !fs::write_file ("out/MODULE.bazel", "module(name = \"bapel_out\")\nbazel_dep(name = \"rules_cc\", version = \"0.2.17\")\n") {
+  if !write_file ("out/MODULE.bazel", "module(name = \"bapel_out\")\nbazel_dep(name = \"rules_cc\", version = \"0.2.17\")\n") {
     return false;
   }
-  if !fs::write_file ("out/.bazelrc", "build --repo_env=CC=clang --repo_env=CXX=clang++ --cxxopt=-I/usr/include/antlr4-runtime --linkopt=-lantlr4-runtime\n") {
+  if !write_file ("out/.bazelrc", "build --repo_env=CC=clang --repo_env=CXX=clang++ --cxxopt=-I/usr/include/antlr4-runtime --linkopt=-lantlr4-runtime\n") {
     return false;
   }
   true
@@ -397,8 +397,8 @@ fn build ['r: Region](reg: RegionHandle 'r, moduleID: String 'r) -> i64 {
     return bazelRes.0;
   }
 
-  let bazelBinPath = fs::join (reg, fs::join (reg, "out", "bazel-bin"), targetName);
-  let outputPath = fs::join (reg, "out", moduleID);
+  let bazelBinPath = join (reg, join (reg, "out", "bazel-bin"), targetName);
+  let outputPath = join (reg, "out", moduleID);
 
   if !copyFile (bazelBinPath, outputPath) {
     core::print [String Static] "Failed to copy built binary";
@@ -419,10 +419,10 @@ fn getSubArgs ['r: Region](reg: RegionHandle 'r, args: &Vec 'r (String 'r), star
   sub
 }
 
-pub fn main(argc: args::Argc, argv: args::Argv) -> i32 {
-  args::init (argc, argv);
+pub fn main(argc: Argc, argv: Argv) -> i32 {
+  init (argc, argv);
   region main_reg : Global {
-    let args = args::get_args main_reg;
+    let args = get_args main_reg;
     let count = args.size ();
 
     if count < 2 {
@@ -459,7 +459,7 @@ pub fn main(argc: args::Argc, argv: args::Argv) -> i32 {
         return 1;
       }
       let input = args.get 2;
-      let is_file = fs::exists input || input.starts_with "./" || input.ends_with ".bpl";
+      let is_file = exists input || input.starts_with "./" || input.ends_with ".bpl";
       let rc: i32 = region qreg : Global {
         if is_file {
           match comp_query_source_file (qreg, input) {

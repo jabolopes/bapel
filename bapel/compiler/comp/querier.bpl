@@ -196,7 +196,7 @@ pub fn comp_query_source_file ['m: Region, 's: Region](
   if filename.ends_with ".h" {
     let decls = Vec::mk mod_reg;
     let open_ok = region tmp : Global {
-      match fs::read_file (tmp, filename) {
+      match read_file (tmp, filename) {
         none _ => false,
         some cs => {
           let clen = cs.size ();

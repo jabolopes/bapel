@@ -21,7 +21,7 @@ fn format_cpp_file ['r: Region](filename: String 'r) -> () {
     let args = Vec::mk [tmp, String tmp] tmp;
     args.push "-i";
     args.push (String::from_view (tmp, filename));
-    let _ = os::exec (tmp, "clang-format", &args);
+    let _ = exec (tmp, "clang-format", &args);
     ()
   };
   ()
@@ -34,7 +34,7 @@ fn print_module_to_file ['m: Region, 'p: Region](
   filename: String 'p
 ) -> bool {
   let content = print_module_to_string (mod_reg, mod, mode);
-  if !(fs::write_file (filename, content)) {
+  if !(write_file (filename, content)) {
     return false;
   }
   format_cpp_file filename;
