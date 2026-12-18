@@ -265,3 +265,20 @@ TEST(TypecheckTest, MultiFileModule) {
     ASSERT_TRUE(ok);
   }
 }
+
+TEST(TypecheckTest, ZeroGlobalAllocations) {
+  bapel::ArenaRegion arena("test_zero_global", &bapel::global_region());
+  bapel::RegionScope scope(&arena.region);
+  uint64_t before = bapel::global_region().bytes_allocated();
+
+  comp::ModuleFinder finder({}, {{"", "."}});
+  comp::Querier querier(finder);
+  comp::TypecheckOptions options;
+  IrTypedModule mod;
+  std::string err;
+  bool ok = comp::typecheck_module_from_file(querier, options, "bapel/compiler/ir.bpl", mod, err);
+  ASSERT_TRUE(ok);
+
+  uint64_t after = bapel::global_region().bytes_allocated();
+  ASSERT_EQ(after - before, static_cast<uint64_t>(0));
+}

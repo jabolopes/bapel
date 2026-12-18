@@ -53,6 +53,17 @@ test:
 	$(MAKE) -j$$(nproc) tests/test_runner
 	./tests/test_runner
 
+.PHONY: perf-test
+perf-test:
+	python3 tests/perf/check_region_budgets.py
+
+.PHONY: bench
+bench:
+	@echo "=== bpl cc bapel/compiler/ts.bpl ==="
+	/usr/bin/time -f "wall=%e user=%U sys=%S max_rss_kb=%M" ./bpl cc --stats bapel/compiler/ts.bpl > /dev/null
+	@echo "=== bpl build --codegen-only bin.main ==="
+	/usr/bin/time -f "wall=%e user=%U sys=%S max_rss_kb=%M" ./bpl build --codegen-only --stats bin.main
+
 .PHONY: san
 san:
 	$(MAKE) -j$$(nproc) TEST_OBJ_DIR=tests/.obj-san CXXFLAGS="-O1 -g -std=c++20 -Wno-deprecated-declarations -fsanitize=address,undefined -fno-omit-frame-pointer \$$(PARSER_INCLUDES)" LDFLAGS="-fsanitize=address,undefined" tests/test_runner_san
