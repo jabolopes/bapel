@@ -17,17 +17,6 @@ fn mk_session_querier ['s: Region](reg: RegionHandle 's) -> CompQuerier 's {
   CompQuerier::mk (reg, finder)
 }
 
-fn format_cpp_file ['r: Region](filename: String 'r) -> () {
-  region tmp : Global {
-    let args = Vec::mk [tmp, String tmp] tmp;
-    args.push "-i";
-    args.push (String::from_view (tmp, filename));
-    let _ = exec (tmp, "clang-format", &args);
-    ()
-  };
-  ()
-}
-
 fn print_module_to_file ['m: Region, 'p: Region](
   mod_reg: RegionHandle 'm,
   mod: &IrTypedModule 'm,
@@ -35,11 +24,7 @@ fn print_module_to_file ['m: Region, 'p: Region](
   filename: String 'p
 ) -> bool {
   let content = print_module_to_string (mod_reg, mod, mode);
-  if !(write_file (filename, content)) {
-    return false;
-  }
-  format_cpp_file filename;
-  true
+  write_file (filename, content)
 }
 
 fn compile_typed_module ['s: Region, 'p: Region](
