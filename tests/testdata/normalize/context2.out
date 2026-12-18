@@ -10,16 +10,32 @@ impls {
 
 importDecls {
   /* bapel.core:7 */ pub type Ptr :: ∗ -> ∗
+  /* bapel.core:55 */ pub type StringBuilder :: Region -> ∗
   /* bapel.core:47 */ pub type String :: Region -> ∗ = fun (r) (struct{data: RegionPtr 'r i8, len: i64})
-  /* bapel.core:63-81 */ pub type ErrorCode = variant{ok (), cancelled (), unknown (), invalid_argument (), deadline_exceeded (), not_found (), already_exists (), permission_denied (), resource_exhausted (), failed_precondition (), aborted (), out_of_range (), unimplemented (), internal (), unavailable (), data_loss (), unauthenticated ()}
-  /* bapel.core:19-22 */ pub type Result :: ∗ -> ∗ -> ∗ = fun (t) (fun (e) (variant{ok 't, err 'e}))
-  /* bapel.core:9-12 */ pub type Optional :: ∗ -> ∗ = fun (a) (variant{none (), some 'a})
-  /* bapel.core:107-109 */ pub trait Error {
+  /* bapel.core:65-83 */ pub type ErrorCode = variant{ok (), cancelled (), unknown (), invalid_argument (), deadline_exceeded (), not_found (), already_exists (), permission_denied (), resource_exhausted (), failed_precondition (), aborted (), out_of_range (), unimplemented (), internal (), unavailable (), data_loss (), unauthenticated ()}
+  /* bapel.core:21-24 */ pub type Result :: ∗ -> ∗ -> ∗ = fun (t) (fun (e) (variant{ok 't, err 'e}))
+  /* bapel.core:11-14 */ pub type Optional :: ∗ -> ∗ = fun (a) (variant{none (), some 'a})
+  /* bapel.core:109-111 */ pub trait Error {
   fn error_code(self: Ptr 'Self) -> ErrorCode
 }
   /* bapel.core:12 */ pub Ptr::get: forall ['a] Ptr 'a -> 'a
   /* bapel.core:11 */ pub Ptr::mk: forall ['a] 'a -> Ptr 'a
   /* bapel.core:13 */ pub Ptr::set: forall ['a] (Ptr 'a, 'a) -> ()
+  /* bapel.core:10 */ pub String::at: forall ['r] (String 'r, i64) -> i8
+  /* bapel.core:9 */ pub String::empty: forall ['r] String 'r -> bool
+  /* bapel.core:14 */ pub String::ends_with: forall ['r, 's] (String 'r, String 's) -> bool
+  /* bapel.core:15 */ pub String::eq: forall ['r, 's] (String 'r, String 's) -> bool
+  /* bapel.core:12 */ pub String::find: forall ['r, 's] (String 'r, String 's, i64) -> i64
+  /* bapel.core:7 */ pub String::from_view: forall ['r, 's] (RegionHandle 'r, String 's) -> String 'r
+  /* bapel.core:8 */ pub String::size: forall ['r] String 'r -> i64
+  /* bapel.core:13 */ pub String::starts_with: forall ['r, 's] (String 'r, String 's) -> bool
+  /* bapel.core:11 */ pub String::substr: forall ['r] (String 'r, i64, i64) -> String 'r
+  /* bapel.core:59 */ pub StringBuilder::append: forall ['r, 's] (Ptr (StringBuilder 'r), String 's) -> bool
+  /* bapel.core:60 */ pub StringBuilder::append_char: forall ['r] (Ptr (StringBuilder 'r), i8) -> bool
+  /* bapel.core:61 */ pub StringBuilder::append_i64: forall ['r] (Ptr (StringBuilder 'r), i64) -> bool
+  /* bapel.core:63 */ pub StringBuilder::freeze: forall ['r] Ptr (StringBuilder 'r) -> String 'r
+  /* bapel.core:58 */ pub StringBuilder::mk: forall ['r] RegionHandle 'r -> StringBuilder 'r
+  /* bapel.core:62 */ pub StringBuilder::size: forall ['r] Ptr (StringBuilder 'r) -> i64
   /* bapel.core:50 */ pub abort: forall ['a] () -> 'a
   /* bapel.core:109 */ pub eprint: forall ['a] 'a -> ()
   /* bapel.core:77 */ pub i16_to_i32: i16 -> i32
@@ -28,13 +44,13 @@ importDecls {
   /* bapel.core:89 */ pub i64_to_i32: i64 -> i32
   /* bapel.core:74 */ pub i8_to_i32: i8 -> i32
   /* bapel.core:80 */ pub i8_to_i64: i8 -> i64
-  /* bapel.core:14-17 */ pub parse_i64: forall ['r] String 'r -> Optional i64
+  /* bapel.core:16-19 */ pub parse_i64: forall ['r] String 'r -> Optional i64
   /* bapel.core:56 */ pub parse_i64_raw: forall ['r] String 'r -> (bool, i64)
   /* bapel.core:102 */ pub print: forall ['a] 'a -> ()
-  /* bapel.core:111-118 */ impl ['t, 'e] Error for Result 't 'e {
+  /* bapel.core:113-120 */ impl ['t, 'e] Error for Result 't 'e {
   fn error_code(self: Ptr (Result 't 'e)) -> ErrorCode
 }
-  /* bapel.core:63-81 */ pub impl ErrorCode {
+  /* bapel.core:65-83 */ pub impl ErrorCode {
   fn to_i32(self: Ptr ErrorCode) -> i32
   fn ok() -> ErrorCode
   fn cancelled() -> ErrorCode
@@ -54,11 +70,11 @@ importDecls {
   fn data_loss() -> ErrorCode
   fn unauthenticated() -> ErrorCode
 }
-  /* bapel.core:9-12 */ pub impl ['a] Optional 'a {
+  /* bapel.core:11-14 */ pub impl ['a] Optional 'a {
   fn none() -> Optional 'a
   fn some(val: 'a) -> Optional 'a
 }
-  /* bapel.core:19-22 */ pub impl ['t, 'e] Result 't 'e {
+  /* bapel.core:21-24 */ pub impl ['t, 'e] Result 't 'e {
   fn is_ok(self: Ptr (Result 't 'e)) -> bool
   fn is_err(self: Ptr (Result 't 'e)) -> bool
   fn unwrap_or(self: Ptr (Result 't 'e), default_val: 't) -> 't

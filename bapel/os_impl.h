@@ -4,6 +4,7 @@
 #include <tuple>
 #include <cstdio>
 #include <sys/wait.h>
+#include "bapel/collections.h"
 #include "bapel/region.h"
 
 namespace modules::bapel_os {

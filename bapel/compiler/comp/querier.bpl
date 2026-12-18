@@ -1,11 +1,12 @@
 implements bapel.compiler.comp
 
 imports {
-  bapel.core
-  bapel.region
-  bapel.fs
+  bapel.collections
   bapel.compiler.ir
   bapel.compiler.parser
+  bapel.core
+  bapel.fs
+  bapel.region
 }
 
 pub fn filter_exported_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> Vec 'm (IrDecl 'm) {

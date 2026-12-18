@@ -1,10 +1,11 @@
 implements bapel.compiler.comp
 
 imports {
-  bapel.core
-  bapel.region
-  bapel.fs
+  bapel.collections
   bapel.compiler.ir
+  bapel.core
+  bapel.fs
+  bapel.region
 }
 
 pub fn rfind_char ['r: Region](s: String 'r, ch: i8) -> i64 {

@@ -1,9 +1,10 @@
 implements bapel.compiler.codegen.cpp
 
 imports {
+  bapel.collections
+  bapel.compiler.ir
   bapel.core
   bapel.region
-  bapel.compiler.ir
 }
 
 pub type AnonymousType ['m: Region] = struct {

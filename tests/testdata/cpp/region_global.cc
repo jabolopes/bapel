@@ -6,7 +6,7 @@
 namespace modules::region_global::internal {
 int64_t testGlobalAlloc() {
   ::modules::bapel_region::GlobalMutPtr<::modules::region_global::Node> p =
-      ::Global::alloc<::modules::region_global::Node>(
+      ::modules::bapel_region::global_alloc<::modules::region_global::Node>(
           {.val = static_cast<int64_t>(42)});
   if (!(::modules::bapel_region::inherents::GlobalMutPtr<
           ::modules::region_global::Node>::is_set(p))) {
@@ -37,7 +37,7 @@ bool testUnsetAndOom() {
       ::modules::bapel_region::inherents::GlobalPtr<int64_t>::unset();
   return (!(::modules::bapel_region::inherents::GlobalPtr<int64_t>::is_set(
              u))) &&
-         (!(::Global::is_oom()));
+         (!(::modules::bapel_region::global_is_oom()));
 }
 
 }  // namespace modules::region_global::internal

@@ -1,9 +1,10 @@
 implements bapel.compiler.ast
 
 imports {
+  bapel.collections
+  bapel.compiler.ir
   bapel.core
   bapel.region
-  bapel.compiler.ir
 }
 
 pub type AstMatchArm ['m: Region, 'e] = struct {

@@ -1,6 +1,7 @@
 module bapel.os
 
 imports {
+  bapel.collections
   bapel.core
   bapel.region
 }

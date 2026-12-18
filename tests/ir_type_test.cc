@@ -72,16 +72,16 @@ TEST(IrTypeTest, Formatting) {
   // Struct types
   {
     auto st = ::modules::bapel_compiler_ir::inherents::IrType::new_struct(mk_vec<NamedType<IrType>>({
-        {rstr("x"), Global::alloc<IrType>(::modules::bapel_compiler_ir::inherents::IrType::new_name(rstr("i32")))},
-        {rstr("y"), Global::alloc<IrType>(::modules::bapel_compiler_ir::inherents::IrType::new_name(rstr("i32")))}}));
+        {rstr("x"), ::modules::bapel_region::global_alloc<IrType>(::modules::bapel_compiler_ir::inherents::IrType::new_name(rstr("i32")))},
+        {rstr("y"), ::modules::bapel_region::global_alloc<IrType>(::modules::bapel_compiler_ir::inherents::IrType::new_name(rstr("i32")))}}));
     EXPECT_EQ(::modules::bapel_compiler_ir::inherents::IrType::to_string(&st, reg()).view(), "struct{x: i32, y: i32}");
   }
 
   // Variant types
   {
     auto vt = ::modules::bapel_compiler_ir::inherents::IrType::new_variant(mk_vec<NamedType<IrType>>({
-        {rstr("none"), Global::alloc<IrType>(::modules::bapel_compiler_ir::inherents::IrType::new_tuple(mk_vec<IrType>({})))},
-        {rstr("some"), Global::alloc<IrType>(::modules::bapel_compiler_ir::inherents::IrType::new_name(rstr("i64")))}}));
+        {rstr("none"), ::modules::bapel_region::global_alloc<IrType>(::modules::bapel_compiler_ir::inherents::IrType::new_tuple(mk_vec<IrType>({})))},
+        {rstr("some"), ::modules::bapel_region::global_alloc<IrType>(::modules::bapel_compiler_ir::inherents::IrType::new_name(rstr("i64")))}}));
     EXPECT_EQ(::modules::bapel_compiler_ir::inherents::IrType::to_string(&vt, reg()).view(), "variant{none (), some i64}");
   }
 

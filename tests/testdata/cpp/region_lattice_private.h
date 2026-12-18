@@ -28,13 +28,12 @@ std::monostate testRegionJoin(bool cond,
                               ::modules::region_lattice::Node* gmp);
 }
 namespace modules::region_lattice::internal {
-int64_t acceptSlice(::modules::bapel_region::Slice<int64_t> s);
+int64_t acceptSlice(::modules::bapel_collections::Slice<int64_t> s);
 }
 namespace modules::region_lattice::internal {
 int64_t acceptStr(::String s);
 }
 namespace modules::region_lattice::internal {
-int64_t testCovariantSliceAndString(bool cond,
-                                    ::modules::bapel_region::Slice<int64_t> gs,
-                                    ::String gstr);
+int64_t testCovariantSliceAndString(
+    bool cond, ::modules::bapel_collections::Slice<int64_t> gs, ::String gstr);
 }

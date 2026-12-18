@@ -20,9 +20,9 @@ struct TrackedResource {
 }  // namespace
 
 TEST(RegionTest, GlobalAllocAndAccess) {
-  auto p = Global::alloc<TestPoint>(TestPoint{10, 20});
+  auto p = ::modules::bapel_region::global_alloc<TestPoint>(TestPoint{10, 20});
   EXPECT_TRUE(inherents::GlobalMutPtr<TestPoint>::is_set(p));
-  EXPECT_FALSE(Global::is_oom());
+  EXPECT_FALSE(::modules::bapel_region::global_is_oom());
   EXPECT_EQ(inherents::GlobalMutPtr<TestPoint>::get(p).x, 10);
   EXPECT_EQ(inherents::GlobalMutPtr<TestPoint>::get(p).y, 20);
 

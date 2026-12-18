@@ -3,7 +3,9 @@ module bapel.core
 impls {
   "core_impl.h"
   "core_pointer.h"
+  "core_string.h"
   "core_variant.h"
+  "region_runtime.h"
 }
 
 pub type Optional ['a] = variant {

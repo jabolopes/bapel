@@ -10,6 +10,7 @@
 #include <variant>
 #include <vector>
 
+#include "bapel/collections.h"
 #include "bapel/core.h"
 #include "bapel/core_variant.h"
 #include "bapel/region.h"

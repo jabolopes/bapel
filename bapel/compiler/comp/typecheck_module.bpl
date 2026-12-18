@@ -1,10 +1,11 @@
 implements bapel.compiler.comp
 
 imports {
-  bapel.core
-  bapel.region
+  bapel.collections
   bapel.compiler.ir
   bapel.compiler.ts
+  bapel.core
+  bapel.region
 }
 
 pub type TypecheckOptions = struct {

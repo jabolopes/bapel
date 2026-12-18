@@ -1,6 +1,7 @@
 implements bapel.compiler.ir
 
 imports {
+  bapel.collections
   bapel.core
   bapel.region
 }

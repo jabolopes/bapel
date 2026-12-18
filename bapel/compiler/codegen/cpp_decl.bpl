@@ -1,9 +1,10 @@
 implements bapel.compiler.codegen.cpp
 
 imports {
+  bapel.collections
+  bapel.compiler.ir
   bapel.core
   bapel.region
-  bapel.compiler.ir
 }
 
 fn open_namespace ['m: Region, 's: Region](p: &CppPrinter 'm, id_sv: String 's) -> (bool, String 's) {

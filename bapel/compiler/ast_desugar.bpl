@@ -1,9 +1,10 @@
 implements bapel.compiler.ast
 
 imports {
+  bapel.collections
+  bapel.compiler.ir
   bapel.core
   bapel.region
-  bapel.compiler.ir
 }
 
 pub fn ast_desugar_expr ['m: Region](reg: RegionHandle 'm, expr: &AstExpr 'm) -> IrTerm 'm {

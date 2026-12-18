@@ -10,7 +10,7 @@ pub type Node = struct {
 }
 
 fn testGlobalAlloc() -> i64 {
-  let p: GlobalMutPtr Node = Global::alloc (struct { val = 42 });
+  let p: GlobalMutPtr Node = global_alloc (struct { val = 42 });
   if !(p.is_set ()) {
     return 0;
   }
@@ -25,5 +25,5 @@ fn testGlobalAlloc() -> i64 {
 
 fn testUnsetAndOom() -> bool {
   let u: GlobalPtr i64 = GlobalPtr::unset ();
-  !(u.is_set ()) && !(Global::is_oom ())
+  !(u.is_set ()) && !(global_is_oom ())
 }

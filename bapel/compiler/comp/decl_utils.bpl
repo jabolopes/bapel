@@ -1,10 +1,11 @@
 implements bapel.compiler.comp
 
 imports {
-  bapel.core
-  bapel.region
+  bapel.collections
   bapel.compiler.ir
   bapel.compiler.ts
+  bapel.core
+  bapel.region
 }
 
 fn clean_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> Vec 'm (IrDecl 'm) {

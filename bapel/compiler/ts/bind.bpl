@@ -1,9 +1,10 @@
 implements bapel.compiler.ts
 
 imports {
+  bapel.collections
+  bapel.compiler.ir
   bapel.core
   bapel.region
-  bapel.compiler.ir
 }
 
 pub type AliasBindData ['m: Region] = struct {

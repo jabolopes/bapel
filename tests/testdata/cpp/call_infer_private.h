@@ -4,7 +4,7 @@
 
 namespace modules::call_infer::internal {
 struct Holder {
-  ::modules::bapel_region::Vec<int64_t> items;
+  ::modules::bapel_collections::Vec<int64_t> items;
   ::modules::bapel_core::Optional<int64_t> opt;
 };
 }  // namespace modules::call_infer::internal

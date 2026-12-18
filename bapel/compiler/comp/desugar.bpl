@@ -1,9 +1,10 @@
 implements bapel.compiler.comp
 
 imports {
+  bapel.collections
+  bapel.compiler.ir
   bapel.core
   bapel.region
-  bapel.compiler.ir
 }
 
 fn sub_type_params ['m: Region](mod_reg: RegionHandle 'm, 

@@ -1,13 +1,14 @@
 implements bin.main
 
 imports {
+  bapel.collections
   bapel.compiler.codegen.cpp
   bapel.compiler.comp
   bapel.compiler.ir
   bapel.core
+  bapel.fs
   bapel.os
   bapel.region
-  bapel.fs
 }
 
 fn mk_session_querier ['s: Region](reg: RegionHandle 's) -> CompQuerier 's {

@@ -1,9 +1,10 @@
 implements bapel.compiler.comp
 
 imports {
+  bapel.collections
+  bapel.compiler.ir
   bapel.core
   bapel.region
-  bapel.compiler.ir
 }
 
 fn is_builtin_type ['r: Region](name: String 'r) -> bool {

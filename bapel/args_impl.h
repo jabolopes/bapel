@@ -2,6 +2,7 @@
 #include <vector>
 #include <string>
 #include <variant>
+#include "bapel/collections.h"
 #include "bapel/region.h"
 
 namespace modules::bapel_args {

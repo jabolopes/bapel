@@ -1,9 +1,10 @@
 implements bapel.compiler.ts
 
 imports {
+  bapel.collections
+  bapel.compiler.ir
   bapel.core
   bapel.region
-  bapel.compiler.ir
 }
 
 pub fn ts_match_type ['m: Region, 'r: Region](

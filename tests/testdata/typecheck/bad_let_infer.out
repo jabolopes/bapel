@@ -1,2 +1,2 @@
-in "tests/testdata/in/bad_let_infer.in" in lines 9-14:
+in "tests/testdata/in/bad_let_infer.in" in lines 10-15:
 cannot infer type for let variable "v"; please add a type annotation

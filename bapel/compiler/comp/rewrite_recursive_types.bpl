@@ -1,9 +1,10 @@
 implements bapel.compiler.comp
 
 imports {
+  bapel.collections
+  bapel.compiler.ir
   bapel.core
   bapel.region
-  bapel.compiler.ir
 }
 
 type ParamInfo ['m: Region] = struct {
