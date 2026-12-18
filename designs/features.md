@@ -324,3 +324,15 @@ Keep per-module `.h` / `_private.h` / `.cc` generation for C++ interop, and add 
 
 ### Planned Direction
 Design native value-based fixed-size arrays (`[T, N]`) with array literal construction, indexing, and region/slice interoperability.
+
+---
+
+## 30. Preserve Type Alias Names During Elaboration (High Priority)
+
+**Status:** Proposed (High Priority)
+
+### Motivation
+During type inference and unification (`inferencer.bpl` / `reduce_type.bpl`), type aliases (e.g. `Point = struct { x: i64, y: i64 }`) and recursive `mu_t` types are eagerly unfolded into their structural forms and written back onto elaborated `IrTerm`s. As a result, `IrTypedModule` loses alias names and `CppPrinter` has to hash structural types back to `AliasDecl`s to recover C++ struct names.
+
+### Planned Direction
+Keep alias `name_t` intact on elaborated `IrTerm`s (only unfolding lazily inside `reduce_type` / `subtype` / `unify` when checking structural compatibility or field/method access, without overwriting the term's annotated type). This also aligns with nominal keying for trait implementations and simplifies C++ codegen.
