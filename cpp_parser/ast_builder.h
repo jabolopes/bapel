@@ -435,7 +435,7 @@ public:
   antlrcpp::Any visitArg(bapelParser::ArgContext *ctx) override {
     std::string id_text = ctx->IDENTIFIER()->getText();
     IrType typ = ctx->type_()->accept(this).as<IrType>();
-    return FunctionArg{bapel::global_ctx().region->copy_string(id_text), std::move(typ)};
+    return FunctionArg{reg_->copy_string(id_text), std::move(typ)};
   }
 
   antlrcpp::Any visitDecl(bapelParser::DeclContext *ctx) override {
@@ -466,7 +466,7 @@ public:
     IrType typ = ctx->type_()->accept(this).as<IrType>();
     IrType qtyp = ::modules::bapel_compiler_ir::inherents::IrType::quantify(reg_, typ);
     qtyp.pos = typ.pos;
-    IrDecl decl = ::modules::bapel_compiler_ir::inherents::IrDecl::new_term(bapel::global_ctx().region->copy_string(id.value), std::move(qtyp), false, Pos{});
+    IrDecl decl = ::modules::bapel_compiler_ir::inherents::IrDecl::new_term(reg_->copy_string(id.value), std::move(qtyp), false, Pos{});
     decl.pos = make_pos(id.pos, typ.pos);
     return decl;
   }
@@ -488,7 +488,7 @@ public:
       decl.pos = make_pos(id.pos, typ.pos);
       return decl;
     } else {
-      IrDecl decl = ::modules::bapel_compiler_ir::inherents::IrDecl::new_name(bapel::global_ctx().region->copy_string(id.value), kind, false);
+      IrDecl decl = ::modules::bapel_compiler_ir::inherents::IrDecl::new_name(reg_->copy_string(id.value), kind, false);
       decl.pos = id.pos;
       return decl;
     }
@@ -527,7 +527,7 @@ public:
 
   antlrcpp::Any visitTvar(bapelParser::TvarContext *ctx) override {
     std::string id_text = ctx->IDENTIFIER()->getText();
-    return TypeParam<IrType>{bapel::global_ctx().region->copy_string(id_text), IrKind::mk_type_kind(), bapel::Vec<IrType>(bapel::global_ctx().region)};
+    return TypeParam<IrType>{reg_->copy_string(id_text), IrKind::mk_type_kind(), bapel::Vec<IrType>(reg_)};
   }
 
   antlrcpp::Any visitType_(bapelParser::Type_Context *ctx) override {
