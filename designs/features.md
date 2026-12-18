@@ -333,3 +333,17 @@ Design native value-based fixed-size arrays (`[T, N]`) with array literal constr
 
 ### Motivation
 Test inputs in `tests/testdata/in/*.in` still use the `.in` extension from when inputs and golden outputs lived in the same directory. Renaming them to `.bpl` gives editor syntax highlighting and lets `querier.bpl` check `!(filename.ends_with ".bpl")` without special-casing `.in`.
+
+---
+
+## 31. `Clone` / `CloneInto` Trait (Region-Aware Cloning)
+
+**Status:** Proposed
+
+### Motivation
+Copying region-parameterized values across regions currently requires hand-written boilerplate (e.g., `bapel/compiler/ir_clone.bpl` for `Pos`, `IrKind`, `IrType`, `IrDecl`, alongside ad-hoc `Vec::clone_into` and `String::from_view`).
+
+### Planned Direction
+- Define a standard `Clone` / `CloneInto` trait in `bapel.core` (supporting both same-region `clone` and cross-region `clone_into(self: &Self, dst: RegionHandle 'dst)`).
+- Implement it for built-in primitives, `String`, `Vec`, `Map`, `Set`, `Optional`, and `Result`.
+- Eventually support compiler-derived `Clone` / `CloneInto` for `struct` and `variant` types to eliminate manual cloning boilerplate like `ir_clone.bpl`.
