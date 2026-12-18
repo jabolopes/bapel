@@ -510,12 +510,17 @@ fn rewrite_decl_for_anonym(
   empty_reg_vars: &Set 'm (String 'm)
 ) -> IrDecl 'm {
   match d.data {
-    term_decl td => IrDecl::new_term (
-      td.id,
-      record_anonymous_types (mod_reg, &(td.typ), d.export_flag, anonymous_types, empty_mu, empty_reg_vars),
-      d.export_flag,
-      d.pos
-    ),
+    term_decl td => {
+      let out = IrDecl::new_term (
+        td.id,
+        record_anonymous_types (mod_reg, &(td.typ), d.export_flag, anonymous_types, empty_mu, empty_reg_vars),
+        d.export_flag,
+        d.pos
+      );
+      out.module_id <- d.module_id;
+      out.is_extern <- d.is_extern;
+      out
+    },
     alias_decl _ => record_anonymous_types_in_alias (mod_reg, d, anonymous_types),
     trait_decl td => {
       let new_methods = Vec::mk ['m, IrSignature 'm] mod_reg;
@@ -537,6 +542,7 @@ fn rewrite_decl_for_anonym(
       }
       let out = IrDecl::new_trait (td.id, td.type_params, new_methods, d.export_flag, d.pos);
       out.module_id <- d.module_id;
+      out.is_extern <- d.is_extern;
       out
     },
     _ => {
