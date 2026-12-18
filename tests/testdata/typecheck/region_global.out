@@ -129,13 +129,13 @@ decls {
 
 functions {
   /* tests/testdata/in/region_global.in:12-24 */fn testGlobalAlloc() -> i64 {
-  (let p: GlobalMutPtr Node = ((global_alloc:(forall ['a] 'a -> GlobalMutPtr 'a) [Node]):(Node -> GlobalMutPtr Node) struct{val = (42:(forall ['a] 'a) [i64]):i64}:struct{val: i64}):(GlobalMutPtr Node)):(GlobalMutPtr Node)
+  (let p: GlobalMutPtr Node = ((global_alloc:(forall ['a] 'a -> GlobalMutPtr 'a) [Node]):(Node -> GlobalMutPtr Node) struct{val = (42:(forall ['a] 'a) [i64]):i64}:Node):(GlobalMutPtr Node)):(GlobalMutPtr Node)
   ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [()]):((bool, (), ()) -> ()) ((!:(bool -> bool) (((GlobalMutPtr::is_set:(forall ['a] GlobalMutPtr 'a -> bool) [Node]):(GlobalMutPtr Node -> bool) p:(GlobalMutPtr Node)):bool)):bool, {
     (return (0:(forall ['a] 'a) [i64]):i64):()
   }:(), {
     ():()
   }:()):(bool, (), ())):()
-  ((GlobalMutPtr::set:(forall ['a] (GlobalMutPtr 'a, 'a) -> ()) [Node]):((GlobalMutPtr Node, Node) -> ()) (p:(GlobalMutPtr Node), struct{val = (99:(forall ['a] 'a) [i64]):i64}:struct{val: i64}):(GlobalMutPtr Node, struct{val: i64})):()
+  ((GlobalMutPtr::set:(forall ['a] (GlobalMutPtr 'a, 'a) -> ()) [Node]):((GlobalMutPtr Node, Node) -> ()) (p:(GlobalMutPtr Node), struct{val = (99:(forall ['a] 'a) [i64]):i64}:Node):(GlobalMutPtr Node, Node)):()
   (let rp: GlobalPtr Node = ((GlobalMutPtr::as_ptr:(forall ['a] GlobalMutPtr 'a -> GlobalPtr 'a) [Node]):(GlobalMutPtr Node -> GlobalPtr Node) p:(GlobalMutPtr Node)):(GlobalPtr Node)):(GlobalPtr Node)
   ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [()]):((bool, (), ()) -> ()) (((GlobalPtr::is_set:(forall ['a] GlobalPtr 'a -> bool) [Node]):(GlobalPtr Node -> bool) rp:(GlobalPtr Node)):bool, {
     (let n: Node = ((GlobalPtr::get:(forall ['a] GlobalPtr 'a -> 'a) [Node]):(GlobalPtr Node -> Node) rp:(GlobalPtr Node)):Node):Node

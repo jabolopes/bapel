@@ -158,8 +158,8 @@ traitImpls {
 
 functions {
   /* tests/testdata/in/recursive_types.in:15-20 */pub fn mkNode(v: i64) -> Node {
-  struct{val = v:i64, next = (((RegionPtr::unset:(forall ['a, 'b] () -> RegionPtr 'a 'b) [Global]):(forall ['a] () -> RegionPtr Global 'a) [Node]):(() -> RegionPtr Global Node) ():()):(RegionPtr Global Node)}:struct{val: i64, next: RegionPtr Global mu 'a. struct{val: i64, next: RegionPtr Global 'a}}
-}:struct{val: i64, next: RegionPtr Global mu 'a. struct{val: i64, next: RegionPtr Global 'a}}
+  struct{val = v:i64, next = (((RegionPtr::unset:(forall ['a, 'b] () -> RegionPtr 'a 'b) [Global]):(forall ['a] () -> RegionPtr Global 'a) [Node]):(() -> RegionPtr Global Node) ():()):(RegionPtr Global Node)}:Node
+}:Node
   /* tests/testdata/in/recursive_types.in:28-33 */pub fn sumList(l: RegionPtr Global IntList) -> i64 {
   (case (((RegionPtr::get:(forall ['a, 'b] RegionPtr 'a 'b -> 'b) [Global]):(forall ['a] RegionPtr Global 'a -> 'a) [IntList]):(RegionPtr Global IntList -> IntList) l:(RegionPtr Global IntList)):IntList {
       nil u -> (0:(forall ['a] 'a) [i64]):i64

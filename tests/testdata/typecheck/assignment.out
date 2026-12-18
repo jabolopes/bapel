@@ -112,13 +112,13 @@ functions {
   x:i64
 }:i64
   /* tests/testdata/in/assignment.in:26-31 */fn assignStructField() -> Point {
-  (let p: Point = struct{x = (1:(forall ['a] 'a) [i64]):i64, y = (2:(forall ['a] 'a) [i64]):i64}:struct{x: i64, y: i64}):Point
+  (let p: Point = struct{x = (1:(forall ['a] 'a) [i64]):i64, y = (2:(forall ['a] 'a) [i64]):i64}:Point):Point
   ((p:Point.x):i64 <- (10:(forall ['a] 'a) [i64]):i64):()
   ((p:Point.y):i64 <- (20:(forall ['a] 'a) [i64]):i64):()
   p:Point
 }:Point
   /* tests/testdata/in/assignment.in:33-37 */fn assignNestedField() -> Outer {
-  (let o: Outer = struct{inner = struct{x = (1:(forall ['a] 'a) [i64]):i64, y = (2:(forall ['a] 'a) [i64]):i64}:struct{x: i64, y: i64}}:struct{inner: Point}):Outer
+  (let o: Outer = struct{inner = struct{x = (1:(forall ['a] 'a) [i64]):i64, y = (2:(forall ['a] 'a) [i64]):i64}:Point}:Outer):Outer
   (((o:Outer.inner):Point.x):i64 <- (30:(forall ['a] 'a) [i64]):i64):()
   o:Outer
 }:Outer

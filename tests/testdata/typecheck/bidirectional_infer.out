@@ -115,7 +115,7 @@ functions {
   (((Result::ok:(forall ['a, 'b] 'a -> Result 'a 'b) [Optional i64]):(forall ['a] Optional i64 -> Result (Optional i64) 'a) [i32]):(Optional i64 -> Result (Optional i64) i32) (((Optional::none:(forall ['a] () -> Optional 'a) [i64]):(() -> Optional i64) ():()):(Optional i64))):(Result (Optional i64) i32)
 }:(Result (Optional i64) i32)
   /* tests/testdata/in/bidirectional_infer.in:29-31 */pub fn make_ok_struct() -> Result Pair i32 {
-  (((Result::ok:(forall ['a, 'b] 'a -> Result 'a 'b) [Pair]):(forall ['a] Pair -> Result Pair 'a) [i32]):(Pair -> Result Pair i32) struct{x = (1:(forall ['a] 'a) [i64]):i64, y = (2:(forall ['a] 'a) [i64]):i64}:struct{x: i64, y: i64}):(Result Pair i32)
+  (((Result::ok:(forall ['a, 'b] 'a -> Result 'a 'b) [Pair]):(forall ['a] Pair -> Result Pair 'a) [i32]):(Pair -> Result Pair i32) struct{x = (1:(forall ['a] 'a) [i64]):i64, y = (2:(forall ['a] 'a) [i64]):i64}:Pair):(Result Pair i32)
 }:(Result Pair i32)
   /* tests/testdata/in/bidirectional_infer.in:33-35 */pub fn make_ok_tuple() -> Result (i64, i32) (String Static) {
   (((Result::ok:(forall ['a, 'b] 'a -> Result 'a 'b) [(i64, i32)]):(forall ['a] (i64, i32) -> Result (i64, i32) 'a) [String Static]):((i64, i32) -> Result (i64, i32) (String Static)) ((10:(forall ['a] 'a) [i64]):i64, (20:(forall ['a] 'a) [i32]):i32):(i64, i32)):(Result (i64, i32) (String Static))

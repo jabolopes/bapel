@@ -77,21 +77,20 @@ pub fn solve_term(ctx: &Context 'm 'r, state: &UnificationState 'm, term: &IrTer
     },
     match_t c => {
       let st = solve_term (ctx, state, c.term.as_raw ());
-      let obj_type = match st.typ {
-        some stt => {
-          let red = reduce_whnf (ctx, &stt);
-          red.unfold_mu ctx.mod_reg
-        },
-        none _ => IrType::new_unit ()
-      };
       let new_arms = Vec::mk ctx.mod_reg;
       let n = c.arms.size ();
       let i = 0;
       for i < n {
         let arm = c.arms.get i;
-        let final_idx = match obj_type.find_tag_idx (&(arm.tag)) {
-          some v => Optional::some v,
-          none _ => arm.index
+        let final_idx = match arm.index {
+          some _ => arm.index,
+          none _ => match st.typ {
+            some stt => {
+              let tr = lookup_variant_tag_type (ctx, &stt, &(arm.tag));
+              if tr.0 >= 0 { Optional::some tr.0 } else { arm.index }
+            },
+            none _ => arm.index
+          }
         };
         let sb = solve_term (ctx, state, arm.body.as_raw ());
         new_arms.push (struct {

@@ -27,8 +27,8 @@ traitImpls {
 
 functions {
   /* tests/testdata/in/traits_temporaries.in:26-28 */fn make_s(val: i64) -> S {
-  struct{x = val:i64}:struct{x: i64}
-}:struct{x: i64}
+  struct{x = val:i64}:S
+}:S
   /* tests/testdata/in/traits_temporaries.in:30-32 */fn printSize['t ∗](x: Ptr 't) -> i64 {
   ((Size::size:(forall ['a] Ptr 'a -> i64) ['t]):(Ptr 't -> i64) x:(Ptr 't)):i64
 }:i64

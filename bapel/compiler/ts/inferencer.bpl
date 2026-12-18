@@ -1005,12 +1005,14 @@ fn infer_struct(
 ) -> Result (IrTerm 'm, Context 'm 'r) (String 'r) {
   let none_t = Optional::none ();
   let struct_type = none_t;
+  let struct_alias = none_t;
   match *expect_type {
     some et => {
       let red = resolve_head_unfolded (ctx, &et);
       match red.data {
         struct_t _ => {
           struct_type <- Optional::some red;
+          struct_alias <- Optional::some et;
         },
         _ => ()
       }
@@ -1042,8 +1044,8 @@ fn infer_struct(
     result_fields.push (struct { id = lv.label, typ = ctx.mod_reg.alloc ftyp });
     i <- i + 1;
   }
-  let final_t = match struct_type {
-    some st => st,
+  let final_t = match struct_alias {
+    some sa => sa,
     none _ => IrType::new_struct result_fields
   };
   unify (ctx, state, evar, &final_t);
@@ -1068,7 +1070,7 @@ fn infer_tuple(
       let red = resolve_head_unfolded (ctx, &et);
       match red.data {
         tuple_t te => {
-          tuple_type <- Optional::some red;
+          tuple_type <- Optional::some et;
           tuple_elems <- te;
         },
         _ => ()

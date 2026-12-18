@@ -30,14 +30,14 @@ traitImpls {
 }
   /* tests/testdata/in/traits_inherent_impl.in:31-43 */impl Point {
   fn mk(x: i64, y: i64) -> Point {
-  struct{x = x:i64, y = y:i64}:struct{x: i64, y: i64}
-}:struct{x: i64, y: i64}
+  struct{x = x:i64, y = y:i64}:Point
+}:Point
   fn sum(p: Ptr Point) -> i64 {
   ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) ((((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Point]):(Ptr Point -> Point) p:(Ptr Point)):Point.x):i64, (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Point]):(Ptr Point -> Point) p:(Ptr Point)):Point.y):i64):(i64, i64)):i64
 }:i64
   fn add(a: Ptr Point, b: Ptr Point) -> Point {
-  struct{x = ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) ((((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Point]):(Ptr Point -> Point) a:(Ptr Point)):Point.x):i64, (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Point]):(Ptr Point -> Point) b:(Ptr Point)):Point.x):i64):(i64, i64)):i64, y = ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) ((((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Point]):(Ptr Point -> Point) a:(Ptr Point)):Point.y):i64, (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Point]):(Ptr Point -> Point) b:(Ptr Point)):Point.y):i64):(i64, i64)):i64}:struct{x: i64, y: i64}
-}:struct{x: i64, y: i64}
+  struct{x = ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) ((((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Point]):(Ptr Point -> Point) a:(Ptr Point)):Point.x):i64, (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Point]):(Ptr Point -> Point) b:(Ptr Point)):Point.x):i64):(i64, i64)):i64, y = ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) ((((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Point]):(Ptr Point -> Point) a:(Ptr Point)):Point.y):i64, (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Point]):(Ptr Point -> Point) b:(Ptr Point)):Point.y):i64):(i64, i64)):i64}:Point
+}:Point
 }
   /* tests/testdata/in/traits_inherent_impl.in:51-59 */impl Node {
   fn get_val(n: Ptr Node) -> i64 {

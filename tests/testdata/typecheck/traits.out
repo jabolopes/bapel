@@ -87,8 +87,8 @@ traitImpls {
 
 functions {
   /* tests/testdata/in/traits.in:55-57 */pub fn make_point(x: i64, y: i64) -> Point {
-  struct{x = x:i64, y = y:i64}:struct{x: i64, y: i64}
-}:struct{x: i64, y: i64}
+  struct{x = x:i64, y = y:i64}:Point
+}:Point
   /* tests/testdata/in/traits.in:101-105 */pub fn test_vector(v: Ptr (Vector i64)) -> i64 {
   (let a: i64 = (((Indexable::get:(forall ['a, 'b] (Ptr 'a, i64) -> 'b) [Vector i64]):(forall ['a] (Ptr (Vector i64), i64) -> 'a) [i64]):((Ptr (Vector i64), i64) -> i64) (v:(Ptr (Vector i64)), (0:(forall ['a] 'a) [i64]):i64):(Ptr (Vector i64), i64)):i64):i64
   (let b: i64 = (((Indexable::get:(forall ['a, 'b] (Ptr 'a, i64) -> 'b) [Vector i64]):(forall ['a] (Ptr (Vector i64), i64) -> 'a) [i64]):((Ptr (Vector i64), i64) -> i64) (v:(Ptr (Vector i64)), (1:(forall ['a] 'a) [i64]):i64):(Ptr (Vector i64), i64)):i64):i64

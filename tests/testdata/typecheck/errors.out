@@ -136,7 +136,7 @@ functions {
       ok __try_v -> __try_v:i64
       err __try_e -> (return (variant{(Result Pair MyError) err = __try_e:MyError}):(Result Pair MyError)):(Result Pair MyError)}):i64, b = (case (make_ok:(i64 -> Result i64 MyError) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (x:i64, (1:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64)):(Result i64 MyError) {
       ok __try_v -> __try_v:i64
-      err __try_e -> (return (variant{(Result Pair MyError) err = __try_e:MyError}):(Result Pair MyError)):(Result Pair MyError)}):i64}:struct{a: i64, b: i64}):Pair
+      err __try_e -> (return (variant{(Result Pair MyError) err = __try_e:MyError}):(Result Pair MyError)):(Result Pair MyError)}):i64}:Pair):Pair
   (((Result::ok:(forall ['a, 'b] 'a -> Result 'a 'b) [Pair]):(forall ['a] Pair -> Result Pair 'a) [MyError]):(Pair -> Result Pair MyError) p:Pair):(Result Pair MyError)
 }:(Result Pair MyError)
   /* tests/testdata/in/errors.in:47-56 */pub fn propagate_in_loop(n: i64) -> Result i64 MyError {

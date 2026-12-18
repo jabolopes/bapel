@@ -86,7 +86,7 @@ functions {
   ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((print_size:(forall ['a: Size] Ptr 'a -> i64) [Vector i64]):(Ptr (Vector i64) -> i64) v:(Ptr (Vector i64))):i64, ((print_size_dot:(forall ['a: Size] Ptr 'a -> i64) [Vector i64]):(Ptr (Vector i64) -> i64) v:(Ptr (Vector i64))):i64):(i64, i64)):i64
 }:i64
   /* tests/testdata/in/traits_bounds_ok.in:95-98 */pub fn test_point() -> i64 {
-  (let p: Point = struct{x = (10:(forall ['a] 'a) [i64]):i64, y = (32:(forall ['a] 'a) [i64]):i64}:struct{x: i64, y: i64}):Point
+  (let p: Point = struct{x = (10:(forall ['a] 'a) [i64]):i64, y = (32:(forall ['a] 'a) [i64]):i64}:Point):Point
   ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((print_size:(forall ['a: Size] Ptr 'a -> i64) [Point]):(Ptr Point -> i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Point]):(Point -> Ptr Point) p:Point):(Ptr Point))):i64, ((print_size_dot:(forall ['a: Size] Ptr 'a -> i64) [Point]):(Ptr Point -> i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Point]):(Point -> Ptr Point) p:Point):(Ptr Point))):i64):(i64, i64)):i64
 }:i64
   /* tests/testdata/in/traits_bounds_ok.in:100-102 */pub fn test_node(n: Ptr Node) -> i64 {
