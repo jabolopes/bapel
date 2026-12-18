@@ -59,10 +59,7 @@ perf-test:
 
 .PHONY: bench
 bench:
-	@echo "=== bpl cc bapel/compiler/ts.bpl ==="
-	/usr/bin/time -f "wall=%e user=%U sys=%S max_rss_kb=%M" ./bpl cc --stats bapel/compiler/ts.bpl > /dev/null
-	@echo "=== bpl build --codegen-only bin.main ==="
-	/usr/bin/time -f "wall=%e user=%U sys=%S max_rss_kb=%M" ./bpl build --codegen-only --stats bin.main
+	python3 tests/perf/bench.py
 
 .PHONY: san
 san:
