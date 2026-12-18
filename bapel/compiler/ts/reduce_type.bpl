@@ -174,6 +174,7 @@ fn peel_to_head(
   substs: &Vec 'r (VarSubst 'm)
 ) -> IrType 'm {
   let cur = *typ;
+  let alias_self = Optional::none ();
   let args = Vec::mk ctx.reg;
   for {
     match cur.data {
@@ -184,6 +185,10 @@ fn peel_to_head(
       name_t sym => {
         match ctx.lookup_alias_sym (&sym) {
           some ad => {
+            match alias_self {
+              none _ => { alias_self <- Optional::some (*typ); },
+              some _ => ()
+            }
             cur <- ad.typ;
           },
           none _ => { break; }
@@ -202,7 +207,10 @@ fn peel_to_head(
         }
       },
       mu_t m => {
-        let mu_val = apply_substs (ctx.mod_reg, &cur, substs);
+        let mu_val = match alias_self {
+          some at => at,
+          none _ => apply_substs (ctx.mod_reg, &cur, substs)
+        };
         substs.push (struct { var = m.var, val = mu_val });
         cur <- m.body.get ();
       },

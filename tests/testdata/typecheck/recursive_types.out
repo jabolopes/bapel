@@ -169,6 +169,6 @@ functions {
   (variant{(Tree 'a) leaf = x:'a}):(Tree 'a)
 }:(Tree 'a)
   /* tests/testdata/in/recursive_types.in:54-56 */pub fn mkApp(f: RegionPtr Global Expr, a: RegionPtr Global Expr) -> Expr {
-  (variant{Expr app = struct{fun = f:(RegionPtr Global Expr), arg = a:(RegionPtr Global Expr)}:struct{fun: RegionPtr Global mu 'a. variant{lit i64, app struct{fun: RegionPtr Global 'a, arg: RegionPtr Global 'a}}, arg: RegionPtr Global mu 'a. variant{lit i64, app struct{fun: RegionPtr Global 'a, arg: RegionPtr Global 'a}}}}):Expr
+  (variant{Expr app = struct{fun = f:(RegionPtr Global Expr), arg = a:(RegionPtr Global Expr)}:struct{fun: RegionPtr Global Expr, arg: RegionPtr Global Expr}}):Expr
 }:Expr
 }

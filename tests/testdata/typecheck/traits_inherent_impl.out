@@ -44,7 +44,7 @@ traitImpls {
   (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Node]):(Ptr Node -> Node) n:(Ptr Node)):Node.val):i64
 }:i64
   fn next_val(n: Ptr Node) -> i64 {
-  (Node::get_val:(Ptr Node -> i64) (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Node]):(Ptr Node -> Node) n:(Ptr Node)):Node.next):(Ptr mu 'a. struct{val: i64, next: Ptr 'a})):i64
+  (Node::get_val:(Ptr Node -> i64) (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Node]):(Ptr Node -> Node) n:(Ptr Node)):Node.next):(Ptr Node)):i64
 }:i64
 }
   /* tests/testdata/in/traits_inherent_impl.in:67-74 */impl Color {
