@@ -4,15 +4,12 @@
 
 namespace modules::bapel_region {
 
-// @bpl: pub type GlobalPtr ['a]
 template <typename A>
 using GlobalPtr = const A*;
 
-// @bpl: pub type GlobalMutPtr ['a]
 template <typename A>
 using GlobalMutPtr = A*;
 
-// @bpl: pub global_alloc: forall ['a] 'a -> GlobalMutPtr 'a
 template <typename A>
 inline GlobalMutPtr<A> global_alloc(A val) {
   bapel::Region* r = bapel::global_ctx().region;
@@ -23,14 +20,10 @@ inline GlobalMutPtr<A> global_alloc(A val) {
   return p;
 }
 
-// @bpl: pub global_is_oom: () -> bool
 inline bool global_is_oom() {
   return bapel::global_ctx().region->is_oom();
 }
 
-// @bpl: pub GlobalPtr::unset: forall ['a] () -> GlobalPtr 'a
-// @bpl: pub GlobalPtr::is_set: forall ['a] GlobalPtr 'a -> bool
-// @bpl: pub GlobalPtr::get: forall ['a] GlobalPtr 'a -> 'a
 namespace inherents {
 template <typename A>
 struct GlobalPtr {
@@ -42,12 +35,6 @@ struct GlobalPtr {
 };
 }  // namespace inherents
 
-// @bpl: pub GlobalMutPtr::unset: forall ['a] () -> GlobalMutPtr 'a
-// @bpl: pub GlobalMutPtr::is_set: forall ['a] GlobalMutPtr 'a -> bool
-// @bpl: pub GlobalMutPtr::get: forall ['a] GlobalMutPtr 'a -> 'a
-// @bpl: pub GlobalMutPtr::set: forall ['a] (GlobalMutPtr 'a, 'a) -> ()
-// @bpl: pub GlobalMutPtr::as_ptr: forall ['a] GlobalMutPtr 'a -> GlobalPtr 'a
-// @bpl: pub GlobalMutPtr::as_raw: forall ['a] GlobalMutPtr 'a -> Ptr 'a
 namespace inherents {
 template <typename A>
 struct GlobalMutPtr {
@@ -65,9 +52,6 @@ struct GlobalMutPtr {
 };
 }  // namespace inherents
 
-// @bpl: pub RegionPtr::unset: forall ['r: Region, 'a] () -> 'r.Ptr 'a
-// @bpl: pub RegionPtr::is_set: forall ['r: Region, 'a] 'r.Ptr 'a -> bool
-// @bpl: pub RegionPtr::get: forall ['r: Region, 'a] 'r.Ptr 'a -> 'a
 namespace RegionPtr {
 template <typename A>
 inline const A* unset() { return nullptr; }
@@ -77,12 +61,6 @@ template <typename A>
 inline const A& get(const A* p) { return *p; }
 }  // namespace RegionPtr
 
-// @bpl: pub RegionMutPtr::unset: forall ['r: Region, 'a] () -> 'r.MutPtr 'a
-// @bpl: pub RegionMutPtr::is_set: forall ['r: Region, 'a] 'r.MutPtr 'a -> bool
-// @bpl: pub RegionMutPtr::get: forall ['r: Region, 'a] 'r.MutPtr 'a -> 'a
-// @bpl: pub RegionMutPtr::set: forall ['r: Region, 'a] ('r.MutPtr 'a, 'a) -> ()
-// @bpl: pub RegionMutPtr::as_ptr: forall ['r: Region, 'a] 'r.MutPtr 'a -> 'r.Ptr 'a
-// @bpl: pub RegionMutPtr::as_raw: forall ['r: Region, 'a] 'r.MutPtr 'a -> Ptr 'a
 namespace RegionMutPtr {
 template <typename A>
 inline A* unset() { return nullptr; }
@@ -101,10 +79,6 @@ template <typename A>
 inline A* as_raw(A* p) { return p; }
 }  // namespace RegionMutPtr
 
-// @bpl: pub RegionHandle::alloc: forall ['r: Region, 'a] (RegionHandle 'r, 'a) -> 'r.MutPtr 'a
-// @bpl: pub RegionHandle::is_oom: forall ['r: Region] RegionHandle 'r -> bool
-// @bpl: pub RegionHandle::defer: forall ['r: Region] (RegionHandle 'r, () -> ()) -> bool
-// @bpl: pub RegionHandle::copy_string: forall ['r: Region, 's: Region] (RegionHandle 'r, String 's) -> String 'r
 namespace RegionHandle {
 template <typename A>
 inline A* alloc(bapel::Region* r, A val) {

@@ -15,3 +15,7 @@ impls {
   "cpp_term.bpl"
   "cpp_decl.bpl"
 }
+
+extern {
+  pub fnv1a_hash_str: forall ['r: Region, 's: Region] (RegionHandle 'r, String 's) -> String 'r
+}

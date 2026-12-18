@@ -4,6 +4,11 @@ module bad_traits_anonymous_struct
 impls {
   "ptr.h"
 }
+extern {
+  pub Ptr::mk: forall ['a] 'a -> Ptr 'a
+  pub Ptr::get: forall ['a] Ptr 'a -> 'a
+}
+
 
 type Ptr ['a]
 

@@ -210,7 +210,6 @@ inline std::tuple<int64_t, std::string> run_impl(const std::vector<std::string>&
   return {1, "Unsupported symbol \"" + symbol + "\"\n"};
 }
 
-// @bpl: pub bapel_parser::run: forall ['r: Region, 'a: Region] (RegionHandle 'r, Ptr (Vec 'a (String 'a))) -> (i64, String 'r)
 template <typename Reg>
 inline std::tuple<int64_t, ::modules::bapel_core::String> run(Reg* reg, ::modules::bapel_collections::Vec<::modules::bapel_core::String>* args) {
   std::vector<std::string> v;

@@ -5,12 +5,9 @@
 
 namespace modules::bapel_collections {
 
-// @bpl: pub type Slice ['r: Region, 'a] = struct { data: 'r.Ptr 'a, len: i64 }
 template <typename A>
 using Slice = bapel::Slice<A>;
 
-// @bpl: pub Slice::size: forall ['r: Region, 'a] Slice 'r 'a -> i64
-// @bpl: pub Slice::get: forall ['r: Region, 'a] (Slice 'r 'a, i64) -> 'a
 namespace inherents {
 struct Slice {
   Slice() = delete;
@@ -22,13 +19,9 @@ struct Slice {
 };
 }  // namespace inherents
 
-// @bpl: pub type MutSlice ['r: Region, 'a] = struct { data: 'r.MutPtr 'a, len: i64 }
 template <typename A>
 using MutSlice = bapel::MutSlice<A>;
 
-// @bpl: pub MutSlice::size: forall ['r: Region, 'a] MutSlice 'r 'a -> i64
-// @bpl: pub MutSlice::get: forall ['r: Region, 'a] (MutSlice 'r 'a, i64) -> 'a
-// @bpl: pub MutSlice::set: forall ['r: Region, 'a] (MutSlice 'r 'a, i64, 'a) -> ()
 namespace inherents {
 struct MutSlice {
   MutSlice() = delete;
@@ -45,21 +38,9 @@ struct MutSlice {
 };
 }  // namespace inherents
 
-// @bpl: pub type Vec ['r: Region, 'a]
 template <typename A>
 using Vec = bapel::Vec<A>;
 
-// @bpl: pub Vec::empty: forall ['r: Region, 'a] () -> Vec 'r 'a
-// @bpl: pub Vec::mk: forall ['r: Region, 'a] RegionHandle 'r -> Vec 'r 'a
-// @bpl: pub Vec::push: forall ['r: Region, 'a] (Ptr (Vec 'r 'a), 'a) -> bool
-// @bpl: pub Vec::pop_back: forall ['r: Region, 'a] Ptr (Vec 'r 'a) -> ()
-// @bpl: pub Vec::size: forall ['r: Region, 'a] Ptr (Vec 'r 'a) -> i64
-// @bpl: pub Vec::get: forall ['r: Region, 'a] (Ptr (Vec 'r 'a), i64) -> 'a
-// @bpl: pub Vec::get_ptr: forall ['r: Region, 'a] (Ptr (Vec 'r 'a), i64) -> Ptr 'a
-// @bpl: pub Vec::set: forall ['r: Region, 'a] (Ptr (Vec 'r 'a), i64, 'a) -> ()
-// @bpl: pub Vec::sort: forall ['r: Region, 'a] Ptr (Vec 'r 'a) -> ()
-// @bpl: pub Vec::as_slice: forall ['r: Region, 'a] Ptr (Vec 'r 'a) -> Slice 'r 'a
-// @bpl: pub Vec::as_mut_slice: forall ['r: Region, 'a] Ptr (Vec 'r 'a) -> MutSlice 'r 'a
 namespace inherents {
 struct Vec {
   Vec() = delete;
@@ -92,17 +73,9 @@ struct Vec {
 };
 }  // namespace inherents
 
-// @bpl: pub type Map ['r: Region, 'k, 'v]
 template <typename K, typename V>
 using Map = bapel::Map<K, V>;
 
-// @bpl: pub Map::mk: forall ['r: Region, 'k, 'v] RegionHandle 'r -> Map 'r 'k 'v
-// @bpl: pub Map::insert: forall ['r: Region, 'k, 'v] (Ptr (Map 'r 'k 'v), 'k, 'v) -> bool
-// @bpl: pub Map::contains: forall ['r: Region, 'k, 'v] (Ptr (Map 'r 'k 'v), Ptr 'k) -> bool
-// @bpl: pub Map::remove: forall ['r: Region, 'k, 'v] (Ptr (Map 'r 'k 'v), Ptr 'k) -> bool
-// @bpl: pub Map::get: forall ['r: Region, 'k, 'v] (Ptr (Map 'r 'k 'v), Ptr 'k) -> Optional 'v
-// @bpl: pub Map::size: forall ['r: Region, 'k, 'v] Ptr (Map 'r 'k 'v) -> i64
-// @bpl: pub Map::keys: forall ['r: Region, 'k, 'v] Ptr (Map 'r 'k 'v) -> Vec 'r 'k
 namespace inherents {
 struct Map {
   Map() = delete;
@@ -130,16 +103,9 @@ struct Map {
 };
 }  // namespace inherents
 
-// @bpl: pub type Set ['r: Region, 'k]
 template <typename K>
 using Set = bapel::Set<K>;
 
-// @bpl: pub Set::mk: forall ['r: Region, 'k] RegionHandle 'r -> Set 'r 'k
-// @bpl: pub Set::insert: forall ['r: Region, 'k] (Ptr (Set 'r 'k), 'k) -> bool
-// @bpl: pub Set::contains: forall ['r: Region, 'k] (Ptr (Set 'r 'k), Ptr 'k) -> bool
-// @bpl: pub Set::remove: forall ['r: Region, 'k] (Ptr (Set 'r 'k), Ptr 'k) -> bool
-// @bpl: pub Set::size: forall ['r: Region, 'k] Ptr (Set 'r 'k) -> i64
-// @bpl: pub Set::values: forall ['r: Region, 'k] Ptr (Set 'r 'k) -> Vec 'r 'k
 namespace inherents {
 struct Set {
   Set() = delete;

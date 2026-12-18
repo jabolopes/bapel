@@ -195,55 +195,7 @@ pub fn comp_query_source_file ['m: Region, 's: Region](
     return Result::ok empty_q;
   }
   if filename.ends_with ".h" {
-    let decls = Vec::mk mod_reg;
-    let open_ok = region tmp : Global {
-      match read_file (tmp, filename) {
-        none _ => false,
-        some cs => {
-          let clen = cs.size ();
-          let pos = 0;
-          let line_no = 1;
-          for pos < clen {
-            let nl = cs.find ("\n", pos);
-            let line_end = if nl < 0 { clen } else { nl };
-            let line = cs.substr (pos, line_end - pos);
-            let idx = line.find ("@bpl:", 0);
-            if idx >= 0 {
-              let raw_v = line.substr (idx + 5, line.size () - (idx + 5));
-              match normalize_annotation_decl (tmp, raw_v) {
-                some ds => {
-                  match parser_ffi::parse_decl (mod_reg, ds, filename) {
-                    ok d => {
-                      d.pos <- Pos::mk (String::from_view (mod_reg, filename), line_no, line_no);
-                      decls.push d;
-                      ()
-                    },
-                    err _ => ()
-                  }
-                },
-                none _ => ()
-              }
-            }
-            pos <- if nl < 0 { clen } else { nl + 1 };
-            line_no <- line_no + 1;
-          }
-          true
-        }
-      }
-    };
-    if !open_ok {
-      let sb = StringBuilder::mk mod_reg;
-      sb.append "failed to open header file: ";
-      sb.append filename;
-      return Result::err (sb.freeze ());
-    }
-    let q: CompSourceFileQuery 'm = struct {
-      file_imports = Vec::mk mod_reg,
-      file_impls = Vec::mk mod_reg,
-      file_flags = Vec::mk mod_reg,
-      decls = decls
-    };
-    return Result::ok q;
+    return Result::ok empty_q;
   }
 
   let pf = (parser_ffi::parse_file (mod_reg, filename))?;

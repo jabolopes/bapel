@@ -9,3 +9,7 @@ imports {
 impls {
   "os_impl.h"
 }
+
+extern {
+  pub exec: forall ['r: Region, 'c: Region, 'a: Region] (RegionHandle 'r, String 'c, Ptr (Vec 'a (String 'a))) -> (i64, String 'r)
+}

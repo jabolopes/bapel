@@ -8,6 +8,43 @@ impls {
   "region_runtime.h"
 }
 
+extern {
+  pub type String ['r: Region] = struct { data: 'r.Ptr i8, len: i64 }
+  pub abort: forall ['a] () -> 'a
+  pub parse_i64_raw: forall ['r: Region] String 'r -> (bool, i64)
+  pub i8_to_i32: i8 -> i32
+  pub i16_to_i32: i16 -> i32
+  pub i8_to_i64: i8 -> i64
+  pub i16_to_i64: i16 -> i64
+  pub i32_to_i64: i32 -> i64
+  pub i64_to_i32: i64 -> i32
+  pub print: forall ['a] 'a -> ()
+  pub eprint: forall ['a] 'a -> ()
+
+  pub type Ptr ['a]
+  pub Ptr::mk: forall ['a] 'a -> Ptr 'a
+  pub Ptr::get: forall ['a] Ptr 'a -> 'a
+  pub Ptr::set: forall ['a] (Ptr 'a, 'a) -> ()
+
+  pub String::from_view: forall ['r: Region, 's: Region] (RegionHandle 'r, String 's) -> String 'r
+  pub String::size: forall ['r: Region] String 'r -> i64
+  pub String::empty: forall ['r: Region] String 'r -> bool
+  pub String::at: forall ['r: Region] (String 'r, i64) -> i8
+  pub String::substr: forall ['r: Region] (String 'r, i64, i64) -> String 'r
+  pub String::find: forall ['r: Region, 's: Region] (String 'r, String 's, i64) -> i64
+  pub String::starts_with: forall ['r: Region, 's: Region] (String 'r, String 's) -> bool
+  pub String::ends_with: forall ['r: Region, 's: Region] (String 'r, String 's) -> bool
+  pub String::eq: forall ['r: Region, 's: Region] (String 'r, String 's) -> bool
+
+  pub type StringBuilder ['r: Region]
+  pub StringBuilder::mk: forall ['r: Region] RegionHandle 'r -> StringBuilder 'r
+  pub StringBuilder::append: forall ['r: Region, 's: Region] (Ptr (StringBuilder 'r), String 's) -> bool
+  pub StringBuilder::append_char: forall ['r: Region] (Ptr (StringBuilder 'r), i8) -> bool
+  pub StringBuilder::append_i64: forall ['r: Region] (Ptr (StringBuilder 'r), i64) -> bool
+  pub StringBuilder::size: forall ['r: Region] Ptr (StringBuilder 'r) -> i64
+  pub StringBuilder::freeze: forall ['r: Region] Ptr (StringBuilder 'r) -> String 'r
+}
+
 pub type Optional ['a] = variant {
   none (),
   some 'a

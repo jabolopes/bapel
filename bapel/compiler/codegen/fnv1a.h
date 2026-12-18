@@ -7,7 +7,6 @@
 
 namespace modules::bapel_compiler_codegen_cpp {
 
-// @bpl: pub fnv1a_hash_str: forall ['r: Region, 's: Region] (RegionHandle 'r, String 's) -> String 'r
 inline ::modules::bapel_core::String fnv1a_hash_str(bapel::Region* reg, std::string_view s) {
   uint64_t h = 14695981039346656037ULL;
   for (unsigned char c : s) {

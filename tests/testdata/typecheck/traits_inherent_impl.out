@@ -5,33 +5,30 @@ impls {
   "tests/testdata/in/vector.h"
 }
 
-ffiDecls {
-  /* tests/testdata/in/ptr.h:8 */ pub Ptr::get: forall ['a] Ptr 'a -> 'a
-  /* tests/testdata/in/ptr.h:7 */ pub Ptr::mk: forall ['a] 'a -> Ptr 'a
-  /* tests/testdata/in/vector.h:6 */ pub vector_get: forall ['a] (Ptr (Vector 'a), i64) -> 'a
-}
-
 decls {
-  /* tests/testdata/in/traits_inherent_impl.in:8 */ pub type Ptr :: ∗ -> ∗
-  /* tests/testdata/in/traits_inherent_impl.in:11 */ pub type Vector :: ∗ -> ∗
-  /* tests/testdata/in/traits_inherent_impl.in:20-23 */ pub type Point = struct{x: i64, y: i64}
-  /* tests/testdata/in/traits_inherent_impl.in:40-43 */ pub type Node = mu 'self. struct{val: i64, next: Ptr 'self}
-  /* tests/testdata/in/traits_inherent_impl.in:56-59 */ pub type Color = variant{red (), green ()}
-  /* tests/testdata/in/traits_inherent_impl.in:71-74 */ pub type IntList = mu 'self. variant{nil (), cons (i64, Ptr 'self)}
-  /* tests/testdata/in/traits_inherent_impl.in:120-129 */ pub test_color: () -> bool
-  /* tests/testdata/in/traits_inherent_impl.in:131-147 */ pub test_int_list: Ptr IntList -> i64
-  /* tests/testdata/in/traits_inherent_impl.in:111-118 */ pub test_node: Ptr Node -> i64
-  /* tests/testdata/in/traits_inherent_impl.in:98-109 */ pub test_point: () -> i64
-  /* tests/testdata/in/traits_inherent_impl.in:92-96 */ pub test_vector: Ptr (Vector i64) -> i64
+  /* tests/testdata/in/traits_inherent_impl.in:14 */ pub type Ptr :: ∗ -> ∗
+  /* tests/testdata/in/traits_inherent_impl.in:17 */ pub type Vector :: ∗ -> ∗
+  /* tests/testdata/in/traits_inherent_impl.in:26-29 */ pub type Point = struct{x: i64, y: i64}
+  /* tests/testdata/in/traits_inherent_impl.in:46-49 */ pub type Node = mu 'self. struct{val: i64, next: Ptr 'self}
+  /* tests/testdata/in/traits_inherent_impl.in:62-65 */ pub type Color = variant{red (), green ()}
+  /* tests/testdata/in/traits_inherent_impl.in:77-80 */ pub type IntList = mu 'self. variant{nil (), cons (i64, Ptr 'self)}
+  /* tests/testdata/in/traits_inherent_impl.in:9 */ pub Ptr::get: forall ['a] Ptr 'a -> 'a
+  /* tests/testdata/in/traits_inherent_impl.in:8 */ pub Ptr::mk: forall ['a] 'a -> Ptr 'a
+  /* tests/testdata/in/traits_inherent_impl.in:126-135 */ pub test_color: () -> bool
+  /* tests/testdata/in/traits_inherent_impl.in:137-153 */ pub test_int_list: Ptr IntList -> i64
+  /* tests/testdata/in/traits_inherent_impl.in:117-124 */ pub test_node: Ptr Node -> i64
+  /* tests/testdata/in/traits_inherent_impl.in:104-115 */ pub test_point: () -> i64
+  /* tests/testdata/in/traits_inherent_impl.in:98-102 */ pub test_vector: Ptr (Vector i64) -> i64
+  /* tests/testdata/in/traits_inherent_impl.in:10 */ pub vector_get: forall ['a] (Ptr (Vector 'a), i64) -> 'a
 }
 
 traitImpls {
-  /* tests/testdata/in/traits_inherent_impl.in:13-17 */impl ['a] Vector 'a {
+  /* tests/testdata/in/traits_inherent_impl.in:19-23 */impl ['a] Vector 'a {
   fn get(v: Ptr (Vector 'a), i: i64) -> 'a {
   ((vector_get:(forall ['b] (Ptr (Vector 'b), i64) -> 'b) ['a]):((Ptr (Vector 'a), i64) -> 'a) (v:(Ptr (Vector 'a)), i:i64):(Ptr (Vector 'a), i64)):'a
 }:'a
 }
-  /* tests/testdata/in/traits_inherent_impl.in:25-37 */impl Point {
+  /* tests/testdata/in/traits_inherent_impl.in:31-43 */impl Point {
   fn mk(x: i64, y: i64) -> Point {
   struct{x = x:i64, y = y:i64}:struct{x: i64, y: i64}
 }:struct{x: i64, y: i64}
@@ -42,7 +39,7 @@ traitImpls {
   struct{x = ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) ((((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Point]):(Ptr Point -> Point) a:(Ptr Point)):Point.x):i64, (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Point]):(Ptr Point -> Point) b:(Ptr Point)):Point.x):i64):(i64, i64)):i64, y = ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) ((((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Point]):(Ptr Point -> Point) a:(Ptr Point)):Point.y):i64, (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Point]):(Ptr Point -> Point) b:(Ptr Point)):Point.y):i64):(i64, i64)):i64}:struct{x: i64, y: i64}
 }:struct{x: i64, y: i64}
 }
-  /* tests/testdata/in/traits_inherent_impl.in:45-53 */impl Node {
+  /* tests/testdata/in/traits_inherent_impl.in:51-59 */impl Node {
   fn get_val(n: Ptr Node) -> i64 {
   (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Node]):(Ptr Node -> Node) n:(Ptr Node)):Node.val):i64
 }:i64
@@ -50,7 +47,7 @@ traitImpls {
   (Node::get_val:(Ptr Node -> i64) (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Node]):(Ptr Node -> Node) n:(Ptr Node)):Node.next):(Ptr mu 'a. struct{val: i64, next: Ptr 'a})):i64
 }:i64
 }
-  /* tests/testdata/in/traits_inherent_impl.in:61-68 */impl Color {
+  /* tests/testdata/in/traits_inherent_impl.in:67-74 */impl Color {
   fn is_red(c: Ptr Color) -> bool {
   (case ((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Color]):(Ptr Color -> Color) c:(Ptr Color)):Color {
       red u -> true:bool
@@ -63,7 +60,7 @@ traitImpls {
   (variant{Color green = ():()}):Color
 }:Color
 }
-  /* tests/testdata/in/traits_inherent_impl.in:76-90 */impl IntList {
+  /* tests/testdata/in/traits_inherent_impl.in:82-96 */impl IntList {
   fn is_nil(l: Ptr IntList) -> bool {
   (case ((Ptr::get:(forall ['a] Ptr 'a -> 'a) [IntList]):(Ptr IntList -> IntList) l:(Ptr IntList)):IntList {
       nil u -> true:bool
@@ -84,12 +81,12 @@ traitImpls {
 }
 
 functions {
-  /* tests/testdata/in/traits_inherent_impl.in:92-96 */pub fn test_vector(v: Ptr (Vector i64)) -> i64 {
+  /* tests/testdata/in/traits_inherent_impl.in:98-102 */pub fn test_vector(v: Ptr (Vector i64)) -> i64 {
   (let a: i64 = ((Vector::get:(forall ['a] (Ptr (Vector 'a), i64) -> 'a) [i64]):((Ptr (Vector i64), i64) -> i64) (v:(Ptr (Vector i64)), (0:(forall ['a] 'a) [i64]):i64):(Ptr (Vector i64), i64)):i64):i64
   (let b: i64 = ((Vector::get:(forall ['a] (Ptr (Vector 'a), i64) -> 'a) [i64]):((Ptr (Vector i64), i64) -> i64) (v:(Ptr (Vector i64)), (1:(forall ['a] 'a) [i64]):i64):(Ptr (Vector i64), i64)):i64):i64
   ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (a:i64, b:i64):(i64, i64)):i64
 }:i64
-  /* tests/testdata/in/traits_inherent_impl.in:98-109 */pub fn test_point() -> i64 {
+  /* tests/testdata/in/traits_inherent_impl.in:104-115 */pub fn test_point() -> i64 {
   (let a: i64 = (Point::sum:(Ptr Point -> i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Point]):(Point -> Ptr Point) ((Point::mk:((i64, i64) -> Point) ((1:(forall ['a] 'a) [i64]):i64, (2:(forall ['a] 'a) [i64]):i64):(i64, i64)):Point)):(Ptr Point))):i64):i64
   (let p1: Point = (Point::mk:((i64, i64) -> Point) ((3:(forall ['a] 'a) [i64]):i64, (4:(forall ['a] 'a) [i64]):i64):(i64, i64)):Point):Point
   (let b: i64 = (Point::sum:(Ptr Point -> i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Point]):(Point -> Ptr Point) p1:Point):(Ptr Point))):i64):i64
@@ -101,7 +98,7 @@ functions {
   (let e: i64 = (Point::sum:(Ptr Point -> i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Point]):(Point -> Ptr Point) p3:Point):(Ptr Point))):i64):i64
   ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (a:i64, b:i64):(i64, i64)):i64, c:i64):(i64, i64)):i64, d:i64):(i64, i64)):i64, e:i64):(i64, i64)):i64
 }:i64
-  /* tests/testdata/in/traits_inherent_impl.in:111-118 */pub fn test_node(n: Ptr Node) -> i64 {
+  /* tests/testdata/in/traits_inherent_impl.in:117-124 */pub fn test_node(n: Ptr Node) -> i64 {
   (let a: i64 = (Node::get_val:(Ptr Node -> i64) n:(Ptr Node)):i64):i64
   (let b: i64 = (Node::get_val:(Ptr Node -> i64) n:(Ptr Node)):i64):i64
   (let c: i64 = (Node::next_val:(Ptr Node -> i64) n:(Ptr Node)):i64):i64
@@ -109,7 +106,7 @@ functions {
   (let e: i64 = (Node::get_val:(Ptr Node -> i64) n:(Ptr Node)):i64):i64
   ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (a:i64, b:i64):(i64, i64)):i64, c:i64):(i64, i64)):i64, d:i64):(i64, i64)):i64, e:i64):(i64, i64)):i64
 }:i64
-  /* tests/testdata/in/traits_inherent_impl.in:120-129 */pub fn test_color() -> bool {
+  /* tests/testdata/in/traits_inherent_impl.in:126-135 */pub fn test_color() -> bool {
   (let c1: Color = (variant{Color red = ():()}):Color):Color
   (let a: bool = (Color::is_red:(Ptr Color -> bool) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Color]):(Color -> Ptr Color) c1:Color):(Ptr Color))):bool):bool
   (let b: bool = (Color::is_red:(Ptr Color -> bool) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Color]):(Color -> Ptr Color) c1:Color):(Ptr Color))):bool):bool
@@ -119,7 +116,7 @@ functions {
   (let e: bool = (Color::is_red:(Ptr Color -> bool) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Color]):(Color -> Ptr Color) c1:Color):(Ptr Color))):bool):bool
   (&&:((bool, bool) -> bool) ((&&:((bool, bool) -> bool) ((&&:((bool, bool) -> bool) ((&&:((bool, bool) -> bool) (a:bool, b:bool):(bool, bool)):bool, c:bool):(bool, bool)):bool, d:bool):(bool, bool)):bool, e:bool):(bool, bool)):bool
 }:bool
-  /* tests/testdata/in/traits_inherent_impl.in:131-147 */pub fn test_int_list(l: Ptr IntList) -> i64 {
+  /* tests/testdata/in/traits_inherent_impl.in:137-153 */pub fn test_int_list(l: Ptr IntList) -> i64 {
   (let empty: IntList = (variant{IntList nil = ():()}):IntList):IntList
   (let a: bool = (IntList::is_nil:(Ptr IntList -> bool) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [IntList]):(IntList -> Ptr IntList) empty:IntList):(Ptr IntList))):bool):bool
   (let b: bool = (IntList::is_nil:(Ptr IntList -> bool) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [IntList]):(IntList -> Ptr IntList) empty:IntList):(Ptr IntList))):bool):bool

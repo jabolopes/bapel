@@ -4,6 +4,12 @@ impls {
   "ptr.h"
   "vector.h"
 }
+extern {
+  pub Ptr::mk: forall ['a] 'a -> Ptr 'a
+  pub Ptr::get: forall ['a] Ptr 'a -> 'a
+  pub vector_get: forall ['a] (&Vector 'a, i64) -> 'a
+}
+
 
 pub type Ptr ['a]
 

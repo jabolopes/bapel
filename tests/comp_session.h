@@ -60,7 +60,6 @@ class Querier {
   mutable CompQuerier inner_;
 };
 
-// @bpl: pub type comp::Session
 struct Session {
   Querier querier;
 
@@ -68,7 +67,6 @@ struct Session {
   explicit Session(Querier q) : querier(std::move(q)) {}
 };
 
-// @bpl: pub comp::mk_session: () -> comp::Session
 inline Session mk_session() {
   return Session();
 }

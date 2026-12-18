@@ -4,8 +4,6 @@
 template <typename A>
 using Ptr = typename std::add_pointer<A>::type;
 
-// @bpl: pub Ptr::mk: forall ['a] 'a -> Ptr 'a
-// @bpl: pub Ptr::get: forall ['a] Ptr 'a -> 'a
 namespace inherents {
 template <typename A>
 struct Ptr {

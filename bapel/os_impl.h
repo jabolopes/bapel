@@ -9,7 +9,6 @@
 
 namespace modules::bapel_os {
 
-// @bpl: pub exec: forall ['r: Region, 'c: Region, 'a: Region] (RegionHandle 'r, String 'c, Ptr (Vec 'a (String 'a))) -> (i64, String 'r)
 template <typename Reg>
 inline std::tuple<int64_t, ::modules::bapel_core::String> exec(Reg* reg, std::string_view cmd_sv, ::modules::bapel_collections::Vec<::modules::bapel_core::String>* args) {
     std::string cmd(cmd_sv);
