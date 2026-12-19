@@ -50,6 +50,8 @@ importDecls {
   /* bapel.core:77-80 */ pub parse_i64: forall ['r] String 'r -> Optional i64
   /* bapel.core:14 */ pub parse_i64_raw: forall ['r] String 'r -> (bool, i64)
   /* bapel.core:21 */ pub print: forall ['a] 'a -> ()
+  /* bapel.core:289-291 */ pub to_string: forall ['r, 'T: Formatter] (RegionHandle 'r, Ptr 'T) -> String 'r
+  /* bapel.core:283-287 */ pub to_string_spec: forall ['r, 'T: Formatter] (RegionHandle 'r, Ptr 'T, String Static) -> String 'r
   /* bapel.core:174-181 */ pub impl ['t, 'e] Error for Result 't 'e {
   fn error_code(self: Ptr (Result 't 'e)) -> ErrorCode
 }

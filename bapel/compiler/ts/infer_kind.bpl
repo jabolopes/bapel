@@ -55,9 +55,7 @@ pub fn infer_kind(ctx: &Context 'm 'r, typ: &IrType 'm) -> (Optional (IrKind 'm)
       };
       if !(bk.is_type_kind ()) {
         let err = StringBuilder::mk ctx.reg;
-        err.append "expected type ";
-        ir_type_write ['m, 'r] (&err, typ);
-        err.append " to have kind ∗, but got kind ";
+        format (&err, "expected type {*typ} to have kind ∗, but got kind ");
         bk.write_bpl &err;
         return (Optional::none (), err.freeze ());
       }
@@ -90,9 +88,7 @@ pub fn infer_kind(ctx: &Context 'm 'r, typ: &IrType 'm) -> (Optional (IrKind 'm)
       };
       if !(bk.is_type_kind ()) {
         let err = StringBuilder::mk ctx.reg;
-        err.append "expected mu type body ";
-        ir_type_write ['m, 'r] (&err, typ);
-        err.append " to have kind ∗, but got kind ";
+        format (&err, "expected mu type body {*typ} to have kind ∗, but got kind ");
         bk.write_bpl &err;
         return (Optional::none (), err.freeze ());
       }

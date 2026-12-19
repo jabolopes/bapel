@@ -76,8 +76,7 @@ fn is_wellformed_type_res(ctx: &Context 'm 'r, t: &IrType 'm) -> Result () (Stri
         var_t v => {
           if v == m.var {
             let err = StringBuilder::mk ctx.reg;
-            err.append "non-contractive recursive type: ";
-            ir_type_write ['m, 'r] (&err, t);
+            format (&err, "non-contractive recursive type: {*t}");
             return Result::err (err.freeze ());
           }
         },
@@ -105,9 +104,7 @@ fn is_wellformed_type_res(ctx: &Context 'm 'r, t: &IrType 'm) -> Result () (Stri
       }
       if has_duplicate_rstrings (&ids) {
         let err = StringBuilder::mk ctx.reg;
-        err.append "struct type ";
-        ir_type_write ['m, 'r] (&err, t);
-        err.append " contains duplicate fields";
+        format (&err, "struct type {*t} contains duplicate fields");
         return Result::err (err.freeze ());
       }
       for f in fields {
@@ -128,9 +125,7 @@ fn is_wellformed_type_res(ctx: &Context 'm 'r, t: &IrType 'm) -> Result () (Stri
       }
       if has_duplicate_rstrings (&ids) {
         let err = StringBuilder::mk ctx.reg;
-        err.append "variant type ";
-        ir_type_write ['m, 'r] (&err, t);
-        err.append " contains duplicate tags";
+        format (&err, "variant type {*t} contains duplicate tags");
         return Result::err (err.freeze ());
       }
       for tag in tags {
@@ -143,9 +138,7 @@ fn is_wellformed_type_res(ctx: &Context 'm 'r, t: &IrType 'm) -> Result () (Stri
         return Result::ok ();
       }
       let err = StringBuilder::mk ctx.reg;
-      err.append "\"";
-      ir_type_write ['m, 'r] (&err, t);
-      err.append "\" is undefined";
+      format (&err, "\"{*t}\" is undefined");
       Result::err (err.freeze ())
     }
   }

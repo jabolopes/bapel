@@ -94,7 +94,7 @@ impl ['m: Region] AstFunction 'm {
           for bi in Range::mk (0, bn) {
             if bi > 0 { sb.append " + "; () }
             let b = tp.bounds.get bi;
-            ir_type_write ['m, 'r] (sb, &b);
+            b.format (sb, "");
           }
         }
       }
@@ -106,13 +106,9 @@ impl ['m: Region] AstFunction 'm {
     for ai in Range::mk (0, an) {
       if ai > 0 { sb.append ", "; () }
       let a = self.args.get ai;
-      sb.append a.id;
-      sb.append ": ";
-      ir_type_write ['m, 'r] (sb, &(a.typ));
+      format (sb, "{a.id}: {a.typ}");
     }
-    sb.append ") -> ";
-    ir_type_write ['m, 'r] (sb, &(self.ret_type));
-    sb.append " ";
+    format (sb, ") -> {self.ret_type} ");
     self.body.write_bpl (reg, sb);
   }
 }
@@ -249,13 +245,9 @@ impl ['m: Region] AstSourceFile 'm {
               for ai in Range::mk (0, an) {
                 if ai > 0 { sb.append ", "; () }
                 let a = m.args.get ai;
-                sb.append a.id;
-                sb.append ": ";
-                ir_type_write ['m, 'r] (&sb, &(a.typ));
+                format (&sb, "{a.id}: {a.typ}");
               }
-              sb.append ") -> ";
-              ir_type_write ['m, 'r] (&sb, &(m.ret_type));
-              sb.append "\n";
+              format (&sb, ") -> {m.ret_type}\n");
             }
             sb.append "}";
             ()
@@ -283,13 +275,12 @@ impl ['m: Region] AstSourceFile 'm {
             sb.append " ";
             match im.case_val {
               trait_impl _ => {
-                ir_type_write ['m, 'r] (&sb, &(im.trait_type));
-                sb.append " for ";
+                format (&sb, "{im.trait_type} for ");
                 ()
               },
               inherent_impl _ => ()
             }
-            ir_type_write ['m, 'r] (&sb, &(im.type_name));
+            im.type_name.format (&sb, "");
             sb.append " {\n";
             for m in im.methods {
               sb.append "  ";

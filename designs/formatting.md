@@ -171,9 +171,9 @@ Before implementing Phase 1, verify:
    - [x] `bapel/compiler/codegen/` (`cpp_decl.bpl`, `cpp_type.bpl`, `cpp_term.bpl`, `cpp_hoist.bpl`, `cpp_anonymous_types.bpl`): replace multi-line `p.write` sequences with `format (p, "...")` via `CppPrinter`'s `Writer` impl.
 
    #### D. Retire Legacy `to_string` / `*_write` Helpers
-   - [ ] Add a single generic `pub fn to_string ['r: Region, 'T: Formatter](reg: RegionHandle 'r, x: &'T) -> String 'r` in `bapel/core.bpl`.
-   - [ ] Migrate remaining `to_string` / `*_write` callers to `format (w, "{x}")` or generic `to_string`.
-   - [ ] Delete per-type boilerplate (`Pos::to_string`, `Pos::write_comment_string`, `Pos::to_comment_string`, `Pos::to_error_string`, `IrLiteral::to_string`, `i64_to_string`, `ir_type_write`, `IrType::to_string`, `IrTerm::to_string`, `IrDecl::to_bpl_string`, `AstExpr::write_bpl`, etc.).
+   - [x] Add a single generic `pub fn to_string ['r: Region, 'T: Formatter](reg: RegionHandle 'r, x: &'T) -> String 'r` (and `to_string_spec`) in `bapel/core.bpl`.
+   - [x] Migrate `i64_to_string`, `Pos::write_comment_string`, `Pos::to_comment_string`, `IrLiteral::to_string`, and `ir_type_write` callers to `format` / `.format` and delete those legacy helpers.
+   - [ ] Follow-up: retire remaining `Pos::to_string`, `IrType::to_string`, `IrDecl::to_bpl_string` once `tests/*.cc` callers migrate to generic `to_string`.
 
 4. **Phase 4 — Extract `bapel.format` Module:**
    - [ ] Create `bapel/format.bpl` (and `bapel/format_impl.h`) moving `Writer`, `Formatter`, `Stdout`, `Stderr`, primitive `Formatter` impls, `StringBuilder` `Writer` impl, and generic `to_string` out of `bapel.core`.

@@ -98,7 +98,7 @@ impl ['m: Region] IrSignature 'm {
       a.write_str sb;
     }
     sb.append ") -> ";
-    ir_type_write ['m, 'r] (sb, &sig.ret_type);
+    sig.ret_type.format (sb, "");
   }
 }
 
@@ -204,7 +204,7 @@ impl ['m: Region] IrDecl 'm {
 
   fn write_bpl ['r: Region](d: &Self, sb: &StringBuilder 'r, with_pos: bool) -> () {
     if with_pos && !(d.pos.filename.empty ()) {
-      d.pos.write_comment_string sb;
+      d.pos.format (sb, "comment");
       sb.append " ";
       ()
     }
@@ -216,7 +216,7 @@ impl ['m: Region] IrDecl 'm {
       term_decl term => {
         sb.append term.id;
         sb.append ": ";
-        ir_type_write ['m, 'r] (sb, &term.typ);
+        term.typ.format (sb, "");
       },
       alias_decl alias => {
         sb.append "type ";
@@ -230,7 +230,7 @@ impl ['m: Region] IrDecl 'm {
           sb.append " = ";
           ()
         }
-        ir_type_write ['m, 'r] (sb, &alias.typ);
+        alias.typ.format (sb, "");
       },
       name_decl name => {
         sb.append "type ";
@@ -282,15 +282,15 @@ impl ['m: Region] IrDecl 'm {
         match im.case_val {
           inherent_impl _ => {
             sb.append " ";
-            ir_type_write ['m, 'r] (sb, &im.type_name);
+            im.type_name.format (sb, "");
             sb.append " {\n";
             ()
           },
           trait_impl _ => {
             sb.append " ";
-            ir_type_write ['m, 'r] (sb, &im.trait_type);
+            im.trait_type.format (sb, "");
             sb.append " for ";
-            ir_type_write ['m, 'r] (sb, &im.type_name);
+            im.type_name.format (sb, "");
             sb.append " {\n";
             ()
           }
@@ -340,7 +340,7 @@ impl ['m: Region] IrFunction 'm {
 
   fn write_bpl ['r: Region](f: &Self, reg: RegionHandle 'r, sb: &StringBuilder 'r, with_pos: bool) -> () {
     if with_pos && !(f.pos.filename.empty ()) {
-      f.pos.write_comment_string sb;
+      f.pos.format (sb, "comment");
       ()
     }
     if f.export_flag {
@@ -371,7 +371,7 @@ impl ['m: Region] IrFunction 'm {
       a.write_str sb;
     }
     sb.append ") -> ";
-    ir_type_write ['m, 'r] (sb, &f.ret_type);
+    f.ret_type.format (sb, "");
     sb.append " ";
     f.body.write_bpl (reg, sb);
   }
@@ -448,7 +448,7 @@ impl ['m: Region] IrTraitImpl 'm {
 
   fn write_bpl ['r: Region](ti: &Self, reg: RegionHandle 'r, sb: &StringBuilder 'r, with_pos: bool) -> () {
     if with_pos && !(ti.pos.filename.empty ()) {
-      ti.pos.write_comment_string sb;
+      ti.pos.format (sb, "comment");
       ()
     }
     sb.append "impl";
@@ -467,15 +467,15 @@ impl ['m: Region] IrTraitImpl 'm {
     match ti.case_val {
       inherent_impl _ => {
         sb.append " ";
-        ir_type_write ['m, 'r] (sb, &ti.type_name);
+        ti.type_name.format (sb, "");
         sb.append " {\n";
         ()
       },
       trait_impl _ => {
         sb.append " ";
-        ir_type_write ['m, 'r] (sb, &ti.trait_type);
+        ti.trait_type.format (sb, "");
         sb.append " for ";
-        ir_type_write ['m, 'r] (sb, &ti.type_name);
+        ti.type_name.format (sb, "");
         sb.append " {\n";
         ()
       }
@@ -494,13 +494,13 @@ impl ['m: Region] IrTraitImpl 'm {
     match ti.case_val {
       inherent_impl _ => {
         sb.append "inherent:";
-        ir_type_write ['m, 'r] (&sb, &ti.type_name);
+        ti.type_name.format (&sb, "");
       },
       trait_impl _ => {
         sb.append "trait:";
-        ir_type_write ['m, 'r] (&sb, &ti.trait_type);
+        ti.trait_type.format (&sb, "");
         sb.append ":";
-        ir_type_write ['m, 'r] (&sb, &ti.type_name);
+        ti.type_name.format (&sb, "");
       }
     }
     for m in ti.methods {

@@ -492,7 +492,7 @@ impl ['m: Region] IrType 'm {
   }
 
   fn write_str ['r: Region](self: &Self, sb: &StringBuilder 'r) -> () {
-    ir_type_write ['m, 'r] (sb, self)
+    self.format (sb, "")
   }
 
   fn to_string ['r: Region](self: &Self, reg: RegionHandle 'r) -> String 'r {
@@ -928,10 +928,6 @@ pub fn ir_type_write_to ['m: Region, 'W: Writer](w: &'W, t: &IrType 'm) -> () {
       }
     }
   }
-}
-
-pub fn ir_type_write ['m: Region, 'r: Region](sb: &StringBuilder 'r, t: &IrType 'm) -> () {
-  ir_type_write_to ['m, StringBuilder 'r] (sb, t);
 }
 
 impl ['m: Region] Formatter for (IrType 'm) {

@@ -280,7 +280,7 @@ impl ['m: Region] AstExpr 'm {
         for i >= 0 {
           if i < args.size () - 1 { sb.append ", "; () }
           let a = args.get i;
-          ir_type_write ['m, 'r] (sb, &a);
+          a.format (sb, "");
           i <- i - 1;
         }
         sb.append "]";
@@ -303,26 +303,17 @@ impl ['m: Region] AstExpr 'm {
         ()
       },
       ast_const lit => {
-        let ls = lit.to_string reg;
-        sb.append ls;
-        ()
+        lit.format (sb, "");
       },
       ast_injection inj => {
         sb.append "variant{";
-        ir_type_write ['m, 'r] (sb, &(inj.variant_type));
-        sb.append " ";
-        sb.append inj.tag;
-        sb.append " = ";
+        format (sb, "{inj.variant_type} {inj.tag} = ");
         if inj.value.is_set () { AstExpr::write_bpl ['m, 'r] (inj.value.as_raw (), reg, sb); }
         sb.append "}";
         ()
       },
       ast_lambda lam => {
-        sb.append "\\(";
-        sb.append lam.arg.id;
-        sb.append ": ";
-        ir_type_write ['m, 'r] (sb, &(lam.arg.typ));
-        sb.append ") -> ";
+        format (sb, "\\({lam.arg.id}: {lam.arg.typ}) -> ");
         if lam.body.is_set () { AstExpr::write_bpl ['m, 'r] (lam.body.as_raw (), reg, sb); }
         ()
       },
@@ -331,8 +322,7 @@ impl ['m: Region] AstExpr 'm {
         sb.append lt.var;
         match lt.var_type {
           some vt => {
-            sb.append ": ";
-            ir_type_write ['m, 'r] (sb, &vt);
+            format (sb, ": {vt}");
           },
           none _ => ()
         }

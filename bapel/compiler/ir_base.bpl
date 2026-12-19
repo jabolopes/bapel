@@ -58,34 +58,15 @@ impl ['m: Region] Pos 'm {
     s.freeze ()
   }
 
-  fn write_comment_string ['r: Region](p: &Self, s: &StringBuilder 'r) -> () {
-    p.format (s, "comment");
-  }
-
-  fn to_comment_string ['r: Region](p: &Self, reg: RegionHandle 'r) -> String 'r {
-    let s = StringBuilder::mk reg;
-    p.write_comment_string (&s);
-    s.freeze ()
-  }
-
   fn to_error_string ['r: Region](p: &Self, reg: RegionHandle 'r) -> String 'r {
     if p.filename.empty () {
       return String::from_view (reg, "");
     }
     let s = StringBuilder::mk reg;
-    s.append "in \"";
-    s.append p.filename;
-    s.append "\" in ";
     if p.begin_line == p.end_line {
-      s.append "line ";
-      s.append (i64_to_string (reg, p.begin_line));
-      ()
+      format (&s, "in \"{p.filename}\" in line {p.begin_line}");
     } else {
-      s.append "lines ";
-      s.append (i64_to_string (reg, p.begin_line));
-      s.append "-";
-      s.append (i64_to_string (reg, p.end_line));
-      ()
+      format (&s, "in \"{p.filename}\" in lines {p.begin_line}-{p.end_line}");
     }
     s.freeze ()
   }
@@ -224,12 +205,6 @@ impl ['m: Region] IrLiteral 'm {
       _ => false
     }
   }
-
-  fn to_string ['r: Region](l: &Self, reg: RegionHandle 'r) -> String 'r {
-    let s = StringBuilder::mk reg;
-    l.format (&s, "");
-    s.freeze ()
-  }
 }
 
 impl ['m: Region] Formatter for (IrLiteral 'm) {
@@ -252,10 +227,4 @@ pub type PrinterMode = variant {
 pub type Position = variant {
   type_position (),
   bind_position ()
-}
-
-pub fn i64_to_string ['r: Region](reg: RegionHandle 'r, n: i64) -> String 'r {
-  let out = StringBuilder::mk reg;
-  out.append_i64 n;
-  out.freeze ()
 }

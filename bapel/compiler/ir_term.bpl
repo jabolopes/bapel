@@ -374,7 +374,7 @@ impl ['m: Region] IrTerm 'm {
       app_type c => {
         IrTerm::write_compact ['m, 'r] (c.fun.as_raw (), sb);
         sb.append " [";
-        ir_type_write ['m, 'r] (sb, &(c.arg));
+        c.arg.format (sb, "");
         sb.append "]";
         ()
       },
@@ -404,7 +404,7 @@ impl ['m: Region] IrTerm 'm {
       },
       injection c => {
         sb.append "variant{";
-        ir_type_write ['m, 'r] (sb, &(c.variant_type));
+        c.variant_type.format (sb, "");
         sb.append " ";
         sb.append c.tag;
         sb.append " = ";
@@ -416,7 +416,7 @@ impl ['m: Region] IrTerm 'm {
         sb.append "\\(";
         sb.append c.arg.id;
         sb.append ": ";
-        ir_type_write ['m, 'r] (sb, &(c.arg.typ));
+        c.arg.typ.format (sb, "");
         sb.append ") -> ";
         IrTerm::write_compact ['m, 'r] (c.body.as_raw (), sb);
       },
@@ -426,7 +426,7 @@ impl ['m: Region] IrTerm 'm {
         match c.var_type {
           some vt => {
             sb.append ": ";
-            ir_type_write ['m, 'r] (sb, &vt);
+            vt.format (sb, "");
           },
           none _ => ()
         }
@@ -513,7 +513,7 @@ impl ['m: Region] IrTerm 'm {
     match self.typ {
       some t => {
         sb.append ":";
-        ir_type_write ['m, 'r] (sb, &t);
+        t.format (sb, "");
         sb.append ")";
         ()
       },
@@ -582,7 +582,7 @@ impl ['m: Region] IrTerm 'm {
         IrTerm::write_bpl ['m, 'r] (at.fun.as_raw (), reg, sb);
       }
       sb.append " [";
-      ir_type_write ['m, 'r] (sb, &at.arg);
+      at.arg.format (sb, "");
       sb.append "]";
       ()
     },
@@ -623,8 +623,7 @@ impl ['m: Region] IrTerm 'm {
       ()
     },
     const_t lit => {
-      let ls = lit.to_string reg;
-      sb.append ls;
+      lit.format (sb, "");
       ()
     },
     injection inj => {
@@ -637,7 +636,7 @@ impl ['m: Region] IrTerm 'm {
       };
       sb.append "variant{";
       if type_needs_p { sb.append "("; () }
-      ir_type_write ['m, 'r] (sb, &inj.variant_type);
+      inj.variant_type.format (sb, "");
       if type_needs_p { sb.append ")"; () }
       sb.append " ";
       sb.append inj.tag;
@@ -652,7 +651,7 @@ impl ['m: Region] IrTerm 'm {
       sb.append "\\(";
       sb.append l.arg.id;
       sb.append ": ";
-      ir_type_write ['m, 'r] (sb, &l.arg.typ);
+      l.arg.typ.format (sb, "");
       sb.append ") -> ";
       if l.body.is_set () {
         IrTerm::write_bpl ['m, 'r] (l.body.as_raw (), reg, sb);
@@ -665,7 +664,7 @@ impl ['m: Region] IrTerm 'm {
       match lt.var_type {
         some vt => {
           sb.append ": ";
-          ir_type_write ['m, 'r] (sb, &vt);
+          vt.format (sb, "");
         },
         none _ => ()
       }
@@ -821,7 +820,7 @@ impl ['m: Region] IrTerm 'm {
         _ => false
       };
       if type_needs_p { sb.append "("; () }
-      ir_type_write ['m, 'r] (sb, &t);
+      t.format (sb, "");
       if type_needs_p { sb.append ")"; () }
     },
     none _ => ()

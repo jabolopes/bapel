@@ -341,8 +341,7 @@ fn build ['r: Region](reg: RegionHandle 'r, moduleID: String 'r, codegenOnly: bo
   if showStats {
     let ms = (t1 - t0) / 1000000;
     let sb = StringBuilder::mk reg;
-    sb.append "PHASE compile_and_codegen ms=";
-    sb.append (i64_to_string (reg, ms));
+    format (&sb, "PHASE compile_and_codegen ms={ms}");
     eprint [String 'r] (sb.freeze ());
   }
   if err != 0 {
@@ -375,8 +374,7 @@ fn build ['r: Region](reg: RegionHandle 'r, moduleID: String 'r, codegenOnly: bo
   if showStats {
     let ms = (t3 - t2) / 1000000;
     let sb2 = StringBuilder::mk reg;
-    sb2.append "PHASE bazel ms=";
-    sb2.append (i64_to_string (reg, ms));
+    format (&sb2, "PHASE bazel ms={ms}");
     eprint [String 'r] (sb2.freeze ());
   }
   if bazelRes.0 != 0 {
@@ -448,8 +446,7 @@ pub fn main(argc: Argc, argv: Argv) -> i32 {
       if showStats {
         let ms = (t1 - t0) / 1000000;
         let sb = StringBuilder::mk main_reg;
-        sb.append "PHASE cc ms=";
-        sb.append (i64_to_string (main_reg, ms));
+        format (&sb, "PHASE cc ms={ms}");
         eprint [String main_reg] (sb.freeze ());
       }
       cc_rc
