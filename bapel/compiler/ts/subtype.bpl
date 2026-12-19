@@ -147,15 +147,28 @@ fn subtype_check_impl(
   match left.data {
     mu_t lm => {
       match right.data {
-        mu_t _ => {
+        mu_t rm => {
           assumed.push (struct { left = left, right = right });
-          let res = ctx.add_fresh_type (&right);
-          let new_ctx = res.0;
-          let tvar = res.1;
-          let right_body = res.2;
-          let fresh_v = IrType::new_var tvar.var;
-          let left_body = IrType::substitute_var (lm.body.as_raw (), ctx.mod_reg, lm.var, &fresh_v);
-          let r = subtype_check_impl (&new_ctx, &left_body, &right_body, assumed);
+          let r = if !(ctx.contains_type_param (&rm.var)) {
+            let empty_bounds = Vec::mk ['m, IrType 'm] ctx.mod_reg;
+            let new_ctx = ctx.add_bind_unchecked (Binding::new_type_param (rm.var, rm.kind, empty_bounds));
+            let right_body = rm.body.get ();
+            let left_body = if lm.var == rm.var {
+              lm.body.get ()
+            } else {
+              let v = IrType::new_var rm.var;
+              IrType::substitute_var (lm.body.as_raw (), ctx.mod_reg, lm.var, &v)
+            };
+            subtype_check_impl (&new_ctx, &left_body, &right_body, assumed)
+          } else {
+            let res = ctx.add_fresh_type (&right);
+            let new_ctx = res.0;
+            let tvar = res.1;
+            let right_body = res.2;
+            let fresh_v = IrType::new_var tvar.var;
+            let left_body = IrType::substitute_var (lm.body.as_raw (), ctx.mod_reg, lm.var, &fresh_v);
+            subtype_check_impl (&new_ctx, &left_body, &right_body, assumed)
+          };
           assumed.pop_back ();
           return r;
         },
@@ -256,11 +269,17 @@ fn subtype_check_impl(
       _ => ()
     },
     forall_t lf => match right.data {
-      forall_t _ => {
-        let res = ctx.add_fresh_forall_unique (&right);
+      forall_t rf => {
+        let res = if !(ctx.contains_type_param (&rf.param.var)) {
+          let new_ctx = ctx.add_bind_unchecked (Binding::new_type_param (rf.param.var, rf.param.kind, rf.param.bounds));
+          (new_ctx, rf.param, rf.body.get ())
+        } else {
+          ctx.add_fresh_forall_unique (&right)
+        };
         let new_ctx = res.0;
         let tvar = res.1;
         let right_body = res.2;
+        let same_var = lf.param.var == tvar.var;
         let fresh_v = IrType::new_var tvar.var;
 
         let lbn = lf.param.bounds.size ();
@@ -269,7 +288,11 @@ fn subtype_check_impl(
         let i = 0;
         for i < lbn && bounds_ok {
           let lb_raw: IrType 'm = lf.param.bounds.get i;
-          let lb = lb_raw.substitute_var (ctx.mod_reg, lf.param.var, &fresh_v);
+          let lb = if same_var {
+            lb_raw
+          } else {
+            lb_raw.substitute_var (ctx.mod_reg, lf.param.var, &fresh_v)
+          };
           let found = false;
           let j = 0;
           for j < rbn && !found {
@@ -288,13 +311,29 @@ fn subtype_check_impl(
           return Result::err "bounds mismatch: right bounds do not satisfy left bounds";
         }
 
-        let left_body = IrType::substitute_var (lf.body.as_raw (), ctx.mod_reg, lf.param.var, &fresh_v);
+        let left_body = if same_var {
+          lf.body.get ()
+        } else {
+          IrType::substitute_var (lf.body.as_raw (), ctx.mod_reg, lf.param.var, &fresh_v)
+        };
         return subtype_check_impl (&new_ctx, &left_body, &right_body, assumed);
       },
       _ => ()
     },
     lambda_t ll => match right.data {
-      lambda_t _ => {
+      lambda_t rl => {
+        if !(ctx.contains_type_param (&rl.var)) {
+          let empty_bounds = Vec::mk ['m, IrType 'm] ctx.mod_reg;
+          let new_ctx = ctx.add_bind_unchecked (Binding::new_type_param (rl.var, rl.kind, empty_bounds));
+          let right_body = rl.body.get ();
+          let left_body = if ll.var == rl.var {
+            ll.body.get ()
+          } else {
+            let v = IrType::new_var rl.var;
+            IrType::substitute_var (ll.body.as_raw (), ctx.mod_reg, ll.var, &v)
+          };
+          return subtype_check_impl (&new_ctx, &left_body, &right_body, assumed);
+        }
         let res = ctx.add_fresh_type (&right);
         let new_ctx = res.0;
         let tvar = res.1;

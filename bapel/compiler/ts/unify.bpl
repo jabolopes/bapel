@@ -317,16 +317,29 @@ fn unify_impl(
   }
 
   match left.data {
-    mu_t _ => match right.data {
+    mu_t lm => match right.data {
       mu_t rm => {
         assumed.push (struct { left = *left, right = *right });
-        let res = ctx.add_fresh_type left;
-        let new_ctx = res.0;
-        let tp = res.1;
-        let body = res.2;
-        let fresh_v = IrType::new_var tp.var;
-        let right_body = IrType::substitute_var (rm.body.as_raw (), ctx.mod_reg, rm.var, &fresh_v);
-        let r = unify_impl (&new_ctx, state, &body, &right_body, assumed);
+        let r = if !(ctx.contains_type_param (&lm.var)) {
+          let empty_bounds = Vec::mk ['m, IrType 'm] ctx.mod_reg;
+          let new_ctx = ctx.add_bind_unchecked (Binding::new_type_param (lm.var, lm.kind, empty_bounds));
+          let body = lm.body.get ();
+          let right_body = if rm.var == lm.var {
+            rm.body.get ()
+          } else {
+            let v = IrType::new_var lm.var;
+            IrType::substitute_var (rm.body.as_raw (), ctx.mod_reg, rm.var, &v)
+          };
+          unify_impl (&new_ctx, state, &body, &right_body, assumed)
+        } else {
+          let res = ctx.add_fresh_type left;
+          let new_ctx = res.0;
+          let tp = res.1;
+          let body = res.2;
+          let fresh_v = IrType::new_var tp.var;
+          let right_body = IrType::substitute_var (rm.body.as_raw (), ctx.mod_reg, rm.var, &fresh_v);
+          unify_impl (&new_ctx, state, &body, &right_body, assumed)
+        };
         assumed.pop_back ();
         return r;
         ()
@@ -419,8 +432,20 @@ fn unify_impl(
       },
       _ => ()
     },
-    lambda_t _ => match right.data {
+    lambda_t ll => match right.data {
       lambda_t rl => {
+        if !(ctx.contains_type_param (&ll.var)) {
+          let empty_bounds = Vec::mk ['m, IrType 'm] ctx.mod_reg;
+          let new_ctx = ctx.add_bind_unchecked (Binding::new_type_param (ll.var, ll.kind, empty_bounds));
+          let body = ll.body.get ();
+          let right_body = if rl.var == ll.var {
+            rl.body.get ()
+          } else {
+            let v = IrType::new_var ll.var;
+            IrType::substitute_var (rl.body.as_raw (), ctx.mod_reg, rl.var, &v)
+          };
+          return unify_impl (&new_ctx, state, &body, &right_body, assumed);
+        }
         let res = ctx.add_fresh_type left;
         let new_ctx = res.0;
         let tp = res.1;

@@ -344,101 +344,220 @@ impl ['m: Region] IrType 'm {
   }
 
   fn substitute_var(self: &Self, reg: RegionHandle 'm, var_name: String 'm, target: &IrType 'm) -> IrType 'm {
+    let res = self.substitute_var_inner (reg, var_name, target);
+    res.1
+  }
+
+  fn substitute_var_inner(self: &Self, reg: RegionHandle 'm, var_name: String 'm, target: &IrType 'm) -> (bool, IrType 'm) {
     match self.data {
       var_t v => {
         if v == var_name {
-          return *target;
+          return (true, *target);
         }
-        *self
+        (false, *self)
       },
-      app_t a => IrType::new_app (reg, 
-        IrType::substitute_var ['m] (a.fun.as_raw (), reg, var_name, target),
-        IrType::substitute_var ['m] (a.arg.as_raw (), reg, var_name, target)
-      ),
-      array_t arr => IrType::new_array (reg, 
-        IrType::substitute_var ['m] (arr.elem.as_raw (), reg, var_name, target),
-        arr.size
-      ),
-      fun_t fn_t => IrType::new_fun (reg, 
-        IrType::substitute_var ['m] (fn_t.arg.as_raw (), reg, var_name, target),
-        IrType::substitute_var ['m] (fn_t.ret.as_raw (), reg, var_name, target)
-      ),
+      app_t a => {
+        let f = IrType::substitute_var_inner ['m] (a.fun.as_raw (), reg, var_name, target);
+        let x = IrType::substitute_var_inner ['m] (a.arg.as_raw (), reg, var_name, target);
+        if !f.0 && !x.0 {
+          return (false, *self);
+        }
+        (true, IrType::new_app (reg, f.1, x.1))
+      },
+      array_t arr => {
+        let e = IrType::substitute_var_inner ['m] (arr.elem.as_raw (), reg, var_name, target);
+        if !e.0 {
+          return (false, *self);
+        }
+        (true, IrType::new_array (reg, e.1, arr.size))
+      },
+      fun_t fn_t => {
+        let a = IrType::substitute_var_inner ['m] (fn_t.arg.as_raw (), reg, var_name, target);
+        let r = IrType::substitute_var_inner ['m] (fn_t.ret.as_raw (), reg, var_name, target);
+        if !a.0 && !r.0 {
+          return (false, *self);
+        }
+        (true, IrType::new_fun (reg, a.1, r.1))
+      },
       forall_t fa => {
         if fa.param.var == var_name {
-          return *self;
+          return (false, *self);
         }
         let target_captures = match target.data {
           var_t tv => tv == fa.param.var,
           _ => false
         };
-        let p_var = fa.param.var;
-        let p_bounds = fa.param.bounds;
-        let body_t = fa.body.get ();
         if target_captures {
+          let p_var = fa.param.var;
           let sb = StringBuilder::mk reg;
           sb.append p_var;
           sb.append "_";
           let renamed = sb.freeze ();
           let renamed_var = IrType::new_var renamed;
           let rb = Vec::mk reg;
-          for b in p_bounds {
-            rb.push (IrType::substitute_var (&b, reg, p_var, &renamed_var));
+          for b in fa.param.bounds {
+            let b1 = IrType::substitute_var (&b, reg, p_var, &renamed_var);
+            rb.push (IrType::substitute_var (&b1, reg, var_name, target));
           }
-          body_t <- IrType::substitute_var (&body_t, reg, p_var, &renamed_var);
-          p_var <- renamed;
-          p_bounds <- rb;
+          let body1 = IrType::substitute_var (fa.body.as_raw (), reg, p_var, &renamed_var);
+          let body2 = IrType::substitute_var (&body1, reg, var_name, target);
+          let new_param = struct {
+            var = renamed,
+            kind = fa.param.kind,
+            bounds = rb
+          };
+          return (true, IrType::new_forall (reg, new_param, body2));
         }
-        let new_bounds = Vec::mk reg;
-        for b in p_bounds {
-          new_bounds.push (IrType::substitute_var (&b, reg, var_name, target));
+        let bounds_changed = false;
+        let new_bounds = fa.param.bounds;
+        let bn = fa.param.bounds.size ();
+        if bn > 0 {
+          let i = 0;
+          for i < bn {
+            let b = fa.param.bounds.get i;
+            let br = IrType::substitute_var_inner (&b, reg, var_name, target);
+            if br.0 {
+              if !bounds_changed {
+                bounds_changed <- true;
+                new_bounds <- Vec::mk reg;
+                let j = 0;
+                for j < i {
+                  new_bounds.push (fa.param.bounds.get j);
+                  j <- j + 1;
+                }
+              }
+              new_bounds.push br.1;
+            } else if bounds_changed {
+              new_bounds.push b;
+            }
+            i <- i + 1;
+          }
+        }
+        let body_res = IrType::substitute_var_inner (fa.body.as_raw (), reg, var_name, target);
+        if !bounds_changed && !body_res.0 {
+          return (false, *self);
         }
         let new_param = struct {
-          var = p_var,
+          var = fa.param.var,
           kind = fa.param.kind,
           bounds = new_bounds
         };
-        IrType::new_forall (reg, new_param, IrType::substitute_var (&body_t, reg, var_name, target))
+        (true, IrType::new_forall (reg, new_param, body_res.1))
       },
       lambda_t l => {
         if l.var == var_name {
-          return *self;
+          return (false, *self);
         }
-        IrType::new_lambda ['m] (reg, l.var, l.kind, IrType::substitute_var (l.body.as_raw (), reg, var_name, target))
+        let b = IrType::substitute_var_inner (l.body.as_raw (), reg, var_name, target);
+        if !b.0 {
+          return (false, *self);
+        }
+        (true, IrType::new_lambda ['m] (reg, l.var, l.kind, b.1))
       },
       mu_t m => {
         if m.var == var_name {
-          return *self;
+          return (false, *self);
         }
-        IrType::new_mu ['m] (reg, m.var, m.kind, IrType::substitute_var (m.body.as_raw (), reg, var_name, target))
+        let b = IrType::substitute_var_inner (m.body.as_raw (), reg, var_name, target);
+        if !b.0 {
+          return (false, *self);
+        }
+        (true, IrType::new_mu ['m] (reg, m.var, m.kind, b.1))
       },
       struct_t fields => {
-        let new_fields = Vec::mk reg;
-        for f in fields {
-          new_fields.push (struct {
-            id = f.id,
-            typ = reg.alloc (IrType::substitute_var ['m] (f.typ.as_raw (), reg, var_name, target))
-          });
+        let changed = false;
+        let new_fields = fields;
+        let n = fields.size ();
+        let i = 0;
+        for i < n {
+          let f = fields.get i;
+          let fr = IrType::substitute_var_inner ['m] (f.typ.as_raw (), reg, var_name, target);
+          if fr.0 {
+            if !changed {
+              changed <- true;
+              new_fields <- Vec::mk reg;
+              let j = 0;
+              for j < i {
+                new_fields.push (fields.get j);
+                j <- j + 1;
+              }
+            }
+            new_fields.push (struct {
+              id = f.id,
+              typ = reg.alloc fr.1
+            });
+          } else if changed {
+            new_fields.push f;
+          }
+          i <- i + 1;
         }
-        IrType::new_struct new_fields
+        if !changed {
+          return (false, *self);
+        }
+        (true, IrType::new_struct new_fields)
       },
       tuple_t elems => {
-        let new_elems = Vec::mk reg;
-        for e in elems {
-          new_elems.push (IrType::substitute_var (&e, reg, var_name, target));
+        let changed = false;
+        let new_elems = elems;
+        let n = elems.size ();
+        let i = 0;
+        for i < n {
+          let e = elems.get i;
+          let er = IrType::substitute_var_inner (&e, reg, var_name, target);
+          if er.0 {
+            if !changed {
+              changed <- true;
+              new_elems <- Vec::mk reg;
+              let j = 0;
+              for j < i {
+                new_elems.push (elems.get j);
+                j <- j + 1;
+              }
+            }
+            new_elems.push er.1;
+          } else if changed {
+            new_elems.push e;
+          }
+          i <- i + 1;
         }
-        IrType::new_tuple new_elems
+        if !changed {
+          return (false, *self);
+        }
+        (true, IrType::new_tuple new_elems)
       },
       variant_t tags => {
-        let new_tags = Vec::mk reg;
-        for tag in tags {
-          new_tags.push (struct {
-            id = tag.id,
-            typ = reg.alloc (IrType::substitute_var ['m] (tag.typ.as_raw (), reg, var_name, target))
-          });
+        let changed = false;
+        let new_tags = tags;
+        let n = tags.size ();
+        let i = 0;
+        for i < n {
+          let tag = tags.get i;
+          let tr = IrType::substitute_var_inner ['m] (tag.typ.as_raw (), reg, var_name, target);
+          if tr.0 {
+            if !changed {
+              changed <- true;
+              new_tags <- Vec::mk reg;
+              let j = 0;
+              for j < i {
+                new_tags.push (tags.get j);
+                j <- j + 1;
+              }
+            }
+            new_tags.push (struct {
+              id = tag.id,
+              typ = reg.alloc tr.1
+            });
+          } else if changed {
+            new_tags.push tag;
+          }
+          i <- i + 1;
         }
-        IrType::new_variant new_tags
+        if !changed {
+          return (false, *self);
+        }
+        (true, IrType::new_variant new_tags)
       },
-      _ => *self
+      _ => (false, *self)
     }
   }
 
