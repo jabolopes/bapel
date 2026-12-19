@@ -523,7 +523,13 @@ fn group_inherent_impls ['m: Region](reg: RegionHandle 'm, tis: &Vec 'm (IrTrait
         match inh_idx.get (&bn) {
           some idx => {
             let existing = out.get idx;
-            let merged_methods = existing.methods;
+            let merged_methods: Vec 'm (IrFunction 'm) = Vec::mk reg;
+            let emn = existing.methods.size ();
+            let emi = 0;
+            for emi < emn {
+              merged_methods.push (existing.methods.get emi);
+              emi <- emi + 1;
+            }
             let mn = ti.methods.size ();
             let mi = 0;
             for mi < mn {
