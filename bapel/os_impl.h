@@ -40,5 +40,29 @@ inline int64_t monotonic_now_ns() {
     return std::chrono::duration_cast<std::chrono::nanoseconds>(now).count();
 }
 
+inline int64_t& infer_ns_counter() {
+    static int64_t total = 0;
+    return total;
+}
+
+inline int64_t& typecheck_ns_counter() {
+    static int64_t total = 0;
+    return total;
+}
+
+inline std::monostate add_infer_ns(int64_t ns) {
+    infer_ns_counter() += ns;
+    return std::monostate();
+}
+
+inline std::monostate add_typecheck_ns(int64_t ns) {
+    typecheck_ns_counter() += ns;
+    return std::monostate();
+}
+
+inline int64_t infer_total_ns() { return infer_ns_counter(); }
+
+inline int64_t typecheck_total_ns() { return typecheck_ns_counter(); }
+
 } // namespace modules::bapel_os
 

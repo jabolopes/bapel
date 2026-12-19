@@ -359,6 +359,9 @@ fn build ['r: Region](reg: RegionHandle 'r, moduleID: String 'r, codegenOnly: bo
   }
 
   let t0 = monotonic_now_ns ();
+  let p0 = parser_ffi::parse_total_ns ();
+  let i0 = infer_total_ns ();
+  let c0 = typecheck_total_ns ();
   let builtModules = Vec::mk ['r, String 'r] reg;
   let targets = Vec::mk ['r, BazelTarget 'r] reg;
   let timers: PhaseTimers = struct { normalize_ns = 0, typecheck_ns = 0, codegen_ns = 0 };
@@ -367,14 +370,23 @@ fn build ['r: Region](reg: RegionHandle 'r, moduleID: String 'r, codegenOnly: bo
     buildModule (reg, &session, moduleID, &builtModules, true, &targets, &timers)
   };
   let t1 = monotonic_now_ns ();
+  let p1 = parser_ffi::parse_total_ns ();
+  let i1 = infer_total_ns ();
+  let c1 = typecheck_total_ns ();
   if showStats {
     let out = Stderr::mk ();
-    let norm_ms = timers.normalize_ns / 1000000;
-    let tc_ms = timers.typecheck_ns / 1000000;
+    let parse_ns = p1 - p0;
+    let norm_only_ns = if timers.normalize_ns > parse_ns { timers.normalize_ns - parse_ns } else { 0 };
+    let parse_ms = parse_ns / 1000000;
+    let norm_ms = norm_only_ns / 1000000;
+    let infer_ms = (i1 - i0) / 1000000;
+    let check_ms = (c1 - c0) / 1000000;
     let cg_ms = timers.codegen_ns / 1000000;
     let total_ms = (t1 - t0) / 1000000;
-    format (&out, "PHASE parse_normalize ms={norm_ms}\n");
-    format (&out, "PHASE typecheck ms={tc_ms}\n");
+    format (&out, "PHASE parse ms={parse_ms}\n");
+    format (&out, "PHASE normalize ms={norm_ms}\n");
+    format (&out, "PHASE infer ms={infer_ms}\n");
+    format (&out, "PHASE typecheck ms={check_ms}\n");
     format (&out, "PHASE codegen ms={cg_ms}\n");
     format (&out, "PHASE compile_and_codegen ms={total_ms}\n");
   }

@@ -6,6 +6,7 @@ imports {
   bapel.compiler.ts
   bapel.core
   bapel.format
+  bapel.os
   bapel.region
 }
 
@@ -131,7 +132,9 @@ fn check_function_in_ctx(
   options: &TypecheckOptions,
   fn_val: &IrFunction 'm
 ) -> Result (IrFunction 'm, Context 'm 'r) (String 'r) {
+  let ti0 = monotonic_now_ns ();
   let ri = infer_function (ctx, fn_val);
+  add_infer_ns (monotonic_now_ns () - ti0);
   match ri.0 {
     some msg => {
       let e = StringBuilder::mk ctx.reg;
@@ -144,7 +147,9 @@ fn check_function_in_ctx(
     let pair = (ri.1, ri.2);
     return Result::ok pair;
   }
+  let tc0 = monotonic_now_ns ();
   let rt = typecheck_function (ctx, &(ri.1));
+  add_typecheck_ns (monotonic_now_ns () - tc0);
   match rt.0 {
     some rtm => {
       return Result::err (String::from_view (ctx.reg, rtm));
