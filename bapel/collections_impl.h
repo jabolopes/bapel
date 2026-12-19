@@ -16,6 +16,10 @@ struct Slice {
   static inline int64_t size(::modules::bapel_collections::Slice<A> s) { return s.size(); }
   template <typename A>
   static inline A get(::modules::bapel_collections::Slice<A> s, int64_t i) { return s[static_cast<size_t>(i)]; }
+  template <typename A>
+  static inline A* get_ptr(::modules::bapel_collections::Slice<A> s, int64_t i) {
+    return const_cast<A*>(&s[static_cast<size_t>(i)]);
+  }
 };
 }  // namespace inherents
 
@@ -30,6 +34,10 @@ struct MutSlice {
   static inline int64_t size(::modules::bapel_collections::MutSlice<A> s) { return s.size(); }
   template <typename A>
   static inline A get(::modules::bapel_collections::MutSlice<A> s, int64_t i) { return s[static_cast<size_t>(i)]; }
+  template <typename A>
+  static inline A* get_ptr(::modules::bapel_collections::MutSlice<A> s, int64_t i) {
+    return &s[static_cast<size_t>(i)];
+  }
   template <typename A>
   static inline std::monostate set(::modules::bapel_collections::MutSlice<A> s, int64_t i, A val) {
     s[static_cast<size_t>(i)] = std::move(val);
@@ -74,6 +82,25 @@ struct Vec {
 }  // namespace inherents
 
 template <typename K, typename V>
+using MapIter = bapel::MapIter<K, V>;
+
+namespace inherents {
+struct MapIter {
+  MapIter() = delete;
+
+  template <typename K, typename V>
+  static inline ::modules::bapel_core::Optional<std::tuple<K, V>> next_entry(
+      ::modules::bapel_collections::MapIter<K, V>* it) {
+    auto opt = it->next();
+    if (opt.has_value()) {
+      return ::modules::bapel_core::Optional<std::tuple<K, V>>::mk_some(std::move(*opt));
+    }
+    return ::modules::bapel_core::Optional<std::tuple<K, V>>::mk_none(std::monostate{});
+  }
+};
+}  // namespace inherents
+
+template <typename K, typename V>
 using Map = bapel::Map<K, V>;
 
 namespace inherents {
@@ -100,6 +127,29 @@ struct Map {
   static inline int64_t size(::modules::bapel_collections::Map<K, V>* m) { return m->size(); }
   template <typename K, typename V>
   static inline ::modules::bapel_collections::Vec<K> keys(::modules::bapel_collections::Map<K, V>* m) { return m->keys(); }
+  template <typename K, typename V>
+  static inline ::modules::bapel_collections::MapIter<K, V> make_iter(::modules::bapel_collections::Map<K, V>* m) {
+    return m->iter();
+  }
+};
+}  // namespace inherents
+
+template <typename K>
+using SetIter = bapel::SetIter<K>;
+
+namespace inherents {
+struct SetIter {
+  SetIter() = delete;
+
+  template <typename K>
+  static inline ::modules::bapel_core::Optional<K> next_elem(
+      ::modules::bapel_collections::SetIter<K>* it) {
+    auto opt = it->next();
+    if (opt.has_value()) {
+      return ::modules::bapel_core::Optional<K>::mk_some(std::move(*opt));
+    }
+    return ::modules::bapel_core::Optional<K>::mk_none(std::monostate{});
+  }
 };
 }  // namespace inherents
 
@@ -122,6 +172,10 @@ struct Set {
   static inline int64_t size(::modules::bapel_collections::Set<K>* s) { return s->size(); }
   template <typename K>
   static inline ::modules::bapel_collections::Vec<K> values(::modules::bapel_collections::Set<K>* s) { return s->values(); }
+  template <typename K>
+  static inline ::modules::bapel_collections::SetIter<K> make_iter(::modules::bapel_collections::Set<K>* s) {
+    return s->iter();
+  }
 };
 }  // namespace inherents
 

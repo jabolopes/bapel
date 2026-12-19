@@ -201,20 +201,23 @@ int64_t test_for_in() {
           };
         };
       };
-      ::modules::for_in::Range rng = {.cur = static_cast<int64_t>(0),
-                                      .end = static_cast<int64_t>(5)};
       int64_t rsum = static_cast<int64_t>(0);
       {
-        ::modules::for_in::Range __it = ::modules::bapel_core::traits::
-            Iterable<::modules::for_in::Range, ::modules::for_in::Range>::iter(
-                ::modules::bapel_core::inherents::Ptr<
-                    ::modules::for_in::Range>::mk(rng));
+        ::modules::bapel_collections::Range __it =
+            ::modules::bapel_core::traits::Iterable<
+                ::modules::bapel_collections::Range,
+                ::modules::bapel_collections::Range>::
+                iter(::modules::bapel_core::inherents::
+                         Ptr<::modules::bapel_collections::Range>::mk(
+                             ::modules::bapel_collections::inherents::Range::mk(
+                                 static_cast<int64_t>(0),
+                                 static_cast<int64_t>(5))));
         while (true) {
           {
             auto __v_6 = ::modules::bapel_core::traits::
-                Iterator<::modules::for_in::Range, int64_t>::next(
+                Iterator<::modules::bapel_collections::Range, int64_t>::next(
                     ::modules::bapel_core::inherents::Ptr<
-                        ::modules::for_in::Range>::mk(__it));
+                        ::modules::bapel_collections::Range>::mk(__it));
             if (__v_6.index() == 0) {
               break;
               ;
@@ -227,41 +230,206 @@ int64_t test_for_in() {
           };
         };
       };
-      return ((((sum) + (count)) + (pairs)) + (px)) + (rsum);
+      ::modules::bapel_collections::Slice<int64_t> sl =
+          ::modules::bapel_collections::inherents::Vec::as_slice<int64_t>(
+              ::modules::bapel_core::inherents::Ptr<
+                  ::modules::bapel_collections::Vec<int64_t>>::mk(v));
+      int64_t ssum = static_cast<int64_t>(0);
+      {
+        ::modules::bapel_collections::SliceIter<int64_t> __it =
+            ::modules::bapel_core::traits::Iterable<
+                ::modules::bapel_collections::Slice<int64_t>,
+                ::modules::bapel_collections::SliceIter<int64_t>>::
+                iter(::modules::bapel_core::inherents::Ptr<
+                     ::modules::bapel_collections::Slice<int64_t>>::mk(sl));
+        while (true) {
+          {
+            auto __v_7 = ::modules::bapel_core::traits::Iterator<
+                ::modules::bapel_collections::SliceIter<int64_t>,
+                int64_t>::next(::modules::bapel_core::inherents::
+                                   Ptr<::modules::bapel_collections::SliceIter<
+                                       int64_t>>::mk(__it));
+            if (__v_7.index() == 0) {
+              break;
+              ;
+            } else if (__v_7.index() == 1) {
+              [[maybe_unused]] auto& x = std::get<1>(__v_7);
+              {
+                ssum = (ssum) + (x);
+              };
+            }
+          };
+        };
+      };
+      {
+        ::modules::bapel_collections::SlicePtrIter<int64_t> __it =
+            ::modules::bapel_core::traits::IterablePtr<
+                ::modules::bapel_collections::Slice<int64_t>,
+                ::modules::bapel_collections::SlicePtrIter<int64_t>>::
+                iter_ptr(::modules::bapel_core::inherents::Ptr<
+                         ::modules::bapel_collections::Slice<int64_t>>::mk(sl));
+        while (true) {
+          {
+            auto __v_8 = ::modules::bapel_core::traits::Iterator<
+                ::modules::bapel_collections::SlicePtrIter<int64_t>,
+                const int64_t*>::
+                next(::modules::bapel_core::inherents::Ptr<
+                     ::modules::bapel_collections::SlicePtrIter<int64_t>>::
+                         mk(__it));
+            if (__v_8.index() == 0) {
+              break;
+              ;
+            } else if (__v_8.index() == 1) {
+              [[maybe_unused]] auto& x = std::get<1>(__v_8);
+              {
+                ssum = (ssum) + (::RegionPtr::get<int64_t>(x));
+              };
+            }
+          };
+        };
+      };
+      ::modules::bapel_collections::MutSlice<int64_t> msl =
+          ::modules::bapel_collections::inherents::Vec::as_mut_slice<int64_t>(
+              ::modules::bapel_core::inherents::Ptr<
+                  ::modules::bapel_collections::Vec<int64_t>>::mk(v));
+      {
+        ::modules::bapel_collections::MutSlicePtrIter<int64_t> __it =
+            ::modules::bapel_core::traits::IterablePtr<
+                ::modules::bapel_collections::MutSlice<int64_t>,
+                ::modules::bapel_collections::MutSlicePtrIter<int64_t>>::
+                iter_ptr(::modules::bapel_core::inherents::Ptr<
+                         ::modules::bapel_collections::MutSlice<int64_t>>::
+                             mk(msl));
+        while (true) {
+          {
+            auto __v_9 = ::modules::bapel_core::traits::Iterator<
+                ::modules::bapel_collections::MutSlicePtrIter<int64_t>,
+                int64_t*>::
+                next(::modules::bapel_core::inherents::Ptr<
+                     ::modules::bapel_collections::MutSlicePtrIter<int64_t>>::
+                         mk(__it));
+            if (__v_9.index() == 0) {
+              break;
+              ;
+            } else if (__v_9.index() == 1) {
+              [[maybe_unused]] auto& x = std::get<1>(__v_9);
+              {
+                ::RegionMutPtr::set<int64_t>(x,
+                                             (::RegionMutPtr::get<int64_t>(x)) +
+                                                 (static_cast<int64_t>(1)));
+              };
+            }
+          };
+        };
+      };
+      int64_t msum = static_cast<int64_t>(0);
+      {
+        ::modules::bapel_collections::MutSliceIter<int64_t> __it =
+            ::modules::bapel_core::traits::Iterable<
+                ::modules::bapel_collections::MutSlice<int64_t>,
+                ::modules::bapel_collections::MutSliceIter<int64_t>>::
+                iter(::modules::bapel_core::inherents::Ptr<
+                     ::modules::bapel_collections::MutSlice<int64_t>>::mk(msl));
+        while (true) {
+          {
+            auto __v_10 = ::modules::bapel_core::traits::Iterator<
+                ::modules::bapel_collections::MutSliceIter<int64_t>, int64_t>::
+                next(::modules::bapel_core::inherents::Ptr<
+                     ::modules::bapel_collections::MutSliceIter<int64_t>>::
+                         mk(__it));
+            if (__v_10.index() == 0) {
+              break;
+              ;
+            } else if (__v_10.index() == 1) {
+              [[maybe_unused]] auto& x = std::get<1>(__v_10);
+              {
+                msum = (msum) + (x);
+              };
+            }
+          };
+        };
+      };
+      ::modules::bapel_collections::Map<int64_t, int64_t> mp =
+          ::modules::bapel_collections::inherents::Map::mk<int64_t, int64_t>(r);
+      ::modules::bapel_collections::inherents::Map::insert<int64_t, int64_t>(
+          ::modules::bapel_core::inherents::Ptr<
+              ::modules::bapel_collections::Map<int64_t, int64_t>>::mk(mp),
+          static_cast<int64_t>(1), static_cast<int64_t>(10));
+      ::modules::bapel_collections::inherents::Map::insert<int64_t, int64_t>(
+          ::modules::bapel_core::inherents::Ptr<
+              ::modules::bapel_collections::Map<int64_t, int64_t>>::mk(mp),
+          static_cast<int64_t>(2), static_cast<int64_t>(20));
+      int64_t map_sum = static_cast<int64_t>(0);
+      {
+        ::modules::bapel_collections::MapIter<int64_t, int64_t> __it =
+            ::modules::bapel_core::traits::Iterable<
+                ::modules::bapel_collections::Map<int64_t, int64_t>,
+                ::modules::bapel_collections::MapIter<int64_t, int64_t>>::
+                iter(::modules::bapel_core::inherents::Ptr<
+                     ::modules::bapel_collections::Map<int64_t,
+                                                       int64_t>>::mk(mp));
+        while (true) {
+          {
+            auto __v_11 = ::modules::bapel_core::traits::Iterator<
+                ::modules::bapel_collections::MapIter<int64_t, int64_t>,
+                std::tuple<int64_t, int64_t>>::
+                next(::modules::bapel_core::inherents::Ptr<
+                     ::modules::bapel_collections::MapIter<int64_t,
+                                                           int64_t>>::mk(__it));
+            if (__v_11.index() == 0) {
+              break;
+              ;
+            } else if (__v_11.index() == 1) {
+              [[maybe_unused]] auto& kv = std::get<1>(__v_11);
+              {
+                map_sum = ((map_sum) + (std::get<0>(kv))) + (std::get<1>(kv));
+              };
+            }
+          };
+        };
+      };
+      ::modules::bapel_collections::Set<int64_t> st =
+          ::modules::bapel_collections::inherents::Set::mk<int64_t>(r);
+      ::modules::bapel_collections::inherents::Set::insert<int64_t>(
+          ::modules::bapel_core::inherents::Ptr<
+              ::modules::bapel_collections::Set<int64_t>>::mk(st),
+          static_cast<int64_t>(5));
+      ::modules::bapel_collections::inherents::Set::insert<int64_t>(
+          ::modules::bapel_core::inherents::Ptr<
+              ::modules::bapel_collections::Set<int64_t>>::mk(st),
+          static_cast<int64_t>(7));
+      int64_t set_sum = static_cast<int64_t>(0);
+      {
+        ::modules::bapel_collections::SetIter<int64_t> __it =
+            ::modules::bapel_core::traits::Iterable<
+                ::modules::bapel_collections::Set<int64_t>,
+                ::modules::bapel_collections::SetIter<int64_t>>::
+                iter(::modules::bapel_core::inherents::Ptr<
+                     ::modules::bapel_collections::Set<int64_t>>::mk(st));
+        while (true) {
+          {
+            auto __v_12 = ::modules::bapel_core::traits::Iterator<
+                ::modules::bapel_collections::SetIter<int64_t>, int64_t>::
+                next(::modules::bapel_core::inherents::Ptr<
+                     ::modules::bapel_collections::SetIter<int64_t>>::mk(__it));
+            if (__v_12.index() == 0) {
+              break;
+              ;
+            } else if (__v_12.index() == 1) {
+              [[maybe_unused]] auto& k = std::get<1>(__v_12);
+              {
+                set_sum = (set_sum) + (k);
+              };
+            }
+          };
+        };
+      };
+      return ((((((((sum) + (count)) + (pairs)) + (px)) + (rsum)) + (ssum)) +
+               (msum)) +
+              (map_sum)) +
+             (set_sum);
     }
   };
 }
 
 }  // namespace modules::for_in
-namespace modules::bapel_core::traits {
-::modules::bapel_core::Optional<int64_t>
-Iterator<::modules::for_in::Range, int64_t>::next(
-    ::modules::bapel_core::Ptr<::modules::for_in::Range> self) {
-  if ((::modules::bapel_core::inherents::Ptr<::modules::for_in::Range>::get(
-           self)
-           .cur) <
-      (::modules::bapel_core::inherents::Ptr<::modules::for_in::Range>::get(
-           self)
-           .end)) {
-    int64_t v =
-        ::modules::bapel_core::inherents::Ptr<::modules::for_in::Range>::get(
-            self)
-            .cur;
-    ::modules::bapel_core::inherents::Ptr<::modules::for_in::Range>::get(self)
-        .cur = (v) + (static_cast<int64_t>(1));
-    return ::modules::bapel_core::inherents::Optional<int64_t>::some(v);
-  } else {
-    return ::modules::bapel_core::inherents::Optional<int64_t>::none();
-  };
-}
-
-}  // namespace modules::bapel_core::traits
-namespace modules::bapel_core::traits {
-::modules::for_in::Range
-Iterable<::modules::for_in::Range, ::modules::for_in::Range>::iter(
-    ::modules::bapel_core::Ptr<::modules::for_in::Range> self) {
-  return ::modules::bapel_core::inherents::Ptr<::modules::for_in::Range>::get(
-      self);
-}
-
-}  // namespace modules::bapel_core::traits

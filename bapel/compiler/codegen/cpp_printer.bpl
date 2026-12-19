@@ -54,24 +54,17 @@ pub fn canonical_mu_hash ['m: Region](mod_reg: RegionHandle 'm, typ: &IrType 'm)
 }
 
 pub fn find_decl_in_list ['m: Region, 's: Region](mod_reg: RegionHandle 'm, list: &Vec 'm (IrDecl 'm), id: String 's) -> Optional (IrDecl 'm) {
-  let n = list.size ();
-  let i = 0;
-  for i < n {
-    let d = list.get_ptr i;
+  for &d in list {
     let did = d.id mod_reg;
     if String::eq (did, id) {
       return Optional::some (d.get ());
     }
-    i <- i + 1;
   }
   Optional::none ()
 }
 
 pub fn find_mu_name_in_list ['m: Region](mod_reg: RegionHandle 'm, list: &Vec 'm (IrDecl 'm), h: String 'm) -> String 'm {
-  let n = list.size ();
-  let i = 0;
-  for i < n {
-    let d = list.get_ptr i;
+  for &d in list {
     match d.data {
       alias_decl ad => {
         let lbody = ad.typ.lambda_body ();
@@ -87,7 +80,6 @@ pub fn find_mu_name_in_list ['m: Region](mod_reg: RegionHandle 'm, list: &Vec 'm
       },
       _ => ()
     }
-    i <- i + 1;
   }
   let empty: String 'm = "";
   empty
@@ -127,10 +119,7 @@ fn named_types_match_shape ['m: Region](tbody: &IrType 'm, dbody: &IrType 'm) ->
 }
 
 pub fn match_mu_shape_in_list ['m: Region](list: &Vec 'm (IrDecl 'm), tbody: &IrType 'm) -> Optional (IrDecl 'm) {
-  let n = list.size ();
-  let i = 0;
-  for i < n {
-    let d = list.get i;
+  for d in list {
     match d.data {
       alias_decl ad => {
         let lbody = ad.typ.lambda_body ();
@@ -146,16 +135,12 @@ pub fn match_mu_shape_in_list ['m: Region](list: &Vec 'm (IrDecl 'm), tbody: &Ir
       },
       _ => ()
     }
-    i <- i + 1;
   }
   Optional::none ()
 }
 
 pub fn find_trait_decl_in_list ['m: Region, 's: Region](list: &Vec 'm (IrDecl 'm), id: String 's) -> Optional (IrDecl 'm) {
-  let n = list.size ();
-  let i = 0;
-  for i < n {
-    let d = list.get i;
+  for d in list {
     match d.data {
       trait_decl td => {
         if String::eq (td.id, id) {
@@ -165,17 +150,13 @@ pub fn find_trait_decl_in_list ['m: Region, 's: Region](list: &Vec 'm (IrDecl 'm
       },
       _ => ()
     }
-    i <- i + 1;
   }
   Optional::none ()
 }
 
 impl ['m: Region, 'o: Region] CppPrinter 'm 'o {
   fn index_decls_pass1(self: &Self, list: &Vec 'm (IrDecl 'm)) -> () {
-    let n = list.size ();
-    let i = 0;
-    for i < n {
-      let d = list.get i;
+    for d in list {
       let id = d.id self.mod_reg;
       if !(id.empty ()) && !(self.decl_by_id.contains (&id)) {
         self.decl_by_id.insert (id, d);
@@ -199,16 +180,12 @@ impl ['m: Region, 'o: Region] CppPrinter 'm 'o {
         },
         _ => ()
       }
-      i <- i + 1;
     }
     ()
   }
 
   fn index_decls_hashes(self: &Self, list: &Vec 'm (IrDecl 'm)) -> () {
-    let n = list.size ();
-    let i = 0;
-    for i < n {
-      let d = list.get i;
+    for d in list {
       match d.data {
         alias_decl ad => {
           let h = CppPrinter::canonical_hash_type (self, &(ad.typ));
@@ -222,7 +199,6 @@ impl ['m: Region, 'o: Region] CppPrinter 'm 'o {
         },
         _ => ()
       }
-      i <- i + 1;
     }
     ()
   }

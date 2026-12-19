@@ -385,6 +385,21 @@ struct MapImpl {
 };
 
 template <typename K, typename V>
+struct MapIter {
+  using Iter = typename std::pmr::unordered_map<K, V>::const_iterator;
+  Iter cur{};
+  Iter end{};
+  bool valid = false;
+
+  std::optional<std::tuple<K, V>> next() {
+    if (!valid || cur == end) return std::nullopt;
+    auto res = std::make_tuple(cur->first, cur->second);
+    ++cur;
+    return res;
+  }
+};
+
+template <typename K, typename V>
 class Map {
  public:
   Map() = default;
@@ -438,6 +453,11 @@ class Map {
     return out;
   }
 
+  MapIter<K, V> iter() const {
+    if (!impl_) return MapIter<K, V>{};
+    return MapIter<K, V>{impl_->map.cbegin(), impl_->map.cend(), true};
+  }
+
  private:
   MapImpl<K, V>* impl_ = nullptr;
 };
@@ -450,6 +470,21 @@ struct SetImpl {
   explicit SetImpl(Region* r)
       : region(r),
         set(r && r->alloc ? r->alloc : std::pmr::null_memory_resource()) {}
+};
+
+template <typename K>
+struct SetIter {
+  using Iter = typename std::pmr::unordered_set<K>::const_iterator;
+  Iter cur{};
+  Iter end{};
+  bool valid = false;
+
+  std::optional<K> next() {
+    if (!valid || cur == end) return std::nullopt;
+    K res = *cur;
+    ++cur;
+    return res;
+  }
 };
 
 template <typename K>
@@ -494,6 +529,11 @@ class Set {
       out.push(k);
     }
     return out;
+  }
+
+  SetIter<K> iter() const {
+    if (!impl_) return SetIter<K>{};
+    return SetIter<K>{impl_->set.cbegin(), impl_->set.cend(), true};
   }
 
  private:

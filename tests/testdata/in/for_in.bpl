@@ -11,29 +11,6 @@ pub type Point = struct {
   y: i64
 }
 
-pub type Range = struct {
-  cur: i64,
-  end: i64
-}
-
-impl Iterator i64 for Range {
-  fn next(self: &Self) -> Optional i64 {
-    if self.cur < self.end {
-      let v = self.cur;
-      self.cur <- v + 1;
-      Optional::some v
-    } else {
-      Optional::none ()
-    }
-  }
-}
-
-impl Iterable Range for Range {
-  fn iter(self: &Self) -> Range {
-    *self
-  }
-}
-
 pub fn test_for_in() -> i64 {
   region r : Global {
     let v = Vec::mk [r, i64] r;
@@ -77,13 +54,50 @@ pub fn test_for_in() -> i64 {
       px <- px + p.x;
     }
 
-    // 6. Value-only custom Range
-    let rng: Range = struct { cur = 0, end = 5 };
+    // 6. Range (bapel.collections)
     let rsum = 0;
-    for i in rng {
+    for i in Range::mk (0, 5) {
       rsum <- rsum + i;
     }
 
-    sum + count + pairs + px + rsum
+    // 7. Slice (value & read-only region pointer)
+    let sl = v.as_slice ();
+    let ssum = 0;
+    for x in sl {
+      ssum <- ssum + x;
+    }
+    for &x in sl {
+      ssum <- ssum + x.get ();
+    }
+
+    // 8. MutSlice (value & mutable region pointer)
+    let msl = v.as_mut_slice ();
+    for &x in msl {
+      x.set (x.get () + 1);
+    }
+    let msum = 0;
+    for x in msl {
+      msum <- msum + x;
+    }
+
+    // 9. Map (entries by value)
+    let mp = Map::mk [r, i64, i64] r;
+    mp.insert (1, 10);
+    mp.insert (2, 20);
+    let map_sum = 0;
+    for kv in mp {
+      map_sum <- map_sum + kv.0 + kv.1;
+    }
+
+    // 10. Set (elements by value)
+    let st = Set::mk [r, i64] r;
+    st.insert 5;
+    st.insert 7;
+    let set_sum = 0;
+    for k in st {
+      set_sum <- set_sum + k;
+    }
+
+    sum + count + pairs + px + rsum + ssum + msum + map_sum + set_sum
   }
 }
