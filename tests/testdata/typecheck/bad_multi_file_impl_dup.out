@@ -1,0 +1,1 @@
+in "tests/testdata/impls/bad_multi_file_impl_dup_extra.bpl" in lines 8-10: duplicate inherent method "get" for type "Counter"
