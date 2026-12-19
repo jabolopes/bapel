@@ -1,0 +1,243 @@
+module formatting
+
+imports {
+  bapel.core "bapel/core.bpl"
+  bapel.region "bapel/region.bpl"
+}
+
+importDecls {
+  /* bapel.region:13 */ pub type GlobalMutPtr :: ∗ -> ∗
+  /* bapel.region:12 */ pub type GlobalPtr :: ∗ -> ∗
+  /* bapel.core:24 */ pub type Ptr :: ∗ -> ∗
+  /* bapel.core:60 */ pub type Stderr
+  /* bapel.core:53 */ pub type Stdout
+  /* bapel.core:43 */ pub type StringBuilder :: Region -> ∗
+  /* bapel.core:126-144 */ pub type ErrorCode = variant{ok (), cancelled (), unknown (), invalid_argument (), deadline_exceeded (), not_found (), already_exists (), permission_denied (), resource_exhausted (), failed_precondition (), aborted (), out_of_range (), unimplemented (), internal (), unavailable (), data_loss (), unauthenticated ()}
+  /* bapel.core:82-85 */ pub type Result :: ∗ -> ∗ -> ∗ = fun (t) (fun (e) (variant{ok 't, err 'e}))
+  /* bapel.core:72-75 */ pub type Optional :: ∗ -> ∗ = fun (a) (variant{none (), some 'a})
+  /* bapel.core:12 */ pub type String :: Region -> ∗ = fun (r) (struct{data: RegionPtr 'r i8, len: i64})
+  /* bapel.core:170-172 */ pub trait Error {
+  fn error_code(self: Ptr 'Self) -> ErrorCode
+}
+  /* bapel.core:200-202 */ pub trait Formatter {
+  fn format ['W](self: Ptr 'Self, w: Ptr 'W, spec: String Static) -> ()
+}
+  /* bapel.core:187-189 */ pub trait Iterable ['iter] {
+  fn iter(self: Ptr 'Self) -> 'iter
+}
+  /* bapel.core:191-193 */ pub trait IterablePtr ['iter] {
+  fn iter_ptr(self: Ptr 'Self) -> 'iter
+}
+  /* bapel.core:183-185 */ pub trait Iterator ['item] {
+  fn next(self: Ptr 'Self) -> Optional 'item
+}
+  /* bapel.core:195-198 */ pub trait Writer {
+  fn write_str ['s](self: Ptr 'Self, s: String 's) -> ()
+  fn write_char(self: Ptr 'Self, c: i8) -> ()
+}
+  /* bapel.region:44 */ pub RegionHandle::alloc: forall ['r, 'a] (RegionHandle 'r, 'a) -> RegionMutPtr 'r 'a
+  /* bapel.region:47 */ pub RegionHandle::copy_string: forall ['r, 's] (RegionHandle 'r, String 's) -> String 'r
+  /* bapel.region:46 */ pub RegionHandle::defer: forall ['r] (RegionHandle 'r, () -> ()) -> bool
+  /* bapel.region:45 */ pub RegionHandle::is_oom: forall ['r] RegionHandle 'r -> bool
+  /* bapel.region:41 */ pub RegionMutPtr::as_ptr: forall ['r, 'a] RegionMutPtr 'r 'a -> RegionPtr 'r 'a
+  /* bapel.region:42 */ pub RegionMutPtr::as_raw: forall ['r, 'a] RegionMutPtr 'r 'a -> Ptr 'a
+  /* bapel.region:39 */ pub RegionMutPtr::get: forall ['r, 'a] RegionMutPtr 'r 'a -> 'a
+  /* bapel.region:38 */ pub RegionMutPtr::is_set: forall ['r, 'a] RegionMutPtr 'r 'a -> bool
+  /* bapel.region:40 */ pub RegionMutPtr::set: forall ['r, 'a] (RegionMutPtr 'r 'a, 'a) -> ()
+  /* bapel.region:37 */ pub RegionMutPtr::unset: forall ['r, 'a] () -> RegionMutPtr 'r 'a
+  /* bapel.region:35 */ pub RegionPtr::get: forall ['r, 'a] RegionPtr 'r 'a -> 'a
+  /* bapel.region:34 */ pub RegionPtr::is_set: forall ['r, 'a] RegionPtr 'r 'a -> bool
+  /* bapel.region:33 */ pub RegionPtr::unset: forall ['r, 'a] () -> RegionPtr 'r 'a
+  /* bapel.core:13 */ pub abort: forall ['a] () -> 'a
+  /* bapel.core:22 */ pub eprint: forall ['a] 'a -> ()
+  /* bapel.core:68 */ pub format_f32_to: forall ['W: Writer] (Ptr 'W, f32, String Static) -> ()
+  /* bapel.core:69 */ pub format_f64_to: forall ['W: Writer] (Ptr 'W, f64, String Static) -> ()
+  /* bapel.core:67 */ pub format_i64_to: forall ['W: Writer] (Ptr 'W, i64, String Static) -> ()
+  /* bapel.region:15 */ pub global_alloc: forall ['a] 'a -> GlobalMutPtr 'a
+  /* bapel.region:16 */ pub global_is_oom: () -> bool
+  /* bapel.core:16 */ pub i16_to_i32: i16 -> i32
+  /* bapel.core:18 */ pub i16_to_i64: i16 -> i64
+  /* bapel.core:19 */ pub i32_to_i64: i32 -> i64
+  /* bapel.core:20 */ pub i64_to_i32: i64 -> i32
+  /* bapel.core:15 */ pub i8_to_i32: i8 -> i32
+  /* bapel.core:17 */ pub i8_to_i64: i8 -> i64
+  /* bapel.core:77-80 */ pub parse_i64: forall ['r] String 'r -> Optional i64
+  /* bapel.core:14 */ pub parse_i64_raw: forall ['r] String 'r -> (bool, i64)
+  /* bapel.core:21 */ pub print: forall ['a] 'a -> ()
+  /* bapel.region:50 */ pub region_stats_dump: () -> ()
+  /* bapel.region:49 */ pub region_stats_enable: () -> ()
+  /* bapel.core:174-181 */ pub impl ['t, 'e] Error for Result 't 'e {
+  fn error_code(self: Ptr (Result 't 'e)) -> ErrorCode
+}
+  /* bapel.core:126-144 */ pub impl ErrorCode {
+  fn to_i32(self: Ptr ErrorCode) -> i32
+  fn ok() -> ErrorCode
+  fn cancelled() -> ErrorCode
+  fn unknown() -> ErrorCode
+  fn invalid_argument() -> ErrorCode
+  fn deadline_exceeded() -> ErrorCode
+  fn not_found() -> ErrorCode
+  fn already_exists() -> ErrorCode
+  fn permission_denied() -> ErrorCode
+  fn resource_exhausted() -> ErrorCode
+  fn failed_precondition() -> ErrorCode
+  fn aborted() -> ErrorCode
+  fn out_of_range() -> ErrorCode
+  fn unimplemented() -> ErrorCode
+  fn internal() -> ErrorCode
+  fn unavailable() -> ErrorCode
+  fn data_loss() -> ErrorCode
+  fn unauthenticated() -> ErrorCode
+}
+  /* bapel.core:231-235 */ pub impl ['s] Formatter for String 's {
+  fn format ['W](self: Ptr (String 's), w: Ptr 'W, spec: String Static) -> ()
+}
+  /* bapel.core:273-281 */ pub impl Formatter for bool {
+  fn format ['W](self: Ptr bool, w: Ptr 'W, spec: String Static) -> ()
+}
+  /* bapel.core:261-265 */ pub impl Formatter for f32 {
+  fn format ['W](self: Ptr f32, w: Ptr 'W, spec: String Static) -> ()
+}
+  /* bapel.core:267-271 */ pub impl Formatter for f64 {
+  fn format ['W](self: Ptr f64, w: Ptr 'W, spec: String Static) -> ()
+}
+  /* bapel.core:243-247 */ pub impl Formatter for i16 {
+  fn format ['W](self: Ptr i16, w: Ptr 'W, spec: String Static) -> ()
+}
+  /* bapel.core:249-253 */ pub impl Formatter for i32 {
+  fn format ['W](self: Ptr i32, w: Ptr 'W, spec: String Static) -> ()
+}
+  /* bapel.core:255-259 */ pub impl Formatter for i64 {
+  fn format ['W](self: Ptr i64, w: Ptr 'W, spec: String Static) -> ()
+}
+  /* bapel.core:237-241 */ pub impl Formatter for i8 {
+  fn format ['W](self: Ptr i8, w: Ptr 'W, spec: String Static) -> ()
+}
+  /* bapel.region:24-31 */ pub impl ['a] GlobalMutPtr 'a {
+  fn unset() -> GlobalMutPtr 'a
+  fn is_set(p: GlobalMutPtr 'a) -> bool
+  fn get(p: GlobalMutPtr 'a) -> 'a
+  fn set(p: GlobalMutPtr 'a, v: 'a) -> ()
+  fn as_ptr(p: GlobalMutPtr 'a) -> GlobalPtr 'a
+  fn as_raw(p: GlobalMutPtr 'a) -> Ptr 'a
+}
+  /* bapel.region:18-22 */ pub impl ['a] GlobalPtr 'a {
+  fn unset() -> GlobalPtr 'a
+  fn is_set(p: GlobalPtr 'a) -> bool
+  fn get(p: GlobalPtr 'a) -> 'a
+}
+  /* bapel.core:72-75 */ pub impl ['a] Optional 'a {
+  fn none() -> Optional 'a
+  fn some(val: 'a) -> Optional 'a
+}
+  /* bapel.core:25-29 */ pub impl ['a] Ptr 'a {
+  fn mk(a: 'a) -> Ptr 'a
+  fn get(p: Ptr 'a) -> 'a
+  fn set(p: Ptr 'a, a: 'a) -> ()
+}
+  /* bapel.core:82-85 */ pub impl ['t, 'e] Result 't 'e {
+  fn is_ok(self: Ptr (Result 't 'e)) -> bool
+  fn is_err(self: Ptr (Result 't 'e)) -> bool
+  fn unwrap_or(self: Ptr (Result 't 'e), default_val: 't) -> 't
+  fn map ['u](self: Ptr (Result 't 'e), func: 't -> 'u) -> Result 'u 'e
+  fn map_err ['f](self: Ptr (Result 't 'e), func: 'e -> 'f) -> Result 't 'f
+  fn and_then ['u](self: Ptr (Result 't 'e), func: 't -> Result 'u 'e) -> Result 'u 'e
+  fn ok(val: 't) -> Result 't 'e
+  fn err(val: 'e) -> Result 't 'e
+}
+  /* bapel.core:61-65 */ pub impl Stderr {
+  fn mk() -> Stderr
+  fn write_raw ['s](out: Ptr Stderr, s: String 's) -> ()
+  fn write_char_raw(out: Ptr Stderr, c: i8) -> ()
+}
+  /* bapel.core:54-58 */ pub impl Stdout {
+  fn mk() -> Stdout
+  fn write_raw ['s](out: Ptr Stdout, s: String 's) -> ()
+  fn write_char_raw(out: Ptr Stdout, c: i8) -> ()
+}
+  /* bapel.core:31-41 */ pub impl ['r] String 'r {
+  fn from_view ['s](r: RegionHandle 'r, s: String 's) -> String 'r
+  fn size(s: String 'r) -> i64
+  fn empty(s: String 'r) -> bool
+  fn at(s: String 'r, i: i64) -> i8
+  fn substr(s: String 'r, pos: i64, len: i64) -> String 'r
+  fn find ['s](s: String 'r, needle: String 's, pos: i64) -> i64
+  fn starts_with ['s](s: String 'r, pfx: String 's) -> bool
+  fn ends_with ['s](s: String 'r, suffix: String 's) -> bool
+  fn eq ['s](a: String 'r, b: String 's) -> bool
+}
+  /* bapel.core:44-51 */ pub impl ['r] StringBuilder 'r {
+  fn mk(r: RegionHandle 'r) -> StringBuilder 'r
+  fn append ['s](sb: Ptr (StringBuilder 'r), s: String 's) -> bool
+  fn append_char(sb: Ptr (StringBuilder 'r), c: i8) -> bool
+  fn append_i64(sb: Ptr (StringBuilder 'r), n: i64) -> bool
+  fn size(sb: Ptr (StringBuilder 'r)) -> i64
+  fn freeze(sb: Ptr (StringBuilder 'r)) -> String 'r
+}
+  /* bapel.core:222-229 */ pub impl Writer for Stderr {
+  fn write_str ['s](self: Ptr Stderr, s: String 's) -> ()
+  fn write_char(self: Ptr Stderr, c: i8) -> ()
+}
+  /* bapel.core:213-220 */ pub impl Writer for Stdout {
+  fn write_str ['s](self: Ptr Stdout, s: String 's) -> ()
+  fn write_char(self: Ptr Stdout, c: i8) -> ()
+}
+  /* bapel.core:204-211 */ pub impl ['r] Writer for StringBuilder 'r {
+  fn write_str ['s](self: Ptr (StringBuilder 'r), s: String 's) -> ()
+  fn write_char(self: Ptr (StringBuilder 'r), c: i8) -> ()
+}
+}
+
+decls {
+  /* tests/testdata/in/formatting.bpl:8-11 */ pub type Point = struct{x: i64, y: i64}
+  /* tests/testdata/in/formatting.bpl:27-55 */ pub test_formatting: () -> i64
+}
+
+traitImpls {
+  /* tests/testdata/in/formatting.bpl:13-25 */impl Formatter for Point {
+  fn format['W ∗](self: Ptr Point, w: Ptr 'W, spec: String Static) -> () {
+  ifelse (== (spec, "pos"), {
+    w.write_str "Point("
+    ()
+  }, {
+    w.write_str "("
+    ()
+  })
+  self.x.format (w, "")
+  w.write_str ", "
+  self.y.format (w, "")
+  w.write_str ")"
+  ()
+}
+}
+}
+
+functions {
+  /* tests/testdata/in/formatting.bpl:27-55 */pub fn test_formatting() -> i64 {
+  region r : Global {
+    let sb = StringBuilder::mk r
+    let s: String Static = "hello"
+    s.format (Ptr::mk sb, "")
+    sb.write_char ' '
+    let n: i64 = 255
+    n.format (Ptr::mk sb, "")
+    sb.write_str " 0x"
+    n.format (Ptr::mk sb, "x")
+    sb.write_str " 0X"
+    n.format (Ptr::mk sb, "X")
+    sb.write_str " "
+    let b: bool = true
+    b.format (Ptr::mk sb, "unknown_spec")
+    sb.write_str " "
+    let p: Point = struct{x = 3, y = 4}
+    p.format (Ptr::mk sb, "")
+    sb.write_str " "
+    p.format (Ptr::mk sb, "pos")
+    let out = Stdout::mk ()
+    p.format (Ptr::mk out, "pos")
+    out.write_char '\n'
+    let frozen = sb.freeze ()
+    frozen.size ()
+  }
+}
+}

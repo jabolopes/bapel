@@ -5,12 +5,8 @@ imports {
   /* tests/testdata/in/coherence_violation.bpl:5 */bapel.core
 }
 
-in "tests/testdata/in/coherence_violation.bpl" in lines 8-10 trait MyTrait {
-  in "tests/testdata/in/coherence_violation.bpl" in line 9 fn foo(x: Ptr Self) -> ()
-}
-
-in "tests/testdata/in/coherence_violation.bpl" in lines 12-16 impl MyTrait for String {
-  in "tests/testdata/in/coherence_violation.bpl" in lines 13-15 fn foo(x: Ptr Self) -> () {
-  ()
+in "tests/testdata/in/coherence_violation.bpl" in lines 8-12 impl ['r] Error for String 'r {
+  in "tests/testdata/in/coherence_violation.bpl" in lines 9-11 fn error_code(self: Ptr Self) -> ErrorCode {
+  ErrorCode::ok ()
 }
 }

@@ -1,0 +1,54 @@
+module /* tests/testdata/in/formatting.bpl:1 */formatting
+
+in "tests/testdata/in/formatting.bpl" in lines 3-6
+imports {
+  /* tests/testdata/in/formatting.bpl:4 */bapel.core
+  /* tests/testdata/in/formatting.bpl:5 */bapel.region
+}
+
+/* tests/testdata/in/formatting.bpl:8-11 */ pub type Point = struct{x: i64, y: i64}
+
+in "tests/testdata/in/formatting.bpl" in lines 13-25 impl Formatter for Point {
+  in "tests/testdata/in/formatting.bpl" in lines 14-24 fn format ['W: Writer](self: Ptr Self, w: Ptr 'W, spec: String Static) -> () {
+  ifelse (== (spec, "pos"), {
+  w.write_str "Point("
+  ()
+}, {
+  w.write_str "("
+  ()
+})
+  self.x.format (w, "")
+  w.write_str ", "
+  self.y.format (w, "")
+  w.write_str ")"
+  ()
+}
+}
+
+in "tests/testdata/in/formatting.bpl" in lines 27-55 pub fn test_formatting() -> i64 {
+  region r : Global {
+  let sb = StringBuilder::mk r
+  let s: String Static = "hello"
+  s.format (Ptr::mk sb, "")
+  sb.write_char ' '
+  let n: i64 = 255
+  n.format (Ptr::mk sb, "")
+  sb.write_str " 0x"
+  n.format (Ptr::mk sb, "x")
+  sb.write_str " 0X"
+  n.format (Ptr::mk sb, "X")
+  sb.write_str " "
+  let b: bool = true
+  b.format (Ptr::mk sb, "unknown_spec")
+  sb.write_str " "
+  let p: Point = struct{x = 3, y = 4}
+  p.format (Ptr::mk sb, "")
+  sb.write_str " "
+  p.format (Ptr::mk sb, "pos")
+  let out = Stdout::mk ()
+  p.format (Ptr::mk out, "pos")
+  out.write_char '\n'
+  let frozen = sb.freeze ()
+  frozen.size ()
+}
+}

@@ -5,12 +5,8 @@ imports {
   bapel.core
 }
 
-trait MyTrait {
-  fn foo(x: &Self) -> ()
-}
-
-impl MyTrait for String {
-  fn foo(x: &Self) -> () {
-    ()
+impl ['r: Region] Error for (String 'r) {
+  fn error_code(self: &Self) -> ErrorCode {
+    ErrorCode::ok ()
   }
 }
