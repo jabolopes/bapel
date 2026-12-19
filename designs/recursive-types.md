@@ -99,15 +99,15 @@ $$\frac{\Delta, X :: \ast \vdash T :: \ast}{\Delta \vdash (\mu X :: \ast.\, T) :
 
 `KindInferencer` opens `MuType` with `add_fresh_type`, verifies `body :: *`, and returns `*`. Because `X` is a bound `VarType`, kind inference never loops.
 
-### 4.3 Equirecursive Unfolding (`ts/reduce_type.h`)
+### 4.3 Equirecursive Unfolding (`bapel/compiler/ts/reduce_type.bpl`)
 
 Under equirecursive semantics, a $\mu$-type is equivalent to its one-step unfolding:
 
 $$\mu X.\, T \;\equiv\; [X \mapsto \mu X.\, T]\, T$$
 
-* `reduce_type` (weak-head normal form) expands non-recursive `AliasDecl`s and performs $\beta$-reduction, and **stops at `MuType`**.
-* `unfold_mu_type(mu X. T)` performs one step of unfolding (`substitute_type(T, VarType(X), mu X. T)`), followed by head reduction.
-* Elimination sites in [`ts/inferencer.h`](../ts/inferencer.h) and [`ts/typecheck.h`](../ts/typecheck.h) (`match`, field projection, `set`, struct construction, variant injection) call `unfold_mu_type` on demand.
+* `reduce_whnf` (weak-head normal form) expands non-recursive `AliasDecl`s and performs $\beta$-reduction, and **stops at `MuType`**.
+* `resolve_head_unfolded` / `peel_to_head` performs one step of unfolding (`substitute_var`) on demand while preserving nominal alias names.
+* Elimination sites in `bapel/compiler/ts/inferencer.bpl` and `bapel/compiler/ts/typecheck.bpl` (`match`, field projection, `set`, struct construction, variant injection) use `lookup_field_type`, `lookup_variant_tag_type`, and `resolve_head_unfolded`.
 
 ### 4.4 Coinductive Subtyping & Unification (`ts/subtype.h`, `ts/unify.h`)
 
