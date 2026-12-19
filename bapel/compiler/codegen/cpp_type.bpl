@@ -108,8 +108,8 @@ fn match_type ['m: Region](
   }
 }
 
-scope ['m: Region, 'o: Region] {
-fn write_decl_name(p: &CppPrinter 'm 'o, d: &IrDecl 'm) -> () {
+impl ['m: Region, 'o: Region] CppPrinter 'm 'o {
+fn write_decl_name(p: &Self, d: &IrDecl 'm) -> () {
   let did = IrDecl::id (d, p.mod_reg);
   if is_anonymous_type_id did {
     p.write "::";
@@ -126,7 +126,7 @@ fn write_decl_name(p: &CppPrinter 'm 'o, d: &IrDecl 'm) -> () {
 }
 
 fn try_print_generic_struct_in_list(
-  p: &CppPrinter 'm 'o,
+  p: &Self,
   list: &Vec 'm (IrDecl 'm),
   typ: &IrType 'm
 ) -> bool {
@@ -153,7 +153,7 @@ fn try_print_generic_struct_in_list(
                 let subs = Map::mk p.mod_reg;
                 if match_type (&body, typ, &var_set, &subs) && subs.size () == vn {
                   let did = IrDecl::id (&d, p.mod_reg);
-                  write_decl_name (p, &d);
+                  p.write_decl_name &d;
                   let raw_args = Vec::mk p.mod_reg;
                   let j = 0;
                   for j < vn {
@@ -167,7 +167,7 @@ fn try_print_generic_struct_in_list(
                     }
                     j <- j + 1;
                   }
-                  let filtered = filter_non_region_type_app_args (p, did, &raw_args);
+                  let filtered = p.filter_non_region_type_app_args (did, &raw_args);
                   let fn_n = filtered.size ();
                   if fn_n > 0 {
                     p.write "<";
@@ -175,7 +175,7 @@ fn try_print_generic_struct_in_list(
                     for k < fn_n {
                       if k > 0 { p.write ", "; }
                       let st = filtered.get k;
-                      print_type (p, &st);
+                      p.print_type &st;
                       k <- k + 1;
                     }
                     p.write ">";
@@ -198,7 +198,7 @@ fn try_print_generic_struct_in_list(
 }
 
 fn filter_non_region_type_app_args ['s: Region](
-  p: &CppPrinter 'm 'o,
+  p: &Self,
   fun_bn: String 's,
   args: &Vec 'm (IrType 'm)
 ) -> Vec 'm (IrType 'm) {
@@ -260,7 +260,7 @@ fn filter_non_region_type_app_args ['s: Region](
   out
 }
 
-fn print_type(p: &CppPrinter 'm 'o, typ: &IrType 'm) -> () {
+fn print_type(p: &Self, typ: &IrType 'm) -> () {
   if p.auto_type {
     p.write "auto";
     return ();
@@ -286,13 +286,13 @@ fn print_type(p: &CppPrinter 'm 'o, typ: &IrType 'm) -> () {
         if fun_bn == "RegionPtr" {
           p.write "const ";
         }
-        print_type (p, &elem);
+        p.print_type &elem;
         p.write "*";
         p.position <- old_pos;
         return ();
       }
-      print_type (p, &fun);
-      let filtered = filter_non_region_type_app_args (p, fun_bn, &args);
+      p.print_type &fun;
+      let filtered = p.filter_non_region_type_app_args (fun_bn, &args);
       let n = filtered.size ();
       if n > 0 {
         let old_pos = p.position;
@@ -302,7 +302,7 @@ fn print_type(p: &CppPrinter 'm 'o, typ: &IrType 'm) -> () {
         for i < n {
           if i > 0 { p.write ", "; }
           let a = filtered.get i;
-          print_type (p, &a);
+          p.print_type &a;
           i <- i + 1;
         }
         p.write ">";
@@ -311,7 +311,7 @@ fn print_type(p: &CppPrinter 'm 'o, typ: &IrType 'm) -> () {
     },
     array_t arr => {
       p.write "std::array<";
-      print_type (p, arr.elem.as_raw ());
+      p.print_type (arr.elem.as_raw ());
       p.write ", ";
       p.out.append_i64 arr.size;
       p.write ">";
@@ -347,16 +347,16 @@ fn print_type(p: &CppPrinter 'm 'o, typ: &IrType 'm) -> () {
         }
         p.write "> ";
       }
-      print_type (p, &cur);
+      p.print_type &cur;
     },
     fun_t fn_t => {
       p.write "std::function<";
       let old_pos = p.position;
       p.position <- variant { Position bind_position = () };
-      print_type (p, fn_t.ret.as_raw ());
+      p.print_type (fn_t.ret.as_raw ());
       p.position <- old_pos;
       p.write "(";
-      print_type (p, fn_t.arg.as_raw ());
+      p.print_type (fn_t.arg.as_raw ());
       p.write ")>";
     },
     name_t n => {
@@ -402,16 +402,16 @@ fn print_type(p: &CppPrinter 'm 'o, typ: &IrType 'm) -> () {
     struct_t fields => {
       match p.find_decl_for_type typ {
         some d => {
-          write_decl_name (p, &d);
+          p.write_decl_name &d;
           return ();
         },
         none _ => ()
       }
       let m = p.mod;
       let decls = m.decls;
-      if try_print_generic_struct_in_list (p, &decls, typ) { return (); }
+      if p.try_print_generic_struct_in_list (&decls, typ) { return (); }
       let import_decls = m.import_decls;
-      if try_print_generic_struct_in_list (p, &import_decls, typ) { return (); }
+      if p.try_print_generic_struct_in_list (&import_decls, typ) { return (); }
 
       p.write "struct {";
       let fn_len = fields.size ();
@@ -419,7 +419,7 @@ fn print_type(p: &CppPrinter 'm 'o, typ: &IrType 'm) -> () {
       for fi < fn_len {
         if fi > 0 { p.write " "; }
         let f = fields.get fi;
-        print_type (p, f.typ.as_raw ());
+        p.print_type (f.typ.as_raw ());
         p.write " ";
         p.write f.id;
         p.write ";";
@@ -435,7 +435,7 @@ fn print_type(p: &CppPrinter 'm 'o, typ: &IrType 'm) -> () {
           for i < en {
             if i > 0 { p.write ", "; }
             let e = elems.get i;
-            print_type (p, &e);
+            p.print_type &e;
             i <- i + 1;
           }
         },
@@ -444,14 +444,14 @@ fn print_type(p: &CppPrinter 'm 'o, typ: &IrType 'm) -> () {
             p.write "std::monostate";
           } else if en == 1 {
             let e0 = elems.get 0;
-            print_type (p, &e0);
+            p.print_type &e0;
           } else {
             p.write "std::tuple<";
             let i = 0;
             for i < en {
               if i > 0 { p.write ", "; }
               let e = elems.get i;
-              print_type (p, &e);
+              p.print_type &e;
               i <- i + 1;
             }
             p.write ">";
@@ -463,7 +463,7 @@ fn print_type(p: &CppPrinter 'm 'o, typ: &IrType 'm) -> () {
       if !(p.in_variant_base) {
         match p.find_decl_for_type typ {
           some d => {
-            write_decl_name (p, &d);
+            p.write_decl_name &d;
             return ();
           },
           none _ => ()
@@ -479,7 +479,7 @@ fn print_type(p: &CppPrinter 'm 'o, typ: &IrType 'm) -> () {
         let tag = tags.get ti;
         let old_pos = p.position;
         p.position <- variant { Position bind_position = () };
-        print_type (p, tag.typ.as_raw ());
+        p.print_type (tag.typ.as_raw ());
         p.position <- old_pos;
         p.write "/* ";
         let cid = p.to_id tag.id;
@@ -493,12 +493,12 @@ fn print_type(p: &CppPrinter 'm 'o, typ: &IrType 'm) -> () {
     mu_t m => {
       match p.find_decl_for_type typ {
         some d => {
-          write_decl_name (p, &d);
+          p.write_decl_name &d;
           return ();
         },
         none _ => ()
       }
-      print_type (p, m.body.as_raw ());
+      p.print_type (m.body.as_raw ());
     },
     var_t v => {
       let self_names = p.mu_self_names;
@@ -512,7 +512,7 @@ fn print_type(p: &CppPrinter 'm 'o, typ: &IrType 'm) -> () {
   ()
 }
 
-fn sfinae_constraint(p: &CppPrinter 'm 'o, vk_var: String 'm, bound: &IrType 'm) -> String 'm {
+fn sfinae_constraint(p: &Self, vk_var: String 'm, bound: &IrType 'm) -> String 'm {
   let trait_name = bound.base_name ();
   let args = bound.app_args p.mod_reg;
   let tmod = match p.find_trait_decl trait_name {
@@ -532,7 +532,7 @@ fn sfinae_constraint(p: &CppPrinter 'm 'o, vk_var: String 'm, bound: &IrType 'm)
     out.append ", ";
     let temp = CppPrinter::mk (p.mod_reg, p.out_reg, p.mode, p.mod);
     let a = args.get ai;
-    print_type (&temp, &a);
+    temp.print_type &a;
     let sb = temp.out;
     let ts = sb.freeze ();
     out.append ts;
@@ -543,7 +543,7 @@ fn sfinae_constraint(p: &CppPrinter 'm 'o, vk_var: String 'm, bound: &IrType 'm)
 }
 
 fn print_template_params(
-  p: &CppPrinter 'm 'o,
+  p: &Self,
   tvars: &Vec 'm (TypeParam 'm (IrType 'm)),
   is_definition: bool
 ) -> () {
@@ -579,7 +579,7 @@ fn print_template_params(
     let bi = 0;
     for bi < bn {
       let b = bounds.get bi;
-      constraints.push (sfinae_constraint (p, tp.var, &b));
+      constraints.push (p.sfinae_constraint (tp.var, &b));
       bi <- bi + 1;
     }
     j <- j + 1;
