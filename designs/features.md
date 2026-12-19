@@ -334,3 +334,25 @@ Either default numeric-literal existentials to `i64`/`f64` when method lookup en
 
 ### Planned Fix
 Allow `tuple_t` (including unit `()`) as trait `impl` targets in `typecheck_module.bpl`, `querier.bpl`, and `cpp_decl.bpl` (mapping `()` to `std::monostate` and `(A, B)` to `std::tuple<A, B>`).
+
+---
+
+## 38. Compiler Performance & Throughput
+
+**Status:** Proposed
+
+### Current Baseline (`make bench`, ~18k LOC `bin.main`)
+- **Timing:** ~3.1s wall / ~2.8s user (~6,000 LOC/s user)
+- **Memory:** ~418 MB Peak RSS (`mod_reg` 289 MB peak / 958 MB total; `tc_reg` 34 MB peak / 123 MB total)
+- **Phase breakdown:** `parse ~2.1s (62%)` | `infer ~550ms (17%)` | `typecheck ~240ms (8%)` | `normalize ~110ms (3%)` | `codegen ~110ms (3%)` | `MemMgmt ~58ms (1.7%)`
+
+### Already Completed
+- `Context` 2-level module maps (`mod_aliases`/`mod_consts`/`mod_terms`) and `trait_impls` pre-filtering by `base_name`.
+- Copy-on-write `IrType::substitute_var` and `RenameContext` + `Subtype` struct in `subtype.bpl` (-35 MB Peak RSS, -100 MB `mod_reg` total).
+
+### Remaining Bottlenecks (from phase timers & `gprof`)
+1. **Parser (`~2.1s`, 62% of wall time):** ANTLR4 C++ runtime dominates compile time. Replacing it with a hand-written lexer + recursive-descent/Pratt parser (in Bapel or C++) is the single largest lever for throughput.
+2. **Inferencer / `UnificationState::solve_type` (`~550ms`, ~7.2% TS self time):** Eagerly walks and rebuilds `IrType` trees on every solve and triggers hash-table rehashing. Switch to union-find / on-demand dereferencing of `exist_var_t` with a single zonking pass at the end of inference.
+3. **Repeated `is_wellformed_type_res` & `Map` lookups (~9% TS self time):** `subtype` re-checks well-formedness of both types on every call, and `lookup_const`/`lookup_alias` perform repeated hash lookups. Cache or skip redundant well-formedness checks on already-validated types.
+4. **Lazy `mu` unfolding in `subtype`:** Extend `RenameContext` to also hold lazy `mu`-unfold bindings (`var -> &IrType`) so asymmetric `mu` unfolding (`mu 'a. T <: U`) avoids allocating via `unfold_mu`.
+
