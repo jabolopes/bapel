@@ -118,9 +118,12 @@ pub type Context ['m: Region, 'r: Region] = struct {
   reg: RegionHandle 'r,
   head: 'r.Ptr (ContextNode 'm 'r),
   aliases: Map 'r (String 'm) (AliasBindData 'm),
+  mod_aliases: Map 'r (String 'm) (Map 'r (String 'm) (AliasBindData 'm)),
   consts: Map 'r (String 'm) (ConstBindData 'm),
+  mod_consts: Map 'r (String 'm) (Map 'r (String 'm) (ConstBindData 'm)),
   traits: Map 'r (String 'm) (TraitBindData 'm),
   global_terms: Map 'r (String 'm) (IrType 'm),
+  mod_terms: Map 'r (String 'm) (Map 'r (String 'm) (IrType 'm)),
   trait_impls: Vec 'r (TraitImplBindData 'm),
   mu_aliases: Vec 'r (AliasBindData 'm),
   size_val: i64,
@@ -134,9 +137,12 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
       reg = reg,
       head = RegionPtr::unset ['r, ContextNode 'm 'r] (),
       aliases = Map::mk reg,
+      mod_aliases = Map::mk reg,
       consts = Map::mk reg,
+      mod_consts = Map::mk reg,
       traits = Map::mk reg,
       global_terms = Map::mk reg,
+      mod_terms = Map::mk reg,
       trait_impls = Vec::mk reg,
       mu_aliases = Vec::mk reg,
       size_val = 0,
@@ -303,8 +309,18 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
   }
 
   fn lookup_alias_sym(self: &Self, sym: &IrSymbol 'm) -> Optional (AliasBindData 'm) {
-    let k = qualified_key (self.mod_reg, sym.module_id, sym.name);
-    self.lookup_alias (&k)
+    if !(sym.module_id.empty ()) {
+      let mm = self.mod_aliases;
+      match mm.get &(sym.module_id) {
+        some sub => match sub.get &(sym.name) {
+          some v => return Optional::some v,
+          none _ => ()
+        },
+        none _ => ()
+      }
+      return Optional::none ();
+    }
+    self.lookup_alias &(sym.name)
   }
 
   fn contains_alias_sym(self: &Self, sym: &IrSymbol 'm) -> bool {
@@ -346,8 +362,18 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
   }
 
   fn lookup_const_sym(self: &Self, sym: &IrSymbol 'm) -> Optional (ConstBindData 'm) {
-    let k = qualified_key (self.mod_reg, sym.module_id, sym.name);
-    self.lookup_const (&k)
+    if !(sym.module_id.empty ()) {
+      let mm = self.mod_consts;
+      match mm.get &(sym.module_id) {
+        some sub => match sub.get &(sym.name) {
+          some v => return Optional::some v,
+          none _ => ()
+        },
+        none _ => ()
+      }
+      return Optional::none ();
+    }
+    self.lookup_const &(sym.name)
   }
 
   fn contains_const_sym(self: &Self, sym: &IrSymbol 'm) -> bool {
@@ -449,14 +475,18 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
 
   fn lookup_term_sym(self: &Self, sym: &IrSymbol 'm) -> Optional (IrType 'm) {
     if sym.module_id.empty () || sym.module_id == "__unresolved" {
-      return self.lookup_term (&(sym.name));
+      return self.lookup_term &(sym.name);
+    }
+    let mm = self.mod_terms;
+    match mm.get &(sym.module_id) {
+      some sub => match sub.get &(sym.name) {
+        some v => return Optional::some v,
+        none _ => ()
+      },
+      none _ => ()
     }
     let m = self.global_terms;
-    let k = qualified_key (self.mod_reg, sym.module_id, sym.name);
-    match m.get (&k) {
-      some v => Optional::some v,
-      none _ => m.get (&(sym.name))
-    }
+    m.get &(sym.name)
   }
 
   fn lookup_scope_level(self: &Self) -> i64 {
@@ -774,23 +804,48 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
       term_decl td => {
         let c = self.add_bind_unchecked (Binding::new_term_decl (td.id, td.typ));
         if !(d.module_id.empty ()) {
-          c <- c.add_bind_unchecked (Binding::new_term_decl (qualified_key (self.mod_reg, d.module_id, td.id), td.typ));
+          let mm = c.mod_terms;
+          let sub = match mm.get &(d.module_id) {
+            some existing => existing,
+            none _ => {
+              let fresh = Map::mk self.reg;
+              mm.insert (d.module_id, fresh);
+              fresh
+            }
+          };
+          sub.insert (td.id, td.typ);
         }
         (Optional::none (), c)
       },
       alias_decl ad => {
         let c = self.add_bind_unchecked (Binding::new_alias (ad.id, ad.typ));
         if !(d.module_id.empty ()) {
-          let m = c.aliases;
-          m.insert (qualified_key (self.mod_reg, d.module_id, ad.id), struct { name = ad.id, typ = ad.typ });
-          ()
+          let mm = c.mod_aliases;
+          let sub = match mm.get &(d.module_id) {
+            some existing => existing,
+            none _ => {
+              let fresh = Map::mk self.reg;
+              mm.insert (d.module_id, fresh);
+              fresh
+            }
+          };
+          sub.insert (ad.id, struct { name = ad.id, typ = ad.typ });
         }
         (Optional::none (), c)
       },
       name_decl nd => {
         let c = self.add_bind_unchecked (Binding::new_const (nd.id, nd.kind));
         if !(d.module_id.empty ()) {
-          c <- c.add_bind_unchecked (Binding::new_const (qualified_key (self.mod_reg, d.module_id, nd.id), nd.kind));
+          let mm = c.mod_consts;
+          let sub = match mm.get &(d.module_id) {
+            some existing => existing,
+            none _ => {
+              let fresh = Map::mk self.reg;
+              mm.insert (d.module_id, fresh);
+              fresh
+            }
+          };
+          sub.insert (nd.id, struct { name = nd.id, kind = nd.kind });
         }
         (Optional::none (), c)
       },
