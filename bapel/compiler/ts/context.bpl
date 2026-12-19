@@ -798,6 +798,12 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
           }
           let arg_t = if an == 1 { args.get 0 } else { IrType::new_tuple args };
           let mt = IrType::new_fun (self.mod_reg, arg_t, m.ret_type);
+          let mpn = m.type_params.size ();
+          let mpi = mpn - 1;
+          for mpi >= 0 {
+            mt <- IrType::new_forall (self.mod_reg, m.type_params.get mpi, mt);
+            mpi <- mpi - 1;
+          }
           let tpn = td.type_params.size ();
           let tpi = tpn - 1;
           for tpi >= 0 {

@@ -20,6 +20,7 @@ pub fn filter_exported_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 
         match d.data {
           name_decl nd => { exported_types.insert (String::from_view (tmp, nd.id)); () },
           alias_decl ad => { exported_types.insert (String::from_view (tmp, ad.id)); () },
+          trait_decl tr => { exported_types.insert (String::from_view (tmp, tr.id)); () },
           _ => ()
         }
       }
@@ -29,7 +30,10 @@ pub fn filter_exported_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 
       let keep = match d.data {
         impl_decl im => {
           let head_name = String::from_view (tmp, im.type_name.base_name ());
-          !(head_name.empty ()) && exported_types.contains (&head_name)
+          let trait_name = String::from_view (tmp, im.trait_type.base_name ());
+          let has_type = !(head_name.empty ()) && exported_types.contains (&head_name);
+          let has_trait = !(trait_name.empty ()) && exported_types.contains (&trait_name);
+          has_type || has_trait
         },
         _ => d.export_flag
       };

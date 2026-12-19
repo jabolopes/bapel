@@ -192,10 +192,14 @@ fn is_wellformed_decl_res(ctx: &Context 'm 'r, d: &IrDecl 'm) -> Result () (Stri
         trait_ctx <- trait_ctx.add_bind_unchecked (Binding::new_type_param (tp.var, tp.kind, tp.bounds));
       }
       for m in td.methods {
-        for a in m.args {
-          is_wellformed_type_res (&trait_ctx, &(a.typ))?;
+        let method_ctx = trait_ctx.enter_scope ();
+        for tp in m.type_params {
+          method_ctx <- method_ctx.add_bind_unchecked (Binding::new_type_param (tp.var, tp.kind, tp.bounds));
         }
-        is_wellformed_type_res (&trait_ctx, &(m.ret_type))?;
+        for a in m.args {
+          is_wellformed_type_res (&method_ctx, &(a.typ))?;
+        }
+        is_wellformed_type_res (&method_ctx, &(m.ret_type))?;
       }
       Result::ok ()
     },

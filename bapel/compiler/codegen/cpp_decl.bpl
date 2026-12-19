@@ -481,6 +481,13 @@ fn impl_is_exported ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, ti: &IrTraitI
       none _ => ()
     }
   }
+  let trait_name = ti.trait_type.base_name ();
+  if trait_name != "" {
+    match p.find_trait_decl trait_name {
+      some d => return d.export_flag,
+      none _ => ()
+    }
+  }
   false
 }
 
@@ -674,7 +681,7 @@ fn print_impl_method_defs(p: &Self, ti: &IrTraitImpl 'm, want_generic: bool) -> 
         p.print_typename_template_header &tvars;
       }
       if m_is_generic {
-        p.print_template_params (&mtps, false);
+        p.print_template_params (&mtps, true);
       }
       if want_generic {
         p.write "inline ";

@@ -9,6 +9,7 @@ imports {
 
 pub type AstSignature ['m: Region] = struct {
   id: String 'm,
+  type_params: Vec 'm (TypeParam 'm (IrType 'm)),
   args: Vec 'm (FunctionArg 'm),
   ret_type: IrType 'm,
   pos: Pos 'm
@@ -231,6 +232,18 @@ impl ['m: Region] AstSourceFile 'm {
               }
               sb.append "fn ";
               sb.append m.id;
+              let mtn = m.type_params.size ();
+              if mtn > 0 {
+                sb.append " [";
+                for mti in Range::mk (0, mtn) {
+                  if mti > 0 { sb.append ", "; () }
+                  let tp = m.type_params.get mti;
+                  sb.append "'";
+                  sb.append tp.var;
+                }
+                sb.append "]";
+                ()
+              }
               sb.append "(";
               let an = m.args.size ();
               for ai in Range::mk (0, an) {

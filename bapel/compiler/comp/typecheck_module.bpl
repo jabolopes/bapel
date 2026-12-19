@@ -173,7 +173,13 @@ fn check_trait_impl_in_ctx(
     return Result::err (err.freeze ());
   }
   let base_type = String::from_view (ctx.mod_reg, bv);
-  if !(local_types.contains (&base_type)) && bv != "Ptr" {
+  let trait_bv = ti.trait_type.base_name ();
+  let trait_base = String::from_view (ctx.mod_reg, trait_bv);
+  let is_local_trait = match ti.case_val {
+    trait_impl _ => local_types.contains (&trait_base),
+    inherent_impl _ => false
+  };
+  if !(local_types.contains (&base_type)) && !is_local_trait && bv != "Ptr" {
     let err = StringBuilder::mk ctx.reg;
     let ps = ti.pos.to_string ctx.reg;
     err.append ps;
@@ -268,6 +274,12 @@ fn check_trait_impl_in_ctx(
     }
     let exp_arg_t = if ean == 1 { exp_args.get 0 } else { IrType::new_tuple exp_args };
     let exp_type = IrType::new_fun (ctx.mod_reg, exp_arg_t, exp_ret);
+    let empn = tm.type_params.size ();
+    let empi = empn - 1;
+    for empi >= 0 {
+      exp_type <- IrType::new_forall (ctx.mod_reg, tm.type_params.get empi, exp_type);
+      empi <- empi - 1;
+    }
 
     let act_args = Vec::mk ctx.mod_reg;
     let aan = impl_m.args.size ();
@@ -276,6 +288,12 @@ fn check_trait_impl_in_ctx(
     }
     let act_arg_t = if aan == 1 { act_args.get 0 } else { IrType::new_tuple act_args };
     let act_type = IrType::new_fun (ctx.mod_reg, act_arg_t, impl_m.ret_type);
+    let ampn = impl_m.type_params.size ();
+    let ampi = ampn - 1;
+    for ampi >= 0 {
+      act_type <- IrType::new_forall (ctx.mod_reg, impl_m.type_params.get ampi, act_type);
+      ampi <- ampi - 1;
+    }
 
     let sub1 = subtype (&method_ctx, &exp_type, &act_type);
     let sub2 = subtype (&method_ctx, &act_type, &exp_type);
@@ -343,6 +361,7 @@ pub fn typecheck_module ['m: Region](
     match d.data {
       name_decl nd_ => { local_types.insert nd_.id; () },
       alias_decl ad => { local_types.insert ad.id; () },
+      trait_decl tr => { local_types.insert tr.id; () },
       term_decl td => {
         let opt_s = symbols.get (&(td.id));
         let already_decl = match opt_s {

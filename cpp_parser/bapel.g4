@@ -49,7 +49,7 @@ externMethod: FN id typeAbstraction? functionArgs ARROW type_;
 scopeBlock: SCOPE typeAbstraction functionArgs? LBRACE source* RBRACE;
 
 traitDecl: TRAIT id typeAbstraction? LBRACE traitMethod* RBRACE;
-traitMethod: FN id functionArgs ARROW type_;
+traitMethod: FN id typeAbstraction? functionArgs ARROW type_;
 
 implBlock: IMPL typeAbstraction? type_ FOR type_ LBRACE functionNoExport* RBRACE # traitImpl
          | IMPL typeAbstraction? type_ LBRACE functionNoExport* RBRACE            # inherentImpl

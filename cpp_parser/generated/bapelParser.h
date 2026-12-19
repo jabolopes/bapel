@@ -550,6 +550,7 @@ public:
     FunctionArgsContext *functionArgs();
     antlr4::tree::TerminalNode *ARROW();
     Type_Context *type_();
+    TypeAbstractionContext *typeAbstraction();
 
 
     virtual antlrcpp::Any accept(antlr4::tree::ParseTreeVisitor *visitor) override;

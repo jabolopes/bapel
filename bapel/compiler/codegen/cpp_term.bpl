@@ -238,13 +238,43 @@ fn print_app_term_term ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, term: &IrT
         let method_name = vv.substr (sep_pos + 2, vv.size () - (sep_pos + 2));
         match p.find_trait_decl trait_name {
           some td_ => {
+            let trait_arity = 1;
+            match td_.data {
+              trait_decl tr => {
+                for tp in tr.type_params {
+                  match tp.kind {
+                    region_kind _ => (),
+                    _ => { trait_arity <- trait_arity + 1; }
+                  }
+                }
+              },
+              _ => ()
+            }
+            let tn = types.size ();
+            let trait_args = Vec::mk p.mod_reg;
+            let method_args = Vec::mk p.mod_reg;
+            for ti in Range::mk (0, tn) {
+              if ti < trait_arity {
+                trait_args.push (types.get ti);
+              } else {
+                method_args.push (types.get ti);
+              }
+            }
             p.write "::";
             let tc = trait_cpp_name (p.mod_reg, td_.module_id, trait_name);
             p.write tc;
             p.write "<";
-            print_types_bind (p, &types);
+            print_types_bind (p, &trait_args);
             p.write ">::";
-            p.write method_name;
+            if method_args.size () > 0 {
+              p.write "template ";
+              p.write method_name;
+              p.write "<";
+              print_types_bind (p, &method_args);
+              p.write ">";
+            } else {
+              p.write method_name;
+            }
             p.write "(";
             print_arg_terms_for_callee (p, &id, &arg);
             p.write ")";

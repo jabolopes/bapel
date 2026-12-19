@@ -211,7 +211,7 @@ pub fn ast_desugar_source_file ['m: Region](reg: RegionHandle 'm, sf: &AstSource
         for m in tr.methods {
           let sig: IrSignature 'm = struct {
             id = m.id,
-            type_params = Vec::empty ['m, TypeParam 'm (IrType 'm)] (),
+            type_params = m.type_params,
             args = m.args,
             ret_type = m.ret_type
           };

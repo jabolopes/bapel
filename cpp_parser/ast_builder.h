@@ -1241,10 +1241,15 @@ public:
 
   antlrcpp::Any visitTraitMethod(bapelParser::TraitMethodContext *ctx) override {
     ID id = ctx->id()->accept(this).as<ID>();
+    std::vector<TypeParam<IrType>> tvars;
+    if (ctx->typeAbstraction()) {
+      tvars = ctx->typeAbstraction()->accept(this).as<std::vector<TypeParam<IrType>>>();
+    }
     std::vector<FunctionArg> fun_args = ctx->functionArgs()->accept(this).as<std::vector<FunctionArg>>();
     IrType ret_type = ctx->type_()->accept(this).as<IrType>();
     return AstSignature{
         .id = reg_->copy_string(id.value),
+        .type_params = to_bpl_vec(reg_, tvars),
         .args = to_bpl_vec(reg_, fun_args),
         .ret_type = std::move(ret_type),
         .pos = pos_from_context(filename_, ctx),
