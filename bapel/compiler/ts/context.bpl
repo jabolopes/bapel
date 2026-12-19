@@ -474,7 +474,10 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
   }
 
   fn lookup_term_sym(self: &Self, sym: &IrSymbol 'm) -> Optional (IrType 'm) {
-    if sym.module_id.empty () || sym.module_id == "__unresolved" {
+    if sym.module_id == "__unresolved" {
+      return Optional::none ();
+    }
+    if sym.module_id.empty () {
       return self.lookup_term &(sym.name);
     }
     let mm = self.mod_terms;
