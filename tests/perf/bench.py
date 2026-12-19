@@ -62,7 +62,7 @@ def fmt_count(n: int) -> str:
     return str(n)
 
 
-def execute(repo_root: str, cmd: list[str]) -> tuple[int, dict[str, str], dict[str, dict[str, int]], str]:
+def execute(repo_root: str, cmd: list[str]) -> tuple[int, dict[str, str], dict[str, dict[str, int]], list[tuple[str, int]], str]:
     full_cmd = [
         "/usr/bin/time",
         "-f",
@@ -78,11 +78,16 @@ def execute(repo_root: str, cmd: list[str]) -> tuple[int, dict[str, str], dict[s
     )
     timing: dict[str, str] = {}
     regions: dict[str, dict[str, int]] = {}
+    phases: list[tuple[str, int]] = []
     for line in proc.stderr.splitlines():
         if line.startswith("TIME "):
             for tok in line.split()[1:]:
                 k, v = tok.split("=", 1)
                 timing[k] = v
+        elif line.startswith("PHASE "):
+            parts = line.split()
+            if len(parts) >= 3 and parts[2].startswith("ms="):
+                phases.append((parts[1], int(parts[2].split("=", 1)[1])))
         elif line.startswith("REGION "):
             parts = line.split()
             name = parts[1]
@@ -91,7 +96,7 @@ def execute(repo_root: str, cmd: list[str]) -> tuple[int, dict[str, str], dict[s
                 k, v = tok.split("=", 1)
                 kv[k] = int(v)
             regions[name] = kv
-    return proc.returncode, timing, regions, proc.stderr
+    return proc.returncode, timing, regions, phases, proc.stderr
 
 
 def run_bench(
@@ -102,7 +107,7 @@ def run_bench(
     region_budgets: dict[str, tuple[int, int]] | None = None,
     metric_budgets: dict[str, int] | None = None,
 ) -> int:
-    rc, timing, regions, stderr = execute(repo_root, cmd)
+    rc, timing, regions, phases, stderr = execute(repo_root, cmd)
     if rc != 0:
         print(f"ERROR: {title} failed (exit {rc}):", file=sys.stderr)
         print(stderr, file=sys.stderr)
@@ -118,7 +123,7 @@ def run_bench(
         if (max_user_ms is not None and user_ms > max_user_ms) or (
             min_loc_s is not None and loc_per_sec < min_loc_s
         ):
-            rc, timing, regions, stderr = execute(repo_root, cmd)
+            rc, timing, regions, phases, stderr = execute(repo_root, cmd)
             if rc != 0:
                 print(f"ERROR: {title} failed on retry (exit {rc}):", file=sys.stderr)
                 print(stderr, file=sys.stderr)
@@ -141,6 +146,9 @@ def run_bench(
         f"  Throughput: {loc_per_sec_wall:,} LOC/s wall, {loc_per_sec_user:,} LOC/s user "
         f"({loc:,} LOC)"
     )
+    if phases:
+        phase_str = "  |  ".join(f"{name}={ms}ms" for name, ms in phases)
+        print(f"  Phases:     {phase_str}")
 
     failures: list[str] = []
     if metric_budgets:

@@ -147,16 +147,23 @@ fn buildImpls ['r: Region, 'a: Region](
   0
 }
 
+type PhaseTimers = struct {
+  normalize_ns: i64,
+  typecheck_ns: i64,
+  codegen_ns: i64
+}
+
 fn buildImports ['r: Region, 's: Region](
   reg: RegionHandle 'r,
   session: &CompQuerier 's,
   importModules: &Vec 'r (String 'r),
   builtModules: &Vec 'r (String 'r),
   deps: &Vec 'r (String 'r),
-  targets: &Vec 'r (BazelTarget 'r)
+  targets: &Vec 'r (BazelTarget 'r),
+  timers: &PhaseTimers
 ) -> i64 {
   for imp in importModules {
-    let err = buildModule (reg, session, imp, builtModules, false, targets);
+    let err = buildModule (reg, session, imp, builtModules, false, targets, timers);
     if err != 0 {
       return err;
     }
@@ -172,7 +179,8 @@ fn buildModule ['r: Region, 's: Region](
   moduleID: String 'r,
   builtModules: &Vec 'r (String 'r),
   isRoot: bool,
-  targets: &Vec 'r (BazelTarget 'r)
+  targets: &Vec 'r (BazelTarget 'r),
+  timers: &PhaseTimers
 ) -> i64 {
   if vecContains (builtModules, moduleID) {
     return 0;
@@ -204,19 +212,38 @@ fn buildModule ['r: Region, 's: Region](
     skip_undefined_term_checks = false
   };
   let ccRes: i64 = region mod_reg : Global {
-    match comp_typecheck_module_from_file_in (mod_reg, session, opts, baseFile) {
-      ok typed => {
-        for imp in typed.mod_imports {
-          importsList.push (String::from_view (reg, imp.module_id.name));
+    let tn0 = monotonic_now_ns ();
+    match comp_normalize_module_in (mod_reg, session, baseFile) {
+      ok norm_mod => {
+        let tn1 = monotonic_now_ns ();
+        timers.normalize_ns <- timers.normalize_ns + (tn1 - tn0);
+        let tc_res = typecheck_module (mod_reg, opts, &norm_mod);
+        let tn2 = monotonic_now_ns ();
+        timers.typecheck_ns <- timers.typecheck_ns + (tn2 - tn1);
+        match tc_res.0 {
+          some e => {
+            let out = Stderr::mk ();
+            format (&out, "Typecheck error in {baseFile}:\n{e}\n");
+            1
+          },
+          none _ => {
+            let typed = tc_res.1;
+            for imp in typed.mod_imports {
+              importsList.push (String::from_view (reg, imp.module_id.name));
+            }
+            for im in typed.mod_impls {
+              implsList.push (String::from_view (reg, im.relative_filename.value));
+            }
+            let tc0 = monotonic_now_ns ();
+            let res = compile_typed_module (mod_reg, &typed, outPath);
+            let tc1 = monotonic_now_ns ();
+            timers.codegen_ns <- timers.codegen_ns + (tc1 - tc0);
+            if res != 0 {
+              print [String 'r] (concat2 (reg, "Failed to compile: ", baseFile));
+            };
+            res
+          }
         }
-        for im in typed.mod_impls {
-          implsList.push (String::from_view (reg, im.relative_filename.value));
-        }
-        let res = compile_typed_module (mod_reg, &typed, outPath);
-        if res != 0 {
-          print [String 'r] (concat2 (reg, "Failed to compile: ", baseFile));
-        };
-        res
       },
       err e => {
         let out = Stderr::mk ();
@@ -230,7 +257,7 @@ fn buildModule ['r: Region, 's: Region](
   }
 
   let deps = Vec::mk ['r, String 'r] reg;
-  let err = buildImports (reg, session, &importsList, builtModules, &deps, targets);
+  let err = buildImports (reg, session, &importsList, builtModules, &deps, targets, timers);
   if err != 0 {
     return err;
   }
@@ -334,16 +361,22 @@ fn build ['r: Region](reg: RegionHandle 'r, moduleID: String 'r, codegenOnly: bo
   let t0 = monotonic_now_ns ();
   let builtModules = Vec::mk ['r, String 'r] reg;
   let targets = Vec::mk ['r, BazelTarget 'r] reg;
+  let timers: PhaseTimers = struct { normalize_ns = 0, typecheck_ns = 0, codegen_ns = 0 };
   let err: i64 = region session_reg : Global {
     let session = mk_session_querier session_reg;
-    buildModule (reg, &session, moduleID, &builtModules, true, &targets)
+    buildModule (reg, &session, moduleID, &builtModules, true, &targets, &timers)
   };
   let t1 = monotonic_now_ns ();
   if showStats {
-    let ms = (t1 - t0) / 1000000;
-    let sb = StringBuilder::mk reg;
-    format (&sb, "PHASE compile_and_codegen ms={ms}");
-    eprint [String 'r] (sb.freeze ());
+    let out = Stderr::mk ();
+    let norm_ms = timers.normalize_ns / 1000000;
+    let tc_ms = timers.typecheck_ns / 1000000;
+    let cg_ms = timers.codegen_ns / 1000000;
+    let total_ms = (t1 - t0) / 1000000;
+    format (&out, "PHASE parse_normalize ms={norm_ms}\n");
+    format (&out, "PHASE typecheck ms={tc_ms}\n");
+    format (&out, "PHASE codegen ms={cg_ms}\n");
+    format (&out, "PHASE compile_and_codegen ms={total_ms}\n");
   }
   if err != 0 {
     return err;
