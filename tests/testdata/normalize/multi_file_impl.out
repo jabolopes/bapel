@@ -1,0 +1,121 @@
+module multi_file_impl
+
+imports {
+  bapel.core "bapel/core.bpl"
+}
+
+impls {
+  "tests/testdata/impls/multi_file_impl_extra.bpl"
+}
+
+importDecls {
+  /* bapel.core:24 */ pub type Ptr :: ∗ -> ∗
+  /* bapel.core:43 */ pub type StringBuilder :: Region -> ∗
+  /* bapel.core:108-126 */ pub type ErrorCode = variant{ok (), cancelled (), unknown (), invalid_argument (), deadline_exceeded (), not_found (), already_exists (), permission_denied (), resource_exhausted (), failed_precondition (), aborted (), out_of_range (), unimplemented (), internal (), unavailable (), data_loss (), unauthenticated ()}
+  /* bapel.core:64-67 */ pub type Result :: ∗ -> ∗ -> ∗ = fun (t) (fun (e) (variant{ok 't, err 'e}))
+  /* bapel.core:54-57 */ pub type Optional :: ∗ -> ∗ = fun (a) (variant{none (), some 'a})
+  /* bapel.core:12 */ pub type String :: Region -> ∗ = fun (r) (struct{data: RegionPtr 'r i8, len: i64})
+  /* bapel.core:152-154 */ pub trait Error {
+  fn error_code(self: Ptr 'Self) -> ErrorCode
+}
+  /* bapel.core:13 */ pub abort: forall ['a] () -> 'a
+  /* bapel.core:22 */ pub eprint: forall ['a] 'a -> ()
+  /* bapel.core:16 */ pub i16_to_i32: i16 -> i32
+  /* bapel.core:18 */ pub i16_to_i64: i16 -> i64
+  /* bapel.core:19 */ pub i32_to_i64: i32 -> i64
+  /* bapel.core:20 */ pub i64_to_i32: i64 -> i32
+  /* bapel.core:15 */ pub i8_to_i32: i8 -> i32
+  /* bapel.core:17 */ pub i8_to_i64: i8 -> i64
+  /* bapel.core:59-62 */ pub parse_i64: forall ['r] String 'r -> Optional i64
+  /* bapel.core:14 */ pub parse_i64_raw: forall ['r] String 'r -> (bool, i64)
+  /* bapel.core:21 */ pub print: forall ['a] 'a -> ()
+  /* bapel.core:156-163 */ pub impl ['t, 'e] Error for Result 't 'e {
+  fn error_code(self: Ptr (Result 't 'e)) -> ErrorCode
+}
+  /* bapel.core:108-126 */ pub impl ErrorCode {
+  fn to_i32(self: Ptr ErrorCode) -> i32
+  fn ok() -> ErrorCode
+  fn cancelled() -> ErrorCode
+  fn unknown() -> ErrorCode
+  fn invalid_argument() -> ErrorCode
+  fn deadline_exceeded() -> ErrorCode
+  fn not_found() -> ErrorCode
+  fn already_exists() -> ErrorCode
+  fn permission_denied() -> ErrorCode
+  fn resource_exhausted() -> ErrorCode
+  fn failed_precondition() -> ErrorCode
+  fn aborted() -> ErrorCode
+  fn out_of_range() -> ErrorCode
+  fn unimplemented() -> ErrorCode
+  fn internal() -> ErrorCode
+  fn unavailable() -> ErrorCode
+  fn data_loss() -> ErrorCode
+  fn unauthenticated() -> ErrorCode
+}
+  /* bapel.core:54-57 */ pub impl ['a] Optional 'a {
+  fn none() -> Optional 'a
+  fn some(val: 'a) -> Optional 'a
+}
+  /* bapel.core:25-29 */ pub impl ['a] Ptr 'a {
+  fn mk(a: 'a) -> Ptr 'a
+  fn get(p: Ptr 'a) -> 'a
+  fn set(p: Ptr 'a, a: 'a) -> ()
+}
+  /* bapel.core:64-67 */ pub impl ['t, 'e] Result 't 'e {
+  fn is_ok(self: Ptr (Result 't 'e)) -> bool
+  fn is_err(self: Ptr (Result 't 'e)) -> bool
+  fn unwrap_or(self: Ptr (Result 't 'e), default_val: 't) -> 't
+  fn map ['u](self: Ptr (Result 't 'e), func: 't -> 'u) -> Result 'u 'e
+  fn map_err ['f](self: Ptr (Result 't 'e), func: 'e -> 'f) -> Result 't 'f
+  fn and_then ['u](self: Ptr (Result 't 'e), func: 't -> Result 'u 'e) -> Result 'u 'e
+  fn ok(val: 't) -> Result 't 'e
+  fn err(val: 'e) -> Result 't 'e
+}
+  /* bapel.core:31-41 */ pub impl ['r] String 'r {
+  fn from_view ['s](r: RegionHandle 'r, s: String 's) -> String 'r
+  fn size(s: String 'r) -> i64
+  fn empty(s: String 'r) -> bool
+  fn at(s: String 'r, i: i64) -> i8
+  fn substr(s: String 'r, pos: i64, len: i64) -> String 'r
+  fn find ['s](s: String 'r, needle: String 's, pos: i64) -> i64
+  fn starts_with ['s](s: String 'r, pfx: String 's) -> bool
+  fn ends_with ['s](s: String 'r, suffix: String 's) -> bool
+  fn eq ['s](a: String 'r, b: String 's) -> bool
+}
+  /* bapel.core:44-51 */ pub impl ['r] StringBuilder 'r {
+  fn mk(r: RegionHandle 'r) -> StringBuilder 'r
+  fn append ['s](sb: Ptr (StringBuilder 'r), s: String 's) -> bool
+  fn append_char(sb: Ptr (StringBuilder 'r), c: i8) -> bool
+  fn append_i64(sb: Ptr (StringBuilder 'r), n: i64) -> bool
+  fn size(sb: Ptr (StringBuilder 'r)) -> i64
+  fn freeze(sb: Ptr (StringBuilder 'r)) -> String 'r
+}
+}
+
+decls {
+  /* tests/testdata/in/multi_file_impl.bpl:11-13 */ pub type Counter = struct{val: i64}
+  /* tests/testdata/in/multi_file_impl.bpl:24-27 */ pub test_counter: () -> i64
+}
+
+traitImpls {
+  /* tests/testdata/in/multi_file_impl.bpl:15-22 */impl Counter {
+  fn mk(v: i64) -> Counter {
+  struct{val = v}
+}
+  fn get(self: Ptr Counter) -> i64 {
+  self.val
+}
+}
+  /* tests/testdata/impls/multi_file_impl_extra.bpl:7-11 */impl Counter {
+  fn add(self: Ptr Counter, n: i64) -> i64 {
+  + (self.get (), n)
+}
+}
+}
+
+functions {
+  /* tests/testdata/in/multi_file_impl.bpl:24-27 */pub fn test_counter() -> i64 {
+  let c = Counter::mk 10
+  c.add 5
+}
+}
