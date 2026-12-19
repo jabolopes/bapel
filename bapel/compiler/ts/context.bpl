@@ -448,10 +448,14 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
   }
 
   fn lookup_term_sym(self: &Self, sym: &IrSymbol 'm) -> Optional (IrType 'm) {
+    if sym.module_id.empty () || sym.module_id == "__unresolved" {
+      return self.lookup_term (&(sym.name));
+    }
+    let m = self.global_terms;
     let k = qualified_key (self.mod_reg, sym.module_id, sym.name);
-    match self.lookup_term (&k) {
+    match m.get (&k) {
       some v => Optional::some v,
-      none _ => if !(sym.module_id.empty ()) && sym.module_id != "__unresolved" { self.lookup_term (&(sym.name)) } else { Optional::none () }
+      none _ => m.get (&(sym.name))
     }
   }
 
@@ -473,18 +477,26 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
   }
 
   fn lookup_trait_impl(self: &Self, trait_type: &IrType 'm, type_name: &IrType 'm) -> Optional (TraitImplBindData 'm) {
+    let want_trait = trait_type.base_name ();
+    let want_type = type_name.base_name ();
     let v = self.trait_impls;
     let idx = v.size () - 1;
     for idx >= 0 {
       let ti = v.get idx;
-      let vars = Set::mk self.reg;
-      for tp in ti.type_params {
-        vars.insert tp.var;
-      }
-      let subs = Map::mk self.reg;
-      if ts_match_type ['m, 'r] (self.mod_reg, &(ti.trait_type), trait_type, &vars, &subs) &&
-         ts_match_type ['m, 'r] (self.mod_reg, &(ti.type_name), type_name, &vars, &subs) {
-        return Optional::some ti;
+      let ti_trait = ti.trait_type.base_name ();
+      let ti_type = ti.type_name.base_name ();
+      let fast_ok = (ti_trait == "" || want_trait == "" || ti_trait == want_trait) &&
+                    (ti_type == "" || want_type == "" || ti_type == want_type);
+      if fast_ok {
+        let vars = Set::mk self.reg;
+        for tp in ti.type_params {
+          vars.insert tp.var;
+        }
+        let subs = Map::mk self.reg;
+        if ts_match_type ['m, 'r] (self.mod_reg, &(ti.trait_type), trait_type, &vars, &subs) &&
+           ts_match_type ['m, 'r] (self.mod_reg, &(ti.type_name), type_name, &vars, &subs) {
+          return Optional::some ti;
+        }
       }
       idx <- idx - 1;
     }
@@ -715,36 +727,39 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
     let idx = v.size () - 1;
     for idx >= 0 {
       let ti = v.get idx;
-      let vars = Set::mk self.reg;
-      for tp in ti.type_params {
-        vars.insert tp.var;
-      }
-      let subs = Map::mk self.reg;
-      if ts_match_type ['m, 'r] (self.mod_reg, &(ti.type_name), &value_type, &vars, &subs) {
-        let tname = ti.trait_type.base_name ();
-        if tname != "" {
-          let sb = StringBuilder::mk self.mod_reg;
-          format (&sb, "{tname}::{*method_name}");
-          let tm_name = sb.freeze ();
-          match self.lookup_term (&tm_name) {
-            some t => {
-              let targs = Vec::mk ['m, IrType 'm] self.mod_reg;
-              targs.push value_type;
-              let raw_args = ti.trait_type.app_args self.mod_reg;
-              for ra in raw_args {
-                let sub_ra = ra;
-                let skeys = subs.keys ();
-                for sk in skeys {
-                  match subs.get (&sk) {
-                    some sv => { sub_ra <- IrType::substitute_var (&sub_ra, self.mod_reg, sk, &sv); },
-                    none _ => ()
+      let ti_base = ti.type_name.base_name ();
+      if ti_base == "" || base_name == "" || ti_base == base_name {
+        let vars = Set::mk self.reg;
+        for tp in ti.type_params {
+          vars.insert tp.var;
+        }
+        let subs = Map::mk self.reg;
+        if ts_match_type ['m, 'r] (self.mod_reg, &(ti.type_name), &value_type, &vars, &subs) {
+          let tname = ti.trait_type.base_name ();
+          if tname != "" {
+            let sb = StringBuilder::mk self.mod_reg;
+            format (&sb, "{tname}::{*method_name}");
+            let tm_name = sb.freeze ();
+            match self.lookup_term (&tm_name) {
+              some t => {
+                let targs = Vec::mk ['m, IrType 'm] self.mod_reg;
+                targs.push value_type;
+                let raw_args = ti.trait_type.app_args self.mod_reg;
+                for ra in raw_args {
+                  let sub_ra = ra;
+                  let skeys = subs.keys ();
+                  for sk in skeys {
+                    match subs.get (&sk) {
+                      some sv => { sub_ra <- IrType::substitute_var (&sub_ra, self.mod_reg, sk, &sv); },
+                      none _ => ()
+                    }
                   }
+                  targs.push sub_ra;
                 }
-                targs.push sub_ra;
-              }
-              return (true, tm_name, t, targs);
-            },
-            none _ => ()
+                return (true, tm_name, t, targs);
+              },
+              none _ => ()
+            }
           }
         }
       }
