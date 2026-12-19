@@ -53,40 +53,13 @@ impl ['m: Region] Pos 'm {
   }
 
   fn to_string ['r: Region](p: &Self, reg: RegionHandle 'r) -> String 'r {
-    if p.filename.empty () && p.begin_line == 0 {
-      return String::from_view (reg, "");
-    }
     let s = StringBuilder::mk reg;
-    s.append "in \"";
-    s.append p.filename;
-    s.append "\" ";
-    if p.begin_line == p.end_line {
-      s.append "in line ";
-      s.append (i64_to_string (reg, p.begin_line));
-    } else {
-      s.append "in lines ";
-      s.append (i64_to_string (reg, p.begin_line));
-      s.append "-";
-      s.append (i64_to_string (reg, p.end_line));
-    }
+    p.format (&s, "");
     s.freeze ()
   }
 
   fn write_comment_string ['r: Region](p: &Self, s: &StringBuilder 'r) -> () {
-    if p.filename.empty () && p.begin_line == 0 {
-      return ();
-    }
-    s.append "/* ";
-    s.append p.filename;
-    s.append ":";
-    s.append_i64 p.begin_line;
-    if p.begin_line != p.end_line {
-      s.append "-";
-      s.append_i64 p.end_line;
-      ()
-    }
-    s.append " */";
-    ()
+    p.format (s, "comment");
   }
 
   fn to_comment_string ['r: Region](p: &Self, reg: RegionHandle 'r) -> String 'r {
@@ -115,6 +88,27 @@ impl ['m: Region] Pos 'm {
       ()
     }
     s.freeze ()
+  }
+}
+
+impl ['m: Region] Formatter for (Pos 'm) {
+  fn format ['W: Writer](self: &Self, w: &'W, spec: String Static) -> () {
+    if self.filename.empty () && self.begin_line == 0 {
+      return ();
+    }
+    if spec == "comment" {
+      if self.begin_line == self.end_line {
+        format (w, "/* {self.filename}:{self.begin_line} */");
+      } else {
+        format (w, "/* {self.filename}:{self.begin_line}-{self.end_line} */");
+      }
+      return ();
+    }
+    if self.begin_line == self.end_line {
+      format (w, "in \"{self.filename}\" in line {self.begin_line}");
+    } else {
+      format (w, "in \"{self.filename}\" in lines {self.begin_line}-{self.end_line}");
+    }
   }
 }
 

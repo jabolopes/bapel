@@ -27,6 +27,15 @@ pub type CppPrinter ['m: Region, 'o: Region] = struct {
   decl_by_hash: Map 'o (String 'm) (IrDecl 'm)
 }
 
+impl ['m: Region, 'o: Region] Writer for (CppPrinter 'm 'o) {
+  fn write_str ['s: Region](self: &Self, s: String 's) -> () {
+    self.out.append s;
+  }
+  fn write_char(self: &Self, c: i8) -> () {
+    self.out.append_char c;
+  }
+}
+
 pub fn is_type_decl ['m: Region](d: &IrDecl 'm) -> bool {
   match d.data {
     name_decl _ => true,

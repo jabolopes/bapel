@@ -218,13 +218,8 @@ fn buildModule ['r: Region, 's: Region](
         res
       },
       err e => {
-        let sb = StringBuilder::mk reg;
-        sb.append "Typecheck error in ";
-        sb.append baseFile;
-        sb.append ":\n";
-        sb.append e;
-        sb.append "\n";
-        eprint [String 'r] (sb.freeze ());
+        let out = Stderr::mk ();
+        format (&out, "Typecheck error in {baseFile}:\n{e}\n");
         1
       }
     }
@@ -284,12 +279,9 @@ fn writeVector ['r: Region, 'l: Region](sb: &StringBuilder 'r, label: String 'l,
   if n == 0 {
     return ();
   }
-  sb.append label;
-  sb.append " = [\n";
+  format (sb, "{label} = [\n");
   for item in v {
-    sb.append "        \"";
-    sb.append item;
-    sb.append "\",\n";
+    format (sb, "        \"{item}\",\n");
   }
   sb.append "    ],\n";
   ()
@@ -299,11 +291,7 @@ fn writeBuildFile ['r: Region](reg: RegionHandle 'r, targets: &Vec 'r (BazelTarg
   let sb = StringBuilder::mk reg;
   sb.append "load(\"@rules_cc//cc:defs.bzl\", \"cc_binary\", \"cc_library\")\n\n";
   for target in targets {
-    sb.append target.kind;
-    sb.append "(\n";
-    sb.append "    name = \"";
-    sb.append target.name;
-    sb.append "\",\n";
+    format (&sb, "{target.kind}(\n    name = \"{target.name}\",\n");
     writeVector (&sb, "    srcs", &(target.srcs));
     writeVector (&sb, "    hdrs", &(target.hdrs));
     sb.append "    copts = [\n";
