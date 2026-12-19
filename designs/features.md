@@ -79,18 +79,6 @@ Allow conditional selection of implementation files (e.g., `*_linux.bpl`, `*_mac
 
 ---
 
-## 6. Accurate Source Positions for `@bpl:` FFI Declarations (`<stdin>:1`)
-
-**Status:** Deferred
-
-### Motivation
-When `comp::query_source_file` parses `@bpl:` FFI declarations from C++ `.h` headers (`comp/querier.h`), it currently passes `"<stdin>"` as the filename and parses each line as line 1 (`parser::parse_decl(decl_text, "<stdin>")`). As a result, normalized/typechecked golden test outputs and error messages show `/* <stdin>:1 */` instead of the actual header filename and line number.
-
-### Planned Fix
-Track the 1-based line number while scanning `.h` files in `comp::query_source_file`, pass the real header `filename` to `parser::parse_decl`, and set `decl.pos.begin_line` / `decl.pos.end_line` to the actual line number in the `.h` file.
-
----
-
 ## 7. `ImplDecl` Well-Formedness Checking in `ts/wellformed.h`
 
 **Status:** Deferred
@@ -230,7 +218,7 @@ As new expression forms (such as postfix `?`) are added to `cpp_parser/bapel.g4`
 
 ### Proposed Design
 
-- Add a dedicated parser golden test (e.g., `tests/testdata/in/precedence.in`) that lists representative expressions across all precedence tiers side-by-side with their fully parenthesized parsed output, serving as both a human-readable precedence reference and a regression test for `bapel.g4`.
+- Add a dedicated parser golden test (e.g., `tests/testdata/in/precedence.bpl`) that lists representative expressions across all precedence tiers side-by-side with their fully parenthesized parsed output, serving as both a human-readable precedence reference and a regression test for `bapel.g4`.
 
 ---
 
@@ -292,26 +280,6 @@ Silent implicit deep copies of heap-owning values are one of the largest sources
 - **Zero-copy `match` & indexing:**
   - Pair with regions/borrowing (`designs/regions.md`) so `match` borrows its scrutinee immutably and supports by-reference arm bindings (`tag &u` / `match &expr`), eliminating payload copies.
   - Make `Vector` / `Map` indexing return `&T` by default (like `get_ptr`) so reading elements never copies accidentally.
-
----
-
-## 28. Optional Unity `main.cc` Build Mode
-
-**Status:** Proposed.
-
-### Motivation
-Now that every Bapel module is isolated under `namespace modules::<module_id>` (with private symbols under `::internal` and anonymous types deduplicated under `::anonymous::` with `BAPEL_ANONYMOUS_<hash>` include guards), multiple module `.cc` files can be `#include`d into a single translation unit without symbol collisions.
-
-### Planned Direction
-Keep per-module `.h` / `_private.h` / `.cc` generation for C++ interop, and add an optional unity build flag to `./bpl build` that emits a single `main.cc` `#include`-ing all module `.cc` files:
-- Heavy C++ headers (STL, runtime headers, etc.) are parsed once per build instead of once per module.
-- Enables cross-module inlining without LTO.
-
-
-
-
-
-
 
 ---
 

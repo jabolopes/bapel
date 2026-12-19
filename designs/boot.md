@@ -355,7 +355,7 @@ During the migration, both the legacy C++ implementations and new Bapel implemen
 
 ```mermaid
 graph TD
-    TestFile[tests/testdata/**/*.in] --> Harness[Test Harness]
+    TestFile[tests/testdata/**/*.bpl] --> Harness[Test Harness]
     Harness -->|Run C++ Implementation| OutCPP[Legacy C++ Output]
     Harness -->|Run Bapel Implementation| OutBPL[New Bapel Output]
     OutCPP --> Diff{Byte-for-Byte Diff}

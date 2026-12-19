@@ -156,7 +156,7 @@ C++ codegen's ANF statement-hoisting pass (`bapel/compiler/codegen/cpp_hoist.bpl
 - **Core IR:** `bapel/compiler/ir_term.bpl` (`try_t`).
 - **Type inference & lowering:** `bapel/compiler/ts/inferencer.bpl`.
 - **C++ hoisting:** `bapel/compiler/codegen/cpp_hoist.bpl`.
-- **Tests:** `tests/testdata/in/errors.in`, `tests/testdata/in/bad_try_*.in`.
+- **Tests:** `tests/testdata/in/errors.bpl`, `tests/testdata/in/bad_try_*.bpl`.
 
 ---
 

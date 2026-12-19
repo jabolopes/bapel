@@ -22,8 +22,8 @@ Bapel tests its compiler pipeline through golden test suites located under [`tes
 ### Current Limitations
 
 Currently, test-specific behaviors and stage skips are hardcoded inside the C++ test runner loops:
-* **Hardcoded typechecker options**: [`tests/typecheck_test.cc`](../tests/typecheck_test.cc#L21-L23) explicitly checks `if (tests::path_base(inFile) == "order.in") options.skip_undefined_term_checks = true;`.
-* **Hardcoded codegen skips**: [`tests/cpp_printer_test.cc`](../tests/cpp_printer_test.cc#L17) checks `if (tests::path_base(inFile) == "order.in") continue;`.
+* **Hardcoded typechecker options**: [`tests/typecheck_test.cc`](../tests/typecheck_test.cc#L21-L23) explicitly checks `if (tests::path_base(inFile) == "order.bpl") options.skip_undefined_term_checks = true;`.
+* **Hardcoded codegen skips**: [`tests/cpp_printer_test.cc`](../tests/cpp_printer_test.cc#L17) checks `if (tests::path_base(inFile) == "order.bpl") continue;`.
 * **Hardcoded validity skips**: [`tests/cpp_printer_test.cc`](../tests/cpp_printer_test.cc#L72-L75) skips files importing `bapel.core` or testing invalid returns (`array.cc`, `context1.cc`, `loops.cc`, `returns_bad1.cc`, etc.).
 
 This approach causes friction:
@@ -35,7 +35,7 @@ This approach causes friction:
 
 ## 2. In-File Header Directives (`@directive`)
 
-To decouple test case requirements from the test runner implementations, test files (`.in`, `.stlc.in`) declare their stage requirements and configuration using top-of-file comment directives.
+To decouple test case requirements from the test runner implementations, test files (`.bpl`, `.stlc.in`) declare their stage requirements and configuration using top-of-file comment directives.
 
 ### Syntax Specification
 
@@ -107,23 +107,23 @@ Below is the complete inventory of existing test files and their required direct
 
 | Test File | Directives | Rationale |
 | :--- | :--- | :--- |
-| [`order.in`](../tests/testdata/in/order.in) | `// @typecheck-option: skip_undefined_term_checks=true`<br>`// @skip-stage: cpp_codegen, cpp_compile` | Forward declarations without definitions (`decl f: () -> ()`). |
-| [`array.in`](../tests/testdata/in/array.in) | `// @skip-stage: cpp_compile` | Imports runtime module `bapel.core`; cannot compile C++ in isolation. |
-| [`context1.in`](../tests/testdata/in/context1.in) | `// @skip-stage: cpp_compile` | Imports runtime module `bapel.core`; cannot compile C++ in isolation. |
-| [`context2.in`](../tests/testdata/in/context2.in) | `// @expect-error: infer` | Negative test: Duplicate symbol declaration from implementation file. |
-| [`loops.in`](../tests/testdata/in/loops.in) | `// @skip-stage: cpp_compile` | Imports `bapel.core` (uses `core::for`); cannot compile C++ in isolation. |
-| [`polymorphism.in`](../tests/testdata/in/polymorphism.in) | `// @skip-stage: cpp_compile` | Generic functions without concrete instantiation in a standalone translation unit. |
-| [`coherence_violation.in`](../tests/testdata/in/coherence_violation.in) | `// @expect-error: normalize` | Negative test: Trait coherence violation caught during module/symbol resolution. |
-| [`returns_bad1.in`](../tests/testdata/in/returns_bad1.in) | `// @expect-error: infer` | Negative test: Return type mismatch caught during inference unification. |
-| [`returns_bad2.in`](../tests/testdata/in/returns_bad2.in) | `// @expect-error: infer` | Negative test: Return type mismatch caught during inference unification. |
-| [`traits_bounds_error.in`](../tests/testdata/in/traits_bounds_error.in) | `// @expect-error: typecheck` | Negative test: Unsatisfied trait bound caught during typecheck verification. |
-| [`bad_token.in`](../tests/testdata/in/bad_token.in) | `// @expect-error: parse` | Negative parser test: Invalid token character `@`. |
-| [`bad_unterminated_block_comment.in`](../tests/testdata/in/bad_unterminated_block_comment.in) | `// @expect-error: parse` | Negative parser test: Unclosed block comment `/*`. |
-| [`bad_unterminated_raw_string.in`](../tests/testdata/in/bad_unterminated_raw_string.in) | `// @expect-error: parse` | Negative parser test: Unclosed raw string literal. |
-| [`bad_unterminated_rune.in`](../tests/testdata/in/bad_unterminated_rune.in) | `// @expect-error: parse` | Negative parser test: Unclosed rune literal `'a`. |
-| [`bad_unterminated_string.in`](../tests/testdata/in/bad_unterminated_string.in) | `// @expect-error: parse` | Negative parser test: Unclosed string literal `"foo`. |
-| [`parser_test.in`](../tests/testdata/in/parser_test.in) | `// @skip-stage: normalize, infer, typecheck, cpp_codegen, cpp_compile` | Comprehensive parser grammar test without full type definitions. |
-| *All other 18 `in/*.in` files* | *(None — default positive)* | Positive feature tests compiling cleanly through all six stages. |
+| [`order.bpl`](../tests/testdata/in/order.bpl) | `// @typecheck-option: skip_undefined_term_checks=true`<br>`// @skip-stage: cpp_codegen, cpp_compile` | Forward declarations without definitions (`decl f: () -> ()`). |
+| [`array.bpl`](../tests/testdata/in/array.bpl) | `// @skip-stage: cpp_compile` | Imports runtime module `bapel.core`; cannot compile C++ in isolation. |
+| [`context1.bpl`](../tests/testdata/in/context1.bpl) | `// @skip-stage: cpp_compile` | Imports runtime module `bapel.core`; cannot compile C++ in isolation. |
+| [`context2.bpl`](../tests/testdata/in/context2.bpl) | `// @expect-error: infer` | Negative test: Duplicate symbol declaration from implementation file. |
+| [`loops.bpl`](../tests/testdata/in/loops.bpl) | `// @skip-stage: cpp_compile` | Imports `bapel.core` (uses `core::for`); cannot compile C++ in isolation. |
+| [`polymorphism.bpl`](../tests/testdata/in/polymorphism.bpl) | `// @skip-stage: cpp_compile` | Generic functions without concrete instantiation in a standalone translation unit. |
+| [`coherence_violation.bpl`](../tests/testdata/in/coherence_violation.bpl) | `// @expect-error: normalize` | Negative test: Trait coherence violation caught during module/symbol resolution. |
+| [`returns_bad1.bpl`](../tests/testdata/in/returns_bad1.bpl) | `// @expect-error: infer` | Negative test: Return type mismatch caught during inference unification. |
+| [`returns_bad2.bpl`](../tests/testdata/in/returns_bad2.bpl) | `// @expect-error: infer` | Negative test: Return type mismatch caught during inference unification. |
+| [`traits_bounds_error.bpl`](../tests/testdata/in/traits_bounds_error.bpl) | `// @expect-error: typecheck` | Negative test: Unsatisfied trait bound caught during typecheck verification. |
+| [`bad_token.bpl`](../tests/testdata/in/bad_token.bpl) | `// @expect-error: parse` | Negative parser test: Invalid token character `@`. |
+| [`bad_unterminated_block_comment.bpl`](../tests/testdata/in/bad_unterminated_block_comment.bpl) | `// @expect-error: parse` | Negative parser test: Unclosed block comment `/*`. |
+| [`bad_unterminated_raw_string.bpl`](../tests/testdata/in/bad_unterminated_raw_string.bpl) | `// @expect-error: parse` | Negative parser test: Unclosed raw string literal. |
+| [`bad_unterminated_rune.bpl`](../tests/testdata/in/bad_unterminated_rune.bpl) | `// @expect-error: parse` | Negative parser test: Unclosed rune literal `'a`. |
+| [`bad_unterminated_string.bpl`](../tests/testdata/in/bad_unterminated_string.bpl) | `// @expect-error: parse` | Negative parser test: Unclosed string literal `"foo`. |
+| [`parser_test.bpl`](../tests/testdata/in/parser_test.bpl) | `// @skip-stage: normalize, infer, typecheck, cpp_codegen, cpp_compile` | Comprehensive parser grammar test without full type definitions. |
+| *All other 18 `in/*.bpl` files* | *(None — default positive)* | Positive feature tests compiling cleanly through all six stages. |
 
 ### 2. STLC Tests ([`tests/testdata/stlc/`](../tests/testdata/stlc/))
 
@@ -366,7 +366,7 @@ Test suites query the parsed directives directly:
 
 * **`CppPrinterTest.IsValidCpp`**:
   ```cpp
-  std::string in_file = tests::replace_string(tests::replace_extension(inFile, ".in"), "/cpp/", "/in/");
+  std::string in_file = tests::replace_string(tests::replace_extension(inFile, ".bpl"), "/cpp/", "/in/");
   auto directives = tests::TestDirectives::parse_from_file(in_file);
   if (!directives.should_run_stage("cpp_compile")) return;
   ```

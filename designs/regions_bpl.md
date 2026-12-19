@@ -143,7 +143,7 @@ Because `bootstrap/bpl` compiles `bin.main` (`Makefile` line 57), the compiler *
 * **Commit each sub-stage separately** (`1a`, `1b.1`–`1b.4`, `2`, and each Stage 3 subsystem) once `make bpl && make test` is green.
 * **Keep `bootstrap/bpl` in dedicated commits** (Stage 2 and Stage 3 milestones) so `git checkout <last-good-commit> -- bootstrap/bpl` instantly recovers a working compiler.
 * **Runtime execution tests under ASan/UBSan:** Pair `IsValidCpp` syntax checks with small runnable C++ tests compiled with `-fsanitize=address,undefined` for `Global::alloc`, bounded-buffer sticky `oom`, arena bulk-free, and LIFO `defer`.
-* **Soundness-first negative tests (`bad_region_*.in`):** Every lattice rule in `1b.3` must ship with a negative test proving the compiler rejects it (escaping child `Ptr`, sibling `r1.Ptr` vs `r2.Ptr` mixup, `MutPtr` covariance, stack `&x` escaping `{ ... }`, upward stores, and reassigning region variables).
+* **Soundness-first negative tests (`bad_region_*.bpl`):** Every lattice rule in `1b.3` must ship with a negative test proving the compiler rejects it (escaping child `Ptr`, sibling `r1.Ptr` vs `r2.Ptr` mixup, `MutPtr` covariance, stack `&x` escaping `{ ... }`, upward stores, and reassigning region variables).
 * **Double-bootstrap fixpoint check:** At Stage 2, run `make bootstrap && make` and verify the generated C++ in `out/` is identical across two consecutive bootstraps.
 
 ### Stage 1a: Single `Global` Region & Global `Context` Vertical Slice (Zero Compiler Churn)
@@ -165,7 +165,7 @@ Start with a single built-in **`Global`** region and a single global **`Context`
   * **Pure ~20-line lattice helper:** Store a region-to-parent map in `Context` (tree rooted at `Static`); `region_outlives(ctx, a, b)` simply walks `b`'s parent chain up to `a`.
   * **Minimal `typecheck.bpl` / `subtype.bpl` (~50 LOC total):** `subtype.bpl` adds only `RegionPtr` covariance (`region_outlives`), `RegionMutPtr` invariance, and `RegionMutPtr r T <: RegionPtr r T`; `typecheck.bpl` checks `region_t` in ~5 lines (push `r` with parent `p`, check `body`, verify `r` is not free in `body`'s result type).
   * **Push elaboration into `desugar` & `inferencer.bpl`:** `scope` parameter threading, sibling joins (`r1 ⊔ r2`) on `if/else`/`match`, and implicit stack-block leaf regions are elaborated before `typecheck.bpl` runs.
-  * Add direct unit tests (`RegionLatticeTest`) on the trusted core plus comprehensive positive and negative (`bad_region_*.in`) typecheck tests covering all lattice soundness rules.
+  * Add direct unit tests (`RegionLatticeTest`) on the trusted core plus comprehensive positive and negative (`bad_region_*.bpl`) typecheck tests covering all lattice soundness rules.
 * **Stage 1b.4 — C++20 Codegen:**
   * Lower `region` blocks, `scope ['r: Region](ctx: Context 'r)` parameter threading (omitting `Context*` for read-only `scope ['r: Region]` and pure FFI functions), `r.Ptr`/`r.MutPtr` erasure (`const T*` / `T*`), and `let` / `let&` / `let!` (`const auto&` / `auto&` / `auto`).
   * Verify `make bpl && make test` (`IsValidCpp` + ASan/UBSan runtime tests, zero existing golden diffs).

@@ -59,7 +59,7 @@ A common question in compiler design is whether all desugaring should be separat
     *   Structural literals can be **upcast** into a named alias (e.g., `let p: Point = struct{ x = 1, y = 2 }`), while named aliases are kept intact through unification, inference, and verification.
 2.  **Nominal Traits and Methods:**
     *   `TraitImplBind` in [ts/context.h](../ts/context.h) stores unreduced `type_name` and `trait_type`, and both inherent methods (`Type::method`) and trait bounds (`satisfies_bound` in [ts/subtype.h](../ts/subtype.h)) match **nominally**.
-    *   An anonymous `struct{...}` or `variant{...}` without a nominal type does not inherit methods or trait implementations from a structurally identical alias (see [tests/testdata/in/bad_traits_anonymous_struct.in](../tests/testdata/in/bad_traits_anonymous_struct.in)).
+    *   An anonymous `struct{...}` or `variant{...}` without a nominal type does not inherit methods or trait implementations from a structurally identical alias (see [tests/testdata/in/bad_traits_anonymous_struct.bpl](../tests/testdata/in/bad_traits_anonymous_struct.bpl)).
 3.  **Equirecursive `MuType` Alias Recovery:**
     *   Recursive type aliases (e.g., `type Node = struct{ val: i64, next: &Node }`) are rewritten to `mu 'self. struct{...}` in [comp/rewrite_recursive_types.h](../comp/rewrite_recursive_types.h).
     *   Unfolding a recursive alias when projecting a self-referential field (e.g., `(*n).next`) yields a `MuType` rather than `NameType("Node")`.

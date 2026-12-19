@@ -135,9 +135,9 @@ Recursive `struct` and `variant` types are emitted as nominal C++17 structs with
 ## 6. Test Coverage
 
 * **Unit tests:** [`tests/ir_type_test.cc`](../tests/ir_type_test.cc) (`Formatting`, `SubstituteType` shadowing & capture avoidance, `MuTypeEquality`).
-* **Positive golden test:** [`tests/testdata/in/recursive_types.in`](../tests/testdata/in/recursive_types.in) (self-recursive struct, self-recursive variant, generic self-recursive variant `Tree ['a]`, and C++17 syntax validation).
+* **Positive golden test:** [`tests/testdata/in/recursive_types.bpl`](../tests/testdata/in/recursive_types.bpl) (self-recursive struct, self-recursive variant, generic self-recursive variant `Tree ['a]`, and C++17 syntax validation).
 * **Negative tests:**
-  * [`tests/testdata/in/bad_recursive_type_non_contractive.in`](../tests/testdata/in/bad_recursive_type_non_contractive.in) (`type Bad = Bad`)
-  * [`tests/testdata/in/bad_recursive_type_non_regular.in`](../tests/testdata/in/bad_recursive_type_non_regular.in) (non-regular generic recursion)
-  * [`tests/testdata/in/bad_recursive_type_partial_app.in`](../tests/testdata/in/bad_recursive_type_partial_app.in) (partially applied self-reference)
-  * [`tests/testdata/in/bad_recursive_type_mutual.in`](../tests/testdata/in/bad_recursive_type_mutual.in) (mutually recursive aliases)
+  * [`tests/testdata/in/bad_recursive_type_non_contractive.bpl`](../tests/testdata/in/bad_recursive_type_non_contractive.bpl) (`type Bad = Bad`)
+  * [`tests/testdata/in/bad_recursive_type_non_regular.bpl`](../tests/testdata/in/bad_recursive_type_non_regular.bpl) (non-regular generic recursion)
+  * [`tests/testdata/in/bad_recursive_type_partial_app.bpl`](../tests/testdata/in/bad_recursive_type_partial_app.bpl) (partially applied self-reference)
+  * [`tests/testdata/in/bad_recursive_type_mutual.bpl`](../tests/testdata/in/bad_recursive_type_mutual.bpl) (mutually recursive aliases)
