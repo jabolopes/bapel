@@ -309,3 +309,15 @@ Anonymous functions / lambdas (`fun (x: T) -> ...`) currently lower to C++ `[&]`
 - Integrate captured region lifetimes into closure/function types (e.g., `fn['r](A) -> B` or region-bounded closure types) so a closure capturing variables from `'r` cannot outlive `'r`.
 - Distinguish non-capturing function pointers (valid in `Static`) from capturing closures (bounded by the intersection / shortest lifetime of captured regions).
 - Support region-allocated closure environments (using `RegionHandle 'r`) when closures need to be stored in data structures or returned into an outer region.
+
+---
+
+## 33. Timing Budgets in `make perf-test`
+
+**Status:** Proposed (**High Priority**)
+
+### Motivation
+`tests/perf/region_budgets.txt` and `tests/perf/check_region_budgets.py` currently gate `make perf-test` and `make bootstrap` on deterministic region memory budgets, while wall/user/sys times are printed only as informational output. Adding timing budgets will catch compile-time and codegen performance regressions automatically.
+
+### Planned Direction
+- Add configurable timing budgets (e.g., max `compile_and_codegen` ms and/or per-phase user CPU time, with appropriate headroom or median-of-N sampling to avoid load-induced flakiness) to `tests/perf/` and enforce them in `make perf-test`.
