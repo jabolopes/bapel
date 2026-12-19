@@ -145,6 +145,36 @@ Before implementing Phase 1, verify:
    - Parse `{expr}` / `{expr:spec}` segments (with `{{` / `}}` escaping) in `cpp_parser/` into an `ast_fmt` node.
    - Desugar `ast_fmt` in `bapel/compiler/ast_desugar.bpl`.
    - Add golden tests covering expressions inside `{...}`, `:spec`, escaped braces, custom `Formatter` types, and `StringBuilder` / `Stdout` writers.
-3. **Phase 3 — Compiler Dogfooding:**
-   - Implement `Writer` for `CppPrinter 'm 'o` and `Formatter` for `IrType 'm`, `IrTerm 'm`, `Pos`, etc.
-   - Replace verbose `StringBuilder` chains across `bapel/compiler/` and `bin/main.bpl` with `format`.
+3. **Phase 3 — Compiler-Wide Migration Action Plan:**
+
+   #### A. `Writer` Implementations
+   - [x] `StringBuilder 'r` (`bapel/core.bpl`)
+   - [x] `Stdout`, `Stderr` (`bapel/core.bpl`)
+   - [x] `CppPrinter 'm 'o` (`bapel/compiler/codegen/cpp_printer.bpl`)
+
+   #### B. `Formatter` Implementations for Compiler Types
+   - [x] `Pos 'm` (`bapel/compiler/ir_base.bpl`): `""` (`in "file" in line N`) and `"comment"` (`/* file:N */`).
+   - [x] `IrLiteral 'm` (`bapel/compiler/ir_base.bpl`): direct zero-alloc streaming for int, float, rune, and string literals.
+   - [x] `IrType 'm` (`bapel/compiler/ir_type.bpl`): `""` (plain type); follow-up: generalize `ir_type_write` directly to `W: Writer` to eliminate temporary `StringBuilder`.
+   - [ ] `IrKind 'm` (`bapel/compiler/ir_base.bpl`): `""` (`∗`, `Region`, `k1 -> k2`).
+   - [ ] `ModuleID 'm` & `Filename 'm` (`bapel/compiler/ir_base.bpl`): `""` and `"pos"`.
+   - [ ] `IrTerm 'm` (`bapel/compiler/ir_term.bpl`): `""` (plain) and `"typed"` (with type annotations).
+   - [ ] `IrDecl 'm` & `IrFunction 'm` (`bapel/compiler/ir_decl.bpl`): `""` and `"pos"`.
+   - [ ] `IrModule 'm` / `IrTypedModule 'm` (`bapel/compiler/ir_module.bpl`): `""` and `"pos"`.
+   - [ ] `AstExpr 'm` & `AstSourceFile 'm` (`bapel/compiler/ast_expr.bpl`, `ast_decl.bpl`).
+
+   #### C. Module-by-Module `format` Dogfooding
+   - [x] `bin/main.bpl`: `writeVector`, `writeBuildFile`, `Stderr` error streaming.
+   - [x] `bapel/compiler/ts/wellformed.bpl`: error messages using `format (&err, ...)`.
+   - [ ] `bapel/compiler/ts/` (`inferencer.bpl`, `subtype.bpl`, `typecheck.bpl`, `unify.bpl`, `solver.bpl`, `context.bpl`): replace `StringBuilder` error-message chains with `format (&err, ...)` using `IrType` / `IrTerm` `Formatter`.
+   - [ ] `bapel/compiler/comp/` (`typecheck_module.bpl`, `resolve_names.bpl`, `querier.bpl`, `normalizer.bpl`, `rewrite_recursive_types.bpl`): replace `Pos::to_string` + `StringBuilder` error chains with `format (&err, "{pos}: ...")`.
+   - [ ] `bapel/compiler/codegen/` (`cpp_decl.bpl`, `cpp_type.bpl`, `cpp_term.bpl`, `cpp_hoist.bpl`, `cpp_anonymous_types.bpl`): replace multi-line `p.write` sequences with `format (p, "...")` via `CppPrinter`'s `Writer` impl.
+
+   #### D. Retire Legacy `to_string` / `*_write` Helpers
+   - [ ] Add a single generic `pub fn to_string ['r: Region, 'T: Formatter](reg: RegionHandle 'r, x: &'T) -> String 'r` in `bapel/core.bpl`.
+   - [ ] Migrate remaining `to_string` / `*_write` callers to `format (w, "{x}")` or generic `to_string`.
+   - [ ] Delete per-type boilerplate (`Pos::to_string`, `Pos::write_comment_string`, `Pos::to_comment_string`, `Pos::to_error_string`, `IrLiteral::to_string`, `i64_to_string`, `ir_type_write`, `IrType::to_string`, `IrTerm::to_string`, `IrDecl::to_bpl_string`, `AstExpr::write_bpl`, etc.).
+
+4. **Phase 4 — Extract `bapel.format` Module:**
+   - [ ] Create `bapel/format.bpl` (and `bapel/format_impl.h`) moving `Writer`, `Formatter`, `Stdout`, `Stderr`, primitive `Formatter` impls, `StringBuilder` `Writer` impl, and generic `to_string` out of `bapel.core`.
+   - [ ] Add `bapel.format` to `imports { ... }` in modules using `Writer`, `Formatter`, or `format (w, "...")`.

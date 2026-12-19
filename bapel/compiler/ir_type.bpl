@@ -953,6 +953,16 @@ pub fn ir_type_write ['m: Region, 'r: Region](sb: &StringBuilder 'r, t: &IrType 
   }
 }
 
+impl ['m: Region] Formatter for (IrType 'm) {
+  fn format ['W: Writer](self: &Self, w: &'W, spec: String Static) -> () {
+    region tmp : Global {
+      let sb = StringBuilder::mk tmp;
+      ir_type_write ['m, tmp] (&sb, self);
+      w.write_str (sb.freeze ());
+    }
+  }
+}
+
 pub fn equals_type_vec ['m: Region](a: &Vec 'm (IrType 'm), b: &Vec 'm (IrType 'm)) -> bool {
   let n = a.size ();
   if n != b.size () { return false; }

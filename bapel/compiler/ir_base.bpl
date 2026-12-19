@@ -211,29 +211,19 @@ impl ['m: Region] IrLiteral 'm {
   }
 
   fn to_string ['r: Region](l: &Self, reg: RegionHandle 'r) -> String 'r {
-    match *l {
-      int_lit v => i64_to_string (reg, v),
-      float_lit fl => {
-        let s = StringBuilder::mk reg;
-        s.append (i64_to_string (reg, fl.integer));
-        s.append ".";
-        s.append (i64_to_string (reg, fl.decimal));
-        s.freeze ()
-      },
-      rune_lit r => {
-        let s = StringBuilder::mk reg;
-        s.append "'";
-        s.append r;
-        s.append "'";
-        s.freeze ()
-      },
-      str_lit st => {
-        let s = StringBuilder::mk reg;
-        s.append "\"";
-        s.append st;
-        s.append "\"";
-        s.freeze ()
-      }
+    let s = StringBuilder::mk reg;
+    l.format (&s, "");
+    s.freeze ()
+  }
+}
+
+impl ['m: Region] Formatter for (IrLiteral 'm) {
+  fn format ['W: Writer](self: &Self, w: &'W, spec: String Static) -> () {
+    match *self {
+      int_lit v => format (w, "{v}"),
+      float_lit fl => format (w, "{fl.integer}.{fl.decimal}"),
+      rune_lit r => format (w, "'{r}'"),
+      str_lit st => format (w, "\"{st}\"")
     }
   }
 }

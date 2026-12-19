@@ -170,9 +170,7 @@ fn is_wellformed_decl_res(ctx: &Context 'm 'r, d: &IrDecl 'm) -> Result () (Stri
       }
       if has_duplicate_rstrings (&tp_ids) {
         let err = StringBuilder::mk ctx.reg;
-        err.append "trait \"";
-        err.append td.id;
-        err.append "\" contains duplicate type parameters";
+        format (&err, "trait \"{td.id}\" contains duplicate type parameters");
         return Result::err (err.freeze ());
       }
       let m_ids = Vec::mk ctx.reg;
@@ -181,9 +179,7 @@ fn is_wellformed_decl_res(ctx: &Context 'm 'r, d: &IrDecl 'm) -> Result () (Stri
       }
       if has_duplicate_rstrings (&m_ids) {
         let err = StringBuilder::mk ctx.reg;
-        err.append "trait \"";
-        err.append td.id;
-        err.append "\" contains duplicate methods";
+        format (&err, "trait \"{td.id}\" contains duplicate methods");
         return Result::err (err.freeze ());
       }
       let trait_ctx = ctx.enter_scope ();
