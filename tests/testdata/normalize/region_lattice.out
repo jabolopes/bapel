@@ -284,8 +284,11 @@ functions {
     region child : rpc {
       let p4: RegionPtr child Node = p1
       acceptAny [child] p4
+      ()
     }
+    ()
   }
+  ()
 }
   /* tests/testdata/in/region_lattice.bpl:41-45 */fn testNonEscapingReturn(gp: RegionPtr Global Node) -> RegionPtr Global Node {
   region rpc : Global {
@@ -300,6 +303,7 @@ functions {
   })
   ifelse (rmp.is_set (), {
     rmp.val <- 99
+    ()
   }, {
     ()
   })

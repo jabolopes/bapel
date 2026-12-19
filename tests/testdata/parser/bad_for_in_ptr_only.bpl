@@ -30,6 +30,7 @@ in "tests/testdata/in/bad_for_in_ptr_only.bpl" in lines 31-38 pub fn bad() -> i6
   let s = 0
   for &i in rng {
   s <- + (s, 1)
+  ()
 }
   s
 }

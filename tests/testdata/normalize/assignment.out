@@ -134,12 +134,15 @@ functions {
   /* tests/testdata/in/assignment.bpl:39-42 */fn assignThroughPtr(p: Ptr Point) -> () {
   p.x <- 40
   Ptr::get p.y <- 50
+  ()
 }
   /* tests/testdata/in/assignment.bpl:44-46 */fn assignChainedPtr(o: Ptr OuterPtr) -> () {
   o.inner_ptr.x <- 55
+  ()
 }
   /* tests/testdata/in/assignment.bpl:48-50 */fn assignDerefPtr(q: Ptr i64) -> () {
   Ptr::get q <- 60
+  ()
 }
   /* tests/testdata/in/assignment.bpl:52-57 */fn assignTupleElem() -> (i64, bool) {
   let t: (i64, bool) = (1, false)

@@ -5,4 +5,5 @@ module /* tests/testdata/in/bad_assign_type.bpl:2 */bad_assign_type
 in "tests/testdata/in/bad_assign_type.bpl" in lines 9-12 fn f() -> () {
   let p: Point = struct{x = 1, y = 2}
   p.x <- true
+  ()
 }

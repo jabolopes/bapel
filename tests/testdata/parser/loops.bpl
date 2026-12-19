@@ -35,6 +35,7 @@ in "tests/testdata/in/loops.bpl" in lines 17-28 fn testBreakContinueReturn(n: i6
   ()
 })
   sum <- + (sum, i)
+  ()
 }
   sum
 }
@@ -59,6 +60,7 @@ in "tests/testdata/in/loops.bpl" in lines 30-39 fn testTailForLoop(n: i64) -> ()
   ()
 })
   print [i8] 1
+  ()
 }
 }
 
@@ -89,6 +91,7 @@ in "tests/testdata/in/loops.bpl" in lines 59-66 fn testInfiniteLoop(n: i64) -> i
   ()
 })
   i <- + (i, 1)
+  ()
 }
   i
 }
@@ -105,6 +108,7 @@ in "tests/testdata/in/loops.bpl" in lines 72-78 fn testTryInForCondition() -> Re
   let i: i64 = 0
   for (checkStep i)? {
   i <- + (i, 1)
+  ()
 }
   Result::ok i
 }

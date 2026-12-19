@@ -37,9 +37,11 @@ std::monostate testCovariantPtr(const ::modules::region_lattice::Node* sp,
         bapel::Region* child = &__arena_child.region;
         {
           const ::modules::region_lattice::Node* p4 = p1;
-          return ::modules::region_lattice::internal::acceptAny(p4);
+          ::modules::region_lattice::internal::acceptAny(p4);
+          std::monostate();
         }
       };
+      std::monostate();
     }
   };
   return std::monostate();
@@ -69,6 +71,7 @@ int64_t testRegionPtrOps(const ::modules::region_lattice::Node* rp,
   if (::RegionMutPtr::is_set<::modules::region_lattice::Node>(rmp)) {
     ::RegionMutPtr::get<::modules::region_lattice::Node>(rmp).val =
         static_cast<int64_t>(99);
+    std::monostate();
   };
   return ::RegionPtr::get<::modules::region_lattice::Node>(rp).val;
 }

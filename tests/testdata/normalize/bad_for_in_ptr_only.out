@@ -132,6 +132,7 @@ functions {
           none _ -> break
           some i -> {
         s <- + (s, 1)
+        ()
       }}
     }
   }

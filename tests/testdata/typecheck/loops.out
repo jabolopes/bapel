@@ -145,6 +145,7 @@ functions {
         ():()
       }:()):(bool, (), ())):()
       (sum:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (sum:i64, i:i64):(i64, i64)):i64):()
+      ():()
     }:(), {
       break:()
     }:()):(bool, (), ())):()
@@ -172,6 +173,7 @@ functions {
         ():()
       }:()):(bool, (), ())):()
       ((print:(forall ['a] 'a -> ()) [i8]):(i8 -> ()) (1:(forall ['a] 'a) [i8]):i8):()
+      ():()
     }:(), {
       break:()
     }:()):(bool, (), ())):()
@@ -213,6 +215,7 @@ functions {
       ():()
     }:()):(bool, (), ())):()
     (i:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (i:i64, (1:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64):()
+    ():()
   }:():()
   i:i64
 }:i64
@@ -230,6 +233,7 @@ functions {
         ok __try_v -> __try_v:bool
         err __try_e -> (return (variant{(Result i64 i64) err = __try_e:i64}):(Result i64 i64)):(Result i64 i64)}):bool, {
       (i:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (i:i64, (1:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64):()
+      ():()
     }:(), {
       break:()
     }:()):(bool, (), ())):()

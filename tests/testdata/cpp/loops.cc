@@ -38,6 +38,7 @@ int64_t testBreakContinueReturn(int64_t n) {
         ;
       };
       sum = (sum) + (i);
+      std::monostate();
     } else {
       break;
       ;
@@ -66,6 +67,7 @@ std::monostate testTailForLoop(int64_t n) {
         ;
       };
       ::modules::bapel_core::print<int8_t>(static_cast<int8_t>(1));
+      std::monostate();
     } else {
       break;
       ;
@@ -129,6 +131,7 @@ int64_t testInfiniteLoop(int64_t n) {
       ;
     };
     i = (i) + (static_cast<int64_t>(1));
+    std::monostate();
   };
   return i;
 }
@@ -163,6 +166,7 @@ namespace modules::loops::internal {
     };
     if (__hoist_0) {
       i = (i) + (static_cast<int64_t>(1));
+      std::monostate();
     } else {
       break;
       ;

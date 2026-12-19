@@ -43,6 +43,7 @@ in "tests/testdata/in/errors.bpl" in lines 47-56 pub fn propagate_in_loop(n: i64
   let v: i64 = (make_ok i)?
   sum <- + (sum, v)
   i <- + (i, 1)
+  ()
 }
   Result::ok [i64, MyError] sum
 }

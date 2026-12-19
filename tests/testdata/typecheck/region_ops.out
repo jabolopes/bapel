@@ -152,6 +152,7 @@ functions {
     ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [()]):((bool, (), ()) -> ()) ((((RegionMutPtr::is_set:(forall ['a, 'b] RegionMutPtr 'a 'b -> bool) [rpc]):(forall ['a] RegionMutPtr rpc 'a -> bool) [Node]):(RegionMutPtr rpc Node -> bool) p:(RegionMutPtr rpc Node)):bool, {
       (((((RegionMutPtr::get:(forall ['r, 'a] RegionMutPtr 'r 'a -> 'a) [rpc]):(forall ['a] RegionMutPtr rpc 'a -> 'a) [Node]):(RegionMutPtr rpc Node -> Node) p:(RegionMutPtr rpc Node)):Node.val):i64 <- (42:(forall ['a] 'a) [i64]):i64):()
       (result:i64 <- ((readNode:(forall ['a] RegionPtr 'a Node -> i64) [rpc]):(RegionPtr rpc Node -> i64) p:(RegionMutPtr rpc Node)):i64):()
+      ():()
     }:(), {
       ():()
     }:()):(bool, (), ())):()
@@ -160,6 +161,7 @@ functions {
     }:()):(() -> ())):(RegionHandle rpc, () -> ())):bool
     ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [()]):((bool, (), ()) -> ()) (((RegionHandle::is_oom:(forall ['a] RegionHandle 'a -> bool) [rpc]):(RegionHandle rpc -> bool) rpc:(RegionHandle rpc)):bool, {
       (result:i64 <- ((-:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) ((0:(forall ['a] 'a) [i64]):i64, (1:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64):()
+      ():()
     }:(), {
       ():()
     }:()):(bool, (), ())):()
@@ -167,10 +169,12 @@ functions {
       (let c: RegionMutPtr child Node = (((RegionHandle::alloc:(forall ['a, 'b] (RegionHandle 'a, 'b) -> RegionMutPtr 'a 'b) [child]):(forall ['a] (RegionHandle child, 'a) -> RegionMutPtr child 'a) [Node]):((RegionHandle child, Node) -> RegionMutPtr child Node) (child:(RegionHandle child), struct{val = (7:(forall ['a] 'a) [i64]):i64}:Node):(RegionHandle child, Node)):(RegionMutPtr child Node)):(RegionMutPtr child Node)
       ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [()]):((bool, (), ()) -> ()) ((((RegionMutPtr::is_set:(forall ['a, 'b] RegionMutPtr 'a 'b -> bool) [child]):(forall ['a] RegionMutPtr child 'a -> bool) [Node]):(RegionMutPtr child Node -> bool) c:(RegionMutPtr child Node)):bool, {
         (result:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (result:i64, ((readNode:(forall ['a] RegionPtr 'a Node -> i64) [child]):(RegionPtr child Node -> i64) c:(RegionMutPtr child Node)):i64):(i64, i64)):i64):()
+        ():()
       }:(), {
         ():()
       }:()):(bool, (), ())):()
     }:():()
+    ():()
   }:():()
   result:i64
 }:i64

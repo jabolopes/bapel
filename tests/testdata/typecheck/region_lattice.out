@@ -284,8 +284,11 @@ functions {
     region child : rpc {
       (let p4: RegionPtr child Node = p1:(RegionPtr rpc Node)):(RegionPtr child Node)
       ((acceptAny:(forall ['a] RegionPtr 'a Node -> ()) [child]):(RegionPtr child Node -> ()) p4:(RegionPtr child Node)):()
+      ():()
     }:():()
+    ():()
   }:():()
+  ():()
 }:()
   /* tests/testdata/in/region_lattice.bpl:41-45 */fn testNonEscapingReturn(gp: RegionPtr Global Node) -> RegionPtr Global Node {
   region rpc : Global {
@@ -300,6 +303,7 @@ functions {
   }:()):(bool, (), ())):()
   ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [()]):((bool, (), ()) -> ()) ((((RegionMutPtr::is_set:(forall ['a, 'b] RegionMutPtr 'a 'b -> bool) ['r]):(forall ['a] RegionMutPtr 'r 'a -> bool) [Node]):(RegionMutPtr 'r Node -> bool) rmp:(RegionMutPtr 'r Node)):bool, {
     (((((RegionMutPtr::get:(forall ['r, 'a] RegionMutPtr 'r 'a -> 'a) ['r]):(forall ['a] RegionMutPtr 'r 'a -> 'a) [Node]):(RegionMutPtr 'r Node -> Node) rmp:(RegionMutPtr 'r Node)):Node.val):i64 <- (99:(forall ['a] 'a) [i64]):i64):()
+    ():()
   }:(), {
     ():()
   }:()):(bool, (), ())):()

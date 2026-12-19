@@ -49,6 +49,7 @@ int64_t test_for_in() {
                   ;
                 };
                 sum = (sum) + (x);
+                std::monostate();
               };
             }
           };
@@ -77,6 +78,7 @@ int64_t test_for_in() {
                 ::RegionMutPtr::set<int64_t>(x,
                                              (::RegionMutPtr::get<int64_t>(x)) *
                                                  (static_cast<int64_t>(10)));
+                std::monostate();
               };
             }
           };
@@ -102,6 +104,7 @@ int64_t test_for_in() {
             } else if (__v_2.index() == 1) {
               {
                 count = (count) + (static_cast<int64_t>(1));
+                std::monostate();
               };
             }
           };
@@ -150,6 +153,7 @@ int64_t test_for_in() {
                         [[maybe_unused]] auto& b = std::get<1>(__v_4);
                         {
                           pairs = ((pairs) + (a)) + (b);
+                          std::monostate();
                         };
                       }
                     };
@@ -196,6 +200,7 @@ int64_t test_for_in() {
               {
                 px =
                     (px) + (::RegionMutPtr::get<::modules::for_in::Point>(p).x);
+                std::monostate();
               };
             }
           };
@@ -225,6 +230,7 @@ int64_t test_for_in() {
               [[maybe_unused]] auto& i = std::get<1>(__v_6);
               {
                 rsum = (rsum) + (i);
+                std::monostate();
               };
             }
           };
@@ -256,6 +262,7 @@ int64_t test_for_in() {
               [[maybe_unused]] auto& x = std::get<1>(__v_7);
               {
                 ssum = (ssum) + (x);
+                std::monostate();
               };
             }
           };
@@ -283,6 +290,7 @@ int64_t test_for_in() {
               [[maybe_unused]] auto& x = std::get<1>(__v_8);
               {
                 ssum = (ssum) + (::RegionPtr::get<int64_t>(x));
+                std::monostate();
               };
             }
           };
@@ -317,6 +325,7 @@ int64_t test_for_in() {
                 ::RegionMutPtr::set<int64_t>(x,
                                              (::RegionMutPtr::get<int64_t>(x)) +
                                                  (static_cast<int64_t>(1)));
+                std::monostate();
               };
             }
           };
@@ -344,6 +353,7 @@ int64_t test_for_in() {
               [[maybe_unused]] auto& x = std::get<1>(__v_10);
               {
                 msum = (msum) + (x);
+                std::monostate();
               };
             }
           };
@@ -383,6 +393,7 @@ int64_t test_for_in() {
               [[maybe_unused]] auto& kv = std::get<1>(__v_11);
               {
                 map_sum = ((map_sum) + (std::get<0>(kv))) + (std::get<1>(kv));
+                std::monostate();
               };
             }
           };
@@ -419,6 +430,7 @@ int64_t test_for_in() {
               [[maybe_unused]] auto& k = std::get<1>(__v_12);
               {
                 set_sum = (set_sum) + (k);
+                std::monostate();
               };
             }
           };

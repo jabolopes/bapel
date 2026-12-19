@@ -35,7 +35,8 @@ std::monostate noop() { return std::monostate(); }
 namespace modules::returns::internal {
 std::monostate unit_if_no_else(bool cond) {
   if (cond) {
-    return ::modules::returns::internal::noop();
+    ::modules::returns::internal::noop();
+    return std::monostate();
   } else {
     return std::monostate();
   };
@@ -50,7 +51,8 @@ std::monostate unit_early_return_if(bool cond) {
     ;
   };
   if (cond) {
-    return ::modules::returns::internal::noop();
+    ::modules::returns::internal::noop();
+    return std::monostate();
   } else {
     return std::monostate();
   };
@@ -65,6 +67,7 @@ std::monostate unit_for_loop(int64_t n) {
     if ((i) < (n)) {
       i = (i) + (static_cast<int64_t>(1));
       ::modules::returns::internal::noop();
+      std::monostate();
     } else {
       break;
       ;
@@ -94,6 +97,7 @@ int64_t value_for_early_return(int64_t n) {
         ;
       };
       i = (i) + (static_cast<int64_t>(1));
+      std::monostate();
     } else {
       break;
       ;
@@ -141,12 +145,14 @@ std::monostate unit_match_exhaustive(::modules::returns::internal::Choice t) {
     if (__v_2.index() == 0) {
       [[maybe_unused]] auto v = std::get<0>(__v_2);
       {
-        return ::modules::returns::internal::noop();
+        ::modules::returns::internal::noop();
+        return std::monostate();
       };
     } else if (__v_2.index() == 1) {
       [[maybe_unused]] auto v = std::get<1>(__v_2);
       {
-        return ::modules::returns::internal::noop();
+        ::modules::returns::internal::noop();
+        return std::monostate();
       };
     } else {
       __builtin_unreachable();

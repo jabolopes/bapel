@@ -29,6 +29,7 @@ in "tests/testdata/in/returns.bpl" in lines 23-25 fn noop() -> () {
 in "tests/testdata/in/returns.bpl" in lines 27-31 fn unit_if_no_else(cond: bool) -> () {
   ifelse (cond, {
   noop ()
+  ()
 }, {
   ()
 })
@@ -42,6 +43,7 @@ in "tests/testdata/in/returns.bpl" in lines 33-40 fn unit_early_return_if(cond: 
 })
   ifelse (cond, {
   noop ()
+  ()
 }, {
   ()
 })
@@ -52,6 +54,7 @@ in "tests/testdata/in/returns.bpl" in lines 42-48 fn unit_for_loop(n: i64) -> ()
   for < (i, n) {
   i <- + (i, 1)
   noop ()
+  ()
 }
 }
 
@@ -72,6 +75,7 @@ in "tests/testdata/in/returns.bpl" in lines 58-67 fn value_for_early_return(n: i
   ()
 })
   i <- + (i, 1)
+  ()
 }
   0
 }
@@ -96,9 +100,11 @@ in "tests/testdata/in/returns.bpl" in lines 88-97 fn unit_match_exhaustive(t: Ch
   case t {
     a v -> {
   noop ()
+  ()
 }
     b v -> {
   noop ()
+  ()
 }
 }
 }

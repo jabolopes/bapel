@@ -150,6 +150,7 @@ functions {
       let v: i64 = (make_ok i)?
       sum <- + (sum, v)
       i <- + (i, 1)
+      ()
     }, {
       break
     })

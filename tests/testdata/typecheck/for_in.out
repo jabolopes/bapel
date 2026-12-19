@@ -276,6 +276,7 @@ functions {
             ():()
           }:()):(bool, (), ())):()
           (sum:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (sum:i64, x:i64):(i64, i64)):i64):()
+          ():()
         }:()}):()
       }:():()
     }:()
@@ -286,6 +287,7 @@ functions {
             none _ -> break:()
             some x -> {
           (((RegionMutPtr::set:(forall ['a, 'b] (RegionMutPtr 'a 'b, 'b) -> ()) [r]):(forall ['a] (RegionMutPtr r 'a, 'a) -> ()) [i64]):((RegionMutPtr r i64, i64) -> ()) (x:(RegionMutPtr r i64), ((*:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) ((((RegionMutPtr::get:(forall ['a, 'b] RegionMutPtr 'a 'b -> 'b) [r]):(forall ['a] RegionMutPtr r 'a -> 'a) [i64]):(RegionMutPtr r i64 -> i64) x:(RegionMutPtr r i64)):i64, (10:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64):(RegionMutPtr r i64, i64)):()
+          ():()
         }:()}):()
       }:():()
     }:()
@@ -297,6 +299,7 @@ functions {
             none _ -> break:()
             some _ -> {
           (count:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (count:i64, (1:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64):()
+          ():()
         }:()}):()
       }:():()
     }:()
@@ -314,6 +317,7 @@ functions {
                   none _ -> break:()
                   some b -> {
                 (pairs:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (pairs:i64, a:i64):(i64, i64)):i64, b:i64):(i64, i64)):i64):()
+                ():()
               }:()}):()
             }:():()
           }:()
@@ -330,6 +334,7 @@ functions {
             none _ -> break:()
             some p -> {
           (px:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (px:i64, ((((RegionMutPtr::get:(forall ['r, 'a] RegionMutPtr 'r 'a -> 'a) [r]):(forall ['a] RegionMutPtr r 'a -> 'a) [Point]):(RegionMutPtr r Point -> Point) p:(RegionMutPtr r Point)):Point.x):i64):(i64, i64)):i64):()
+          ():()
         }:()}):()
       }:():()
     }:()
@@ -341,6 +346,7 @@ functions {
             none _ -> break:()
             some i -> {
           (rsum:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (rsum:i64, i:i64):(i64, i64)):i64):()
+          ():()
         }:()}):()
       }:():()
     }:()
@@ -353,6 +359,7 @@ functions {
             none _ -> break:()
             some x -> {
           (ssum:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (ssum:i64, x:i64):(i64, i64)):i64):()
+          ():()
         }:()}):()
       }:():()
     }:()
@@ -363,6 +370,7 @@ functions {
             none _ -> break:()
             some x -> {
           (ssum:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (ssum:i64, (((RegionPtr::get:(forall ['a, 'b] RegionPtr 'a 'b -> 'b) [r]):(forall ['a] RegionPtr r 'a -> 'a) [i64]):(RegionPtr r i64 -> i64) x:(RegionPtr r i64)):i64):(i64, i64)):i64):()
+          ():()
         }:()}):()
       }:():()
     }:()
@@ -374,6 +382,7 @@ functions {
             none _ -> break:()
             some x -> {
           (((RegionMutPtr::set:(forall ['a, 'b] (RegionMutPtr 'a 'b, 'b) -> ()) [r]):(forall ['a] (RegionMutPtr r 'a, 'a) -> ()) [i64]):((RegionMutPtr r i64, i64) -> ()) (x:(RegionMutPtr r i64), ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) ((((RegionMutPtr::get:(forall ['a, 'b] RegionMutPtr 'a 'b -> 'b) [r]):(forall ['a] RegionMutPtr r 'a -> 'a) [i64]):(RegionMutPtr r i64 -> i64) x:(RegionMutPtr r i64)):i64, (1:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64):(RegionMutPtr r i64, i64)):()
+          ():()
         }:()}):()
       }:():()
     }:()
@@ -385,6 +394,7 @@ functions {
             none _ -> break:()
             some x -> {
           (msum:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (msum:i64, x:i64):(i64, i64)):i64):()
+          ():()
         }:()}):()
       }:():()
     }:()
@@ -399,6 +409,7 @@ functions {
             none _ -> break:()
             some kv -> {
           (map_sum:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (map_sum:i64, (kv:(i64, i64).0):i64):(i64, i64)):i64, (kv:(i64, i64).1):i64):(i64, i64)):i64):()
+          ():()
         }:()}):()
       }:():()
     }:()
@@ -413,6 +424,7 @@ functions {
             none _ -> break:()
             some k -> {
           (set_sum:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (set_sum:i64, k:i64):(i64, i64)):i64):()
+          ():()
         }:()}):()
       }:():()
     }:()

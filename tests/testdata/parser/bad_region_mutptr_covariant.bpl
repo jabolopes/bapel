@@ -7,4 +7,5 @@ in "tests/testdata/in/bad_region_mutptr_covariant.bpl" in lines 8-13 fn f(gmp: R
   let rmp: RegionMutPtr rpc Node = gmp
   ()
 }
+  ()
 }

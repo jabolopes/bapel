@@ -53,6 +53,7 @@ functions {
   /* tests/testdata/in/returns.bpl:27-31 */fn unit_if_no_else(cond: bool) -> () {
   ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [()]):((bool, (), ()) -> ()) (cond:bool, {
     (noop:(() -> ()) ():()):()
+    ():()
   }:(), {
     ():()
   }:()):(bool, (), ())):()
@@ -65,6 +66,7 @@ functions {
   }:()):(bool, (), ())):()
   ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [()]):((bool, (), ()) -> ()) (cond:bool, {
     (noop:(() -> ()) ():()):()
+    ():()
   }:(), {
     ():()
   }:()):(bool, (), ())):()
@@ -75,6 +77,7 @@ functions {
     ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [()]):((bool, (), ()) -> ()) (((<:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (i:i64, n:i64):(i64, i64)):bool, {
       (i:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (i:i64, (1:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64):()
       (noop:(() -> ()) ():()):()
+      ():()
     }:(), {
       break:()
     }:()):(bool, (), ())):()
@@ -97,6 +100,7 @@ functions {
         ():()
       }:()):(bool, (), ())):()
       (i:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (i:i64, (1:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64):()
+      ():()
     }:(), {
       break:()
     }:()):(bool, (), ())):()
@@ -117,9 +121,11 @@ functions {
   (case t:Choice {
       a v -> {
     (noop:(() -> ()) ():()):()
+    ():()
   }:()
       b v -> {
     (noop:(() -> ()) ():()):()
+    ():()
   }:()}):()
 }:()
 }

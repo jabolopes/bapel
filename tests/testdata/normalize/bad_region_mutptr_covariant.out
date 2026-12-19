@@ -11,5 +11,6 @@ functions {
     let rmp: RegionMutPtr rpc Node = gmp
     ()
   }
+  ()
 }
 }

@@ -37,7 +37,6 @@ std::monostate assignThroughPtr(
   ::modules::bapel_core::inherents::Ptr<::modules::assignment::Point>::get(p)
       .y = static_cast<int64_t>(50);
   return std::monostate();
-  return std::monostate();
 }
 
 }  // namespace modules::assignment::internal
@@ -50,7 +49,6 @@ std::monostate assignChainedPtr(
           .inner_ptr)
       .x = static_cast<int64_t>(55);
   return std::monostate();
-  return std::monostate();
 }
 
 }  // namespace modules::assignment::internal
@@ -58,7 +56,6 @@ namespace modules::assignment::internal {
 std::monostate assignDerefPtr(::modules::bapel_core::Ptr<int64_t> q) {
   ::modules::bapel_core::inherents::Ptr<int64_t>::get(q) =
       static_cast<int64_t>(60);
-  return std::monostate();
   return std::monostate();
 }
 

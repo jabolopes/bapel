@@ -23,18 +23,22 @@ in "tests/testdata/in/for_in.bpl" in lines 14-103 pub fn test_for_in() -> i64 {
   ()
 })
   sum <- + (sum, x)
+  ()
 }
   for &x in v {
   x.set (* (x.get (), 10))
+  ()
 }
   let count = 0
   for _ in v {
   count <- + (count, 1)
+  ()
 }
   let pairs = 0
   for a in v {
   for b in v {
   pairs <- + (+ (pairs, a), b)
+  ()
 }
 }
   let pts = Vec::mk [r, Point] r
@@ -42,26 +46,32 @@ in "tests/testdata/in/for_in.bpl" in lines 14-103 pub fn test_for_in() -> i64 {
   let px = 0
   for &p in pts {
   px <- + (px, p.x)
+  ()
 }
   let rsum = 0
   for i in Range::mk (0, 5) {
   rsum <- + (rsum, i)
+  ()
 }
   let sl = v.as_slice ()
   let ssum = 0
   for x in sl {
   ssum <- + (ssum, x)
+  ()
 }
   for &x in sl {
   ssum <- + (ssum, x.get ())
+  ()
 }
   let msl = v.as_mut_slice ()
   for &x in msl {
   x.set (+ (x.get (), 1))
+  ()
 }
   let msum = 0
   for x in msl {
   msum <- + (msum, x)
+  ()
 }
   let mp = Map::mk [r, i64, i64] r
   mp.insert (1, 10)
@@ -69,6 +79,7 @@ in "tests/testdata/in/for_in.bpl" in lines 14-103 pub fn test_for_in() -> i64 {
   let map_sum = 0
   for kv in mp {
   map_sum <- + (+ (map_sum, kv.0), kv.1)
+  ()
 }
   let st = Set::mk [r, i64] r
   st.insert 5
@@ -76,6 +87,7 @@ in "tests/testdata/in/for_in.bpl" in lines 14-103 pub fn test_for_in() -> i64 {
   let set_sum = 0
   for k in st {
   set_sum <- + (set_sum, k)
+  ()
 }
   + (+ (+ (+ (+ (+ (+ (+ (sum, count), pairs), px), rsum), ssum), msum), map_sum), set_sum)
 }

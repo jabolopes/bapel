@@ -27,10 +27,12 @@ int64_t testRegionAllocAndDefer() {
         ::RegionMutPtr::get<::modules::region_ops::Node>(p).val =
             static_cast<int64_t>(42);
         result = ::modules::region_ops::internal::readNode(p);
+        std::monostate();
       };
       ::RegionHandle::defer(rpc, [&]() { return std::monostate(); });
       if (::RegionHandle::is_oom(rpc)) {
         result = (static_cast<int64_t>(0)) - (static_cast<int64_t>(1));
+        std::monostate();
       };
       {
         bapel::ArenaRegion __arena_child("child", rpc);
@@ -41,9 +43,11 @@ int64_t testRegionAllocAndDefer() {
                   child, {.val = static_cast<int64_t>(7)});
           if (::RegionMutPtr::is_set<::modules::region_ops::Node>(c)) {
             result = (result) + (::modules::region_ops::internal::readNode(c));
+            std::monostate();
           };
         }
       };
+      std::monostate();
     }
   };
   return result;

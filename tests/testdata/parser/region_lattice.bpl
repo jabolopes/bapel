@@ -30,8 +30,11 @@ in "tests/testdata/in/region_lattice.bpl" in lines 21-39 fn testCovariantPtr(sp:
   region child : rpc {
   let p4: RegionPtr child Node = p1
   acceptAny [child] p4
+  ()
 }
+  ()
 }
+  ()
 }
 
 in "tests/testdata/in/region_lattice.bpl" in lines 41-45 fn testNonEscapingReturn(gp: RegionPtr Global Node) -> RegionPtr Global Node {
@@ -48,6 +51,7 @@ in "tests/testdata/in/region_lattice.bpl" in lines 47-55 fn testRegionPtrOps ['r
 })
   ifelse (rmp.is_set (), {
   rmp.val <- 99
+  ()
 }, {
   ()
 })

@@ -24,6 +24,7 @@ in "tests/testdata/in/region_ops.bpl" in lines 19-41 fn testRegionAllocAndDefer(
   ifelse (p.is_set (), {
   p.val <- 42
   result <- readNode [rpc] p
+  ()
 }, {
   ()
 })
@@ -32,6 +33,7 @@ in "tests/testdata/in/region_ops.bpl" in lines 19-41 fn testRegionAllocAndDefer(
 })
   ifelse (rpc.is_oom (), {
   result <- - (0, 1)
+  ()
 }, {
   ()
 })
@@ -39,10 +41,12 @@ in "tests/testdata/in/region_ops.bpl" in lines 19-41 fn testRegionAllocAndDefer(
   let c: RegionMutPtr child Node = child.alloc struct{val = 7}
   ifelse (c.is_set (), {
   result <- + (result, readNode [child] c)
+  ()
 }, {
   ()
 })
 }
+  ()
 }
   result
 }

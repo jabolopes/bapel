@@ -134,12 +134,15 @@ functions {
   /* tests/testdata/in/assignment.bpl:39-42 */fn assignThroughPtr(p: Ptr Point) -> () {
   ((((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Point]):(Ptr Point -> Point) p:(Ptr Point)):Point.x):i64 <- (40:(forall ['a] 'a) [i64]):i64):()
   ((((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Point]):(Ptr Point -> Point) p:(Ptr Point)):Point.y):i64 <- (50:(forall ['a] 'a) [i64]):i64):()
+  ():()
 }:()
   /* tests/testdata/in/assignment.bpl:44-46 */fn assignChainedPtr(o: Ptr OuterPtr) -> () {
   ((((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Point]):(Ptr Point -> Point) (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [OuterPtr]):(Ptr OuterPtr -> OuterPtr) o:(Ptr OuterPtr)):OuterPtr.inner_ptr):(Ptr Point)):Point.x):i64 <- (55:(forall ['a] 'a) [i64]):i64):()
+  ():()
 }:()
   /* tests/testdata/in/assignment.bpl:48-50 */fn assignDerefPtr(q: Ptr i64) -> () {
   (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [i64]):(Ptr i64 -> i64) q:(Ptr i64)):i64 <- (60:(forall ['a] 'a) [i64]):i64):()
+  ():()
 }:()
   /* tests/testdata/in/assignment.bpl:52-57 */fn assignTupleElem() -> (i64, bool) {
   (let t: (i64, bool) = ((1:(forall ['a] 'a) [i64]):i64, false:bool):(i64, bool)):(i64, bool)

@@ -33,14 +33,17 @@ in "tests/testdata/in/assignment.bpl" in lines 33-37 fn assignNestedField() -> O
 in "tests/testdata/in/assignment.bpl" in lines 39-42 fn assignThroughPtr(p: Ptr Point) -> () {
   p.x <- 40
   Ptr::get p.y <- 50
+  ()
 }
 
 in "tests/testdata/in/assignment.bpl" in lines 44-46 fn assignChainedPtr(o: Ptr OuterPtr) -> () {
   o.inner_ptr.x <- 55
+  ()
 }
 
 in "tests/testdata/in/assignment.bpl" in lines 48-50 fn assignDerefPtr(q: Ptr i64) -> () {
   Ptr::get q <- 60
+  ()
 }
 
 in "tests/testdata/in/assignment.bpl" in lines 52-57 fn assignTupleElem() -> (i64, bool) {

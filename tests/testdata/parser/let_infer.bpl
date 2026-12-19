@@ -21,6 +21,7 @@ in "tests/testdata/in/let_infer.bpl" in lines 9-26 pub fn test_let_infer() -> i6
   let j = 0
   for < (j, n) {
   j <- + (j, 1)
+  ()
 }
   + (+ (i, j), s.size ())
 }

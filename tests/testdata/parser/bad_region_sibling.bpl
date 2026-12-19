@@ -9,5 +9,7 @@ in "tests/testdata/in/bad_region_sibling.bpl" in lines 8-16 fn f(gp: RegionPtr G
   let p2: RegionPtr r2 Node = p1
   ()
 }
+  ()
 }
+  ()
 }

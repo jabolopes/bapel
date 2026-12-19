@@ -877,6 +877,24 @@ public:
       exprs = ctx->statements()->accept(this).as<std::vector<AstExpr>>();
       if (ctx->expressionWithoutBlock()) {
         exprs.push_back(ctx->expressionWithoutBlock()->accept(this).as<AstExpr>());
+      } else if (!exprs.empty()) {
+        auto stmts = ctx->statements()->statement();
+        auto* last_stmt = stmts.back();
+        bool ends_with_semi =
+            last_stmt->letStatement() != nullptr ||
+            (last_stmt->expressionStatement() != nullptr &&
+             last_stmt->expressionStatement()->SEMI() != nullptr);
+        using ExprData = decltype(exprs.back().data);
+        auto last_tag = exprs.back().data.tag();
+        bool diverges =
+            last_tag == ExprData::Tag::ast_return ||
+            last_tag == ExprData::Tag::ast_break ||
+            last_tag == ExprData::Tag::ast_continue;
+        if (ends_with_semi && !diverges) {
+          Pos pos = exprs.back().pos;
+          exprs.push_back(::modules::bapel_compiler_ast::inherents::AstExpr::new_tuple(
+              ::modules::bapel_collections::Vec<AstExpr>(reg_), pos));
+        }
       }
       return exprs;
     }

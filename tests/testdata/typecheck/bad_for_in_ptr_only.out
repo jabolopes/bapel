@@ -10,6 +10,7 @@ type Range has no field or method named "iter_ptr"
   none _ -> break
   some i -> {
   s <- + (s, 1)
+  ()
 }}
 }
 }
@@ -23,6 +24,7 @@ type Range has no field or method named "iter_ptr"
   none _ -> break
   some i -> {
   s <- + (s, 1)
+  ()
 }}
 }
 }

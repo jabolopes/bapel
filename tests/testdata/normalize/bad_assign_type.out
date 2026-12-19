@@ -9,5 +9,6 @@ functions {
   /* tests/testdata/in/bad_assign_type.bpl:9-12 */fn f() -> () {
   let p: Point = struct{x = 1, y = 2}
   p.x <- true
+  ()
 }
 }

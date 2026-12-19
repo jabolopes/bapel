@@ -100,6 +100,7 @@ propagate_in_loop(int64_t n) {
       };
       sum = (sum) + (v);
       i = (i) + (static_cast<int64_t>(1));
+      std::monostate();
     } else {
       break;
       ;

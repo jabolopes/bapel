@@ -36,6 +36,7 @@ int64_t test_let_infer() {
       while (true) {
         if ((j) < (n)) {
           j = (j) + (static_cast<int64_t>(1));
+          std::monostate();
         } else {
           break;
           ;

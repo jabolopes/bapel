@@ -53,6 +53,7 @@ functions {
   /* tests/testdata/in/returns.bpl:27-31 */fn unit_if_no_else(cond: bool) -> () {
   ifelse (cond, {
     noop ()
+    ()
   }, {
     ()
   })
@@ -65,6 +66,7 @@ functions {
   })
   ifelse (cond, {
     noop ()
+    ()
   }, {
     ()
   })
@@ -75,6 +77,7 @@ functions {
     ifelse (< (i, n), {
       i <- + (i, 1)
       noop ()
+      ()
     }, {
       break
     })
@@ -97,6 +100,7 @@ functions {
         ()
       })
       i <- + (i, 1)
+      ()
     }, {
       break
     })
@@ -117,9 +121,11 @@ functions {
   case t {
       a v -> {
     noop ()
+    ()
   }
       b v -> {
     noop ()
+    ()
   }}
 }
 }
