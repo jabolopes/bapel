@@ -176,5 +176,5 @@ Before implementing Phase 1, verify:
    - [ ] Follow-up: retire remaining `Pos::to_string`, `IrType::to_string`, `IrDecl::to_bpl_string` once `tests/*.cc` callers migrate to generic `to_string`.
 
 4. **Phase 4 — Extract `bapel.format` Module:**
-   - [ ] Create `bapel/format.bpl` (and `bapel/format_impl.h`) moving `Writer`, `Formatter`, `Stdout`, `Stderr`, primitive `Formatter` impls, `StringBuilder` `Writer` impl, and generic `to_string` out of `bapel.core`.
-   - [ ] Add `bapel.format` to `imports { ... }` in modules using `Writer`, `Formatter`, or `format (w, "...")`.
+   - [x] Create `bapel/format.bpl` (and `bapel/format_impl.h`) moving `Writer`, `Formatter`, `Stdout`, `Stderr`, primitive `Formatter` impls, `StringBuilder` `Writer` impl, and generic `to_string` out of `bapel.core`.
+   - [x] Add `bapel.format` to `imports { ... }` in modules using `Writer`, `Formatter`, or `format (w, "...")`.

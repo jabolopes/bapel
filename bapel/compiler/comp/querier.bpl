@@ -5,6 +5,7 @@ imports {
   bapel.compiler.ir
   bapel.compiler.parser
   bapel.core
+  bapel.format
   bapel.fs
   bapel.region
 }

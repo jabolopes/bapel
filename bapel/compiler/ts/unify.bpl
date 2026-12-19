@@ -4,6 +4,7 @@ imports {
   bapel.collections
   bapel.compiler.ir
   bapel.core
+  bapel.format
   bapel.region
 }
 

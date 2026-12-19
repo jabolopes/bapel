@@ -9,6 +9,7 @@ imports {
   bapel.compiler.parser
   bapel.compiler.ts
   bapel.core
+  bapel.format
   bapel.fs
   bapel.os
   bapel.region

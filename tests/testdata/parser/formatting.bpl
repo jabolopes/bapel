@@ -1,15 +1,16 @@
 module /* tests/testdata/in/formatting.bpl:1 */formatting
 
-in "tests/testdata/in/formatting.bpl" in lines 3-6
+in "tests/testdata/in/formatting.bpl" in lines 3-7
 imports {
   /* tests/testdata/in/formatting.bpl:4 */bapel.core
-  /* tests/testdata/in/formatting.bpl:5 */bapel.region
+  /* tests/testdata/in/formatting.bpl:5 */bapel.format
+  /* tests/testdata/in/formatting.bpl:6 */bapel.region
 }
 
-/* tests/testdata/in/formatting.bpl:8-11 */ pub type Point = struct{x: i64, y: i64}
+/* tests/testdata/in/formatting.bpl:9-12 */ pub type Point = struct{x: i64, y: i64}
 
-in "tests/testdata/in/formatting.bpl" in lines 13-25 impl Formatter for Point {
-  in "tests/testdata/in/formatting.bpl" in lines 14-24 fn format ['W: Writer](self: Ptr Self, w: Ptr 'W, spec: String Static) -> () {
+in "tests/testdata/in/formatting.bpl" in lines 14-26 impl Formatter for Point {
+  in "tests/testdata/in/formatting.bpl" in lines 15-25 fn format ['W: Writer](self: Ptr Self, w: Ptr 'W, spec: String Static) -> () {
   ifelse (== (spec, "pos"), {
   w.write_str "Point("
   ()
@@ -25,7 +26,7 @@ in "tests/testdata/in/formatting.bpl" in lines 13-25 impl Formatter for Point {
 }
 }
 
-in "tests/testdata/in/formatting.bpl" in lines 27-59 pub fn test_formatting() -> i64 {
+in "tests/testdata/in/formatting.bpl" in lines 28-60 pub fn test_formatting() -> i64 {
   region r : Global {
   let sb = StringBuilder::mk r
   let s: String Static = "hello"

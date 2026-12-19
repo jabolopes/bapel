@@ -3,6 +3,7 @@ implements bapel.compiler.ts
 imports {
   bapel.compiler.ir
   bapel.core
+  bapel.format
   bapel.region
 }
 

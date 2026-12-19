@@ -3,6 +3,7 @@ module bapel.compiler.codegen.cpp
 imports {
   bapel.compiler.ir
   bapel.core
+  bapel.format
 }
 
 impls {
