@@ -825,7 +825,7 @@ fn infer_return(
   let expr_term = re.0;
   match expr_term.typ {
     some et => {
-      match subtype_res (ctx, &et, &ret_type) {
+      match subtype (ctx, &et, &ret_type) {
         ok _ => (),
         err _ => {
           unify (ctx, state, &ret_type, &et)?;

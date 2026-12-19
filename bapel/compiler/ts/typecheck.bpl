@@ -82,11 +82,11 @@ fn typecheck_app_term(
   match ft.data {
     fun_t fun_type => {
       match arg_ptr.typ {
-        some at => { subtype_res (ctx, &at, fun_type.arg.as_raw ())?; },
+        some at => { subtype (ctx, &at, fun_type.arg.as_raw ())?; },
         none _ => ()
       }
       match term.typ {
-        some tt => { subtype_res (ctx, fun_type.ret.as_raw (), &tt)?; },
+        some tt => { subtype (ctx, fun_type.ret.as_raw (), &tt)?; },
         none _ => ()
       }
       Result::ok (*ctx)
@@ -150,7 +150,7 @@ fn typecheck_app_type(
 
       let typ = IrType::substitute_var (forall_type.body.as_raw (), ctx.mod_reg, forall_type.param.var, arg_type);
       match term.typ {
-        some tt => { subtype_res (ctx, &typ, &tt)?; },
+        some tt => { subtype (ctx, &typ, &tt)?; },
         none _ => ()
       }
       Result::ok (*ctx)
@@ -175,7 +175,7 @@ fn typecheck_block(
       some tt => {
         let last_t = terms.get (n - 1);
         match last_t.typ {
-          some lt => { subtype_res (&cur_ctx, &lt, &tt)?; },
+          some lt => { subtype (&cur_ctx, &lt, &tt)?; },
           none _ => ()
         }
       },
@@ -194,7 +194,7 @@ fn typecheck_const(
     match term.typ {
       some tt => {
         let typ: IrType 'm = IrType::new_name "i8";
-        subtype_res (ctx, &typ, &tt)?;
+        subtype (ctx, &typ, &tt)?;
       },
       none _ => ()
     }
@@ -202,7 +202,7 @@ fn typecheck_const(
     match term.typ {
       some tt => {
         let typ = IrType::new_app (ctx.mod_reg, IrType::new_name "String", IrType::new_name "Static");
-        subtype_res (ctx, &typ, &tt)?;
+        subtype (ctx, &typ, &tt)?;
       },
       none _ => ()
     }
@@ -263,11 +263,11 @@ fn typecheck_injection(
       }
       typecheck_term_res (ctx, expect_returns, val_ptr)?;
       match val_ptr.typ {
-        some val_t => { subtype_res (ctx, &val_t, &tag_type)?; },
+        some val_t => { subtype (ctx, &val_t, &tag_type)?; },
         none _ => ()
       }
       match term.typ {
-        some tt => { subtype_res (ctx, &vt, &tt)?; },
+        some tt => { subtype (ctx, &vt, &tt)?; },
         none _ => ()
       }
       Result::ok (*ctx)
@@ -334,7 +334,7 @@ fn typecheck_lambda(
     match lt.typ {
       some ltt => {
         match body_ptr.typ {
-          some bt => { subtype_res (&fn_ctx, &bt, &ltt)?; },
+          some bt => { subtype (&fn_ctx, &bt, &ltt)?; },
           none _ => ()
         }
       },
@@ -347,7 +347,7 @@ fn typecheck_lambda(
       match term.typ {
         some tt => {
           let ft = IrType::new_fun (ctx.mod_reg, arg.typ, bt);
-          subtype_res (&fn_ctx, &ft, &tt)?;
+          subtype (&fn_ctx, &ft, &tt)?;
         },
         none _ => ()
       }
@@ -405,11 +405,11 @@ fn typecheck_let(
   match val_ptr.typ {
     some val_t => {
       match var_type_opt {
-        some vt => { subtype_res (&next_ctx, &val_t, &vt)?; },
+        some vt => { subtype (&next_ctx, &val_t, &vt)?; },
         none _ => ()
       }
       match term.typ {
-        some tt => { subtype_res (&next_ctx, &val_t, &tt)?; },
+        some tt => { subtype (&next_ctx, &val_t, &tt)?; },
         none _ => ()
       }
     },
@@ -492,7 +492,7 @@ fn typecheck_match(
             some abt => {
               match match_type {
                 none _ => { match_type <- Optional::some abt; },
-                some mt => { subtype_res (&arm_ctx, &abt, &mt)?; }
+                some mt => { subtype (&arm_ctx, &abt, &mt)?; }
               }
             },
             none _ => ()
@@ -514,7 +514,7 @@ fn typecheck_match(
       match match_type {
         some mt => {
           match term.typ {
-            some tt => { subtype_res (ctx, &mt, &tt)?; },
+            some tt => { subtype (ctx, &mt, &tt)?; },
             none _ => ()
           }
         },
@@ -569,7 +569,7 @@ fn typecheck_term_impl(
       match ret_ptr.typ {
         some rt => {
           match arg_ptr.typ {
-            some at => { subtype_res (ctx, &at, &rt)?; },
+            some at => { subtype (ctx, &at, &rt)?; },
             none _ => ()
           }
         },
@@ -595,7 +595,7 @@ fn typecheck_term_impl(
       match expr_ptr.typ {
         some et => {
           let expected = expect_returns.get (en - 1);
-          subtype_res (ctx, &et, &expected)?;
+          subtype (ctx, &et, &expected)?;
         },
         none _ => ()
       }
@@ -632,7 +632,7 @@ fn typecheck_term_impl(
           match term.typ {
             some tt => {
               let ft = IrType::new_forall (ctx.mod_reg, c.param, bt);
-              subtype_res (&abs_ctx, &ft, &tt)?;
+              subtype (&abs_ctx, &ft, &tt)?;
             },
             none _ => ()
           }
@@ -646,7 +646,7 @@ fn typecheck_term_impl(
       match opt_t {
         some vt => {
           match term.typ {
-            some tt => { subtype_res (ctx, &vt, &tt)?; },
+            some tt => { subtype (ctx, &vt, &tt)?; },
             none _ => ()
           }
           return Result::ok (*ctx);
@@ -701,7 +701,7 @@ fn typecheck_function_res(ctx: &Context 'm 'r, f: &IrFunction 'm) -> Result (Con
     }
     match lt.typ {
       some ltt => {
-        match subtype_res (&fn_ctx, &(f.ret_type), &ltt) {
+        match subtype (&fn_ctx, &(f.ret_type), &ltt) {
           ok _ => (),
           err e => {
             return Result::err (prepend_pos (ctx.reg, &(lt.pos), e));

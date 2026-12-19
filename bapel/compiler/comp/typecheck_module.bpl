@@ -287,10 +287,10 @@ fn check_trait_impl_in_ctx(
     let sub1 = subtype (&method_ctx, &exp_type, &act_type);
     let sub2 = subtype (&method_ctx, &act_type, &exp_type);
     let sub_err = match sub1 {
-      some _ => true,
-      none _ => match sub2 {
-        some _ => true,
-        none _ => false
+      err _ => true,
+      ok _ => match sub2 {
+        err _ => true,
+        ok _ => false
       }
     };
     if sub_err {

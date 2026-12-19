@@ -15,18 +15,10 @@ pub fn satisfies_bound(ctx: &Context 'm 'r, self_type: &IrType 'm, bound: &IrTyp
     var_t v => {
       match ctx.lookup_type_param (&v) {
         some tp => {
-          let n = tp.bounds.size ();
-          let i = 0;
-          let matched = false;
-          for i < n && !matched {
-            let b = tp.bounds.get i;
+          for b in tp.bounds {
             if b.equals bound {
-              matched <- true;
+              return Optional::none ();
             }
-            i <- i + 1;
-          }
-          if matched {
-            return Optional::none ();
           }
         },
         none _ => ()
@@ -74,17 +66,18 @@ type TypePair ['m: Region] = struct {
 }
 
 fn is_assumed ['m: Region, 'r: Region](assumed: &Vec 'r (TypePair 'm), left: &IrType 'm, right: &IrType 'm) -> bool {
-  let n = assumed.size ();
-  let i = 0;
-  let found = false;
-  for i < n && !found {
-    let pair = assumed.get i;
+  for pair in *assumed {
     if pair.left.equals left && pair.right.equals right {
-      found <- true;
+      return true;
     }
-    i <- i + 1;
   }
-  found
+  false
+}
+
+type Subtype ['m: Region, 'r: Region] = struct {
+  ctx: Context 'm 'r,
+  assumed: Vec 'r (TypePair 'm),
+  rn: RenameContext 'm 'r
 }
 
 fn extract_region_ptr ['m: Region](t: &IrType 'm) -> (i64, String 'm, IrType 'm) {
@@ -122,339 +115,417 @@ fn extract_region_ptr ['m: Region](t: &IrType 'm) -> (i64, String 'm, IrType 'm)
   }
 }
 
-scope ['m: Region, 'r: Region] {
-fn subtype_check_impl(
-  ctx: &Context 'm 'r,
-  left_in: &IrType 'm,
-  right_in: &IrType 'm,
-  assumed: &Vec 'r (TypePair 'm)
-) -> Result () (String 'r) {
-  if left_in.equals right_in {
-    return Result::ok ();
+fn types_equal_rn ['m: Region, 'r: Region](
+  rn: &RenameContext 'm 'r,
+  left: &IrType 'm,
+  right: &IrType 'm
+) -> bool {
+  if rn.is_identity () {
+    return left.equals right;
   }
-
-  let left = reduce_whnf (ctx, left_in);
-  let right = reduce_whnf (ctx, right_in);
-
-  if left.equals (&right) {
-    return Result::ok ();
-  }
-
-  if is_assumed (assumed, &left, &right) {
-    return Result::ok ();
-  }
-
   match left.data {
-    mu_t lm => {
-      match right.data {
-        mu_t rm => {
-          assumed.push (struct { left = left, right = right });
-          let r = if !(ctx.contains_type_param (&rm.var)) {
-            let empty_bounds = Vec::mk ['m, IrType 'm] ctx.mod_reg;
-            let new_ctx = ctx.add_bind_unchecked (Binding::new_type_param (rm.var, rm.kind, empty_bounds));
-            let right_body = rm.body.get ();
-            let left_body = if lm.var == rm.var {
-              lm.body.get ()
-            } else {
-              let v = IrType::new_var rm.var;
-              IrType::substitute_var (lm.body.as_raw (), ctx.mod_reg, lm.var, &v)
-            };
-            subtype_check_impl (&new_ctx, &left_body, &right_body, assumed)
-          } else {
-            let res = ctx.add_fresh_type (&right);
-            let new_ctx = res.0;
-            let tvar = res.1;
-            let right_body = res.2;
-            let fresh_v = IrType::new_var tvar.var;
-            let left_body = IrType::substitute_var (lm.body.as_raw (), ctx.mod_reg, lm.var, &fresh_v);
-            subtype_check_impl (&new_ctx, &left_body, &right_body, assumed)
-          };
-          assumed.pop_back ();
-          return r;
-        },
-        _ => {
-          assumed.push (struct { left = left, right = right });
-          let unfolded = left.unfold_mu ctx.mod_reg;
-          let r = subtype_check_impl (ctx, &unfolded, &right, assumed);
-          assumed.pop_back ();
-          return r;
-        }
-      }
+    var_t lv => match right.data {
+      var_t rv => rn.vars_equal (&lv, &rv),
+      _ => false
     },
-    _ => ()
-  }
-
-  match right.data {
-    mu_t _ => {
-      assumed.push (struct { left = left, right = right });
-      let unfolded = right.unfold_mu ctx.mod_reg;
-      let r = subtype_check_impl (ctx, &left, &unfolded, assumed);
-      assumed.pop_back ();
-      return r;
+    name_t ln => match right.data {
+      name_t rname => ln.name == rname.name,
+      _ => false
     },
-    _ => ()
-  }
-
-  // Region-indexed subtyping (left <: right, i.e., left is actual/subtype, right is expected/supertype):
-  // - RegionPtr r T (1): covariant in r (outlives) and T
-  // - RegionMutPtr r T (2) downgrades to RegionPtr r T (1); invariant in r and T
-  let lp = extract_region_ptr (&left);
-  let rp = extract_region_ptr (&right);
-  if lp.0 != 0 && rp.0 != 0 {
-    if rp.0 == 1 {
-      // Expected read-only (RegionPtr).
-      let lr = String::from_view (ctx.mod_reg, lp.1);
-      let rr = String::from_view (ctx.mod_reg, rp.1);
-      if !(ctx.region_outlives (&lr, &rr)) {
-        let msg = StringBuilder::mk ctx.reg;
-        format (&msg, "region {lp.1} does not outlive region {rp.1}");
-        return Result::err (msg.freeze ());
-      }
-      return subtype_check_impl (ctx, &(lp.2), &(rp.2), assumed);
-    } else {
-      // Expected mutable (RegionMutPtr): invariant in region and element.
-      if lp.0 != rp.0 {
-        return Result::err "cannot convert read-only region pointer/slice to mutable";
-      }
-      if lp.1 != rp.1 {
-        let msg = StringBuilder::mk ctx.reg;
-        format (&msg, "mutable region pointer/slice is invariant: expected region {rp.1}, got {lp.1}");
-        return Result::err (msg.freeze ());
-      }
-      subtype_check_impl (ctx, &(lp.2), &(rp.2), assumed)?;
-      return subtype_check_impl (ctx, &(rp.2), &(lp.2), assumed);
-    }
-  }
-
-  match left.data {
+    exist_var_t le => match right.data {
+      exist_var_t re => le == re,
+      _ => false
+    },
     app_t la => match right.data {
-      app_t ra => {
-        match subtype_check_impl (ctx, la.fun.as_raw (), ra.fun.as_raw (), assumed) {
-          ok _ => (),
-          err e1s => {
-            let err = StringBuilder::mk ctx.reg;
-            format (&err, "mismatch in function types: {e1s}");
-            return Result::err (err.freeze ());
-          }
-        }
-        match subtype_check_impl (ctx, la.arg.as_raw (), ra.arg.as_raw (), assumed) {
-          ok _ => (),
-          err e2s => {
-            let err = StringBuilder::mk ctx.reg;
-            format (&err, "mismatch in argument types: {e2s}");
-            return Result::err (err.freeze ());
-          }
-        }
-        return Result::ok ();
-      },
-      _ => ()
+      app_t ra => types_equal_rn (rn, la.fun.as_raw (), ra.fun.as_raw ()) &&
+                  types_equal_rn (rn, la.arg.as_raw (), ra.arg.as_raw ()),
+      _ => false
     },
     array_t la => match right.data {
-      array_t ra => {
-        match subtype_check_impl (ctx, la.elem.as_raw (), ra.elem.as_raw (), assumed) {
-          ok _ => (),
-          err e1s => {
-            let err = StringBuilder::mk ctx.reg;
-            format (&err, "mismatch in array element types: {e1s}");
-            return Result::err (err.freeze ());
-          }
-        }
-        if la.size != ra.size {
-          let err = StringBuilder::mk ctx.reg;
-          format (&err, "expected array with {la.size} elements; got {ra.size} elements");
-          return Result::err (err.freeze ());
-        }
-        return Result::ok ();
-      },
-      _ => ()
-    },
-    forall_t lf => match right.data {
-      forall_t rf => {
-        let res = if !(ctx.contains_type_param (&rf.param.var)) {
-          let new_ctx = ctx.add_bind_unchecked (Binding::new_type_param (rf.param.var, rf.param.kind, rf.param.bounds));
-          (new_ctx, rf.param, rf.body.get ())
-        } else {
-          ctx.add_fresh_forall_unique (&right)
-        };
-        let new_ctx = res.0;
-        let tvar = res.1;
-        let right_body = res.2;
-        let same_var = lf.param.var == tvar.var;
-        let fresh_v = IrType::new_var tvar.var;
-
-        let lbn = lf.param.bounds.size ();
-        let rbn = tvar.bounds.size ();
-        let bounds_ok = true;
-        let i = 0;
-        for i < lbn && bounds_ok {
-          let lb_raw: IrType 'm = lf.param.bounds.get i;
-          let lb = if same_var {
-            lb_raw
-          } else {
-            lb_raw.substitute_var (ctx.mod_reg, lf.param.var, &fresh_v)
-          };
-          let found = false;
-          let j = 0;
-          for j < rbn && !found {
-            let rb = tvar.bounds.get j;
-            if lb.equals (&rb) {
-              found <- true;
-            }
-            j <- j + 1;
-          }
-          if !found {
-            bounds_ok <- false;
-          }
-          i <- i + 1;
-        }
-        if !bounds_ok {
-          return Result::err "bounds mismatch: right bounds do not satisfy left bounds";
-        }
-
-        let left_body = if same_var {
-          lf.body.get ()
-        } else {
-          IrType::substitute_var (lf.body.as_raw (), ctx.mod_reg, lf.param.var, &fresh_v)
-        };
-        return subtype_check_impl (&new_ctx, &left_body, &right_body, assumed);
-      },
-      _ => ()
-    },
-    lambda_t ll => match right.data {
-      lambda_t rl => {
-        if !(ctx.contains_type_param (&rl.var)) {
-          let empty_bounds = Vec::mk ['m, IrType 'm] ctx.mod_reg;
-          let new_ctx = ctx.add_bind_unchecked (Binding::new_type_param (rl.var, rl.kind, empty_bounds));
-          let right_body = rl.body.get ();
-          let left_body = if ll.var == rl.var {
-            ll.body.get ()
-          } else {
-            let v = IrType::new_var rl.var;
-            IrType::substitute_var (ll.body.as_raw (), ctx.mod_reg, ll.var, &v)
-          };
-          return subtype_check_impl (&new_ctx, &left_body, &right_body, assumed);
-        }
-        let res = ctx.add_fresh_type (&right);
-        let new_ctx = res.0;
-        let tvar = res.1;
-        let right_body = res.2;
-        let fresh_v = IrType::new_var tvar.var;
-        let left_body = IrType::substitute_var (ll.body.as_raw (), ctx.mod_reg, ll.var, &fresh_v);
-        return subtype_check_impl (&new_ctx, &left_body, &right_body, assumed);
-      },
-      _ => ()
+      array_t ra => la.size == ra.size &&
+                    types_equal_rn (rn, la.elem.as_raw (), ra.elem.as_raw ()),
+      _ => false
     },
     fun_t lf => match right.data {
-      fun_t rf => {
-        subtype_check_impl (ctx, rf.arg.as_raw (), lf.arg.as_raw (), assumed)?;
-        return subtype_check_impl (ctx, lf.ret.as_raw (), rf.ret.as_raw (), assumed);
-      },
-      _ => ()
-    },
-    struct_t lf => match right.data {
-      struct_t rf => {
-        let ln = lf.size ();
-        let rn = rf.size ();
-        if ln != rn {
-          let err = StringBuilder::mk ctx.reg;
-          format (&err, "expected {ln} fields; got {rn}");
-          return Result::err (err.freeze ());
-        }
-        for i in Range::mk (0, ln) {
-          let a = lf.get i;
-          let b = rf.get i;
-          if a.id != b.id {
-            let msg = StringBuilder::mk ctx.reg;
-            format (&msg, "field name mismatch: {a.id} != {b.id}");
-            return Result::err (msg.freeze ());
-          }
-          subtype_check_impl (ctx, a.typ.as_raw (), b.typ.as_raw (), assumed)?;
-        }
-        return Result::ok ();
-      },
-      _ => ()
+      fun_t rf => types_equal_rn (rn, lf.arg.as_raw (), rf.arg.as_raw ()) &&
+                  types_equal_rn (rn, lf.ret.as_raw (), rf.ret.as_raw ()),
+      _ => false
     },
     tuple_t le => match right.data {
       tuple_t re => {
-        let ln = le.size ();
-        let rn = re.size ();
-        if ln != rn {
-          let err = StringBuilder::mk ctx.reg;
-          format (&err, "expected {ln} elements; got {rn}");
-          return Result::err (err.freeze ());
-        }
-        for i in Range::mk (0, ln) {
+        let n = le.size ();
+        if n != re.size () { return false; }
+        for i in Range::mk (0, n) {
           let a = le.get i;
           let b = re.get i;
-          subtype_check_impl (ctx, &a, &b, assumed)?;
+          if !(types_equal_rn (rn, &a, &b)) { return false; }
         }
-        return Result::ok ();
+        true
       },
-      _ => ()
+      _ => false
+    },
+    struct_t lf => match right.data {
+      struct_t rf => {
+        let n = lf.size ();
+        if n != rf.size () { return false; }
+        for i in Range::mk (0, n) {
+          let a = lf.get i;
+          let b = rf.get i;
+          if a.id != b.id || !(types_equal_rn (rn, a.typ.as_raw (), b.typ.as_raw ())) { return false; }
+        }
+        true
+      },
+      _ => false
     },
     variant_t lt => match right.data {
       variant_t rt => {
-        let ln = lt.size ();
-        let rn = rt.size ();
-        if ln != rn {
-          let err = StringBuilder::mk ctx.reg;
-          format (&err, "expected {ln} tags; got {rn}");
-          return Result::err (err.freeze ());
-        }
-        for i in Range::mk (0, ln) {
+        let n = lt.size ();
+        if n != rt.size () { return false; }
+        for i in Range::mk (0, n) {
           let a = lt.get i;
           let b = rt.get i;
-          if a.id != b.id {
-            let msg = StringBuilder::mk ctx.reg;
-            format (&msg, "tag name mismatch: {a.id} != {b.id}");
-            return Result::err (msg.freeze ());
+          if a.id != b.id || !(types_equal_rn (rn, a.typ.as_raw (), b.typ.as_raw ())) { return false; }
+        }
+        true
+      },
+      _ => false
+    },
+    forall_t lf => match right.data {
+      forall_t rf => {
+        let lbn = lf.param.bounds.size ();
+        if lbn != rf.param.bounds.size () { return false; }
+        rn.push (lf.param.var, rf.param.var);
+        let ok = true;
+        for i in Range::mk (0, lbn) {
+          let lb = lf.param.bounds.get i;
+          let rb = rf.param.bounds.get i;
+          if !(types_equal_rn (rn, &lb, &rb)) {
+            ok <- false;
+            break;
           }
-          subtype_check_impl (ctx, a.typ.as_raw (), b.typ.as_raw (), assumed)?;
         }
-        return Result::ok ();
-      },
-      _ => ()
-    },
-    var_t lv => match right.data {
-      var_t rv => {
-        if lv == rv { return Result::ok (); }
-      },
-      _ => ()
-    },
-    name_t ln => match right.data {
-      name_t rn => {
-        if ln.name == rn.name && ctx.contains_const (&(ln.name)) {
-          return Result::ok ();
+        if ok {
+          ok <- types_equal_rn (rn, lf.body.as_raw (), rf.body.as_raw ());
         }
+        rn.pop ();
+        ok
       },
-      _ => ()
+      _ => false
     },
-    _ => ()
+    lambda_t ll => match right.data {
+      lambda_t rl => {
+        rn.push (ll.var, rl.var);
+        let ok = types_equal_rn (rn, ll.body.as_raw (), rl.body.as_raw ());
+        rn.pop ();
+        ok
+      },
+      _ => false
+    },
+    mu_t lm => match right.data {
+      mu_t rm => {
+        rn.push (lm.var, rm.var);
+        let ok = types_equal_rn (rn, lm.body.as_raw (), rm.body.as_raw ());
+        rn.pop ();
+        ok
+      },
+      _ => false
+    },
+    _ => left.equals right
   }
-
-  let err = StringBuilder::mk ctx.reg;
-  format (&err, "expected type {left}; got {right}");
-  Result::err (err.freeze ())
 }
 
-fn subtype_res(ctx: &Context 'm 'r, left: &IrType 'm, right: &IrType 'm) -> Result () (String 'r) {
+impl ['m: Region, 'r: Region] Subtype 'm 'r {
+  fn mk(ctx: &Context 'm 'r) -> Subtype 'm 'r {
+    struct {
+      ctx = *ctx,
+      assumed = Vec::mk ctx.reg,
+      rn = RenameContext::mk ctx.reg
+    }
+  }
+
+  fn swapped(self: &Self) -> Subtype 'm 'r {
+    struct {
+      ctx = self.ctx,
+      assumed = self.assumed,
+      rn = self.rn.swapped ()
+    }
+  }
+
+  fn check(self: &Self, left_in: &IrType 'm, right_in: &IrType 'm) -> Result () (String 'r) {
+    if types_equal_rn (&self.rn, left_in, right_in) {
+      return Result::ok ();
+    }
+
+    let left = reduce_whnf (&self.ctx, left_in);
+    let right = reduce_whnf (&self.ctx, right_in);
+
+    if types_equal_rn (&self.rn, &left, &right) {
+      return Result::ok ();
+    }
+
+    if is_assumed (&self.assumed, &left, &right) {
+      return Result::ok ();
+    }
+
+    match left.data {
+      mu_t lm => {
+        match right.data {
+          mu_t rm => {
+            self.assumed.push (struct { left = left, right = right });
+            self.rn.push (lm.var, rm.var);
+            let r = self.check (lm.body.as_raw (), rm.body.as_raw ());
+            self.rn.pop ();
+            self.assumed.pop_back ();
+            return r;
+          },
+          _ => {
+            self.assumed.push (struct { left = left, right = right });
+            let unfolded = left.unfold_mu self.ctx.mod_reg;
+            let r = self.check (&unfolded, &right);
+            self.assumed.pop_back ();
+            return r;
+          }
+        }
+      },
+      _ => ()
+    }
+
+    match right.data {
+      mu_t _ => {
+        self.assumed.push (struct { left = left, right = right });
+        let unfolded = right.unfold_mu self.ctx.mod_reg;
+        let r = self.check (&left, &unfolded);
+        self.assumed.pop_back ();
+        return r;
+      },
+      _ => ()
+    }
+
+    // Region-indexed subtyping (left <: right, i.e., left is actual/subtype, right is expected/supertype):
+    // - RegionPtr r T (1): covariant in r (outlives) and T
+    // - RegionMutPtr r T (2) downgrades to RegionPtr r T (1); invariant in r and T
+    let lp = extract_region_ptr (&left);
+    let rp = extract_region_ptr (&right);
+    if lp.0 != 0 && rp.0 != 0 {
+      let ll = self.rn.lookup_left &lp.1;
+      let rl = self.rn.lookup_right &rp.1;
+      let bound_reg = ll >= 0 || rl >= 0;
+      if rp.0 == 1 {
+        // Expected read-only (RegionPtr).
+        if bound_reg {
+          if ll != rl {
+            let msg = StringBuilder::mk self.ctx.reg;
+            format (&msg, "region {lp.1} does not outlive region {rp.1}");
+            return Result::err (msg.freeze ());
+          }
+        } else {
+          let lr = String::from_view (self.ctx.mod_reg, lp.1);
+          let rr = String::from_view (self.ctx.mod_reg, rp.1);
+          if !(self.ctx.region_outlives (&lr, &rr)) {
+            let msg = StringBuilder::mk self.ctx.reg;
+            format (&msg, "region {lp.1} does not outlive region {rp.1}");
+            return Result::err (msg.freeze ());
+          }
+        }
+        return self.check (&lp.2, &rp.2);
+      } else {
+        // Expected mutable (RegionMutPtr): invariant in region and element.
+        if lp.0 != rp.0 {
+          return Result::err "cannot convert read-only region pointer/slice to mutable";
+        }
+        if !(self.rn.vars_equal (&lp.1, &rp.1)) {
+          let msg = StringBuilder::mk self.ctx.reg;
+          format (&msg, "mutable region pointer/slice is invariant: expected region {rp.1}, got {lp.1}");
+          return Result::err (msg.freeze ());
+        }
+        self.check (&lp.2, &rp.2)?;
+        let sw = self.swapped ();
+        return sw.check (&rp.2, &lp.2);
+      }
+    }
+
+    match left.data {
+      app_t la => match right.data {
+        app_t ra => {
+          match self.check (la.fun.as_raw (), ra.fun.as_raw ()) {
+            ok _ => (),
+            err e1s => {
+              let err = StringBuilder::mk self.ctx.reg;
+              format (&err, "mismatch in function types: {e1s}");
+              return Result::err (err.freeze ());
+            }
+          }
+          match self.check (la.arg.as_raw (), ra.arg.as_raw ()) {
+            ok _ => (),
+            err e2s => {
+              let err = StringBuilder::mk self.ctx.reg;
+              format (&err, "mismatch in argument types: {e2s}");
+              return Result::err (err.freeze ());
+            }
+          }
+          return Result::ok ();
+        },
+        _ => ()
+      },
+      array_t la => match right.data {
+        array_t ra => {
+          match self.check (la.elem.as_raw (), ra.elem.as_raw ()) {
+            ok _ => (),
+            err e1s => {
+              let err = StringBuilder::mk self.ctx.reg;
+              format (&err, "mismatch in array element types: {e1s}");
+              return Result::err (err.freeze ());
+            }
+          }
+          if la.size != ra.size {
+            let err = StringBuilder::mk self.ctx.reg;
+            format (&err, "expected array with {la.size} elements; got {ra.size} elements");
+            return Result::err (err.freeze ());
+          }
+          return Result::ok ();
+        },
+        _ => ()
+      },
+      forall_t lf => match right.data {
+        forall_t rf => {
+          self.rn.push (lf.param.var, rf.param.var);
+
+          for lb in lf.param.bounds {
+            let found = false;
+            for rb in rf.param.bounds {
+              if types_equal_rn (&self.rn, &lb, &rb) {
+                found <- true;
+                break;
+              }
+            }
+            if !found {
+              self.rn.pop ();
+              return Result::err "bounds mismatch: right bounds do not satisfy left bounds";
+            }
+          }
+
+          let r = self.check (lf.body.as_raw (), rf.body.as_raw ());
+          self.rn.pop ();
+          return r;
+        },
+        _ => ()
+      },
+      lambda_t ll => match right.data {
+        lambda_t rl => {
+          self.rn.push (ll.var, rl.var);
+          let r = self.check (ll.body.as_raw (), rl.body.as_raw ());
+          self.rn.pop ();
+          return r;
+        },
+        _ => ()
+      },
+      fun_t lf => match right.data {
+        fun_t rf => {
+          let sw = self.swapped ();
+          sw.check (rf.arg.as_raw (), lf.arg.as_raw ())?;
+          return self.check (lf.ret.as_raw (), rf.ret.as_raw ());
+        },
+        _ => ()
+      },
+      struct_t lf => match right.data {
+        struct_t rf => {
+          let ln = lf.size ();
+          let rn_sz = rf.size ();
+          if ln != rn_sz {
+            let err = StringBuilder::mk self.ctx.reg;
+            format (&err, "expected {ln} fields; got {rn_sz}");
+            return Result::err (err.freeze ());
+          }
+          for i in Range::mk (0, ln) {
+            let a = lf.get i;
+            let b = rf.get i;
+            if a.id != b.id {
+              let msg = StringBuilder::mk self.ctx.reg;
+              format (&msg, "field name mismatch: {a.id} != {b.id}");
+              return Result::err (msg.freeze ());
+            }
+            self.check (a.typ.as_raw (), b.typ.as_raw ())?;
+          }
+          return Result::ok ();
+        },
+        _ => ()
+      },
+      tuple_t le => match right.data {
+        tuple_t re => {
+          let ln = le.size ();
+          let rn_sz = re.size ();
+          if ln != rn_sz {
+            let err = StringBuilder::mk self.ctx.reg;
+            format (&err, "expected {ln} elements; got {rn_sz}");
+            return Result::err (err.freeze ());
+          }
+          for i in Range::mk (0, ln) {
+            let a = le.get i;
+            let b = re.get i;
+            self.check (&a, &b)?;
+          }
+          return Result::ok ();
+        },
+        _ => ()
+      },
+      variant_t lt => match right.data {
+        variant_t rt => {
+          let ln = lt.size ();
+          let rn_sz = rt.size ();
+          if ln != rn_sz {
+            let err = StringBuilder::mk self.ctx.reg;
+            format (&err, "expected {ln} tags; got {rn_sz}");
+            return Result::err (err.freeze ());
+          }
+          for i in Range::mk (0, ln) {
+            let a = lt.get i;
+            let b = rt.get i;
+            if a.id != b.id {
+              let msg = StringBuilder::mk self.ctx.reg;
+              format (&msg, "tag name mismatch: {a.id} != {b.id}");
+              return Result::err (msg.freeze ());
+            }
+            self.check (a.typ.as_raw (), b.typ.as_raw ())?;
+          }
+          return Result::ok ();
+        },
+        _ => ()
+      },
+      var_t lv => match right.data {
+        var_t rv => {
+          if self.rn.vars_equal (&lv, &rv) { return Result::ok (); }
+        },
+        _ => ()
+      },
+      name_t ln => match right.data {
+        name_t rname => {
+          if ln.name == rname.name && self.ctx.contains_const (&ln.name) {
+            return Result::ok ();
+          }
+        },
+        _ => ()
+      },
+      _ => ()
+    }
+
+    let err = StringBuilder::mk self.ctx.reg;
+    format (&err, "expected type {left}; got {right}");
+    Result::err (err.freeze ())
+  }
+}
+
+scope ['m: Region, 'r: Region] {
+pub fn subtype(ctx: &Context 'm 'r, left: &IrType 'm, right: &IrType 'm) -> Result () (String 'r) {
   is_wellformed_type_res (ctx, left)?;
   is_wellformed_type_res (ctx, right)?;
-  let assumed = Vec::mk ctx.reg;
-  match subtype_check_impl (ctx, left, right, &assumed) {
+  let st = Subtype::mk ctx;
+  match st.check (left, right) {
     ok _ => Result::ok (),
     err msg => {
       let err = StringBuilder::mk ctx.reg;
       format (&err, "{msg}\n  subtyping {*left} and {*right}");
       Result::err (err.freeze ())
     }
-  }
-}
-
-pub fn subtype(ctx: &Context 'm 'r, left: &IrType 'm, right: &IrType 'm) -> Optional (String 'r) {
-  match subtype_res (ctx, left, right) {
-    ok _ => Optional::none (),
-    err msg => Optional::some msg
   }
 }
 }
