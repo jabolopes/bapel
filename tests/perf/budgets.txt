@@ -1,0 +1,19 @@
+# Performance budgets for `./bpl build --codegen-only --stats bin.main`.
+#
+# Timing & throughput budgets:
+#   max_user_ms     <max_user_cpu_milliseconds>
+#   min_loc_per_sec <min_lines_per_second_by_user_time>
+#
+# Region memory budgets (~25% headroom over baseline; Global must remain 0):
+#   region <region_path> <max_peak_bytes> <max_total_bytes>
+
+max_user_ms     5000
+min_loc_per_sec 3000
+
+region Global                  0          0
+region Global/codegen_file_reg 3000000    8000000
+region Global/main_reg         100000     100000
+region Global/session_reg    65000000   65000000
+region Global/mod_reg        410000000  1320000000
+region Global/tc_reg         38000000   140000000
+region Global/tmp            550000     3200000

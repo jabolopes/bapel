@@ -59,10 +59,6 @@ test:
 	$(MAKE) -j$$(nproc) tests/test_runner
 	./tests/test_runner
 
-.PHONY: perf-test
-perf-test:
-	python3 tests/perf/check_region_budgets.py
-
 .PHONY: bench
 bench:
 	python3 tests/perf/bench.py
@@ -96,7 +92,6 @@ bootstrap: bpl
 	cmp out/bpl.stage2 out/bin.main
 	rm -f bpl out/bpl.stage1 out/bpl.stage2
 	cp out/bin.main bpl
-	$(MAKE) perf-test
 	$(MAKE) bench
 	cp bpl bootstrap/bpl
 

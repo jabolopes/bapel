@@ -288,18 +288,6 @@ Anonymous functions / lambdas (`fun (x: T) -> ...`) currently lower to C++ `[&]`
 
 ---
 
-## 33. Timing Budgets in `make perf-test`
-
-**Status:** Proposed (**High Priority**)
-
-### Motivation
-`tests/perf/region_budgets.txt` and `tests/perf/check_region_budgets.py` currently gate `make perf-test` and `make bootstrap` on deterministic region memory budgets, while wall/user/sys times are printed only as informational output. Adding timing budgets will catch compile-time and codegen performance regressions automatically.
-
-### Planned Direction
-- Add configurable timing budgets (e.g., max `compile_and_codegen` ms and/or per-phase user CPU time, with appropriate headroom or median-of-N sampling to avoid load-induced flakiness) to `tests/perf/` and enforce them in `make perf-test`.
-
----
-
 ## 34. Bug: Public Generic Functions Calling Private Helpers Fail C++ Compilation
 
 **Status:** Open
