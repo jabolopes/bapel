@@ -432,54 +432,57 @@ pub fn typecheck_module ['m: Region](
   match err {
     none _ => {
       let tin = mod.trait_impls.size ();
-      let seen_inh_methods = Set::mk [tc_reg, String tc_reg] tc_reg;
-      let tii = 0;
-      for tii < tin && (match err { none _ => true, some _ => false }) {
-        let ti = mod.trait_impls.get tii;
-        match ti.case_val {
-          inherent_impl _ => {
-            let bn = ti.type_name.base_name ();
-            let mn = ti.methods.size ();
-            let mi = 0;
-            for mi < mn && (match err { none _ => true, some _ => false }) {
-              let m = ti.methods.get mi;
-              let ksb = StringBuilder::mk tc_reg;
-              ksb.append bn;
-              ksb.append "::";
-              ksb.append m.id;
-              let key = ksb.freeze ();
-              if seen_inh_methods.contains &key {
-                let e = StringBuilder::mk mod_reg;
-                let ps = m.pos.to_string mod_reg;
-                e.append ps;
-                e.append ": duplicate inherent method \"";
-                e.append m.id;
-                e.append "\" for type \"";
-                e.append bn;
-                e.append "\"";
-                err <- Optional::some (e.freeze ());
-              } else {
-                seen_inh_methods.insert key;
-                ()
+      region tmp : Global {
+        let seen_inh_methods = Set::mk [tmp, String tmp] tmp;
+        let tii = 0;
+        for tii < tin && (match err { none _ => true, some _ => false }) {
+          let ti = mod.trait_impls.get tii;
+          match ti.case_val {
+            inherent_impl _ => {
+              let bn = ti.type_name.base_name ();
+              let mn = ti.methods.size ();
+              let mi = 0;
+              for mi < mn && (match err { none _ => true, some _ => false }) {
+                let m = ti.methods.get mi;
+                let ksb = StringBuilder::mk tmp;
+                ksb.append bn;
+                ksb.append "::";
+                ksb.append m.id;
+                let key = ksb.freeze ();
+                if seen_inh_methods.contains &key {
+                  let e = StringBuilder::mk mod_reg;
+                  let ps = m.pos.to_string mod_reg;
+                  e.append ps;
+                  e.append ": duplicate inherent method \"";
+                  e.append m.id;
+                  e.append "\" for type \"";
+                  e.append bn;
+                  e.append "\"";
+                  err <- Optional::some (e.freeze ());
+                } else {
+                  seen_inh_methods.insert key;
+                  ()
+                }
+                mi <- mi + 1;
               }
-              mi <- mi + 1;
-            }
-          },
-          trait_impl _ => ()
+            },
+            trait_impl _ => ()
+          }
+          match err {
+            none _ => {
+              let td = ti.to_decl mod_reg;
+              let ar = ctx.add_symbol &td;
+              match ar.0 {
+                some msg => { err <- Optional::some (String::from_view (mod_reg, msg)); () },
+                none _ => { ctx <- ar.1; () }
+              }
+            },
+            some _ => ()
+          }
+          tii <- tii + 1;
         }
-        match err {
-          none _ => {
-            let td = ti.to_decl mod_reg;
-            let ar = ctx.add_symbol &td;
-            match ar.0 {
-              some msg => { err <- Optional::some (String::from_view (mod_reg, msg)); () },
-              none _ => { ctx <- ar.1; () }
-            }
-          },
-          some _ => ()
-        }
-        tii <- tii + 1;
-      }
+        ()
+      };
     },
     some _ => ()
   }
