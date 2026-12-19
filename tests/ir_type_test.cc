@@ -146,6 +146,26 @@ TEST(IrTypeTest, SubstituteType) {
     EXPECT_EQ(::modules::bapel_compiler_ir::inherents::IrType::to_string(&res, reg()).view(), "fun (c) ('b)");
   }
 
+  // Capture avoidance in IrType::substitute_var for LambdaType and MuType
+  {
+    auto body = ::modules::bapel_compiler_ir::inherents::IrType::new_tuple(mk_vec<IrType>({
+        ::modules::bapel_compiler_ir::inherents::IrType::new_var(rstr("a")),
+        ::modules::bapel_compiler_ir::inherents::IrType::new_var(rstr("b"))}));
+    auto lam = ::modules::bapel_compiler_ir::inherents::IrType::new_lambda(
+        reg(), rstr("b"), IrKind::mk_type_kind(), body);
+    auto lam_res = ::modules::bapel_compiler_ir::inherents::IrType::substitute_var(
+        &lam, reg(), rstr("a"), &vb);
+    EXPECT_EQ(::modules::bapel_compiler_ir::inherents::IrType::to_string(&lam_res, reg()).view(),
+              "fun (b_) (('b, 'b_))");
+
+    auto mu = ::modules::bapel_compiler_ir::inherents::IrType::new_mu(
+        reg(), rstr("b"), IrKind::mk_type_kind(), body);
+    auto mu_res = ::modules::bapel_compiler_ir::inherents::IrType::substitute_var(
+        &mu, reg(), rstr("a"), &vb);
+    EXPECT_EQ(::modules::bapel_compiler_ir::inherents::IrType::to_string(&mu_res, reg()).view(),
+              "mu 'b_. ('b, 'b_)");
+  }
+
   // Free variable substitution in MuType
   {
     auto t = ::modules::bapel_compiler_ir::inherents::IrType::new_mu(

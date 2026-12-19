@@ -390,8 +390,7 @@ impl ['m: Region] IrType 'm {
         if target_captures {
           let p_var = fa.param.var;
           let sb = StringBuilder::mk reg;
-          sb.append p_var;
-          sb.append "_";
+          format (&sb, "{p_var}_");
           let renamed = sb.freeze ();
           let renamed_var = IrType::new_var renamed;
           let rb = Vec::mk reg;
@@ -448,6 +447,19 @@ impl ['m: Region] IrType 'm {
         if l.var == var_name {
           return (false, *self);
         }
+        let target_captures = match target.data {
+          var_t tv => tv == l.var,
+          _ => false
+        };
+        if target_captures {
+          let sb = StringBuilder::mk reg;
+          format (&sb, "{l.var}_");
+          let renamed = sb.freeze ();
+          let renamed_var = IrType::new_var renamed;
+          let body1 = IrType::substitute_var (l.body.as_raw (), reg, l.var, &renamed_var);
+          let body2 = IrType::substitute_var (&body1, reg, var_name, target);
+          return (true, IrType::new_lambda ['m] (reg, renamed, l.kind, body2));
+        }
         let b = IrType::substitute_var_inner (l.body.as_raw (), reg, var_name, target);
         if !b.0 {
           return (false, *self);
@@ -457,6 +469,19 @@ impl ['m: Region] IrType 'm {
       mu_t m => {
         if m.var == var_name {
           return (false, *self);
+        }
+        let target_captures = match target.data {
+          var_t tv => tv == m.var,
+          _ => false
+        };
+        if target_captures {
+          let sb = StringBuilder::mk reg;
+          format (&sb, "{m.var}_");
+          let renamed = sb.freeze ();
+          let renamed_var = IrType::new_var renamed;
+          let body1 = IrType::substitute_var (m.body.as_raw (), reg, m.var, &renamed_var);
+          let body2 = IrType::substitute_var (&body1, reg, var_name, target);
+          return (true, IrType::new_mu ['m] (reg, renamed, m.kind, body2));
         }
         let b = IrType::substitute_var_inner (m.body.as_raw (), reg, var_name, target);
         if !b.0 {
