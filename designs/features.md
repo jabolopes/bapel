@@ -144,26 +144,6 @@ Detect whether the top-level module defines a `main` function (e.g. via the quer
 
 ---
 
-## 16. [Bug] Cross-Module Construction of `variant` Tags with Anonymous-Struct Payloads
-
-**Status:** Open (currently worked around by defining constructor methods inside the defining module, e.g. `IrType::new_*` and `IrDecl::new_*` in `bapel.compiler.ir`).
-
-### Problem
-
-When a `pub type` in module `A` defines a `variant` whose tag payload is an anonymous struct (e.g. `app_t struct { fun: SharedPtr 't, arg: SharedPtr 't }` in `IrTypeData`), constructing that variant tag from an importing module `B` (e.g. `variant { (IrTypeData IrType) app_t = struct { fun = ..., arg = ... } }`) fails or produces mismatched C++ anonymous struct types (`__anonym_<hash>`).
-
-### Context / Workaround
-
-In `bapel.compiler.ir`, we added constructor methods (`IrType::new_app`, `IrType::new_fun`, `IrDecl::new_alias`, etc.) so `bapel.compiler.codegen.cpp` can construct `IrType` and `IrDecl` values without instantiating anonymous-struct variant payloads across module boundaries.
-
-### Proposed Fix
-
-Ensure anonymous-struct payloads inside exported `variant` definitions are either:
-1. Resolved to the exact same canonical `__anonym_<hash>` type across modules (including identical `#ifndef __anonym_<hash>_DEFINED` guards and identical type-var parameterizations), or
-2. Constructed via the variant tag's named payload type / generated helper without requiring the caller module to re-synthesize a matching anonymous struct.
-
----
-
 ## 17. ANTLR Bapel Backend (Self-Hosted Grammar Generation)
 
 **Status:** Planned (currently using the C++ ANTLR4 target in `cpp_parser/` + `ast/`).

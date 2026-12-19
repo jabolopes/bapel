@@ -105,3 +105,56 @@ TEST(CppPrinterTest, IsValidCpp) {
     });
   }
 }
+
+TEST(CppPrinterTest, CrossModuleVariantAnonStruct) {
+  std::string tmp_dir = "/tmp/bapel_cross_mod_variant";
+  std::filesystem::create_directories(tmp_dir);
+
+  std::string mod_a = tmp_dir + "/mod_a.bpl";
+  std::string mod_b = tmp_dir + "/mod_b.bpl";
+
+  tests::write_file(mod_a,
+      "module mod_a\n"
+      "pub type Expr = variant {\n"
+      "  lit i64,\n"
+      "  add struct { lhs: i64, rhs: i64 }\n"
+      "}\n"
+      "pub type Boxed ['a] = variant {\n"
+      "  empty (),\n"
+      "  pair struct { first: 'a, second: 'a }\n"
+      "}\n");
+
+  tests::write_file(mod_b,
+      "module mod_b\n"
+      "imports {\n"
+      "  mod_a\n"
+      "}\n"
+      "pub fn make_add(a: i64, b: i64) -> Expr {\n"
+      "  variant { Expr add = struct { lhs = a, rhs = b } }\n"
+      "}\n"
+      "pub fn make_pair ['a](x: 'a, y: 'a) -> Boxed 'a {\n"
+      "  variant { (Boxed 'a) pair = struct { first = x, second = y } }\n"
+      "}\n"
+      "pub fn use_pair() -> Boxed i64 {\n"
+      "  make_pair [i64] (1, 2)\n"
+      "}\n");
+
+  comp::ModuleFinder finder({{"mod_a", tmp_dir}, {"mod_b", tmp_dir}}, {{"", "."}});
+  comp::Session session{comp::Querier{finder}};
+
+  ASSERT_EQ(codegen::compile_module(&session, mod_a, tmp_dir + "/mod_a"), 0);
+  ASSERT_EQ(codegen::compile_module(&session, mod_b, tmp_dir + "/mod_b"), 0);
+
+  std::string cmd = "clang++ -std=c++20 -fsyntax-only " + tmp_dir + "/mod_b.cc -I" + tmp_dir + " -I. -Iout 2>&1";
+  FILE* fp = popen(cmd.c_str(), "r");
+  ASSERT_TRUE(fp != nullptr);
+  char buf[1024];
+  std::string output;
+  while (fgets(buf, sizeof(buf), fp) != nullptr) {
+    output += buf;
+  }
+  int ret = pclose(fp);
+  if (ret != 0) {
+    ctx.add_error("clang++ failed for mod_b.cc:\n" + output, __FILE__, __LINE__);
+  }
+}

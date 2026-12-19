@@ -553,12 +553,39 @@ fn rewrite_decl_for_anonym(
 }
 
 pub fn record_anonymous_types_from_module(mod_in: &IrTypedModule 'm) -> IrTypedModule 'm {
+  let empty_mu = Map::mk mod_reg;
+  let empty_reg_vars = Set::mk mod_reg;
+
+  let import_anons: AnonymState 'm = struct {
+    types = Map::mk mod_reg,
+    order = Vec::mk mod_reg
+  };
+  let new_import_decls = Vec::mk ['m, IrDecl 'm] mod_reg;
+  let idn = mod_in.import_decls.size ();
+  let idi = 0;
+  for idi < idn {
+    let d = mod_in.import_decls.get idi;
+    new_import_decls.push (rewrite_decl_for_anonym (mod_reg, &d, &import_anons, &empty_mu, &empty_reg_vars));
+    idi <- idi + 1;
+  }
+  let ian = import_anons.order.size ();
+  let iai = 0;
+  for iai < ian {
+    let h = import_anons.order.get iai;
+    match import_anons.types.get (&h) {
+      some a => {
+        new_import_decls.push a.alias_decl;
+        ()
+      },
+      none _ => ()
+    }
+    iai <- iai + 1;
+  }
+
   let anonymous_types: AnonymState 'm = struct {
     types = Map::mk mod_reg,
     order = Vec::mk mod_reg
   };
-  let empty_mu = Map::mk mod_reg;
-  let empty_reg_vars = Set::mk mod_reg;
 
   let rewritten_decls = Vec::mk ['m, IrDecl 'm] mod_reg;
   let decl_anon_starts = Vec::mk ['m, i64] mod_reg;
@@ -675,7 +702,7 @@ pub fn record_anonymous_types_from_module(mod_in: &IrTypedModule 'm) -> IrTypedM
     mod_imports = mod_in.mod_imports,
     mod_impls = mod_in.mod_impls,
     mod_flags = mod_in.mod_flags,
-    import_decls = mod_in.import_decls,
+    import_decls = new_import_decls,
     decls = final_decls,
     trait_impls = new_trait_impls,
     functions = new_functions
