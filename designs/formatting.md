@@ -1,105 +1,76 @@
-# Formatted Output & Streaming (`Writer`, `Formatter`, and Interpolation)
+# Formatting in Bapel (`bapel.format`)
 
-## Motivation
-
-Formatting strings and writing structured output in Bapel currently suffers from two related problems:
-
-1. **Boilerplate (ergonomics):** Constructing error messages or formatted strings across `bapel/compiler/` requires 5–10 lines of imperative `StringBuilder` calls:
-   ```bpl
-   let sb = StringBuilder::mk reg;
-   sb.append "type ";
-   sb.append name;
-   sb.append " has no field \"";
-   sb.append label;
-   sb.append "\"";
-   sb.freeze ()
-   ```
-2. **Intermediate allocations (performance):** Helper functions like `typ.to_string reg` allocate a temporary `String 'r` only for the caller to immediately copy its bytes into an output buffer (`StringBuilder`, `CppPrinter.out`, stdout/stderr, or a file) and discard it.
-
-This design solves both problems together, following the **C++20 `<format>`** separation of concerns:
-- **Output sink (`Writer`)** — where formatted bytes go (analogous to C++20's `output_iterator` / `format_context::out()`).
-- **Per-type formatter (`Formatter`)** — how a value streams itself directly to any `Writer` (analogous to `std::formatter<T>`).
-- **Compile-time format desugaring** — a single `format (w, "...")` form decomposes completely into `Writer` + `Formatter` calls in `ast_desugar.bpl` (**zero new `IrTerm` variants** and **zero runtime format-string parsing**).
+This document specifies how formatted output and streaming work in Bapel: the `Writer` and `Formatter` traits, the `format (w, "...")` compile-time interpolation form, standard library implementations, and region soundness.
 
 ---
 
-## 1. Core Traits (`bapel.core`)
+## 1. Core Traits (`bapel.format`)
 
-### `Writer` (Output Sink)
+Formatting is defined in `bapel/format.bpl` following the C++20 `<format>` separation of concerns:
+
 ```bpl
 pub trait Writer {
   fn write_str ['s: Region](self: &Self, s: String 's) -> ()
   fn write_char(self: &Self, c: i8) -> ()
 }
-```
 
-Standard implementations:
-- **`StringBuilder 'r`** (`bapel.core`): delegates to `sb.append s` / `sb.append_char c`.
-- **`Stdout` / `Stderr`** (`bapel.core` or `bapel.os`): writes directly to `stdout` / `stderr` with zero heap/region allocation.
-- **`CppPrinter 'm 'o`** (`bapel.compiler.codegen.cpp`): delegates directly to `self.out`.
-
-### `Formatter` (Per-Type Formatter)
-```bpl
 pub trait Formatter {
-  fn format ['w: Writer](self: &Self, w: &'w, spec: String Static) -> ()
+  fn format ['W: Writer](self: &Self, w: &'W, spec: String Static) -> ()
 }
 ```
-- `spec` is the optional format specifier after `:` in `{expr:spec}` (or `""` for `{expr}`). Because `spec` is `String Static`, passing it performs zero allocation.
-- **Unknown specs are ignored at runtime** (falling back to the type's default format).
 
-Standard implementations in `bapel.core`:
-- `String 's`: `w.write_str (*self)` (zero-copy).
-- `i8`, `i16`, `i32`, `i64`: formats integer into a tiny stack buffer (e.g. `char buf[32]` via `std::to_chars`) and calls `w.write_str` — **zero heap/region allocation**. Supports `""` (decimal), `"x"`/`"X"` (hex), `"b"` (binary), `"o"` (octal).
-- `f32`, `f64`: formats float via `std::to_chars` into a stack buffer and calls `w.write_str`.
-- `bool`: writes `"true"` or `"false"`.
-- `()`: writes `"()"`.
-
-User-defined types implement `Formatter` once and automatically work with every `Writer`:
-```bpl
-impl ['m: Region] Formatter for (IrType 'm) {
-  fn format ['w: Writer](self: &Self, w: &'w, spec: String Static) -> () {
-    let with_pos = spec == "pos";
-    ...
-  }
-}
-```
+- **`Writer`** is any output sink that accepts UTF-8 string slices (`String 's` from any region `'s`) and individual bytes (`i8`).
+- **`Formatter`** streams a value directly into any `Writer` with zero intermediate `String` allocations.
+- **`spec: String Static`** is the optional format specifier after `:` in `{expr:spec}` (or `""` for `{expr}`). Unknown specs are ignored at runtime and fall back to the type's default format.
 
 ---
 
 ## 2. Syntax (`format`)
 
-Bapel provides a single compile-time formatting form, analogous to C++20's `std::format_to`:
+Bapel provides a single compile-time formatting form:
 
 ```bpl
 format (w, "type {typ:pos} has no field \"{label}\"")
 ```
 
 - `w` is any `&W` where `W: Writer` (`&StringBuilder 'r`, `&Stdout`, `&Stderr`, `&CppPrinter 'm 'o`, etc.).
-- Evaluates to `()` with **zero intermediate `String` allocations**.
-- To materialize a `String 'r`:
-  ```bpl
-  let sb = StringBuilder::mk reg;
-  format (&sb, "type {typ:pos} has no field \"{label}\"");
-  sb.freeze ()
-  ```
-- To print to stdout/stderr:
-  ```bpl
-  let out = Stdout::mk ();
-  format (&out, "hello {name}\n");
-  ```
-
-### Format String Rules
+- Evaluates to `()` with **zero intermediate `String` allocations** and **zero runtime format-string parsing**.
 - `{expr}` interpolates any Bapel expression whose type implements `Formatter` (passing `spec = ""`).
-- `{expr:spec}` passes `spec` as a `String Static` to `Formatter::format` (e.g., `{typ:pos}`, `{n:x}`). Unknown specs are ignored at runtime and fall back to the default format.
-- `{{` and `}}` escape literal `{` and `}` characters (matching C++20 `<format>`).
-- Format strings are **compile-time string literals**, parsed in the compiler front-end (`cpp_parser/` + `ast_desugar.bpl`) so every `{expr}` is typechecked at compile time with zero runtime parsing overhead.
-- Dynamic formatting parameters (e.g., a runtime `indent: i64`) compose cleanly via small stack wrapper structs (`{term.indented indent}`).
+- `{expr:spec}` passes `spec` as a `String Static` (e.g. `{n:x}`, `{p:pos}`, `{pos:comment}`).
+- `{{` and `}}` escape literal `{` and `}` characters.
+- Ordinary string literals (`"struct { "`) are never interpolated.
+- Modules using `format (w, "...")`, `Writer`, or `Formatter` must import `bapel.format`.
+
+### Materializing a `String 'r`
+
+Use `StringBuilder` + `format`, or the generic `to_string` / `to_string_spec` helpers in `bapel.format`:
+
+```bpl
+// Multi-part formatted string
+let sb = StringBuilder::mk reg;
+format (&sb, "type {typ} has no field \"{label}\"");
+let s: String 'r = sb.freeze ();
+
+// Single Formatter value
+let s1 = to_string (reg, &typ);
+let s2 = to_string_spec (reg, &pos, "comment");
+```
+
+### Streaming to `stdout` / `stderr`
+
+```bpl
+let out = Stdout::mk ();
+format (&out, "Point={p:pos}\n");
+
+let err = Stderr::mk ();
+format (&err, "Typecheck error in {file}:\n{msg}\n");
+```
 
 ---
 
-## 3. Desugaring (`bapel/compiler/ast_desugar.bpl`)
+## 3. Desugaring
 
-No new `IrTerm` variants are required. `format (w, "type {typ:pos} has no field \"{label}\"")` desugars to plain blocks, `Writer::write_str`, and `Formatter::format` calls:
+`format (w, "...")` has no dedicated Core IR node. In `cpp_parser/ast_builder.h`, bare `format (w, "<string literal>")` calls are lowered to `AstExprData::ast_fmt` (without conflicting with `Formatter::format` method calls). In `bapel/compiler/ast_desugar.bpl`, `ast_fmt` desugars directly to `Writer::write_str` and `Formatter::format`:
 
 ```bpl
 {
@@ -109,72 +80,62 @@ No new `IrTerm` variants are required. `format (w, "type {typ:pos} has no field 
   __w.write_str " has no field \"";
   { let __v = label; __v.format (__w, ""); }
   __w.write_str "\"";
+  ()
 }
 ```
-- `let __v = expr; __v.format (__w, spec);` ensures rvalue expressions (like `{v.size ()}` or `{a + b}`) have an addressable lvalue for `self: &Self`.
-- Empty literal segments (e.g. before a leading `{x}` or between `{a}{b}`) are omitted.
-- Because the block ends with `;`, it evaluates to `()`.
+
+- `let __v = expr; __v.format (__w, spec);` ensures rvalue expressions (e.g. `{p.x + p.y}`) have an addressable lvalue for `self: &Self`.
+- Empty literal segments are omitted.
 
 ---
 
-## 4. Regions & C++20 Codegen
+## 4. Standard Library Implementations (`bapel.format`)
 
-- **Zero intermediate allocations:** Streaming `format (&sb, "...")` or `format (self, "...")` (on `CppPrinter`) writes literal slices (`String Static`) and formatted values directly into the destination buffer.
-- **Region soundness:** `Writer::write_str ['s: Region](self: &Self, s: String 's)` accepts strings from **any** region `'s` (including `String Static` literals and local region strings) because `write_str` only reads `s` during the call and does not retain it.
-- **C++20 lowering:** Because Bapel monomorphizes trait impls into C++ templates (`traits::Writer<W>::write_str`, `traits::Formatter<T>::format<W>`), `format` compiles to direct, inlineable C++ calls with zero virtual dispatch — matching C++20 `std::format_to` performance.
+### Built-in `Writer`s
+| Type | Behavior |
+|---|---|
+| `StringBuilder 'r` | Appends directly to the region-backed buffer (`sb.append` / `sb.append_char`). |
+| `Stdout` | Streams directly to `std::cout` (zero allocation). |
+| `Stderr` | Streams directly to `std::cerr` (zero allocation). |
+
+### Built-in `Formatter`s
+| Type | Supported `spec`s | Implementation |
+|---|---|---|
+| `String 's` | `""` | `w.write_str (*self)` (zero-copy). |
+| `i8`, `i16`, `i32`, `i64` | `""` (dec), `"x"` (hex), `"X"` (HEX), `"b"` (bin), `"o"` (oct) | `std::to_chars` into a stack buffer (zero heap/region allocation). |
+| `f32`, `f64` | `""` | `std::to_chars` into a stack buffer (zero heap/region allocation). |
+| `bool` | `""` | Writes `"true"` or `"false"`. |
+
+### Generic Helpers (`bapel.format`)
+```bpl
+pub fn to_string ['r: Region, 'T: Formatter](reg: RegionHandle 'r, x: &'T) -> String 'r
+pub fn to_string_spec ['r: Region, 'T: Formatter](reg: RegionHandle 'r, x: &'T, spec: String Static) -> String 'r
+```
 
 ---
 
-## 5. Compiler Prerequisites to Verify
+## 5. Custom `Formatter` & `Writer` Implementations
 
-Before implementing Phase 1, verify:
-1. **Method-level generic parameters with trait bounds inside traits:** Does Bapel's typechecker + C++ codegen currently support `fn format ['w: Writer](self: &Self, w: &'w, spec: String Static) -> ()` inside `trait Formatter`?
-   - If yes: use `trait Formatter { fn format ['w: Writer](self: &Self, w: &'w, spec: String Static) -> () }`.
-   - If method-level trait bounds need a small extension in `wellformed.bpl` / `inferencer.bpl` / `cpp_decl.bpl`, land that first (it is generally useful beyond `Formatter`).
+```bpl
+pub type Point = struct { x: i64, y: i64 }
+
+impl Formatter for Point {
+  fn format ['W: Writer](self: &Self, w: &'W, spec: String Static) -> () {
+    if spec == "pos" {
+      format (w, "Point({self.x}, {self.y})");
+    } else {
+      format (w, "({self.x}, {self.y})");
+    }
+  }
+}
+```
+
+- **Note on C++ template parameter naming:** Use uppercase `'W` (distinct from parameter `w`) until bug #35 in `designs/features.md` (C++ template parameter mangling) is fixed.
+- **Dynamic formatting options:** Static flags use `{x:spec}`; dynamic parameters (such as a runtime indent level) compose via small stack wrapper structs (`{x.indented n}`).
 
 ---
 
-## 6. Implementation Plan
+## 6. Regions & C++20 Lowering
 
-1. **Phase 1 — `Writer` & `Formatter` Traits:**
-   - Verify/enable method-level trait bounds (`['w: Writer]`) if needed.
-   - Define `Writer`, `Formatter`, `Stdout`, `Stderr` in `bapel/core.bpl` (+ `std::to_chars`-based primitive impls in `bapel/core_impl.h`).
-   - Implement `Writer` for `StringBuilder 'r`, `Stdout`, `Stderr`, and `Formatter` for `String 's`, `i8`..`i64`, `f32`, `f64`, `bool`, `()`.
-   - Add golden tests (`tests/testdata/in/formatting.bpl`).
-2. **Phase 2 — `format (w, "...")` Parsing & Desugaring:**
-   - Parse `{expr}` / `{expr:spec}` segments (with `{{` / `}}` escaping) in `cpp_parser/` into an `ast_fmt` node.
-   - Desugar `ast_fmt` in `bapel/compiler/ast_desugar.bpl`.
-   - Add golden tests covering expressions inside `{...}`, `:spec`, escaped braces, custom `Formatter` types, and `StringBuilder` / `Stdout` writers.
-3. **Phase 3 — Compiler-Wide Migration Action Plan:**
-
-   #### A. `Writer` Implementations
-   - [x] `StringBuilder 'r` (`bapel/core.bpl`)
-   - [x] `Stdout`, `Stderr` (`bapel/core.bpl`)
-   - [x] `CppPrinter 'm 'o` (`bapel/compiler/codegen/cpp_printer.bpl`)
-
-   #### B. `Formatter` Implementations for Compiler Types
-   - [x] `Pos 'm` (`bapel/compiler/ir_base.bpl`): `""` (`in "file" in line N`) and `"comment"` (`/* file:N */`).
-   - [x] `IrLiteral 'm` (`bapel/compiler/ir_base.bpl`): direct zero-alloc streaming for int, float, rune, and string literals.
-   - [x] `IrType 'm` (`bapel/compiler/ir_type.bpl`): `""` (plain type); follow-up: generalize `ir_type_write` directly to `W: Writer` to eliminate temporary `StringBuilder`.
-   - [x] `IrKind 'm` (`bapel/compiler/ir_kind.bpl`): `""` (`*`, `Region`, `k1 -> k2`).
-   - [x] `ModuleID 'm` & `Filename 'm` (`bapel/compiler/ir_base.bpl`): `""` and `"pos"`.
-   - [x] `IrTerm 'm` (`bapel/compiler/ir_term.bpl`): `""`.
-   - [x] `IrDecl 'm` & `IrFunction 'm` (`bapel/compiler/ir_decl.bpl`): `""` and `"pos"`.
-   - [x] `IrModule 'm` / `IrTypedModule 'm` (`bapel/compiler/ir_module.bpl`): `""` and `"pos"`.
-   - [x] `AstExpr 'm` & `AstSourceFile 'm` (`bapel/compiler/ast_expr.bpl`, `ast_decl.bpl`).
-
-   #### C. Module-by-Module `format` Dogfooding
-   - [x] `bin/main.bpl`: `writeVector`, `writeBuildFile`, `Stderr` error streaming.
-   - [x] `bapel/compiler/ts/wellformed.bpl`: error messages using `format (&err, ...)`.
-   - [x] `bapel/compiler/ts/` (`inferencer.bpl`, `subtype.bpl`, `typecheck.bpl`, `unify.bpl`, `solver.bpl`, `context.bpl`): replace `StringBuilder` error-message chains with `format (&err, ...)` using `IrType` / `IrTerm` `Formatter`.
-   - [x] `bapel/compiler/comp/` (`typecheck_module.bpl`, `resolve_names.bpl`, `querier.bpl`, `normalizer.bpl`, `rewrite_recursive_types.bpl`): replace `Pos::to_string` + `StringBuilder` error chains with `format (&err, "{pos}: ...")`.
-   - [x] `bapel/compiler/codegen/` (`cpp_decl.bpl`, `cpp_type.bpl`, `cpp_term.bpl`, `cpp_hoist.bpl`, `cpp_anonymous_types.bpl`): replace multi-line `p.write` sequences with `format (p, "...")` via `CppPrinter`'s `Writer` impl.
-
-   #### D. Retire Legacy `to_string` / `*_write` Helpers
-   - [x] Add a single generic `pub fn to_string ['r: Region, 'T: Formatter](reg: RegionHandle 'r, x: &'T) -> String 'r` (and `to_string_spec`) in `bapel/core.bpl`.
-   - [x] Migrate `i64_to_string`, `Pos::write_comment_string`, `Pos::to_comment_string`, `IrLiteral::to_string`, and `ir_type_write` callers to `format` / `.format` and delete those legacy helpers.
-   - [ ] Follow-up: retire remaining `Pos::to_string`, `IrType::to_string`, `IrDecl::to_bpl_string` once `tests/*.cc` callers migrate to generic `to_string`.
-
-4. **Phase 4 — Extract `bapel.format` Module:**
-   - [x] Create `bapel/format.bpl` (and `bapel/format_impl.h`) moving `Writer`, `Formatter`, `Stdout`, `Stderr`, primitive `Formatter` impls, `StringBuilder` `Writer` impl, and generic `to_string` out of `bapel.core`.
-   - [x] Add `bapel.format` to `imports { ... }` in modules using `Writer`, `Formatter`, or `format (w, "...")`.
+- **Region soundness:** `Writer::write_str ['s: Region](self: &Self, s: String 's)` accepts strings from any region `'s` (including `String Static` literals and local region strings) without retaining them.
+- **Zero virtual dispatch:** Bapel monomorphizes trait impls into C++ templates (`traits::Writer<W>::write_str`, `traits::Formatter<T>::template format<W>`), compiling `format (w, "...")` into direct, inlineable C++ calls.

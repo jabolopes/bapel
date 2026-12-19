@@ -159,30 +159,6 @@ The language grammar is maintained declaratively in `cpp_parser/bapel.g4` and co
 
 ---
 
-## 21. String Interpolation & `Display` / `ToString` Trait
-
-**Status:** Proposed.
-
-### Problem
-
-Even after unifying `StringView` into region-indexed `String 'r` (with string literals as `String Static <: String 'r`), building error messages or formatted strings across `bapel/compiler/` still requires 5–10 lines of imperative `StringBuilder` boilerplate:
-```bpl
-let sb = StringBuilder::mk reg;
-sb.append "type ";
-sb.append name;
-sb.append " has no field \"";
-sb.append label;
-sb.append "\"";
-sb.freeze ()
-```
-
-### Proposed Design
-
-- Add a `Display` / `Write` trait (e.g., `fn write ['r: Region](self: &Self, sb: &StringBuilder 'r) -> ()`) implemented for primitives (`i64`, `bool`, `String 's`, etc.) and user types.
-- Add region-aware string interpolation syntax (e.g., `f(reg)"type {name} has no field \"{label}\""` or desugaring into `StringBuilder::mk reg` + `append` / `Display::write` calls + `sb.freeze ()`).
-
----
-
 ## 23. Operator & Expression Precedence Golden Tests
 
 **Status:** Proposed.
