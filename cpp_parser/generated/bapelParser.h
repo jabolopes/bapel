@@ -1214,14 +1214,39 @@ public:
   class  ForTermContext : public antlr4::ParserRuleContext {
   public:
     ForTermContext(antlr4::ParserRuleContext *parent, size_t invokingState);
+   
+    ForTermContext() = default;
+    void copyFrom(ForTermContext *context);
+    using antlr4::ParserRuleContext::copyFrom;
+
     virtual size_t getRuleIndex() const override;
+
+   
+  };
+
+  class  ForCondTermContext : public ForTermContext {
+  public:
+    ForCondTermContext(ForTermContext *ctx);
+
     antlr4::tree::TerminalNode *FOR();
     BlockExprContext *blockExpr();
     ExpressionWithoutBlockContext *expressionWithoutBlock();
 
+    virtual antlrcpp::Any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
+  };
+
+  class  ForInTermContext : public ForTermContext {
+  public:
+    ForInTermContext(ForTermContext *ctx);
+
+    antlr4::tree::TerminalNode *FOR();
+    antlr4::tree::TerminalNode *IDENTIFIER();
+    antlr4::tree::TerminalNode *IN();
+    ExpressionWithoutBlockContext *expressionWithoutBlock();
+    BlockExprContext *blockExpr();
+    antlr4::tree::TerminalNode *AMP();
 
     virtual antlrcpp::Any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
-   
   };
 
   ForTermContext* forTerm();

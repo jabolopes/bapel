@@ -41,6 +41,52 @@ pub fn ast_desugar_expr ['m: Region](reg: RegionHandle 'm, expr: &AstExpr 'm) ->
       t.pos <- pos;
       t
     },
+    ast_for_in f => {
+      let iter_expr = if f.iter.is_set () { ast_desugar_expr (reg, f.iter.as_raw ()) } else { IrTerm::new_unit () };
+      let body = if f.body.is_set () { ast_desugar_expr (reg, f.body.as_raw ()) } else { IrTerm::new_unit () };
+
+      // let __it = iter_expr.iter () [or .iter_ptr ()]
+      let iter_method: String 'm = if f.by_ref { "iter_ptr" } else { "iter" };
+      let iter_proj = IrTerm::new_projection (reg, iter_expr, iter_method, none_t, none_t, pos);
+      let iter_call = IrTerm::new_app_term (reg, iter_proj, IrTerm::new_unit (), none_t, pos);
+      let it_name: String 'm = "__it";
+      let let_it = IrTerm::new_let (reg, it_name, none_t, iter_call, none_t, pos);
+
+      // __it.next ()
+      let it_var = IrTerm::new_var it_name;
+      it_var.pos <- pos;
+      let next_proj = IrTerm::new_projection (reg, it_var, "next", none_t, none_t, pos);
+      let next_call = IrTerm::new_app_term (reg, next_proj, IrTerm::new_unit (), none_t, pos);
+
+      // match __it.next () { none _ => break, some <var> => body }
+      let arms = Vec::mk ['m, MatchArm 'm (IrTerm 'm)] reg;
+      let none_body = IrTerm::new_break (none_t, pos);
+      let none_arm: MatchArm 'm (IrTerm 'm) = struct {
+        tag = "none",
+        arg = "_",
+        body = reg.alloc none_body,
+        index = Optional::none ()
+      };
+      arms.push none_arm;
+      let some_arm: MatchArm 'm (IrTerm 'm) = struct {
+        tag = "some",
+        arg = f.var,
+        body = reg.alloc body,
+        index = Optional::none ()
+      };
+      arms.push some_arm;
+      let match_term = IrTerm::new_match (reg, next_call, arms, none_t, pos);
+
+      let loop_v = Vec::mk ['m, IrTerm 'm] reg;
+      loop_v.push match_term;
+      let loop_block = IrTerm::new_block (loop_v, none_t, pos);
+      let loop_term = IrTerm::new_loop (reg, loop_block, none_t, pos);
+
+      let outer_v = Vec::mk ['m, IrTerm 'm] reg;
+      outer_v.push let_it;
+      outer_v.push loop_term;
+      IrTerm::new_block (outer_v, none_t, pos)
+    },
     ast_for f => {
       let body = if f.body.is_set () { ast_desugar_expr (reg, f.body.as_raw ()) } else { IrTerm::new_unit () };
       if f.cond.is_set () {

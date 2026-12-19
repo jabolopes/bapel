@@ -14,6 +14,8 @@ importDecls {
   /* bapel.collections:52 */ pub type Set :: Region -> ∗ -> ∗
   /* bapel.core:43 */ pub type StringBuilder :: Region -> ∗
   /* bapel.collections:26 */ pub type Vec :: Region -> ∗ -> ∗
+  /* bapel.collections:86-89 */ pub type VecPtrIter :: Region -> ∗ -> ∗ = fun (r) (fun (a) (struct{vec: Vec 'r 'a, idx: i64}))
+  /* bapel.collections:63-66 */ pub type VecIter :: Region -> ∗ -> ∗ = fun (r) (fun (a) (struct{vec: Vec 'r 'a, idx: i64}))
   /* bapel.collections:19 */ pub type MutSlice :: Region -> ∗ -> ∗ = fun (r) (fun (a) (struct{data: RegionMutPtr 'r 'a, len: i64}))
   /* bapel.collections:13 */ pub type Slice :: Region -> ∗ -> ∗ = fun (r) (fun (a) (struct{data: RegionPtr 'r 'a, len: i64}))
   /* bapel.core:108-126 */ pub type ErrorCode = variant{ok (), cancelled (), unknown (), invalid_argument (), deadline_exceeded (), not_found (), already_exists (), permission_denied (), resource_exhausted (), failed_precondition (), aborted (), out_of_range (), unimplemented (), internal (), unavailable (), data_loss (), unauthenticated ()}
@@ -22,6 +24,15 @@ importDecls {
   /* bapel.core:12 */ pub type String :: Region -> ∗ = fun (r) (struct{data: RegionPtr 'r i8, len: i64})
   /* bapel.core:152-154 */ pub trait Error {
   fn error_code(self: Ptr 'Self) -> ErrorCode
+}
+  /* bapel.core:169-171 */ pub trait Iterable ['iter] {
+  fn iter(self: Ptr 'Self) -> 'iter
+}
+  /* bapel.core:173-175 */ pub trait IterablePtr ['iter] {
+  fn iter_ptr(self: Ptr 'Self) -> 'iter
+}
+  /* bapel.core:165-167 */ pub trait Iterator ['item] {
+  fn next(self: Ptr 'Self) -> Optional 'item
 }
   /* bapel.region:44 */ pub RegionHandle::alloc: forall ['r, 'a] (RegionHandle 'r, 'a) -> RegionMutPtr 'r 'a
   /* bapel.region:47 */ pub RegionHandle::copy_string: forall ['r, 's] (RegionHandle 'r, String 's) -> String 'r
@@ -86,6 +97,18 @@ importDecls {
   fn unset() -> GlobalPtr 'a
   fn is_set(p: GlobalPtr 'a) -> bool
   fn get(p: GlobalPtr 'a) -> 'a
+}
+  /* bapel.collections:80-84 */ pub impl ['r, 'a] Iterable (VecIter 'r 'a) for Vec 'r 'a {
+  fn iter(self: Ptr (Vec 'r 'a)) -> VecIter 'r 'a
+}
+  /* bapel.collections:103-107 */ pub impl ['r, 'a] IterablePtr (VecPtrIter 'r 'a) for Vec 'r 'a {
+  fn iter_ptr(self: Ptr (Vec 'r 'a)) -> VecPtrIter 'r 'a
+}
+  /* bapel.collections:68-78 */ pub impl ['r, 'a] Iterator 'a for VecIter 'r 'a {
+  fn next(self: Ptr (VecIter 'r 'a)) -> Optional 'a
+}
+  /* bapel.collections:91-101 */ pub impl ['r, 'a] Iterator (RegionMutPtr 'r 'a) for VecPtrIter 'r 'a {
+  fn next(self: Ptr (VecPtrIter 'r 'a)) -> Optional (RegionMutPtr 'r 'a)
 }
   /* bapel.collections:42-50 */ pub impl ['r, 'k, 'v] Map 'r 'k 'v {
   fn mk(r: RegionHandle 'r) -> Map 'r 'k 'v
@@ -158,7 +181,7 @@ importDecls {
   fn pop_back(v: Ptr (Vec 'r 'a)) -> ()
   fn size(v: Ptr (Vec 'r 'a)) -> i64
   fn get(v: Ptr (Vec 'r 'a), i: i64) -> 'a
-  fn get_ptr(v: Ptr (Vec 'r 'a), i: i64) -> Ptr 'a
+  fn get_ptr(v: Ptr (Vec 'r 'a), i: i64) -> RegionMutPtr 'r 'a
   fn set(v: Ptr (Vec 'r 'a), i: i64, elem: 'a) -> ()
   fn sort(v: Ptr (Vec 'r 'a)) -> ()
   fn as_slice(v: Ptr (Vec 'r 'a)) -> Slice 'r 'a

@@ -162,5 +162,17 @@ impl ['t, 'e: Error] Error for (Result 't 'e) {
   }
 }
 
+pub trait Iterator ['item] {
+  fn next(self: &Self) -> Optional 'item
+}
+
+pub trait Iterable ['iter] {
+  fn iter(self: &Self) -> 'iter
+}
+
+pub trait IterablePtr ['iter] {
+  fn iter_ptr(self: &Self) -> 'iter
+}
+
 
 

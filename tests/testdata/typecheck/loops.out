@@ -14,6 +14,15 @@ importDecls {
   /* bapel.core:152-154 */ pub trait Error {
   fn error_code(self: Ptr 'Self) -> ErrorCode
 }
+  /* bapel.core:169-171 */ pub trait Iterable ['iter] {
+  fn iter(self: Ptr 'Self) -> 'iter
+}
+  /* bapel.core:173-175 */ pub trait IterablePtr ['iter] {
+  fn iter_ptr(self: Ptr 'Self) -> 'iter
+}
+  /* bapel.core:165-167 */ pub trait Iterator ['item] {
+  fn next(self: Ptr 'Self) -> Optional 'item
+}
   /* bapel.core:13 */ pub abort: forall ['a] () -> 'a
   /* bapel.core:22 */ pub eprint: forall ['a] 'a -> ()
   /* bapel.core:16 */ pub i16_to_i32: i16 -> i32

@@ -1,0 +1,30 @@
+in "tests/testdata/in/bad_for_in_ptr_only.bpl" in lines 31-38:
+type Range has no field or method named "iter_ptr"
+  inferring rng.iter_ptr
+  inferring rng.iter_ptr ()
+  inferring let __it = rng.iter_ptr ()
+  inferring {
+  let __it = rng.iter_ptr ()
+  loop {
+  case __it.next () {
+  none _ -> break
+  some i -> {
+  s <- + (s, 1)
+}}
+}
+}
+  inferring {
+  let rng: Range = struct{cur = 0, end = 5}
+  let s = 0
+  {
+  let __it = rng.iter_ptr ()
+  loop {
+  case __it.next () {
+  none _ -> break
+  some i -> {
+  s <- + (s, 1)
+}}
+}
+}
+  s
+}

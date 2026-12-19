@@ -143,7 +143,9 @@ public:
 
     virtual antlrcpp::Any visitIfTerm(bapelParser::IfTermContext *context) = 0;
 
-    virtual antlrcpp::Any visitForTerm(bapelParser::ForTermContext *context) = 0;
+    virtual antlrcpp::Any visitForInTerm(bapelParser::ForInTermContext *context) = 0;
+
+    virtual antlrcpp::Any visitForCondTerm(bapelParser::ForCondTermContext *context) = 0;
 
     virtual antlrcpp::Any visitLambdaTerm(bapelParser::LambdaTermContext *context) = 0;
 

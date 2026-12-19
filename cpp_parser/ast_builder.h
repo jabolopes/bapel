@@ -790,13 +790,22 @@ public:
     return ::modules::bapel_compiler_ast::inherents::AstExpr::new_app_term(reg_, ::modules::bapel_compiler_ast::inherents::AstExpr::new_var(reg_->copy_string("ifelse"), pos), ::modules::bapel_compiler_ast::inherents::AstExpr::new_tuple(to_bpl_vec(reg_, args), pos), pos);
   }
 
-  antlrcpp::Any visitForTerm(bapelParser::ForTermContext *ctx) override {
+  antlrcpp::Any visitForCondTerm(bapelParser::ForCondTermContext *ctx) override {
     AstExpr body = ctx->blockExpr()->accept(this).as<AstExpr>();
     if (ctx->expressionWithoutBlock()) {
       AstExpr condition = ctx->expressionWithoutBlock()->accept(this).as<AstExpr>();
       return ::modules::bapel_compiler_ast::inherents::AstExpr::new_for(reg_, std::move(condition), std::move(body), pos_from_context(filename_, ctx));
     }
     return ::modules::bapel_compiler_ast::inherents::AstExpr::new_for_infinite(reg_, std::move(body), pos_from_context(filename_, ctx));
+  }
+
+  antlrcpp::Any visitForInTerm(bapelParser::ForInTermContext *ctx) override {
+    std::string var_text = ctx->IDENTIFIER()->getText();
+    bool by_ref = ctx->AMP() != nullptr;
+    AstExpr iter = ctx->expressionWithoutBlock()->accept(this).as<AstExpr>();
+    AstExpr body = ctx->blockExpr()->accept(this).as<AstExpr>();
+    return ::modules::bapel_compiler_ast::inherents::AstExpr::new_for_in(
+        reg_, reg_->copy_string(var_text), by_ref, std::move(iter), std::move(body), pos_from_context(filename_, ctx));
   }
 
   antlrcpp::Any visitLambdaTerm(bapelParser::LambdaTermContext *ctx) override {

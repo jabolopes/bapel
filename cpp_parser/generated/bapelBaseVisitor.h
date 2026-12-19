@@ -263,7 +263,11 @@ public:
     return visitChildren(ctx);
   }
 
-  virtual antlrcpp::Any visitForTerm(bapelParser::ForTermContext *ctx) override {
+  virtual antlrcpp::Any visitForInTerm(bapelParser::ForInTermContext *ctx) override {
+    return visitChildren(ctx);
+  }
+
+  virtual antlrcpp::Any visitForCondTerm(bapelParser::ForCondTermContext *ctx) override {
     return visitChildren(ctx);
   }
 

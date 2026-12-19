@@ -17,6 +17,15 @@ importDecls {
   /* bapel.core:152-154 */ pub trait Error {
   fn error_code(self: Ptr 'Self) -> ErrorCode
 }
+  /* bapel.core:169-171 */ pub trait Iterable ['iter] {
+  fn iter(self: Ptr 'Self) -> 'iter
+}
+  /* bapel.core:173-175 */ pub trait IterablePtr ['iter] {
+  fn iter_ptr(self: Ptr 'Self) -> 'iter
+}
+  /* bapel.core:165-167 */ pub trait Iterator ['item] {
+  fn next(self: Ptr 'Self) -> Optional 'item
+}
   /* bapel.region:44 */ pub RegionHandle::alloc: forall ['r, 'a] (RegionHandle 'r, 'a) -> RegionMutPtr 'r 'a
   /* bapel.region:47 */ pub RegionHandle::copy_string: forall ['r, 's] (RegionHandle 'r, String 's) -> String 'r
   /* bapel.region:46 */ pub RegionHandle::defer: forall ['r] (RegionHandle 'r, () -> ()) -> bool

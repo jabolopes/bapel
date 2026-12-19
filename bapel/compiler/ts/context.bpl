@@ -645,8 +645,9 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
     }
   }
 
-  fn lookup_method(self: &Self, receiver_type: &IrType 'm, method_name: &String 'm) -> (bool, String 'm, IrType 'm) {
+  fn lookup_method(self: &Self, receiver_type: &IrType 'm, method_name: &String 'm) -> (bool, String 'm, IrType 'm, Vec 'm (IrType 'm)) {
     let empty_t = IrType::new_unit ();
+    let empty_args = Vec::mk ['m, IrType 'm] self.mod_reg;
     let value_type = *receiver_type;
     let peeling = true;
     for peeling {
@@ -680,7 +681,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
       sb.append (*method_name);
       let inh_name = sb.freeze ();
       match self.lookup_term (&inh_name) {
-        some t => return (true, inh_name, t),
+        some t => return (true, inh_name, t, empty_args),
         none _ => ()
       }
     }
@@ -701,6 +702,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
             let found = false;
             let found_name: String 'm = "";
             let found_type = empty_t;
+            let found_args = empty_args;
             for bi < bn && !found {
               let b = tp.bounds.get bi;
               let tname = b.base_name ();
@@ -715,6 +717,16 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
                     found <- true;
                     found_name <- tm_name;
                     found_type <- t;
+                    let targs = Vec::mk ['m, IrType 'm] self.mod_reg;
+                    targs.push value_type;
+                    let bargs = b.app_args self.mod_reg;
+                    let bai = 0;
+                    let ban = bargs.size ();
+                    for bai < ban {
+                      targs.push (bargs.get bai);
+                      bai <- bai + 1;
+                    }
+                    found_args <- targs;
                   },
                   none _ => ()
                 }
@@ -722,7 +734,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
               bi <- bi + 1;
             }
             if found {
-              return (true, found_name, found_type);
+              return (true, found_name, found_type, found_args);
             }
           },
           none _ => ()
@@ -753,7 +765,31 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
           sb.append (*method_name);
           let tm_name = sb.freeze ();
           match self.lookup_term (&tm_name) {
-            some t => return (true, tm_name, t),
+            some t => {
+              let targs = Vec::mk ['m, IrType 'm] self.mod_reg;
+              targs.push value_type;
+              let raw_args = ti.trait_type.app_args self.mod_reg;
+              let ran = raw_args.size ();
+              let rai = 0;
+              for rai < ran {
+                let ra = raw_args.get rai;
+                let sub_ra = ra;
+                let skeys = subs.keys ();
+                let skn = skeys.size ();
+                let ski = 0;
+                for ski < skn {
+                  let sk = skeys.get ski;
+                  match subs.get (&sk) {
+                    some sv => { sub_ra <- IrType::substitute_var (&sub_ra, self.mod_reg, sk, &sv); },
+                    none _ => ()
+                  }
+                  ski <- ski + 1;
+                }
+                targs.push sub_ra;
+                rai <- rai + 1;
+              }
+              return (true, tm_name, t, targs);
+            },
             none _ => ()
           }
         }
@@ -761,7 +797,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
       idx <- idx - 1;
     }
     let empty_s: String 'm = "";
-    (false, empty_s, empty_t)
+    (false, empty_s, empty_t, empty_args)
   }
 
   fn add_symbol(self: &Self, d: &IrDecl 'm) -> (Optional (String 'r), Context 'm 'r) {

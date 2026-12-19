@@ -174,7 +174,9 @@ continueTerm: CONTINUE;
 
 ifTerm: IF expressionWithoutBlock blockExpr (ELSE (blockExpr | ifTerm))?;
 
-forTerm: FOR expressionWithoutBlock? blockExpr;
+forTerm: FOR AMP? IDENTIFIER IN expressionWithoutBlock blockExpr # forInTerm
+       | FOR expressionWithoutBlock? blockExpr                 # forCondTerm
+       ;
 
 lambdaTerm: FN typeAbstraction? functionArgs blockExpr;
 

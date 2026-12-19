@@ -36,6 +36,7 @@ pub type AstExprData ['m: Region, 'e] = variant {
   ast_type_abs struct { param: TypeParam 'm (IrType 'm), body: RegionMutPtr 'm 'e },
   ast_var String 'm,
   ast_for struct { cond: RegionMutPtr 'm 'e, body: RegionMutPtr 'm 'e },
+  ast_for_in struct { var: String 'm, by_ref: bool, iter: RegionMutPtr 'm 'e, body: RegionMutPtr 'm 'e },
   ast_break (),
   ast_continue (),
   ast_try RegionMutPtr 'm 'e,
@@ -169,6 +170,18 @@ impl ['m: Region] AstExpr 'm {
     struct {
       data = variant { (AstExprData 'm (AstExpr 'm)) ast_for = struct {
         cond = reg.alloc cond,
+        body = reg.alloc body
+      } },
+      pos = pos
+    }
+  }
+
+  fn new_for_in(reg: RegionHandle 'm, var: String 'm, by_ref: bool, iter: AstExpr 'm, body: AstExpr 'm, pos: Pos 'm) -> AstExpr 'm {
+    struct {
+      data = variant { (AstExprData 'm (AstExpr 'm)) ast_for_in = struct {
+        var = var,
+        by_ref = by_ref,
+        iter = reg.alloc iter,
         body = reg.alloc body
       } },
       pos = pos
@@ -414,6 +427,25 @@ impl ['m: Region] AstExpr 'm {
       },
       ast_var v => {
         sb.append v;
+        ()
+      },
+      ast_for_in f => {
+        sb.append "for ";
+        if f.by_ref {
+          sb.append "&";
+          ()
+        }
+        sb.append f.var;
+        sb.append " in ";
+        if f.iter.is_set () {
+          AstExpr::write_bpl ['m, 'r] (f.iter.as_raw (), reg, sb);
+          ()
+        }
+        sb.append " ";
+        if f.body.is_set () {
+          AstExpr::write_bpl ['m, 'r] (f.body.as_raw (), reg, sb);
+          ()
+        }
         ()
       },
       ast_for f => {

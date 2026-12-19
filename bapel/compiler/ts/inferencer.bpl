@@ -204,6 +204,13 @@ fn infer_projection(
           let adj = adjust_receiver (ctx.mod_reg, &obj_term, &obj_type, farg);
           let new_fun = IrTerm::new_var method_name;
           new_fun.pos <- pos;
+          let targs = lm.3;
+          let tai = 0;
+          let tan = targs.size ();
+          for tai < tan {
+            new_fun <- IrTerm::new_app_type (ctx.mod_reg, new_fun, targs.get tai, none_t, pos);
+            tai <- tai + 1;
+          }
           let rewritten = IrTerm::new_app_term (ctx.mod_reg, new_fun, adj, none_t, pos);
           return infer_term_res (ctx, state, expect_returns, &rewritten, parent_is_app_type, expect_type);
         }
@@ -348,6 +355,13 @@ fn infer_app_term(
                       }
                       let new_fun = IrTerm::new_var method_name;
                       new_fun.pos <- fun_ptr.pos;
+                      let targs = lm.3;
+                      let tai = 0;
+                      let tan = targs.size ();
+                      for tai < tan {
+                        new_fun <- IrTerm::new_app_type (ctx.mod_reg, new_fun, targs.get tai, none_t, fun_ptr.pos);
+                        tai <- tai + 1;
+                      }
                       let rewritten = IrTerm::new_app_term (ctx.mod_reg, new_fun, new_arg, none_t, pos);
                       return infer_term_res (ctx, state, expect_returns, &rewritten, parent_is_app_type, expect_type);
                     },

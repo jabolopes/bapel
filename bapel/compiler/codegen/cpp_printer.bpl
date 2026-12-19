@@ -58,9 +58,9 @@ pub fn find_decl_in_list ['m: Region, 's: Region](mod_reg: RegionHandle 'm, list
   let i = 0;
   for i < n {
     let d = list.get_ptr i;
-    let did = IrDecl::id (d, mod_reg);
+    let did = d.id mod_reg;
     if String::eq (did, id) {
-      return Optional::some (*d);
+      return Optional::some (d.get ());
     }
     i <- i + 1;
   }
@@ -366,10 +366,10 @@ impl ['m: Region, 'o: Region] CppPrinter 'm 'o {
         alias_decl ad => {
           if CppPrinter::canonical_hash_type (self, &(ad.typ)) == target_hash {
             if is_anonymous_type_id ad.id {
-              return Optional::some (*d);
+              return Optional::some (d.get ());
             }
             if !has_fallback {
-              fallback <- Optional::some (*d);
+              fallback <- Optional::some (d.get ());
               has_fallback <- true;
             }
           }
