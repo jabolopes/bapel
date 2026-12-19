@@ -140,12 +140,21 @@ impl ['m: Region] ModuleID 'm {
 
   fn to_string ['r: Region](self: &Self, reg: RegionHandle 'r, with_pos: bool) -> String 'r {
     let s = StringBuilder::mk reg;
-    if with_pos && !(self.pos.filename.empty ()) {
-      s.append (self.pos.to_comment_string reg);
-      ()
+    if with_pos {
+      self.format (&s, "pos");
+    } else {
+      self.format (&s, "");
     }
-    s.append self.name;
     s.freeze ()
+  }
+}
+
+impl ['m: Region] Formatter for (ModuleID 'm) {
+  fn format ['W: Writer](self: &Self, w: &'W, spec: String Static) -> () {
+    if spec == "pos" && !(self.pos.filename.empty ()) {
+      format (w, "{self.pos:comment}");
+    }
+    w.write_str self.name;
   }
 }
 
@@ -157,15 +166,21 @@ pub type Filename ['m: Region] = struct {
 impl ['m: Region] Filename 'm {
   fn to_string ['r: Region](self: &Self, reg: RegionHandle 'r, with_pos: bool) -> String 'r {
     let s = StringBuilder::mk reg;
-    if with_pos && !(self.pos.filename.empty ()) {
-      s.append (self.pos.to_comment_string reg);
-      s.append " ";
-      ()
+    if with_pos {
+      self.format (&s, "pos");
+    } else {
+      self.format (&s, "");
     }
-    s.append "\"";
-    s.append self.value;
-    s.append "\"";
     s.freeze ()
+  }
+}
+
+impl ['m: Region] Formatter for (Filename 'm) {
+  fn format ['W: Writer](self: &Self, w: &'W, spec: String Static) -> () {
+    if spec == "pos" && !(self.pos.filename.empty ()) {
+      format (w, "{self.pos:comment} ");
+    }
+    format (w, "\"{self.value}\"");
   }
 }
 

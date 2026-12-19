@@ -131,3 +131,21 @@ impl ['m: Region] IrKind 'm {
     }
   }
 }
+
+impl ['m: Region] Formatter for (IrKind 'm) {
+  fn format ['W: Writer](self: &Self, w: &'W, spec: String Static) -> () {
+    match *self {
+      type_kind _ => w.write_str "*",
+      region_kind _ => w.write_str "Region",
+      arrow_kind a => {
+        let lk: IrKind 'm = a.left.get ();
+        let rk: IrKind 'm = a.right.get ();
+        if lk.is_arrow_kind () {
+          format (w, "({lk}) -> {rk}");
+        } else {
+          format (w, "{lk} -> {rk}");
+        }
+      }
+    }
+  }
+}

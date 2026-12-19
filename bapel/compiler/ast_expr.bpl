@@ -496,3 +496,13 @@ impl ['m: Region] AstExpr 'm {
     }
   }
 }
+
+impl ['m: Region] Formatter for (AstExpr 'm) {
+  fn format ['W: Writer](self: &Self, w: &'W, spec: String Static) -> () {
+    region tmp : Global {
+      let sb = StringBuilder::mk tmp;
+      self.write_bpl (tmp, &sb);
+      w.write_str (sb.freeze ());
+    }
+  }
+}

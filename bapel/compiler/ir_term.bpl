@@ -1005,3 +1005,13 @@ pub fn ir_substitute_type_in_term ['m: Region](reg: RegionHandle 'm, term: &IrTe
     pos = term.pos
   }
 }
+
+impl ['m: Region] Formatter for (IrTerm 'm) {
+  fn format ['W: Writer](self: &Self, w: &'W, spec: String Static) -> () {
+    region tmp : Global {
+      let sb = StringBuilder::mk tmp;
+      self.write_bpl (tmp, &sb);
+      w.write_str (sb.freeze ());
+    }
+  }
+}

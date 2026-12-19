@@ -510,3 +510,23 @@ impl ['m: Region] IrTraitImpl 'm {
     sb.freeze ()
   }
 }
+
+impl ['m: Region] Formatter for (IrDecl 'm) {
+  fn format ['W: Writer](self: &Self, w: &'W, spec: String Static) -> () {
+    region tmp : Global {
+      let sb = StringBuilder::mk tmp;
+      self.write_bpl (&sb, spec == "pos");
+      w.write_str (sb.freeze ());
+    }
+  }
+}
+
+impl ['m: Region] Formatter for (IrFunction 'm) {
+  fn format ['W: Writer](self: &Self, w: &'W, spec: String Static) -> () {
+    region tmp : Global {
+      let sb = StringBuilder::mk tmp;
+      self.write_bpl (tmp, &sb, spec == "pos");
+      w.write_str (sb.freeze ());
+    }
+  }
+}

@@ -329,3 +329,19 @@ impl ['m: Region] IrTypedModule 'm {
     sb.freeze ()
   }
 }
+
+impl ['m: Region] Formatter for (IrModule 'm) {
+  fn format ['W: Writer](self: &Self, w: &'W, spec: String Static) -> () {
+    region tmp : Global {
+      w.write_str (self.to_bpl_string (tmp, spec == "pos"));
+    }
+  }
+}
+
+impl ['m: Region] Formatter for (IrTypedModule 'm) {
+  fn format ['W: Writer](self: &Self, w: &'W, spec: String Static) -> () {
+    region tmp : Global {
+      w.write_str (self.to_bpl_string (tmp, spec == "pos"));
+    }
+  }
+}

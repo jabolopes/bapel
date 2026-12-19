@@ -331,3 +331,11 @@ impl ['m: Region] AstSourceFile 'm {
     }
   }
 }
+
+impl ['m: Region] Formatter for (AstSourceFile 'm) {
+  fn format ['W: Writer](self: &Self, w: &'W, spec: String Static) -> () {
+    region tmp : Global {
+      w.write_str (self.to_string (tmp, spec == "pos"));
+    }
+  }
+}

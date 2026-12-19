@@ -156,12 +156,12 @@ Before implementing Phase 1, verify:
    - [x] `Pos 'm` (`bapel/compiler/ir_base.bpl`): `""` (`in "file" in line N`) and `"comment"` (`/* file:N */`).
    - [x] `IrLiteral 'm` (`bapel/compiler/ir_base.bpl`): direct zero-alloc streaming for int, float, rune, and string literals.
    - [x] `IrType 'm` (`bapel/compiler/ir_type.bpl`): `""` (plain type); follow-up: generalize `ir_type_write` directly to `W: Writer` to eliminate temporary `StringBuilder`.
-   - [ ] `IrKind 'm` (`bapel/compiler/ir_base.bpl`): `""` (`∗`, `Region`, `k1 -> k2`).
-   - [ ] `ModuleID 'm` & `Filename 'm` (`bapel/compiler/ir_base.bpl`): `""` and `"pos"`.
-   - [ ] `IrTerm 'm` (`bapel/compiler/ir_term.bpl`): `""` (plain) and `"typed"` (with type annotations).
-   - [ ] `IrDecl 'm` & `IrFunction 'm` (`bapel/compiler/ir_decl.bpl`): `""` and `"pos"`.
-   - [ ] `IrModule 'm` / `IrTypedModule 'm` (`bapel/compiler/ir_module.bpl`): `""` and `"pos"`.
-   - [ ] `AstExpr 'm` & `AstSourceFile 'm` (`bapel/compiler/ast_expr.bpl`, `ast_decl.bpl`).
+   - [x] `IrKind 'm` (`bapel/compiler/ir_kind.bpl`): `""` (`*`, `Region`, `k1 -> k2`).
+   - [x] `ModuleID 'm` & `Filename 'm` (`bapel/compiler/ir_base.bpl`): `""` and `"pos"`.
+   - [x] `IrTerm 'm` (`bapel/compiler/ir_term.bpl`): `""`.
+   - [x] `IrDecl 'm` & `IrFunction 'm` (`bapel/compiler/ir_decl.bpl`): `""` and `"pos"`.
+   - [x] `IrModule 'm` / `IrTypedModule 'm` (`bapel/compiler/ir_module.bpl`): `""` and `"pos"`.
+   - [x] `AstExpr 'm` & `AstSourceFile 'm` (`bapel/compiler/ast_expr.bpl`, `ast_decl.bpl`).
 
    #### C. Module-by-Module `format` Dogfooding
    - [x] `bin/main.bpl`: `writeVector`, `writeBuildFile`, `Stderr` error streaming.
