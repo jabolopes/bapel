@@ -66,42 +66,26 @@ fn compile_typed_module ['s: Region, 'p: Region](
 
 fn print_query_result ['s: Region](q: &CompSourceFileQuery 's) -> () {
   region tmp : Global {
-    let imn = q.file_imports.size ();
-    let imi = 0;
-    for imi < imn {
-      let imp = q.file_imports.get imi;
+    for imp in q.file_imports {
       let sb = StringBuilder::mk tmp;
       sb.append "import ";
       sb.append imp.name;
       print [String tmp] (sb.freeze ());
-      imi <- imi + 1;
     }
-    let in_n = q.file_impls.size ();
-    let ii = 0;
-    for ii < in_n {
-      let im = q.file_impls.get ii;
+    for im in q.file_impls {
       let sb = StringBuilder::mk tmp;
       sb.append "impl ";
       sb.append im.value;
       print [String tmp] (sb.freeze ());
-      ii <- ii + 1;
     }
-    let fn_n = q.file_flags.size ();
-    let fi = 0;
-    for fi < fn_n {
-      let fl = q.file_flags.get fi;
+    for fl in q.file_flags {
       let sb = StringBuilder::mk tmp;
       sb.append "flag ";
       sb.append fl.value;
       print [String tmp] (sb.freeze ());
-      fi <- fi + 1;
     }
-    let dn = q.decls.size ();
-    let di = 0;
-    for di < dn {
-      let d = q.decls.get di;
+    for d in q.decls {
       print [String tmp] (d.to_bpl_string (tmp, false));
-      di <- di + 1;
     }
     ()
   };
@@ -113,10 +97,7 @@ fn typechecker_run ['s: Region, 'a: Region](
   args: &Vec 'a (String 'a)
 ) -> (i64, String 's) {
   let input_file: String 'a = "";
-  let n = args.size ();
-  let i = 0;
-  for i < n {
-    let arg = args.get i;
+  for arg in args {
     if !(arg.starts_with "-") {
       if input_file.empty () {
         input_file <- arg;
@@ -125,7 +106,6 @@ fn typechecker_run ['s: Region, 'a: Region](
         return (1, usage);
       }
     }
-    i <- i + 1;
   }
 
   if input_file.empty () {

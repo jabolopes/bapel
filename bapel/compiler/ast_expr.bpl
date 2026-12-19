@@ -278,14 +278,10 @@ impl ['m: Region] AstExpr 'm {
       },
       ast_block exprs => {
         sb.append "{\n";
-        let n = exprs.size ();
-        let i = 0;
-        for i < n {
-          let e: AstExpr 'm = exprs.get i;
+        for e in exprs {
           sb.append "  ";
           e.write_bpl (reg, sb);
           sb.append "\n";
-          i <- i + 1;
         }
         sb.append "}";
         ()
@@ -349,9 +345,7 @@ impl ['m: Region] AstExpr 'm {
           ()
         } else {
           sb.append "\n";
-          let i = 0;
-          for i < n {
-            let a = m.arms.get i;
+          for a in m.arms {
             sb.append "    ";
             if a.tag == "_" {
               sb.append "_ -> ";
@@ -363,7 +357,6 @@ impl ['m: Region] AstExpr 'm {
             }
             if a.body.is_set () { AstExpr::write_bpl ['m, 'r] (a.body.as_raw (), reg, sb); }
             sb.append "\n";
-            i <- i + 1;
           }
           sb.append "}";
           ()
@@ -393,14 +386,12 @@ impl ['m: Region] AstExpr 'm {
       ast_struct vals => {
         sb.append "struct{";
         let n = vals.size ();
-        let i = 0;
-        for i < n {
+        for i in Range::mk (0, n) {
           if i > 0 { sb.append ", "; () }
           let lv = vals.get i;
           sb.append lv.label;
           sb.append " = ";
           if lv.value.is_set () { AstExpr::write_bpl ['m, 'r] (lv.value.as_raw (), reg, sb); }
-          i <- i + 1;
         }
         sb.append "}";
         ()
@@ -408,12 +399,10 @@ impl ['m: Region] AstExpr 'm {
       ast_tuple elems => {
         sb.append "(";
         let n = elems.size ();
-        let i = 0;
-        for i < n {
+        for i in Range::mk (0, n) {
           if i > 0 { sb.append ", "; () }
           let e: AstExpr 'm = elems.get i;
           e.write_bpl (reg, sb);
-          i <- i + 1;
         }
         sb.append ")";
         ()

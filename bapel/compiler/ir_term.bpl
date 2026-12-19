@@ -385,14 +385,10 @@ impl ['m: Region] IrTerm 'm {
       },
       block terms => {
         sb.append "{\n";
-        let n = terms.size ();
-        let i = 0;
-        for i < n {
-          let t: IrTerm 'm = terms.get i;
+        for t in terms {
           sb.append "  ";
           t.write_compact sb;
           sb.append "\n";
-          i <- i + 1;
         }
         sb.append "}";
         ()
@@ -441,17 +437,13 @@ impl ['m: Region] IrTerm 'm {
         sb.append "case ";
         IrTerm::write_compact ['m, 'r] (c.term.as_raw (), sb);
         sb.append " {";
-        let n = c.arms.size ();
-        let i = 0;
-        for i < n {
-          let arm = c.arms.get i;
+        for arm in c.arms {
           sb.append "\n  ";
           sb.append arm.tag;
           sb.append " ";
           sb.append arm.arg;
           sb.append " -> ";
           IrTerm::write_compact ['m, 'r] (arm.body.as_raw (), sb);
-          i <- i + 1;
         }
         sb.append "}";
         ()
@@ -469,14 +461,12 @@ impl ['m: Region] IrTerm 'm {
       struct_t values => {
         sb.append "struct{";
         let n = values.size ();
-        let i = 0;
-        for i < n {
+        for i in Range::mk (0, n) {
           if i > 0 { sb.append ", "; () }
           let lv = values.get i;
           sb.append lv.label;
           sb.append " = ";
           IrTerm::write_compact ['m, 'r] (lv.value.as_raw (), sb);
-          i <- i + 1;
         }
         sb.append "}";
         ()
@@ -484,12 +474,10 @@ impl ['m: Region] IrTerm 'm {
       tuple_t elems => {
         sb.append "(";
         let n = elems.size ();
-        let i = 0;
-        for i < n {
+        for i in Range::mk (0, n) {
           if i > 0 { sb.append ", "; () }
           let e: IrTerm 'm = elems.get i;
           e.write_compact sb;
-          i <- i + 1;
         }
         sb.append ")";
         ()
@@ -610,10 +598,7 @@ impl ['m: Region] IrTerm 'm {
     },
     block terms => {
       sb.append "{\n";
-      let n = terms.size ();
-      let i = 0;
-      for i < n {
-        let t: IrTerm 'm = terms.get i;
+      for t in terms {
         let tsb = StringBuilder::mk reg;
         t.write_bpl (reg, &tsb);
         let ts = tsb.freeze ();
@@ -633,7 +618,6 @@ impl ['m: Region] IrTerm 'm {
             start <- pos + 1;
           }
         }
-        i <- i + 1;
       }
       sb.append "}";
       ()
@@ -718,8 +702,7 @@ impl ['m: Region] IrTerm 'm {
         ()
       } else if n > 1 {
         sb.append "\n";
-        let i = 0;
-        for i < n {
+        for i in Range::mk (0, n) {
           if i > 0 { sb.append "\n"; () }
           sb.append "    ";
           let arm = m.arms.get i;
@@ -736,7 +719,6 @@ impl ['m: Region] IrTerm 'm {
           if arm.body.is_set () {
             IrTerm::write_bpl ['m, 'r] (arm.body.as_raw (), reg, sb);
           }
-          i <- i + 1;
         }
         sb.append "}";
         ()
@@ -792,8 +774,7 @@ impl ['m: Region] IrTerm 'm {
     struct_t vals => {
       sb.append "struct{";
       let n = vals.size ();
-      let i = 0;
-      for i < n {
+      for i in Range::mk (0, n) {
         if i > 0 { sb.append ", "; () }
         let lv = vals.get i;
         sb.append lv.label;
@@ -801,7 +782,6 @@ impl ['m: Region] IrTerm 'm {
         if lv.value.is_set () {
           IrTerm::write_bpl ['m, 'r] (lv.value.as_raw (), reg, sb);
         }
-        i <- i + 1;
       }
       sb.append "}";
       ()
@@ -809,12 +789,10 @@ impl ['m: Region] IrTerm 'm {
     tuple_t elems => {
       sb.append "(";
       let n = elems.size ();
-      let i = 0;
-      for i < n {
+      for i in Range::mk (0, n) {
         if i > 0 { sb.append ", "; () }
         let e: IrTerm 'm = elems.get i;
         e.write_bpl (reg, sb);
-        i <- i + 1;
       }
       sb.append ")";
       ()
@@ -905,12 +883,8 @@ pub fn ir_substitute_type_in_term ['m: Region](reg: RegionHandle 'm, term: &IrTe
     },
     block terms => {
       let out = Vec::mk reg;
-      let n = terms.size ();
-      let i = 0;
-      for i < n {
-        let t = terms.get i;
+      for t in terms {
         out.push (ir_substitute_type_in_term (reg, &t, source, target));
-        i <- i + 1;
       }
       variant { (IrTermData 'm (IrTerm 'm)) block = out }
     },
@@ -946,17 +920,13 @@ pub fn ir_substitute_type_in_term ['m: Region](reg: RegionHandle 'm, term: &IrTe
     },
     match_t m => {
       let new_arms = Vec::mk reg;
-      let n = m.arms.size ();
-      let i = 0;
-      for i < n {
-        let arm = m.arms.get i;
+      for arm in m.arms {
         new_arms.push (struct {
           tag = arm.tag,
           arg = arm.arg,
           body = sub_term_ptr (reg, &arm.body, source, target),
           index = arm.index
         });
-        i <- i + 1;
       }
       variant {
         (IrTermData 'm (IrTerm 'm)) match_t = struct {
@@ -996,37 +966,25 @@ pub fn ir_substitute_type_in_term ['m: Region](reg: RegionHandle 'm, term: &IrTe
     },
     struct_t vals => {
       let new_vals = Vec::mk reg;
-      let n = vals.size ();
-      let i = 0;
-      for i < n {
-        let lv = vals.get i;
+      for lv in vals {
         new_vals.push (struct {
           label = lv.label,
           value = sub_term_ptr (reg, &lv.value, source, target)
         });
-        i <- i + 1;
       }
       variant { (IrTermData 'm (IrTerm 'm)) struct_t = new_vals }
     },
     tuple_t elems => {
       let out = Vec::mk reg;
-      let n = elems.size ();
-      let i = 0;
-      for i < n {
-        let e = elems.get i;
+      for e in elems {
         out.push (ir_substitute_type_in_term (reg, &e, source, target));
-        i <- i + 1;
       }
       variant { (IrTermData 'm (IrTerm 'm)) tuple_t = out }
     },
     type_abs ta => {
       let new_bounds = Vec::mk reg;
-      let n = ta.param.bounds.size ();
-      let i = 0;
-      for i < n {
-        let b = ta.param.bounds.get i;
+      for b in ta.param.bounds {
         new_bounds.push (ir_substitute_type (reg, &b, source, target));
-        i <- i + 1;
       }
       variant {
         (IrTermData 'm (IrTerm 'm)) type_abs = struct {

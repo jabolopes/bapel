@@ -15,10 +15,7 @@ pub fn filter_exported_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 
     let exported_types = Set::mk [tmp, String tmp] tmp;
     exported_types.insert "Ptr";
 
-    let n = decls.size ();
-    let i = 0;
-    for i < n {
-      let d = decls.get i;
+    for d in decls {
       if d.export_flag {
         match d.data {
           name_decl nd => { exported_types.insert (String::from_view (tmp, nd.id)); () },
@@ -26,12 +23,9 @@ pub fn filter_exported_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 
           _ => ()
         }
       }
-      i <- i + 1;
     }
 
-    let j = 0;
-    for j < n {
-      let d = decls.get j;
+    for d in decls {
       let keep = match d.data {
         impl_decl im => {
           let head_name = String::from_view (tmp, im.type_name.base_name ());
@@ -44,7 +38,6 @@ pub fn filter_exported_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 
         out.push d;
         ()
       }
-      j <- j + 1;
     }
     ()
   };
@@ -55,17 +48,13 @@ fn clean_imports ['m: Region](mod_reg: RegionHandle 'm, imps: &Vec 'm (IrImport 
   let out = Vec::mk mod_reg;
   region tmp : Global {
     let seen = Map::mk tmp;
-    let n = imps.size ();
-    let i = 0;
-    for i < n {
-      let imp = imps.get i;
+    for imp in imps {
       let norm = imp.module_id.to_filename tmp;
       if !(seen.contains (&norm)) {
         seen.insert (norm, true);
         out.push imp;
         ()
       }
-      i <- i + 1;
     }
     ()
   };
@@ -75,13 +64,10 @@ fn clean_imports ['m: Region](mod_reg: RegionHandle 'm, imps: &Vec 'm (IrImport 
 fn sort_resolved_imports ['m: Region](mod_reg: RegionHandle 'm, imps: &Vec 'm (IrResolvedImport 'm)) -> Vec 'm (IrResolvedImport 'm) {
   let res = Vec::mk mod_reg;
   let n = imps.size ();
-  let ci = 0;
-  for ci < n {
-    res.push (imps.get ci);
-    ci <- ci + 1;
+  for imp in imps {
+    res.push imp;
   }
-  let i = 1;
-  for i < n {
+  for i in Range::mk (1, n) {
     let key = res.get i;
     let j = i - 1;
     let done = false;
@@ -95,25 +81,17 @@ fn sort_resolved_imports ['m: Region](mod_reg: RegionHandle 'm, imps: &Vec 'm (I
       }
     }
     res.set (j + 1, key);
-    i <- i + 1;
   }
   res
 }
 
 fn prepare_file_decls ['m: Region](mod_reg: RegionHandle 'm, f: &IrFile 'm) -> (Optional (String 'm), IrFile 'm) {
   let decls = Vec::mk mod_reg;
-  let dn = f.decls.size ();
-  let di = 0;
-  for di < dn {
-    decls.push (f.decls.get di);
-    di <- di + 1;
+  for d in f.decls {
+    decls.push d;
   }
-  let fn_n = f.functions.size ();
-  let fi = 0;
-  for fi < fn_n {
-    let fn_val = f.functions.get fi;
+  for fn_val in f.functions {
     decls.push (fn_val.to_decl mod_reg);
-    fi <- fi + 1;
   }
   let cleaned_imps = clean_imports (mod_reg, &(f.file_imports));
   let cleaned_tis = clean_trait_impls (mod_reg, &(f.trait_impls));
@@ -181,40 +159,24 @@ fn comp_query_parsed_file ['m: Region](
   pf: &ParsedFile 'm
 ) -> Result (CompSourceFileQuery 'm) (String 'm) {
   let decls = Vec::mk mod_reg;
-  let dn = pf.decls.size ();
-  let di = 0;
-  for di < dn {
-    let d = pf.decls.get di;
+  for d in pf.decls {
     let is_trait = match d.data { trait_decl _ => true, _ => false };
     if is_trait {
       decls.push (comp_desugar_trait_decl (mod_reg, &d));
     } else {
       decls.push d;
     }
-    di <- di + 1;
   }
-  let fnn = pf.functions.size ();
-  let fni = 0;
-  for fni < fnn {
-    let f = pf.functions.get fni;
+  for f in pf.functions {
     decls.push (f.to_decl mod_reg);
-    fni <- fni + 1;
   }
-  let tin = pf.trait_impls.size ();
-  let tii = 0;
-  for tii < tin {
-    let ti = pf.trait_impls.get tii;
+  for ti in pf.trait_impls {
     let new_methods = Vec::mk mod_reg;
-    let mn = ti.methods.size ();
-    let mi = 0;
-    for mi < mn {
-      let m = ti.methods.get mi;
+    for m in ti.methods {
       new_methods.push (comp_substitute_self_in_function (mod_reg, &m, &(ti.type_name)));
-      mi <- mi + 1;
     }
     ti.methods <- new_methods;
     decls.push (ti.to_decl mod_reg);
-    tii <- tii + 1;
   }
   let synth_decls = comp_synthesize_query_variant_constructors (mod_reg, &decls);
   let q: CompSourceFileQuery 'm = struct {
@@ -241,62 +203,38 @@ fn comp_parse_and_desugar_file ['m: Region, 'f: Region](
   let pf = (parser_ffi::parse_file (mod_reg, filename))?;
 
   let mod_impls = Vec::mk ['m, IrImpl 'm] mod_reg;
-  let imn = pf.file_impls.size ();
-  let imi = 0;
-  for imi < imn {
-    let rel = pf.file_impls.get imi;
+  for rel in pf.file_impls {
     mod_impls.push (struct { relative_filename = rel });
-    imi <- imi + 1;
   }
 
   let mod_flags = Vec::mk mod_reg;
-  let fln = pf.file_flags.size ();
-  let fli = 0;
-  for fli < fln {
-    let fl = pf.file_flags.get fli;
+  for fl in pf.file_flags {
     mod_flags.push (String::from_view (mod_reg, fl.value));
-    fli <- fli + 1;
   }
 
   let file_imports = Vec::mk ['m, IrImport 'm] mod_reg;
-  let in_n = pf.file_imports.size ();
-  let ii = 0;
-  for ii < in_n {
-    let mid = pf.file_imports.get ii;
+  for mid in pf.file_imports {
     file_imports.push (struct { module_id = mid });
-    ii <- ii + 1;
   }
 
   let decls = Vec::mk mod_reg;
-  let dn = pf.decls.size ();
-  let di = 0;
-  for di < dn {
-    let d = pf.decls.get di;
+  for d in pf.decls {
     let is_trait = match d.data { trait_decl _ => true, _ => false };
     if is_trait {
       decls.push (comp_desugar_trait_decl (mod_reg, &d));
     } else {
       decls.push d;
     }
-    di <- di + 1;
   }
 
   let trait_impls = Vec::mk mod_reg;
-  let tin = pf.trait_impls.size ();
-  let tii = 0;
-  for tii < tin {
-    let ti = pf.trait_impls.get tii;
+  for ti in pf.trait_impls {
     let new_methods = Vec::mk mod_reg;
-    let mn = ti.methods.size ();
-    let mi = 0;
-    for mi < mn {
-      let m = ti.methods.get mi;
+    for m in ti.methods {
       new_methods.push (comp_substitute_self_in_function (mod_reg, &m, &(ti.type_name)));
-      mi <- mi + 1;
     }
     ti.methods <- new_methods;
     trait_impls.push ti;
-    tii <- tii + 1;
   }
 
   let fn_val: Filename 'm = struct {
@@ -392,34 +330,22 @@ impl ['s: Region] CompQuerier 's {
 
     let base_q = (self.query_source_file base_fn.value)?;
     let all_decls = Vec::mk ['s, IrDecl 's] self.reg;
-    let bn = base_q.decls.size ();
-    let bi = 0;
-    for bi < bn {
-      let d = base_q.decls.get bi;
+    for d in base_q.decls {
       d.pos.filename <- String::from_view (self.reg, module_id.name);
       all_decls.push d;
-      bi <- bi + 1;
     }
 
-    let in_n = base_q.file_impls.size ();
-    let ii = 0;
-    for ii < in_n {
-      let rel = base_q.file_impls.get ii;
+    for rel in base_q.file_impls {
       let impl_fn = self.finder.impl_source_filename (self.reg, &base_fn, &rel);
       match self.query_source_file impl_fn.value {
         ok iq => {
-          let idn = iq.decls.size ();
-          let idi = 0;
-          for idi < idn {
-            let d = iq.decls.get idi;
+          for d in iq.decls {
             d.pos.filename <- String::from_view (self.reg, module_id.name);
             all_decls.push d;
-            idi <- idi + 1;
           }
         },
         err _ => ()
       }
-      ii <- ii + 1;
     }
 
     let out: CompSourceFileQuery 's = struct {

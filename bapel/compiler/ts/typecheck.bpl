@@ -136,10 +136,8 @@ fn typecheck_app_type(
             if targs.size () == expected_args {
               let self_type = targs.get 0;
               let trait_type = IrType::new_name tm_res.1;
-              let i = 1;
-              for i < expected_args {
+              for i in Range::mk (1, expected_args) {
                 trait_type <- IrType::new_app (ctx.mod_reg, trait_type, targs.get i);
-                i <- i + 1;
               }
               let tbe = satisfies_bound (ctx, &self_type, &trait_type);
               match tbe {
@@ -171,11 +169,8 @@ fn typecheck_block(
 ) -> Result (Context 'm 'r) (String 'r) {
   let cur_ctx = ctx.enter_scope ();
   let n = terms.size ();
-  let i = 0;
-  for i < n {
-    let t = terms.get i;
+  for t in terms {
     cur_ctx <- typecheck_term_res (&cur_ctx, expect_returns, &t)?;
-    i <- i + 1;
   }
   if n > 0 {
     match term.typ {
@@ -333,10 +328,7 @@ fn typecheck_lambda(
 
   let last = Vec::mk ctx.reg;
   body_ptr.collect_last_terms &last;
-  let ln = last.size ();
-  let li = 0;
-  for li < ln {
-    let lt = last.get li;
+  for lt in last {
     match lt.data {
       return_t _ => {
         return Result::err "redundant 'return' statement as the last term of a function";
@@ -352,7 +344,6 @@ fn typecheck_lambda(
       },
       none _ => ()
     }
-    li <- li + 1;
   }
 
   match body_ptr.typ {
@@ -455,10 +446,7 @@ fn typecheck_match(
       let has_wildcard = false;
       let match_type = Optional::none ();
 
-      let an = arms.size ();
-      let ai = 0;
-      for ai < an {
-        let arm = arms.get ai;
+      for arm in arms {
         if has_wildcard {
           return Result::err "unreachable match arm after wildcard \"_\"";
         }
@@ -524,12 +512,10 @@ fn typecheck_match(
             none _ => ()
           }
         }
-        ai <- ai + 1;
       }
 
       if !has_wildcard && remaining > 0 {
-        let ti = 0;
-        for ti < tn {
+        for ti in Range::mk (0, tn) {
           if !(seen.contains (&ti)) {
             let tag = tags.get ti;
             let msg = StringBuilder::mk ctx.reg;
@@ -538,7 +524,6 @@ fn typecheck_match(
             msg.append "\" of variant type";
             return Result::err (msg.freeze ());
           }
-          ti <- ti + 1;
         }
       }
 
@@ -642,22 +627,14 @@ fn typecheck_term_impl(
     break_t _ => Result::ok (*ctx),
     continue_t _ => Result::ok (*ctx),
     struct_t values => {
-      let n = values.size ();
-      let i = 0;
-      for i < n {
-        let lv = values.get i;
+      for lv in values {
         typecheck_term_res (ctx, expect_returns, lv.value.as_raw ())?;
-        i <- i + 1;
       }
       Result::ok (*ctx)
     },
     tuple_t elems => {
-      let n = elems.size ();
-      let i = 0;
-      for i < n {
-        let e = elems.get i;
+      for e in elems {
         typecheck_term_res (ctx, expect_returns, &e)?;
-        i <- i + 1;
       }
       Result::ok (*ctx)
     },
@@ -706,11 +683,8 @@ fn typecheck_term_impl(
 fn typecheck_function_res(ctx: &Context 'm 'r, f: &IrFunction 'm) -> Result (Context 'm 'r) (String 'r) {
   let arg_types = Vec::mk ctx.mod_reg;
   let an = f.args.size ();
-  let ai = 0;
-  for ai < an {
-    let a = f.args.get ai;
+  for a in f.args {
     arg_types.push a.typ;
-    ai <- ai + 1;
   }
   let arg_t = if an == 1 {
     arg_types.get 0
@@ -737,9 +711,7 @@ fn typecheck_function_res(ctx: &Context 'm 'r, f: &IrFunction 'm) -> Result (Con
   let last = Vec::mk ctx.reg;
   f.body.collect_last_terms &last;
   let ln = last.size ();
-  let li = 0;
-  for li < ln {
-    let lt = last.get li;
+  for lt in last {
     match lt.data {
       return_t _ => {
         let msg = prepend_pos (ctx.reg, &(lt.pos), " redundant 'return' statement as the last term of a function");
@@ -758,7 +730,6 @@ fn typecheck_function_res(ctx: &Context 'm 'r, f: &IrFunction 'm) -> Result (Con
       },
       none _ => ()
     }
-    li <- li + 1;
   }
 
   match f.body.data {

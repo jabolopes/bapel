@@ -97,23 +97,17 @@ fn sanitizeTargetName ['r: Region, 's: Region](reg: RegionHandle 'r, s: String '
 }
 
 fn vecContains ['r: Region, 's: Region](v: &Vec 'r (String 'r), s: String 's) -> bool {
-  let n = v.size ();
-  let i = 0;
-  for i < n {
-    if String::eq (v.get i, s) {
+  for item in v {
+    if String::eq (item, s) {
       return true;
     }
-    i <- i + 1;
   }
   false
 }
 
 fn appendVectors ['r: Region](dst: &Vec 'r (String 'r), src: &Vec 'r (String 'r)) -> () {
-  let n = src.size ();
-  let i = 0;
-  for i < n {
-    dst.push (src.get i);
-    i <- i + 1;
+  for item in src {
+    dst.push item;
   }
   ()
 }
@@ -125,10 +119,7 @@ fn buildImpls ['r: Region, 'a: Region](
   srcs: &Vec 'r (String 'r),
   hdrs: &Vec 'r (String 'r)
 ) -> i64 {
-  let n = implFiles.size ();
-  let i = 0;
-  for i < n {
-    let implFile = implFiles.get i;
+  for implFile in implFiles {
     let fullImplPath: String 'r = if implFile.starts_with "../" {
       String::from_view (reg, implFile.substr (3, implFile.size () - 3))
     } else if exists implFile {
@@ -151,7 +142,6 @@ fn buildImpls ['r: Region, 'a: Region](
         ()
       }
     }
-    i <- i + 1;
   }
   0
 }
@@ -164,17 +154,13 @@ fn buildImports ['r: Region, 's: Region](
   deps: &Vec 'r (String 'r),
   targets: &Vec 'r (BazelTarget 'r)
 ) -> i64 {
-  let n = importModules.size ();
-  let i = 0;
-  for i < n {
-    let imp = importModules.get i;
+  for imp in importModules {
     let err = buildModule (reg, session, imp, builtModules, false, targets);
     if err != 0 {
       return err;
     }
     let sanitized = sanitizeTargetName (reg, imp);
     deps.push (concat2 (reg, ":", sanitized));
-    i <- i + 1;
   }
   0
 }
@@ -219,19 +205,11 @@ fn buildModule ['r: Region, 's: Region](
   let ccRes: i64 = region mod_reg : Global {
     match comp_typecheck_module_from_file_in (mod_reg, session, opts, baseFile) {
       ok typed => {
-        let imn = typed.mod_imports.size ();
-        let imi = 0;
-        for imi < imn {
-          let imp = typed.mod_imports.get imi;
+        for imp in typed.mod_imports {
           importsList.push (String::from_view (reg, imp.module_id.name));
-          imi <- imi + 1;
         }
-        let inn = typed.mod_impls.size ();
-        let ini = 0;
-        for ini < inn {
-          let im = typed.mod_impls.get ini;
+        for im in typed.mod_impls {
           implsList.push (String::from_view (reg, im.relative_filename.value));
-          ini <- ini + 1;
         }
         let res = compile_typed_module (mod_reg, &typed, outPath);
         if res != 0 {
@@ -308,12 +286,10 @@ fn writeVector ['r: Region, 'l: Region](sb: &StringBuilder 'r, label: String 'l,
   }
   sb.append label;
   sb.append " = [\n";
-  let i = 0;
-  for i < n {
+  for item in v {
     sb.append "        \"";
-    sb.append (v.get i);
+    sb.append item;
     sb.append "\",\n";
-    i <- i + 1;
   }
   sb.append "    ],\n";
   ()
@@ -322,10 +298,7 @@ fn writeVector ['r: Region, 'l: Region](sb: &StringBuilder 'r, label: String 'l,
 fn writeBuildFile ['r: Region](reg: RegionHandle 'r, targets: &Vec 'r (BazelTarget 'r)) -> bool {
   let sb = StringBuilder::mk reg;
   sb.append "load(\"@rules_cc//cc:defs.bzl\", \"cc_binary\", \"cc_library\")\n\n";
-  let n = targets.size ();
-  let i = 0;
-  for i < n {
-    let target = targets.get i;
+  for target in targets {
     sb.append target.kind;
     sb.append "(\n";
     sb.append "    name = \"";
@@ -343,7 +316,6 @@ fn writeBuildFile ['r: Region](reg: RegionHandle 'r, targets: &Vec 'r (BazelTarg
     sb.append "    ],\n";
     writeVector (&sb, "    deps", &(target.deps));
     sb.append ")\n\n";
-    i <- i + 1;
   }
   write_file ("out/BUILD", sb.freeze ())
 }
@@ -439,10 +411,8 @@ fn build ['r: Region](reg: RegionHandle 'r, moduleID: String 'r, codegenOnly: bo
 fn getSubArgs ['r: Region](reg: RegionHandle 'r, args: &Vec 'r (String 'r), start: i64) -> Vec 'r (String 'r) {
   let sub = Vec::mk ['r, String 'r] reg;
   let n = args.size ();
-  let i = start;
-  for i < n {
+  for i in Range::mk (start, n) {
     sub.push (args.get i);
-    i <- i + 1;
   }
   sub
 }
@@ -455,8 +425,7 @@ pub fn main(argc: Argc, argv: Argv) -> i32 {
     let args = Vec::mk [main_reg, String main_reg] main_reg;
     let codegenOnly = false;
     let rawCount = rawArgs.size ();
-    let i = 0;
-    for i < rawCount {
+    for i in Range::mk (0, rawCount) {
       let a = rawArgs.get i;
       if i > 0 && a == "--stats" {
         showStats <- true;
@@ -467,7 +436,6 @@ pub fn main(argc: Argc, argv: Argv) -> i32 {
         args.push a;
         ()
       };
-      i <- i + 1;
     }
 
     let count = args.size ();

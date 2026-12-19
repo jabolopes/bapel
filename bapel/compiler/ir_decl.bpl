@@ -81,25 +81,21 @@ impl ['m: Region] IrSignature 'm {
     let nt = sig.type_params.size ();
     if nt > 0 {
       sb.append " [";
-      let i = 0;
-      for i < nt {
+      for i in Range::mk (0, nt) {
         if i > 0 { sb.append ", "; () }
         let tp = sig.type_params.get i;
         sb.append "'";
         sb.append tp.var;
-        i <- i + 1;
       }
       sb.append "]";
       ()
     }
     sb.append "(";
     let na = sig.args.size ();
-    let j = 0;
-    for j < na {
+    for j in Range::mk (0, na) {
       if j > 0 { sb.append ", "; () }
       let a = sig.args.get j;
       a.write_str sb;
-      j <- j + 1;
     }
     sb.append ") -> ";
     ir_type_write ['m, 'r] (sb, &sig.ret_type);
@@ -251,26 +247,20 @@ impl ['m: Region] IrDecl 'm {
         let nt = tr.type_params.size ();
         if nt > 0 {
           sb.append " [";
-          let i = 0;
-          for i < nt {
+          for i in Range::mk (0, nt) {
             if i > 0 { sb.append ", "; () }
             let tp = tr.type_params.get i;
             sb.append "'";
             sb.append tp.var;
-            i <- i + 1;
           }
           sb.append "]";
           ()
         }
         sb.append " {\n";
-        let nm = tr.methods.size ();
-        let j = 0;
-        for j < nm {
-          let m = tr.methods.get j;
+        for m in tr.methods {
           sb.append "  ";
           m.write_bpl sb;
           sb.append "\n";
-          j <- j + 1;
         }
         sb.append "}";
         ()
@@ -280,13 +270,11 @@ impl ['m: Region] IrDecl 'm {
         let nt = im.type_params.size ();
         if nt > 0 {
           sb.append " [";
-          let i = 0;
-          for i < nt {
+          for i in Range::mk (0, nt) {
             if i > 0 { sb.append ", "; () }
             let tp = im.type_params.get i;
             sb.append "'";
             sb.append tp.var;
-            i <- i + 1;
           }
           sb.append "]";
           ()
@@ -307,14 +295,10 @@ impl ['m: Region] IrDecl 'm {
             ()
           }
         }
-        let nm = im.methods.size ();
-        let j = 0;
-        for j < nm {
-          let m = im.methods.get j;
+        for m in im.methods {
           sb.append "  ";
           m.write_bpl sb;
           sb.append "\n";
-          j <- j + 1;
         }
         sb.append "}";
         ()
@@ -339,11 +323,8 @@ impl ['m: Region] IrFunction 'm {
       a0.typ
     } else {
       let elems = Vec::mk reg;
-      let i = 0;
-      for i < n_args {
-        let ai = f.args.get i;
+      for ai in f.args {
         elems.push ai.typ;
-        i <- i + 1;
       }
       IrType::new_tuple elems
     };
@@ -371,27 +352,23 @@ impl ['m: Region] IrFunction 'm {
     let nt = f.type_params.size ();
     if nt > 0 {
       sb.append "[";
-      let i = 0;
-      for i < nt {
+      for i in Range::mk (0, nt) {
         if i > 0 { sb.append ", "; () }
         let tp = f.type_params.get i;
         sb.append "'";
         sb.append tp.var;
         sb.append " ";
         tp.kind.write_bpl sb;
-        i <- i + 1;
       }
       sb.append "]";
       ()
     }
     sb.append "(";
     let na = f.args.size ();
-    let j = 0;
-    for j < na {
+    for j in Range::mk (0, na) {
       if j > 0 { sb.append ", "; () }
       let a = f.args.get j;
       a.write_str sb;
-      j <- j + 1;
     }
     sb.append ") -> ";
     ir_type_write ['m, 'r] (sb, &f.ret_type);
@@ -422,10 +399,7 @@ impl ['m: Region] IrFunction 'm {
 impl ['m: Region] IrTraitImpl 'm {
   fn to_decl(ti: &Self, reg: RegionHandle 'm) -> IrDecl 'm {
     let sigs = Vec::mk reg;
-    let n = ti.methods.size ();
-    let i = 0;
-    for i < n {
-      let m = ti.methods.get i;
+    for m in ti.methods {
       let sig = struct {
         id = m.id,
         type_params = m.type_params,
@@ -433,7 +407,6 @@ impl ['m: Region] IrTraitImpl 'm {
         ret_type = m.ret_type
       };
       sigs.push sig;
-      i <- i + 1;
     }
     IrDecl::new_impl (ti.case_val, ti.type_params, ti.trait_type, ti.type_name, sigs, ti.pos)
   }
@@ -482,13 +455,11 @@ impl ['m: Region] IrTraitImpl 'm {
     let nt = ti.type_params.size ();
     if nt > 0 {
       sb.append " [";
-      let i = 0;
-      for i < nt {
+      for i in Range::mk (0, nt) {
         if i > 0 { sb.append ", "; () }
         let tp = ti.type_params.get i;
         sb.append "'";
         sb.append tp.var;
-        i <- i + 1;
       }
       sb.append "]";
       ()
@@ -509,14 +480,10 @@ impl ['m: Region] IrTraitImpl 'm {
         ()
       }
     }
-    let nm = ti.methods.size ();
-    let j = 0;
-    for j < nm {
-      let m = ti.methods.get j;
+    for m in ti.methods {
       sb.append "  ";
       m.write_bpl (reg, sb, false);
       sb.append "\n";
-      j <- j + 1;
     }
     sb.append "}";
     ()
@@ -536,13 +503,9 @@ impl ['m: Region] IrTraitImpl 'm {
         ir_type_write ['m, 'r] (&sb, &ti.type_name);
       }
     }
-    let n = ti.methods.size ();
-    let i = 0;
-    for i < n {
-      let m = ti.methods.get i;
+    for m in ti.methods {
       sb.append ":";
       sb.append m.id;
-      i <- i + 1;
     }
     sb.freeze ()
   }

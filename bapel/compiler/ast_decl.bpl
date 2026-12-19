@@ -82,8 +82,7 @@ impl ['m: Region] AstFunction 'm {
     let tpn = self.type_params.size ();
     if tpn > 0 {
       sb.append " [";
-      let ti = 0;
-      for ti < tpn {
+      for ti in Range::mk (0, tpn) {
         if ti > 0 { sb.append ", "; () }
         let tp = self.type_params.get ti;
         sb.append "'";
@@ -91,29 +90,24 @@ impl ['m: Region] AstFunction 'm {
         let bn = tp.bounds.size ();
         if bn > 0 {
           sb.append ": ";
-          let bi = 0;
-          for bi < bn {
+          for bi in Range::mk (0, bn) {
             if bi > 0 { sb.append " + "; () }
             let b = tp.bounds.get bi;
             ir_type_write ['m, 'r] (sb, &b);
-            bi <- bi + 1;
           }
         }
-        ti <- ti + 1;
       }
       sb.append "]";
       ()
     }
     sb.append "(";
     let an = self.args.size ();
-    let ai = 0;
-    for ai < an {
+    for ai in Range::mk (0, an) {
       if ai > 0 { sb.append ", "; () }
       let a = self.args.get ai;
       sb.append a.id;
       sb.append ": ";
       ir_type_write ['m, 'r] (sb, &(a.typ));
-      ai <- ai + 1;
     }
     sb.append ") -> ";
     ir_type_write ['m, 'r] (sb, &(self.ret_type));
@@ -143,14 +137,11 @@ impl ['m: Region] AstSourceFile 'm {
           ()
         }
         sb.append "imports {\n";
-        let i = 0;
-        for i < imn {
-          let id = self.file_imports.get i;
+        for id in self.file_imports {
           let ids = id.to_string (tmp, with_pos);
           sb.append "  ";
           sb.append ids;
           sb.append "\n";
-          i <- i + 1;
         }
         sb.append "}\n";
         ()
@@ -166,14 +157,11 @@ impl ['m: Region] AstSourceFile 'm {
           ()
         }
         sb.append "impls {\n";
-        let i = 0;
-        for i < inn {
-          let fn_v = self.file_impls.get i;
+        for fn_v in self.file_impls {
           let fns = fn_v.to_string (tmp, with_pos);
           sb.append "  ";
           sb.append fns;
           sb.append "\n";
-          i <- i + 1;
         }
         sb.append "}\n";
         ()
@@ -189,24 +177,18 @@ impl ['m: Region] AstSourceFile 'm {
           ()
         }
         sb.append "flags {\n";
-        let i = 0;
-        for i < fln {
-          let fl_v = self.file_flags.get i;
+        for fl_v in self.file_flags {
           let fls = fl_v.to_string (tmp, with_pos);
           sb.append "  ";
           sb.append fls;
           sb.append "\n";
-          i <- i + 1;
         }
         sb.append "}\n";
         ()
       }
 
-      let bn = self.body.size ();
-      let bi = 0;
-      for bi < bn {
+      for s in self.body {
         sb.append "\n";
-        let s = self.body.get bi;
         match s {
           ast_decl_source d => {
             let ds = d.to_bpl_string (tmp, with_pos);
@@ -229,22 +211,17 @@ impl ['m: Region] AstSourceFile 'm {
             let tpn = tr.type_params.size ();
             if tpn > 0 {
               sb.append " [";
-              let ti = 0;
-              for ti < tpn {
+              for ti in Range::mk (0, tpn) {
                 if ti > 0 { sb.append ", "; () }
                 let tp = tr.type_params.get ti;
                 sb.append "'";
                 sb.append tp.var;
-                ti <- ti + 1;
               }
               sb.append "]";
               ()
             }
             sb.append " {\n";
-            let mn = tr.methods.size ();
-            let mi = 0;
-            for mi < mn {
-              let m = tr.methods.get mi;
+            for m in tr.methods {
               sb.append "  ";
               if with_pos {
                 let ps = m.pos.to_string tmp;
@@ -256,19 +233,16 @@ impl ['m: Region] AstSourceFile 'm {
               sb.append m.id;
               sb.append "(";
               let an = m.args.size ();
-              let ai = 0;
-              for ai < an {
+              for ai in Range::mk (0, an) {
                 if ai > 0 { sb.append ", "; () }
                 let a = m.args.get ai;
                 sb.append a.id;
                 sb.append ": ";
                 ir_type_write ['m, 'r] (&sb, &(a.typ));
-                ai <- ai + 1;
               }
               sb.append ") -> ";
               ir_type_write ['m, 'r] (&sb, &(m.ret_type));
               sb.append "\n";
-              mi <- mi + 1;
             }
             sb.append "}";
             ()
@@ -284,13 +258,11 @@ impl ['m: Region] AstSourceFile 'm {
             let tpn = im.type_params.size ();
             if tpn > 0 {
               sb.append " [";
-              let ti = 0;
-              for ti < tpn {
+              for ti in Range::mk (0, tpn) {
                 if ti > 0 { sb.append ", "; () }
                 let tp = im.type_params.get ti;
                 sb.append "'";
                 sb.append tp.var;
-                ti <- ti + 1;
               }
               sb.append "]";
               ()
@@ -306,21 +278,16 @@ impl ['m: Region] AstSourceFile 'm {
             }
             ir_type_write ['m, 'r] (&sb, &(im.type_name));
             sb.append " {\n";
-            let mn = im.methods.size ();
-            let mi = 0;
-            for mi < mn {
-              let m = im.methods.get mi;
+            for m in im.methods {
               sb.append "  ";
               m.write_bpl (tmp, &sb, with_pos);
               sb.append "\n";
-              mi <- mi + 1;
             }
             sb.append "}";
             ()
           }
         }
         sb.append "\n";
-        bi <- bi + 1;
       }
       sb.freeze ()
   }
@@ -336,10 +303,7 @@ impl ['m: Region] AstSourceFile 'm {
     }
     region tmp : Global {
       let seen = Set::mk [tmp, String tmp] tmp;
-      let n = self.file_impls.size ();
-      let i = 0;
-      for i < n {
-        let f = self.file_impls.get i;
+      for f in self.file_impls {
         let k = String::from_view (tmp, f.value);
         if seen.contains (&k) {
           let sb = StringBuilder::mk reg;
@@ -349,7 +313,6 @@ impl ['m: Region] AstSourceFile 'm {
           return Optional::some (sb.freeze ());
         }
         seen.insert k;
-        i <- i + 1;
       }
       Optional::none ()
     }

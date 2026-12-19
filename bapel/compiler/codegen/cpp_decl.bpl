@@ -60,13 +60,11 @@ fn print_typename_template_header(p: &Self, tvars: &Vec 'm (String 'm)) -> () {
   let n = tvars.size ();
   if n > 0 {
     p.write "template <";
-    let i = 0;
-    for i < n {
+    for i in Range::mk (0, n) {
       if i > 0 { p.write ", "; }
       p.write "typename ";
       let tv = tvars.get i;
       p.write tv;
-      i <- i + 1;
     }
     p.write "> ";
   }
@@ -122,12 +120,10 @@ fn print_alias_decl ['s: Region](p: &Self, id: String 's, typ: &IrType 'm, tvars
       let tn = tvars.size ();
       if tn > 0 {
         self_name.append "<";
-        let ti = 0;
-        for ti < tn {
+        for ti in Range::mk (0, tn) {
           if ti > 0 { self_name.append ", "; () }
           let tv = tvars.get ti;
           self_name.append tv;
-          ti <- ti + 1;
         }
         self_name.append ">";
         ()
@@ -157,15 +153,11 @@ fn print_alias_decl ['s: Region](p: &Self, id: String 's, typ: &IrType 'm, tvars
       p.write "struct ";
       p.write id;
       p.write " {\n";
-      let n = fields.size ();
-      let i = 0;
-      for i < n {
-        let f = fields.get i;
+      for f in fields {
         p.print_type (f.typ.as_raw ());
         p.write " ";
         p.write f.id;
         p.write ";\n";
-        i <- i + 1;
       }
       p.write "}";
     },
@@ -188,10 +180,7 @@ fn print_alias_decl ['s: Region](p: &Self, id: String 's, typ: &IrType 'm, tvars
     variant_t tags => {
       p.write "BAPEL_VARIANT(";
       p.write id;
-      let n = tags.size ();
-      let i = 0;
-      for i < n {
-        let tag = tags.get i;
+      for tag in tags {
         p.write ", (";
         let tid = p.to_id tag.id;
         p.write tid;
@@ -201,7 +190,6 @@ fn print_alias_decl ['s: Region](p: &Self, id: String 's, typ: &IrType 'm, tvars
         p.print_type (tag.typ.as_raw ());
         p.position <- old_pos;
         p.write "))";
-        i <- i + 1;
       }
       p.write ")";
     },
@@ -218,13 +206,9 @@ fn print_trait_decl(p: &Self, d: &IrDecl 'm) -> () {
       let base_id = ns_res.1;
       p.write "template <typename Self";
       let tps = td.type_params;
-      let n = tps.size ();
-      let i = 0;
-      for i < n {
-        let tp = tps.get i;
+      for tp in tps {
         p.write ", typename ";
         p.write tp.var;
-        i <- i + 1;
       }
       p.write ">\nstruct ";
       p.write base_id;
@@ -387,14 +371,12 @@ fn print_function_signature(p: &Self, f: &IrFunction 'm) -> () {
   p.write "(";
   let args = f.args;
   let n = args.size ();
-  let i = 0;
-  for i < n {
+  for i in Range::mk (0, n) {
     if i > 0 { p.write ", "; }
     let a = args.get i;
     p.print_type (&(a.typ));
     p.write " ";
     p.write a.id;
-    i <- i + 1;
   }
   p.write ");\n";
   p.close_namespace (ns_res.0);
@@ -419,9 +401,8 @@ fn print_function_body ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, body: &IrT
       block terms => {
         p.write "{\n";
         let n = terms.size ();
-        let i = 0;
         let needs_unit_ret = n == 0;
-        for i < n {
+        for i in Range::mk (0, n) {
           let t: IrTerm 'm = terms.get i;
           if i + 1 == n {
             p.print_term &t;
@@ -435,7 +416,6 @@ fn print_function_body ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, body: &IrT
             p.write ";\n";
             p.last_term <- true;
           }
-          i <- i + 1;
         }
         if needs_unit_ret {
           p.write "return std::monostate();\n";
@@ -468,14 +448,12 @@ fn print_function_full ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, f: &IrFunc
   p.write "(";
   let args = f.args;
   let n = args.size ();
-  let i = 0;
-  for i < n {
+  for i in Range::mk (0, n) {
     if i > 0 { p.write ", "; }
     let a = args.get i;
     p.print_type (&(a.typ));
     p.write " ";
     p.write a.id;
-    i <- i + 1;
   }
   p.write ")\n";
   print_function_body (p, &(f.body), &(f.ret_type));
@@ -486,15 +464,11 @@ fn print_function_full ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, f: &IrFunc
 
 fn non_region_type_vars ['m: Region](reg: RegionHandle 'm, tps_raw: &Vec 'm (TypeParam 'm (IrType 'm))) -> Vec 'm (String 'm) {
   let tvars = Vec::mk reg;
-  let raw_n = tps_raw.size ();
-  let ri = 0;
-  for ri < raw_n {
-    let tp = tps_raw.get ri;
+  for tp in tps_raw {
     if !(tp.kind.is_region_kind ()) {
       tvars.push tp.var;
       ()
     }
-    ri <- ri + 1;
   }
   tvars
 }
@@ -513,10 +487,7 @@ fn impl_is_exported ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, ti: &IrTraitI
 fn group_inherent_impls ['m: Region](reg: RegionHandle 'm, tis: &Vec 'm (IrTraitImpl 'm)) -> Vec 'm (IrTraitImpl 'm) {
   let out: Vec 'm (IrTraitImpl 'm) = Vec::mk reg;
   let inh_idx = Map::mk ['m, String 'm, i64] reg;
-  let n = tis.size ();
-  let i = 0;
-  for i < n {
-    let ti = tis.get i;
+  for ti in tis {
     match ti.case_val {
       inherent_impl _ => {
         let bn = ti.type_name.base_name ();
@@ -524,17 +495,11 @@ fn group_inherent_impls ['m: Region](reg: RegionHandle 'm, tis: &Vec 'm (IrTrait
           some idx => {
             let existing = out.get idx;
             let merged_methods: Vec 'm (IrFunction 'm) = Vec::mk reg;
-            let emn = existing.methods.size ();
-            let emi = 0;
-            for emi < emn {
-              merged_methods.push (existing.methods.get emi);
-              emi <- emi + 1;
+            for em in existing.methods {
+              merged_methods.push em;
             }
-            let mn = ti.methods.size ();
-            let mi = 0;
-            for mi < mn {
-              merged_methods.push (ti.methods.get mi);
-              mi <- mi + 1;
+            for m in ti.methods {
+              merged_methods.push m;
             }
             out.set (idx, struct {
               case_val = existing.case_val,
@@ -560,17 +525,13 @@ fn group_inherent_impls ['m: Region](reg: RegionHandle 'm, tis: &Vec 'm (IrTrait
         ()
       }
     }
-    i <- i + 1;
   }
   out
 }
 
 impl ['m: Region, 'o: Region] CppPrinter 'm 'o {
 fn print_impl_method_decls(p: &Self, methods: &Vec 'm (IrFunction 'm)) -> () {
-  let mn = methods.size ();
-  let mi = 0;
-  for mi < mn {
-    let m = methods.get mi;
+  for m in methods {
     let mtps = m.type_params;
     p.print_template_params (&mtps, false);
     p.write "  static ";
@@ -583,17 +544,14 @@ fn print_impl_method_decls(p: &Self, methods: &Vec 'm (IrFunction 'm)) -> () {
     p.write "(";
     let margs = m.args;
     let an = margs.size ();
-    let ai = 0;
-    for ai < an {
+    for ai in Range::mk (0, an) {
       if ai > 0 { p.write ", "; }
       let a = margs.get ai;
       p.print_type (&(a.typ));
       p.write " ";
       p.write a.id;
-      ai <- ai + 1;
     }
     p.write ");\n";
-    mi <- mi + 1;
   }
   ()
 }
@@ -647,13 +605,9 @@ fn print_impl_struct_decl(p: &Self, ti: &IrTraitImpl 'm) -> () {
       p.position <- variant { Position bind_position = () };
       p.print_type (&(ti.type_name));
       let targs = ti.trait_type.app_args p.mod_reg;
-      let an = targs.size ();
-      let ai = 0;
-      for ai < an {
+      for a in targs {
         p.write ", ";
-        let a = targs.get ai;
         p.print_type &a;
-        ai <- ai + 1;
       }
       p.position <- old_pos;
       p.write "> {\n";
@@ -681,20 +635,16 @@ fn print_impl_method_defs(p: &Self, ti: &IrTraitImpl 'm, want_generic: bool) -> 
   let tn = tvars.size ();
   let impl_is_generic = tn > 0;
   let methods = ti.methods;
-  let mn = methods.size ();
 
   // Check if any method matches want_generic before opening namespace.
   let any_match = false;
-  let ci = 0;
-  for ci < mn {
-    let cm = methods.get ci;
+  for cm in methods {
     let cmtps = cm.type_params;
     let m_generic = impl_is_generic || has_non_region_type_params (&cmtps);
     if m_generic == want_generic {
       any_match <- true;
       break;
     }
-    ci <- ci + 1;
   }
   if !any_match { return (); }
 
@@ -715,9 +665,7 @@ fn print_impl_method_defs(p: &Self, ti: &IrTraitImpl 'm, want_generic: bool) -> 
   let ns_res = p.open_namespace (ns_target);
   let base_id = ns_res.1;
 
-  let mi = 0;
-  for mi < mn {
-    let m = methods.get mi;
+  for m in methods {
     let mtps = m.type_params;
     let m_is_generic = has_non_region_type_params (&mtps);
     let is_gen = impl_is_generic || m_is_generic;
@@ -741,11 +689,9 @@ fn print_impl_method_defs(p: &Self, ti: &IrTraitImpl 'm, want_generic: bool) -> 
         inherent_impl _ => {
           if tn > 0 {
             p.write "<";
-            let tvi = 0;
-            for tvi < tn {
+            for tvi in Range::mk (0, tn) {
               if tvi > 0 { p.write ", "; }
               p.write (tvars.get tvi);
-              tvi <- tvi + 1;
             }
             p.write ">";
           }
@@ -756,13 +702,9 @@ fn print_impl_method_defs(p: &Self, ti: &IrTraitImpl 'm, want_generic: bool) -> 
           p.position <- variant { Position bind_position = () };
           p.print_type (&(ti.type_name));
           let targs = ti.trait_type.app_args p.mod_reg;
-          let an = targs.size ();
-          let ai = 0;
-          for ai < an {
+          for a in targs {
             p.write ", ";
-            let a = targs.get ai;
             p.print_type &a;
-            ai <- ai + 1;
           }
           p.position <- old_pos2;
           p.write ">";
@@ -773,20 +715,17 @@ fn print_impl_method_defs(p: &Self, ti: &IrTraitImpl 'm, want_generic: bool) -> 
       p.write "(";
       let margs = m.args;
       let an = margs.size ();
-      let ai = 0;
-      for ai < an {
+      for ai in Range::mk (0, an) {
         if ai > 0 { p.write ", "; }
         let a = margs.get ai;
         p.print_type (&(a.typ));
         p.write " ";
         p.write a.id;
-        ai <- ai + 1;
       }
       p.write ") ";
       print_function_body (p, &(m.body), &(m.ret_type));
       p.write "\n";
     }
-    mi <- mi + 1;
   }
   p.close_namespace (ns_res.0);
   ()
@@ -822,15 +761,11 @@ fn print_imports(p: &Self) -> () {
     let mod_ref = p.mod;
     let imps = mod_ref.mod_imports;
     p.write "\n";
-    let n = imps.size ();
-    let i = 0;
-    for i < n {
-      let imp = imps.get i;
+    for imp in imps {
       p.write "#include \"";
       let hp = to_header_path (p.mod_reg, &(imp.module_id));
       p.write hp;
       p.write "\"\n";
-      i <- i + 1;
     }
     p.write "\n";
   }
@@ -843,26 +778,19 @@ fn print_impls(p: &Self) -> () {
   let mod_ref = p.mod;
   let mod_impls = mod_ref.mod_impls;
   p.write "\n";
-  let n = mod_impls.size ();
-  let i = 0;
-  for i < n {
-    let imp = mod_impls.get i;
+  for imp in mod_impls {
     let fn_str = imp.relative_filename.value;
     if fn_str.ends_with ".h" {
       p.write "#include \"";
       p.write fn_str;
       p.write "\"\n";
     }
-    i <- i + 1;
   }
   p.write "\n";
 }
 
 fn print_decls(p: &Self, decls: &Vec 'm (IrDecl 'm)) -> () {
-  let n = decls.size ();
-  let i = 0;
-  for i < n {
-    let d = decls.get i;
+  for d in decls {
     match d.data {
       alias_decl ad => {
         if ad.typ.is_mu_alias () {
@@ -871,16 +799,12 @@ fn print_decls(p: &Self, decls: &Vec 'm (IrDecl 'm)) -> () {
       },
       _ => ()
     }
-    i <- i + 1;
   }
-  let j = 0;
-  for j < n {
-    let d = decls.get j;
+  for d in decls {
     match d.data {
       alias_decl _ => p.print_type_def &d,
       _ => p.print_decl &d
     }
-    j <- j + 1;
   }
   ()
 }
@@ -888,14 +812,10 @@ fn print_decls(p: &Self, decls: &Vec 'm (IrDecl 'm)) -> () {
 }
 
 fn has_non_region_type_params ['m: Region](tps: &Vec 'm (TypeParam 'm (IrType 'm))) -> bool {
-  let n = tps.size ();
-  let i = 0;
-  for i < n {
-    let tp = tps.get i;
+  for tp in tps {
     if !(tp.kind.is_region_kind ()) {
       return true;
     }
-    i <- i + 1;
   }
   false
 }
@@ -911,57 +831,37 @@ fn print_module_content ['m: Region, 'o: Region](p: &CppPrinter 'm 'o) -> () {
 
   let m = p.mode;
   let fns = mod_ref.functions;
-  let fn_len = fns.size ();
   let raw_tis = mod_ref.trait_impls;
   let tis = group_inherent_impls (p.mod_reg, &raw_tis);
-  let tin = tis.size ();
 
   if is_mode_public (&m) || is_mode_private (&m) {
-    let i = 0;
-    for i < fn_len {
-      let f = fns.get i;
+    for f in fns {
       if should_emit_in_header (&m, f.export_flag) {
         p.print_function_signature &f;
       }
-      i <- i + 1;
     }
-    let ti = 0;
-    for ti < tin {
-      let impl_item = tis.get ti;
+    for impl_item in tis {
       p.print_impl_struct_decl &impl_item;
-      ti <- ti + 1;
     }
-    let j = 0;
-    for j < fn_len {
-      let f = fns.get j;
+    for f in fns {
       let f_tps = f.type_params;
       let is_template = has_non_region_type_params (&f_tps);
       if is_template && should_emit_in_header (&m, f.export_flag) {
         print_function_full (p, &f);
       }
-      j <- j + 1;
     }
-    let ti2 = 0;
-    for ti2 < tin {
-      let impl_item = tis.get ti2;
+    for impl_item in tis {
       p.print_impl_method_defs (&impl_item, true);
-      ti2 <- ti2 + 1;
     }
   } else if is_mode_source (&m) {
-    let i = 0;
-    for i < fn_len {
-      let f = fns.get i;
+    for f in fns {
       let f_tps = f.type_params;
       if !has_non_region_type_params (&f_tps) {
         print_function_full (p, &f);
       }
-      i <- i + 1;
     }
-    let ti = 0;
-    for ti < tin {
-      let impl_item = tis.get ti;
+    for impl_item in tis {
       p.print_impl_method_defs (&impl_item, false);
-      ti <- ti + 1;
     }
   }
   ()

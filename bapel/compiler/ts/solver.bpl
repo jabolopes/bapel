@@ -37,12 +37,8 @@ pub fn solve_term(ctx: &Context 'm 'r, state: &UnificationState 'm, term: &IrTer
     ),
     block terms => {
       let nt = Vec::mk ctx.mod_reg;
-      let n = terms.size ();
-      let i = 0;
-      for i < n {
-        let t = terms.get i;
+      for t in terms {
         nt.push (solve_term (ctx, state, &t));
-        i <- i + 1;
       }
       IrTerm::new_block (nt, new_typ, pos)
     },
@@ -78,10 +74,7 @@ pub fn solve_term(ctx: &Context 'm 'r, state: &UnificationState 'm, term: &IrTer
     match_t c => {
       let st = solve_term (ctx, state, c.term.as_raw ());
       let new_arms = Vec::mk ctx.mod_reg;
-      let n = c.arms.size ();
-      let i = 0;
-      for i < n {
-        let arm = c.arms.get i;
+      for arm in c.arms {
         let final_idx = match arm.index {
           some _ => arm.index,
           none _ => match st.typ {
@@ -99,7 +92,6 @@ pub fn solve_term(ctx: &Context 'm 'r, state: &UnificationState 'm, term: &IrTer
           body = ctx.mod_reg.alloc sb,
           index = final_idx
         });
-        i <- i + 1;
       }
       IrTerm::new_match (ctx.mod_reg, st, new_arms, new_typ, pos)
     },
@@ -122,24 +114,16 @@ pub fn solve_term(ctx: &Context 'm 'r, state: &UnificationState 'm, term: &IrTer
     continue_t _ => IrTerm::new_continue (new_typ, pos),
     struct_t values => {
       let nvals = Vec::mk ctx.mod_reg;
-      let n = values.size ();
-      let i = 0;
-      for i < n {
-        let lv = values.get i;
+      for lv in values {
         let sv = solve_term (ctx, state, lv.value.as_raw ());
         nvals.push (struct { label = lv.label, value = ctx.mod_reg.alloc sv });
-        i <- i + 1;
       }
       IrTerm::new_struct (nvals, new_typ, pos)
     },
     tuple_t elems => {
       let ne = Vec::mk ctx.mod_reg;
-      let n = elems.size ();
-      let i = 0;
-      for i < n {
-        let e = elems.get i;
+      for e in elems {
         ne.push (solve_term (ctx, state, &e));
-        i <- i + 1;
       }
       let res = IrTerm::new_tuple ne;
       res.typ <- new_typ;
@@ -166,32 +150,20 @@ fn type_has_evar ['m: Region](t: &IrType 'm) -> bool {
     lambda_t l => type_has_evar ['m] (l.body.as_raw ()),
     mu_t m => type_has_evar ['m] (m.body.as_raw ()),
     struct_t fields => {
-      let n = fields.size ();
-      let i = 0;
-      for i < n {
-        let f = fields.get i;
+      for f in fields {
         if type_has_evar ['m] (f.typ.as_raw ()) { return true; }
-        i <- i + 1;
       }
       false
     },
     tuple_t elems => {
-      let n = elems.size ();
-      let i = 0;
-      for i < n {
-        let e = elems.get i;
+      for e in elems {
         if type_has_evar ['m] (&e) { return true; }
-        i <- i + 1;
       }
       false
     },
     variant_t tags => {
-      let n = tags.size ();
-      let i = 0;
-      for i < n {
-        let tag = tags.get i;
+      for tag in tags {
         if type_has_evar ['m] (tag.typ.as_raw ()) { return true; }
-        i <- i + 1;
       }
       false
     },
@@ -214,15 +186,11 @@ pub fn find_unsolved_let_evar ['m: Region](term: &IrTerm 'm) -> Optional (String
       find_unsolved_let_evar ['m] (c.value.as_raw ())
     },
     block terms => {
-      let n = terms.size ();
-      let i = 0;
-      for i < n {
-        let t = terms.get i;
+      for t in terms {
         match find_unsolved_let_evar ['m] (&t) {
           some v => return Optional::some v,
           none _ => ()
         }
-        i <- i + 1;
       }
       none_s
     },
@@ -250,15 +218,11 @@ pub fn find_unsolved_let_evar ['m: Region](term: &IrTerm 'm) -> Optional (String
         some v => return Optional::some v,
         none _ => ()
       }
-      let n = c.arms.size ();
-      let i = 0;
-      for i < n {
-        let arm = c.arms.get i;
+      for arm in c.arms {
         match find_unsolved_let_evar ['m] (arm.body.as_raw ()) {
           some v => return Optional::some v,
           none _ => ()
         }
-        i <- i + 1;
       }
       none_s
     },

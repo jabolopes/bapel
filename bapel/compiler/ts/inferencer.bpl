@@ -205,11 +205,8 @@ fn infer_projection(
           let new_fun = IrTerm::new_var method_name;
           new_fun.pos <- pos;
           let targs = lm.3;
-          let tai = 0;
-          let tan = targs.size ();
-          for tai < tan {
-            new_fun <- IrTerm::new_app_type (ctx.mod_reg, new_fun, targs.get tai, none_t, pos);
-            tai <- tai + 1;
+          for targ in targs {
+            new_fun <- IrTerm::new_app_type (ctx.mod_reg, new_fun, targ, none_t, pos);
           }
           let rewritten = IrTerm::new_app_term (ctx.mod_reg, new_fun, adj, none_t, pos);
           return infer_term_res (ctx, state, expect_returns, &rewritten, parent_is_app_type, expect_type);
@@ -337,11 +334,8 @@ fn infer_app_term(
                         new_elems.push adj;
                         match arg_ptr.data {
                           tuple_t elems => {
-                            let en = elems.size ();
-                            let ei = 0;
-                            for ei < en {
-                              new_elems.push (elems.get ei);
-                              ei <- ei + 1;
+                            for elem in elems {
+                              new_elems.push elem;
                             }
                           },
                           _ => {
@@ -356,11 +350,8 @@ fn infer_app_term(
                       let new_fun = IrTerm::new_var method_name;
                       new_fun.pos <- fun_ptr.pos;
                       let targs = lm.3;
-                      let tai = 0;
-                      let tan = targs.size ();
-                      for tai < tan {
-                        new_fun <- IrTerm::new_app_type (ctx.mod_reg, new_fun, targs.get tai, none_t, fun_ptr.pos);
-                        tai <- tai + 1;
+                      for targ in targs {
+                        new_fun <- IrTerm::new_app_type (ctx.mod_reg, new_fun, targ, none_t, fun_ptr.pos);
                       }
                       let rewritten = IrTerm::new_app_term (ctx.mod_reg, new_fun, new_arg, none_t, pos);
                       return infer_term_res (ctx, state, expect_returns, &rewritten, parent_is_app_type, expect_type);
@@ -469,14 +460,12 @@ fn infer_block(
   let cur_ctx = ctx.enter_scope ();
   let new_terms = Vec::mk ctx.mod_reg;
   let n = terms.size ();
-  let i = 0;
-  for i < n {
+  for i in Range::mk (0, n) {
     let t = terms.get i;
     let item_expect = if i + 1 == n { *expect_type } else { none_t };
     let r = infer_term_res (&cur_ctx, state, expect_returns, &t, false, &item_expect)?;
     new_terms.push r.0;
     cur_ctx <- r.1;
-    i <- i + 1;
   }
   let out_typ = term.typ;
   if n > 0 {
@@ -745,10 +734,7 @@ fn infer_match(
       let match_type = Optional::none ();
       let new_arms = Vec::mk ctx.mod_reg;
 
-      let an = arms.size ();
-      let ai = 0;
-      for ai < an {
-        let arm = arms.get ai;
+      for arm in arms {
         if has_wildcard {
           return infer_err "unreachable match arm after wildcard \"_\"";
         }
@@ -807,12 +793,10 @@ fn infer_match(
           body = ctx.mod_reg.alloc bterm,
           index = arm_idx
         });
-        ai <- ai + 1;
       }
 
       if !has_wildcard && remaining > 0 {
-        let ti = 0;
-        for ti < tn {
+        for ti in Range::mk (0, tn) {
           if !(seen.contains (&ti)) {
             let tag = tags.get ti;
             let msg = StringBuilder::mk ctx.reg;
@@ -822,7 +806,6 @@ fn infer_match(
             ir_type_write ['m, 'r] (&msg, &obj_type);
             return infer_err (msg.freeze ());
           }
-          ti <- ti + 1;
         }
       }
 
@@ -1035,10 +1018,7 @@ fn infer_struct(
   }
   let new_vals = Vec::mk ctx.mod_reg;
   let result_fields = Vec::mk ctx.mod_reg;
-  let n = values.size ();
-  let i = 0;
-  for i < n {
-    let lv = values.get i;
+  for lv in values {
     let field_expect = none_t;
     match struct_type {
       some st => {
@@ -1056,7 +1036,6 @@ fn infer_struct(
     new_vals.push (struct { label = lv.label, value = ctx.mod_reg.alloc vt });
     let ftyp = match vt.typ { some v => v, none _ => IrType::new_unit () };
     result_fields.push (struct { id = lv.label, typ = ctx.mod_reg.alloc ftyp });
-    i <- i + 1;
   }
   let final_t = match struct_alias {
     some sa => sa,
@@ -1096,8 +1075,7 @@ fn infer_tuple(
   let result_elems = Vec::mk ctx.mod_reg;
   let n = elems.size ();
   let tn = tuple_elems.size ();
-  let i = 0;
-  for i < n {
+  for i in Range::mk (0, n) {
     let e = elems.get i;
     let elem_expect = match tuple_type {
       some _ => if i < tn { Optional::some (tuple_elems.get i) } else { none_t },
@@ -1108,7 +1086,6 @@ fn infer_tuple(
     new_elems.push et;
     let etyp = match et.typ { some v => v, none _ => IrType::new_unit () };
     result_elems.push etyp;
-    i <- i + 1;
   }
   let final_t = IrType::new_tuple result_elems;
   unify (ctx, state, evar, &final_t);
@@ -1232,11 +1209,8 @@ fn infer_term_impl(
 pub fn infer_function(ctx: &Context 'm 'r, f: &IrFunction 'm) -> (Optional (String 'r), IrFunction 'm, Context 'm 'r) {
   let arg_types = Vec::mk ctx.mod_reg;
   let an = f.args.size ();
-  let ai = 0;
-  for ai < an {
-    let a = f.args.get ai;
+  for a in f.args {
     arg_types.push a.typ;
-    ai <- ai + 1;
   }
   let arg_t = if an == 1 {
     arg_types.get 0

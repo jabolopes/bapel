@@ -141,26 +141,18 @@ fn hoist_expr(term: &IrTerm 'm,
     },
     struct_t vals => {
       let new_vals = Vec::mk mod_reg;
-      let n = vals.size ();
-      let i = 0;
-      for i < n {
-        let lv = vals.get i;
+      for lv in vals {
         new_vals.push (struct {
           label = lv.label,
           value = hoist_expr_ptr (mod_reg, &lv.value, stmts, counter)
         });
-        i <- i + 1;
       }
       IrTerm::new_struct (new_vals, term.typ, term.pos)
     },
     tuple_t elems => {
       let out = Vec::mk mod_reg;
-      let n = elems.size ();
-      let i = 0;
-      for i < n {
-        let e = elems.get i;
+      for e in elems {
         out.push (hoist_expr (mod_reg, &e, stmts, counter));
-        i <- i + 1;
       }
       IrTerm::mk (variant { (IrTermData 'm (IrTerm 'm)) tuple_t = out }, term.typ, term.pos)
     },
@@ -183,11 +175,9 @@ fn hoist_if_stmt(
             let new_elems = Vec::mk mod_reg;
             let cond = elems.get 0;
             new_elems.push (hoist_expr (mod_reg, &cond, stmts, counter));
-            let i = 1;
-            for i < n {
+            for i in Range::mk (1, n) {
               let br = elems.get i;
               new_elems.push (hoist_stmt (mod_reg, &br, counter));
-              i <- i + 1;
             }
             let new_arg = IrTerm::mk (
               variant { (IrTermData 'm (IrTerm 'm)) tuple_t = new_elems },
@@ -209,10 +199,7 @@ fn hoist_stmt(term: &IrTerm 'm, counter: &i64) -> IrTerm 'm {
   match term.data {
     block terms => {
       let new_terms = Vec::mk mod_reg;
-      let n = terms.size ();
-      let i = 0;
-      for i < n {
-        let e: IrTerm 'm = terms.get i;
+      for e in terms {
         let stmts = Vec::mk mod_reg;
         let rewritten = match e.data {
           let_t lt => {
@@ -238,14 +225,10 @@ fn hoist_stmt(term: &IrTerm 'm, counter: &i64) -> IrTerm 'm {
             hoist_expr (mod_reg, &e, &stmts, counter)
           }
         };
-        let pn = stmts.size ();
-        let pi = 0;
-        for pi < pn {
-          new_terms.push (stmts.get pi);
-          pi <- pi + 1;
+        for s in stmts {
+          new_terms.push s;
         }
         new_terms.push rewritten;
-        i <- i + 1;
       }
       IrTerm::new_block (new_terms, term.typ, term.pos)
     },
@@ -253,17 +236,13 @@ fn hoist_stmt(term: &IrTerm 'm, counter: &i64) -> IrTerm 'm {
       let stmts = Vec::mk mod_reg;
       let new_scrut = hoist_expr_opt (mod_reg, &m.term, &stmts, counter);
       let new_arms = Vec::mk mod_reg;
-      let n = m.arms.size ();
-      let i = 0;
-      for i < n {
-        let arm = m.arms.get i;
+      for arm in m.arms {
         new_arms.push (struct {
           tag = arm.tag,
           arg = arm.arg,
           body = hoist_stmt_ptr (mod_reg, &arm.body, counter),
           index = arm.index
         });
-        i <- i + 1;
       }
       let new_m = IrTerm::new_match (mod_reg, new_scrut, new_arms, term.typ, term.pos);
       wrap_hoisted (mod_reg, stmts, new_m, term)

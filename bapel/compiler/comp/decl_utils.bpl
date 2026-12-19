@@ -12,17 +12,13 @@ fn clean_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)
   let out = Vec::mk mod_reg;
   region tmp : Global {
     let seen = Map::mk tmp;
-    let n = decls.size ();
-    let i = 0;
-    for i < n {
-      let d = decls.get i;
+    for d in decls {
       let id = d.id mod_reg;
       if !(seen.contains (&id)) {
         seen.insert (id, true);
         out.push d;
         ()
       }
-      i <- i + 1;
     }
     ()
   };
@@ -33,17 +29,13 @@ fn clean_trait_impls ['m: Region](mod_reg: RegionHandle 'm, tis: &Vec 'm (IrTrai
   let out = Vec::mk mod_reg;
   region tmp : Global {
     let seen = Set::mk tmp;
-    let n = tis.size ();
-    let i = 0;
-    for i < n {
-      let ti = tis.get i;
+    for ti in tis {
       let key = ti.key tmp;
       if !(seen.contains &key) {
         seen.insert key;
         out.push ti;
         ()
       }
-      i <- i + 1;
     }
     ()
   };
@@ -53,13 +45,10 @@ fn clean_trait_impls ['m: Region](mod_reg: RegionHandle 'm, tis: &Vec 'm (IrTrai
 fn sort_decls_by_id ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> Vec 'm (IrDecl 'm) {
   let res = Vec::mk mod_reg;
   let n = decls.size ();
-  let ci = 0;
-  for ci < n {
-    res.push (decls.get ci);
-    ci <- ci + 1;
+  for d in decls {
+    res.push d;
   }
-  let i = 1;
-  for i < n {
+  for i in Range::mk (1, n) {
     let key = res.get i;
     let key_id = key.id mod_reg;
     let j = i - 1;
@@ -75,7 +64,6 @@ fn sort_decls_by_id ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDec
       }
     }
     res.set (j + 1, key);
-    i <- i + 1;
   }
   res
 }
@@ -84,37 +72,29 @@ fn comp_topo_sort_alias_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec
   region tmp : Global {
   let n = decls.size ();
   let name_to_id = Map::mk tmp;
-  let i = 0;
-  for i < n {
+  for i in Range::mk (0, n) {
     let d = decls.get i;
     match d.data {
       alias_decl a => { name_to_id.insert (a.id, i); () },
       _ => ()
     }
-    i <- i + 1;
   }
 
   let adj = Vec::mk tmp;
   let in_deg = Vec::mk tmp;
-  let k = 0;
-  for k < n {
+  for k in Range::mk (0, n) {
     adj.push (Vec::mk tmp);
     in_deg.push 0;
-    k <- k + 1;
   }
 
-  let i2 = 0;
-  for i2 < n {
+  for i2 in Range::mk (0, n) {
     let d = decls.get i2;
     match d.data {
       alias_decl a => {
         let names = Set::mk tmp;
         a.typ.get_free_names &names;
         let keys = names.values ();
-        let kn = keys.size ();
-        let ki = 0;
-        for ki < kn {
-          let nm = keys.get ki;
+        for nm in keys {
           match name_to_id.get (&nm) {
             some dep_idx => {
               if dep_idx != i2 {
@@ -125,22 +105,18 @@ fn comp_topo_sort_alias_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec
             },
             none _ => ()
           }
-          ki <- ki + 1;
         }
       },
       _ => ()
     }
-    i2 <- i2 + 1;
   }
 
   let queue = Vec::mk tmp;
-  let qi = 0;
-  for qi < n {
+  for qi in Range::mk (0, n) {
     if in_deg.get qi == 0 {
       queue.push qi;
       ()
     }
-    qi <- qi + 1;
   }
 
   let sorted = Vec::mk mod_reg;
@@ -149,17 +125,13 @@ fn comp_topo_sort_alias_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec
     queue.pop_back ();
     sorted.push (decls.get u);
     let row = adj.get u;
-    let rn = row.size ();
-    let ri = 0;
-    for ri < rn {
-      let v = row.get ri;
+    for v in row {
       let nd = in_deg.get v - 1;
       in_deg.set (v, nd);
       if nd == 0 {
         queue.push v;
         ()
       }
-      ri <- ri + 1;
     }
   }
 
@@ -177,10 +149,7 @@ fn topo_sort_decls_res ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (Ir
   let term_decls = Vec::mk mod_reg;
   let impl_decls = Vec::mk mod_reg;
 
-  let n = decls.size ();
-  let i = 0;
-  for i < n {
-    let d = decls.get i;
+  for d in decls {
     match d.data {
       name_decl _ => { name_decls.push d; () },
       alias_decl _ => { alias_decls.push d; () },
@@ -188,7 +157,6 @@ fn topo_sort_decls_res ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (Ir
       term_decl _ => { term_decls.push d; () },
       impl_decl _ => { impl_decls.push d; () }
     }
-    i <- i + 1;
   }
 
   let s_names = sort_decls_by_id (mod_reg, &name_decls);
@@ -199,16 +167,11 @@ fn topo_sort_decls_res ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (Ir
   let sorted_aliases = comp_topo_sort_alias_decls (mod_reg, &alias_decls)?;
 
   let out = Vec::mk mod_reg;
-  let a = 0;
-  for a < s_names.size () { out.push (s_names.get a); a <- a + 1; }
-  let b = 0;
-  for b < sorted_aliases.size () { out.push (sorted_aliases.get b); b <- b + 1; }
-  let c = 0;
-  for c < s_traits.size () { out.push (s_traits.get c); c <- c + 1; }
-  let e = 0;
-  for e < s_terms.size () { out.push (s_terms.get e); e <- e + 1; }
-  let f = 0;
-  for f < s_impls.size () { out.push (s_impls.get f); f <- f + 1; }
+  for x in s_names { out.push x; }
+  for x in sorted_aliases { out.push x; }
+  for x in s_traits { out.push x; }
+  for x in s_terms { out.push x; }
+  for x in s_impls { out.push x; }
   Result::ok out
 }
 

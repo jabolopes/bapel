@@ -184,12 +184,8 @@ fn check_trait_impl_in_ctx(
   }
 
   let method_ctx = *ctx;
-  let ntp = ti.type_params.size ();
-  let tpi = 0;
-  for tpi < ntp {
-    let tp = ti.type_params.get tpi;
+  for tp in ti.type_params {
     method_ctx <- method_ctx.add_bind_unchecked (Binding::new_type_param (tp.var, tp.kind, tp.bounds));
-    tpi <- tpi + 1;
   }
 
   let is_inherent = match ti.case_val {
@@ -199,13 +195,9 @@ fn check_trait_impl_in_ctx(
 
   if is_inherent {
     let new_methods = Vec::mk ctx.mod_reg;
-    let mn = ti.methods.size ();
-    let mi = 0;
-    for mi < mn {
-      let m = ti.methods.get mi;
+    for m in ti.methods {
       let r = check_function_in_ctx (&method_ctx, options, &m)?;
       new_methods.push r.0;
-      mi <- mi + 1;
     }
     let out_ti = *ti;
     out_ti.methods <- new_methods;
@@ -228,20 +220,15 @@ fn check_trait_impl_in_ctx(
 
   let impl_by_name = Map::mk ctx.reg;
   let mn = ti.methods.size ();
-  let mi = 0;
-  for mi < mn {
+  for mi in Range::mk (0, mn) {
     let m = ti.methods.get mi;
     impl_by_name.insert (m.id, mi);
-    mi <- mi + 1;
   }
 
   let new_methods = ti.methods;
   let trait_args = ti.trait_type.app_args ctx.mod_reg;
 
-  let tmn = tr.methods.size ();
-  let tmi = 0;
-  for tmi < tmn {
-    let tm = tr.methods.get tmi;
+  for tm in tr.methods {
     let opt_idx = impl_by_name.get (&(tm.id));
     let idx = match opt_idx {
       some v => v,
@@ -260,9 +247,7 @@ fn check_trait_impl_in_ctx(
 
     let exp_args = Vec::mk ctx.mod_reg;
     let ean = tm.args.size ();
-    let eai = 0;
-    for eai < ean {
-      let a = tm.args.get eai;
+    for a in tm.args {
       let st = IrType::substitute_var (&(a.typ), ctx.mod_reg, "Self", &(ti.type_name));
       let k = 0;
       for k < tr.type_params.size () && k < trait_args.size () {
@@ -272,7 +257,6 @@ fn check_trait_impl_in_ctx(
         k <- k + 1;
       }
       exp_args.push st;
-      eai <- eai + 1;
     }
     let exp_ret = IrType::substitute_var (&(tm.ret_type), ctx.mod_reg, "Self", &(ti.type_name));
     let rk = 0;
@@ -287,11 +271,8 @@ fn check_trait_impl_in_ctx(
 
     let act_args = Vec::mk ctx.mod_reg;
     let aan = impl_m.args.size ();
-    let aai = 0;
-    for aai < aan {
-      let a = impl_m.args.get aai;
+    for a in impl_m.args {
       act_args.push a.typ;
-      aai <- aai + 1;
     }
     let act_arg_t = if aan == 1 { act_args.get 0 } else { IrType::new_tuple act_args };
     let act_type = IrType::new_fun (ctx.mod_reg, act_arg_t, impl_m.ret_type);
@@ -317,7 +298,6 @@ fn check_trait_impl_in_ctx(
     }
     let r = check_function_in_ctx (&method_ctx, options, &impl_m)?;
     new_methods.set (idx, r.0);
-    tmi <- tmi + 1;
   }
 
   let out_ti = *ti;

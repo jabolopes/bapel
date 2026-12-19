@@ -100,14 +100,11 @@ impl ['m: Region] IrFile 'm {
     let ni = f.file_imports.size ();
     if ni > 0 {
       sb.append "  imports {\n";
-      let i = 0;
-      for i < ni {
-        let imp = f.file_imports.get i;
+      for imp in f.file_imports {
         sb.append "    ";
         let ms = imp.module_id.to_string (reg, with_pos);
         sb.append ms;
         sb.append "\n";
-        i <- i + 1;
       }
       sb.append "  }\n";
       ()
@@ -115,13 +112,10 @@ impl ['m: Region] IrFile 'm {
     let nd = f.decls.size ();
     if nd > 0 {
       sb.append "  decls {\n";
-      let i = 0;
-      for i < nd {
-        let d = f.decls.get i;
+      for d in f.decls {
         sb.append "    ";
         d.write_bpl (sb, with_pos);
         sb.append "\n";
-        i <- i + 1;
       }
       sb.append "  }\n";
       ()
@@ -129,13 +123,10 @@ impl ['m: Region] IrFile 'm {
     let nti = f.trait_impls.size ();
     if nti > 0 {
       sb.append "  traitImpls {\n";
-      let i = 0;
-      for i < nti {
-        let ti = f.trait_impls.get i;
+      for ti in f.trait_impls {
         sb.append "    ";
         ti.write_bpl (reg, sb, with_pos);
         sb.append "\n";
-        i <- i + 1;
       }
       sb.append "  }\n";
       ()
@@ -143,13 +134,10 @@ impl ['m: Region] IrFile 'm {
     let nf = f.functions.size ();
     if nf > 0 {
       sb.append "  functions {\n";
-      let i = 0;
-      for i < nf {
-        let fn_ = f.functions.get i;
+      for fn_ in f.functions {
         sb.append "    ";
         fn_.write_bpl (reg, sb, with_pos);
         sb.append "\n";
-        i <- i + 1;
       }
       sb.append "  }\n";
       ()
@@ -169,9 +157,7 @@ impl ['m: Region] IrModule 'm {
     let ni = m.mod_imports.size ();
     if ni > 0 {
       sb.append "\nimports {\n";
-      let i = 0;
-      for i < ni {
-        let imp = m.mod_imports.get i;
+      for imp in m.mod_imports {
         sb.append "  ";
         sb.append imp.module_id.name;
         if !(imp.resolved_filename.value.empty ()) {
@@ -181,7 +167,6 @@ impl ['m: Region] IrModule 'm {
           ()
         }
         sb.append "\n";
-        i <- i + 1;
       }
       sb.append "}\n";
       ()
@@ -189,13 +174,10 @@ impl ['m: Region] IrModule 'm {
     let nim = m.mod_impls.size ();
     if nim > 0 {
       sb.append "\nimpls {\n";
-      let i = 0;
-      for i < nim {
-        let im = m.mod_impls.get i;
+      for im in m.mod_impls {
         sb.append "  \"";
         sb.append im.relative_filename.value;
         sb.append "\"\n";
-        i <- i + 1;
       }
       sb.append "}\n";
       ()
@@ -203,13 +185,10 @@ impl ['m: Region] IrModule 'm {
     let nfl = m.mod_flags.size ();
     if nfl > 0 {
       sb.append "\nflags {\n";
-      let i = 0;
-      for i < nfl {
-        let fl = m.mod_flags.get i;
+      for fl in m.mod_flags {
         sb.append "  \"";
         sb.append fl;
         sb.append "\"\n";
-        i <- i + 1;
       }
       sb.append "}\n";
       ()
@@ -217,13 +196,10 @@ impl ['m: Region] IrModule 'm {
     let nid = m.import_decls.size ();
     if nid > 0 {
       sb.append "\nimportDecls {\n";
-      let i = 0;
-      for i < nid {
-        let d = m.import_decls.get i;
+      for d in m.import_decls {
         sb.append "  ";
         d.write_bpl (&sb, with_pos);
         sb.append "\n";
-        i <- i + 1;
       }
       sb.append "}\n";
       ()
@@ -231,13 +207,10 @@ impl ['m: Region] IrModule 'm {
     let nd = m.decls.size ();
     if nd > 0 {
       sb.append "\ndecls {\n";
-      let i = 0;
-      for i < nd {
-        let d = m.decls.get i;
+      for d in m.decls {
         sb.append "  ";
         d.write_bpl (&sb, with_pos);
         sb.append "\n";
-        i <- i + 1;
       }
       sb.append "}\n";
       ()
@@ -245,13 +218,10 @@ impl ['m: Region] IrModule 'm {
     let nti = m.trait_impls.size ();
     if nti > 0 {
       sb.append "\ntraitImpls {\n";
-      let i = 0;
-      for i < nti {
-        let ti = m.trait_impls.get i;
+      for ti in m.trait_impls {
         sb.append "  ";
         ti.write_bpl (tmp, &sb, with_pos);
         sb.append "\n";
-        i <- i + 1;
       }
       sb.append "}\n";
       ()
@@ -259,13 +229,10 @@ impl ['m: Region] IrModule 'm {
     let nf = m.functions.size ();
     if nf > 0 {
       sb.append "\nfunctions {\n";
-      let i = 0;
-      for i < nf {
-        let f = m.functions.get i;
+      for f in m.functions {
         sb.append "  ";
         f.write_bpl (tmp, &sb, with_pos);
         sb.append "\n";
-        i <- i + 1;
       }
       sb.append "}\n";
       ()
@@ -283,15 +250,12 @@ impl ['m: Region] IrTypedModule 'm {
     let ni = m.mod_imports.size ();
     if ni > 0 {
       sb.append "\nimports {\n";
-      let i = 0;
-      for i < ni {
-        let imp = m.mod_imports.get i;
+      for imp in m.mod_imports {
         sb.append "  ";
         sb.append imp.module_id.name;
         sb.append " \"";
         sb.append imp.resolved_filename.value;
         sb.append "\"\n";
-        i <- i + 1;
       }
       sb.append "}\n";
       ()
@@ -299,13 +263,10 @@ impl ['m: Region] IrTypedModule 'm {
     let nim = m.mod_impls.size ();
     if nim > 0 {
       sb.append "\nimpls {\n";
-      let i = 0;
-      for i < nim {
-        let im = m.mod_impls.get i;
+      for im in m.mod_impls {
         sb.append "  \"";
         sb.append im.relative_filename.value;
         sb.append "\"\n";
-        i <- i + 1;
       }
       sb.append "}\n";
       ()
@@ -313,13 +274,10 @@ impl ['m: Region] IrTypedModule 'm {
     let nfl = m.mod_flags.size ();
     if nfl > 0 {
       sb.append "\nflags {\n";
-      let i = 0;
-      for i < nfl {
-        let fl = m.mod_flags.get i;
+      for fl in m.mod_flags {
         sb.append "  \"";
         sb.append fl;
         sb.append "\"\n";
-        i <- i + 1;
       }
       sb.append "}\n";
       ()
@@ -327,13 +285,10 @@ impl ['m: Region] IrTypedModule 'm {
     let nid = m.import_decls.size ();
     if nid > 0 {
       sb.append "\nimportDecls {\n";
-      let i = 0;
-      for i < nid {
-        let d = m.import_decls.get i;
+      for d in m.import_decls {
         sb.append "  ";
         d.write_bpl (&sb, with_pos);
         sb.append "\n";
-        i <- i + 1;
       }
       sb.append "}\n";
       ()
@@ -341,13 +296,10 @@ impl ['m: Region] IrTypedModule 'm {
     let nd = m.decls.size ();
     if nd > 0 {
       sb.append "\ndecls {\n";
-      let i = 0;
-      for i < nd {
-        let d = m.decls.get i;
+      for d in m.decls {
         sb.append "  ";
         d.write_bpl (&sb, with_pos);
         sb.append "\n";
-        i <- i + 1;
       }
       sb.append "}\n";
       ()
@@ -355,13 +307,10 @@ impl ['m: Region] IrTypedModule 'm {
     let nti = m.trait_impls.size ();
     if nti > 0 {
       sb.append "\ntraitImpls {\n";
-      let i = 0;
-      for i < nti {
-        let ti = m.trait_impls.get i;
+      for ti in m.trait_impls {
         sb.append "  ";
         ti.write_bpl (tmp, &sb, with_pos);
         sb.append "\n";
-        i <- i + 1;
       }
       sb.append "}\n";
       ()
@@ -369,13 +318,10 @@ impl ['m: Region] IrTypedModule 'm {
     let nf = m.functions.size ();
     if nf > 0 {
       sb.append "\nfunctions {\n";
-      let i = 0;
-      for i < nf {
-        let f = m.functions.get i;
+      for f in m.functions {
         sb.append "  ";
         f.write_bpl (tmp, &sb, with_pos);
         sb.append "\n";
-        i <- i + 1;
       }
       sb.append "}\n";
       ()

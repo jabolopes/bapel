@@ -107,10 +107,8 @@ fn resolve_type_param ['m: Region, 'r: Region](
     return tp;
   }
   let new_bounds = Vec::mk env.mod_reg;
-  let i = 0;
-  for i < nb {
-    new_bounds.push (resolve_type (env, tp.bounds.get i));
-    i <- i + 1;
+  for b in tp.bounds {
+    new_bounds.push (resolve_type (env, b));
   }
   struct {
     var = tp.var,
@@ -169,36 +167,25 @@ fn resolve_type ['m: Region, 'r: Region](env: &ResolveEnv 'm 'r, typ: IrType 'm)
       IrType::mk (out.data, pos)
     },
     struct_t fields => {
-      let nf = fields.size ();
       let new_fields = Vec::mk ['m, NamedType 'm (IrType 'm)] env.mod_reg;
-      let i = 0;
-      for i < nf {
-        let f = fields.get i;
+      for f in fields {
         let rt = resolve_type (env, f.typ.get ());
         new_fields.push (struct { id = f.id, typ = env.mod_reg.alloc rt });
-        i <- i + 1;
       }
       IrType::mk (variant { (IrTypeData 'm (IrType 'm)) struct_t = new_fields }, pos)
     },
     tuple_t elems => {
-      let ne = elems.size ();
       let new_elems = Vec::mk env.mod_reg;
-      let i = 0;
-      for i < ne {
-        new_elems.push (resolve_type (env, elems.get i));
-        i <- i + 1;
+      for e in elems {
+        new_elems.push (resolve_type (env, e));
       }
       IrType::mk (variant { (IrTypeData 'm (IrType 'm)) tuple_t = new_elems }, pos)
     },
     variant_t tags => {
-      let nt = tags.size ();
       let new_tags = Vec::mk env.mod_reg;
-      let i = 0;
-      for i < nt {
-        let t = tags.get i;
+      for t in tags {
         let rt = resolve_type (env, t.typ.get ());
         new_tags.push (struct { id = t.id, typ = env.mod_reg.alloc rt });
-        i <- i + 1;
       }
       IrType::mk (variant { (IrTypeData 'm (IrType 'm)) variant_t = new_tags }, pos)
     },
@@ -245,11 +232,8 @@ fn resolve_term ['m: Region, 'r: Region](env: &ResolveEnv 'm 'r, term: IrTerm 'm
     },
     block terms => {
       let saved = env.vscope.size ();
-      let nt = terms.size ();
       let new_terms = Vec::mk env.mod_reg;
-      let i = 0;
-      for i < nt {
-        let t = terms.get i;
+      for t in terms {
         let rt = resolve_term (env, t);
         match rt.data {
           let_t l => {
@@ -259,7 +243,6 @@ fn resolve_term ['m: Region, 'r: Region](env: &ResolveEnv 'm 'r, term: IrTerm 'm
           _ => ()
         }
         new_terms.push rt;
-        i <- i + 1;
       }
       pop_scope_to (&(env.vscope), saved);
       IrTerm::new_block (new_terms, rtyp, pos)
@@ -285,11 +268,8 @@ fn resolve_term ['m: Region, 'r: Region](env: &ResolveEnv 'm 'r, term: IrTerm 'm
     },
     match_t m => {
       let rt = resolve_term (env, m.term.get ());
-      let na = m.arms.size ();
       let new_arms = Vec::mk ['m, MatchArm 'm (IrTerm 'm)] env.mod_reg;
-      let i = 0;
-      for i < na {
-        let arm = m.arms.get i;
+      for arm in m.arms {
         let saved = env.vscope.size ();
         if arm.arg != "_" {
           env.vscope.push arm.arg;
@@ -303,7 +283,6 @@ fn resolve_term ['m: Region, 'r: Region](env: &ResolveEnv 'm 'r, term: IrTerm 'm
           body = env.mod_reg.alloc rb,
           index = arm.index
         });
-        i <- i + 1;
       }
       IrTerm::new_match (env.mod_reg, rt, new_arms, rtyp, pos)
     },
@@ -335,24 +314,17 @@ fn resolve_term ['m: Region, 'r: Region](env: &ResolveEnv 'm 'r, term: IrTerm 'm
       IrTerm::new_region (env.mod_reg, r.name, r.parent, rb, rtyp, pos)
     },
     struct_t fields => {
-      let nf = fields.size ();
       let new_fields = Vec::mk ['m, LabelValue 'm (IrTerm 'm)] env.mod_reg;
-      let i = 0;
-      for i < nf {
-        let f = fields.get i;
+      for f in fields {
         let rv = resolve_term (env, f.value.get ());
         new_fields.push (struct { label = f.label, value = env.mod_reg.alloc rv });
-        i <- i + 1;
       }
       IrTerm::new_struct (new_fields, rtyp, pos)
     },
     tuple_t elems => {
-      let ne = elems.size ();
       let new_elems = Vec::mk env.mod_reg;
-      let i = 0;
-      for i < ne {
-        new_elems.push (resolve_term (env, elems.get i));
-        i <- i + 1;
+      for e in elems {
+        new_elems.push (resolve_term (env, e));
       }
       let out = IrTerm::new_tuple new_elems;
       struct { data = out.data, typ = rtyp, pos = pos }
@@ -374,22 +346,15 @@ fn resolve_signature ['m: Region, 'r: Region](
   sig: IrSignature 'm
 ) -> IrSignature 'm {
   let saved_t = env.tscope.size ();
-  let ntp = sig.type_params.size ();
   let new_tps = Vec::mk env.mod_reg;
-  let i = 0;
-  for i < ntp {
-    let tp = resolve_type_param (env, sig.type_params.get i);
+  for tp_in in sig.type_params {
+    let tp = resolve_type_param (env, tp_in);
     env.tscope.push tp.var;
     new_tps.push tp;
-    i <- i + 1;
   }
-  let na = sig.args.size ();
   let new_args = Vec::mk env.mod_reg;
-  let ai = 0;
-  for ai < na {
-    let a = sig.args.get ai;
+  for a in sig.args {
     new_args.push (struct { id = a.id, typ = resolve_type (env, a.typ) });
-    ai <- ai + 1;
   }
   let rret = resolve_type (env, sig.ret_type);
   pop_scope_to (&(env.tscope), saved_t);
@@ -407,23 +372,16 @@ fn resolve_function ['m: Region, 'r: Region](
 ) -> IrFunction 'm {
   let saved_t = env.tscope.size ();
   let saved_v = env.vscope.size ();
-  let ntp = fn_val.type_params.size ();
   let new_tps = Vec::mk env.mod_reg;
-  let i = 0;
-  for i < ntp {
-    let tp = resolve_type_param (env, fn_val.type_params.get i);
+  for tp_in in fn_val.type_params {
+    let tp = resolve_type_param (env, tp_in);
     env.tscope.push tp.var;
     new_tps.push tp;
-    i <- i + 1;
   }
-  let na = fn_val.args.size ();
   let new_args = Vec::mk env.mod_reg;
-  let ai = 0;
-  for ai < na {
-    let a = fn_val.args.get ai;
+  for a in fn_val.args {
     new_args.push (struct { id = a.id, typ = resolve_type (env, a.typ) });
     env.vscope.push a.id;
-    ai <- ai + 1;
   }
   let rret = resolve_type (env, fn_val.ret_type);
   let rbody = resolve_term (env, fn_val.body);
@@ -454,21 +412,15 @@ fn resolve_decl ['m: Region, 'r: Region](env: &ResolveEnv 'm 'r, d: IrDecl 'm) -
     },
     trait_decl td => {
       let saved_t = env.tscope.size ();
-      let ntp = td.type_params.size ();
       let new_tps = Vec::mk env.mod_reg;
-      let i = 0;
-      for i < ntp {
-        let tp = resolve_type_param (env, td.type_params.get i);
+      for tp_in in td.type_params {
+        let tp = resolve_type_param (env, tp_in);
         env.tscope.push tp.var;
         new_tps.push tp;
-        i <- i + 1;
       }
-      let nm = td.methods.size ();
       let new_methods = Vec::mk env.mod_reg;
-      let mi = 0;
-      for mi < nm {
-        new_methods.push (resolve_signature (env, td.methods.get mi));
-        mi <- mi + 1;
+      for m in td.methods {
+        new_methods.push (resolve_signature (env, m));
       }
       pop_scope_to (&(env.tscope), saved_t);
       let out = IrDecl::new_trait (td.id, new_tps, new_methods, d.export_flag, d.pos);
@@ -476,23 +428,17 @@ fn resolve_decl ['m: Region, 'r: Region](env: &ResolveEnv 'm 'r, d: IrDecl 'm) -
     },
     impl_decl id => {
       let saved_t = env.tscope.size ();
-      let ntp = id.type_params.size ();
       let new_tps = Vec::mk env.mod_reg;
-      let i = 0;
-      for i < ntp {
-        let tp = resolve_type_param (env, id.type_params.get i);
+      for tp_in in id.type_params {
+        let tp = resolve_type_param (env, tp_in);
         env.tscope.push tp.var;
         new_tps.push tp;
-        i <- i + 1;
       }
       let rtt = resolve_type (env, id.trait_type);
       let rtn = resolve_type (env, id.type_name);
-      let nm = id.methods.size ();
       let new_methods = Vec::mk env.mod_reg;
-      let mi = 0;
-      for mi < nm {
-        new_methods.push (resolve_signature (env, id.methods.get mi));
-        mi <- mi + 1;
+      for m in id.methods {
+        new_methods.push (resolve_signature (env, m));
       }
       pop_scope_to (&(env.tscope), saved_t);
       let out = IrDecl::new_impl (id.case_val, new_tps, rtt, rtn, new_methods, d.pos);
@@ -507,23 +453,17 @@ fn resolve_trait_impl ['m: Region, 'r: Region](
   ti: IrTraitImpl 'm
 ) -> IrTraitImpl 'm {
   let saved_t = env.tscope.size ();
-  let ntp = ti.type_params.size ();
   let new_tps = Vec::mk env.mod_reg;
-  let i = 0;
-  for i < ntp {
-    let tp = resolve_type_param (env, ti.type_params.get i);
+  for tp_in in ti.type_params {
+    let tp = resolve_type_param (env, tp_in);
     env.tscope.push tp.var;
     new_tps.push tp;
-    i <- i + 1;
   }
   let rtt = resolve_type (env, ti.trait_type);
   let rtn = resolve_type (env, ti.type_name);
-  let nm = ti.methods.size ();
   let new_methods = Vec::mk env.mod_reg;
-  let mi = 0;
-  for mi < nm {
-    new_methods.push (resolve_function (env, ti.methods.get mi));
-    mi <- mi + 1;
+  for m in ti.methods {
+    new_methods.push (resolve_function (env, m));
   }
   pop_scope_to (&(env.tscope), saved_t);
   struct {
@@ -559,16 +499,12 @@ fn index_local_decl ['m: Region, 'r: Region](
     },
     trait_decl td => {
       local_types.insert (String::from_view (reg, td.id), is_int);
-      let nm = td.methods.size ();
-      let i = 0;
-      for i < nm {
-        let m = td.methods.get i;
+      for m in td.methods {
         let sb = StringBuilder::mk reg;
         sb.append td.id;
         sb.append "::";
         sb.append m.id;
         local_terms.insert (sb.freeze (), is_int);
-        i <- i + 1;
       }
     },
     impl_decl id => {
@@ -576,16 +512,12 @@ fn index_local_decl ['m: Region, 'r: Region](
         inherent_impl _ => {
           let base = id.type_name.base_name ();
           if !(base.empty ()) {
-            let nm = id.methods.size ();
-            let i = 0;
-            for i < nm {
-              let m = id.methods.get i;
+            for m in id.methods {
               let sb = StringBuilder::mk reg;
               sb.append base;
               sb.append "::";
               sb.append m.id;
               local_terms.insert (sb.freeze (), false);
-              i <- i + 1;
             }
           }
         },
@@ -617,16 +549,12 @@ fn index_import_decl ['m: Region, 'r: Region](
     },
     trait_decl td => {
       imp_types.insert (String::from_view (reg, td.id), mid);
-      let nm = td.methods.size ();
-      let i = 0;
-      for i < nm {
-        let m = td.methods.get i;
+      for m in td.methods {
         let sb = StringBuilder::mk reg;
         sb.append td.id;
         sb.append "::";
         sb.append m.id;
         imp_terms.insert (sb.freeze (), mid);
-        i <- i + 1;
       }
     },
     impl_decl id => {
@@ -634,16 +562,12 @@ fn index_import_decl ['m: Region, 'r: Region](
         inherent_impl _ => {
           let base = id.type_name.base_name ();
           if !(base.empty ()) {
-            let nm = id.methods.size ();
-            let i = 0;
-            for i < nm {
-              let m = id.methods.get i;
+            for m in id.methods {
               let sb = StringBuilder::mk reg;
               sb.append base;
               sb.append "::";
               sb.append m.id;
               imp_terms.insert (sb.freeze (), mid);
-              i <- i + 1;
             }
           }
         },
@@ -661,57 +585,34 @@ fn comp_resolve_names ['m: Region](
   region tmp : Global {
     let local_types = Map::mk [tmp, String tmp, bool] tmp;
     let local_terms = Map::mk [tmp, String tmp, bool] tmp;
-    let nf = mod.files.size ();
-    let fi = 0;
-    for fi < nf {
-      let f = mod.files.get fi;
-      let nd = f.decls.size ();
-      let di = 0;
-      for di < nd {
-        let d = f.decls.get di;
+    for f in mod.files {
+      for d in f.decls {
         index_local_decl (tmp, &d, &local_types, &local_terms);
-        di <- di + 1;
       }
-      let nfn = f.functions.size ();
-      let fni = 0;
-      for fni < nfn {
-        let fn_val = f.functions.get fni;
+      for fn_val in f.functions {
         local_terms.insert (String::from_view (tmp, fn_val.id), !(fn_val.export_flag));
-        fni <- fni + 1;
       }
-      let nti = f.trait_impls.size ();
-      let tii = 0;
-      for tii < nti {
-        let ti = f.trait_impls.get tii;
+      for ti in f.trait_impls {
         match ti.case_val {
           inherent_impl _ => {
             let base = ti.type_name.base_name ();
             if !(base.empty ()) {
-              let nm = ti.methods.size ();
-              let mi = 0;
-              for mi < nm {
-                let m = ti.methods.get mi;
+              for m in ti.methods {
                 let sb = StringBuilder::mk tmp;
                 sb.append base;
                 sb.append "::";
                 sb.append m.id;
                 local_terms.insert (sb.freeze (), false);
-                mi <- mi + 1;
               }
             }
           },
           _ => ()
         }
-        tii <- tii + 1;
       }
-      fi <- fi + 1;
     }
 
     let decls_by_mod = Map::mk [tmp, String tmp, Vec tmp (IrDecl 'm)] tmp;
-    let nid = mod.import_decls.size ();
-    let idi = 0;
-    for idi < nid {
-      let d = mod.import_decls.get idi;
+    for d in mod.import_decls {
       let k = String::from_view (tmp, d.module_id);
       match decls_by_mod.get (&k) {
         some v => {
@@ -726,36 +627,25 @@ fn comp_resolve_names ['m: Region](
           ()
         }
       }
-      idi <- idi + 1;
     }
 
     let out_decls = Vec::mk mod_reg;
     let out_trait_impls = Vec::mk mod_reg;
     let out_functions = Vec::mk mod_reg;
-    let fi2 = 0;
-    for fi2 < nf {
-      let f = mod.files.get fi2;
+    for f in mod.files {
       if true {
         let imp_types = Map::mk [tmp, String tmp, String 'm] tmp;
         let imp_terms = Map::mk [tmp, String tmp, String 'm] tmp;
-        let nfi = f.file_imports.size ();
-        let fii = 0;
-        for fii < nfi {
-          let imp = f.file_imports.get fii;
+        for imp in f.file_imports {
           let mname = String::from_view (tmp, imp.module_id.name);
           match decls_by_mod.get (&mname) {
             some md => {
-              let mdn = md.size ();
-              let mdi = 0;
-              for mdi < mdn {
-                let d = md.get mdi;
+              for d in md {
                 index_import_decl (tmp, &d, &imp_types, &imp_terms);
-                mdi <- mdi + 1;
               }
             },
             none _ => ()
           }
-          fii <- fii + 1;
         }
 
         let env: ResolveEnv 'm tmp = struct {
@@ -770,26 +660,16 @@ fn comp_resolve_names ['m: Region](
           vscope = Vec::mk tmp
         };
 
-        let nd = f.decls.size ();
-        let di = 0;
-        for di < nd {
-          out_decls.push (resolve_decl (&env, f.decls.get di));
-          di <- di + 1;
+        for d in f.decls {
+          out_decls.push (resolve_decl (&env, d));
         }
-        let nti = f.trait_impls.size ();
-        let tii = 0;
-        for tii < nti {
-          out_trait_impls.push (resolve_trait_impl (&env, f.trait_impls.get tii));
-          tii <- tii + 1;
+        for ti in f.trait_impls {
+          out_trait_impls.push (resolve_trait_impl (&env, ti));
         }
-        let nfn = f.functions.size ();
-        let fni = 0;
-        for fni < nfn {
-          out_functions.push (resolve_function (&env, f.functions.get fni));
-          fni <- fni + 1;
+        for fn_val in f.functions {
+          out_functions.push (resolve_function (&env, fn_val));
         }
       }
-      fi2 <- fi2 + 1;
     }
 
     struct {

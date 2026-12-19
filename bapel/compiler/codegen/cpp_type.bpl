@@ -145,19 +145,15 @@ fn try_print_generic_struct_in_list(
                 let lvars = ad.typ.lambda_vars p.mod_reg;
                 let var_set = Set::mk p.mod_reg;
                 let vn = lvars.size ();
-                let vi = 0;
-                for vi < vn {
-                  var_set.insert (lvars.get vi);
-                  vi <- vi + 1;
+                for v in lvars {
+                  var_set.insert v;
                 }
                 let subs = Map::mk p.mod_reg;
                 if match_type (&body, typ, &var_set, &subs) && subs.size () == vn {
                   let did = IrDecl::id (&d, p.mod_reg);
                   p.write_decl_name &d;
                   let raw_args = Vec::mk p.mod_reg;
-                  let j = 0;
-                  for j < vn {
-                    let v = lvars.get j;
+                  for v in lvars {
                     match subs.get (&v) {
                       some sub => {
                         raw_args.push sub;
@@ -165,18 +161,15 @@ fn try_print_generic_struct_in_list(
                       },
                       none _ => ()
                     }
-                    j <- j + 1;
                   }
                   let filtered = p.filter_non_region_type_app_args (did, &raw_args);
                   let fn_n = filtered.size ();
                   if fn_n > 0 {
                     p.write "<";
-                    let k = 0;
-                    for k < fn_n {
+                    for k in Range::mk (0, fn_n) {
                       if k > 0 { p.write ", "; }
                       let st = filtered.get k;
                       p.print_type &st;
-                      k <- k + 1;
                     }
                     p.write ">";
                   }
@@ -227,8 +220,7 @@ fn filter_non_region_type_app_args ['s: Region](
     return *args;
   }
   let out = Vec::mk p.mod_reg;
-  let i = 0;
-  for i < n {
+  for a in args {
     let is_reg = match cur_t {
       some ct => match ct.data {
         lambda_t l => {
@@ -252,10 +244,9 @@ fn filter_non_region_type_app_args ['s: Region](
       }
     };
     if !is_reg {
-      out.push (args.get i);
+      out.push a;
       ()
     }
-    i <- i + 1;
   }
   out
 }
@@ -298,12 +289,10 @@ fn print_type(p: &Self, typ: &IrType 'm) -> () {
         let old_pos = p.position;
         p.position <- variant { Position bind_position = () };
         p.write "<";
-        let i = 0;
-        for i < n {
+        for i in Range::mk (0, n) {
           if i > 0 { p.write ", "; }
           let a = filtered.get i;
           p.print_type &a;
-          i <- i + 1;
         }
         p.write ">";
         p.position <- old_pos;
@@ -337,13 +326,11 @@ fn print_type(p: &Self, typ: &IrType 'm) -> () {
       let n = non_reg_vars.size ();
       if n > 0 {
         p.write "template <";
-        let i = 0;
-        for i < n {
+        for i in Range::mk (0, n) {
           if i > 0 { p.write ", "; }
           p.write "typename ";
           let tv = non_reg_vars.get i;
           p.write tv;
-          i <- i + 1;
         }
         p.write "> ";
       }
@@ -415,15 +402,13 @@ fn print_type(p: &Self, typ: &IrType 'm) -> () {
 
       p.write "struct {";
       let fn_len = fields.size ();
-      let fi = 0;
-      for fi < fn_len {
+      for fi in Range::mk (0, fn_len) {
         if fi > 0 { p.write " "; }
         let f = fields.get fi;
         p.print_type (f.typ.as_raw ());
         p.write " ";
         p.write f.id;
         p.write ";";
-        fi <- fi + 1;
       }
       p.write "}";
     },
@@ -431,12 +416,10 @@ fn print_type(p: &Self, typ: &IrType 'm) -> () {
       let en = elems.size ();
       match p.position {
         type_position _ => {
-          let i = 0;
-          for i < en {
+          for i in Range::mk (0, en) {
             if i > 0 { p.write ", "; }
             let e = elems.get i;
             p.print_type &e;
-            i <- i + 1;
           }
         },
         bind_position _ => {
@@ -447,12 +430,10 @@ fn print_type(p: &Self, typ: &IrType 'm) -> () {
             p.print_type &e0;
           } else {
             p.write "std::tuple<";
-            let i = 0;
-            for i < en {
+            for i in Range::mk (0, en) {
               if i > 0 { p.write ", "; }
               let e = elems.get i;
               p.print_type &e;
-              i <- i + 1;
             }
             p.write ">";
           }
@@ -473,8 +454,7 @@ fn print_type(p: &Self, typ: &IrType 'm) -> () {
       p.in_variant_base <- false;
       p.write "std::variant<";
       let tn = tags.size ();
-      let ti = 0;
-      for ti < tn {
+      for ti in Range::mk (0, tn) {
         if ti > 0 { p.write ", "; }
         let tag = tags.get ti;
         let old_pos = p.position;
@@ -485,7 +465,6 @@ fn print_type(p: &Self, typ: &IrType 'm) -> () {
         let cid = p.to_id tag.id;
         p.write cid;
         p.write " */";
-        ti <- ti + 1;
       }
       p.write ">";
       p.in_variant_base <- saved;
@@ -526,17 +505,13 @@ fn sfinae_constraint(p: &Self, vk_var: String 'm, bound: &IrType 'm) -> String '
   out.append tname;
   out.append "<";
   out.append vk_var;
-  let an = args.size ();
-  let ai = 0;
-  for ai < an {
+  for a in args {
     out.append ", ";
     let temp = CppPrinter::mk (p.mod_reg, p.out_reg, p.mode, p.mod);
-    let a = args.get ai;
     temp.print_type &a;
     let sb = temp.out;
     let ts = sb.freeze ();
     out.append ts;
-    ai <- ai + 1;
   }
   out.append ">) > 0)";
   out.freeze ()
@@ -548,41 +523,28 @@ fn print_template_params(
   is_definition: bool
 ) -> () {
   let non_reg = Vec::mk p.mod_reg;
-  let raw_n = tvars.size ();
-  let ri = 0;
-  for ri < raw_n {
-    let tp = tvars.get ri;
+  for tp in tvars {
     if !(tp.kind.is_region_kind ()) {
       non_reg.push tp;
       ()
     }
-    ri <- ri + 1;
   }
   let n = non_reg.size ();
   if n == 0 { return (); }
   p.write "template <";
-  let i = 0;
-  for i < n {
+  for i in Range::mk (0, n) {
     if i > 0 { p.write ", "; }
     let tp = non_reg.get i;
     p.write "typename ";
     p.write tp.var;
-    i <- i + 1;
   }
 
   let constraints = Vec::mk p.mod_reg;
-  let j = 0;
-  for j < n {
-    let tp = non_reg.get j;
+  for tp in non_reg {
     let bounds = tp.bounds;
-    let bn = bounds.size ();
-    let bi = 0;
-    for bi < bn {
-      let b = bounds.get bi;
+    for b in bounds {
       constraints.push (p.sfinae_constraint (tp.var, &b));
-      bi <- bi + 1;
     }
-    j <- j + 1;
   }
 
   let cn = constraints.size ();
@@ -591,12 +553,10 @@ fn print_template_params(
       p.write ", typename";
     } else {
       p.write ", typename = std::enable_if_t<";
-      let ci = 0;
-      for ci < cn {
+      for ci in Range::mk (0, cn) {
         if ci > 0 { p.write " && "; }
         let c = constraints.get ci;
         p.write c;
-        ci <- ci + 1;
       }
       p.write ">";
     }

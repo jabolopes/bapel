@@ -57,10 +57,7 @@ impl ['m: Region] UnificationState 'm {
     let dm = self.defaults;
     let sm = self.solutions;
     let keys = dm.keys ();
-    let n = keys.size ();
-    let i = 0;
-    for i < n {
-      let k = keys.get i;
+    for k in keys {
       let ev = IrType::new_exist_var k;
       let sol = self.get_solution (&ev);
       match sol.data {
@@ -75,7 +72,6 @@ impl ['m: Region] UnificationState 'm {
         },
         _ => ()
       }
-      i <- i + 1;
     }
   }
 
@@ -177,34 +173,22 @@ impl ['m: Region] UnificationState 'm {
       ),
       struct_t fields => {
         let nf = Vec::mk self.mod_reg;
-        let n = fields.size ();
-        let i = 0;
-        for i < n {
-          let f = fields.get i;
+        for f in fields {
           nf.push (struct { id = f.id, typ = self.mod_reg.alloc (self.solve_type (f.typ.as_raw ())) });
-          i <- i + 1;
         }
         IrType::new_struct nf
       },
       tuple_t elems => {
         let ne = Vec::mk self.mod_reg;
-        let n = elems.size ();
-        let i = 0;
-        for i < n {
-          let e = elems.get i;
+        for e in elems {
           ne.push (self.solve_type (&e));
-          i <- i + 1;
         }
         IrType::new_tuple ne
       },
       variant_t tags => {
         let nt = Vec::mk self.mod_reg;
-        let n = tags.size ();
-        let i = 0;
-        for i < n {
-          let tag = tags.get i;
+        for tag in tags {
           nt.push (struct { id = tag.id, typ = self.mod_reg.alloc (self.solve_type (tag.typ.as_raw ())) });
-          i <- i + 1;
         }
         IrType::new_variant nt
       },
@@ -466,12 +450,10 @@ fn unify_impl(
       struct_t rf => {
         if same_named_ids (&lf, &rf) {
           let n = lf.size ();
-          let i = 0;
-          for i < n {
+          for i in Range::mk (0, n) {
             let a = lf.get i;
             let b = rf.get i;
             unify_impl (ctx, state, a.typ.as_raw (), b.typ.as_raw (), assumed)?;
-            i <- i + 1;
           }
           return Result::ok ();
         }
@@ -482,12 +464,10 @@ fn unify_impl(
       tuple_t re => {
         let n = le.size ();
         if n == re.size () {
-          let i = 0;
-          for i < n {
+          for i in Range::mk (0, n) {
             let a = le.get i;
             let b = re.get i;
             unify_impl (ctx, state, &a, &b, assumed)?;
-            i <- i + 1;
           }
           return Result::ok ();
         }
@@ -498,12 +478,10 @@ fn unify_impl(
       variant_t rt => {
         if same_named_ids (&lt, &rt) {
           let n = lt.size ();
-          let i = 0;
-          for i < n {
+          for i in Range::mk (0, n) {
             let a = lt.get i;
             let b = rt.get i;
             unify_impl (ctx, state, a.typ.as_raw (), b.typ.as_raw (), assumed)?;
-            i <- i + 1;
           }
           return Result::ok ();
         }

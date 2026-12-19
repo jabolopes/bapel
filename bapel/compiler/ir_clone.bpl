@@ -43,12 +43,8 @@ pub fn clone_kind ['a: Region, 'b: Region](k: &IrKind 'a, dst: RegionHandle 'b) 
 
 fn clone_type_param ['a: Region, 'b: Region](tp: &TypeParam 'a (IrType 'a), dst: RegionHandle 'b) -> TypeParam 'b (IrType 'b) {
   let bounds = Vec::mk ['b, IrType 'b] dst;
-  let n = tp.bounds.size ();
-  let i = 0;
-  for i < n {
-    let b = tp.bounds.get i;
+  for b in tp.bounds {
     bounds.push (clone_type ['a, 'b] (&b, dst));
-    i <- i + 1;
   }
   struct {
     var = String::from_view (dst, tp.var),
@@ -59,17 +55,13 @@ fn clone_type_param ['a: Region, 'b: Region](tp: &TypeParam 'a (IrType 'a), dst:
 
 fn clone_named_types ['a: Region, 'b: Region](nts: &Vec 'a (NamedType 'a (IrType 'a)), dst: RegionHandle 'b) -> Vec 'b (NamedType 'b (IrType 'b)) {
   let out = Vec::mk ['b, NamedType 'b (IrType 'b)] dst;
-  let n = nts.size ();
-  let i = 0;
-  for i < n {
-    let nt = nts.get i;
+  for nt in nts {
     let t = nt.typ.get ();
     let cloned: NamedType 'b (IrType 'b) = struct {
       id = String::from_view (dst, nt.id),
       typ = dst.alloc (clone_type ['a, 'b] (&t, dst))
     };
     out.push cloned;
-    i <- i + 1;
   }
   out
 }
@@ -140,12 +132,8 @@ pub fn clone_type ['a: Region, 'b: Region](typ: &IrType 'a, dst: RegionHandle 'b
     struct_t fields => variant { (IrTypeData 'b (IrType 'b)) struct_t = clone_named_types (&fields, dst) },
     tuple_t elems => {
       let out = Vec::mk ['b, IrType 'b] dst;
-      let n = elems.size ();
-      let i = 0;
-      for i < n {
-        let e = elems.get i;
+      for e in elems {
         out.push (clone_type ['a, 'b] (&e, dst));
-        i <- i + 1;
       }
       variant { (IrTypeData 'b (IrType 'b)) tuple_t = out }
     },
@@ -157,38 +145,27 @@ pub fn clone_type ['a: Region, 'b: Region](typ: &IrType 'a, dst: RegionHandle 'b
 
 fn clone_type_params ['a: Region, 'b: Region](tps: &Vec 'a (TypeParam 'a (IrType 'a)), dst: RegionHandle 'b) -> Vec 'b (TypeParam 'b (IrType 'b)) {
   let out = Vec::mk ['b, TypeParam 'b (IrType 'b)] dst;
-  let n = tps.size ();
-  let i = 0;
-  for i < n {
-    let tp = tps.get i;
+  for tp in tps {
     out.push (clone_type_param (&tp, dst));
-    i <- i + 1;
   }
   out
 }
 
 fn clone_function_args ['a: Region, 'b: Region](args: &Vec 'a (FunctionArg 'a), dst: RegionHandle 'b) -> Vec 'b (FunctionArg 'b) {
   let out = Vec::mk ['b, FunctionArg 'b] dst;
-  let n = args.size ();
-  let i = 0;
-  for i < n {
-    let a = args.get i;
+  for a in args {
     let ca: FunctionArg 'b = struct {
       id = String::from_view (dst, a.id),
       typ = clone_type ['a, 'b] (&(a.typ), dst)
     };
     out.push ca;
-    i <- i + 1;
   }
   out
 }
 
 fn clone_signatures ['a: Region, 'b: Region](sigs: &Vec 'a (IrSignature 'a), dst: RegionHandle 'b) -> Vec 'b (IrSignature 'b) {
   let out = Vec::mk ['b, IrSignature 'b] dst;
-  let n = sigs.size ();
-  let i = 0;
-  for i < n {
-    let s = sigs.get i;
+  for s in sigs {
     let cs: IrSignature 'b = struct {
       id = String::from_view (dst, s.id),
       type_params = clone_type_params (&(s.type_params), dst),
@@ -196,7 +173,6 @@ fn clone_signatures ['a: Region, 'b: Region](sigs: &Vec 'a (IrSignature 'a), dst
       ret_type = clone_type ['a, 'b] (&(s.ret_type), dst)
     };
     out.push cs;
-    i <- i + 1;
   }
   out
 }

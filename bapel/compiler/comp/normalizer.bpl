@@ -45,12 +45,8 @@ fn resolve_module_import_rec ['s: Region, 'm: Region, 'r: Region](
   };
   let imp_fn = q.finder.base_source_filename (mod_reg, module_id);
   let deps = Vec::mk ['m, ModuleID 'm] mod_reg;
-  let dn = mq.file_imports.size ();
-  let di0 = 0;
-  for di0 < dn {
-    let dep_s = mq.file_imports.get di0;
+  for dep_s in mq.file_imports {
     deps.push (clone_module_id (&dep_s, mod_reg));
-    di0 <- di0 + 1;
   }
   let ri: IrResolvedImport 'm = struct {
     module_id = *module_id,
@@ -59,22 +55,15 @@ fn resolve_module_import_rec ['s: Region, 'm: Region, 'r: Region](
   };
   mod.mod_imports.push ri;
 
-  let di = 0;
-  for di < dn {
-    let dep = deps.get di;
+  for dep in deps {
     (resolve_module_import_rec ['s, 'm, 'r] (q, mod_reg, &dep, mod, visiting, completed, tmp))?;
-    di <- di + 1;
   }
 
   let imp_mod_name = String::from_view (mod_reg, module_id.name);
-  let dcn = mq.decls.size ();
-  let dci = 0;
-  for dci < dcn {
-    let d_s = mq.decls.get dci;
+  for d_s in mq.decls {
     let d = clone_decl (&d_s, mod_reg);
     d.module_id <- imp_mod_name;
     mod.import_decls.push d;
-    dci <- dci + 1;
   }
 
   visiting.remove (&norm);
@@ -111,10 +100,7 @@ fn comp_resolve_module ['s: Region, 'm: Region](
     };
 
     let seen_impls = Set::mk [tmp, String tmp] tmp;
-    let imn = old_impls.size ();
-    let imi = 0;
-    for imi < imn {
-      let im = old_impls.get imi;
+    for im in old_impls {
       let impl_fn = q.finder.impl_source_filename (reg, &base_fn, &(im.relative_filename));
       let impl_key = String::from_view (tmp, impl_fn.value);
       if seen_impls.contains (&impl_key) {
@@ -160,14 +146,12 @@ fn comp_resolve_module ['s: Region, 'm: Region](
         mod.files.push f;
         ()
       }
-      imi <- imi + 1;
     }
     mod.mod_impls <- new_impls;
 
     // 2. Prepare per-file decls and resolve all imported modules.
     let fn_n = mod.files.size ();
-    let fi = 0;
-    for fi < fn_n {
+    for fi in Range::mk (0, fn_n) {
       let f = mod.files.get fi;
       let prep = prepare_file_decls (reg, &f);
       match prep.0 {
@@ -176,23 +160,16 @@ fn comp_resolve_module ['s: Region, 'm: Region](
       }
       let prep_file = prep.1;
       let ldn = prep_file.decls.size ();
-      let ldi = 0;
-      for ldi < ldn {
+      for ldi in Range::mk (0, ldn) {
         let ld = prep_file.decls.get ldi;
         ld.module_id <- mod.module_id.name;
         prep_file.decls.set (ldi, ld);
-        ldi <- ldi + 1;
       }
       mod.files.set (fi, prep_file);
 
-      let iin = prep_file.file_imports.size ();
-      let ii = 0;
-      for ii < iin {
-        let imp = prep_file.file_imports.get ii;
+      for imp in prep_file.file_imports {
         (resolve_module_import_rec ['s, 'm, tmp] (q, reg, &(imp.module_id), &mod, &visiting, &completed, tmp))?;
-        ii <- ii + 1;
       }
-      fi <- fi + 1;
     }
 
     mod.mod_imports <- sort_resolved_imports (reg, &(mod.mod_imports));

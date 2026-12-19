@@ -225,12 +225,8 @@ impl ['m: Region, 'o: Region] CppPrinter 'm 'o {
     };
     CppPrinter::index_decls_pass1 (&p, &(mod.decls));
     CppPrinter::index_decls_pass1 (&p, &(mod.import_decls));
-    let fn_n = mod.functions.size ();
-    let fi = 0;
-    for fi < fn_n {
-      let f = mod.functions.get fi;
+    for f in mod.functions {
       p.fn_names.insert f.id;
-      fi <- fi + 1;
     }
     CppPrinter::index_decls_hashes (&p, &(mod.decls));
     CppPrinter::index_decls_hashes (&p, &(mod.import_decls));
@@ -280,40 +276,28 @@ impl ['m: Region, 'o: Region] CppPrinter 'm 'o {
       ),
       struct_t fields => {
         let new_fields = Vec::mk self.mod_reg;
-        let n = fields.size ();
-        let i = 0;
-        for i < n {
-          let f = fields.get i;
+        for f in fields {
           new_fields.push (struct {
             id = f.id,
             typ = self.mod_reg.alloc (CppPrinter::normalize_mu_refs (self, f.typ.as_raw ()))
           });
-          i <- i + 1;
         }
         IrType::new_struct new_fields
       },
       tuple_t elems => {
         let new_elems = Vec::mk self.mod_reg;
-        let n = elems.size ();
-        let i = 0;
-        for i < n {
-          let e = elems.get i;
+        for e in elems {
           new_elems.push (CppPrinter::normalize_mu_refs (self, &e));
-          i <- i + 1;
         }
         IrType::new_tuple new_elems
       },
       variant_t tags => {
         let new_tags = Vec::mk self.mod_reg;
-        let n = tags.size ();
-        let i = 0;
-        for i < n {
-          let tag = tags.get i;
+        for tag in tags {
           new_tags.push (struct {
             id = tag.id,
             typ = self.mod_reg.alloc (CppPrinter::normalize_mu_refs (self, tag.typ.as_raw ()))
           });
-          i <- i + 1;
         }
         IrType::new_variant new_tags
       },
@@ -334,10 +318,7 @@ impl ['m: Region, 'o: Region] CppPrinter 'm 'o {
   fn find_decl_for_hash_in_list(self: &Self, list: &Vec 'm (IrDecl 'm), target_hash: String 'm) -> Optional (IrDecl 'm) {
     let fallback: Optional (IrDecl 'm) = Optional::none ();
     let has_fallback = false;
-    let n = list.size ();
-    let i = 0;
-    for i < n {
-      let d = list.get_ptr i;
+    for &d in list {
       match d.data {
         alias_decl ad => {
           if CppPrinter::canonical_hash_type (self, &(ad.typ)) == target_hash {
@@ -353,7 +334,6 @@ impl ['m: Region, 'o: Region] CppPrinter 'm 'o {
         },
         _ => ()
       }
-      i <- i + 1;
     }
     fallback
   }

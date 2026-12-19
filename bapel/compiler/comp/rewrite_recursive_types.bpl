@@ -92,12 +92,8 @@ fn rewrite_type_self_rec(
     },
     forall_t fa => {
       let new_bounds = Vec::mk mod_reg;
-      let bn = fa.param.bounds.size ();
-      let bi = 0;
-      for bi < bn {
-        let b = fa.param.bounds.get bi;
+      for b in fa.param.bounds {
         new_bounds.push (rewrite_type_self_rec (mod_reg, &b, alias_id, params, self_var, pos)?);
-        bi <- bi + 1;
       }
       let rbody = rewrite_type_self_rec (mod_reg, fa.body.as_raw (), alias_id, params, self_var, pos)?;
       let np = struct {
@@ -123,13 +119,9 @@ fn rewrite_type_self_rec(
     },
     struct_t fields => {
       let new_fields = Vec::mk mod_reg;
-      let n = fields.size ();
-      let i = 0;
-      for i < n {
-        let f = fields.get i;
+      for f in fields {
         let rf = rewrite_type_self_rec (mod_reg, f.typ.as_raw (), alias_id, params, self_var, pos)?;
         new_fields.push (struct { id = f.id, typ = mod_reg.alloc rf });
-        i <- i + 1;
       }
       let res = IrType::new_struct new_fields;
       res.pos <- typ.pos;
@@ -137,12 +129,8 @@ fn rewrite_type_self_rec(
     },
     tuple_t elems => {
       let new_elems = Vec::mk mod_reg;
-      let n = elems.size ();
-      let i = 0;
-      for i < n {
-        let e = elems.get i;
+      for e in elems {
         new_elems.push (rewrite_type_self_rec (mod_reg, &e, alias_id, params, self_var, pos)?);
-        i <- i + 1;
       }
       let res = IrType::new_tuple new_elems;
       res.pos <- typ.pos;
@@ -150,13 +138,9 @@ fn rewrite_type_self_rec(
     },
     variant_t tags => {
       let new_tags = Vec::mk mod_reg;
-      let n = tags.size ();
-      let i = 0;
-      for i < n {
-        let tag = tags.get i;
+      for tag in tags {
         let rt = rewrite_type_self_rec (mod_reg, tag.typ.as_raw (), alias_id, params, self_var, pos)?;
         new_tags.push (struct { id = tag.id, typ = mod_reg.alloc rt });
-        i <- i + 1;
       }
       let res = IrType::new_variant new_tags;
       res.pos <- typ.pos;
@@ -194,11 +178,8 @@ fn rewrite_single_decl(d: &IrDecl 'm) -> Result (IrDecl 'm) (String 'm) {
       let used = Set::mk mod_reg;
       cur.collect_free_vars (&bound, &used);
       let pn = params.size ();
-      let pi = 0;
-      for pi < pn {
-        let p = params.get pi;
+      for p in params {
         used.insert p.name;
-        pi <- pi + 1;
       }
 
       let self_var: String 'm = "self";
@@ -231,12 +212,8 @@ fn rewrite_single_decl(d: &IrDecl 'm) -> Result (IrDecl 'm) (String 'm) {
 
 fn rewrite_self_recursive_decls_res(decls: &Vec 'm (IrDecl 'm)) -> Result (Vec 'm (IrDecl 'm)) (String 'm) {
   let out = Vec::mk mod_reg;
-  let n = decls.size ();
-  let i = 0;
-  for i < n {
-    let d = decls.get i;
+  for d in decls {
     out.push (rewrite_single_decl (mod_reg, &d)?);
-    i <- i + 1;
   }
   Result::ok out
 }

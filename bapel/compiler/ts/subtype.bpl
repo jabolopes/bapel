@@ -59,15 +59,11 @@ pub fn satisfies_bound(ctx: &Context 'm 'r, self_type: &IrType 'm, bound: &IrTyp
 }
 
 pub fn satisfies_bounds(ctx: &Context 'm 'r, self_type: &IrType 'm, bounds: &Vec 'm (IrType 'm)) -> Optional (String 'r) {
-  let n = bounds.size ();
-  let i = 0;
-  for i < n {
-    let b = bounds.get i;
+  for b in bounds {
     match satisfies_bound (ctx, self_type, &b) {
       some e => return Optional::some e,
       none _ => ()
     }
-    i <- i + 1;
   }
   Optional::none ()
 }
@@ -343,8 +339,7 @@ fn subtype_check_impl(
           err.append_i64 rn;
           return Result::err (err.freeze ());
         }
-        let i = 0;
-        for i < ln {
+        for i in Range::mk (0, ln) {
           let a = lf.get i;
           let b = rf.get i;
           if a.id != b.id {
@@ -356,7 +351,6 @@ fn subtype_check_impl(
             return Result::err (msg.freeze ());
           }
           subtype_check_impl (ctx, a.typ.as_raw (), b.typ.as_raw (), assumed)?;
-          i <- i + 1;
         }
         return Result::ok ();
       },
@@ -374,12 +368,10 @@ fn subtype_check_impl(
           err.append_i64 rn;
           return Result::err (err.freeze ());
         }
-        let i = 0;
-        for i < ln {
+        for i in Range::mk (0, ln) {
           let a = le.get i;
           let b = re.get i;
           subtype_check_impl (ctx, &a, &b, assumed)?;
-          i <- i + 1;
         }
         return Result::ok ();
       },
@@ -397,8 +389,7 @@ fn subtype_check_impl(
           err.append_i64 rn;
           return Result::err (err.freeze ());
         }
-        let i = 0;
-        for i < ln {
+        for i in Range::mk (0, ln) {
           let a = lt.get i;
           let b = rt.get i;
           if a.id != b.id {
@@ -410,7 +401,6 @@ fn subtype_check_impl(
             return Result::err (msg.freeze ());
           }
           subtype_check_impl (ctx, a.typ.as_raw (), b.typ.as_raw (), assumed)?;
-          i <- i + 1;
         }
         return Result::ok ();
       },

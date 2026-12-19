@@ -33,12 +33,10 @@ fn print_types_bind ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, types: &Vec '
   let old_pos = p.position;
   p.position <- variant { Position bind_position = () };
   let n = types.size ();
-  let i = 0;
-  for i < n {
+  for i in Range::mk (0, n) {
     if i > 0 { p.write ", "; }
     let t = types.get i;
     p.print_type &t;
-    i <- i + 1;
   }
   p.position <- old_pos;
 }
@@ -73,12 +71,10 @@ fn print_arg_terms_for_callee ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, id:
         return ();
       }
       let n = elems.size ();
-      let i = 0;
-      for i < n {
+      for i in Range::mk (0, n) {
         if i > 0 { p.write ", "; }
         let e = elems.get i;
         p.print_term &e;
-        i <- i + 1;
       }
       ()
     },
@@ -103,13 +99,11 @@ fn is_type_abs_term ['m: Region](t: &IrTerm 'm) -> bool {
 
 fn filter_non_region_type_args ['m: Region](mod_reg: RegionHandle 'm, fun_term: &IrTerm 'm, types: &Vec 'm (IrType 'm)) -> Vec 'm (IrType 'm) {
   let out = Vec::mk mod_reg;
-  let n = types.size ();
   let cur = match fun_term.typ {
     some ty => ty,
     none _ => return *types
   };
-  let i = 0;
-  for i < n {
+  for t in types {
     let is_reg = match cur.data {
       forall_t fa => {
         let r = fa.param.kind.is_region_kind ();
@@ -119,10 +113,9 @@ fn filter_non_region_type_args ['m: Region](mod_reg: RegionHandle 'm, fun_term: 
       _ => false
     };
     if !is_reg {
-      out.push (types.get i);
+      out.push t;
       ()
     }
-    i <- i + 1;
   }
   out
 }
@@ -220,10 +213,8 @@ fn print_app_term_term ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, term: &IrT
                 p.print_term &e1;
               } else {
                 let rest = Vec::mk p.mod_reg;
-                let i = 1;
-                for i < en {
+                for i in Range::mk (1, en) {
                   rest.push (elems.get i);
-                  i <- i + 1;
                 }
                 let rest_tuple = IrTerm::new_tuple rest;
                 p.print_term &rest_tuple;
@@ -270,14 +261,11 @@ fn print_app_term_term ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, term: &IrT
               if tn >= arity {
                 let type_args = Vec::mk p.mod_reg;
                 let method_args = Vec::mk p.mod_reg;
-                let ti = 0;
-                for ti < arity {
+                for ti in Range::mk (0, arity) {
                   type_args.push (types.get ti);
-                  ti <- ti + 1;
                 }
-                for ti < tn {
+                for ti in Range::mk (arity, tn) {
                   method_args.push (types.get ti);
-                  ti <- ti + 1;
                 }
                 let mapped_type = inherent_cpp_name (p.mod_reg, d.module_id, trait_name);
                 p.write "::";
@@ -429,9 +417,8 @@ fn print_match_term ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, term: &IrTerm
       let non_returning = !is_returning;
       let arms = c.arms;
       let n = arms.size ();
-      let i = 0;
       let has_default = false;
-      for i < n {
+      for i in Range::mk (0, n) {
         let arm = arms.get i;
         let arm_body: &IrTerm 'm = arm.body.as_raw ();
         if arm.tag == "_" {
@@ -478,7 +465,6 @@ fn print_match_term ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, term: &IrTerm
         }
         p.print_term (arm_body);
         p.write ";\n}\n";
-        i <- i + 1;
       }
       if !has_default && !non_returning {
         if n > 0 {
@@ -609,13 +595,11 @@ fn print_lambda_term(p: &Self, term: &IrTerm 'm) -> () {
   let tn = tvars.size ();
   if tn > 0 {
     p.write "<";
-    let ti = 0;
-    for ti < tn {
+    for ti in Range::mk (0, tn) {
       if ti > 0 { p.write ", "; }
       let tp = tvars.get ti;
       p.write "typename ";
       p.write tp.var;
-      ti <- ti + 1;
     }
     p.write ">";
   }
@@ -637,15 +621,13 @@ fn print_lambda_term(p: &Self, term: &IrTerm 'm) -> () {
 
   p.write "(";
   if !argless {
-    let ai = 0;
-    for ai < an {
+    for ai in Range::mk (0, an) {
       if ai > 0 { p.write ", "; }
       let a = args.get ai;
       p.print_type (&(a.typ));
       p.write " ";
       let cid = p.to_id a.id;
       p.write cid;
-      ai <- ai + 1;
     }
   }
   p.write ")";
@@ -750,8 +732,7 @@ fn print_term(p: &Self, term: &IrTerm 'm) -> () {
     block terms => {
       p.write "{\n";
       let n = terms.size ();
-      let i = 0;
-      for i < n {
+      for i in Range::mk (0, n) {
         let t = terms.get i;
         if i + 1 == n {
           p.print_term &t;
@@ -763,7 +744,6 @@ fn print_term(p: &Self, term: &IrTerm 'm) -> () {
           p.write ";\n";
           p.last_term <- old_last;
         }
-        i <- i + 1;
       }
     },
     const_t lit => {
@@ -902,12 +882,10 @@ fn print_term(p: &Self, term: &IrTerm 'm) -> () {
           }
         }
       }
-      let i = 0;
-      for i < n {
+      for i in Range::mk (0, n) {
         if i > 0 { p.write ", "; }
         let e = elems.get i;
         p.print_term &e;
-        i <- i + 1;
       }
       p.write ")";
       restore_last_term (p, was_last);
@@ -916,15 +894,13 @@ fn print_term(p: &Self, term: &IrTerm 'm) -> () {
       let was_last = emit_last_term_prefix p;
       p.write "{";
       let n = values.size ();
-      let i = 0;
-      for i < n {
+      for i in Range::mk (0, n) {
         if i > 0 { p.write ", "; }
         let lv = values.get i;
         p.write ".";
         p.write lv.label;
         p.write " = ";
         p.print_term (lv.value.as_raw ());
-        i <- i + 1;
       }
       p.write "}";
       restore_last_term (p, was_last);

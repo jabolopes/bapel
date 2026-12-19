@@ -14,17 +14,13 @@ fn has_duplicate_rstrings ['m: Region, 'r: Region](ids: &Vec 'r (String 'm)) -> 
     return false;
   }
   if n <= 16 {
-    let i = 0;
-    for i < n {
+    for i in Range::mk (0, n) {
       let si = ids.get i;
-      let j = i + 1;
-      for j < n {
+      for j in Range::mk (i + 1, n) {
         if si == ids.get j {
           return true;
         }
-        j <- j + 1;
       }
-      i <- i + 1;
     }
     return false;
   }
@@ -104,12 +100,8 @@ fn is_wellformed_type_res(ctx: &Context 'm 'r, t: &IrType 'm) -> Result () (Stri
     },
     struct_t fields => {
       let ids = Vec::mk ctx.reg;
-      let n = fields.size ();
-      let i = 0;
-      for i < n {
-        let f = fields.get i;
+      for f in fields {
         ids.push f.id;
-        i <- i + 1;
       }
       if has_duplicate_rstrings (&ids) {
         let err = StringBuilder::mk ctx.reg;
@@ -118,32 +110,21 @@ fn is_wellformed_type_res(ctx: &Context 'm 'r, t: &IrType 'm) -> Result () (Stri
         err.append " contains duplicate fields";
         return Result::err (err.freeze ());
       }
-      let j = 0;
-      for j < n {
-        let f = fields.get j;
+      for f in fields {
         is_wellformed_type_res (ctx, f.typ.as_raw ())?;
-        j <- j + 1;
       }
       Result::ok ()
     },
     tuple_t elems => {
-      let n = elems.size ();
-      let i = 0;
-      for i < n {
-        let elem = elems.get i;
+      for elem in elems {
         is_wellformed_type_res (ctx, &elem)?;
-        i <- i + 1;
       }
       Result::ok ()
     },
     variant_t tags => {
       let ids = Vec::mk ctx.reg;
-      let n = tags.size ();
-      let i = 0;
-      for i < n {
-        let tag = tags.get i;
+      for tag in tags {
         ids.push tag.id;
-        i <- i + 1;
       }
       if has_duplicate_rstrings (&ids) {
         let err = StringBuilder::mk ctx.reg;
@@ -152,11 +133,8 @@ fn is_wellformed_type_res(ctx: &Context 'm 'r, t: &IrType 'm) -> Result () (Stri
         err.append " contains duplicate tags";
         return Result::err (err.freeze ());
       }
-      let j = 0;
-      for j < n {
-        let tag = tags.get j;
+      for tag in tags {
         is_wellformed_type_res (ctx, tag.typ.as_raw ())?;
-        j <- j + 1;
       }
       Result::ok ()
     },
@@ -187,12 +165,8 @@ fn is_wellformed_decl_res(ctx: &Context 'm 'r, d: &IrDecl 'm) -> Result () (Stri
     term_decl td => is_wellformed_type_res (ctx, &(td.typ)),
     trait_decl td => {
       let tp_ids = Vec::mk ctx.reg;
-      let tn = td.type_params.size ();
-      let ti = 0;
-      for ti < tn {
-        let tp = td.type_params.get ti;
+      for tp in td.type_params {
         tp_ids.push tp.var;
-        ti <- ti + 1;
       }
       if has_duplicate_rstrings (&tp_ids) {
         let err = StringBuilder::mk ctx.reg;
@@ -202,12 +176,8 @@ fn is_wellformed_decl_res(ctx: &Context 'm 'r, d: &IrDecl 'm) -> Result () (Stri
         return Result::err (err.freeze ());
       }
       let m_ids = Vec::mk ctx.reg;
-      let mn = td.methods.size ();
-      let mi = 0;
-      for mi < mn {
-        let m = td.methods.get mi;
+      for m in td.methods {
         m_ids.push m.id;
-        mi <- mi + 1;
       }
       if has_duplicate_rstrings (&m_ids) {
         let err = StringBuilder::mk ctx.reg;
@@ -218,24 +188,14 @@ fn is_wellformed_decl_res(ctx: &Context 'm 'r, d: &IrDecl 'm) -> Result () (Stri
       }
       let trait_ctx = ctx.enter_scope ();
       trait_ctx <- trait_ctx.add_tvar "Self";
-      let ti2 = 0;
-      for ti2 < tn {
-        let tp = td.type_params.get ti2;
+      for tp in td.type_params {
         trait_ctx <- trait_ctx.add_bind_unchecked (Binding::new_type_param (tp.var, tp.kind, tp.bounds));
-        ti2 <- ti2 + 1;
       }
-      let mi2 = 0;
-      for mi2 < mn {
-        let m = td.methods.get mi2;
-        let an = m.args.size ();
-        let ai = 0;
-        for ai < an {
-          let a = m.args.get ai;
+      for m in td.methods {
+        for a in m.args {
           is_wellformed_type_res (&trait_ctx, &(a.typ))?;
-          ai <- ai + 1;
         }
         is_wellformed_type_res (&trait_ctx, &(m.ret_type))?;
-        mi2 <- mi2 + 1;
       }
       Result::ok ()
     },

@@ -37,30 +37,18 @@ fn collect_region_vars ['m: Region](mod_reg: RegionHandle 'm, typ: &IrType 'm, o
     lambda_t l => collect_region_vars ['m] (mod_reg,l.body.as_raw (), out),
     mu_t m => collect_region_vars ['m] (mod_reg,m.body.as_raw (), out),
     struct_t fields => {
-      let n = fields.size ();
-      let i = 0;
-      for i < n {
-        let f = fields.get i;
+      for f in fields {
         collect_region_vars ['m] (mod_reg,f.typ.as_raw (), out);
-        i <- i + 1;
       }
     },
     tuple_t elems => {
-      let n = elems.size ();
-      let i = 0;
-      for i < n {
-        let e = elems.get i;
+      for e in elems {
         collect_region_vars ['m] (mod_reg,&e, out);
-        i <- i + 1;
       }
     },
     variant_t tags => {
-      let n = tags.size ();
-      let i = 0;
-      for i < n {
-        let tag = tags.get i;
+      for tag in tags {
         collect_region_vars ['m] (mod_reg,tag.typ.as_raw (), out);
-        i <- i + 1;
       }
     },
     _ => ()
@@ -134,14 +122,12 @@ fn write_type_for_hash ['m: Region](sb: &StringBuilder 'm, typ: &IrType 'm) -> (
     struct_t fields => {
       sb.append "struct{";
       let n = fields.size ();
-      let i = 0;
-      for i < n {
+      for i in Range::mk (0, n) {
         if i > 0 { sb.append ", "; () }
         let f = fields.get i;
         sb.append f.id;
         sb.append ": ";
         write_type_for_hash (sb, f.typ.as_raw ());
-        i <- i + 1;
       }
       sb.append "}";
       ()
@@ -149,12 +135,10 @@ fn write_type_for_hash ['m: Region](sb: &StringBuilder 'm, typ: &IrType 'm) -> (
     tuple_t elems => {
       sb.append "(";
       let n = elems.size ();
-      let i = 0;
-      for i < n {
+      for i in Range::mk (0, n) {
         if i > 0 { sb.append ", "; () }
         let e = elems.get i;
         write_type_for_hash (sb, &e);
-        i <- i + 1;
       }
       sb.append ")";
       ()
@@ -162,14 +146,12 @@ fn write_type_for_hash ['m: Region](sb: &StringBuilder 'm, typ: &IrType 'm) -> (
     variant_t tags => {
       sb.append "variant{";
       let n = tags.size ();
-      let i = 0;
-      for i < n {
+      for i in Range::mk (0, n) {
         if i > 0 { sb.append ", "; () }
         let t = tags.get i;
         sb.append t.id;
         sb.append " ";
         write_type_for_hash (sb, t.typ.as_raw ());
-        i <- i + 1;
       }
       sb.append "}";
       ()
@@ -251,11 +233,8 @@ fn gen_name_type(
   }
 
   let ref_t = IrType::new_name name;
-  let j = 0;
-  for j < n {
-    let fv = free_vars.get j;
+  for fv in free_vars {
     ref_t <- IrType::new_app (mod_reg, ref_t, IrType::new_var fv);
-    j <- j + 1;
   }
   ref_t
 }
@@ -282,12 +261,8 @@ fn map_type_for_anonym(
     ),
     forall_t fa => {
       let new_bounds = Vec::mk mod_reg;
-      let bn = fa.param.bounds.size ();
-      let bi = 0;
-      for bi < bn {
-        let b = fa.param.bounds.get bi;
+      for b in fa.param.bounds {
         new_bounds.push (record_anonymous_types (mod_reg, &b, export_flag, anonymous_types, mu_subst, reg_vars));
-        bi <- bi + 1;
       }
       let new_param = struct {
         var = fa.param.var,
@@ -308,40 +283,28 @@ fn map_type_for_anonym(
     ),
     struct_t fields => {
       let new_fields = Vec::mk mod_reg;
-      let n = fields.size ();
-      let i = 0;
-      for i < n {
-        let f = fields.get i;
+      for f in fields {
         new_fields.push (struct {
           id = f.id,
           typ = mod_reg.alloc (record_anonymous_types (mod_reg, f.typ.as_raw (), export_flag, anonymous_types, mu_subst, reg_vars))
         });
-        i <- i + 1;
       }
       IrType::new_struct new_fields
     },
     tuple_t elems => {
       let new_elems = Vec::mk mod_reg;
-      let n = elems.size ();
-      let i = 0;
-      for i < n {
-        let e = elems.get i;
+      for e in elems {
         new_elems.push (record_anonymous_types (mod_reg, &e, export_flag, anonymous_types, mu_subst, reg_vars));
-        i <- i + 1;
       }
       IrType::new_tuple new_elems
     },
     variant_t tags => {
       let new_tags = Vec::mk mod_reg;
-      let n = tags.size ();
-      let i = 0;
-      for i < n {
-        let tag = tags.get i;
+      for tag in tags {
         new_tags.push (struct {
           id = tag.id,
           typ = mod_reg.alloc (record_anonymous_types (mod_reg, tag.typ.as_raw (), export_flag, anonymous_types, mu_subst, reg_vars))
         });
-        i <- i + 1;
       }
       IrType::new_variant new_tags
     },
@@ -360,17 +323,13 @@ fn record_anonymous_types(typ: &IrType 'm,
   match mapped.data {
     struct_t _ => {
       let keys = mu_subst.keys ();
-      let kn = keys.size ();
-      let ki = 0;
-      for ki < kn {
-        let k = keys.get ki;
+      for k in keys {
         match mu_subst.get (&k) {
           some target => {
             mapped <- mapped.substitute_var (mod_reg, k, &target);
           },
           none _ => ()
         }
-        ki <- ki + 1;
       }
       gen_name_type (mod_reg, mapped, export_flag, anonymous_types, reg_vars)
     },
@@ -403,22 +362,17 @@ fn record_anonymous_types_in_alias(
 
       let self_type = IrType::new_name ad.id;
       let ln = lambda_vars.size ();
-      let li = 0;
-      for li < ln {
-        let lv = lambda_vars.get li;
+      for lv in lambda_vars {
         self_type <- IrType::new_app (mod_reg, self_type, IrType::new_var lv);
-        li <- li + 1;
       }
 
       let reg_vars = Set::mk mod_reg;
-      let rli = 0;
-      for rli < ln {
+      for rli in Range::mk (0, ln) {
         let lk = lambda_kinds.get rli;
         if lk.is_region_kind () {
           reg_vars.insert (lambda_vars.get rli);
           ()
         }
-        rli <- rli + 1;
       }
       let mu_subst = Map::mk mod_reg;
       let has_mu = false;
@@ -438,16 +392,12 @@ fn record_anonymous_types_in_alias(
       match cur.data {
         struct_t fields => {
           let new_fields = Vec::mk mod_reg;
-          let fn_len = fields.size ();
-          let fi = 0;
-          for fi < fn_len {
-            let f = fields.get fi;
+          for f in fields {
             let mapped_ft = record_anonymous_types (mod_reg, f.typ.as_raw (), d.export_flag, anonymous_types, &mu_subst, &reg_vars);
             new_fields.push (struct {
               id = f.id,
               typ = mod_reg.alloc mapped_ft
             });
-            fi <- fi + 1;
           }
           cur <- IrType::new_struct new_fields;
         },
@@ -490,15 +440,11 @@ fn rewrite_args_for_anonym(
   empty_reg_vars: &Set 'm (String 'm)
 ) -> Vec 'm (FunctionArg 'm) {
   let new_args = Vec::mk mod_reg;
-  let an = args.size ();
-  let ai = 0;
-  for ai < an {
-    let a = args.get ai;
+  for a in args {
     new_args.push (struct {
       id = a.id,
       typ = record_anonymous_types (mod_reg, &(a.typ), export_flag, anonymous_types, empty_mu, empty_reg_vars)
     });
-    ai <- ai + 1;
   }
   new_args
 }
@@ -525,10 +471,7 @@ fn rewrite_decl_for_anonym(
     trait_decl td => {
       let new_methods = Vec::mk ['m, IrSignature 'm] mod_reg;
       let td_methods = td.methods;
-      let mn = td_methods.size ();
-      let mi = 0;
-      for mi < mn {
-        let m = td_methods.get mi;
+      for m in td_methods {
         let m_args = m.args;
         let new_args = rewrite_args_for_anonym (mod_reg, &m_args, d.export_flag, anonymous_types, empty_mu, empty_reg_vars);
         let new_ret = record_anonymous_types (mod_reg, &(m.ret_type), d.export_flag, anonymous_types, empty_mu, empty_reg_vars);
@@ -538,7 +481,6 @@ fn rewrite_decl_for_anonym(
           args = new_args,
           ret_type = new_ret
         });
-        mi <- mi + 1;
       }
       let out = IrDecl::new_trait (td.id, td.type_params, new_methods, d.export_flag, d.pos);
       out.module_id <- d.module_id;
@@ -561,17 +503,10 @@ pub fn record_anonymous_types_from_module(mod_in: &IrTypedModule 'm) -> IrTypedM
     order = Vec::mk mod_reg
   };
   let new_import_decls = Vec::mk ['m, IrDecl 'm] mod_reg;
-  let idn = mod_in.import_decls.size ();
-  let idi = 0;
-  for idi < idn {
-    let d = mod_in.import_decls.get idi;
+  for d in mod_in.import_decls {
     new_import_decls.push (rewrite_decl_for_anonym (mod_reg, &d, &import_anons, &empty_mu, &empty_reg_vars));
-    idi <- idi + 1;
   }
-  let ian = import_anons.order.size ();
-  let iai = 0;
-  for iai < ian {
-    let h = import_anons.order.get iai;
+  for h in import_anons.order {
     match import_anons.types.get (&h) {
       some a => {
         new_import_decls.push a.alias_decl;
@@ -579,7 +514,6 @@ pub fn record_anonymous_types_from_module(mod_in: &IrTypedModule 'm) -> IrTypedM
       },
       none _ => ()
     }
-    iai <- iai + 1;
   }
 
   let anonymous_types: AnonymState 'm = struct {
@@ -592,24 +526,18 @@ pub fn record_anonymous_types_from_module(mod_in: &IrTypedModule 'm) -> IrTypedM
   let decl_anon_ends = Vec::mk ['m, i64] mod_reg;
   let mod_decls = mod_in.decls;
   let dn = mod_decls.size ();
-  let di = 0;
-  for di < dn {
-    let d = mod_decls.get di;
+  for d in mod_decls {
     let start_idx = anonymous_types.order.size ();
     rewritten_decls.push (rewrite_decl_for_anonym (mod_reg, &d, &anonymous_types, &empty_mu, &empty_reg_vars));
     let end_idx = anonymous_types.order.size ();
     decl_anon_starts.push start_idx;
     decl_anon_ends.push end_idx;
-    di <- di + 1;
   }
   let after_decls_anon_count = anonymous_types.order.size ();
 
   let new_functions = Vec::mk ['m, IrFunction 'm] mod_reg;
   let mod_functions = mod_in.functions;
-  let fn_len = mod_functions.size ();
-  let fi = 0;
-  for fi < fn_len {
-    let f = mod_functions.get fi;
+  for f in mod_functions {
     let f_args = f.args;
     let new_args = rewrite_args_for_anonym (mod_reg, &f_args, f.export_flag, &anonymous_types, &empty_mu, &empty_reg_vars);
     let new_ret = record_anonymous_types (mod_reg, &(f.ret_type), f.export_flag, &anonymous_types, &empty_mu, &empty_reg_vars);
@@ -622,21 +550,14 @@ pub fn record_anonymous_types_from_module(mod_in: &IrTypedModule 'm) -> IrTypedM
       export_flag = f.export_flag,
       pos = f.pos
     });
-    fi <- fi + 1;
   }
 
   let new_trait_impls = Vec::mk ['m, IrTraitImpl 'm] mod_reg;
   let mod_trait_impls = mod_in.trait_impls;
-  let tin = mod_trait_impls.size ();
-  let tii = 0;
-  for tii < tin {
-    let ti = mod_trait_impls.get tii;
+  for ti in mod_trait_impls {
     let new_methods = Vec::mk ['m, IrFunction 'm] mod_reg;
     let ti_methods = ti.methods;
-    let mn = ti_methods.size ();
-    let mi = 0;
-    for mi < mn {
-      let m = ti_methods.get mi;
+    for m in ti_methods {
       let m_args = m.args;
       let new_args = rewrite_args_for_anonym (mod_reg, &m_args, m.export_flag, &anonymous_types, &empty_mu, &empty_reg_vars);
       let new_ret = record_anonymous_types (mod_reg, &(m.ret_type), m.export_flag, &anonymous_types, &empty_mu, &empty_reg_vars);
@@ -649,7 +570,6 @@ pub fn record_anonymous_types_from_module(mod_in: &IrTypedModule 'm) -> IrTypedM
         export_flag = m.export_flag,
         pos = m.pos
       });
-      mi <- mi + 1;
     }
     new_trait_impls.push (struct {
       case_val = ti.case_val,
@@ -660,16 +580,13 @@ pub fn record_anonymous_types_from_module(mod_in: &IrTypedModule 'm) -> IrTypedM
       is_extern = ti.is_extern,
       pos = ti.pos
     });
-    tii <- tii + 1;
   }
 
   let final_decls = Vec::mk ['m, IrDecl 'm] mod_reg;
-  let ri = 0;
-  for ri < dn {
+  for ri in Range::mk (0, dn) {
     let s = decl_anon_starts.get ri;
     let e = decl_anon_ends.get ri;
-    let k = s;
-    for k < e {
+    for k in Range::mk (s, e) {
       let h = anonymous_types.order.get k;
       match anonymous_types.types.get (&h) {
         some a => {
@@ -678,14 +595,11 @@ pub fn record_anonymous_types_from_module(mod_in: &IrTypedModule 'm) -> IrTypedM
         },
         none _ => ()
       }
-      k <- k + 1;
     }
     final_decls.push (rewritten_decls.get ri);
-    ri <- ri + 1;
   }
   let total_anons = anonymous_types.order.size ();
-  let ak = after_decls_anon_count;
-  for ak < total_anons {
+  for ak in Range::mk (after_decls_anon_count, total_anons) {
     let h = anonymous_types.order.get ak;
     match anonymous_types.types.get (&h) {
       some a => {
@@ -694,7 +608,6 @@ pub fn record_anonymous_types_from_module(mod_in: &IrTypedModule 'm) -> IrTypedM
       },
       none _ => ()
     }
-    ak <- ak + 1;
   }
 
   struct {

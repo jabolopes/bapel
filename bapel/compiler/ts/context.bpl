@@ -279,15 +279,13 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
       return true;
     }
     let cur = *b;
-    let steps = 0;
-    for steps < 64 {
+    for steps in Range::mk (0, 64) {
       let parent = match self.lookup_region_parent (&cur) {
         some p => p,
         none _ => return false
       };
       if parent == *a { return true; }
       cur <- parent;
-      steps <- steps + 1;
     }
     false
   }
@@ -481,12 +479,8 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
     for idx >= 0 {
       let ti = v.get idx;
       let vars = Set::mk self.reg;
-      let n = ti.type_params.size ();
-      let i = 0;
-      for i < n {
-        let tp = ti.type_params.get i;
+      for tp in ti.type_params {
         vars.insert tp.var;
-        i <- i + 1;
       }
       let subs = Map::mk self.reg;
       if ts_match_type ['m, 'r] (self.mod_reg, &(ti.trait_type), trait_type, &vars, &subs) &&
@@ -509,19 +503,11 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
 
   fn enter_function(self: &Self, type_params: &Vec 'm (TypeParam 'm (IrType 'm)), args: &Vec 'm (FunctionArg 'm)) -> Context 'm 'r {
     let c = self.enter_scope ();
-    let tn = type_params.size ();
-    let ti = 0;
-    for ti < tn {
-      let tp = type_params.get ti;
+    for tp in type_params {
       c <- c.add_bind_unchecked (Binding::new_type_param (tp.var, tp.kind, tp.bounds));
-      ti <- ti + 1;
     }
-    let an = args.size ();
-    let ai = 0;
-    for ai < an {
-      let a = args.get ai;
+    for a in args {
       c <- c.add_bind_unchecked (Binding::new_term_def (a.id, a.typ));
-      ai <- ai + 1;
     }
     c
   }
@@ -557,12 +543,8 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
         let fresh_name = sb.freeze ();
         let fresh_var = IrType::new_var fresh_name;
         let new_bounds = Vec::mk self.mod_reg;
-        let bn = fa.param.bounds.size ();
-        let bi = 0;
-        for bi < bn {
-          let b: IrType 'm = fa.param.bounds.get bi;
+        for b in fa.param.bounds {
           new_bounds.push (b.substitute_var (self.mod_reg, fa.param.var, &fresh_var));
-          bi <- bi + 1;
         }
         let tp = struct {
           var = fresh_name,
@@ -586,12 +568,8 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
         let fresh_name = fres.0;
         let fresh_var = IrType::new_var fresh_name;
         let new_bounds = Vec::mk self.mod_reg;
-        let bn = fa.param.bounds.size ();
-        let bi = 0;
-        for bi < bn {
-          let b: IrType 'm = fa.param.bounds.get bi;
+        for b in fa.param.bounds {
           new_bounds.push (b.substitute_var (self.mod_reg, fa.param.var, &fresh_var));
-          bi <- bi + 1;
         }
         let tp = struct {
           var = fresh_name,
@@ -720,11 +698,8 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
                     let targs = Vec::mk ['m, IrType 'm] self.mod_reg;
                     targs.push value_type;
                     let bargs = b.app_args self.mod_reg;
-                    let bai = 0;
-                    let ban = bargs.size ();
-                    for bai < ban {
-                      targs.push (bargs.get bai);
-                      bai <- bai + 1;
+                    for ba in bargs {
+                      targs.push ba;
                     }
                     found_args <- targs;
                   },
@@ -748,12 +723,8 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
     for idx >= 0 {
       let ti = v.get idx;
       let vars = Set::mk self.reg;
-      let n = ti.type_params.size ();
-      let i = 0;
-      for i < n {
-        let tp = ti.type_params.get i;
+      for tp in ti.type_params {
         vars.insert tp.var;
-        i <- i + 1;
       }
       let subs = Map::mk self.reg;
       if ts_match_type ['m, 'r] (self.mod_reg, &(ti.type_name), &value_type, &vars, &subs) {
@@ -769,24 +740,16 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
               let targs = Vec::mk ['m, IrType 'm] self.mod_reg;
               targs.push value_type;
               let raw_args = ti.trait_type.app_args self.mod_reg;
-              let ran = raw_args.size ();
-              let rai = 0;
-              for rai < ran {
-                let ra = raw_args.get rai;
+              for ra in raw_args {
                 let sub_ra = ra;
                 let skeys = subs.keys ();
-                let skn = skeys.size ();
-                let ski = 0;
-                for ski < skn {
-                  let sk = skeys.get ski;
+                for sk in skeys {
                   match subs.get (&sk) {
                     some sv => { sub_ra <- IrType::substitute_var (&sub_ra, self.mod_reg, sk, &sv); },
                     none _ => ()
                   }
-                  ski <- ski + 1;
                 }
                 targs.push sub_ra;
-                rai <- rai + 1;
               }
               return (true, tm_name, t, targs);
             },
@@ -827,17 +790,11 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
       },
       trait_decl td => {
         let c = self.add_bind_unchecked (Binding::new_trait (td.id, td.type_params, td.methods));
-        let mn = td.methods.size ();
-        let mi = 0;
-        for mi < mn {
-          let m = td.methods.get mi;
+        for m in td.methods {
           let args = Vec::mk self.mod_reg;
           let an = m.args.size ();
-          let ai = 0;
-          for ai < an {
-            let a = m.args.get ai;
+          for a in m.args {
             args.push a.typ;
-            ai <- ai + 1;
           }
           let arg_t = if an == 1 { args.get 0 } else { IrType::new_tuple args };
           let mt = IrType::new_fun (self.mod_reg, arg_t, m.ret_type);
@@ -858,7 +815,6 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
           sb.append "::";
           sb.append m.id;
           c <- c.add_bind_unchecked (Binding::new_term_decl (sb.freeze (), mt));
-          mi <- mi + 1;
         }
         (Optional::none (), c)
       },
@@ -876,10 +832,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
             return (Optional::some (err.freeze ()), *self);
           }
           let c = *self;
-          let mn = im.methods.size ();
-          let mi = 0;
-          for mi < mn {
-            let m = im.methods.get mi;
+          for m in im.methods {
             let sb = StringBuilder::mk self.mod_reg;
             sb.append bn;
             sb.append "::";
@@ -887,11 +840,8 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
             let mname = sb.freeze ();
             let args = Vec::mk self.mod_reg;
             let an = m.args.size ();
-            let ai = 0;
-            for ai < an {
-              let a = m.args.get ai;
+            for a in m.args {
               args.push a.typ;
-              ai <- ai + 1;
             }
             let arg_t = if an == 1 { args.get 0 } else { IrType::new_tuple args };
           let mt = IrType::new_fun (self.mod_reg, arg_t, m.ret_type);
@@ -908,7 +858,6 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
               i_tpi <- i_tpi - 1;
             }
             c <- c.add_bind_unchecked (Binding::new_term_decl (mname, mt));
-            mi <- mi + 1;
           }
           return (Optional::none (), c);
         }

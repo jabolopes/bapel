@@ -27,12 +27,8 @@ pub fn ast_desugar_expr ['m: Region](reg: RegionHandle 'm, expr: &AstExpr 'm) ->
     },
     ast_block exprs => {
       let terms = Vec::mk ['m, IrTerm 'm] reg;
-      let n = exprs.size ();
-      let i = 0;
-      for i < n {
-        let e: AstExpr 'm = exprs.get i;
+      for e in exprs {
         terms.push (ast_desugar_expr (reg, &e));
-        i <- i + 1;
       }
       IrTerm::new_block (terms, none_t, pos)
     },
@@ -136,10 +132,7 @@ pub fn ast_desugar_expr ['m: Region](reg: RegionHandle 'm, expr: &AstExpr 'm) ->
     ast_match m => {
       let term = if m.expr.is_set () { ast_desugar_expr (reg, m.expr.as_raw ()) } else { IrTerm::new_unit () };
       let arms = Vec::mk ['m, MatchArm 'm (IrTerm 'm)] reg;
-      let n = m.arms.size ();
-      let i = 0;
-      for i < n {
-        let a = m.arms.get i;
+      for a in m.arms {
         let b = if a.body.is_set () { ast_desugar_expr (reg, a.body.as_raw ()) } else { IrTerm::new_unit () };
         let ma: MatchArm 'm (IrTerm 'm) = struct {
           tag = a.tag,
@@ -148,7 +141,6 @@ pub fn ast_desugar_expr ['m: Region](reg: RegionHandle 'm, expr: &AstExpr 'm) ->
           index = a.index
         };
         arms.push ma;
-        i <- i + 1;
       }
       IrTerm::new_match (reg, term, arms, none_t, pos)
     },
@@ -162,14 +154,10 @@ pub fn ast_desugar_expr ['m: Region](reg: RegionHandle 'm, expr: &AstExpr 'm) ->
     },
     ast_struct vals => {
       let out = Vec::mk ['m, LabelValue 'm (IrTerm 'm)] reg;
-      let n = vals.size ();
-      let i = 0;
-      for i < n {
-        let lv = vals.get i;
+      for lv in vals {
         let v = if lv.value.is_set () { ast_desugar_expr (reg, lv.value.as_raw ()) } else { IrTerm::new_unit () };
         let ilv: LabelValue 'm (IrTerm 'm) = struct { label = lv.label, value = reg.alloc v };
         out.push ilv;
-        i <- i + 1;
       }
       IrTerm::new_struct (out, none_t, pos)
     },
@@ -182,11 +170,8 @@ pub fn ast_desugar_expr ['m: Region](reg: RegionHandle 'm, expr: &AstExpr 'm) ->
         t
       } else {
         let out = Vec::mk ['m, IrTerm 'm] reg;
-        let i = 0;
-        for i < n {
-          let e: AstExpr 'm = elems.get i;
+        for e in elems {
           out.push (ast_desugar_expr (reg, &e));
-          i <- i + 1;
         }
         let t = IrTerm::new_tuple out;
         t.pos <- pos;
@@ -217,19 +202,13 @@ pub fn ast_desugar_source_file ['m: Region](reg: RegionHandle 'm, sf: &AstSource
   let trait_impls = Vec::mk ['m, IrTraitImpl 'm] reg;
   let functions = Vec::mk ['m, IrFunction 'm] reg;
 
-  let bn = sf.body.size ();
-  let bi = 0;
-  for bi < bn {
-    let s = sf.body.get bi;
+  for s in sf.body {
     match s {
       ast_decl_source d => { decls.push d; () },
       ast_fn_source f => { functions.push (ast_desugar_function (reg, &f)); () },
       ast_trait_source tr => {
         let ir_methods = Vec::mk ['m, IrSignature 'm] reg;
-        let mn = tr.methods.size ();
-        let mi = 0;
-        for mi < mn {
-          let m = tr.methods.get mi;
+        for m in tr.methods {
           let sig: IrSignature 'm = struct {
             id = m.id,
             type_params = Vec::empty ['m, TypeParam 'm (IrType 'm)] (),
@@ -237,7 +216,6 @@ pub fn ast_desugar_source_file ['m: Region](reg: RegionHandle 'm, sf: &AstSource
             ret_type = m.ret_type
           };
           ir_methods.push sig;
-          mi <- mi + 1;
         }
         let d = IrDecl::new_trait (tr.id, tr.type_params, ir_methods, tr.export_flag, tr.pos);
         decls.push d;
@@ -245,12 +223,8 @@ pub fn ast_desugar_source_file ['m: Region](reg: RegionHandle 'm, sf: &AstSource
       },
       ast_impl_source im => {
         let ir_methods = Vec::mk ['m, IrFunction 'm] reg;
-        let mn = im.methods.size ();
-        let mi = 0;
-        for mi < mn {
-          let m = im.methods.get mi;
+        for m in im.methods {
           ir_methods.push (ast_desugar_function (reg, &m));
-          mi <- mi + 1;
         }
         let ti = match im.case_val {
           trait_impl _ => IrTraitImpl::new_trait_impl (im.type_params, im.trait_type, im.type_name, ir_methods, im.pos),
@@ -261,7 +235,6 @@ pub fn ast_desugar_source_file ['m: Region](reg: RegionHandle 'm, sf: &AstSource
         ()
       }
     }
-    bi <- bi + 1;
   }
 
   let pf: ParsedFile 'm = struct {

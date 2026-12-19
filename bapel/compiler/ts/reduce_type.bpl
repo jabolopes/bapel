@@ -19,12 +19,8 @@ fn apply_substs ['m: Region, 'r: Region](
   substs: &Vec 'r (VarSubst 'm)
 ) -> IrType 'm {
   let out = *typ;
-  let n = substs.size ();
-  let i = 0;
-  for i < n {
-    let s = substs.get i;
+  for s in substs {
     out <- IrType::substitute_var (&out, mod_reg, s.var, &(s.val));
-    i <- i + 1;
   }
   out
 }
@@ -102,42 +98,30 @@ fn predicate_impl(
     struct_t fields => {
       let nf = Vec::mk ctx.mod_reg;
       let cur_ctx = *ctx;
-      let n = fields.size ();
-      let i = 0;
-      for i < n {
-        let f = fields.get i;
+      for f in fields {
         let r = predicate_impl (&cur_ctx, f.typ.as_raw (), tvars);
         cur_ctx <- r.1;
         nf.push (struct { id = f.id, typ = ctx.mod_reg.alloc r.0 });
-        i <- i + 1;
       }
       (IrType::new_struct nf, cur_ctx)
     },
     tuple_t elems => {
       let ne = Vec::mk ctx.mod_reg;
       let cur_ctx = *ctx;
-      let n = elems.size ();
-      let i = 0;
-      for i < n {
-        let e = elems.get i;
+      for e in elems {
         let r = predicate_impl (&cur_ctx, &e, tvars);
         cur_ctx <- r.1;
         ne.push r.0;
-        i <- i + 1;
       }
       (IrType::new_tuple ne, cur_ctx)
     },
     variant_t tags => {
       let nt = Vec::mk ctx.mod_reg;
       let cur_ctx = *ctx;
-      let n = tags.size ();
-      let i = 0;
-      for i < n {
-        let tag = tags.get i;
+      for tag in tags {
         let r = predicate_impl (&cur_ctx, tag.typ.as_raw (), tvars);
         cur_ctx <- r.1;
         nt.push (struct { id = tag.id, typ = ctx.mod_reg.alloc r.0 });
-        i <- i + 1;
       }
       (IrType::new_variant nt, cur_ctx)
     },
@@ -235,14 +219,12 @@ pub fn lookup_variant_tag_type(ctx: &Context 'm 'r, typ: &IrType 'm, tag_name: &
   match head.data {
     variant_t tags => {
       let tn = tags.size ();
-      let ti = 0;
-      for ti < tn {
+      for ti in Range::mk (0, tn) {
         let tag = tags.get ti;
         if tag.id == *tag_name {
           let tt = tag.typ.get ();
           return (ti, apply_substs (ctx.mod_reg, &tt, &substs));
         }
-        ti <- ti + 1;
       }
       (0 - 1, IrType::new_unit ())
     },
