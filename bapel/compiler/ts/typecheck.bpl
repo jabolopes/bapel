@@ -10,10 +10,7 @@ imports {
 
 fn prepend_pos ['m: Region, 'r: Region, 's: Region](reg: RegionHandle 'r, pos: &Pos 'm, err: String 's) -> String 'r {
   let s = StringBuilder::mk reg;
-  let fp = pos.to_error_string reg;
-  s.append fp;
-  s.append ":\n";
-  s.append err;
+  format (&s, "{*pos}:\n{err}");
   s.freeze ()
 }
 
@@ -260,9 +257,7 @@ fn typecheck_injection(
       }
       if !found {
         let err = StringBuilder::mk ctx.reg;
-        err.append "tag ";
-        err.append (*tag_name);
-        err.append " not found in variant";
+        format (&err, "tag {*tag_name} not found in variant");
         return Result::err (err.freeze ());
       }
       typecheck_term_res (ctx, expect_returns, val_ptr)?;
@@ -395,9 +390,7 @@ fn typecheck_let(
   let is_wildcard = var_name == "_";
   if !is_wildcard && ctx.contains_term_def_in_scope (&var_name) {
     let err = StringBuilder::mk ctx.reg;
-    err.append "Context is not wellformed: term \"";
-    err.append var_name;
-    err.append "\" is already defined";
+    format (&err, "Context is not wellformed: term \"{var_name}\" is already defined");
     return Result::err (err.freeze ());
   }
 
@@ -462,32 +455,24 @@ fn typecheck_match(
             some v => v,
             none _ => {
               let msg = StringBuilder::mk ctx.reg;
-              msg.append "invalid tag index for match arm \"";
-              msg.append arm.tag;
-              msg.append "\"";
+              format (&msg, "invalid tag index for match arm \"{arm.tag}\"");
               return Result::err (msg.freeze ());
             }
           };
           if idx < 0 || idx >= tn {
             let msg = StringBuilder::mk ctx.reg;
-            msg.append "invalid tag index for match arm \"";
-            msg.append arm.tag;
-            msg.append "\"";
+            format (&msg, "invalid tag index for match arm \"{arm.tag}\"");
             return Result::err (msg.freeze ());
           }
           let tag = tags.get idx;
           if tag.id != arm.tag {
             let msg = StringBuilder::mk ctx.reg;
-            msg.append "invalid tag index for match arm \"";
-            msg.append arm.tag;
-            msg.append "\"";
+            format (&msg, "invalid tag index for match arm \"{arm.tag}\"");
             return Result::err (msg.freeze ());
           }
           if seen.contains (&idx) {
             let msg = StringBuilder::mk ctx.reg;
-            msg.append "duplicate match arm for tag \"";
-            msg.append arm.tag;
-            msg.append "\"";
+            format (&msg, "duplicate match arm for tag \"{arm.tag}\"");
             return Result::err (msg.freeze ());
           }
           seen.insert idx;
@@ -519,9 +504,7 @@ fn typecheck_match(
           if !(seen.contains (&ti)) {
             let tag = tags.get ti;
             let msg = StringBuilder::mk ctx.reg;
-            msg.append "non-exhaustive match: missing tag \"";
-            msg.append tag.id;
-            msg.append "\" of variant type";
+            format (&msg, "non-exhaustive match: missing tag \"{tag.id}\" of variant type");
             return Result::err (msg.freeze ());
           }
         }
@@ -551,9 +534,7 @@ fn typecheck_region(
 ) -> Result (Context 'm 'r) (String 'r) {
   if !(ctx.is_region_in_scope (&parent)) {
     let msg = StringBuilder::mk ctx.reg;
-    msg.append "unknown parent region \"";
-    msg.append parent;
-    msg.append "\"";
+    format (&msg, "unknown parent region \"{parent}\"");
     return Result::err (msg.freeze ());
   }
   let reg_ctx = ctx.add_bind_unchecked (Binding::new_region (name, parent));
@@ -672,9 +653,7 @@ fn typecheck_term_impl(
         none _ => ()
       }
       let err = StringBuilder::mk ctx.reg;
-      err.append "variable \"";
-      err.append sym.name;
-      err.append "\" is undefined";
+      format (&err, "variable \"{sym.name}\" is undefined");
       Result::err (err.freeze ())
     }
   }

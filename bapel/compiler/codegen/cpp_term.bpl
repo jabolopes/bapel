@@ -260,16 +260,12 @@ fn print_app_term_term ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, term: &IrT
                 method_args.push (types.get ti);
               }
             }
-            p.write "::";
             let tc = trait_cpp_name (p.mod_reg, td_.module_id, trait_name);
-            p.write tc;
-            p.write "<";
+            format (p, "::{tc}<");
             print_types_bind (p, &trait_args);
             p.write ">::";
             if method_args.size () > 0 {
-              p.write "template ";
-              p.write method_name;
-              p.write "<";
+              format (p, "template {method_name}<");
               print_types_bind (p, &method_args);
               p.write ">";
             } else {
@@ -430,12 +426,10 @@ fn print_match_term ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, term: &IrTerm
       let by_ref = is_pure_lvalue_path ['m] (c.term.as_raw ());
       let variant_id = p.gen_id ();
       if by_ref {
-        p.write "{\nconst auto &";
+        format (p, "{{\nconst auto &{variant_id} = ");
       } else {
-        p.write "{\nauto ";
+        format (p, "{{\nauto {variant_id} = ");
       }
-      p.write variant_id;
-      p.write " = ";
       let old_last = p.last_term;
       p.last_term <- false;
       p.print_term (c.term.as_raw ());
@@ -464,26 +458,16 @@ fn print_match_term ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, term: &IrTerm
             none _ => 0
           };
           if i == 0 {
-            p.write "if (";
+            format (p, "if ({variant_id}.index() == {idx}) {{\n");
           } else {
-            p.write "else if (";
+            format (p, "else if ({variant_id}.index() == {idx}) {{\n");
           }
-          p.write variant_id;
-          p.write ".index() == ";
-          p.out.append_i64 idx;
-          p.write ") {\n";
           if arm.arg != "_" {
             if by_ref {
-              p.write "[[maybe_unused]] auto ";
+              format (p, "[[maybe_unused]] auto {arm.arg} = std::get<{idx}>({variant_id});\n");
             } else {
-              p.write "[[maybe_unused]] auto &";
+              format (p, "[[maybe_unused]] auto &{arm.arg} = std::get<{idx}>({variant_id});\n");
             }
-            p.write arm.arg;
-            p.write " = std::get<";
-            p.out.append_i64 idx;
-            p.write ">(";
-            p.write variant_id;
-            p.write ");\n";
           }
         }
         let arm_is_var = match arm_body.data {
@@ -580,9 +564,7 @@ fn print_projection_term(p: &Self, term: &IrTerm 'm) -> () {
           match parse_i64 c.label {
             some idx => {
               if idx >= 0 && idx < elems.size () {
-                p.write "std::get<";
-                p.out.append_i64 idx;
-                p.write ">(";
+                format (p, "std::get<{idx}>(");
                 p.print_term (c.term.as_raw ());
                 p.write ")";
                 return ();
@@ -594,9 +576,7 @@ fn print_projection_term(p: &Self, term: &IrTerm 'm) -> () {
         variant_t tags => {
           let idx = find_tag_index (&tags, &(c.label));
           if idx >= 0 {
-            p.write "std::get<";
-            p.out.append_i64 idx;
-            p.write ">(";
+            format (p, "std::get<{idx}>(");
             p.print_term (c.term.as_raw ());
             p.write ")";
             return ();
@@ -605,9 +585,7 @@ fn print_projection_term(p: &Self, term: &IrTerm 'm) -> () {
         _ => ()
       }
 
-      p.write "std::get<";
-      p.write c.label;
-      p.write ">(";
+      format (p, "std::get<{c.label}>(");
       p.print_term (c.term.as_raw ());
       p.write ")";
     },
@@ -784,20 +762,13 @@ fn print_term(p: &Self, term: &IrTerm 'm) -> () {
           ()
         },
         float_lit fl => {
-          p.out.append_i64 fl.integer;
-          p.write ".";
-          p.out.append_i64 fl.decimal;
-          ()
+          format (p, "{fl.integer}.{fl.decimal}");
         },
         rune_lit r => {
-          p.write "'";
-          p.write r;
-          p.write "'";
+          format (p, "'{r}'");
         },
         str_lit s => {
-          p.write "\"";
-          p.write s;
-          p.write "\"";
+          format (p, "\"{s}\"");
         }
       }
       restore_last_term (p, was_last);
@@ -808,9 +779,7 @@ fn print_term(p: &Self, term: &IrTerm 'm) -> () {
       p.write "(";
       match inj.tag_index {
         some idx => {
-          p.write "std::in_place_index<";
-          p.out.append_i64 idx;
-          p.write ">, ";
+          format (p, "std::in_place_index<{idx}>, ");
         },
         none _ => ()
       }
@@ -874,21 +843,13 @@ fn print_term(p: &Self, term: &IrTerm 'm) -> () {
       p.last_term <- old_last;
     },
     region_t r => {
-      p.write "{\nbapel::ArenaRegion __arena_";
-      p.write r.name;
-      p.write "(\"";
-      p.write r.name;
-      p.write "\", ";
+      format (p, "{{\nbapel::ArenaRegion __arena_{r.name}(\"{r.name}\", ");
       if r.parent == "Global" {
         p.write "&bapel::global_region()";
       } else {
         p.write r.parent;
       }
-      p.write ");\nbapel::Region* ";
-      p.write r.name;
-      p.write " = &__arena_";
-      p.write r.name;
-      p.write ".region;\n";
+      format (p, ");\nbapel::Region* {r.name} = &__arena_{r.name}.region;\n");
       p.print_term (r.body.as_raw ());
       p.write "\n}";
     },
@@ -927,9 +888,7 @@ fn print_term(p: &Self, term: &IrTerm 'm) -> () {
       for i in Range::mk (0, n) {
         if i > 0 { p.write ", "; }
         let lv = values.get i;
-        p.write ".";
-        p.write lv.label;
-        p.write " = ";
+        format (p, ".{lv.label} = ");
         p.print_term (lv.value.as_raw ());
       }
       p.write "}";

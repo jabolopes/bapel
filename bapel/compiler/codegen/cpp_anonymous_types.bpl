@@ -96,25 +96,19 @@ fn write_type_for_hash ['m: Region](sb: &StringBuilder 'm, typ: &IrType 'm) -> (
       ()
     },
     forall_t f => {
-      sb.append "(forall ['";
-      sb.append f.param.var;
-      sb.append "] ";
+      format (sb, "(forall ['{f.param.var}] ");
       write_type_for_hash (sb, f.body.as_raw ());
       sb.append ")";
       ()
     },
     lambda_t l => {
-      sb.append "(lambda '";
-      sb.append l.var;
-      sb.append ". ";
+      format (sb, "(lambda '{l.var}. ");
       write_type_for_hash (sb, l.body.as_raw ());
       sb.append ")";
       ()
     },
     mu_t m => {
-      sb.append "(mu '";
-      sb.append m.var;
-      sb.append ". ";
+      format (sb, "(mu '{m.var}. ");
       write_type_for_hash (sb, m.body.as_raw ());
       sb.append ")";
       ()

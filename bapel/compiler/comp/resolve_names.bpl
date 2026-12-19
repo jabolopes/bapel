@@ -501,9 +501,7 @@ fn index_local_decl ['m: Region, 'r: Region](
       local_types.insert (String::from_view (reg, td.id), is_int);
       for m in td.methods {
         let sb = StringBuilder::mk reg;
-        sb.append td.id;
-        sb.append "::";
-        sb.append m.id;
+        format (&sb, "{td.id}::{m.id}");
         local_terms.insert (sb.freeze (), is_int);
       }
     },
@@ -514,9 +512,7 @@ fn index_local_decl ['m: Region, 'r: Region](
           if !(base.empty ()) {
             for m in id.methods {
               let sb = StringBuilder::mk reg;
-              sb.append base;
-              sb.append "::";
-              sb.append m.id;
+              format (&sb, "{base}::{m.id}");
               local_terms.insert (sb.freeze (), false);
             }
           }
@@ -551,9 +547,7 @@ fn index_import_decl ['m: Region, 'r: Region](
       imp_types.insert (String::from_view (reg, td.id), mid);
       for m in td.methods {
         let sb = StringBuilder::mk reg;
-        sb.append td.id;
-        sb.append "::";
-        sb.append m.id;
+        format (&sb, "{td.id}::{m.id}");
         imp_terms.insert (sb.freeze (), mid);
       }
     },
@@ -564,9 +558,7 @@ fn index_import_decl ['m: Region, 'r: Region](
           if !(base.empty ()) {
             for m in id.methods {
               let sb = StringBuilder::mk reg;
-              sb.append base;
-              sb.append "::";
-              sb.append m.id;
+              format (&sb, "{base}::{m.id}");
               imp_terms.insert (sb.freeze (), mid);
             }
           }
@@ -599,9 +591,7 @@ fn comp_resolve_names ['m: Region](
             if !(base.empty ()) {
               for m in ti.methods {
                 let sb = StringBuilder::mk tmp;
-                sb.append base;
-                sb.append "::";
-                sb.append m.id;
+                format (&sb, "{base}::{m.id}");
                 local_terms.insert (sb.freeze (), false);
               }
             }

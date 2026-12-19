@@ -15,10 +15,7 @@ type ParamInfo ['m: Region] = struct {
 fn non_regular_err ['m: Region](reg: RegionHandle 'm, pos: &Pos 'm, alias_id: &String 'm) -> String 'm {
   let err = StringBuilder::mk reg;
   let fp = pos.to_error_string reg;
-  err.append fp;
-  err.append ": non-regular recursive type \"";
-  err.append (*alias_id);
-  err.append "\": recursive occurrences must match the declared type parameters";
+  format (&err, "{fp}: non-regular recursive type \"{*alias_id}\": recursive occurrences must match the declared type parameters");
   err.freeze ()
 }
 
@@ -183,11 +180,10 @@ fn rewrite_single_decl(d: &IrDecl 'm) -> Result (IrDecl 'm) (String 'm) {
       }
 
       let self_var: String 'm = "self";
-      let idx = 0;
+      let idx: i64 = 0;
       for used.contains (&self_var) {
         let sb = StringBuilder::mk mod_reg;
-        sb.append "self";
-        sb.append_i64 idx;
+        format (&sb, "self{idx}");
         self_var <- sb.freeze ();
         idx <- idx + 1;
       }

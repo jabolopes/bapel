@@ -301,9 +301,7 @@ fn print_type(p: &Self, typ: &IrType 'm) -> () {
     array_t arr => {
       p.write "std::array<";
       p.print_type (arr.elem.as_raw ());
-      p.write ", ";
-      p.out.append_i64 arr.size;
-      p.write ">";
+      format (p, ", {arr.size}>");
     },
     exist_var_t _ => {
       typ.write_str (&(p.out));
@@ -406,9 +404,7 @@ fn print_type(p: &Self, typ: &IrType 'm) -> () {
         if fi > 0 { p.write " "; }
         let f = fields.get fi;
         p.print_type (f.typ.as_raw ());
-        p.write " ";
-        p.write f.id;
-        p.write ";";
+        format (p, " {f.id};");
       }
       p.write "}";
     },
@@ -461,10 +457,8 @@ fn print_type(p: &Self, typ: &IrType 'm) -> () {
         p.position <- variant { Position bind_position = () };
         p.print_type (tag.typ.as_raw ());
         p.position <- old_pos;
-        p.write "/* ";
         let cid = p.to_id tag.id;
-        p.write cid;
-        p.write " */";
+        format (p, "/* {cid} */");
       }
       p.write ">";
       p.in_variant_base <- saved;
@@ -501,10 +495,7 @@ fn sfinae_constraint(p: &Self, vk_var: String 'm, bound: &IrType 'm) -> String '
   let tname = trait_cpp_name (p.mod_reg, tmod, trait_name);
 
   let out = StringBuilder::mk p.mod_reg;
-  out.append "(sizeof(::";
-  out.append tname;
-  out.append "<";
-  out.append vk_var;
+  format (&out, "(sizeof(::{tname}<{vk_var}");
   for a in args {
     out.append ", ";
     let temp = CppPrinter::mk (p.mod_reg, p.out_reg, p.mode, p.mod);

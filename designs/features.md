@@ -321,3 +321,52 @@ Anonymous functions / lambdas (`fun (x: T) -> ...`) currently lower to C++ `[&]`
 
 ### Planned Direction
 - Add configurable timing budgets (e.g., max `compile_and_codegen` ms and/or per-phase user CPU time, with appropriate headroom or median-of-N sampling to avoid load-induced flakiness) to `tests/perf/` and enforce them in `make perf-test`.
+
+---
+
+## 34. Bug: Public Generic Functions Calling Private Helpers Fail C++ Compilation
+
+**Status:** Open
+
+### Problem
+A `pub` generic function (or `pub trait` impl method) is emitted as a C++ template in `<mod>.h`. If its body calls a private helper function in the same module, the generated C++ calls `modules::<mod>::internal::<helper>(...)`, which is only declared in `<mod>_private.h`. Any other module that `#include "<mod>.h"` fails C++ compilation with `no member named 'internal'`.
+
+### Fix Options
+1. **Remove `_private.h` entirely (simpler):** Since Bapel's typechecker already enforces `pub` vs. private visibility and C++ already isolates private symbols in `namespace modules::<mod>::internal`, emit `internal::` declarations directly in `<mod>.h` and retire `<mod>_private.h` (also simplifying `bin/codegen.bpl`, `bin/main.bpl`, and `cpp_printer.bpl`).
+2. **Keep `_private.h` and forward-declare:** Emit forward declarations in `<mod>.h` (under `namespace ...::internal`) for private functions referenced by public templates, keeping their definitions in `<mod>.cc`.
+
+---
+
+## 35. Bug: C++ Shadowing Between Type Parameter `'w` and Value Parameter `w`
+
+**Status:** Open
+
+### Problem
+Bapel keeps type parameters (`'w`) and value parameters (`w`) in separate namespaces, so `fn format ['w: Writer](self: &Self, w: &'w)` is valid Bapel. However, C++ codegen strips the leading `'` and emits `template <typename w> ... (Ptr<w> w)`, which fails C++ compilation with `error: declaration of 'w' shadows template parameter`.
+
+### Planned Fix
+Mangle or prefix C++ template type parameter names in `cpp_type.bpl` / `cpp_decl.bpl` (e.g., `T_w` or `_t_w`) when emitting templates and type-variable references so type parameters can never collide with C++ value parameters or local variables.
+
+---
+
+## 36. Bug: Method Lookup Fails on Unresolved Integer/Float Literals (`let idx = 0;`)
+
+**Status:** Open
+
+### Problem
+Integer literals are inferred as a fresh existential variable `^N` until unified or defaulted to `i64` at the end of inference. Calling a method on an unannotated literal variable before it is unified (e.g., `let idx = 0; format (&sb, "self{idx}");`) fails with `type ^N has no field or method named "format"` unless annotated `let idx: i64 = 0;`.
+
+### Planned Fix
+Either default numeric-literal existentials to `i64`/`f64` when method lookup encounters an unresolved numeric existential, or defer method resolution until after literal defaulting.
+
+---
+
+## 37. Trait `impl`s for Unit `()` and Tuple Types
+
+**Status:** Open
+
+### Problem
+`impl Formatter for ()` is currently rejected with `invalid type in impl: ()` because `check_trait_impl_in_ctx` (`typecheck_module.bpl`) requires `ti.type_name.base_name () != ""`, which only matches named types (`name_t` / `app_t`).
+
+### Planned Fix
+Allow `tuple_t` (including unit `()`) as trait `impl` targets in `typecheck_module.bpl`, `querier.bpl`, and `cpp_decl.bpl` (mapping `()` to `std::monostate` and `(A, B)` to `std::tuple<A, B>`).

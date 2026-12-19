@@ -51,10 +51,7 @@ pub fn satisfies_bound(ctx: &Context 'm 'r, self_type: &IrType 'm, bound: &IrTyp
   }
 
   let err = StringBuilder::mk ctx.reg;
-  err.append "type ";
-  ir_type_write ['m, 'r] (&err, self_type);
-  err.append " does not implement trait ";
-  ir_type_write ['m, 'r] (&err, bound);
+  format (&err, "type {*self_type} does not implement trait {*bound}");
   Optional::some (err.freeze ())
 }
 
@@ -196,10 +193,7 @@ fn subtype_check_impl(
       let rr = String::from_view (ctx.mod_reg, rp.1);
       if !(ctx.region_outlives (&lr, &rr)) {
         let msg = StringBuilder::mk ctx.reg;
-        msg.append "region ";
-        msg.append lp.1;
-        msg.append " does not outlive region ";
-        msg.append rp.1;
+        format (&msg, "region {lp.1} does not outlive region {rp.1}");
         return Result::err (msg.freeze ());
       }
       return subtype_check_impl (ctx, &(lp.2), &(rp.2), assumed);
@@ -210,10 +204,7 @@ fn subtype_check_impl(
       }
       if lp.1 != rp.1 {
         let msg = StringBuilder::mk ctx.reg;
-        msg.append "mutable region pointer/slice is invariant: expected region ";
-        msg.append rp.1;
-        msg.append ", got ";
-        msg.append lp.1;
+        format (&msg, "mutable region pointer/slice is invariant: expected region {rp.1}, got {lp.1}");
         return Result::err (msg.freeze ());
       }
       subtype_check_impl (ctx, &(lp.2), &(rp.2), assumed)?;
@@ -228,8 +219,7 @@ fn subtype_check_impl(
           ok _ => (),
           err e1s => {
             let err = StringBuilder::mk ctx.reg;
-            err.append "mismatch in function types: ";
-            err.append e1s;
+            format (&err, "mismatch in function types: {e1s}");
             return Result::err (err.freeze ());
           }
         }
@@ -237,8 +227,7 @@ fn subtype_check_impl(
           ok _ => (),
           err e2s => {
             let err = StringBuilder::mk ctx.reg;
-            err.append "mismatch in argument types: ";
-            err.append e2s;
+            format (&err, "mismatch in argument types: {e2s}");
             return Result::err (err.freeze ());
           }
         }
@@ -252,18 +241,13 @@ fn subtype_check_impl(
           ok _ => (),
           err e1s => {
             let err = StringBuilder::mk ctx.reg;
-            err.append "mismatch in array element types: ";
-            err.append e1s;
+            format (&err, "mismatch in array element types: {e1s}");
             return Result::err (err.freeze ());
           }
         }
         if la.size != ra.size {
           let err = StringBuilder::mk ctx.reg;
-          err.append "expected array with ";
-          err.append_i64 la.size;
-          err.append " elements; got ";
-          err.append_i64 ra.size;
-          err.append " elements";
+          format (&err, "expected array with {la.size} elements; got {ra.size} elements");
           return Result::err (err.freeze ());
         }
         return Result::ok ();
@@ -333,10 +317,7 @@ fn subtype_check_impl(
         let rn = rf.size ();
         if ln != rn {
           let err = StringBuilder::mk ctx.reg;
-          err.append "expected ";
-          err.append_i64 ln;
-          err.append " fields; got ";
-          err.append_i64 rn;
+          format (&err, "expected {ln} fields; got {rn}");
           return Result::err (err.freeze ());
         }
         for i in Range::mk (0, ln) {
@@ -344,10 +325,7 @@ fn subtype_check_impl(
           let b = rf.get i;
           if a.id != b.id {
             let msg = StringBuilder::mk ctx.reg;
-            msg.append "field name mismatch: ";
-            msg.append a.id;
-            msg.append " != ";
-            msg.append b.id;
+            format (&msg, "field name mismatch: {a.id} != {b.id}");
             return Result::err (msg.freeze ());
           }
           subtype_check_impl (ctx, a.typ.as_raw (), b.typ.as_raw (), assumed)?;
@@ -362,10 +340,7 @@ fn subtype_check_impl(
         let rn = re.size ();
         if ln != rn {
           let err = StringBuilder::mk ctx.reg;
-          err.append "expected ";
-          err.append_i64 ln;
-          err.append " elements; got ";
-          err.append_i64 rn;
+          format (&err, "expected {ln} elements; got {rn}");
           return Result::err (err.freeze ());
         }
         for i in Range::mk (0, ln) {
@@ -383,10 +358,7 @@ fn subtype_check_impl(
         let rn = rt.size ();
         if ln != rn {
           let err = StringBuilder::mk ctx.reg;
-          err.append "expected ";
-          err.append_i64 ln;
-          err.append " tags; got ";
-          err.append_i64 rn;
+          format (&err, "expected {ln} tags; got {rn}");
           return Result::err (err.freeze ());
         }
         for i in Range::mk (0, ln) {
@@ -394,10 +366,7 @@ fn subtype_check_impl(
           let b = rt.get i;
           if a.id != b.id {
             let msg = StringBuilder::mk ctx.reg;
-            msg.append "tag name mismatch: ";
-            msg.append a.id;
-            msg.append " != ";
-            msg.append b.id;
+            format (&msg, "tag name mismatch: {a.id} != {b.id}");
             return Result::err (msg.freeze ());
           }
           subtype_check_impl (ctx, a.typ.as_raw (), b.typ.as_raw (), assumed)?;
@@ -424,10 +393,7 @@ fn subtype_check_impl(
   }
 
   let err = StringBuilder::mk ctx.reg;
-  err.append "expected type ";
-  ir_type_write ['m, 'r] (&err, &left);
-  err.append "; got ";
-  ir_type_write ['m, 'r] (&err, &right);
+  format (&err, "expected type {left}; got {right}");
   Result::err (err.freeze ())
 }
 
@@ -439,11 +405,7 @@ fn subtype_res(ctx: &Context 'm 'r, left: &IrType 'm, right: &IrType 'm) -> Resu
     ok _ => Result::ok (),
     err msg => {
       let err = StringBuilder::mk ctx.reg;
-      err.append msg;
-      err.append "\n  subtyping ";
-      ir_type_write ['m, 'r] (&err, left);
-      err.append " and ";
-      ir_type_write ['m, 'r] (&err, right);
+      format (&err, "{msg}\n  subtyping {*left} and {*right}");
       Result::err (err.freeze ())
     }
   }

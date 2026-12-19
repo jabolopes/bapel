@@ -327,8 +327,7 @@ impl ['s: Region] CompQuerier 's {
     let base_fn = self.finder.base_source_filename (self.reg, module_id);
     if base_fn.value.empty () {
       let sb = StringBuilder::mk self.reg;
-      sb.append "could not find module ";
-      sb.append module_id.name;
+      format (&sb, "could not find module {module_id.name}");
       return Result::err (sb.freeze ());
     }
 

@@ -134,10 +134,7 @@ fn check_function_in_ctx(
   match ri.0 {
     some msg => {
       let e = StringBuilder::mk ctx.reg;
-      let ps = fn_val.pos.to_string ctx.reg;
-      e.append ps;
-      e.append ":\n";
-      e.append msg;
+      format (&e, "{fn_val.pos}:\n{msg}");
       return Result::err (e.freeze ());
     },
     none _ => ()
@@ -166,10 +163,7 @@ fn check_trait_impl_in_ctx(
   let bv = ti.type_name.base_name ();
   if bv == "" {
     let err = StringBuilder::mk ctx.reg;
-    let ps = ti.pos.to_string ctx.reg;
-    err.append ps;
-    err.append ": invalid type in impl: ";
-    ir_type_write ['m, 'r] (&err, &(ti.type_name));
+    format (&err, "{ti.pos}: invalid type in impl: {ti.type_name}");
     return Result::err (err.freeze ());
   }
   let base_type = String::from_view (ctx.mod_reg, bv);
@@ -181,11 +175,7 @@ fn check_trait_impl_in_ctx(
   };
   if !(local_types.contains (&base_type)) && !is_local_trait && bv != "Ptr" {
     let err = StringBuilder::mk ctx.reg;
-    let ps = ti.pos.to_string ctx.reg;
-    err.append ps;
-    err.append ": coherence violation: cannot implement trait for foreign type \"";
-    err.append bv;
-    err.append "\"";
+    format (&err, "{ti.pos}: coherence violation: cannot implement trait for foreign type \"{bv}\"");
     return Result::err (err.freeze ());
   }
 
@@ -217,9 +207,7 @@ fn check_trait_impl_in_ctx(
     some v => v,
     none _ => {
       let err = StringBuilder::mk ctx.reg;
-      err.append "trait \"";
-      err.append trait_name;
-      err.append "\" not found";
+      format (&err, "trait \"{trait_name}\" not found");
       return Result::err (err.freeze ());
     }
   };
@@ -240,12 +228,7 @@ fn check_trait_impl_in_ctx(
       some v => v,
       none _ => {
         let e = StringBuilder::mk ctx.reg;
-        e.append "method \"";
-        e.append tm.id;
-        e.append "\" of trait ";
-        ir_type_write ['m, 'r] (&e, &(ti.trait_type));
-        e.append " is not implemented for ";
-        ir_type_write ['m, 'r] (&e, &(ti.type_name));
+        format (&e, "method \"{tm.id}\" of trait {ti.trait_type} is not implemented for {ti.type_name}");
         return Result::err (e.freeze ());
       }
     };
@@ -306,12 +289,7 @@ fn check_trait_impl_in_ctx(
     };
     if sub_err {
       let e = StringBuilder::mk ctx.reg;
-      e.append "method \"";
-      e.append impl_m.id;
-      e.append "\" has type ";
-      ir_type_write ['m, 'r] (&e, &act_type);
-      e.append " that does not match trait signature ";
-      ir_type_write ['m, 'r] (&e, &exp_type);
+      format (&e, "method \"{impl_m.id}\" has type {act_type} that does not match trait signature {exp_type}");
       return Result::err (e.freeze ());
     }
     let r = check_function_in_ctx (&method_ctx, options, &impl_m)?;
@@ -370,11 +348,7 @@ pub fn typecheck_module ['m: Region](
         };
         if already_decl {
           let e = StringBuilder::mk mod_reg;
-          let ps = d.pos.to_string mod_reg;
-          e.append ps;
-          e.append ": symbol \"";
-          e.append td.id;
-          e.append "\" already declared";
+          format (&e, "{d.pos}: symbol \"{td.id}\" already declared");
           err <- Optional::some (e.freeze ());
         } else {
           let st = struct { sym_decl = d, declared = true, defined = false };
@@ -444,19 +418,11 @@ pub fn typecheck_module ['m: Region](
               for mi < mn && (match err { none _ => true, some _ => false }) {
                 let m = ti.methods.get mi;
                 let ksb = StringBuilder::mk tmp;
-                ksb.append bn;
-                ksb.append "::";
-                ksb.append m.id;
+                format (&ksb, "{bn}::{m.id}");
                 let key = ksb.freeze ();
                 if seen_inh_methods.contains &key {
                   let e = StringBuilder::mk mod_reg;
-                  let ps = m.pos.to_string mod_reg;
-                  e.append ps;
-                  e.append ": duplicate inherent method \"";
-                  e.append m.id;
-                  e.append "\" for type \"";
-                  e.append bn;
-                  e.append "\"";
+                  format (&e, "{m.pos}: duplicate inherent method \"{m.id}\" for type \"{bn}\"");
                   err <- Optional::some (e.freeze ());
                 } else {
                   seen_inh_methods.insert key;
@@ -494,10 +460,7 @@ pub fn typecheck_module ['m: Region](
         match wf {
           some wfs => {
             let e = StringBuilder::mk mod_reg;
-            let ps = d.pos.to_string mod_reg;
-            e.append ps;
-            e.append ": ";
-            e.append wfs;
+            format (&e, "{d.pos}: {wfs}");
             err <- Optional::some (e.freeze ());
           },
           none _ => ()
@@ -534,11 +497,7 @@ pub fn typecheck_module ['m: Region](
     };
     if was_defined {
       let e = StringBuilder::mk mod_reg;
-      let ps = d.pos.to_string mod_reg;
-      e.append ps;
-      e.append ": symbol \"";
-      e.append id;
-      e.append "\" already defined";
+      format (&e, "{d.pos}: symbol \"{id}\" already defined");
       err <- Optional::some (e.freeze ());
     } else {
       let st = struct { sym_decl = d, declared = was_declared, defined = true };
@@ -596,11 +555,7 @@ pub fn typecheck_module ['m: Region](
         some st => {
           if st.declared && !(st.defined) && !(st.sym_decl.is_extern) {
             let e = StringBuilder::mk mod_reg;
-            let ps = st.sym_decl.pos.to_string mod_reg;
-            e.append ps;
-            e.append ": symbol \"";
-            e.append k;
-            e.append "\" is declared but not defined";
+            format (&e, "{st.sym_decl.pos}: symbol \"{k}\" is declared but not defined");
             err <- Optional::some (e.freeze ());
           }
         },

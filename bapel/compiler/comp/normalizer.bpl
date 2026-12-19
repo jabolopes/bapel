@@ -29,9 +29,7 @@ fn resolve_module_import_rec ['s: Region, 'm: Region, 'r: Region](
   let norm = module_id.to_filename tmp;
   if visiting.contains (&norm) {
     let sb = StringBuilder::mk mod_reg;
-    sb.append "import cycle with module \"";
-    sb.append module_id.name;
-    sb.append "\"";
+    format (&sb, "import cycle with module \"{module_id.name}\"");
     return Result::err (sb.freeze ());
   }
   if completed.contains (&norm) {
@@ -105,9 +103,7 @@ fn comp_resolve_module ['s: Region, 'm: Region](
       let impl_key = String::from_view (tmp, impl_fn.value);
       if seen_impls.contains (&impl_key) {
         let sb = StringBuilder::mk reg;
-        sb.append "duplicate implementation file \"";
-        sb.append impl_fn.value;
-        sb.append "\" in impls section";
+        format (&sb, "duplicate implementation file \"{impl_fn.value}\" in impls section");
         return Result::err (sb.freeze ());
       }
       seen_impls.insert impl_key;
@@ -118,27 +114,17 @@ fn comp_resolve_module ['s: Region, 'm: Region](
         let impl_desugared = (comp_parse_and_desugar_file (reg, path_v, false))?;
         if impl_desugared.module_id.name != mod.module_id.name {
           let sb = StringBuilder::mk reg;
-          sb.append "implementation file \"";
-          sb.append path_v;
-          sb.append "\" declares module \"";
-          sb.append impl_desugared.module_id.name;
-          sb.append "\", expected \"";
-          sb.append mod.module_id.name;
-          sb.append "\"";
+          format (&sb, "implementation file \"{path_v}\" declares module \"{impl_desugared.module_id.name}\", expected \"{mod.module_id.name}\"");
           return Result::err (sb.freeze ());
         }
         if impl_desugared.mod_impls.size () > 0 {
           let sb = StringBuilder::mk reg;
-          sb.append "implementation file \"";
-          sb.append path_v;
-          sb.append "\" cannot declare an impls section (only the base file may)";
+          format (&sb, "implementation file \"{path_v}\" cannot declare an impls section (only the base file may)");
           return Result::err (sb.freeze ());
         }
         if impl_desugared.mod_flags.size () > 0 {
           let sb = StringBuilder::mk reg;
-          sb.append "implementation file \"";
-          sb.append path_v;
-          sb.append "\" cannot declare a flags section (only the base file may)";
+          format (&sb, "implementation file \"{path_v}\" cannot declare a flags section (only the base file may)");
           return Result::err (sb.freeze ());
         }
         let f = impl_desugared.file;

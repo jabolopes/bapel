@@ -217,11 +217,7 @@ fn infer_projection(
   }
 
   let err = StringBuilder::mk ctx.reg;
-  err.append "type ";
-  ir_type_write ['m, 'r] (&err, &obj_type);
-  err.append " has no field or method named \"";
-  err.append label;
-  err.append "\"";
+  format (&err, "type {obj_type} has no field or method named \"{label}\"");
   infer_err (err.freeze ())
 }
 
@@ -258,8 +254,7 @@ fn infer_term_res(
     },
     err msg => {
       let err = StringBuilder::mk ctx.reg;
-      err.append msg;
-      err.append "\n  inferring ";
+      format (&err, "{msg}\n  inferring ");
       term.write_compact &err;
       infer_err (err.freeze ())
     }
@@ -324,9 +319,7 @@ fn infer_app_term(
                         };
                         if bad_args {
                           let err = StringBuilder::mk ctx.reg;
-                          err.append "method ";
-                          err.append method_name;
-                          err.append " takes no arguments, but was called with arguments";
+                          format (&err, "method {method_name} takes no arguments, but was called with arguments");
                           return infer_err (err.freeze ());
                         }
                       } else {
@@ -564,16 +557,12 @@ fn infer_injection(
   let found_idx = tag_res.0;
   if found_idx == (0 - 2) {
     let err = StringBuilder::mk ctx.reg;
-    err.append "expected variant type; got ";
-    ir_type_write ['m, 'r] (&err, &variant_type);
+    format (&err, "expected variant type; got {variant_type}");
     return infer_err (err.freeze ());
   }
   if found_idx < 0 {
     let err = StringBuilder::mk ctx.reg;
-    err.append "tag ";
-    err.append tag_name;
-    err.append " is not a valid tag in variant type ";
-    ir_type_write ['m, 'r] (&err, &variant_type);
+    format (&err, "tag {tag_name} is not a valid tag in variant type {variant_type}");
     return infer_err (err.freeze ());
   }
   let opt_tt = Optional::some tag_res.1;
@@ -662,9 +651,7 @@ fn infer_let(
         some v => v,
         none _ => {
           let err = StringBuilder::mk ctx.reg;
-          err.append "failed to infer type for let variable ";
-          err.append var_name;
-          err.append "; please add a type annotation";
+          format (&err, "failed to infer type for let variable {var_name}; please add a type annotation");
           return infer_err (err.freeze ());
         }
       };
@@ -756,17 +743,12 @@ fn infer_match(
           }
           if found_idx < 0 {
             let msg = StringBuilder::mk ctx.reg;
-            msg.append "tag ";
-            msg.append arm.tag;
-            msg.append " is not a valid tag of variant type ";
-            ir_type_write ['m, 'r] (&msg, &obj_type);
+            format (&msg, "tag {arm.tag} is not a valid tag of variant type {obj_type}");
             return infer_err (msg.freeze ());
           }
           if seen.contains (&found_idx) {
             let msg = StringBuilder::mk ctx.reg;
-            msg.append "duplicate match arm for tag \"";
-            msg.append arm.tag;
-            msg.append "\"";
+            format (&msg, "duplicate match arm for tag \"{arm.tag}\"");
             return infer_err (msg.freeze ());
           }
           seen.insert found_idx;
@@ -800,10 +782,7 @@ fn infer_match(
           if !(seen.contains (&ti)) {
             let tag = tags.get ti;
             let msg = StringBuilder::mk ctx.reg;
-            msg.append "non-exhaustive match: missing tag \"";
-            msg.append tag.id;
-            msg.append "\" of variant type ";
-            ir_type_write ['m, 'r] (&msg, &obj_type);
+            format (&msg, "non-exhaustive match: missing tag \"{tag.id}\" of variant type {obj_type}");
             return infer_err (msg.freeze ());
           }
         }
@@ -872,9 +851,7 @@ fn infer_region(
 ) -> Result (IrTerm 'm, Context 'm 'r) (String 'r) {
   if !(ctx.is_region_in_scope (&parent)) {
     let msg = StringBuilder::mk ctx.reg;
-    msg.append "unknown parent region \"";
-    msg.append parent;
-    msg.append "\"";
+    format (&msg, "unknown parent region \"{parent}\"");
     return infer_err (msg.freeze ());
   }
   let reg_ctx = ctx.add_bind_unchecked (Binding::new_region (name, parent));
@@ -915,8 +892,7 @@ fn infer_try(
   let ret_args = ret_solved.app_args ctx.mod_reg;
   if ret_base != "Result" || ret_args.size () != 2 {
     let err = StringBuilder::mk ctx.reg;
-    err.append "'?' operator requires enclosing function to return Result, got ";
-    ir_type_write ['m, 'r] (&err, &ret_solved);
+    format (&err, "'?' operator requires enclosing function to return Result, got {ret_solved}");
     return infer_err (err.freeze ());
   }
   let ret_err_type = ret_args.get 1;
@@ -934,8 +910,7 @@ fn infer_try(
   let expr_args = expr_solved.app_args ctx.mod_reg;
   if expr_base != "Result" || expr_args.size () != 2 {
     let err = StringBuilder::mk ctx.reg;
-    err.append "'?' operator requires a Result operand, got ";
-    ir_type_write ['m, 'r] (&err, &expr_solved);
+    format (&err, "'?' operator requires a Result operand, got {expr_solved}");
     return infer_err (err.freeze ());
   }
   let ok_type = expr_args.get 0;
@@ -1144,9 +1119,7 @@ fn infer_var(
     none _ => ()
   }
   let err = StringBuilder::mk ctx.reg;
-  err.append "term variable \"";
-  err.append sym.name;
-  err.append "\" is undefined";
+  format (&err, "term variable \"{sym.name}\" is undefined");
   infer_err (err.freeze ())
 }
 
@@ -1242,9 +1215,7 @@ pub fn infer_function(ctx: &Context 'm 'r, f: &IrFunction 'm) -> (Optional (Stri
       match opt_unsolved {
         some vname => {
           let err = StringBuilder::mk ctx.reg;
-          err.append "cannot infer type for let variable \"";
-          err.append vname;
-          err.append "\"; please add a type annotation";
+          format (&err, "cannot infer type for let variable \"{vname}\"; please add a type annotation");
           let emsg = err.freeze ();
           return (Optional::some emsg, *f, *ctx);
         },

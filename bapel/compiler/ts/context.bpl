@@ -108,9 +108,7 @@ pub fn qualified_key ['m: Region](mod_reg: RegionHandle 'm, module_id: String 'm
     return name;
   }
   let sb = StringBuilder::mk mod_reg;
-  sb.append module_id;
-  sb.append "@";
-  sb.append name;
+  format (&sb, "{module_id}@{name}");
   sb.freeze ()
 }
 
@@ -528,8 +526,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
     }
     let gen = self.tvar_gen;
     let sb = StringBuilder::mk self.mod_reg;
-    sb.append "ꞇ";
-    sb.append_i64 gen;
+    format (&sb, "ꞇ{gen}");
     (sb.freeze (), gen + 1)
   }
 
@@ -538,8 +535,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
       forall_t fa => {
         let gen = self.tvar_gen;
         let sb = StringBuilder::mk self.mod_reg;
-        sb.append "ꞇ";
-        sb.append_i64 gen;
+        format (&sb, "ꞇ{gen}");
         let fresh_name = sb.freeze ();
         let fresh_var = IrType::new_var fresh_name;
         let new_bounds = Vec::mk self.mod_reg;
@@ -654,9 +650,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
     let base_name = value_type.base_name ();
     if base_name != "" {
       let sb = StringBuilder::mk self.mod_reg;
-      sb.append base_name;
-      sb.append "::";
-      sb.append (*method_name);
+      format (&sb, "{base_name}::{*method_name}");
       let inh_name = sb.freeze ();
       match self.lookup_term (&inh_name) {
         some t => return (true, inh_name, t, empty_args),
@@ -686,9 +680,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
               let tname = b.base_name ();
               if tname != "" {
                 let sb = StringBuilder::mk self.mod_reg;
-                sb.append tname;
-                sb.append "::";
-                sb.append (*method_name);
+                format (&sb, "{tname}::{*method_name}");
                 let tm_name = sb.freeze ();
                 match self.lookup_term (&tm_name) {
                   some t => {
@@ -731,9 +723,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
         let tname = ti.trait_type.base_name ();
         if tname != "" {
           let sb = StringBuilder::mk self.mod_reg;
-          sb.append tname;
-          sb.append "::";
-          sb.append (*method_name);
+          format (&sb, "{tname}::{*method_name}");
           let tm_name = sb.freeze ();
           match self.lookup_term (&tm_name) {
             some t => {
@@ -817,9 +807,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
           };
           mt <- IrType::new_forall (self.mod_reg, self_tp, mt);
           let sb = StringBuilder::mk self.mod_reg;
-          sb.append td.id;
-          sb.append "::";
-          sb.append m.id;
+          format (&sb, "{td.id}::{m.id}");
           c <- c.add_bind_unchecked (Binding::new_term_decl (sb.freeze (), mt));
         }
         (Optional::none (), c)
@@ -833,16 +821,13 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
           let bn = im.type_name.base_name ();
           if bn == "" {
             let err = StringBuilder::mk self.reg;
-            err.append "invalid type for inherent impl: ";
-            im.type_name.write_str &err;
+            format (&err, "invalid type for inherent impl: {im.type_name}");
             return (Optional::some (err.freeze ()), *self);
           }
           let c = *self;
           for m in im.methods {
             let sb = StringBuilder::mk self.mod_reg;
-            sb.append bn;
-            sb.append "::";
-            sb.append m.id;
+            format (&sb, "{bn}::{m.id}");
             let mname = sb.freeze ();
             let args = Vec::mk self.mod_reg;
             let an = m.args.size ();

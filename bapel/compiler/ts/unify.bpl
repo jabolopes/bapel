@@ -381,8 +381,7 @@ fn unify_impl(
           ok _ => (),
           err e1s => {
             let err = StringBuilder::mk ctx.reg;
-            err.append "mismatch in function types: ";
-            err.append e1s;
+            format (&err, "mismatch in function types: {e1s}");
             return Result::err (err.freeze ());
           }
         }
@@ -390,8 +389,7 @@ fn unify_impl(
           ok _ => (),
           err e2s => {
             let err = StringBuilder::mk ctx.reg;
-            err.append "mismatch in argument types: ";
-            err.append e2s;
+            format (&err, "mismatch in argument types: {e2s}");
             return Result::err (err.freeze ());
           }
         }
@@ -406,18 +404,13 @@ fn unify_impl(
           ok _ => (),
           err e1s => {
             let err = StringBuilder::mk ctx.reg;
-            err.append "mismatch in array element types: ";
-            err.append e1s;
+            format (&err, "mismatch in array element types: {e1s}");
             return Result::err (err.freeze ());
           }
         }
         if la.size != ra.size {
           let err = StringBuilder::mk ctx.reg;
-          err.append "expected array with ";
-          err.append_i64 la.size;
-          err.append " elements; got ";
-          err.append_i64 ra.size;
-          err.append " elements";
+          format (&err, "expected array with {la.size} elements; got {ra.size} elements");
           return Result::err (err.freeze ());
         }
         return Result::ok ();
@@ -506,10 +499,7 @@ fn unify_impl(
   }
 
   let err = StringBuilder::mk ctx.reg;
-  err.append "expected type ";
-  ir_type_write ['m, 'r] (&err, left);
-  err.append "; got ";
-  ir_type_write ['m, 'r] (&err, right);
+  format (&err, "expected type {*left}; got {*right}");
   Result::err (err.freeze ())
 }
 
@@ -521,11 +511,7 @@ pub fn unify(ctx: &Context 'm 'r, state: &UnificationState 'm, left: &IrType 'm,
     ok _ => Result::ok (),
     err msg => {
       let err = StringBuilder::mk ctx.reg;
-      err.append msg;
-      err.append "\n  unifying ";
-      ir_type_write ['m, 'r] (&err, left);
-      err.append " and ";
-      ir_type_write ['m, 'r] (&err, right);
+      format (&err, "{msg}\n  unifying {*left} and {*right}");
       Result::err (err.freeze ())
     }
   }

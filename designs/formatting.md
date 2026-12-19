@@ -166,9 +166,9 @@ Before implementing Phase 1, verify:
    #### C. Module-by-Module `format` Dogfooding
    - [x] `bin/main.bpl`: `writeVector`, `writeBuildFile`, `Stderr` error streaming.
    - [x] `bapel/compiler/ts/wellformed.bpl`: error messages using `format (&err, ...)`.
-   - [ ] `bapel/compiler/ts/` (`inferencer.bpl`, `subtype.bpl`, `typecheck.bpl`, `unify.bpl`, `solver.bpl`, `context.bpl`): replace `StringBuilder` error-message chains with `format (&err, ...)` using `IrType` / `IrTerm` `Formatter`.
-   - [ ] `bapel/compiler/comp/` (`typecheck_module.bpl`, `resolve_names.bpl`, `querier.bpl`, `normalizer.bpl`, `rewrite_recursive_types.bpl`): replace `Pos::to_string` + `StringBuilder` error chains with `format (&err, "{pos}: ...")`.
-   - [ ] `bapel/compiler/codegen/` (`cpp_decl.bpl`, `cpp_type.bpl`, `cpp_term.bpl`, `cpp_hoist.bpl`, `cpp_anonymous_types.bpl`): replace multi-line `p.write` sequences with `format (p, "...")` via `CppPrinter`'s `Writer` impl.
+   - [x] `bapel/compiler/ts/` (`inferencer.bpl`, `subtype.bpl`, `typecheck.bpl`, `unify.bpl`, `solver.bpl`, `context.bpl`): replace `StringBuilder` error-message chains with `format (&err, ...)` using `IrType` / `IrTerm` `Formatter`.
+   - [x] `bapel/compiler/comp/` (`typecheck_module.bpl`, `resolve_names.bpl`, `querier.bpl`, `normalizer.bpl`, `rewrite_recursive_types.bpl`): replace `Pos::to_string` + `StringBuilder` error chains with `format (&err, "{pos}: ...")`.
+   - [x] `bapel/compiler/codegen/` (`cpp_decl.bpl`, `cpp_type.bpl`, `cpp_term.bpl`, `cpp_hoist.bpl`, `cpp_anonymous_types.bpl`): replace multi-line `p.write` sequences with `format (p, "...")` via `CppPrinter`'s `Writer` impl.
 
    #### D. Retire Legacy `to_string` / `*_write` Helpers
    - [ ] Add a single generic `pub fn to_string ['r: Region, 'T: Formatter](reg: RegionHandle 'r, x: &'T) -> String 'r` in `bapel/core.bpl`.

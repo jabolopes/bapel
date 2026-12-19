@@ -727,7 +727,7 @@ pub fn ir_type_equals ['m: Region](a: &IrType 'm, b: &IrType 'm) -> bool {
   }
 }
 
-fn arg_needs_parens ['m: Region](t: &IrType 'm) -> bool {
+pub fn arg_needs_parens ['m: Region](t: &IrType 'm) -> bool {
   match t.data {
     app_t _ => true,
     forall_t _ => true,
@@ -737,7 +737,7 @@ fn arg_needs_parens ['m: Region](t: &IrType 'm) -> bool {
   }
 }
 
-fn fun_arg_needs_parens ['m: Region](t: &IrType 'm) -> bool {
+pub fn fun_arg_needs_parens ['m: Region](t: &IrType 'm) -> bool {
   match t.data {
     forall_t _ => true,
     fun_t _ => true,
@@ -746,26 +746,30 @@ fn fun_arg_needs_parens ['m: Region](t: &IrType 'm) -> bool {
   }
 }
 
-pub fn ir_struct_field_write ['m: Region, 'r: Region](sb: &StringBuilder 'r, f: &NamedType 'm (IrType 'm)) -> () {
-  sb.append f.id;
-  sb.append ": ";
+pub fn ir_struct_field_write_to ['m: Region, 'W: Writer](w: &'W, f: &NamedType 'm (IrType 'm)) -> () {
+  format (w, "{f.id}: ");
   if !(f.typ.is_set ()) {
-    sb.append "()";
-    ()
+    w.write_str "()";
   } else {
-    ir_type_write ['m, 'r] (sb, f.typ.as_raw ());
+    ir_type_write_to ['m, 'W] (w, f.typ.as_raw ());
+  }
+}
+
+pub fn ir_struct_field_write ['m: Region, 'r: Region](sb: &StringBuilder 'r, f: &NamedType 'm (IrType 'm)) -> () {
+  ir_struct_field_write_to ['m, StringBuilder 'r] (sb, f);
+}
+
+pub fn ir_variant_tag_write_to ['m: Region, 'W: Writer](w: &'W, t: &NamedType 'm (IrType 'm)) -> () {
+  format (w, "{t.id} ");
+  if !(t.typ.is_set ()) {
+    w.write_str "()";
+  } else {
+    ir_type_write_to ['m, 'W] (w, t.typ.as_raw ());
   }
 }
 
 pub fn ir_variant_tag_write ['m: Region, 'r: Region](sb: &StringBuilder 'r, t: &NamedType 'm (IrType 'm)) -> () {
-  sb.append t.id;
-  sb.append " ";
-  if !(t.typ.is_set ()) {
-    sb.append "()";
-    ()
-  } else {
-    ir_type_write ['m, 'r] (sb, t.typ.as_raw ());
-  }
+  ir_variant_tag_write_to ['m, StringBuilder 'r] (sb, t);
 }
 
 impl ['m: Region] FunctionArg 'm {
@@ -776,63 +780,56 @@ impl ['m: Region] FunctionArg 'm {
   }
 }
 
-pub fn ir_type_param_write ['m: Region, 'r: Region](sb: &StringBuilder 'r, tp: &TypeParam 'm (IrType 'm)) -> () {
-  sb.append "'";
-  sb.append tp.var;
+pub fn ir_type_param_write_to ['m: Region, 'W: Writer](w: &'W, tp: &TypeParam 'm (IrType 'm)) -> () {
+  format (w, "'{tp.var}");
   let bn = tp.bounds.size ();
   if bn > 0 {
-    sb.append ": ";
+    w.write_str ": ";
     for bi in Range::mk (0, bn) {
       if bi > 0 {
-        sb.append " + ";
-        ()
+        w.write_str " + ";
       }
       let b = tp.bounds.get bi;
-      ir_type_write ['m, 'r] (sb, &b);
+      ir_type_write_to ['m, 'W] (w, &b);
     }
   }
-  ()
 }
 
-pub fn ir_type_write ['m: Region, 'r: Region](sb: &StringBuilder 'r, t: &IrType 'm) -> () {
+pub fn ir_type_param_write ['m: Region, 'r: Region](sb: &StringBuilder 'r, tp: &TypeParam 'm (IrType 'm)) -> () {
+  ir_type_param_write_to ['m, StringBuilder 'r] (sb, tp);
+}
+
+pub fn ir_type_write_to ['m: Region, 'W: Writer](w: &'W, t: &IrType 'm) -> () {
   match t.data {
     app_t a => {
       if a.fun.is_set () {
-        ir_type_write ['m, 'r] (sb, a.fun.as_raw ());
+        ir_type_write_to ['m, 'W] (w, a.fun.as_raw ());
       }
-      sb.append " ";
+      w.write_str " ";
       if a.arg.is_set () {
         let arg_ptr: &IrType 'm = a.arg.as_raw ();
         let needs_parens = arg_needs_parens arg_ptr;
         if needs_parens {
-          sb.append "(";
-          ()
+          w.write_str "(";
         }
-        ir_type_write ['m, 'r] (sb, arg_ptr);
+        ir_type_write_to ['m, 'W] (w, arg_ptr);
         if needs_parens {
-          sb.append ")";
-          ()
+          w.write_str ")";
         }
       }
-      ()
     },
     array_t a => {
-      sb.append "[";
+      w.write_str "[";
       if a.elem.is_set () {
-        ir_type_write ['m, 'r] (sb, a.elem.as_raw ());
+        ir_type_write_to ['m, 'W] (w, a.elem.as_raw ());
       }
-      sb.append ", ";
-      sb.append_i64 a.size;
-      sb.append "]";
-      ()
+      format (w, ", {a.size}]");
     },
     exist_var_t id => {
-      sb.append "^";
-      sb.append_i64 id;
-      ()
+      format (w, "^{id}");
     },
     forall_t _ => {
-      sb.append "forall [";
+      w.write_str "forall [";
       let cur = *t;
       let first = true;
       let running = true;
@@ -840,11 +837,10 @@ pub fn ir_type_write ['m: Region, 'r: Region](sb: &StringBuilder 'r, t: &IrType 
         match cur.data {
           forall_t fa => {
             if !first {
-              sb.append ", ";
-              ()
+              w.write_str ", ";
             }
             first <- false;
-            ir_type_param_write ['m, 'r] (sb, &fa.param);
+            ir_type_param_write_to ['m, 'W] (w, &fa.param);
             cur <- fa.body.get ();
           },
           _ => {
@@ -852,114 +848,95 @@ pub fn ir_type_write ['m: Region, 'r: Region](sb: &StringBuilder 'r, t: &IrType 
           }
         }
       }
-      sb.append "] ";
-      ir_type_write ['m, 'r] (sb, &cur);
+      w.write_str "] ";
+      ir_type_write_to ['m, 'W] (w, &cur);
     },
     fun_t f => {
       if f.arg.is_set () {
         let arg_ptr: &IrType 'm = f.arg.as_raw ();
         let needs_parens = fun_arg_needs_parens arg_ptr;
         if needs_parens {
-          sb.append "(";
-          ()
+          w.write_str "(";
         }
-        ir_type_write ['m, 'r] (sb, arg_ptr);
+        ir_type_write_to ['m, 'W] (w, arg_ptr);
         if needs_parens {
-          sb.append ")";
-          ()
+          w.write_str ")";
         }
       }
-      sb.append " -> ";
+      w.write_str " -> ";
       if f.ret.is_set () {
-        ir_type_write ['m, 'r] (sb, f.ret.as_raw ());
+        ir_type_write_to ['m, 'W] (w, f.ret.as_raw ());
       }
-      ()
     },
     lambda_t l => {
-      sb.append "fun (";
-      sb.append l.var;
-      sb.append ") (";
+      format (w, "fun ({l.var}) (");
       if l.body.is_set () {
-        ir_type_write ['m, 'r] (sb, l.body.as_raw ());
+        ir_type_write_to ['m, 'W] (w, l.body.as_raw ());
       }
-      sb.append ")";
-      ()
+      w.write_str ")";
     },
     mu_t m => {
-      sb.append "mu '";
-      sb.append m.var;
-      sb.append ". ";
+      format (w, "mu '{m.var}. ");
       if m.body.is_set () {
-        ir_type_write ['m, 'r] (sb, m.body.as_raw ());
+        ir_type_write_to ['m, 'W] (w, m.body.as_raw ());
       }
-      ()
     },
     name_t n => {
-      sb.append n.name;
-      ()
+      w.write_str n.name;
     },
     struct_t fields => {
-      sb.append "struct{";
+      w.write_str "struct{";
       let n = fields.size ();
       for i in Range::mk (0, n) {
         if i > 0 {
-          sb.append ", ";
-          ()
+          w.write_str ", ";
         }
         let f = fields.get i;
-        ir_struct_field_write ['m, 'r] (sb, &f);
+        ir_struct_field_write_to ['m, 'W] (w, &f);
       }
-      sb.append "}";
-      ()
+      w.write_str "}";
     },
     tuple_t elems => {
-      sb.append "(";
+      w.write_str "(";
       let n = elems.size ();
       for i in Range::mk (0, n) {
         if i > 0 {
-          sb.append ", ";
-          ()
+          w.write_str ", ";
         }
         let e = elems.get i;
-        ir_type_write ['m, 'r] (sb, &e);
+        ir_type_write_to ['m, 'W] (w, &e);
       }
-      sb.append ")";
-      ()
+      w.write_str ")";
     },
     variant_t tags => {
-      sb.append "variant{";
+      w.write_str "variant{";
       let n = tags.size ();
       for i in Range::mk (0, n) {
         if i > 0 {
-          sb.append ", ";
-          ()
+          w.write_str ", ";
         }
         let tag = tags.get i;
-        ir_variant_tag_write ['m, 'r] (sb, &tag);
+        ir_variant_tag_write_to ['m, 'W] (w, &tag);
       }
-      sb.append "}";
-      ()
+      w.write_str "}";
     },
     var_t v => {
       if v.empty () || v.starts_with "'" {
-        sb.append v;
-        ()
+        w.write_str v;
       } else {
-        sb.append "'";
-        sb.append v;
-        ()
+        format (w, "'{v}");
       }
     }
   }
 }
 
+pub fn ir_type_write ['m: Region, 'r: Region](sb: &StringBuilder 'r, t: &IrType 'm) -> () {
+  ir_type_write_to ['m, StringBuilder 'r] (sb, t);
+}
+
 impl ['m: Region] Formatter for (IrType 'm) {
   fn format ['W: Writer](self: &Self, w: &'W, spec: String Static) -> () {
-    region tmp : Global {
-      let sb = StringBuilder::mk tmp;
-      ir_type_write ['m, tmp] (&sb, self);
-      w.write_str (sb.freeze ());
-    }
+    ir_type_write_to ['m, 'W] (w, self);
   }
 }
 

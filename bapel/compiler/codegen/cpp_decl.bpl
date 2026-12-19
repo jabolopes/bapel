@@ -15,9 +15,7 @@ fn open_namespace ['s: Region](p: &Self, id_sv: String 's) -> (bool, String 's) 
   }
   let ns = id_sv.substr (0, pos);
   let base_id = id_sv.substr (pos + 2, id_sv.size () - (pos + 2));
-  p.write "namespace ";
-  p.write ns;
-  p.write " { ";
+  format (p, "namespace {ns} {{ ");
   (true, base_id)
 }
 
@@ -144,33 +142,23 @@ fn print_alias_decl ['s: Region](p: &Self, id: String 's, typ: &IrType 'm, tvars
       }
     },
     name_t _ => {
-      p.write "using ";
-      p.write id;
-      p.write " = ";
+      format (p, "using {id} = ");
       p.print_type (typ);
     },
     struct_t fields => {
-      p.write "struct ";
-      p.write id;
-      p.write " {\n";
+      format (p, "struct {id} {{\n");
       for f in fields {
         p.print_type (f.typ.as_raw ());
-        p.write " ";
-        p.write f.id;
-        p.write ";\n";
+        format (p, " {f.id};\n");
       }
       p.write "}";
     },
     tuple_t _ => {
-      p.write "struct ";
-      p.write id;
-      p.write " : ";
+      format (p, "struct {id} : ");
       let old_pos = p.position;
       p.position <- variant { Position bind_position = () };
       p.print_type (typ);
-      p.write " { ";
-      p.write id;
-      p.write "(const ";
+      format (p, " {{ {id}(const ");
       p.print_type (typ);
       p.write "& arg) : ";
       p.print_type (typ);
@@ -181,10 +169,8 @@ fn print_alias_decl ['s: Region](p: &Self, id: String 's, typ: &IrType 'm, tvars
       p.write "BAPEL_VARIANT(";
       p.write id;
       for tag in tags {
-        p.write ", (";
         let tid = p.to_id tag.id;
-        p.write tid;
-        p.write ", (";
+        format (p, ", ({tid}, (");
         let old_pos = p.position;
         p.position <- variant { Position bind_position = () };
         p.print_type (tag.typ.as_raw ());
@@ -210,9 +196,7 @@ fn print_trait_decl(p: &Self, d: &IrDecl 'm) -> () {
         p.write ", typename ";
         p.write tp.var;
       }
-      p.write ">\nstruct ";
-      p.write base_id;
-      p.write ";\n";
+      format (p, ">\nstruct {base_id};\n");
       p.close_namespace (ns_res.0);
     },
     _ => ()
@@ -237,9 +221,7 @@ fn close_module_ns(p: &Self) -> () {
 fn print_module_using(p: &Self, id: String 'm, is_internal: bool) -> () {
   p.open_module_ns (is_internal);
   let ns_res = p.open_namespace (id);
-  p.write "using ::";
-  p.write id;
-  p.write ";\n";
+  format (p, "using ::{id};\n");
   p.close_namespace (ns_res.0);
   p.close_module_ns ();
 }
@@ -295,9 +277,7 @@ fn print_decl(p: &Self, d: &IrDecl 'm) -> () {
           p.position <- variant { Position bind_position = () };
           p.print_type (fn_t.ret.as_raw ());
           p.position <- old_pos;
-          p.write " ";
-          p.write base_id;
-          p.write "(";
+          format (p, " {base_id}(");
           p.print_type (fn_t.arg.as_raw ());
           p.write ");";
           p.close_namespace (ns_res.0);
@@ -330,11 +310,7 @@ fn print_type_def(p: &Self, d: &IrDecl 'm) -> () {
       let is_anonym = is_anonymous_type_id ad.id;
       if is_anonym {
         let hash_suffix = anonymous_hash_suffix ad.id;
-        p.write "#ifndef BAPEL_ANONYMOUS_";
-        p.write hash_suffix;
-        p.write "\n#define BAPEL_ANONYMOUS_";
-        p.write hash_suffix;
-        p.write "\n";
+        format (p, "#ifndef BAPEL_ANONYMOUS_{hash_suffix}\n#define BAPEL_ANONYMOUS_{hash_suffix}\n");
       } else {
         p.open_module_ns (!(d.export_flag));
       }
@@ -366,9 +342,7 @@ fn print_function_signature(p: &Self, f: &IrFunction 'm) -> () {
   p.position <- variant { Position bind_position = () };
   p.print_type (&(f.ret_type));
   p.position <- old_pos;
-  p.write " ";
-  p.write base_id;
-  p.write "(";
+  format (p, " {base_id}(");
   let args = f.args;
   let n = args.size ();
   for i in Range::mk (0, n) {
@@ -443,9 +417,7 @@ fn print_function_full ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, f: &IrFunc
   p.position <- variant { Position bind_position = () };
   p.print_type (&(f.ret_type));
   p.position <- old_pos;
-  p.write " ";
-  p.write base_id;
-  p.write "(";
+  format (p, " {base_id}(");
   let args = f.args;
   let n = args.size ();
   for i in Range::mk (0, n) {
@@ -546,9 +518,7 @@ fn print_impl_method_decls(p: &Self, methods: &Vec 'm (IrFunction 'm)) -> () {
     p.position <- variant { Position bind_position = () };
     p.print_type (&(m.ret_type));
     p.position <- old_pos;
-    p.write " ";
-    p.write m.id;
-    p.write "(";
+    format (p, " {m.id}(");
     let margs = m.args;
     let an = margs.size ();
     for ai in Range::mk (0, an) {
@@ -582,11 +552,7 @@ fn print_impl_struct_decl(p: &Self, ti: &IrTraitImpl 'm) -> () {
       let ns_res = p.open_namespace (inh_r);
       let base_id = ns_res.1;
       p.print_typename_template_header &tvars;
-      p.write "struct ";
-      p.write base_id;
-      p.write " {\n  ";
-      p.write base_id;
-      p.write "() = delete;\n";
+      format (p, "struct {base_id} {{\n  {base_id}() = delete;\n");
       p.print_impl_method_decls &methods;
       p.write "};\n";
       p.close_namespace (ns_res.0);
@@ -605,9 +571,7 @@ fn print_impl_struct_decl(p: &Self, ti: &IrTraitImpl 'm) -> () {
       } else {
         p.write "template <>\n";
       }
-      p.write "struct ";
-      p.write base_id;
-      p.write "<";
+      format (p, "struct {base_id}<");
       let old_pos = p.position;
       p.position <- variant { Position bind_position = () };
       p.print_type (&(ti.type_name));
@@ -717,9 +681,7 @@ fn print_impl_method_defs(p: &Self, ti: &IrTraitImpl 'm, want_generic: bool) -> 
           p.write ">";
         }
       }
-      p.write "::";
-      p.write m.id;
-      p.write "(";
+      format (p, "::{m.id}(");
       let margs = m.args;
       let an = margs.size ();
       for ai in Range::mk (0, an) {
@@ -745,18 +707,13 @@ fn print_module_top(p: &Self) -> () {
       p.write "#pragma once\n\n#include <array>\n#include <cstdlib>\n#include <cmath>\n#include <functional>\n#include <optional>\n#include <string>\n#include <tuple>\n#include <variant>\n#include <vector>\n\n#include \"bapel/core_variant.h\"\n\n";
     },
     mode_private_header _ => {
-      p.write "#pragma once\n\n#include \"";
       let h_path = to_header_path (p.mod_reg, &(mod_ref.module_id));
-      p.write h_path;
-      p.write "\"\n\n";
+      format (p, "#pragma once\n\n#include \"{h_path}\"\n\n");
     },
     mode_source _ => {
-      p.write "\n#include \"";
       let h_path = to_header_path (p.mod_reg, &(mod_ref.module_id));
       let priv_prefix = if h_path.ends_with ".h" { h_path.substr (0, h_path.size () - 2) } else { h_path };
-      p.write priv_prefix;
-      p.write "_private.h";
-      p.write "\"\n\n";
+      format (p, "\n#include \"{priv_prefix}_private.h\"\n\n");
     }
   }
   ()
@@ -769,10 +726,8 @@ fn print_imports(p: &Self) -> () {
     let imps = mod_ref.mod_imports;
     p.write "\n";
     for imp in imps {
-      p.write "#include \"";
       let hp = to_header_path (p.mod_reg, &(imp.module_id));
-      p.write hp;
-      p.write "\"\n";
+      format (p, "#include \"{hp}\"\n");
     }
     p.write "\n";
   }
@@ -788,9 +743,7 @@ fn print_impls(p: &Self) -> () {
   for imp in mod_impls {
     let fn_str = imp.relative_filename.value;
     if fn_str.ends_with ".h" {
-      p.write "#include \"";
-      p.write fn_str;
-      p.write "\"\n";
+      format (p, "#include \"{fn_str}\"\n");
     }
   }
   p.write "\n";
