@@ -83,6 +83,54 @@ pub fn ast_desugar_expr ['m: Region](reg: RegionHandle 'm, expr: &AstExpr 'm) ->
       outer_v.push loop_term;
       IrTerm::new_block (outer_v, none_t, pos)
     },
+    ast_fmt f => {
+      let writer_ir = if f.writer.is_set () { ast_desugar_expr (reg, f.writer.as_raw ()) } else { IrTerm::new_unit () };
+      let w_name: String 'm = "__w";
+      let let_w = IrTerm::new_let (reg, w_name, none_t, writer_ir, none_t, pos);
+
+      let stmts = Vec::mk ['m, IrTerm 'm] reg;
+      stmts.push let_w;
+
+      for part in f.parts {
+        match part {
+          fmt_lit s => {
+            let w_var = IrTerm::new_var w_name;
+            w_var.pos <- pos;
+            let ws_proj = IrTerm::new_projection (reg, w_var, "write_str", none_t, none_t, pos);
+            let lit_term = IrTerm::new_const (variant { (IrLiteral 'm) str_lit = s });
+            lit_term.pos <- pos;
+            let call = IrTerm::new_app_term (reg, ws_proj, lit_term, none_t, pos);
+            stmts.push call;
+          },
+          fmt_expr fe => {
+            let val_ir = if fe.expr.is_set () { ast_desugar_expr (reg, fe.expr.as_raw ()) } else { IrTerm::new_unit () };
+            let v_name: String 'm = "__v";
+            let let_v = IrTerm::new_let (reg, v_name, none_t, val_ir, none_t, pos);
+            let v_var = IrTerm::new_var v_name;
+            v_var.pos <- pos;
+            let fmt_proj = IrTerm::new_projection (reg, v_var, "format", none_t, none_t, pos);
+            let w_var = IrTerm::new_var w_name;
+            w_var.pos <- pos;
+            let spec_term = IrTerm::new_const (variant { (IrLiteral 'm) str_lit = fe.spec });
+            spec_term.pos <- pos;
+            let fmt_args = Vec::mk ['m, IrTerm 'm] reg;
+            fmt_args.push w_var;
+            fmt_args.push spec_term;
+            let fmt_tuple = IrTerm::new_tuple fmt_args;
+            fmt_tuple.pos <- pos;
+            let fmt_call = IrTerm::new_app_term (reg, fmt_proj, fmt_tuple, none_t, pos);
+            let inner = Vec::mk ['m, IrTerm 'm] reg;
+            inner.push let_v;
+            inner.push fmt_call;
+            inner.push (IrTerm::new_unit ());
+            stmts.push (IrTerm::new_block (inner, none_t, pos));
+          }
+        }
+      }
+
+      stmts.push (IrTerm::new_unit ());
+      IrTerm::new_block (stmts, none_t, pos)
+    },
     ast_for f => {
       let body = if f.body.is_set () { ast_desugar_expr (reg, f.body.as_raw ()) } else { IrTerm::new_unit () };
       if f.cond.is_set () {

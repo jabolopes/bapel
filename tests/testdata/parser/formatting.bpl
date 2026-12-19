@@ -25,7 +25,7 @@ in "tests/testdata/in/formatting.bpl" in lines 13-25 impl Formatter for Point {
 }
 }
 
-in "tests/testdata/in/formatting.bpl" in lines 27-55 pub fn test_formatting() -> i64 {
+in "tests/testdata/in/formatting.bpl" in lines 27-59 pub fn test_formatting() -> i64 {
   region r : Global {
   let sb = StringBuilder::mk r
   let s: String Static = "hello"
@@ -48,6 +48,8 @@ in "tests/testdata/in/formatting.bpl" in lines 27-55 pub fn test_formatting() ->
   let out = Stdout::mk ()
   p.format (Ptr::mk out, "pos")
   out.write_char '\n'
+  format (Ptr::mk sb, " | {s} {n} 0x{n:x} 0X{n:X} {b:unknown} {p} {p:pos} {ok} sum={+ (p.x, p.y)}")
+  format (Ptr::mk out, "Point={p:pos}\n")
   let frozen = sb.freeze ()
   frozen.size ()
 }

@@ -49,6 +49,10 @@ pub fn test_formatting() -> i64 {
     p.format (&out, "pos");
     out.write_char '\n';
 
+    // format (w, "...") interpolation with specs, expressions, and escaped braces
+    format (&sb, " | {s} {n} 0x{n:x} 0X{n:X} {b:unknown} {p} {p:pos} {{ok}} sum={p.x + p.y}");
+    format (&out, "Point={p:pos}\n");
+
     let frozen = sb.freeze ();
     frozen.size ()
   }

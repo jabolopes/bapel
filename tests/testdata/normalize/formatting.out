@@ -190,7 +190,7 @@ importDecls {
 
 decls {
   /* tests/testdata/in/formatting.bpl:8-11 */ pub type Point = struct{x: i64, y: i64}
-  /* tests/testdata/in/formatting.bpl:27-55 */ pub test_formatting: () -> i64
+  /* tests/testdata/in/formatting.bpl:27-59 */ pub test_formatting: () -> i64
 }
 
 traitImpls {
@@ -213,7 +213,7 @@ traitImpls {
 }
 
 functions {
-  /* tests/testdata/in/formatting.bpl:27-55 */pub fn test_formatting() -> i64 {
+  /* tests/testdata/in/formatting.bpl:27-59 */pub fn test_formatting() -> i64 {
   region r : Global {
     let sb = StringBuilder::mk r
     let s: String Static = "hello"
@@ -236,6 +236,69 @@ functions {
     let out = Stdout::mk ()
     p.format (Ptr::mk out, "pos")
     out.write_char '\n'
+    {
+      let __w = Ptr::mk sb
+      __w.write_str " | "
+      {
+        let __v = s
+        __v.format (__w, "")
+        ()
+      }
+      __w.write_str " "
+      {
+        let __v = n
+        __v.format (__w, "")
+        ()
+      }
+      __w.write_str " 0x"
+      {
+        let __v = n
+        __v.format (__w, "x")
+        ()
+      }
+      __w.write_str " 0X"
+      {
+        let __v = n
+        __v.format (__w, "X")
+        ()
+      }
+      __w.write_str " "
+      {
+        let __v = b
+        __v.format (__w, "unknown")
+        ()
+      }
+      __w.write_str " "
+      {
+        let __v = p
+        __v.format (__w, "")
+        ()
+      }
+      __w.write_str " "
+      {
+        let __v = p
+        __v.format (__w, "pos")
+        ()
+      }
+      __w.write_str " {ok} sum="
+      {
+        let __v = + (p.x, p.y)
+        __v.format (__w, "")
+        ()
+      }
+      ()
+    }
+    {
+      let __w = Ptr::mk out
+      __w.write_str "Point="
+      {
+        let __v = p
+        __v.format (__w, "pos")
+        ()
+      }
+      __w.write_str "\n"
+      ()
+    }
     let frozen = sb.freeze ()
     frozen.size ()
   }

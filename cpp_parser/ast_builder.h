@@ -3,6 +3,7 @@
 #include "antlr4-runtime.h"
 #include "bapel/compiler/ast.h"
 #include "generated/bapelBaseVisitor.h"
+#include "generated/bapelLexer.h"
 #include "generated/bapelParser.h"
 #include <cinttypes>
 #include <climits>
@@ -871,6 +872,106 @@ public:
     return ::modules::bapel_compiler_ast::inherents::AstExpr::new_block(to_bpl_vec(reg_, exprs), pos_from_context(filename_, ctx));
   }
 
+  AstExpr build_format_expr(AstExpr writer, std::string_view fmt, Pos pos) {
+    using FmtPart = ::modules::bapel_compiler_ast::AstFmtPart<AstExpr>;
+    ::modules::bapel_collections::Vec<FmtPart> parts(reg_);
+    std::string lit_buf;
+    auto flush_lit = [&]() {
+      if (!lit_buf.empty()) {
+        parts.push(FmtPart::mk_fmt_lit(reg_->copy_string(lit_buf)));
+        lit_buf.clear();
+      }
+    };
+    size_t i = 0;
+    size_t n = fmt.size();
+    while (i < n) {
+      if (fmt[i] == '{') {
+        if (i + 1 < n && fmt[i + 1] == '{') {
+          lit_buf.push_back('{');
+          i += 2;
+          continue;
+        }
+        flush_lit();
+        size_t start = i + 1;
+        size_t j = start;
+        int depth = 1;
+        int paren = 0;
+        int bracket = 0;
+        bool in_str = false;
+        bool in_char = false;
+        size_t colon_pos = std::string_view::npos;
+        while (j < n && depth > 0) {
+          char c = fmt[j];
+          if (in_str) {
+            if (c == '\\' && j + 1 < n) { j += 2; continue; }
+            if (c == '"') in_str = false;
+          } else if (in_char) {
+            if (c == '\\' && j + 1 < n) { j += 2; continue; }
+            if (c == '\'') in_char = false;
+          } else {
+            if (c == '"') in_str = true;
+            else if (c == '\'') in_char = true;
+            else if (c == '(') ++paren;
+            else if (c == ')') --paren;
+            else if (c == '[') ++bracket;
+            else if (c == ']') --bracket;
+            else if (c == '{') ++depth;
+            else if (c == '}') {
+              --depth;
+              if (depth == 0) break;
+            } else if (c == ':' && depth == 1 && paren == 0 && bracket == 0 &&
+                       colon_pos == std::string_view::npos) {
+              if (j + 1 < n && fmt[j + 1] == ':') {
+                j += 2;
+                continue;
+              }
+              colon_pos = j;
+            }
+          }
+          ++j;
+        }
+        if (depth != 0) {
+          throw std::runtime_error("unclosed '{' in format string");
+        }
+        std::string_view expr_sv = (colon_pos != std::string_view::npos)
+            ? fmt.substr(start, colon_pos - start)
+            : fmt.substr(start, j - start);
+        std::string_view spec_sv = (colon_pos != std::string_view::npos)
+            ? fmt.substr(colon_pos + 1, j - (colon_pos + 1))
+            : std::string_view();
+        std::string expr_str(expr_sv);
+        antlr4::ANTLRInputStream input(expr_str);
+        bapelLexer lexer(&input);
+        antlr4::CommonTokenStream tokens(&lexer);
+        bapelParser parser(&tokens);
+        lexer.removeErrorListeners();
+        parser.removeErrorListeners();
+        auto* expr_ctx = parser.expression();
+        AstBuilder sub_builder(std::string(filename_.sv), reg_);
+        AstExpr sub_expr = expr_ctx->accept(&sub_builder).as<AstExpr>();
+        using FmtExprPayload = std::decay_t<decltype(std::declval<FmtPart>().as_fmt_expr())>;
+        FmtExprPayload payload{};
+        payload.expr = reg_->try_alloc<AstExpr>(std::move(sub_expr));
+        payload.spec = reg_->copy_string(spec_sv);
+        parts.push(FmtPart::mk_fmt_expr(std::move(payload)));
+        i = j + 1;
+      } else if (fmt[i] == '}') {
+        if (i + 1 < n && fmt[i + 1] == '}') {
+          lit_buf.push_back('}');
+          i += 2;
+          continue;
+        }
+        throw std::runtime_error("unmatched '}' in format string");
+      } else {
+        lit_buf.push_back(fmt[i]);
+        ++i;
+      }
+    }
+    flush_lit();
+    return ::modules::bapel_compiler_ast::inherents::AstExpr::new_fmt(
+        reg_, std::move(writer), std::move(parts), pos);
+  }
+
   antlrcpp::Any visitBlockStatements(bapelParser::BlockStatementsContext *ctx) override {
     std::vector<AstExpr> exprs;
     if (ctx->statements()) {
@@ -1044,6 +1145,15 @@ public:
       }
       AstExpr arg = ctx->basePrimaryExpr()->accept(this).as<AstExpr>();
       Pos pos = make_pos(fun.pos, arg.pos);
+      using ExprData = decltype(fun.data);
+      if (fun.data.tag() == ExprData::Tag::ast_var && fun.data.as_ast_var().sv == "format" &&
+          arg.data.tag() == ExprData::Tag::ast_tuple) {
+        auto& elems = arg.data.as_ast_tuple();
+        if (elems.size() == 2 && elems.at(1).data.tag() == ExprData::Tag::ast_const &&
+            elems.at(1).data.as_ast_const().tag() == IrLiteral::Tag::str_lit) {
+          return build_format_expr(elems.at(0), elems.at(1).data.as_ast_const().as_str_lit().sv, pos);
+        }
+      }
       return ::modules::bapel_compiler_ast::inherents::AstExpr::new_app_term(reg_, std::move(fun), std::move(arg), pos);
     }
     return ctx->typeApplicativeExpr()->accept(this);

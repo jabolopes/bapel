@@ -19,6 +19,11 @@ pub type AstLabelValue ['m: Region, 'e] = struct {
   value: RegionMutPtr 'm 'e
 }
 
+pub type AstFmtPart ['m: Region, 'e] = variant {
+  fmt_lit String 'm,
+  fmt_expr struct { expr: RegionMutPtr 'm 'e, spec: String 'm }
+}
+
 pub type AstExprData ['m: Region, 'e] = variant {
   ast_app_term struct { fun: RegionMutPtr 'm 'e, arg: RegionMutPtr 'm 'e },
   ast_app_type struct { fun: RegionMutPtr 'm 'e, arg: IrType 'm },
@@ -40,7 +45,8 @@ pub type AstExprData ['m: Region, 'e] = variant {
   ast_break (),
   ast_continue (),
   ast_try RegionMutPtr 'm 'e,
-  ast_region struct { name: String 'm, parent: String 'm, body: RegionMutPtr 'm 'e }
+  ast_region struct { name: String 'm, parent: String 'm, body: RegionMutPtr 'm 'e },
+  ast_fmt struct { writer: RegionMutPtr 'm 'e, parts: Vec 'm (AstFmtPart 'm 'e) }
 }
 
 pub type AstExpr ['m: Region] = struct {
@@ -183,6 +189,16 @@ impl ['m: Region] AstExpr 'm {
         by_ref = by_ref,
         iter = reg.alloc iter,
         body = reg.alloc body
+      } },
+      pos = pos
+    }
+  }
+
+  fn new_fmt(reg: RegionHandle 'm, writer: AstExpr 'm, parts: Vec 'm (AstFmtPart 'm (AstExpr 'm)), pos: Pos 'm) -> AstExpr 'm {
+    struct {
+      data = variant { (AstExprData 'm (AstExpr 'm)) ast_fmt = struct {
+        writer = reg.alloc writer,
+        parts = parts
       } },
       pos = pos
     }
@@ -454,6 +470,27 @@ impl ['m: Region] AstExpr 'm {
         sb.append r.parent;
         sb.append " ";
         if r.body.is_set () { AstExpr::write_bpl ['m, 'r] (r.body.as_raw (), reg, sb); }
+        ()
+      },
+      ast_fmt f => {
+        sb.append "format (";
+        if f.writer.is_set () { AstExpr::write_bpl ['m, 'r] (f.writer.as_raw (), reg, sb); }
+        sb.append ", \"";
+        for part in f.parts {
+          match part {
+            fmt_lit s => { sb.append s; () },
+            fmt_expr fe => {
+              sb.append "{";
+              if fe.expr.is_set () { AstExpr::write_bpl ['m, 'r] (fe.expr.as_raw (), reg, sb); }
+              if !(fe.spec.empty ()) {
+                sb.append ":";
+                sb.append fe.spec;
+              }
+              sb.append "}";
+            }
+          }
+        }
+        sb.append "\")";
         ()
       }
     }

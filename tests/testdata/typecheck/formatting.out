@@ -190,7 +190,7 @@ importDecls {
 
 decls {
   /* tests/testdata/in/formatting.bpl:8-11 */ pub type Point = struct{x: i64, y: i64}
-  /* tests/testdata/in/formatting.bpl:27-55 */ pub test_formatting: () -> i64
+  /* tests/testdata/in/formatting.bpl:27-59 */ pub test_formatting: () -> i64
 }
 
 traitImpls {
@@ -213,7 +213,7 @@ traitImpls {
 }
 
 functions {
-  /* tests/testdata/in/formatting.bpl:27-55 */pub fn test_formatting() -> i64 {
+  /* tests/testdata/in/formatting.bpl:27-59 */pub fn test_formatting() -> i64 {
   region r : Global {
     (let sb: StringBuilder r = ((StringBuilder::mk:(forall ['a] RegionHandle 'a -> StringBuilder 'a) [r]):(RegionHandle r -> StringBuilder r) r:(RegionHandle r)):(StringBuilder r)):(StringBuilder r)
     (let s: String Static = "hello":(String Static)):(String Static)
@@ -236,6 +236,69 @@ functions {
     (let out: Stdout = (Stdout::mk:(() -> Stdout) ():()):Stdout):Stdout
     (((Formatter::format:(forall ['a, 'b: Writer] (Ptr 'a, Ptr 'b, String Static) -> ()) [Point]):(forall ['a: Writer] (Ptr Point, Ptr 'a, String Static) -> ()) [Stdout]):((Ptr Point, Ptr Stdout, String Static) -> ()) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Point]):(Point -> Ptr Point) p:Point):(Ptr Point), ((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Stdout]):(Stdout -> Ptr Stdout) out:Stdout):(Ptr Stdout), "pos":(String Static)):(Ptr Point, Ptr Stdout, String Static)):()
     ((Writer::write_char:(forall ['a] (Ptr 'a, i8) -> ()) [Stdout]):((Ptr Stdout, i8) -> ()) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Stdout]):(Stdout -> Ptr Stdout) out:Stdout):(Ptr Stdout), '\n':i8):(Ptr Stdout, i8)):()
+    {
+      (let __w: Ptr (StringBuilder r) = ((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [StringBuilder r]):(StringBuilder r -> Ptr (StringBuilder r)) sb:(StringBuilder r)):(Ptr (StringBuilder r))):(Ptr (StringBuilder r))
+      (((Writer::write_str:(forall ['a, 'b] (Ptr 'a, String 'b) -> ()) [StringBuilder r]):(forall ['a] (Ptr (StringBuilder r), String 'a) -> ()) [Static]):((Ptr (StringBuilder r), String Static) -> ()) (__w:(Ptr (StringBuilder r)), " | ":(String Static)):(Ptr (StringBuilder r), String Static)):()
+      {
+        (let __v: String Static = s:(String Static)):(String Static)
+        (((Formatter::format:(forall ['a, 'b: Writer] (Ptr 'a, Ptr 'b, String Static) -> ()) [String Static]):(forall ['a: Writer] (Ptr (String Static), Ptr 'a, String Static) -> ()) [StringBuilder r]):((Ptr (String Static), Ptr (StringBuilder r), String Static) -> ()) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [String Static]):(String Static -> Ptr (String Static)) __v:(String Static)):(Ptr (String Static)), __w:(Ptr (StringBuilder r)), "":(String Static)):(Ptr (String Static), Ptr (StringBuilder r), String Static)):()
+        ():()
+      }:()
+      (((Writer::write_str:(forall ['a, 'b] (Ptr 'a, String 'b) -> ()) [StringBuilder r]):(forall ['a] (Ptr (StringBuilder r), String 'a) -> ()) [Static]):((Ptr (StringBuilder r), String Static) -> ()) (__w:(Ptr (StringBuilder r)), " ":(String Static)):(Ptr (StringBuilder r), String Static)):()
+      {
+        (let __v: i64 = n:i64):i64
+        (((Formatter::format:(forall ['a, 'b: Writer] (Ptr 'a, Ptr 'b, String Static) -> ()) [i64]):(forall ['a: Writer] (Ptr i64, Ptr 'a, String Static) -> ()) [StringBuilder r]):((Ptr i64, Ptr (StringBuilder r), String Static) -> ()) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [i64]):(i64 -> Ptr i64) __v:i64):(Ptr i64), __w:(Ptr (StringBuilder r)), "":(String Static)):(Ptr i64, Ptr (StringBuilder r), String Static)):()
+        ():()
+      }:()
+      (((Writer::write_str:(forall ['a, 'b] (Ptr 'a, String 'b) -> ()) [StringBuilder r]):(forall ['a] (Ptr (StringBuilder r), String 'a) -> ()) [Static]):((Ptr (StringBuilder r), String Static) -> ()) (__w:(Ptr (StringBuilder r)), " 0x":(String Static)):(Ptr (StringBuilder r), String Static)):()
+      {
+        (let __v: i64 = n:i64):i64
+        (((Formatter::format:(forall ['a, 'b: Writer] (Ptr 'a, Ptr 'b, String Static) -> ()) [i64]):(forall ['a: Writer] (Ptr i64, Ptr 'a, String Static) -> ()) [StringBuilder r]):((Ptr i64, Ptr (StringBuilder r), String Static) -> ()) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [i64]):(i64 -> Ptr i64) __v:i64):(Ptr i64), __w:(Ptr (StringBuilder r)), "x":(String Static)):(Ptr i64, Ptr (StringBuilder r), String Static)):()
+        ():()
+      }:()
+      (((Writer::write_str:(forall ['a, 'b] (Ptr 'a, String 'b) -> ()) [StringBuilder r]):(forall ['a] (Ptr (StringBuilder r), String 'a) -> ()) [Static]):((Ptr (StringBuilder r), String Static) -> ()) (__w:(Ptr (StringBuilder r)), " 0X":(String Static)):(Ptr (StringBuilder r), String Static)):()
+      {
+        (let __v: i64 = n:i64):i64
+        (((Formatter::format:(forall ['a, 'b: Writer] (Ptr 'a, Ptr 'b, String Static) -> ()) [i64]):(forall ['a: Writer] (Ptr i64, Ptr 'a, String Static) -> ()) [StringBuilder r]):((Ptr i64, Ptr (StringBuilder r), String Static) -> ()) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [i64]):(i64 -> Ptr i64) __v:i64):(Ptr i64), __w:(Ptr (StringBuilder r)), "X":(String Static)):(Ptr i64, Ptr (StringBuilder r), String Static)):()
+        ():()
+      }:()
+      (((Writer::write_str:(forall ['a, 'b] (Ptr 'a, String 'b) -> ()) [StringBuilder r]):(forall ['a] (Ptr (StringBuilder r), String 'a) -> ()) [Static]):((Ptr (StringBuilder r), String Static) -> ()) (__w:(Ptr (StringBuilder r)), " ":(String Static)):(Ptr (StringBuilder r), String Static)):()
+      {
+        (let __v: bool = b:bool):bool
+        (((Formatter::format:(forall ['a, 'b: Writer] (Ptr 'a, Ptr 'b, String Static) -> ()) [bool]):(forall ['a: Writer] (Ptr bool, Ptr 'a, String Static) -> ()) [StringBuilder r]):((Ptr bool, Ptr (StringBuilder r), String Static) -> ()) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [bool]):(bool -> Ptr bool) __v:bool):(Ptr bool), __w:(Ptr (StringBuilder r)), "unknown":(String Static)):(Ptr bool, Ptr (StringBuilder r), String Static)):()
+        ():()
+      }:()
+      (((Writer::write_str:(forall ['a, 'b] (Ptr 'a, String 'b) -> ()) [StringBuilder r]):(forall ['a] (Ptr (StringBuilder r), String 'a) -> ()) [Static]):((Ptr (StringBuilder r), String Static) -> ()) (__w:(Ptr (StringBuilder r)), " ":(String Static)):(Ptr (StringBuilder r), String Static)):()
+      {
+        (let __v: Point = p:Point):Point
+        (((Formatter::format:(forall ['a, 'b: Writer] (Ptr 'a, Ptr 'b, String Static) -> ()) [Point]):(forall ['a: Writer] (Ptr Point, Ptr 'a, String Static) -> ()) [StringBuilder r]):((Ptr Point, Ptr (StringBuilder r), String Static) -> ()) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Point]):(Point -> Ptr Point) __v:Point):(Ptr Point), __w:(Ptr (StringBuilder r)), "":(String Static)):(Ptr Point, Ptr (StringBuilder r), String Static)):()
+        ():()
+      }:()
+      (((Writer::write_str:(forall ['a, 'b] (Ptr 'a, String 'b) -> ()) [StringBuilder r]):(forall ['a] (Ptr (StringBuilder r), String 'a) -> ()) [Static]):((Ptr (StringBuilder r), String Static) -> ()) (__w:(Ptr (StringBuilder r)), " ":(String Static)):(Ptr (StringBuilder r), String Static)):()
+      {
+        (let __v: Point = p:Point):Point
+        (((Formatter::format:(forall ['a, 'b: Writer] (Ptr 'a, Ptr 'b, String Static) -> ()) [Point]):(forall ['a: Writer] (Ptr Point, Ptr 'a, String Static) -> ()) [StringBuilder r]):((Ptr Point, Ptr (StringBuilder r), String Static) -> ()) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Point]):(Point -> Ptr Point) __v:Point):(Ptr Point), __w:(Ptr (StringBuilder r)), "pos":(String Static)):(Ptr Point, Ptr (StringBuilder r), String Static)):()
+        ():()
+      }:()
+      (((Writer::write_str:(forall ['a, 'b] (Ptr 'a, String 'b) -> ()) [StringBuilder r]):(forall ['a] (Ptr (StringBuilder r), String 'a) -> ()) [Static]):((Ptr (StringBuilder r), String Static) -> ()) (__w:(Ptr (StringBuilder r)), " {ok} sum=":(String Static)):(Ptr (StringBuilder r), String Static)):()
+      {
+        (let __v: i64 = ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) ((p:Point.x):i64, (p:Point.y):i64):(i64, i64)):i64):i64
+        (((Formatter::format:(forall ['a, 'b: Writer] (Ptr 'a, Ptr 'b, String Static) -> ()) [i64]):(forall ['a: Writer] (Ptr i64, Ptr 'a, String Static) -> ()) [StringBuilder r]):((Ptr i64, Ptr (StringBuilder r), String Static) -> ()) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [i64]):(i64 -> Ptr i64) __v:i64):(Ptr i64), __w:(Ptr (StringBuilder r)), "":(String Static)):(Ptr i64, Ptr (StringBuilder r), String Static)):()
+        ():()
+      }:()
+      ():()
+    }:()
+    {
+      (let __w: Ptr Stdout = ((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Stdout]):(Stdout -> Ptr Stdout) out:Stdout):(Ptr Stdout)):(Ptr Stdout)
+      (((Writer::write_str:(forall ['a, 'b] (Ptr 'a, String 'b) -> ()) [Stdout]):(forall ['a] (Ptr Stdout, String 'a) -> ()) [Static]):((Ptr Stdout, String Static) -> ()) (__w:(Ptr Stdout), "Point=":(String Static)):(Ptr Stdout, String Static)):()
+      {
+        (let __v: Point = p:Point):Point
+        (((Formatter::format:(forall ['a, 'b: Writer] (Ptr 'a, Ptr 'b, String Static) -> ()) [Point]):(forall ['a: Writer] (Ptr Point, Ptr 'a, String Static) -> ()) [Stdout]):((Ptr Point, Ptr Stdout, String Static) -> ()) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Point]):(Point -> Ptr Point) __v:Point):(Ptr Point), __w:(Ptr Stdout), "pos":(String Static)):(Ptr Point, Ptr Stdout, String Static)):()
+        ():()
+      }:()
+      (((Writer::write_str:(forall ['a, 'b] (Ptr 'a, String 'b) -> ()) [Stdout]):(forall ['a] (Ptr Stdout, String 'a) -> ()) [Static]):((Ptr Stdout, String Static) -> ()) (__w:(Ptr Stdout), "\n":(String Static)):(Ptr Stdout, String Static)):()
+      ():()
+    }:()
     (let frozen: String r = ((StringBuilder::freeze:(forall ['a] Ptr (StringBuilder 'a) -> String 'a) [r]):(Ptr (StringBuilder r) -> String r) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [StringBuilder r]):(StringBuilder r -> Ptr (StringBuilder r)) sb:(StringBuilder r)):(Ptr (StringBuilder r)))):(String r)):(String r)
     ((String::size:(forall ['a] String 'a -> i64) [r]):(String r -> i64) frozen:(String r)):i64
   }:i64:i64
