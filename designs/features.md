@@ -173,18 +173,27 @@ Iterating over a `Vec` currently requires manual index loops (`let n = v.size ()
 
 ---
 
-## 21. String Interpolation & `String` / `StringView` Ergonomics
+## 21. String Interpolation & `Display` / `ToString` Trait
 
 **Status:** Proposed.
 
 ### Problem
 
-Across `bapel/compiler/`, there are ~585 occurrences of `String::from_view` / `.append` / `.view ()`. Building an error message or emitting formatted text requires 5–10 lines of imperative mutation because string literals are `StringView`, `String::append` only accepts `StringView`, and temporary `String` values must be bound to a `let` before calling `.view ()`.
+Even after unifying `StringView` into region-indexed `String 'r` (with string literals as `String Static <: String 'r`), building error messages or formatted strings across `bapel/compiler/` still requires 5–10 lines of imperative `StringBuilder` boilerplate:
+```bpl
+let sb = StringBuilder::mk reg;
+sb.append "type ";
+sb.append name;
+sb.append " has no field \"";
+sb.append label;
+sb.append "\"";
+sb.freeze ()
+```
 
 ### Proposed Design
 
-- Add string interpolation (e.g., `f"method \"{id}\" has type {act_type}"`) or a `Display`/`ToString` trait + `+` concatenation for `String` / `StringView`.
-- Allow `String::append` (or a formatting helper) to accept both `String` and `StringView` without explicit `.view ()` conversions.
+- Add a `Display` / `Write` trait (e.g., `fn write ['r: Region](self: &Self, sb: &StringBuilder 'r) -> ()`) implemented for primitives (`i64`, `bool`, `String 's`, etc.) and user types.
+- Add region-aware string interpolation syntax (e.g., `f(reg)"type {name} has no field \"{label}\""` or desugaring into `StringBuilder::mk reg` + `append` / `Display::write` calls + `sb.freeze ()`).
 
 ---
 
@@ -286,3 +295,31 @@ Copying region-parameterized values across regions currently requires hand-writt
 - Define a standard `Clone` / `CloneInto` trait in `bapel.core` (supporting both same-region `clone` and cross-region `clone_into(self: &Self, dst: RegionHandle 'dst)`).
 - Implement it for built-in primitives, `String`, `Vec`, `Map`, `Set`, `Optional`, and `Result`.
 - Eventually support compiler-derived `Clone` / `CloneInto` for `struct` and `variant` types to eliminate manual cloning boilerplate like `ir_clone.bpl`.
+
+---
+
+## 31. Bapel-Native Test Framework (`bpl test`)
+
+**Status:** Proposed
+
+### Motivation
+All compiler unit and golden tests currently live in C++ (`tests/*.cc` with a custom C++ harness in `tests/test_util.h`), even though the compiler itself is self-hosted in Bapel. Writing tests in C++ requires maintaining C++ wrapper glue (`tests/comp_session.h`) and prevents dogfooding Bapel for testing.
+
+### Planned Direction
+- Provide a standard testing library (`bapel.test`) with assertion helpers (`assert_true`, `assert_eq`, `assert_err`, golden diffing, etc.).
+- Support test declarations (e.g., `test "name" { ... }` or `#[test]` / module-level test registration) and a `bpl test` subcommand that discovers, compiles, and runs tests with filtering (`--filter`), `--regen`, and summary reporting.
+- Incrementally migrate `tests/*.cc` (and `tests/perf/`) to Bapel-native tests.
+
+---
+
+## 32. Region-Scoped Closures & Anonymous Function Lifetimes
+
+**Status:** Proposed
+
+### Motivation
+Anonymous functions / lambdas (`fun (x: T) -> ...`) currently lower to C++ `[&]` lambdas without tracking the region lifetimes of captured variables in the type system. As a result, the typechecker cannot prevent a closure that captures a value or handle from region `'r` from escaping `'r`, nor represent heap/region-allocated closures safely.
+
+### Planned Direction
+- Integrate captured region lifetimes into closure/function types (e.g., `fn['r](A) -> B` or region-bounded closure types) so a closure capturing variables from `'r` cannot outlive `'r`.
+- Distinguish non-capturing function pointers (valid in `Static`) from capturing closures (bounded by the intersection / shortest lifetime of captured regions).
+- Support region-allocated closure environments (using `RegionHandle 'r`) when closures need to be stored in data structures or returned into an outer region.
