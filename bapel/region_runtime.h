@@ -3,6 +3,7 @@
 #include "bapel/core_impl.h"
 
 #include <algorithm>
+#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
@@ -36,6 +37,26 @@ inline Slice<uint8_t> RegionString::as_bytes() const {
   return Slice<uint8_t>(reinterpret_cast<const uint8_t*>(sv.data()), sv.size());
 }
 
+inline bool& region_stats_enabled() {
+  static bool enabled = false;
+  return enabled;
+}
+
+inline uint64_t& mem_chunk_alloc_ns() {
+  static uint64_t ns = 0;
+  return ns;
+}
+
+inline uint64_t& mem_chunk_free_ns() {
+  static uint64_t ns = 0;
+  return ns;
+}
+
+inline uint64_t& mem_defer_ns() {
+  static uint64_t ns = 0;
+  return ns;
+}
+
 class CountingResource : public std::pmr::memory_resource {
  public:
   explicit CountingResource(std::pmr::memory_resource* upstream = std::pmr::new_delete_resource())
@@ -47,6 +68,16 @@ class CountingResource : public std::pmr::memory_resource {
 
  protected:
   void* do_allocate(size_t bytes, size_t alignment) override {
+    if (region_stats_enabled()) {
+      auto t0 = std::chrono::steady_clock::now();
+      void* p = upstream_->allocate(bytes, alignment);
+      auto t1 = std::chrono::steady_clock::now();
+      mem_chunk_alloc_ns() += static_cast<uint64_t>(
+          std::chrono::duration_cast<std::chrono::nanoseconds>(t1 - t0).count());
+      ++chunk_allocs_;
+      chunk_bytes_ += bytes;
+      return p;
+    }
     void* p = upstream_->allocate(bytes, alignment);
     ++chunk_allocs_;
     chunk_bytes_ += bytes;
@@ -54,6 +85,15 @@ class CountingResource : public std::pmr::memory_resource {
   }
 
   void do_deallocate(void* p, size_t bytes, size_t alignment) override {
+    if (region_stats_enabled()) {
+      auto t0 = std::chrono::steady_clock::now();
+      upstream_->deallocate(p, bytes, alignment);
+      auto t1 = std::chrono::steady_clock::now();
+      mem_chunk_free_ns() += static_cast<uint64_t>(
+          std::chrono::duration_cast<std::chrono::nanoseconds>(t1 - t0).count());
+      ++chunk_frees_;
+      return;
+    }
     upstream_->deallocate(p, bytes, alignment);
     ++chunk_frees_;
   }
@@ -78,11 +118,6 @@ struct RegionStatsEntry {
   uint64_t chunk_frees = 0;
   uint64_t chunk_bytes = 0;
 };
-
-inline bool& region_stats_enabled() {
-  static bool enabled = false;
-  return enabled;
-}
 
 inline std::map<std::string, RegionStatsEntry>& region_stats_table() {
   static std::map<std::string, RegionStatsEntry> table;
@@ -572,6 +607,16 @@ inline void dump_region_stats() {
                  static_cast<unsigned long long>(e.chunk_frees),
                  static_cast<unsigned long long>(e.chunk_bytes));
   }
+  uint64_t ca_ms = mem_chunk_alloc_ns() / 1000000;
+  uint64_t cf_ms = mem_chunk_free_ns() / 1000000;
+  uint64_t df_ms = mem_defer_ns() / 1000000;
+  uint64_t tot_ms = (mem_chunk_alloc_ns() + mem_chunk_free_ns() + mem_defer_ns()) / 1000000;
+  std::fprintf(stderr,
+               "MEM chunk_alloc_ms=%llu chunk_free_ms=%llu defer_ms=%llu total_ms=%llu\n",
+               static_cast<unsigned long long>(ca_ms),
+               static_cast<unsigned long long>(cf_ms),
+               static_cast<unsigned long long>(df_ms),
+               static_cast<unsigned long long>(tot_ms));
 }
 
 inline Context& global_ctx() {
@@ -592,7 +637,15 @@ struct ArenaRegion {
       : counting(upstream), arena(&counting), region(&arena, false, name, parent, &counting) {}
 
   ~ArenaRegion() {
-    region.run_defers();
+    if (region_stats_enabled()) {
+      auto t0 = std::chrono::steady_clock::now();
+      region.run_defers();
+      auto t1 = std::chrono::steady_clock::now();
+      mem_defer_ns() += static_cast<uint64_t>(
+          std::chrono::duration_cast<std::chrono::nanoseconds>(t1 - t0).count());
+    } else {
+      region.run_defers();
+    }
     arena.release();
     region.flush_stats();
   }
