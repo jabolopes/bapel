@@ -6,7 +6,7 @@ imports {
 }
 
 impls {
-  "context2_impl.bpl"
+  "../impls/context2_impl.bpl"
 }
 
 // Not allowed to redefine symbols from implementation files.

@@ -1,4 +1,4 @@
-in "tests/testdata/in/bad_pattern_match_non_exhaustive.in" in lines 10-15:
+in "tests/testdata/in/bad_pattern_match_non_exhaustive.bpl" in lines 10-15:
 non-exhaustive match: missing tag "blue" of variant type variant{red (), green (), blue ()}
   inferring case c {
   red u -> 1

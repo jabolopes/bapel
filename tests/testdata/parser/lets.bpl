@@ -1,12 +1,12 @@
-module /* tests/testdata/in/lets.in:1 */lets
+module /* tests/testdata/in/lets.bpl:1 */lets
 
-/* tests/testdata/in/lets.in:3 */ type V = variant{x i64}
+/* tests/testdata/in/lets.bpl:3 */ type V = variant{x i64}
 
-in "tests/testdata/in/lets.in" in line 5 fn id ['a](x: 'a) -> 'a {
+in "tests/testdata/in/lets.bpl" in line 5 fn id ['a](x: 'a) -> 'a {
   x
 }
 
-in "tests/testdata/in/lets.in" in lines 7-34 fn lets() -> () {
+in "tests/testdata/in/lets.bpl" in lines 7-34 fn lets() -> () {
   let x: i64 = 0
   let f1 = \(z: i64) -> {
   z

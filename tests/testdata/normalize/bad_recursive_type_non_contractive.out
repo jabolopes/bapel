@@ -1,12 +1,12 @@
 module bad_recursive_type_non_contractive
 
 decls {
-  /* tests/testdata/in/bad_recursive_type_non_contractive.in:4 */ type Loop = mu 'self. 'self
-  /* tests/testdata/in/bad_recursive_type_non_contractive.in:6-8 */ f: Loop -> Loop
+  /* tests/testdata/in/bad_recursive_type_non_contractive.bpl:4 */ type Loop = mu 'self. 'self
+  /* tests/testdata/in/bad_recursive_type_non_contractive.bpl:6-8 */ f: Loop -> Loop
 }
 
 functions {
-  /* tests/testdata/in/bad_recursive_type_non_contractive.in:6-8 */fn f(x: Loop) -> Loop {
+  /* tests/testdata/in/bad_recursive_type_non_contractive.bpl:6-8 */fn f(x: Loop) -> Loop {
   x
 }
 }

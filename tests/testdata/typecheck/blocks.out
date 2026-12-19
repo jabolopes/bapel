@@ -1,12 +1,12 @@
 module blocks
 
 decls {
-  /* tests/testdata/in/blocks.in:3-10 */ blocks1: () -> ()
-  /* tests/testdata/in/blocks.in:12-18 */ blocks2: () -> ()
+  /* tests/testdata/in/blocks.bpl:3-10 */ blocks1: () -> ()
+  /* tests/testdata/in/blocks.bpl:12-18 */ blocks2: () -> ()
 }
 
 functions {
-  /* tests/testdata/in/blocks.in:3-10 */fn blocks1() -> () {
+  /* tests/testdata/in/blocks.bpl:3-10 */fn blocks1() -> () {
   {
     ():()
   }:()
@@ -20,7 +20,7 @@ functions {
   }:()
   ():()
 }:()
-  /* tests/testdata/in/blocks.in:12-18 */fn blocks2() -> () {
+  /* tests/testdata/in/blocks.bpl:12-18 */fn blocks2() -> () {
   {
     ():()
   }:()

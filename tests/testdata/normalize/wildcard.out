@@ -89,16 +89,16 @@ importDecls {
 }
 
 decls {
-  /* tests/testdata/in/wildcard.in:7-9 */ pub make_ok: i64 -> Result i64 i32
-  /* tests/testdata/in/wildcard.in:11-17 */ pub multiple_wildcards: i64 -> i64
-  /* tests/testdata/in/wildcard.in:19-24 */ pub wildcard_with_try: i64 -> Result i64 i32
+  /* tests/testdata/in/wildcard.bpl:7-9 */ pub make_ok: i64 -> Result i64 i32
+  /* tests/testdata/in/wildcard.bpl:11-17 */ pub multiple_wildcards: i64 -> i64
+  /* tests/testdata/in/wildcard.bpl:19-24 */ pub wildcard_with_try: i64 -> Result i64 i32
 }
 
 functions {
-  /* tests/testdata/in/wildcard.in:7-9 */pub fn make_ok(x: i64) -> Result i64 i32 {
+  /* tests/testdata/in/wildcard.bpl:7-9 */pub fn make_ok(x: i64) -> Result i64 i32 {
   Result::ok [i64] [i32] x
 }
-  /* tests/testdata/in/wildcard.in:11-17 */pub fn multiple_wildcards(x: i64) -> i64 {
+  /* tests/testdata/in/wildcard.bpl:11-17 */pub fn multiple_wildcards(x: i64) -> i64 {
   let _: i64 = + (x, 1)
   let _ = + (x, 2)
   let _: bool = > (x, 0)
@@ -109,7 +109,7 @@ functions {
   })
   x
 }
-  /* tests/testdata/in/wildcard.in:19-24 */pub fn wildcard_with_try(x: i64) -> Result i64 i32 {
+  /* tests/testdata/in/wildcard.bpl:19-24 */pub fn wildcard_with_try(x: i64) -> Result i64 i32 {
   let _: i64 = (make_ok x)?
   let _: i64 = (make_ok (+ (x, 1)))?
   (make_ok (+ (x, 2)))?

@@ -1,15 +1,15 @@
 module scoping
 
 decls {
-  /* tests/testdata/in/scoping.in:3-6 */ pub type Opt :: ∗ -> ∗ = fun (a) (variant{none (), some 'a})
-  /* tests/testdata/in/scoping.in:29-33 */ pub lambda_shadow: () -> i64
-  /* tests/testdata/in/scoping.in:35-42 */ pub match_arm_shadow: Opt bool -> i64
-  /* tests/testdata/in/scoping.in:8-15 */ pub nested_block_shadow: () -> i64
-  /* tests/testdata/in/scoping.in:17-27 */ pub sibling_blocks: () -> i64
+  /* tests/testdata/in/scoping.bpl:3-6 */ pub type Opt :: ∗ -> ∗ = fun (a) (variant{none (), some 'a})
+  /* tests/testdata/in/scoping.bpl:29-33 */ pub lambda_shadow: () -> i64
+  /* tests/testdata/in/scoping.bpl:35-42 */ pub match_arm_shadow: Opt bool -> i64
+  /* tests/testdata/in/scoping.bpl:8-15 */ pub nested_block_shadow: () -> i64
+  /* tests/testdata/in/scoping.bpl:17-27 */ pub sibling_blocks: () -> i64
 }
 
 traitImpls {
-  /* tests/testdata/in/scoping.in:3-6 */impl ['a] Opt 'a {
+  /* tests/testdata/in/scoping.bpl:3-6 */impl ['a] Opt 'a {
   pub fn none() -> Opt 'a {
   variant{(Opt 'a) none = ()}
 }
@@ -20,7 +20,7 @@ traitImpls {
 }
 
 functions {
-  /* tests/testdata/in/scoping.in:8-15 */pub fn nested_block_shadow() -> i64 {
+  /* tests/testdata/in/scoping.bpl:8-15 */pub fn nested_block_shadow() -> i64 {
   let x: i64 = 10
   let b: bool = {
     let x: bool = true
@@ -32,7 +32,7 @@ functions {
     x
   })
 }
-  /* tests/testdata/in/scoping.in:17-27 */pub fn sibling_blocks() -> i64 {
+  /* tests/testdata/in/scoping.bpl:17-27 */pub fn sibling_blocks() -> i64 {
   let a: i64 = {
     let y: i64 = 5
     y
@@ -47,7 +47,7 @@ functions {
     0
   })
 }
-  /* tests/testdata/in/scoping.in:29-33 */pub fn lambda_shadow() -> i64 {
+  /* tests/testdata/in/scoping.bpl:29-33 */pub fn lambda_shadow() -> i64 {
   let x: i64 = 42
   let f: bool -> bool = \(x: bool) -> {
     x
@@ -58,7 +58,7 @@ functions {
     0
   })
 }
-  /* tests/testdata/in/scoping.in:35-42 */pub fn match_arm_shadow(o: Opt bool) -> i64 {
+  /* tests/testdata/in/scoping.bpl:35-42 */pub fn match_arm_shadow(o: Opt bool) -> i64 {
   let v: i64 = 7
   let b: bool = case o {
       none _ -> false

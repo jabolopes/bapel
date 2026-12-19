@@ -1,6 +1,6 @@
-in "tests/testdata/in/bad_if_else_if_missing_else.in" in lines 4-10:
-in "tests/testdata/in/bad_if_else_if_missing_else.in" in lines 5-9:
-in "tests/testdata/in/bad_if_else_if_missing_else.in" in lines 5-9:
-in "tests/testdata/in/bad_if_else_if_missing_else.in" in lines 7-9:
+in "tests/testdata/in/bad_if_else_if_missing_else.bpl" in lines 4-10:
+in "tests/testdata/in/bad_if_else_if_missing_else.bpl" in lines 5-9:
+in "tests/testdata/in/bad_if_else_if_missing_else.bpl" in lines 5-9:
+in "tests/testdata/in/bad_if_else_if_missing_else.bpl" in lines 7-9:
 expected type (); got bool
   subtyping (bool, bool, ()) and (bool, bool, bool)

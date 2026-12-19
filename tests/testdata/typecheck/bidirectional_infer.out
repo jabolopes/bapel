@@ -89,42 +89,42 @@ importDecls {
 }
 
 decls {
-  /* tests/testdata/in/bidirectional_infer.in:7-10 */ pub type Pair = struct{x: i64, y: i64}
-  /* tests/testdata/in/bidirectional_infer.in:21-23 */ pub make_err_lit: () -> Result i64 i32
-  /* tests/testdata/in/bidirectional_infer.in:17-19 */ pub make_ok_lit: () -> Result i64 i32
-  /* tests/testdata/in/bidirectional_infer.in:42-44 */ pub make_ok_lit_annotated: () -> Result i64 i32
-  /* tests/testdata/in/bidirectional_infer.in:29-31 */ pub make_ok_struct: () -> Result Pair i32
-  /* tests/testdata/in/bidirectional_infer.in:33-35 */ pub make_ok_tuple: () -> Result (i64, i32) (String Static)
-  /* tests/testdata/in/bidirectional_infer.in:25-27 */ pub make_ok_vec: () -> Result (Optional i64) i32
-  /* tests/testdata/in/bidirectional_infer.in:12-15 */ pub make_vec: () -> Optional i64
-  /* tests/testdata/in/bidirectional_infer.in:37-40 */ pub make_vec_annotated: () -> Optional i64
+  /* tests/testdata/in/bidirectional_infer.bpl:7-10 */ pub type Pair = struct{x: i64, y: i64}
+  /* tests/testdata/in/bidirectional_infer.bpl:21-23 */ pub make_err_lit: () -> Result i64 i32
+  /* tests/testdata/in/bidirectional_infer.bpl:17-19 */ pub make_ok_lit: () -> Result i64 i32
+  /* tests/testdata/in/bidirectional_infer.bpl:42-44 */ pub make_ok_lit_annotated: () -> Result i64 i32
+  /* tests/testdata/in/bidirectional_infer.bpl:29-31 */ pub make_ok_struct: () -> Result Pair i32
+  /* tests/testdata/in/bidirectional_infer.bpl:33-35 */ pub make_ok_tuple: () -> Result (i64, i32) (String Static)
+  /* tests/testdata/in/bidirectional_infer.bpl:25-27 */ pub make_ok_vec: () -> Result (Optional i64) i32
+  /* tests/testdata/in/bidirectional_infer.bpl:12-15 */ pub make_vec: () -> Optional i64
+  /* tests/testdata/in/bidirectional_infer.bpl:37-40 */ pub make_vec_annotated: () -> Optional i64
 }
 
 functions {
-  /* tests/testdata/in/bidirectional_infer.in:12-15 */pub fn make_vec() -> Optional i64 {
+  /* tests/testdata/in/bidirectional_infer.bpl:12-15 */pub fn make_vec() -> Optional i64 {
   (let v: Optional i64 = ((Optional::none:(forall ['a] () -> Optional 'a) [i64]):(() -> Optional i64) ():()):(Optional i64)):(Optional i64)
   v:(Optional i64)
 }:(Optional i64)
-  /* tests/testdata/in/bidirectional_infer.in:17-19 */pub fn make_ok_lit() -> Result i64 i32 {
+  /* tests/testdata/in/bidirectional_infer.bpl:17-19 */pub fn make_ok_lit() -> Result i64 i32 {
   (((Result::ok:(forall ['a, 'b] 'a -> Result 'a 'b) [i64]):(forall ['a] i64 -> Result i64 'a) [i32]):(i64 -> Result i64 i32) (42:(forall ['a] 'a) [i64]):i64):(Result i64 i32)
 }:(Result i64 i32)
-  /* tests/testdata/in/bidirectional_infer.in:21-23 */pub fn make_err_lit() -> Result i64 i32 {
+  /* tests/testdata/in/bidirectional_infer.bpl:21-23 */pub fn make_err_lit() -> Result i64 i32 {
   (((Result::err:(forall ['a, 'b] 'b -> Result 'a 'b) [i64]):(forall ['a] 'a -> Result i64 'a) [i32]):(i32 -> Result i64 i32) (7:(forall ['a] 'a) [i32]):i32):(Result i64 i32)
 }:(Result i64 i32)
-  /* tests/testdata/in/bidirectional_infer.in:25-27 */pub fn make_ok_vec() -> Result (Optional i64) i32 {
+  /* tests/testdata/in/bidirectional_infer.bpl:25-27 */pub fn make_ok_vec() -> Result (Optional i64) i32 {
   (((Result::ok:(forall ['a, 'b] 'a -> Result 'a 'b) [Optional i64]):(forall ['a] Optional i64 -> Result (Optional i64) 'a) [i32]):(Optional i64 -> Result (Optional i64) i32) (((Optional::none:(forall ['a] () -> Optional 'a) [i64]):(() -> Optional i64) ():()):(Optional i64))):(Result (Optional i64) i32)
 }:(Result (Optional i64) i32)
-  /* tests/testdata/in/bidirectional_infer.in:29-31 */pub fn make_ok_struct() -> Result Pair i32 {
+  /* tests/testdata/in/bidirectional_infer.bpl:29-31 */pub fn make_ok_struct() -> Result Pair i32 {
   (((Result::ok:(forall ['a, 'b] 'a -> Result 'a 'b) [Pair]):(forall ['a] Pair -> Result Pair 'a) [i32]):(Pair -> Result Pair i32) struct{x = (1:(forall ['a] 'a) [i64]):i64, y = (2:(forall ['a] 'a) [i64]):i64}:Pair):(Result Pair i32)
 }:(Result Pair i32)
-  /* tests/testdata/in/bidirectional_infer.in:33-35 */pub fn make_ok_tuple() -> Result (i64, i32) (String Static) {
+  /* tests/testdata/in/bidirectional_infer.bpl:33-35 */pub fn make_ok_tuple() -> Result (i64, i32) (String Static) {
   (((Result::ok:(forall ['a, 'b] 'a -> Result 'a 'b) [(i64, i32)]):(forall ['a] (i64, i32) -> Result (i64, i32) 'a) [String Static]):((i64, i32) -> Result (i64, i32) (String Static)) ((10:(forall ['a] 'a) [i64]):i64, (20:(forall ['a] 'a) [i32]):i32):(i64, i32)):(Result (i64, i32) (String Static))
 }:(Result (i64, i32) (String Static))
-  /* tests/testdata/in/bidirectional_infer.in:37-40 */pub fn make_vec_annotated() -> Optional i64 {
+  /* tests/testdata/in/bidirectional_infer.bpl:37-40 */pub fn make_vec_annotated() -> Optional i64 {
   (let v: Optional i64 = ((Optional::none:(forall ['a] () -> Optional 'a) [i64]):(() -> Optional i64) ():()):(Optional i64)):(Optional i64)
   v:(Optional i64)
 }:(Optional i64)
-  /* tests/testdata/in/bidirectional_infer.in:42-44 */pub fn make_ok_lit_annotated() -> Result i64 i32 {
+  /* tests/testdata/in/bidirectional_infer.bpl:42-44 */pub fn make_ok_lit_annotated() -> Result i64 i32 {
   (((Result::ok:(forall ['a, 'b] 'a -> Result 'a 'b) [i64]):(forall ['a] i64 -> Result i64 'a) [i32]):(i64 -> Result i64 i32) (42:(forall ['a] 'a) [i64]):i64):(Result i64 i32)
 }:(Result i64 i32)
 }

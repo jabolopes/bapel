@@ -89,15 +89,15 @@ importDecls {
 }
 
 decls {
-  /* tests/testdata/in/context1.in:13-15 */ callPrint: () -> ()
-  /* tests/testdata/in/context1.in:9-11 */ print: () -> ()
+  /* tests/testdata/in/context1.bpl:13-15 */ callPrint: () -> ()
+  /* tests/testdata/in/context1.bpl:9-11 */ print: () -> ()
 }
 
 functions {
-  /* tests/testdata/in/context1.in:9-11 */fn print() -> () {
+  /* tests/testdata/in/context1.bpl:9-11 */fn print() -> () {
   ():()
 }:()
-  /* tests/testdata/in/context1.in:13-15 */fn callPrint() -> () {
+  /* tests/testdata/in/context1.bpl:13-15 */fn callPrint() -> () {
   (print:(() -> ()) ():()):()
 }:()
 }

@@ -167,22 +167,22 @@ importDecls {
 }
 
 decls {
-  /* tests/testdata/in/call_infer.in:9-12 */ type Holder :: Region -> ∗ = fun (r) (struct{items: Vec 'r i64, opt: Optional i64})
-  /* tests/testdata/in/call_infer.in:36-52 */ pub test_collections: () -> i64
-  /* tests/testdata/in/call_infer.in:14-20 */ pub test_opt: bool -> Optional i64
-  /* tests/testdata/in/call_infer.in:22-27 */ pub test_res: bool -> Result i64 i64
-  /* tests/testdata/in/call_infer.in:29-34 */ pub test_tuple: bool -> (Optional i64, i64)
+  /* tests/testdata/in/call_infer.bpl:9-12 */ type Holder :: Region -> ∗ = fun (r) (struct{items: Vec 'r i64, opt: Optional i64})
+  /* tests/testdata/in/call_infer.bpl:36-52 */ pub test_collections: () -> i64
+  /* tests/testdata/in/call_infer.bpl:14-20 */ pub test_opt: bool -> Optional i64
+  /* tests/testdata/in/call_infer.bpl:22-27 */ pub test_res: bool -> Result i64 i64
+  /* tests/testdata/in/call_infer.bpl:29-34 */ pub test_tuple: bool -> (Optional i64, i64)
 }
 
 functions {
-  /* tests/testdata/in/call_infer.in:14-20 */pub fn test_opt(flag: bool) -> Optional i64 {
+  /* tests/testdata/in/call_infer.bpl:14-20 */pub fn test_opt(flag: bool) -> Optional i64 {
   ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [Optional i64]):((bool, Optional i64, Optional i64) -> Optional i64) (flag:bool, {
     ((Optional::some:(forall ['a] 'a -> Optional 'a) [i64]):(i64 -> Optional i64) (42:(forall ['a] 'a) [i64]):i64):(Optional i64)
   }:(Optional i64), {
     ((Optional::none:(forall ['a] () -> Optional 'a) [i64]):(() -> Optional i64) ():()):(Optional i64)
   }:(Optional i64)):(bool, Optional i64, Optional i64)):(Optional i64)
 }:(Optional i64)
-  /* tests/testdata/in/call_infer.in:22-27 */pub fn test_res(flag: bool) -> Result i64 i64 {
+  /* tests/testdata/in/call_infer.bpl:22-27 */pub fn test_res(flag: bool) -> Result i64 i64 {
   ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [()]):((bool, (), ()) -> ()) (flag:bool, {
     (return (((Result::ok:(forall ['a, 'b] 'a -> Result 'a 'b) [i64]):(forall ['a] i64 -> Result i64 'a) [i64]):(i64 -> Result i64 i64) (1:(forall ['a] 'a) [i64]):i64):(Result i64 i64)):()
   }:(), {
@@ -190,7 +190,7 @@ functions {
   }:()):(bool, (), ())):()
   (((Result::err:(forall ['a, 'b] 'b -> Result 'a 'b) [i64]):(forall ['a] 'a -> Result i64 'a) [i64]):(i64 -> Result i64 i64) (2:(forall ['a] 'a) [i64]):i64):(Result i64 i64)
 }:(Result i64 i64)
-  /* tests/testdata/in/call_infer.in:29-34 */pub fn test_tuple(flag: bool) -> (Optional i64, i64) {
+  /* tests/testdata/in/call_infer.bpl:29-34 */pub fn test_tuple(flag: bool) -> (Optional i64, i64) {
   ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [()]):((bool, (), ()) -> ()) (flag:bool, {
     (return (((Optional::none:(forall ['a] () -> Optional 'a) [i64]):(() -> Optional i64) ():()):(Optional i64), (0:(forall ['a] 'a) [i64]):i64):(Optional i64, i64)):()
   }:(), {
@@ -198,7 +198,7 @@ functions {
   }:()):(bool, (), ())):()
   (((Optional::some:(forall ['a] 'a -> Optional 'a) [i64]):(i64 -> Optional i64) (7:(forall ['a] 'a) [i64]):i64):(Optional i64), (1:(forall ['a] 'a) [i64]):i64):(Optional i64, i64)
 }:(Optional i64, i64)
-  /* tests/testdata/in/call_infer.in:36-52 */pub fn test_collections() -> i64 {
+  /* tests/testdata/in/call_infer.bpl:36-52 */pub fn test_collections() -> i64 {
   region r : Global {
     (let v: Vec r i64 = (((Vec::mk:(forall ['a, 'b] RegionHandle 'a -> Vec 'a 'b) [r]):(forall ['a] RegionHandle r -> Vec r 'a) [i64]):(RegionHandle r -> Vec r i64) r:(RegionHandle r)):(Vec r i64)):(Vec r i64)
     (((Vec::push:(forall ['a, 'b] (Ptr (Vec 'a 'b), 'b) -> bool) [r]):(forall ['a] (Ptr (Vec r 'a), 'a) -> bool) [i64]):((Ptr (Vec r i64), i64) -> bool) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Vec r i64]):(Vec r i64 -> Ptr (Vec r i64)) v:(Vec r i64)):(Ptr (Vec r i64)), (10:(forall ['a] 'a) [i64]):i64):(Ptr (Vec r i64), i64)):bool

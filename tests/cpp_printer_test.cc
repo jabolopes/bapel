@@ -17,7 +17,7 @@ using namespace ::modules::bapel_compiler_codegen_cpp;
 namespace stdfs = std::filesystem;
 
 TEST(CppPrinterTest, GoldenFiles) {
-  auto matches = tests::glob("tests/testdata/in/*.in");
+  auto matches = tests::glob("tests/testdata/in/*.bpl");
   ASSERT_FALSE(matches.empty());
 
   comp::Session session;
@@ -76,7 +76,7 @@ TEST(CppPrinterTest, IsValidCpp) {
   comp::Session session;
 
   for (const auto& inFile : matches) {
-    std::string in_file = tests::replace_string(tests::replace_extension(inFile, ".in"), "tests/testdata/cpp/", "tests/testdata/in/");
+    std::string in_file = tests::replace_string(tests::replace_extension(inFile, ".bpl"), "tests/testdata/cpp/", "tests/testdata/in/");
     auto directives = tests::TestDirectives::parse_from_file(in_file);
     if (!directives.should_run_stage("cpp_compile")) {
       continue;

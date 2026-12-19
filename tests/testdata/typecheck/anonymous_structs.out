@@ -1,15 +1,15 @@
 module anonymous_structs
 
 decls {
-  /* tests/testdata/in/anonymous_structs.in:3-9 */ pub type Expr = variant{lit i64, add struct{lhs: i64, rhs: i64}}
-  /* tests/testdata/in/anonymous_structs.in:11-17 */ pub type Outer = struct{label: i64, inner: struct{a: i64, b: i64}}
-  /* tests/testdata/in/anonymous_structs.in:19-24 */ pub eval: Expr -> i64
-  /* tests/testdata/in/anonymous_structs.in:30-32 */ pub make_expr: () -> Expr
-  /* tests/testdata/in/anonymous_structs.in:26-28 */ pub sum_point: struct{x: i64, y: i64} -> i64
+  /* tests/testdata/in/anonymous_structs.bpl:3-9 */ pub type Expr = variant{lit i64, add struct{lhs: i64, rhs: i64}}
+  /* tests/testdata/in/anonymous_structs.bpl:11-17 */ pub type Outer = struct{label: i64, inner: struct{a: i64, b: i64}}
+  /* tests/testdata/in/anonymous_structs.bpl:19-24 */ pub eval: Expr -> i64
+  /* tests/testdata/in/anonymous_structs.bpl:30-32 */ pub make_expr: () -> Expr
+  /* tests/testdata/in/anonymous_structs.bpl:26-28 */ pub sum_point: struct{x: i64, y: i64} -> i64
 }
 
 traitImpls {
-  /* tests/testdata/in/anonymous_structs.in:3-9 */impl Expr {
+  /* tests/testdata/in/anonymous_structs.bpl:3-9 */impl Expr {
   pub fn lit(val: i64) -> Expr {
   (variant{Expr lit = val:i64}):Expr
 }:Expr
@@ -17,15 +17,15 @@ traitImpls {
 }
 
 functions {
-  /* tests/testdata/in/anonymous_structs.in:19-24 */pub fn eval(e: Expr) -> i64 {
+  /* tests/testdata/in/anonymous_structs.bpl:19-24 */pub fn eval(e: Expr) -> i64 {
   (case e:Expr {
       lit x -> x:i64
       add p -> ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) ((p:struct{lhs: i64, rhs: i64}.lhs):i64, (p:struct{lhs: i64, rhs: i64}.rhs):i64):(i64, i64)):i64}):i64
 }:i64
-  /* tests/testdata/in/anonymous_structs.in:26-28 */pub fn sum_point(p: struct{x: i64, y: i64}) -> i64 {
+  /* tests/testdata/in/anonymous_structs.bpl:26-28 */pub fn sum_point(p: struct{x: i64, y: i64}) -> i64 {
   ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) ((p:struct{x: i64, y: i64}.x):i64, (p:struct{x: i64, y: i64}.y):i64):(i64, i64)):i64
 }:i64
-  /* tests/testdata/in/anonymous_structs.in:30-32 */pub fn make_expr() -> Expr {
+  /* tests/testdata/in/anonymous_structs.bpl:30-32 */pub fn make_expr() -> Expr {
   (variant{Expr add = struct{lhs = (1:(forall ['a] 'a) [i64]):i64, rhs = (2:(forall ['a] 'a) [i64]):i64}:struct{lhs: i64, rhs: i64}}):Expr
 }:Expr
 }

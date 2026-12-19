@@ -167,11 +167,11 @@ importDecls {
 }
 
 decls {
-  /* tests/testdata/in/let_infer.in:9-26 */ pub test_let_infer: () -> i64
+  /* tests/testdata/in/let_infer.bpl:9-26 */ pub test_let_infer: () -> i64
 }
 
 functions {
-  /* tests/testdata/in/let_infer.in:9-26 */pub fn test_let_infer() -> i64 {
+  /* tests/testdata/in/let_infer.bpl:9-26 */pub fn test_let_infer() -> i64 {
   (let i: i64 = (0:(forall ['a] 'a) [i64]):i64):i64
   (let x: f64 = (1.5:(forall ['a] 'a) [f64]):f64):f64
   (let _: f64 = x:f64):f64

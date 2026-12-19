@@ -122,16 +122,16 @@ importDecls {
 }
 
 decls {
-  /* tests/testdata/in/region_scope.in:8-10 */ pub type Node = struct{val: i64}
-  /* tests/testdata/in/region_scope.in:26-28 */ makeNode: forall ['r] (RegionHandle 'r, i64) -> RegionMutPtr 'r Node
-  /* tests/testdata/in/region_scope.in:13-18 */ readNode: forall ['r] RegionPtr 'r Node -> i64
-  /* tests/testdata/in/region_scope.in:32-37 */ readWithOffset: forall ['r] (i64, RegionPtr 'r Node) -> i64
-  /* tests/testdata/in/region_scope.in:20-22 */ sumTwo: forall ['r] (RegionPtr 'r Node, RegionPtr 'r Node) -> i64
-  /* tests/testdata/in/region_scope.in:40-48 */ testRegionScope: () -> i64
+  /* tests/testdata/in/region_scope.bpl:8-10 */ pub type Node = struct{val: i64}
+  /* tests/testdata/in/region_scope.bpl:26-28 */ makeNode: forall ['r] (RegionHandle 'r, i64) -> RegionMutPtr 'r Node
+  /* tests/testdata/in/region_scope.bpl:13-18 */ readNode: forall ['r] RegionPtr 'r Node -> i64
+  /* tests/testdata/in/region_scope.bpl:32-37 */ readWithOffset: forall ['r] (i64, RegionPtr 'r Node) -> i64
+  /* tests/testdata/in/region_scope.bpl:20-22 */ sumTwo: forall ['r] (RegionPtr 'r Node, RegionPtr 'r Node) -> i64
+  /* tests/testdata/in/region_scope.bpl:40-48 */ testRegionScope: () -> i64
 }
 
 functions {
-  /* tests/testdata/in/region_scope.in:13-18 */fn readNode['r Region](p: RegionPtr 'r Node) -> i64 {
+  /* tests/testdata/in/region_scope.bpl:13-18 */fn readNode['r Region](p: RegionPtr 'r Node) -> i64 {
   ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [()]):((bool, (), ()) -> ()) ((!:(bool -> bool) ((((RegionPtr::is_set:(forall ['a, 'b] RegionPtr 'a 'b -> bool) ['r]):(forall ['a] RegionPtr 'r 'a -> bool) [Node]):(RegionPtr 'r Node -> bool) p:(RegionPtr 'r Node)):bool)):bool, {
     (return (0:(forall ['a] 'a) [i64]):i64):()
   }:(), {
@@ -139,13 +139,13 @@ functions {
   }:()):(bool, (), ())):()
   ((((RegionPtr::get:(forall ['r, 'a] RegionPtr 'r 'a -> 'a) ['r]):(forall ['a] RegionPtr 'r 'a -> 'a) [Node]):(RegionPtr 'r Node -> Node) p:(RegionPtr 'r Node)):Node.val):i64
 }:i64
-  /* tests/testdata/in/region_scope.in:20-22 */fn sumTwo['r Region](a: RegionPtr 'r Node, b: RegionPtr 'r Node) -> i64 {
+  /* tests/testdata/in/region_scope.bpl:20-22 */fn sumTwo['r Region](a: RegionPtr 'r Node, b: RegionPtr 'r Node) -> i64 {
   ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((readNode:(forall ['a] RegionPtr 'a Node -> i64) ['r]):(RegionPtr 'r Node -> i64) a:(RegionPtr 'r Node)):i64, ((readNode:(forall ['a] RegionPtr 'a Node -> i64) ['r]):(RegionPtr 'r Node -> i64) b:(RegionPtr 'r Node)):i64):(i64, i64)):i64
 }:i64
-  /* tests/testdata/in/region_scope.in:26-28 */fn makeNode['r Region](reg: RegionHandle 'r, v: i64) -> RegionMutPtr 'r Node {
+  /* tests/testdata/in/region_scope.bpl:26-28 */fn makeNode['r Region](reg: RegionHandle 'r, v: i64) -> RegionMutPtr 'r Node {
   (((RegionHandle::alloc:(forall ['a, 'b] (RegionHandle 'a, 'b) -> RegionMutPtr 'a 'b) ['r]):(forall ['a] (RegionHandle 'r, 'a) -> RegionMutPtr 'r 'a) [Node]):((RegionHandle 'r, Node) -> RegionMutPtr 'r Node) (reg:(RegionHandle 'r), struct{val = v:i64}:Node):(RegionHandle 'r, Node)):(RegionMutPtr 'r Node)
 }:(RegionMutPtr 'r Node)
-  /* tests/testdata/in/region_scope.in:32-37 */fn readWithOffset['r Region](offset: i64, p: RegionPtr 'r Node) -> i64 {
+  /* tests/testdata/in/region_scope.bpl:32-37 */fn readWithOffset['r Region](offset: i64, p: RegionPtr 'r Node) -> i64 {
   ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [()]):((bool, (), ()) -> ()) ((!:(bool -> bool) ((((RegionPtr::is_set:(forall ['a, 'b] RegionPtr 'a 'b -> bool) ['r]):(forall ['a] RegionPtr 'r 'a -> bool) [Node]):(RegionPtr 'r Node -> bool) p:(RegionPtr 'r Node)):bool)):bool, {
     (return (0:(forall ['a] 'a) [i64]):i64):()
   }:(), {
@@ -153,7 +153,7 @@ functions {
   }:()):(bool, (), ())):()
   ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((((RegionPtr::get:(forall ['r, 'a] RegionPtr 'r 'a -> 'a) ['r]):(forall ['a] RegionPtr 'r 'a -> 'a) [Node]):(RegionPtr 'r Node -> Node) p:(RegionPtr 'r Node)):Node.val):i64, offset:i64):(i64, i64)):i64
 }:i64
-  /* tests/testdata/in/region_scope.in:40-48 */fn testRegionScope() -> i64 {
+  /* tests/testdata/in/region_scope.bpl:40-48 */fn testRegionScope() -> i64 {
   region rpc : Global {
     (let a: RegionMutPtr rpc Node = ((makeNode:(forall ['a] (RegionHandle 'a, i64) -> RegionMutPtr 'a Node) [rpc]):((RegionHandle rpc, i64) -> RegionMutPtr rpc Node) (rpc:(RegionHandle rpc), (10:(forall ['a] 'a) [i64]):i64):(RegionHandle rpc, i64)):(RegionMutPtr rpc Node)):(RegionMutPtr rpc Node)
     (let b: RegionMutPtr rpc Node = (((RegionHandle::alloc:(forall ['a, 'b] (RegionHandle 'a, 'b) -> RegionMutPtr 'a 'b) [rpc]):(forall ['a] (RegionHandle rpc, 'a) -> RegionMutPtr rpc 'a) [Node]):((RegionHandle rpc, Node) -> RegionMutPtr rpc Node) (rpc:(RegionHandle rpc), struct{val = (20:(forall ['a] 'a) [i64]):i64}:Node):(RegionHandle rpc, Node)):(RegionMutPtr rpc Node)):(RegionMutPtr rpc Node)

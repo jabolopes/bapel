@@ -1,4 +1,4 @@
-in "tests/testdata/in/bad_try_non_result_operand.in" in lines 8-11:
+in "tests/testdata/in/bad_try_non_result_operand.bpl" in lines 8-11:
 '?' operator requires a Result operand, got i64
   inferring (x)?
   inferring let y: i64 = (x)?

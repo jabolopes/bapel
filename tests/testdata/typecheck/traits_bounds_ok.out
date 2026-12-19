@@ -6,58 +6,58 @@ impls {
 }
 
 decls {
-  /* tests/testdata/in/traits_bounds_ok.in:14 */ pub type Ptr :: ∗ -> ∗
-  /* tests/testdata/in/traits_bounds_ok.in:21 */ pub type Vector :: ∗ -> ∗
-  /* tests/testdata/in/traits_bounds_ok.in:30-33 */ pub type Point = struct{x: i64, y: i64}
-  /* tests/testdata/in/traits_bounds_ok.in:42-45 */ pub type Node = mu 'self. struct{val: i64, next: Ptr 'self}
-  /* tests/testdata/in/traits_bounds_ok.in:54-57 */ pub type Color = variant{red (), green ()}
-  /* tests/testdata/in/traits_bounds_ok.in:69-72 */ pub type IntList = mu 'self. variant{nil (), cons (i64, Ptr 'self)}
-  /* tests/testdata/in/traits_bounds_ok.in:16-18 */ pub trait Size {
+  /* tests/testdata/in/traits_bounds_ok.bpl:14 */ pub type Ptr :: ∗ -> ∗
+  /* tests/testdata/in/traits_bounds_ok.bpl:21 */ pub type Vector :: ∗ -> ∗
+  /* tests/testdata/in/traits_bounds_ok.bpl:30-33 */ pub type Point = struct{x: i64, y: i64}
+  /* tests/testdata/in/traits_bounds_ok.bpl:42-45 */ pub type Node = mu 'self. struct{val: i64, next: Ptr 'self}
+  /* tests/testdata/in/traits_bounds_ok.bpl:54-57 */ pub type Color = variant{red (), green ()}
+  /* tests/testdata/in/traits_bounds_ok.bpl:69-72 */ pub type IntList = mu 'self. variant{nil (), cons (i64, Ptr 'self)}
+  /* tests/testdata/in/traits_bounds_ok.bpl:16-18 */ pub trait Size {
   fn size(s: Ptr 'Self) -> i64
 }
-  /* tests/testdata/in/traits_bounds_ok.in:9 */ pub Ptr::get: forall ['a] Ptr 'a -> 'a
-  /* tests/testdata/in/traits_bounds_ok.in:8 */ pub Ptr::mk: forall ['a] 'a -> Ptr 'a
-  /* tests/testdata/in/traits_bounds_ok.in:83-85 */ pub print_size: forall ['t: Size] Ptr 't -> i64
-  /* tests/testdata/in/traits_bounds_ok.in:87-89 */ pub print_size_dot: forall ['t: Size] Ptr 't -> i64
-  /* tests/testdata/in/traits_bounds_ok.in:104-107 */ pub test_color: () -> i64
-  /* tests/testdata/in/traits_bounds_ok.in:109-111 */ pub test_int_list: Ptr IntList -> i64
-  /* tests/testdata/in/traits_bounds_ok.in:100-102 */ pub test_node: Ptr Node -> i64
-  /* tests/testdata/in/traits_bounds_ok.in:95-98 */ pub test_point: () -> i64
-  /* tests/testdata/in/traits_bounds_ok.in:91-93 */ pub test_vector: Ptr (Vector i64) -> i64
-  /* tests/testdata/in/traits_bounds_ok.in:10 */ pub vector_get: forall ['a] (Ptr (Vector 'a), i64) -> 'a
+  /* tests/testdata/in/traits_bounds_ok.bpl:9 */ pub Ptr::get: forall ['a] Ptr 'a -> 'a
+  /* tests/testdata/in/traits_bounds_ok.bpl:8 */ pub Ptr::mk: forall ['a] 'a -> Ptr 'a
+  /* tests/testdata/in/traits_bounds_ok.bpl:83-85 */ pub print_size: forall ['t: Size] Ptr 't -> i64
+  /* tests/testdata/in/traits_bounds_ok.bpl:87-89 */ pub print_size_dot: forall ['t: Size] Ptr 't -> i64
+  /* tests/testdata/in/traits_bounds_ok.bpl:104-107 */ pub test_color: () -> i64
+  /* tests/testdata/in/traits_bounds_ok.bpl:109-111 */ pub test_int_list: Ptr IntList -> i64
+  /* tests/testdata/in/traits_bounds_ok.bpl:100-102 */ pub test_node: Ptr Node -> i64
+  /* tests/testdata/in/traits_bounds_ok.bpl:95-98 */ pub test_point: () -> i64
+  /* tests/testdata/in/traits_bounds_ok.bpl:91-93 */ pub test_vector: Ptr (Vector i64) -> i64
+  /* tests/testdata/in/traits_bounds_ok.bpl:10 */ pub vector_get: forall ['a] (Ptr (Vector 'a), i64) -> 'a
 }
 
 traitImpls {
-  /* tests/testdata/in/traits_bounds_ok.in:23-27 */impl ['a] Size for Vector 'a {
+  /* tests/testdata/in/traits_bounds_ok.bpl:23-27 */impl ['a] Size for Vector 'a {
   fn size(v: Ptr (Vector 'a)) -> i64 {
   (0:(forall ['b] 'b) [i64]):i64
 }:i64
 }
-  /* tests/testdata/in/traits_bounds_ok.in:35-39 */impl Size for Point {
+  /* tests/testdata/in/traits_bounds_ok.bpl:35-39 */impl Size for Point {
   fn size(p: Ptr Point) -> i64 {
   ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) ((((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Point]):(Ptr Point -> Point) p:(Ptr Point)):Point.x):i64, (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Point]):(Ptr Point -> Point) p:(Ptr Point)):Point.y):i64):(i64, i64)):i64
 }:i64
 }
-  /* tests/testdata/in/traits_bounds_ok.in:47-51 */impl Size for Node {
+  /* tests/testdata/in/traits_bounds_ok.bpl:47-51 */impl Size for Node {
   fn size(n: Ptr Node) -> i64 {
   (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Node]):(Ptr Node -> Node) n:(Ptr Node)):Node.val):i64
 }:i64
 }
-  /* tests/testdata/in/traits_bounds_ok.in:59-66 */impl Size for Color {
+  /* tests/testdata/in/traits_bounds_ok.bpl:59-66 */impl Size for Color {
   fn size(c: Ptr Color) -> i64 {
   (case ((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Color]):(Ptr Color -> Color) c:(Ptr Color)):Color {
       red u -> (1:(forall ['a] 'a) [i64]):i64
       _ -> (2:(forall ['a] 'a) [i64]):i64}):i64
 }:i64
 }
-  /* tests/testdata/in/traits_bounds_ok.in:74-81 */impl Size for IntList {
+  /* tests/testdata/in/traits_bounds_ok.bpl:74-81 */impl Size for IntList {
   fn size(l: Ptr IntList) -> i64 {
   (case ((Ptr::get:(forall ['a] Ptr 'a -> 'a) [IntList]):(Ptr IntList -> IntList) l:(Ptr IntList)):IntList {
       nil u -> (0:(forall ['a] 'a) [i64]):i64
       cons pair -> (pair:(i64, Ptr mu 'a. variant{nil (), cons (i64, Ptr 'a)}).0):i64}):i64
 }:i64
 }
-  /* tests/testdata/in/traits_bounds_ok.in:54-57 */impl Color {
+  /* tests/testdata/in/traits_bounds_ok.bpl:54-57 */impl Color {
   pub fn red() -> Color {
   (variant{Color red = ():()}):Color
 }:Color
@@ -65,7 +65,7 @@ traitImpls {
   (variant{Color green = ():()}):Color
 }:Color
 }
-  /* tests/testdata/in/traits_bounds_ok.in:69-72 */impl IntList {
+  /* tests/testdata/in/traits_bounds_ok.bpl:69-72 */impl IntList {
   pub fn nil() -> IntList {
   (variant{IntList nil = ():()}):IntList
 }:IntList
@@ -76,27 +76,27 @@ traitImpls {
 }
 
 functions {
-  /* tests/testdata/in/traits_bounds_ok.in:83-85 */pub fn print_size['t ∗](x: Ptr 't) -> i64 {
+  /* tests/testdata/in/traits_bounds_ok.bpl:83-85 */pub fn print_size['t ∗](x: Ptr 't) -> i64 {
   ((Size::size:(forall ['a] Ptr 'a -> i64) ['t]):(Ptr 't -> i64) x:(Ptr 't)):i64
 }:i64
-  /* tests/testdata/in/traits_bounds_ok.in:87-89 */pub fn print_size_dot['t ∗](x: Ptr 't) -> i64 {
+  /* tests/testdata/in/traits_bounds_ok.bpl:87-89 */pub fn print_size_dot['t ∗](x: Ptr 't) -> i64 {
   ((Size::size:(forall ['a] Ptr 'a -> i64) ['t]):(Ptr 't -> i64) x:(Ptr 't)):i64
 }:i64
-  /* tests/testdata/in/traits_bounds_ok.in:91-93 */pub fn test_vector(v: Ptr (Vector i64)) -> i64 {
+  /* tests/testdata/in/traits_bounds_ok.bpl:91-93 */pub fn test_vector(v: Ptr (Vector i64)) -> i64 {
   ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((print_size:(forall ['a: Size] Ptr 'a -> i64) [Vector i64]):(Ptr (Vector i64) -> i64) v:(Ptr (Vector i64))):i64, ((print_size_dot:(forall ['a: Size] Ptr 'a -> i64) [Vector i64]):(Ptr (Vector i64) -> i64) v:(Ptr (Vector i64))):i64):(i64, i64)):i64
 }:i64
-  /* tests/testdata/in/traits_bounds_ok.in:95-98 */pub fn test_point() -> i64 {
+  /* tests/testdata/in/traits_bounds_ok.bpl:95-98 */pub fn test_point() -> i64 {
   (let p: Point = struct{x = (10:(forall ['a] 'a) [i64]):i64, y = (32:(forall ['a] 'a) [i64]):i64}:Point):Point
   ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((print_size:(forall ['a: Size] Ptr 'a -> i64) [Point]):(Ptr Point -> i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Point]):(Point -> Ptr Point) p:Point):(Ptr Point))):i64, ((print_size_dot:(forall ['a: Size] Ptr 'a -> i64) [Point]):(Ptr Point -> i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Point]):(Point -> Ptr Point) p:Point):(Ptr Point))):i64):(i64, i64)):i64
 }:i64
-  /* tests/testdata/in/traits_bounds_ok.in:100-102 */pub fn test_node(n: Ptr Node) -> i64 {
+  /* tests/testdata/in/traits_bounds_ok.bpl:100-102 */pub fn test_node(n: Ptr Node) -> i64 {
   ((print_size:(forall ['a: Size] Ptr 'a -> i64) [Node]):(Ptr Node -> i64) n:(Ptr Node)):i64
 }:i64
-  /* tests/testdata/in/traits_bounds_ok.in:104-107 */pub fn test_color() -> i64 {
+  /* tests/testdata/in/traits_bounds_ok.bpl:104-107 */pub fn test_color() -> i64 {
   (let c: Color = (variant{Color red = ():()}):Color):Color
   ((print_size:(forall ['a: Size] Ptr 'a -> i64) [Color]):(Ptr Color -> i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Color]):(Color -> Ptr Color) c:Color):(Ptr Color))):i64
 }:i64
-  /* tests/testdata/in/traits_bounds_ok.in:109-111 */pub fn test_int_list(l: Ptr IntList) -> i64 {
+  /* tests/testdata/in/traits_bounds_ok.bpl:109-111 */pub fn test_int_list(l: Ptr IntList) -> i64 {
   ((print_size:(forall ['a: Size] Ptr 'a -> i64) [IntList]):(Ptr IntList -> i64) l:(Ptr IntList)):i64
 }:i64
 }

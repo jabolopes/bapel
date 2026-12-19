@@ -89,20 +89,20 @@ importDecls {
 }
 
 decls {
-  /* tests/testdata/in/loops.in:68-70 */ checkStep: i64 -> Result bool i64
-  /* tests/testdata/in/loops.in:17-28 */ testBreakContinueReturn: i64 -> i64
-  /* tests/testdata/in/loops.in:80-92 */ testBreakInMatch: Optional i64 -> i64
-  /* tests/testdata/in/loops.in:59-66 */ testInfiniteLoop: i64 -> i64
-  /* tests/testdata/in/loops.in:8-15 */ testLoop: () -> ()
-  /* tests/testdata/in/loops.in:47-51 */ testTailForEndingWithBreak: i64 -> ()
-  /* tests/testdata/in/loops.in:53-57 */ testTailForEndingWithContinue: i64 -> ()
-  /* tests/testdata/in/loops.in:41-45 */ testTailForEndingWithReturn: i64 -> ()
-  /* tests/testdata/in/loops.in:30-39 */ testTailForLoop: i64 -> ()
-  /* tests/testdata/in/loops.in:72-78 */ testTryInForCondition: () -> Result i64 i64
+  /* tests/testdata/in/loops.bpl:68-70 */ checkStep: i64 -> Result bool i64
+  /* tests/testdata/in/loops.bpl:17-28 */ testBreakContinueReturn: i64 -> i64
+  /* tests/testdata/in/loops.bpl:80-92 */ testBreakInMatch: Optional i64 -> i64
+  /* tests/testdata/in/loops.bpl:59-66 */ testInfiniteLoop: i64 -> i64
+  /* tests/testdata/in/loops.bpl:8-15 */ testLoop: () -> ()
+  /* tests/testdata/in/loops.bpl:47-51 */ testTailForEndingWithBreak: i64 -> ()
+  /* tests/testdata/in/loops.bpl:53-57 */ testTailForEndingWithContinue: i64 -> ()
+  /* tests/testdata/in/loops.bpl:41-45 */ testTailForEndingWithReturn: i64 -> ()
+  /* tests/testdata/in/loops.bpl:30-39 */ testTailForLoop: i64 -> ()
+  /* tests/testdata/in/loops.bpl:72-78 */ testTryInForCondition: () -> Result i64 i64
 }
 
 functions {
-  /* tests/testdata/in/loops.in:8-15 */fn testLoop() -> () {
+  /* tests/testdata/in/loops.bpl:8-15 */fn testLoop() -> () {
   let i: i64 = 0
   for {
     ifelse (< (i, 10), {
@@ -114,7 +114,7 @@ functions {
   }
   ()
 }
-  /* tests/testdata/in/loops.in:17-28 */fn testBreakContinueReturn(n: i64) -> i64 {
+  /* tests/testdata/in/loops.bpl:17-28 */fn testBreakContinueReturn(n: i64) -> i64 {
   let i: i64 = 0
   let sum: i64 = 0
   for {
@@ -142,7 +142,7 @@ functions {
   }
   sum
 }
-  /* tests/testdata/in/loops.in:30-39 */fn testTailForLoop(n: i64) -> () {
+  /* tests/testdata/in/loops.bpl:30-39 */fn testTailForLoop(n: i64) -> () {
   let i: i64 = 0
   for {
     ifelse (< (i, n), {
@@ -168,7 +168,7 @@ functions {
     })
   }
 }
-  /* tests/testdata/in/loops.in:41-45 */fn testTailForEndingWithReturn(n: i64) -> () {
+  /* tests/testdata/in/loops.bpl:41-45 */fn testTailForEndingWithReturn(n: i64) -> () {
   for {
     ifelse (> (n, 0), {
       return ()
@@ -177,7 +177,7 @@ functions {
     })
   }
 }
-  /* tests/testdata/in/loops.in:47-51 */fn testTailForEndingWithBreak(n: i64) -> () {
+  /* tests/testdata/in/loops.bpl:47-51 */fn testTailForEndingWithBreak(n: i64) -> () {
   for {
     ifelse (> (n, 0), {
       break
@@ -186,7 +186,7 @@ functions {
     })
   }
 }
-  /* tests/testdata/in/loops.in:53-57 */fn testTailForEndingWithContinue(n: i64) -> () {
+  /* tests/testdata/in/loops.bpl:53-57 */fn testTailForEndingWithContinue(n: i64) -> () {
   for {
     ifelse (> (n, 0), {
       continue
@@ -195,7 +195,7 @@ functions {
     })
   }
 }
-  /* tests/testdata/in/loops.in:59-66 */fn testInfiniteLoop(n: i64) -> i64 {
+  /* tests/testdata/in/loops.bpl:59-66 */fn testInfiniteLoop(n: i64) -> i64 {
   let i: i64 = 0
   for {
     ifelse (>= (i, n), {
@@ -207,14 +207,14 @@ functions {
   }
   i
 }
-  /* tests/testdata/in/loops.in:68-70 */fn checkStep(i: i64) -> Result bool i64 {
+  /* tests/testdata/in/loops.bpl:68-70 */fn checkStep(i: i64) -> Result bool i64 {
   ifelse (< (i, 5), {
     Result::ok true
   }, {
     Result::ok false
   })
 }
-  /* tests/testdata/in/loops.in:72-78 */fn testTryInForCondition() -> Result i64 i64 {
+  /* tests/testdata/in/loops.bpl:72-78 */fn testTryInForCondition() -> Result i64 i64 {
   let i: i64 = 0
   for {
     ifelse ((checkStep i)?, {
@@ -225,7 +225,7 @@ functions {
   }
   Result::ok i
 }
-  /* tests/testdata/in/loops.in:80-92 */fn testBreakInMatch(opt: Optional i64) -> i64 {
+  /* tests/testdata/in/loops.bpl:80-92 */fn testBreakInMatch(opt: Optional i64) -> i64 {
   let sum: i64 = 0
   for {
     case opt {

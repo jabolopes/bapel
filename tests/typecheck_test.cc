@@ -14,7 +14,7 @@ using namespace ::modules::bapel_compiler_comp;
 using namespace ::modules::bapel_compiler_codegen_cpp;
 
 TEST(TypecheckTest, GoldenFiles) {
-  auto matches = tests::glob("tests/testdata/in/*.in");
+  auto matches = tests::glob("tests/testdata/in/*.bpl");
   ASSERT_FALSE(matches.empty());
 
   comp::ModuleFinder finder({}, {{"", "."}});

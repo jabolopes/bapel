@@ -1,3 +1,3 @@
-in "tests/testdata/in/bad_region_escape.in" in lines 8-13:
-in "tests/testdata/in/bad_region_escape.in" in lines 9-12:
+in "tests/testdata/in/bad_region_escape.bpl" in lines 8-13:
+in "tests/testdata/in/bad_region_escape.bpl" in lines 9-12:
 type "rpc" is undefined

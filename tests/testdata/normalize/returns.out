@@ -1,23 +1,23 @@
 module returns
 
 decls {
-  /* tests/testdata/in/returns.in:69-72 */ type Choice = variant{a i64, b i64}
-  /* tests/testdata/in/returns.in:74-79 */ match_exhaustive_value: Choice -> i64
-  /* tests/testdata/in/returns.in:81-86 */ match_wildcard_value: Choice -> i64
-  /* tests/testdata/in/returns.in:23-25 */ noop: () -> ()
-  /* tests/testdata/in/returns.in:3-5 */ return1: () -> i8
-  /* tests/testdata/in/returns.in:7-12 */ return2: () -> i8
-  /* tests/testdata/in/returns.in:14-21 */ return3: () -> i8
-  /* tests/testdata/in/returns.in:33-40 */ unit_early_return_if: bool -> ()
-  /* tests/testdata/in/returns.in:42-48 */ unit_for_loop: i64 -> ()
-  /* tests/testdata/in/returns.in:27-31 */ unit_if_no_else: bool -> ()
-  /* tests/testdata/in/returns.in:88-97 */ unit_match_exhaustive: Choice -> ()
-  /* tests/testdata/in/returns.in:58-67 */ value_for_early_return: i64 -> i64
-  /* tests/testdata/in/returns.in:50-56 */ value_if_else_implicit: bool -> i64
+  /* tests/testdata/in/returns.bpl:69-72 */ type Choice = variant{a i64, b i64}
+  /* tests/testdata/in/returns.bpl:74-79 */ match_exhaustive_value: Choice -> i64
+  /* tests/testdata/in/returns.bpl:81-86 */ match_wildcard_value: Choice -> i64
+  /* tests/testdata/in/returns.bpl:23-25 */ noop: () -> ()
+  /* tests/testdata/in/returns.bpl:3-5 */ return1: () -> i8
+  /* tests/testdata/in/returns.bpl:7-12 */ return2: () -> i8
+  /* tests/testdata/in/returns.bpl:14-21 */ return3: () -> i8
+  /* tests/testdata/in/returns.bpl:33-40 */ unit_early_return_if: bool -> ()
+  /* tests/testdata/in/returns.bpl:42-48 */ unit_for_loop: i64 -> ()
+  /* tests/testdata/in/returns.bpl:27-31 */ unit_if_no_else: bool -> ()
+  /* tests/testdata/in/returns.bpl:88-97 */ unit_match_exhaustive: Choice -> ()
+  /* tests/testdata/in/returns.bpl:58-67 */ value_for_early_return: i64 -> i64
+  /* tests/testdata/in/returns.bpl:50-56 */ value_if_else_implicit: bool -> i64
 }
 
 traitImpls {
-  /* tests/testdata/in/returns.in:69-72 */impl Choice {
+  /* tests/testdata/in/returns.bpl:69-72 */impl Choice {
   fn a(val: i64) -> Choice {
   variant{Choice a = val}
 }
@@ -28,10 +28,10 @@ traitImpls {
 }
 
 functions {
-  /* tests/testdata/in/returns.in:3-5 */fn return1() -> i8 {
+  /* tests/testdata/in/returns.bpl:3-5 */fn return1() -> i8 {
   0
 }
-  /* tests/testdata/in/returns.in:7-12 */fn return2() -> i8 {
+  /* tests/testdata/in/returns.bpl:7-12 */fn return2() -> i8 {
   ifelse (true, {
     return 0
   }, {
@@ -39,7 +39,7 @@ functions {
   })
   1
 }
-  /* tests/testdata/in/returns.in:14-21 */fn return3() -> i8 {
+  /* tests/testdata/in/returns.bpl:14-21 */fn return3() -> i8 {
   ifelse (true, {
     return 0
   }, {
@@ -47,17 +47,17 @@ functions {
   })
   2
 }
-  /* tests/testdata/in/returns.in:23-25 */fn noop() -> () {
+  /* tests/testdata/in/returns.bpl:23-25 */fn noop() -> () {
   ()
 }
-  /* tests/testdata/in/returns.in:27-31 */fn unit_if_no_else(cond: bool) -> () {
+  /* tests/testdata/in/returns.bpl:27-31 */fn unit_if_no_else(cond: bool) -> () {
   ifelse (cond, {
     noop ()
   }, {
     ()
   })
 }
-  /* tests/testdata/in/returns.in:33-40 */fn unit_early_return_if(cond: bool) -> () {
+  /* tests/testdata/in/returns.bpl:33-40 */fn unit_early_return_if(cond: bool) -> () {
   ifelse (cond, {
     return ()
   }, {
@@ -69,7 +69,7 @@ functions {
     ()
   })
 }
-  /* tests/testdata/in/returns.in:42-48 */fn unit_for_loop(n: i64) -> () {
+  /* tests/testdata/in/returns.bpl:42-48 */fn unit_for_loop(n: i64) -> () {
   let i: i64 = 0
   for {
     ifelse (< (i, n), {
@@ -80,14 +80,14 @@ functions {
     })
   }
 }
-  /* tests/testdata/in/returns.in:50-56 */fn value_if_else_implicit(cond: bool) -> i64 {
+  /* tests/testdata/in/returns.bpl:50-56 */fn value_if_else_implicit(cond: bool) -> i64 {
   ifelse (cond, {
     1
   }, {
     2
   })
 }
-  /* tests/testdata/in/returns.in:58-67 */fn value_for_early_return(n: i64) -> i64 {
+  /* tests/testdata/in/returns.bpl:58-67 */fn value_for_early_return(n: i64) -> i64 {
   let i: i64 = 0
   for {
     ifelse (< (i, n), {
@@ -103,17 +103,17 @@ functions {
   }
   0
 }
-  /* tests/testdata/in/returns.in:74-79 */fn match_exhaustive_value(t: Choice) -> i64 {
+  /* tests/testdata/in/returns.bpl:74-79 */fn match_exhaustive_value(t: Choice) -> i64 {
   case t {
       a x -> x
       b y -> + (y, 1)}
 }
-  /* tests/testdata/in/returns.in:81-86 */fn match_wildcard_value(t: Choice) -> i64 {
+  /* tests/testdata/in/returns.bpl:81-86 */fn match_wildcard_value(t: Choice) -> i64 {
   case t {
       a x -> x
       _ -> 0}
 }
-  /* tests/testdata/in/returns.in:88-97 */fn unit_match_exhaustive(t: Choice) -> () {
+  /* tests/testdata/in/returns.bpl:88-97 */fn unit_match_exhaustive(t: Choice) -> () {
   case t {
       a v -> {
     noop ()

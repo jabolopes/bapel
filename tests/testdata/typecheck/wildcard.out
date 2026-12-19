@@ -89,16 +89,16 @@ importDecls {
 }
 
 decls {
-  /* tests/testdata/in/wildcard.in:7-9 */ pub make_ok: i64 -> Result i64 i32
-  /* tests/testdata/in/wildcard.in:11-17 */ pub multiple_wildcards: i64 -> i64
-  /* tests/testdata/in/wildcard.in:19-24 */ pub wildcard_with_try: i64 -> Result i64 i32
+  /* tests/testdata/in/wildcard.bpl:7-9 */ pub make_ok: i64 -> Result i64 i32
+  /* tests/testdata/in/wildcard.bpl:11-17 */ pub multiple_wildcards: i64 -> i64
+  /* tests/testdata/in/wildcard.bpl:19-24 */ pub wildcard_with_try: i64 -> Result i64 i32
 }
 
 functions {
-  /* tests/testdata/in/wildcard.in:7-9 */pub fn make_ok(x: i64) -> Result i64 i32 {
+  /* tests/testdata/in/wildcard.bpl:7-9 */pub fn make_ok(x: i64) -> Result i64 i32 {
   (((Result::ok:(forall ['a, 'b] 'a -> Result 'a 'b) [i64]):(forall ['a] i64 -> Result i64 'a) [i32]):(i64 -> Result i64 i32) x:i64):(Result i64 i32)
 }:(Result i64 i32)
-  /* tests/testdata/in/wildcard.in:11-17 */pub fn multiple_wildcards(x: i64) -> i64 {
+  /* tests/testdata/in/wildcard.bpl:11-17 */pub fn multiple_wildcards(x: i64) -> i64 {
   (let _: i64 = ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (x:i64, (1:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64):i64
   (let _: i64 = ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (x:i64, (2:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64):i64
   (let _: bool = ((>:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (x:i64, (0:(forall ['a] 'a) [i64]):i64):(i64, i64)):bool):bool
@@ -109,7 +109,7 @@ functions {
   }:i64):(bool, i64, i64)):i64):i64
   x:i64
 }:i64
-  /* tests/testdata/in/wildcard.in:19-24 */pub fn wildcard_with_try(x: i64) -> Result i64 i32 {
+  /* tests/testdata/in/wildcard.bpl:19-24 */pub fn wildcard_with_try(x: i64) -> Result i64 i32 {
   (let _: i64 = (case (make_ok:(i64 -> Result i64 i32) x:i64):(Result i64 i32) {
       ok __try_v -> __try_v:i64
       err __try_e -> (return (variant{(Result i64 i32) err = __try_e:i32}):(Result i64 i32)):(Result i64 i32)}):i64):i64

@@ -122,13 +122,13 @@ importDecls {
 }
 
 decls {
-  /* tests/testdata/in/region_ops.in:8-10 */ pub type Node = struct{val: i64}
-  /* tests/testdata/in/region_ops.in:12-17 */ readNode: forall ['r] RegionPtr 'r Node -> i64
-  /* tests/testdata/in/region_ops.in:19-41 */ testRegionAllocAndDefer: () -> i64
+  /* tests/testdata/in/region_ops.bpl:8-10 */ pub type Node = struct{val: i64}
+  /* tests/testdata/in/region_ops.bpl:12-17 */ readNode: forall ['r] RegionPtr 'r Node -> i64
+  /* tests/testdata/in/region_ops.bpl:19-41 */ testRegionAllocAndDefer: () -> i64
 }
 
 functions {
-  /* tests/testdata/in/region_ops.in:12-17 */fn readNode['r Region](p: RegionPtr 'r Node) -> i64 {
+  /* tests/testdata/in/region_ops.bpl:12-17 */fn readNode['r Region](p: RegionPtr 'r Node) -> i64 {
   ifelse (! (p.is_set ()), {
     return 0
   }, {
@@ -136,7 +136,7 @@ functions {
   })
   p.val
 }
-  /* tests/testdata/in/region_ops.in:19-41 */fn testRegionAllocAndDefer() -> i64 {
+  /* tests/testdata/in/region_ops.bpl:19-41 */fn testRegionAllocAndDefer() -> i64 {
   let result: i64 = 0
   region rpc : Global {
     let p: RegionMutPtr rpc Node = rpc.alloc struct{val = 10}

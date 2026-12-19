@@ -167,22 +167,22 @@ importDecls {
 }
 
 decls {
-  /* tests/testdata/in/call_infer.in:9-12 */ type Holder :: Region -> ∗ = fun (r) (struct{items: Vec 'r i64, opt: Optional i64})
-  /* tests/testdata/in/call_infer.in:36-52 */ pub test_collections: () -> i64
-  /* tests/testdata/in/call_infer.in:14-20 */ pub test_opt: bool -> Optional i64
-  /* tests/testdata/in/call_infer.in:22-27 */ pub test_res: bool -> Result i64 i64
-  /* tests/testdata/in/call_infer.in:29-34 */ pub test_tuple: bool -> (Optional i64, i64)
+  /* tests/testdata/in/call_infer.bpl:9-12 */ type Holder :: Region -> ∗ = fun (r) (struct{items: Vec 'r i64, opt: Optional i64})
+  /* tests/testdata/in/call_infer.bpl:36-52 */ pub test_collections: () -> i64
+  /* tests/testdata/in/call_infer.bpl:14-20 */ pub test_opt: bool -> Optional i64
+  /* tests/testdata/in/call_infer.bpl:22-27 */ pub test_res: bool -> Result i64 i64
+  /* tests/testdata/in/call_infer.bpl:29-34 */ pub test_tuple: bool -> (Optional i64, i64)
 }
 
 functions {
-  /* tests/testdata/in/call_infer.in:14-20 */pub fn test_opt(flag: bool) -> Optional i64 {
+  /* tests/testdata/in/call_infer.bpl:14-20 */pub fn test_opt(flag: bool) -> Optional i64 {
   ifelse (flag, {
     Optional::some 42
   }, {
     Optional::none ()
   })
 }
-  /* tests/testdata/in/call_infer.in:22-27 */pub fn test_res(flag: bool) -> Result i64 i64 {
+  /* tests/testdata/in/call_infer.bpl:22-27 */pub fn test_res(flag: bool) -> Result i64 i64 {
   ifelse (flag, {
     return Result::ok 1
   }, {
@@ -190,7 +190,7 @@ functions {
   })
   Result::err 2
 }
-  /* tests/testdata/in/call_infer.in:29-34 */pub fn test_tuple(flag: bool) -> (Optional i64, i64) {
+  /* tests/testdata/in/call_infer.bpl:29-34 */pub fn test_tuple(flag: bool) -> (Optional i64, i64) {
   ifelse (flag, {
     return (Optional::none (), 0)
   }, {
@@ -198,7 +198,7 @@ functions {
   })
   (Optional::some 7, 1)
 }
-  /* tests/testdata/in/call_infer.in:36-52 */pub fn test_collections() -> i64 {
+  /* tests/testdata/in/call_infer.bpl:36-52 */pub fn test_collections() -> i64 {
   region r : Global {
     let v = Vec::mk r
     v.push 10

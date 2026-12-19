@@ -1,13 +1,13 @@
-module /* tests/testdata/in/region_collections.in:1 */region_collections
+module /* tests/testdata/in/region_collections.bpl:1 */region_collections
 
-in "tests/testdata/in/region_collections.in" in lines 3-7
+in "tests/testdata/in/region_collections.bpl" in lines 3-7
 imports {
-  /* tests/testdata/in/region_collections.in:4 */bapel.collections
-  /* tests/testdata/in/region_collections.in:5 */bapel.core
-  /* tests/testdata/in/region_collections.in:6 */bapel.region
+  /* tests/testdata/in/region_collections.bpl:4 */bapel.collections
+  /* tests/testdata/in/region_collections.bpl:5 */bapel.core
+  /* tests/testdata/in/region_collections.bpl:6 */bapel.region
 }
 
-in "tests/testdata/in/region_collections.in" in lines 9-33 fn testRegionCollections() -> i64 {
+in "tests/testdata/in/region_collections.bpl" in lines 9-33 fn testRegionCollections() -> i64 {
   region r : Global {
   let v: Vec r i64 = Vec::mk [r, i64] r
   v.push 10

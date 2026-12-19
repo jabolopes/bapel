@@ -1,19 +1,19 @@
 module context3
 
 decls {
-  /* tests/testdata/in/context3.in:3-5 */ x: () -> ()
-  /* tests/testdata/in/context3.in:8-10 */ y: i8 -> i8
-  /* tests/testdata/in/context3.in:13-16 */ z: () -> i16
+  /* tests/testdata/in/context3.bpl:3-5 */ x: () -> ()
+  /* tests/testdata/in/context3.bpl:8-10 */ y: i8 -> i8
+  /* tests/testdata/in/context3.bpl:13-16 */ z: () -> i16
 }
 
 functions {
-  /* tests/testdata/in/context3.in:3-5 */fn x() -> () {
+  /* tests/testdata/in/context3.bpl:3-5 */fn x() -> () {
   ()
 }
-  /* tests/testdata/in/context3.in:8-10 */fn y(x: i8) -> i8 {
+  /* tests/testdata/in/context3.bpl:8-10 */fn y(x: i8) -> i8 {
   x
 }
-  /* tests/testdata/in/context3.in:13-16 */fn z() -> i16 {
+  /* tests/testdata/in/context3.bpl:13-16 */fn z() -> i16 {
   let x: i16 = 0
   x
 }

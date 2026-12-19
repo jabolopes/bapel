@@ -89,26 +89,26 @@ importDecls {
 }
 
 decls {
-  /* tests/testdata/in/errors.in:7-10 */ pub type MyError = variant{bad_input (), missing ()}
-  /* tests/testdata/in/errors.in:21-24 */ pub type Pair = struct{a: i64, b: i64}
-  /* tests/testdata/in/errors.in:64-71 */ pub check_helpers: i64 -> i32
-  /* tests/testdata/in/errors.in:30-32 */ pub make_err: () -> Result i64 MyError
-  /* tests/testdata/in/errors.in:26-28 */ pub make_ok: i64 -> Result i64 MyError
-  /* tests/testdata/in/errors.in:58-62 */ pub propagate_assign: i64 -> Result i64 MyError
-  /* tests/testdata/in/errors.in:34-37 */ pub propagate_basic: i64 -> Result i64 MyError
-  /* tests/testdata/in/errors.in:47-56 */ pub propagate_in_loop: i64 -> Result i64 MyError
-  /* tests/testdata/in/errors.in:39-45 */ pub propagate_nested: i64 -> Result Pair MyError
+  /* tests/testdata/in/errors.bpl:7-10 */ pub type MyError = variant{bad_input (), missing ()}
+  /* tests/testdata/in/errors.bpl:21-24 */ pub type Pair = struct{a: i64, b: i64}
+  /* tests/testdata/in/errors.bpl:64-71 */ pub check_helpers: i64 -> i32
+  /* tests/testdata/in/errors.bpl:30-32 */ pub make_err: () -> Result i64 MyError
+  /* tests/testdata/in/errors.bpl:26-28 */ pub make_ok: i64 -> Result i64 MyError
+  /* tests/testdata/in/errors.bpl:58-62 */ pub propagate_assign: i64 -> Result i64 MyError
+  /* tests/testdata/in/errors.bpl:34-37 */ pub propagate_basic: i64 -> Result i64 MyError
+  /* tests/testdata/in/errors.bpl:47-56 */ pub propagate_in_loop: i64 -> Result i64 MyError
+  /* tests/testdata/in/errors.bpl:39-45 */ pub propagate_nested: i64 -> Result Pair MyError
 }
 
 traitImpls {
-  /* tests/testdata/in/errors.in:12-19 */impl Error for MyError {
+  /* tests/testdata/in/errors.bpl:12-19 */impl Error for MyError {
   fn error_code(self: Ptr MyError) -> ErrorCode {
   (case ((Ptr::get:(forall ['a] Ptr 'a -> 'a) [MyError]):(Ptr MyError -> MyError) self:(Ptr MyError)):MyError {
       bad_input _ -> (variant{ErrorCode invalid_argument = ():()}):ErrorCode
       missing _ -> (variant{ErrorCode not_found = ():()}):ErrorCode}):ErrorCode
 }:ErrorCode
 }
-  /* tests/testdata/in/errors.in:7-10 */impl MyError {
+  /* tests/testdata/in/errors.bpl:7-10 */impl MyError {
   pub fn bad_input() -> MyError {
   (variant{MyError bad_input = ():()}):MyError
 }:MyError
@@ -119,19 +119,19 @@ traitImpls {
 }
 
 functions {
-  /* tests/testdata/in/errors.in:26-28 */pub fn make_ok(x: i64) -> Result i64 MyError {
+  /* tests/testdata/in/errors.bpl:26-28 */pub fn make_ok(x: i64) -> Result i64 MyError {
   (((Result::ok:(forall ['a, 'b] 'a -> Result 'a 'b) [i64]):(forall ['a] i64 -> Result i64 'a) [MyError]):(i64 -> Result i64 MyError) x:i64):(Result i64 MyError)
 }:(Result i64 MyError)
-  /* tests/testdata/in/errors.in:30-32 */pub fn make_err() -> Result i64 MyError {
+  /* tests/testdata/in/errors.bpl:30-32 */pub fn make_err() -> Result i64 MyError {
   (((Result::err:(forall ['a, 'b] 'b -> Result 'a 'b) [i64]):(forall ['a] 'a -> Result i64 'a) [MyError]):(MyError -> Result i64 MyError) (variant{MyError bad_input = ():()}):MyError):(Result i64 MyError)
 }:(Result i64 MyError)
-  /* tests/testdata/in/errors.in:34-37 */pub fn propagate_basic(x: i64) -> Result i64 MyError {
+  /* tests/testdata/in/errors.bpl:34-37 */pub fn propagate_basic(x: i64) -> Result i64 MyError {
   (let v: i64 = (case (make_ok:(i64 -> Result i64 MyError) x:i64):(Result i64 MyError) {
       ok __try_v -> __try_v:i64
       err __try_e -> (return (variant{(Result i64 MyError) err = __try_e:MyError}):(Result i64 MyError)):(Result i64 MyError)}):i64):i64
   (((Result::ok:(forall ['a, 'b] 'a -> Result 'a 'b) [i64]):(forall ['a] i64 -> Result i64 'a) [MyError]):(i64 -> Result i64 MyError) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (v:i64, (1:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64)):(Result i64 MyError)
 }:(Result i64 MyError)
-  /* tests/testdata/in/errors.in:39-45 */pub fn propagate_nested(x: i64) -> Result Pair MyError {
+  /* tests/testdata/in/errors.bpl:39-45 */pub fn propagate_nested(x: i64) -> Result Pair MyError {
   (let p: Pair = struct{a = (case (make_ok:(i64 -> Result i64 MyError) x:i64):(Result i64 MyError) {
       ok __try_v -> __try_v:i64
       err __try_e -> (return (variant{(Result Pair MyError) err = __try_e:MyError}):(Result Pair MyError)):(Result Pair MyError)}):i64, b = (case (make_ok:(i64 -> Result i64 MyError) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (x:i64, (1:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64)):(Result i64 MyError) {
@@ -139,7 +139,7 @@ functions {
       err __try_e -> (return (variant{(Result Pair MyError) err = __try_e:MyError}):(Result Pair MyError)):(Result Pair MyError)}):i64}:Pair):Pair
   (((Result::ok:(forall ['a, 'b] 'a -> Result 'a 'b) [Pair]):(forall ['a] Pair -> Result Pair 'a) [MyError]):(Pair -> Result Pair MyError) p:Pair):(Result Pair MyError)
 }:(Result Pair MyError)
-  /* tests/testdata/in/errors.in:47-56 */pub fn propagate_in_loop(n: i64) -> Result i64 MyError {
+  /* tests/testdata/in/errors.bpl:47-56 */pub fn propagate_in_loop(n: i64) -> Result i64 MyError {
   (let sum: i64 = (0:(forall ['a] 'a) [i64]):i64):i64
   (let i: i64 = (0:(forall ['a] 'a) [i64]):i64):i64
   for {
@@ -155,14 +155,14 @@ functions {
   }:():()
   (((Result::ok:(forall ['a, 'b] 'a -> Result 'a 'b) [i64]):(forall ['a] i64 -> Result i64 'a) [MyError]):(i64 -> Result i64 MyError) sum:i64):(Result i64 MyError)
 }:(Result i64 MyError)
-  /* tests/testdata/in/errors.in:58-62 */pub fn propagate_assign(x: i64) -> Result i64 MyError {
+  /* tests/testdata/in/errors.bpl:58-62 */pub fn propagate_assign(x: i64) -> Result i64 MyError {
   (let acc: i64 = (0:(forall ['a] 'a) [i64]):i64):i64
   (acc:i64 <- (case (make_ok:(i64 -> Result i64 MyError) x:i64):(Result i64 MyError) {
       ok __try_v -> __try_v:i64
       err __try_e -> (return (variant{(Result i64 MyError) err = __try_e:MyError}):(Result i64 MyError)):(Result i64 MyError)}):i64):()
   (((Result::ok:(forall ['a, 'b] 'a -> Result 'a 'b) [i64]):(forall ['a] i64 -> Result i64 'a) [MyError]):(i64 -> Result i64 MyError) acc:i64):(Result i64 MyError)
 }:(Result i64 MyError)
-  /* tests/testdata/in/errors.in:64-71 */pub fn check_helpers(x: i64) -> i32 {
+  /* tests/testdata/in/errors.bpl:64-71 */pub fn check_helpers(x: i64) -> i32 {
   (let r: Result i64 MyError = (make_ok:(i64 -> Result i64 MyError) x:i64):(Result i64 MyError)):(Result i64 MyError)
   (let _ok: bool = (((Result::is_ok:(forall ['a, 'b] Ptr (Result 'a 'b) -> bool) [i64]):(forall ['a] Ptr (Result i64 'a) -> bool) [MyError]):(Ptr (Result i64 MyError) -> bool) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Result i64 MyError]):(Result i64 MyError -> Ptr (Result i64 MyError)) r:(Result i64 MyError)):(Ptr (Result i64 MyError)))):bool):bool
   (let _err: bool = (((Result::is_err:(forall ['a, 'b] Ptr (Result 'a 'b) -> bool) [i64]):(forall ['a] Ptr (Result i64 'a) -> bool) [MyError]):(Ptr (Result i64 MyError) -> bool) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Result i64 MyError]):(Result i64 MyError -> Ptr (Result i64 MyError)) r:(Result i64 MyError)):(Ptr (Result i64 MyError)))):bool):bool

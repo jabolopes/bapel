@@ -1,6 +1,6 @@
-module /* tests/testdata/in/conditionals.in:1 */conditionals
+module /* tests/testdata/in/conditionals.bpl:1 */conditionals
 
-in "tests/testdata/in/conditionals.in" in lines 3-61 fn conditionals() -> () {
+in "tests/testdata/in/conditionals.bpl" in lines 3-61 fn conditionals() -> () {
   true
   false
   ifelse (true, {
@@ -57,7 +57,7 @@ in "tests/testdata/in/conditionals.in" in lines 3-61 fn conditionals() -> () {
   ()
 }
 
-in "tests/testdata/in/conditionals.in" in lines 63-69 fn ifLastTerm() -> bool {
+in "tests/testdata/in/conditionals.bpl" in lines 63-69 fn ifLastTerm() -> bool {
   ifelse (true, {
   false
 }, {
@@ -65,19 +65,19 @@ in "tests/testdata/in/conditionals.in" in lines 63-69 fn ifLastTerm() -> bool {
 })
 }
 
-in "tests/testdata/in/conditionals.in" in lines 71-73 fn ftrue() -> bool {
+in "tests/testdata/in/conditionals.bpl" in lines 71-73 fn ftrue() -> bool {
   true
 }
 
-in "tests/testdata/in/conditionals.in" in lines 75-77 fn id ['a](x: 'a) -> 'a {
+in "tests/testdata/in/conditionals.bpl" in lines 75-77 fn id ['a](x: 'a) -> 'a {
   x
 }
 
-in "tests/testdata/in/conditionals.in" in lines 79-81 fn fconst ['a, 'b](x: 'a, y: 'b) -> 'a {
+in "tests/testdata/in/conditionals.bpl" in lines 79-81 fn fconst ['a, 'b](x: 'a, y: 'b) -> 'a {
   x
 }
 
-in "tests/testdata/in/conditionals.in" in lines 83-113 fn conditionalsPolymorphic() -> bool {
+in "tests/testdata/in/conditionals.bpl" in lines 83-113 fn conditionalsPolymorphic() -> bool {
   ifelse (id [bool] true, {
   id [bool] true
 }, {

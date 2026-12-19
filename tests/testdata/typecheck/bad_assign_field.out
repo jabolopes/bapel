@@ -1,4 +1,4 @@
-in "tests/testdata/in/bad_assign_field.in" in lines 9-12:
+in "tests/testdata/in/bad_assign_field.bpl" in lines 9-12:
 type Point has no field or method named "nonexistent"
   inferring p.nonexistent
   inferring p.nonexistent <- 1

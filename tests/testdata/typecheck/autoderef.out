@@ -89,16 +89,16 @@ importDecls {
 }
 
 decls {
-  /* tests/testdata/in/autoderef.in:7-10 */ pub type Point = struct{x: i64, y: i64}
-  /* tests/testdata/in/autoderef.in:12-14 */ pub type Outer = struct{inner: Ptr Point}
-  /* tests/testdata/in/autoderef.in:34-36 */ readChained: Ptr Outer -> i64
-  /* tests/testdata/in/autoderef.in:22-24 */ readField: Ptr Point -> i64
-  /* tests/testdata/in/autoderef.in:26-28 */ readNestedPtr: Ptr (Ptr Point) -> i64
-  /* tests/testdata/in/autoderef.in:30-32 */ readTupleElem: Ptr (i64, bool) -> i64
+  /* tests/testdata/in/autoderef.bpl:7-10 */ pub type Point = struct{x: i64, y: i64}
+  /* tests/testdata/in/autoderef.bpl:12-14 */ pub type Outer = struct{inner: Ptr Point}
+  /* tests/testdata/in/autoderef.bpl:34-36 */ readChained: Ptr Outer -> i64
+  /* tests/testdata/in/autoderef.bpl:22-24 */ readField: Ptr Point -> i64
+  /* tests/testdata/in/autoderef.bpl:26-28 */ readNestedPtr: Ptr (Ptr Point) -> i64
+  /* tests/testdata/in/autoderef.bpl:30-32 */ readTupleElem: Ptr (i64, bool) -> i64
 }
 
 traitImpls {
-  /* tests/testdata/in/autoderef.in:16-20 */impl Point {
+  /* tests/testdata/in/autoderef.bpl:16-20 */impl Point {
   fn sum(self: Ptr Point) -> i64 {
   ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) ((((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Point]):(Ptr Point -> Point) self:(Ptr Point)):Point.x):i64, (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Point]):(Ptr Point -> Point) self:(Ptr Point)):Point.y):i64):(i64, i64)):i64
 }:i64
@@ -106,20 +106,20 @@ traitImpls {
 }
 
 functions {
-  /* tests/testdata/in/autoderef.in:22-24 */fn readField(p: Ptr Point) -> i64 {
+  /* tests/testdata/in/autoderef.bpl:22-24 */fn readField(p: Ptr Point) -> i64 {
   ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) ((((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Point]):(Ptr Point -> Point) p:(Ptr Point)):Point.x):i64, (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Point]):(Ptr Point -> Point) p:(Ptr Point)):Point.y):i64):(i64, i64)):i64
 }:i64
-  /* tests/testdata/in/autoderef.in:26-28 */fn readNestedPtr(pp: Ptr (Ptr Point)) -> i64 {
+  /* tests/testdata/in/autoderef.bpl:26-28 */fn readNestedPtr(pp: Ptr (Ptr Point)) -> i64 {
   (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Point]):(Ptr Point -> Point) (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Ptr Point]):(Ptr (Ptr Point) -> Ptr Point) pp:(Ptr (Ptr Point))):(Ptr Point))):Point.x):i64
 }:i64
-  /* tests/testdata/in/autoderef.in:30-32 */fn readTupleElem(t: Ptr (i64, bool)) -> i64 {
+  /* tests/testdata/in/autoderef.bpl:30-32 */fn readTupleElem(t: Ptr (i64, bool)) -> i64 {
   ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [i64]):((bool, i64, i64) -> i64) ((((Ptr::get:(forall ['a] Ptr 'a -> 'a) [(i64, bool)]):(Ptr (i64, bool) -> (i64, bool)) t:(Ptr (i64, bool))):(i64, bool).1):bool, {
     (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [(i64, bool)]):(Ptr (i64, bool) -> (i64, bool)) t:(Ptr (i64, bool))):(i64, bool).0):i64
   }:i64, {
     (0:(forall ['a] 'a) [i64]):i64
   }:i64):(bool, i64, i64)):i64
 }:i64
-  /* tests/testdata/in/autoderef.in:34-36 */fn readChained(o: Ptr Outer) -> i64 {
+  /* tests/testdata/in/autoderef.bpl:34-36 */fn readChained(o: Ptr Outer) -> i64 {
   ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) ((((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Point]):(Ptr Point -> Point) (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Outer]):(Ptr Outer -> Outer) o:(Ptr Outer)):Outer.inner):(Ptr Point)):Point.x):i64, (Point::sum:(Ptr Point -> i64) (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Outer]):(Ptr Outer -> Outer) o:(Ptr Outer)):Outer.inner):(Ptr Point)):i64):(i64, i64)):i64
 }:i64
 }

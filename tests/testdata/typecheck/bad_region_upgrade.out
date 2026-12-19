@@ -1,4 +1,4 @@
-in "tests/testdata/in/bad_region_upgrade.in" in lines 8-11:
-in "tests/testdata/in/bad_region_upgrade.in" in line 9:
+in "tests/testdata/in/bad_region_upgrade.bpl" in lines 8-11:
+in "tests/testdata/in/bad_region_upgrade.bpl" in line 9:
 cannot convert read-only region pointer/slice to mutable
   subtyping RegionPtr Global Node and RegionMutPtr Global Node

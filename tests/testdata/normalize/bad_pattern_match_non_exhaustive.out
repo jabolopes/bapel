@@ -1,12 +1,12 @@
 module bad_pattern_match_non_exhaustive
 
 decls {
-  /* tests/testdata/in/bad_pattern_match_non_exhaustive.in:4-8 */ type Color = variant{red (), green (), blue ()}
-  /* tests/testdata/in/bad_pattern_match_non_exhaustive.in:10-15 */ bad: Color -> i64
+  /* tests/testdata/in/bad_pattern_match_non_exhaustive.bpl:4-8 */ type Color = variant{red (), green (), blue ()}
+  /* tests/testdata/in/bad_pattern_match_non_exhaustive.bpl:10-15 */ bad: Color -> i64
 }
 
 traitImpls {
-  /* tests/testdata/in/bad_pattern_match_non_exhaustive.in:4-8 */impl Color {
+  /* tests/testdata/in/bad_pattern_match_non_exhaustive.bpl:4-8 */impl Color {
   fn red() -> Color {
   variant{Color red = ()}
 }
@@ -20,7 +20,7 @@ traitImpls {
 }
 
 functions {
-  /* tests/testdata/in/bad_pattern_match_non_exhaustive.in:10-15 */fn bad(c: Color) -> i64 {
+  /* tests/testdata/in/bad_pattern_match_non_exhaustive.bpl:10-15 */fn bad(c: Color) -> i64 {
   case c {
       red u -> 1
       green v -> 2}

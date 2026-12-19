@@ -1,11 +1,11 @@
 module returns_bad3
 
 decls {
-  /* tests/testdata/in/returns_bad3.in:4-8 */ return_if_no_else: bool -> i64
+  /* tests/testdata/in/returns_bad3.bpl:4-8 */ return_if_no_else: bool -> i64
 }
 
 functions {
-  /* tests/testdata/in/returns_bad3.in:4-8 */fn return_if_no_else(cond: bool) -> i64 {
+  /* tests/testdata/in/returns_bad3.bpl:4-8 */fn return_if_no_else(cond: bool) -> i64 {
   ifelse (cond, {
     return 1
   }, {

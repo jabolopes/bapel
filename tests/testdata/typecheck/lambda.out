@@ -1,25 +1,25 @@
 module lambda
 
 decls {
-  /* tests/testdata/in/lambda.in:3-6 */ lambda: () -> i8
-  /* tests/testdata/in/lambda.in:8-11 */ pub lambda2: () -> i8
-  /* tests/testdata/in/lambda.in:13-29 */ pub lambda3: () -> i8
+  /* tests/testdata/in/lambda.bpl:3-6 */ lambda: () -> i8
+  /* tests/testdata/in/lambda.bpl:8-11 */ pub lambda2: () -> i8
+  /* tests/testdata/in/lambda.bpl:13-29 */ pub lambda3: () -> i8
 }
 
 functions {
-  /* tests/testdata/in/lambda.in:3-6 */fn lambda() -> i8 {
+  /* tests/testdata/in/lambda.bpl:3-6 */fn lambda() -> i8 {
   (let add: i8 -> i8 = (\(x: i8) -> {
     ((+:(forall ['a] ('a, 'a) -> 'a) [i8]):((i8, i8) -> i8) (x:i8, (1:(forall ['a] 'a) [i8]):i8):(i8, i8)):i8
   }:i8):(i8 -> i8)):(i8 -> i8)
   (add:(i8 -> i8) (2:(forall ['a] 'a) [i8]):i8):i8
 }:i8
-  /* tests/testdata/in/lambda.in:8-11 */pub fn lambda2() -> i8 {
+  /* tests/testdata/in/lambda.bpl:8-11 */pub fn lambda2() -> i8 {
   (let add: i8 -> i8 = (\(x: i8) -> {
     ((+:(forall ['a] ('a, 'a) -> 'a) [i8]):((i8, i8) -> i8) (x:i8, (1:(forall ['a] 'a) [i8]):i8):(i8, i8)):i8
   }:i8):(i8 -> i8)):(i8 -> i8)
   (add:(i8 -> i8) (2:(forall ['a] 'a) [i8]):i8):i8
 }:i8
-  /* tests/testdata/in/lambda.in:13-29 */pub fn lambda3() -> i8 {
+  /* tests/testdata/in/lambda.bpl:13-29 */pub fn lambda3() -> i8 {
   (let add: i32 -> i32 = (\(x: i32) -> {
     ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [()]):((bool, (), ()) -> ()) (((>:(forall ['a] ('a, 'a) -> bool) [i32]):((i32, i32) -> bool) (x:i32, (0:(forall ['a] 'a) [i32]):i32):(i32, i32)):bool, {
       (return (0:(forall ['a] 'a) [i32]):i32):()

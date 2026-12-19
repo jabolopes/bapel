@@ -1,5 +1,5 @@
 module types
 
 decls {
-  /* tests/testdata/in/types.in:3 */ type Rune = i8
+  /* tests/testdata/in/types.bpl:3 */ type Rune = i8
 }

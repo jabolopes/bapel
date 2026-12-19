@@ -1,12 +1,12 @@
 module bad_scope_match_leak
 
 decls {
-  /* tests/testdata/in/bad_scope_match_leak.in:4-7 */ pub type Opt = variant{none (), some i64}
-  /* tests/testdata/in/bad_scope_match_leak.in:9-15 */ pub f: Opt -> i64
+  /* tests/testdata/in/bad_scope_match_leak.bpl:4-7 */ pub type Opt = variant{none (), some i64}
+  /* tests/testdata/in/bad_scope_match_leak.bpl:9-15 */ pub f: Opt -> i64
 }
 
 traitImpls {
-  /* tests/testdata/in/bad_scope_match_leak.in:4-7 */impl Opt {
+  /* tests/testdata/in/bad_scope_match_leak.bpl:4-7 */impl Opt {
   pub fn none() -> Opt {
   variant{Opt none = ()}
 }
@@ -17,7 +17,7 @@ traitImpls {
 }
 
 functions {
-  /* tests/testdata/in/bad_scope_match_leak.in:9-15 */pub fn f(o: Opt) -> i64 {
+  /* tests/testdata/in/bad_scope_match_leak.bpl:9-15 */pub fn f(o: Opt) -> i64 {
   let _: i64 = case o {
       none _ -> 0
       some v -> v}

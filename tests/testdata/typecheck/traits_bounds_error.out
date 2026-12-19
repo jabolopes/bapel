@@ -1,4 +1,4 @@
-in "tests/testdata/in/traits_bounds_error.in" in lines 33-36:
-in "tests/testdata/in/traits_bounds_error.in" in line 35:
-in "tests/testdata/in/traits_bounds_error.in" in line 35:
+in "tests/testdata/in/traits_bounds_error.bpl" in lines 33-36:
+in "tests/testdata/in/traits_bounds_error.bpl" in line 35:
+in "tests/testdata/in/traits_bounds_error.bpl" in line 35:
 type Unrelated does not implement trait Size

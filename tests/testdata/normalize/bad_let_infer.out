@@ -167,11 +167,11 @@ importDecls {
 }
 
 decls {
-  /* tests/testdata/in/bad_let_infer.in:10-15 */ pub test_unconstrained: () -> ()
+  /* tests/testdata/in/bad_let_infer.bpl:10-15 */ pub test_unconstrained: () -> ()
 }
 
 functions {
-  /* tests/testdata/in/bad_let_infer.in:10-15 */pub fn test_unconstrained() -> () {
+  /* tests/testdata/in/bad_let_infer.bpl:10-15 */pub fn test_unconstrained() -> () {
   region r : Global {
     let v = Vec::mk r
     ()

@@ -1,4 +1,4 @@
-in "tests/testdata/in/bad_assign_type.in" in lines 9-12:
-in "tests/testdata/in/bad_assign_type.in" in line 11:
+in "tests/testdata/in/bad_assign_type.bpl" in lines 9-12:
+in "tests/testdata/in/bad_assign_type.bpl" in line 11:
 expected type bool; got i64
   subtyping bool and i64

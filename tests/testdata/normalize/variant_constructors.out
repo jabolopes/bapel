@@ -89,17 +89,17 @@ importDecls {
 }
 
 decls {
-  /* tests/testdata/in/variant_constructors.in:13-16 */ pub type MyOption :: ∗ -> ∗ = fun (a) (variant{none (), some 'a})
-  /* tests/testdata/in/variant_constructors.in:7-11 */ pub type Color = variant{red (), green (), rgb (i32, i32, i32)}
-  /* tests/testdata/in/variant_constructors.in:34-36 */ pub make_error_code: () -> ErrorCode
-  /* tests/testdata/in/variant_constructors.in:26-28 */ pub make_none: () -> MyOption i64
-  /* tests/testdata/in/variant_constructors.in:18-20 */ pub make_red: () -> Color
-  /* tests/testdata/in/variant_constructors.in:22-24 */ pub make_rgb: (i32, i32, i32) -> Color
-  /* tests/testdata/in/variant_constructors.in:30-32 */ pub make_some: i64 -> MyOption i64
+  /* tests/testdata/in/variant_constructors.bpl:13-16 */ pub type MyOption :: ∗ -> ∗ = fun (a) (variant{none (), some 'a})
+  /* tests/testdata/in/variant_constructors.bpl:7-11 */ pub type Color = variant{red (), green (), rgb (i32, i32, i32)}
+  /* tests/testdata/in/variant_constructors.bpl:34-36 */ pub make_error_code: () -> ErrorCode
+  /* tests/testdata/in/variant_constructors.bpl:26-28 */ pub make_none: () -> MyOption i64
+  /* tests/testdata/in/variant_constructors.bpl:18-20 */ pub make_red: () -> Color
+  /* tests/testdata/in/variant_constructors.bpl:22-24 */ pub make_rgb: (i32, i32, i32) -> Color
+  /* tests/testdata/in/variant_constructors.bpl:30-32 */ pub make_some: i64 -> MyOption i64
 }
 
 traitImpls {
-  /* tests/testdata/in/variant_constructors.in:7-11 */impl Color {
+  /* tests/testdata/in/variant_constructors.bpl:7-11 */impl Color {
   pub fn red() -> Color {
   variant{Color red = ()}
 }
@@ -110,7 +110,7 @@ traitImpls {
   variant{Color rgb = (v0, v1, v2)}
 }
 }
-  /* tests/testdata/in/variant_constructors.in:13-16 */impl ['a] MyOption 'a {
+  /* tests/testdata/in/variant_constructors.bpl:13-16 */impl ['a] MyOption 'a {
   pub fn none() -> MyOption 'a {
   variant{(MyOption 'a) none = ()}
 }
@@ -121,19 +121,19 @@ traitImpls {
 }
 
 functions {
-  /* tests/testdata/in/variant_constructors.in:18-20 */pub fn make_red() -> Color {
+  /* tests/testdata/in/variant_constructors.bpl:18-20 */pub fn make_red() -> Color {
   Color::red ()
 }
-  /* tests/testdata/in/variant_constructors.in:22-24 */pub fn make_rgb(r: i32, g: i32, b: i32) -> Color {
+  /* tests/testdata/in/variant_constructors.bpl:22-24 */pub fn make_rgb(r: i32, g: i32, b: i32) -> Color {
   Color::rgb (r, g, b)
 }
-  /* tests/testdata/in/variant_constructors.in:26-28 */pub fn make_none() -> MyOption i64 {
+  /* tests/testdata/in/variant_constructors.bpl:26-28 */pub fn make_none() -> MyOption i64 {
   MyOption::none [i64] ()
 }
-  /* tests/testdata/in/variant_constructors.in:30-32 */pub fn make_some(x: i64) -> MyOption i64 {
+  /* tests/testdata/in/variant_constructors.bpl:30-32 */pub fn make_some(x: i64) -> MyOption i64 {
   MyOption::some [i64] x
 }
-  /* tests/testdata/in/variant_constructors.in:34-36 */pub fn make_error_code() -> ErrorCode {
+  /* tests/testdata/in/variant_constructors.bpl:34-36 */pub fn make_error_code() -> ErrorCode {
   ErrorCode::not_found ()
 }
 }

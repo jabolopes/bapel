@@ -5,18 +5,18 @@ impls {
 }
 
 decls {
-  /* tests/testdata/in/bad_traits_anonymous_struct.in:13 */ type Ptr :: ∗ -> ∗
-  /* tests/testdata/in/bad_traits_anonymous_struct.in:19-22 */ type Point = struct{x: i64, y: i64}
-  /* tests/testdata/in/bad_traits_anonymous_struct.in:15-17 */ trait Size {
+  /* tests/testdata/in/bad_traits_anonymous_struct.bpl:13 */ type Ptr :: ∗ -> ∗
+  /* tests/testdata/in/bad_traits_anonymous_struct.bpl:19-22 */ type Point = struct{x: i64, y: i64}
+  /* tests/testdata/in/bad_traits_anonymous_struct.bpl:15-17 */ trait Size {
   fn size(s: Ptr 'Self) -> i64
 }
-  /* tests/testdata/in/bad_traits_anonymous_struct.in:9 */ pub Ptr::get: forall ['a] Ptr 'a -> 'a
-  /* tests/testdata/in/bad_traits_anonymous_struct.in:8 */ pub Ptr::mk: forall ['a] 'a -> Ptr 'a
-  /* tests/testdata/in/bad_traits_anonymous_struct.in:30-33 */ run: () -> i64
+  /* tests/testdata/in/bad_traits_anonymous_struct.bpl:9 */ pub Ptr::get: forall ['a] Ptr 'a -> 'a
+  /* tests/testdata/in/bad_traits_anonymous_struct.bpl:8 */ pub Ptr::mk: forall ['a] 'a -> Ptr 'a
+  /* tests/testdata/in/bad_traits_anonymous_struct.bpl:30-33 */ run: () -> i64
 }
 
 traitImpls {
-  /* tests/testdata/in/bad_traits_anonymous_struct.in:24-28 */impl Size for Point {
+  /* tests/testdata/in/bad_traits_anonymous_struct.bpl:24-28 */impl Size for Point {
   fn size(p: Ptr Point) -> i64 {
   + (Ptr::get p.x, Ptr::get p.y)
 }
@@ -24,7 +24,7 @@ traitImpls {
 }
 
 functions {
-  /* tests/testdata/in/bad_traits_anonymous_struct.in:30-33 */fn run() -> i64 {
+  /* tests/testdata/in/bad_traits_anonymous_struct.bpl:30-33 */fn run() -> i64 {
   let p = struct{x = 10, y = 20}
   Ptr::mk p.size ()
 }

@@ -327,16 +327,7 @@ Design native value-based fixed-size arrays (`[T, N]`) with array literal constr
 
 ---
 
-## 30. Rename Test Inputs from `.in` to `.bpl`
-
-**Status:** Proposed
-
-### Motivation
-Test inputs in `tests/testdata/in/*.in` still use the `.in` extension from when inputs and golden outputs lived in the same directory. Renaming them to `.bpl` gives editor syntax highlighting and lets `querier.bpl` check `!(filename.ends_with ".bpl")` without special-casing `.in`.
-
----
-
-## 31. `Clone` / `CloneInto` Trait (Region-Aware Cloning)
+## 30. `Clone` / `CloneInto` Trait (Region-Aware Cloning)
 
 **Status:** Proposed
 

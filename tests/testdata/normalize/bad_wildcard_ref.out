@@ -1,11 +1,11 @@
 module bad_wildcard_ref
 
 decls {
-  /* tests/testdata/in/bad_wildcard_ref.in:4-7 */ pub f: () -> i64
+  /* tests/testdata/in/bad_wildcard_ref.bpl:4-7 */ pub f: () -> i64
 }
 
 functions {
-  /* tests/testdata/in/bad_wildcard_ref.in:4-7 */pub fn f() -> i64 {
+  /* tests/testdata/in/bad_wildcard_ref.bpl:4-7 */pub fn f() -> i64 {
   let _: i64 = 1
   _
 }

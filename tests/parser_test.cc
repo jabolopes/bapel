@@ -8,7 +8,7 @@ using namespace ::modules::bapel_compiler_ir;
 using namespace ::modules::bapel_compiler_ast;
 
 TEST(ParserTest, GoldenFiles) {
-  auto matches = tests::glob("tests/testdata/in/*.in");
+  auto matches = tests::glob("tests/testdata/in/*.bpl");
   ASSERT_FALSE(matches.empty());
 
   for (const auto& inFile : matches) {

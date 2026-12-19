@@ -5,20 +5,20 @@ impls {
 }
 
 decls {
-  /* tests/testdata/in/traits_temporaries.in:12 */ type Ptr :: ∗ -> ∗
-  /* tests/testdata/in/traits_temporaries.in:18 */ type S = struct{x: i64}
-  /* tests/testdata/in/traits_temporaries.in:14-16 */ trait Size {
+  /* tests/testdata/in/traits_temporaries.bpl:12 */ type Ptr :: ∗ -> ∗
+  /* tests/testdata/in/traits_temporaries.bpl:18 */ type S = struct{x: i64}
+  /* tests/testdata/in/traits_temporaries.bpl:14-16 */ trait Size {
   fn size(s: Ptr 'Self) -> i64
 }
-  /* tests/testdata/in/traits_temporaries.in:8 */ pub Ptr::get: forall ['a] Ptr 'a -> 'a
-  /* tests/testdata/in/traits_temporaries.in:7 */ pub Ptr::mk: forall ['a] 'a -> Ptr 'a
-  /* tests/testdata/in/traits_temporaries.in:26-28 */ make_s: i64 -> S
-  /* tests/testdata/in/traits_temporaries.in:30-32 */ printSize: forall ['t: Size] Ptr 't -> i64
-  /* tests/testdata/in/traits_temporaries.in:34-38 */ run: () -> i64
+  /* tests/testdata/in/traits_temporaries.bpl:8 */ pub Ptr::get: forall ['a] Ptr 'a -> 'a
+  /* tests/testdata/in/traits_temporaries.bpl:7 */ pub Ptr::mk: forall ['a] 'a -> Ptr 'a
+  /* tests/testdata/in/traits_temporaries.bpl:26-28 */ make_s: i64 -> S
+  /* tests/testdata/in/traits_temporaries.bpl:30-32 */ printSize: forall ['t: Size] Ptr 't -> i64
+  /* tests/testdata/in/traits_temporaries.bpl:34-38 */ run: () -> i64
 }
 
 traitImpls {
-  /* tests/testdata/in/traits_temporaries.in:20-24 */impl Size for S {
+  /* tests/testdata/in/traits_temporaries.bpl:20-24 */impl Size for S {
   fn size(s: Ptr S) -> i64 {
   (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [S]):(Ptr S -> S) s:(Ptr S)):S.x):i64
 }:i64
@@ -26,13 +26,13 @@ traitImpls {
 }
 
 functions {
-  /* tests/testdata/in/traits_temporaries.in:26-28 */fn make_s(val: i64) -> S {
+  /* tests/testdata/in/traits_temporaries.bpl:26-28 */fn make_s(val: i64) -> S {
   struct{x = val:i64}:S
 }:S
-  /* tests/testdata/in/traits_temporaries.in:30-32 */fn printSize['t ∗](x: Ptr 't) -> i64 {
+  /* tests/testdata/in/traits_temporaries.bpl:30-32 */fn printSize['t ∗](x: Ptr 't) -> i64 {
   ((Size::size:(forall ['a] Ptr 'a -> i64) ['t]):(Ptr 't -> i64) x:(Ptr 't)):i64
 }:i64
-  /* tests/testdata/in/traits_temporaries.in:34-38 */fn run() -> i64 {
+  /* tests/testdata/in/traits_temporaries.bpl:34-38 */fn run() -> i64 {
   (let a: i64 = ((printSize:(forall ['a: Size] Ptr 'a -> i64) [S]):(Ptr S -> i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [S]):(S -> Ptr S) ((make_s:(i64 -> S) (10:(forall ['a] 'a) [i64]):i64):S)):(Ptr S))):i64):i64
   (let b: i64 = ((Size::size:(forall ['a] Ptr 'a -> i64) [S]):(Ptr S -> i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [S]):(S -> Ptr S) ((make_s:(i64 -> S) (20:(forall ['a] 'a) [i64]):i64):S)):(Ptr S))):i64):i64
   ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (a:i64, b:i64):(i64, i64)):i64

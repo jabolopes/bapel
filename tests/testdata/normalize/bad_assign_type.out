@@ -1,12 +1,12 @@
 module bad_assign_type
 
 decls {
-  /* tests/testdata/in/bad_assign_type.in:4-7 */ pub type Point = struct{x: i64, y: i64}
-  /* tests/testdata/in/bad_assign_type.in:9-12 */ f: () -> ()
+  /* tests/testdata/in/bad_assign_type.bpl:4-7 */ pub type Point = struct{x: i64, y: i64}
+  /* tests/testdata/in/bad_assign_type.bpl:9-12 */ f: () -> ()
 }
 
 functions {
-  /* tests/testdata/in/bad_assign_type.in:9-12 */fn f() -> () {
+  /* tests/testdata/in/bad_assign_type.bpl:9-12 */fn f() -> () {
   let p: Point = struct{x = 1, y = 2}
   p.x <- true
 }

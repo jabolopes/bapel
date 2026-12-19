@@ -122,13 +122,13 @@ importDecls {
 }
 
 decls {
-  /* tests/testdata/in/region_global.in:8-10 */ pub type Node = struct{val: i64}
-  /* tests/testdata/in/region_global.in:12-24 */ testGlobalAlloc: () -> i64
-  /* tests/testdata/in/region_global.in:26-29 */ testUnsetAndOom: () -> bool
+  /* tests/testdata/in/region_global.bpl:8-10 */ pub type Node = struct{val: i64}
+  /* tests/testdata/in/region_global.bpl:12-24 */ testGlobalAlloc: () -> i64
+  /* tests/testdata/in/region_global.bpl:26-29 */ testUnsetAndOom: () -> bool
 }
 
 functions {
-  /* tests/testdata/in/region_global.in:12-24 */fn testGlobalAlloc() -> i64 {
+  /* tests/testdata/in/region_global.bpl:12-24 */fn testGlobalAlloc() -> i64 {
   (let p: GlobalMutPtr Node = ((global_alloc:(forall ['a] 'a -> GlobalMutPtr 'a) [Node]):(Node -> GlobalMutPtr Node) struct{val = (42:(forall ['a] 'a) [i64]):i64}:Node):(GlobalMutPtr Node)):(GlobalMutPtr Node)
   ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [()]):((bool, (), ()) -> ()) ((!:(bool -> bool) (((GlobalMutPtr::is_set:(forall ['a] GlobalMutPtr 'a -> bool) [Node]):(GlobalMutPtr Node -> bool) p:(GlobalMutPtr Node)):bool)):bool, {
     (return (0:(forall ['a] 'a) [i64]):i64):()
@@ -145,7 +145,7 @@ functions {
   }:()):(bool, (), ())):()
   (0:(forall ['a] 'a) [i64]):i64
 }:i64
-  /* tests/testdata/in/region_global.in:26-29 */fn testUnsetAndOom() -> bool {
+  /* tests/testdata/in/region_global.bpl:26-29 */fn testUnsetAndOom() -> bool {
   (let u: GlobalPtr i64 = ((GlobalPtr::unset:(forall ['a] () -> GlobalPtr 'a) [i64]):(() -> GlobalPtr i64) ():()):(GlobalPtr i64)):(GlobalPtr i64)
   (&&:((bool, bool) -> bool) ((!:(bool -> bool) (((GlobalPtr::is_set:(forall ['a] GlobalPtr 'a -> bool) [i64]):(GlobalPtr i64 -> bool) u:(GlobalPtr i64)):bool)):bool, (!:(bool -> bool) ((global_is_oom:(() -> bool) ():()):bool)):bool):(bool, bool)):bool
 }:bool

@@ -1,4 +1,4 @@
-in "tests/testdata/in/bad_wildcard_ref.in" in lines 4-7:
+in "tests/testdata/in/bad_wildcard_ref.bpl" in lines 4-7:
 term variable "_" is undefined
   inferring _
   inferring {

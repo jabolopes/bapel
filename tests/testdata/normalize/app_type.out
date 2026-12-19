@@ -1,11 +1,11 @@
 module app_type
 
 decls {
-  /* tests/testdata/in/app_type.in:3-6 */ typeApplicativeConst: () -> ()
+  /* tests/testdata/in/app_type.bpl:3-6 */ typeApplicativeConst: () -> ()
 }
 
 functions {
-  /* tests/testdata/in/app_type.in:3-6 */fn typeApplicativeConst() -> () {
+  /* tests/testdata/in/app_type.bpl:3-6 */fn typeApplicativeConst() -> () {
   1 [i8]
   ()
 }

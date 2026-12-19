@@ -168,7 +168,7 @@ pub fn comp_query_source_file ['m: Region, 's: Region](
     file_flags = Vec::mk mod_reg,
     decls = Vec::mk mod_reg
   };
-  if !(filename.ends_with ".bpl") && !(filename.ends_with ".in") {
+  if !(filename.ends_with ".bpl") {
     return Result::ok empty_q;
   }
 
@@ -362,7 +362,7 @@ impl ['s: Region] CompQuerier 's {
       file_flags = Vec::mk self.reg,
       decls = Vec::mk self.reg
     };
-    if !(filename.ends_with ".bpl") && !(filename.ends_with ".in") {
+    if !(filename.ends_with ".bpl") {
       return Result::ok empty_q;
     }
     let pf = (self.parse_file filename)?;

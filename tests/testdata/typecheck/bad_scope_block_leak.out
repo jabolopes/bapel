@@ -1,4 +1,4 @@
-in "tests/testdata/in/bad_scope_block_leak.in" in lines 4-10:
+in "tests/testdata/in/bad_scope_block_leak.bpl" in lines 4-10:
 term variable "inner" is undefined
   inferring inner
   inferring {
