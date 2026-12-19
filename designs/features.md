@@ -159,20 +159,6 @@ The language grammar is maintained declaratively in `cpp_parser/bapel.g4` and co
 
 ---
 
-## 19. Collection Iteration (`for x in vec`)
-
-**Status:** Proposed (native `for`, `break`, `continue`, and `return` are already implemented).
-
-### Problem
-
-Iterating over a `Vec` currently requires manual index loops (`let n = v.size (); let i = 0; for i < n { let x = v.get i; ... i <- i + 1; }`).
-
-### Proposed Design
-
-- Add `for elem in collection { ... }` (backed by a simple `Iterable` / index protocol) to eliminate manual index boilerplate.
-
----
-
 ## 21. String Interpolation & `Display` / `ToString` Trait
 
 **Status:** Proposed.
