@@ -1,4 +1,4 @@
-implements bapel.compiler.comp
+implements bapel.compiler.normalize
 
 imports {
   bapel.collections

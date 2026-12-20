@@ -3,6 +3,7 @@ implements bapel.compiler.comp
 imports {
   bapel.collections
   bapel.compiler.ir
+  bapel.compiler.normalize
   bapel.compiler.ts
   bapel.core
   bapel.format

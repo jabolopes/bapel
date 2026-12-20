@@ -1,4 +1,4 @@
-implements bapel.compiler.comp
+implements bapel.compiler.normalize
 
 imports {
   bapel.collections
@@ -42,7 +42,7 @@ fn sub_args ['m: Region](mod_reg: RegionHandle 'm,
   out
 }
 
-fn comp_substitute_self_in_function ['m: Region](mod_reg: RegionHandle 'm, fn_: &IrFunction 'm, self_type: &IrType 'm) -> IrFunction 'm {
+pub fn comp_substitute_self_in_function ['m: Region](mod_reg: RegionHandle 'm, fn_: &IrFunction 'm, self_type: &IrType 'm) -> IrFunction 'm {
   let self_name: IrType 'm = IrType.new_name "Self";
   let new_tps = sub_type_params (mod_reg, &fn_.type_params, &self_name, self_type);
   let new_args = sub_args (mod_reg, &fn_.args, &self_name, self_type);
@@ -59,7 +59,7 @@ fn comp_substitute_self_in_function ['m: Region](mod_reg: RegionHandle 'm, fn_: 
   }
 }
 
-fn comp_desugar_trait_decl ['m: Region](mod_reg: RegionHandle 'm, d: &IrDecl 'm) -> IrDecl 'm {
+pub fn comp_desugar_trait_decl ['m: Region](mod_reg: RegionHandle 'm, d: &IrDecl 'm) -> IrDecl 'm {
   match d.data {
     trait_decl td => {
       let self_name: IrType 'm = IrType.new_name "Self";
@@ -237,7 +237,7 @@ fn comp_synthesize_variant_constructors ['m: Region](mod_reg: RegionHandle 'm,
   out_tis
 }
 
-fn comp_synthesize_query_variant_constructors ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> Vec 'm (IrDecl 'm) {
+pub fn comp_synthesize_query_variant_constructors ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> Vec 'm (IrDecl 'm) {
   let out_decls = Vec.mk mod_reg;
   for d in decls {
     out_decls.push d;

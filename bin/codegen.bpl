@@ -5,6 +5,7 @@ imports {
   bapel.compiler.codegen.cpp
   bapel.compiler.comp
   bapel.compiler.ir
+  bapel.compiler.normalize
   bapel.core
   bapel.fs
   bapel.os

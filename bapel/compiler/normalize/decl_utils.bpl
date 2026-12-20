@@ -1,4 +1,4 @@
-implements bapel.compiler.comp
+implements bapel.compiler.normalize
 
 imports {
   bapel.collections
@@ -25,7 +25,7 @@ fn clean_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)
   out
 }
 
-fn clean_trait_impls ['m: Region](mod_reg: RegionHandle 'm, tis: &Vec 'm (IrTraitImpl 'm)) -> Vec 'm (IrTraitImpl 'm) {
+pub fn clean_trait_impls ['m: Region](mod_reg: RegionHandle 'm, tis: &Vec 'm (IrTraitImpl 'm)) -> Vec 'm (IrTraitImpl 'm) {
   let out = Vec.mk mod_reg;
   region tmp : Global {
     let seen = Set.mk tmp;
@@ -175,14 +175,14 @@ fn topo_sort_decls_res ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (Ir
   Result.ok out
 }
 
-fn comp_topo_sort_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> (Optional (String 'm), Vec 'm (IrDecl 'm)) {
+pub fn comp_topo_sort_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> (Optional (String 'm), Vec 'm (IrDecl 'm)) {
   match topo_sort_decls_res (mod_reg, decls) {
     ok sorted => (Optional.none (), sorted),
     err msg => (Optional.some msg, Vec.mk mod_reg)
   }
 }
 
-fn comp_finalize_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> (Optional (String 'm), Vec 'm (IrDecl 'm)) {
+pub fn comp_finalize_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> (Optional (String 'm), Vec 'm (IrDecl 'm)) {
   let cleaned = clean_decls (mod_reg, decls);
   comp_topo_sort_decls (mod_reg, &cleaned)
 }

@@ -16,4 +16,4 @@ region Global/main_reg         100000     100000
 region Global/session_reg    65000000   65000000
 region Global/mod_reg        240000000  810000000
 region Global/tc_reg         38000000   140000000
-region Global/tmp            550000     3200000
+region Global/tmp            550000     4000000
