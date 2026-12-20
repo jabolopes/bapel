@@ -344,3 +344,22 @@ Allow `tuple_t` (including unit `()`) as trait `impl` targets in `typecheck_modu
 3. **Repeated `is_wellformed_type_res` & `Map` lookups:** `subtype` re-checks well-formedness of both types on every call, and `lookup_const`/`lookup_alias` perform repeated hash lookups. Cache or skip redundant well-formedness checks on already-validated types.
 4. **Lazy `mu` unfolding in `subtype`:** Extend `RenameContext` to also hold lazy `mu`-unfold bindings (`var -> &IrType`) so asymmetric `mu` unfolding (`mu 'a. T <: U`) avoids allocating via `unfold_mu`.
 
+---
+
+## 39. Low-Level IR (LIR) Between Typecheck and Codegen
+
+**Status:** Proposed
+
+### Motivation
+Today, `bapel/compiler/codegen/cpp/` directly consumes the high-level polymorphic `IrTypedModule` and has to handle anonymous type hoisting (`cpp_anonymous_types.bpl`), `inherents::` / `traits::` struct wrappers, and expression-oriented control flow (emitting `[&]() { ... }()` IIFE lambdas for `if`/`match`/blocks in expression position).
+
+Introducing a backend-agnostic **LIR** (`AST → IR → LIR → C++` / C / LLVM) separates lowering from code emission, turning codegen into a thin, mechanical pretty-printer.
+
+### Planned Lowerings (`IR → LIR`)
+- **Statement vs. expression flattening:** Separate statements from simple expressions, lowering expression-position blocks, `if`, and `match` into temp locals + assignments (eliminating `[&]() { ... }()` IIFE lambdas in C++).
+- **Anonymous type hoisting:** Hoist anonymous `struct` / `variant` types to named top-level `LirTypeDecl`s (moving `cpp_anonymous_types.bpl` out of C++ codegen).
+- **Inherent `impl`s → plain functions:** Lower inherent methods to plain top-level functions (removing `struct inherents::...`).
+- **Monomorphization & traits (optional / future):** Specialize generic functions and resolve `Trait.method` calls to concrete functions so backends only see plain, non-template functions and structs.
+- **Control-flow & region lowering:** Lower `region`, `try ?`, and `match` into explicit lifecycle and tag-switch statements.
+
+
