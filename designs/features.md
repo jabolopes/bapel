@@ -39,10 +39,9 @@ pub type Expr = variant {
 **Status:** Deferred (beyond Phase 1 of [`designs/pattern-matching.md`](pattern-matching.md))
 
 ### Potential Extensions
-* **Wildcard payload binding (`nil _ => 0`):** Allow `_` as the payload variable name in a tag arm without emitting a C++ `auto &_ = std::get<idx>(...);` binding (avoiding unused-variable warnings).
 * **Literal & primitive matching:** Support `match` on `i8`, `i64`, `bool`, and `StringView` (e.g., `match ch { 'a' => ..., '0' => ..., _ => ... }`).
 * **Nested & destructuring patterns:** Tuple/struct destructuring inside arms (e.g., `cons (x, xs) => ...`, `app { fun, arg } => ...`), or-patterns (`a | b => ...`), and match guards (`lit x if x > 0 => ...`).
-* **`if let` / `matches!` & variant constructor shorthand:** Across `bapel/compiler/` (10.7k LOC), checking a single variant tag or unwrapping `Optional` requires 4-line `match` boilerplate (`let is_ffi: bool = match f.case_val { file_ffi _ => true, _ => false };`), and constructing a variant repeats `variant { IrFileCase file_base = () }` instead of `IrFileCase::file_base ()`. Adding `if let tag x = expr { ... }`, `matches!`, and `Variant::tag(val)` constructor shorthand would significantly reduce boilerplate.
+* **`if let` & `matches!`:** Desugared single-tag matching (see Section 6.5 of [`designs/pattern-matching.md`](pattern-matching.md)).
 
 ---
 

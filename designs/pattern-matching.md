@@ -205,3 +205,10 @@ region checking, and C++ codegen.
     when any arm has `by_ref == true` and the scrutinee is a place (so `&x`
     arms can mutate in place), emitting `auto x = &std::get<idx>(v);` for
     `by_ref == true` and `auto x = std::get<idx>(v);` for `by_ref == false`.
+
+### 6.5 `if let` & `matches!`
+* **`if let tag x = expr { then_body }` (with optional `else { else_body }`):**
+  * Pure AST desugaring in `ast_desugar.bpl` into `match expr { tag x => { then_body }, _ => { else_body } }` (or `_ => ()` when `else` is omitted).
+  * Requires no new `IrTerm` variants, typechecker rules, or C++ codegen.
+* **`matches! (expr, tag)` (or `expr is tag`):**
+  * Desugars to `match expr { tag _ => true, _ => false }` to eliminate 4-line tag-checking `match` boilerplate.
