@@ -872,7 +872,7 @@ pub fn ir_type_equals ['m: Region](a: &IrType 'm, b: &IrType 'm) -> bool {
   }
 }
 
-pub fn arg_needs_parens ['m: Region](t: &IrType 'm) -> bool {
+fn arg_needs_parens ['m: Region](t: &IrType 'm) -> bool {
   match t.data {
     app_t _ => true,
     forall_t _ => true,
@@ -882,7 +882,7 @@ pub fn arg_needs_parens ['m: Region](t: &IrType 'm) -> bool {
   }
 }
 
-pub fn fun_arg_needs_parens ['m: Region](t: &IrType 'm) -> bool {
+fn fun_arg_needs_parens ['m: Region](t: &IrType 'm) -> bool {
   match t.data {
     forall_t _ => true,
     fun_t _ => true,
@@ -891,7 +891,7 @@ pub fn fun_arg_needs_parens ['m: Region](t: &IrType 'm) -> bool {
   }
 }
 
-pub fn ir_struct_field_write_to ['m: Region, 'W: Writer](w: &'W, f: &NamedType 'm (IrType 'm)) -> () {
+fn ir_struct_field_write_to ['m: Region, 'W: Writer](w: &'W, f: &NamedType 'm (IrType 'm)) -> () {
   format (w, "{f.id}: ");
   if !(f.typ.is_set ()) {
     w.write_str "()";
@@ -904,7 +904,7 @@ pub fn ir_struct_field_write ['m: Region, 'r: Region](sb: &StringBuilder 'r, f: 
   ir_struct_field_write_to ['m, StringBuilder 'r] (sb, f);
 }
 
-pub fn ir_variant_tag_write_to ['m: Region, 'W: Writer](w: &'W, t: &NamedType 'm (IrType 'm)) -> () {
+fn ir_variant_tag_write_to ['m: Region, 'W: Writer](w: &'W, t: &NamedType 'm (IrType 'm)) -> () {
   format (w, "{t.id} ");
   if !(t.typ.is_set ()) {
     w.write_str "()";
@@ -925,7 +925,7 @@ impl ['m: Region] FunctionArg 'm {
   }
 }
 
-pub fn ir_type_param_write_to ['m: Region, 'W: Writer](w: &'W, tp: &TypeParam 'm (IrType 'm)) -> () {
+fn ir_type_param_write_to ['m: Region, 'W: Writer](w: &'W, tp: &TypeParam 'm (IrType 'm)) -> () {
   format (w, "'{tp.var}");
   let bn = tp.bounds.size ();
   if bn > 0 {
@@ -944,7 +944,7 @@ pub fn ir_type_param_write ['m: Region, 'r: Region](sb: &StringBuilder 'r, tp: &
   ir_type_param_write_to ['m, StringBuilder 'r] (sb, tp);
 }
 
-pub fn ir_type_write_to ['m: Region, 'W: Writer](w: &'W, t: &IrType 'm) -> () {
+fn ir_type_write_to ['m: Region, 'W: Writer](w: &'W, t: &IrType 'm) -> () {
   match t.data {
     app_t a => {
       if a.fun.is_set () {
