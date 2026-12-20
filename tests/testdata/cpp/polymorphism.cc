@@ -1,6 +1,7 @@
 
+#include "polymorphism.h"
+
 #include "bapel/core.h"
-#include "polymorphism_private.h"
 
 namespace modules::polymorphism::internal {
 std::monostate callPolymorphic() {

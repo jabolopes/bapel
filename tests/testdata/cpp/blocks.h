@@ -11,3 +11,10 @@
 #include <vector>
 
 #include "bapel/core_variant.h"
+
+namespace modules::blocks::internal {
+std::monostate blocks1();
+}
+namespace modules::blocks::internal {
+std::monostate blocks2();
+}

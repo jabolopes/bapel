@@ -1,5 +1,5 @@
 
-#include "app_type_private.h"
+#include "app_type.h"
 
 namespace modules::app_type::internal {
 std::monostate typeApplicativeConst() {

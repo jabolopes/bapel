@@ -135,7 +135,6 @@ inline int64_t compile_module(comp::Session* session, const std::string& base_fi
   auto dot = base.rfind('.');
   if (dot != std::string::npos) base = base.substr(0, dot);
   if (!print_module_to_file(r, mod, PrinterMode::mk_mode_public_header(), base + ".h")) return 1;
-  if (!print_module_to_file(r, mod, PrinterMode::mk_mode_private_header(), base + "_private.h")) return 1;
   if (!print_module_to_file(r, mod, PrinterMode::mk_mode_source(), base + ".cc")) return 1;
   return 0;
 }

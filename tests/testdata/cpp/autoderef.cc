@@ -1,5 +1,6 @@
 
-#include "autoderef_private.h"
+#include "autoderef.h"
+
 #include "bapel/core.h"
 
 namespace modules::autoderef::internal {

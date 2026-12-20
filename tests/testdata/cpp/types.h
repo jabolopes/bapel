@@ -11,3 +11,7 @@
 #include <vector>
 
 #include "bapel/core_variant.h"
+
+namespace modules::types::internal {
+using Rune = int8_t;
+}

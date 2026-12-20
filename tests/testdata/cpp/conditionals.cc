@@ -1,5 +1,5 @@
 
-#include "conditionals_private.h"
+#include "conditionals.h"
 
 namespace modules::conditionals::internal {
 std::monostate conditionals() {

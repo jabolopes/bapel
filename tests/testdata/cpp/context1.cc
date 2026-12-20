@@ -1,6 +1,7 @@
 
+#include "context1.h"
+
 #include "bapel/core.h"
-#include "context1_private.h"
 
 namespace modules::context1::internal {
 std::monostate print() { return std::monostate(); }

@@ -1,6 +1,7 @@
 
+#include "multi_file_impl.h"
+
 #include "bapel/core.h"
-#include "multi_file_impl_private.h"
 
 namespace modules::multi_file_impl {
 int64_t test_counter() {

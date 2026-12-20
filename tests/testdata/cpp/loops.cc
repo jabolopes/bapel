@@ -1,6 +1,7 @@
 
+#include "loops.h"
+
 #include "bapel/core.h"
-#include "loops_private.h"
 
 namespace modules::loops::internal {
 std::monostate testLoop() {

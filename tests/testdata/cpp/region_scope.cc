@@ -1,7 +1,8 @@
 
+#include "region_scope.h"
+
 #include "bapel/core.h"
 #include "bapel/region.h"
-#include "region_scope_private.h"
 
 namespace modules::region_scope::internal {
 int64_t readNode(const ::modules::region_scope::Node* p) {

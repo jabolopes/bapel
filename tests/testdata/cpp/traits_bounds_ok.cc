@@ -1,5 +1,5 @@
 
-#include "traits_bounds_ok_private.h"
+#include "traits_bounds_ok.h"
 
 namespace modules::traits_bounds_ok {
 int64_t test_vector(::modules::traits_bounds_ok::Ptr<

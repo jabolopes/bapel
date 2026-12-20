@@ -1,8 +1,9 @@
 
+#include "region_lattice.h"
+
 #include "bapel/collections.h"
 #include "bapel/core.h"
 #include "bapel/region.h"
-#include "region_lattice_private.h"
 
 namespace modules::region_lattice::internal {
 std::monostate acceptGlobal(const ::modules::region_lattice::Node* p) {

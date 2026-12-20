@@ -19,3 +19,9 @@ struct Node {
   int64_t val;
 };
 }  // namespace modules::region_global
+namespace modules::region_global::internal {
+int64_t testGlobalAlloc();
+}
+namespace modules::region_global::internal {
+bool testUnsetAndOom();
+}

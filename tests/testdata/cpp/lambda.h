@@ -12,6 +12,9 @@
 
 #include "bapel/core_variant.h"
 
+namespace modules::lambda::internal {
+int8_t lambda();
+}
 namespace modules::lambda {
 int8_t lambda2();
 }

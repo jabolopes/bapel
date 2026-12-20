@@ -11,3 +11,7 @@
 #include <vector>
 
 #include "bapel/core_variant.h"
+
+namespace modules::app_type::internal {
+std::monostate typeApplicativeConst();
+}

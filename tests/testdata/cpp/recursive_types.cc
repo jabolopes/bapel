@@ -1,7 +1,8 @@
 
+#include "recursive_types.h"
+
 #include "bapel/core.h"
 #include "bapel/region.h"
-#include "recursive_types_private.h"
 
 namespace modules::recursive_types {
 ::modules::recursive_types::Node mkNode(int64_t v) {

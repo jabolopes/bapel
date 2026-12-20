@@ -1,5 +1,5 @@
 
-#include "traits_private.h"
+#include "traits.h"
 
 namespace modules::traits {
 ::modules::traits::Point make_point(int64_t x, int64_t y) {

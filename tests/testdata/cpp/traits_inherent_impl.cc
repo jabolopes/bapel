@@ -1,5 +1,5 @@
 
-#include "traits_inherent_impl_private.h"
+#include "traits_inherent_impl.h"
 
 namespace modules::traits_inherent_impl {
 int64_t test_vector(::modules::traits_inherent_impl::Ptr<

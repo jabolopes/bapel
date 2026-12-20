@@ -1,6 +1,7 @@
 
+#include "wildcard.h"
+
 #include "bapel/core.h"
-#include "wildcard_private.h"
 
 namespace modules::wildcard {
 ::modules::bapel_core::Result<int64_t, int32_t> make_ok(int64_t x) {

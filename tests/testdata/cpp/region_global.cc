@@ -1,7 +1,8 @@
 
+#include "region_global.h"
+
 #include "bapel/core.h"
 #include "bapel/region.h"
-#include "region_global_private.h"
 
 namespace modules::region_global::internal {
 int64_t testGlobalAlloc() {

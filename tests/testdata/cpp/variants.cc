@@ -1,5 +1,5 @@
 
-#include "variants_private.h"
+#include "variants.h"
 
 namespace modules::variants {
 ::modules::variants::One mkOne() {

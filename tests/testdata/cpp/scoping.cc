@@ -1,5 +1,5 @@
 
-#include "scoping_private.h"
+#include "scoping.h"
 
 namespace modules::scoping {
 int64_t nested_block_shadow() {

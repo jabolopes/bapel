@@ -1,5 +1,5 @@
 
-#include "parameterized_traits_private.h"
+#include "parameterized_traits.h"
 
 namespace modules::parameterized_traits::internal {
 int8_t run(::modules::parameterized_traits::internal::Ptr<

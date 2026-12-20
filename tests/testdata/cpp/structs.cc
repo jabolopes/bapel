@@ -1,5 +1,5 @@
 
-#include "structs_private.h"
+#include "structs.h"
 
 namespace modules::structs::internal {
 ::anonymous::__anonym_6676189813872021938 mkStruct1() {

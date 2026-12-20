@@ -266,7 +266,6 @@ fn buildModule ['r: Region, 's: Region](
   let hdrs = Vec::mk ['r, String 'r] reg;
   srcs.push (concat2 (reg, baseOutputBasename, ".cc"));
   hdrs.push (concat2 (reg, baseOutputBasename, ".h"));
-  hdrs.push (concat2 (reg, baseOutputBasename, "_private.h"));
 
   let err2 = buildImpls (reg, &implsList, baseFileDir, &srcs, &hdrs);
   if err2 != 0 {

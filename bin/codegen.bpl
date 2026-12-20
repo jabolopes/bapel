@@ -49,12 +49,6 @@ fn compile_typed_module ['s: Region, 'p: Region](
   if !print_module_to_file (reg, &mod, variant { PrinterMode mode_public_header = () }, h_sb.freeze ()) {
     return 1;
   }
-  let ph_sb = StringBuilder::mk reg;
-  ph_sb.append base;
-  ph_sb.append "_private.h";
-  if !print_module_to_file (reg, &mod, variant { PrinterMode mode_private_header = () }, ph_sb.freeze ()) {
-    return 1;
-  }
   let cc_sb = StringBuilder::mk reg;
   cc_sb.append base;
   cc_sb.append ".cc";

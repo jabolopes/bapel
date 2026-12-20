@@ -48,16 +48,11 @@ TEST(CppPrinterTest, GoldenFiles) {
       }
 
       std::string wantFileH = tests::replace_string(tests::replace_extension(inFile, ".h"), "tests/testdata/in/", "tests/testdata/cpp/");
-      std::string wantFilePrivH = tests::replace_string(tests::replace_extension(inFile, "_private.h"), "tests/testdata/in/", "tests/testdata/cpp/");
       std::string wantFileCc = tests::replace_string(tests::replace_extension(inFile, ".cc"), "tests/testdata/in/", "tests/testdata/cpp/");
 
       std::string diff_str;
       if (!tests::diff_out_regen_file(gotFilenameBase + ".h", wantFileH, diff_str)) {
         sub_ctx.add_error(".h diff in " + inFile + ":\n" + diff_str, __FILE__, __LINE__);
-      }
-
-      if (!tests::diff_out_regen_file(gotFilenameBase + "_private.h", wantFilePrivH, diff_str)) {
-        sub_ctx.add_error("_private.h diff in " + inFile + ":\n" + diff_str, __FILE__, __LINE__);
       }
 
       if (!tests::diff_out_regen_file(gotFilenameBase + ".cc", wantFileCc, diff_str)) {

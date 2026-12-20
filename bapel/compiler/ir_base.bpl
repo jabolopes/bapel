@@ -221,7 +221,6 @@ impl ['m: Region] Formatter for (IrLiteral 'm) {
 
 pub type PrinterMode = variant {
   mode_public_header (),
-  mode_private_header (),
   mode_source ()
 }
 

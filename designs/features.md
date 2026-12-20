@@ -288,19 +288,6 @@ Anonymous functions / lambdas (`fun (x: T) -> ...`) currently lower to C++ `[&]`
 
 ---
 
-## 34. Bug: Public Generic Functions Calling Private Helpers Fail C++ Compilation
-
-**Status:** Open
-
-### Problem
-A `pub` generic function (or `pub trait` impl method) is emitted as a C++ template in `<mod>.h`. If its body calls a private helper function in the same module, the generated C++ calls `modules::<mod>::internal::<helper>(...)`, which is only declared in `<mod>_private.h`. Any other module that `#include "<mod>.h"` fails C++ compilation with `no member named 'internal'`.
-
-### Fix Options
-1. **Remove `_private.h` entirely (simpler):** Since Bapel's typechecker already enforces `pub` vs. private visibility and C++ already isolates private symbols in `namespace modules::<mod>::internal`, emit `internal::` declarations directly in `<mod>.h` and retire `<mod>_private.h` (also simplifying `bin/codegen.bpl`, `bin/main.bpl`, and `cpp_printer.bpl`).
-2. **Keep `_private.h` and forward-declare:** Emit forward declarations in `<mod>.h` (under `namespace ...::internal`) for private functions referenced by public templates, keeping their definitions in `<mod>.cc`.
-
----
-
 ## 35. Bug: C++ Shadowing Between Type Parameter `'w` and Value Parameter `w`
 
 **Status:** Open

@@ -1,6 +1,7 @@
 
+#include "errors.h"
+
 #include "bapel/core.h"
-#include "errors_private.h"
 
 namespace modules::errors {
 ::modules::bapel_core::Result<int64_t, ::modules::errors::MyError> make_ok(

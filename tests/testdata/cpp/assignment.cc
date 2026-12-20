@@ -1,5 +1,6 @@
 
-#include "assignment_private.h"
+#include "assignment.h"
+
 #include "bapel/core.h"
 
 namespace modules::assignment::internal {

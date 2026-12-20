@@ -11,3 +11,27 @@
 #include <vector>
 
 #include "bapel/core_variant.h"
+
+namespace modules::lets::internal {
+BAPEL_VARIANT(V, (x, (int64_t)));
+}
+namespace modules::lets::internal {
+template <typename a>
+a id(a x);
+}
+namespace modules::lets::internal {
+std::monostate lets();
+}
+namespace modules::lets::inherents {
+struct V {
+  V() = delete;
+  static ::modules::lets::internal::V x(int64_t val);
+};
+}  // namespace modules::lets::inherents
+namespace modules::lets::internal {
+template <typename a>
+a id(a x) {
+  return x;
+}
+
+}  // namespace modules::lets::internal

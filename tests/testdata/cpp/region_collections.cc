@@ -1,8 +1,9 @@
 
+#include "region_collections.h"
+
 #include "bapel/collections.h"
 #include "bapel/core.h"
 #include "bapel/region.h"
-#include "region_collections_private.h"
 
 namespace modules::region_collections::internal {
 int64_t testRegionCollections() {

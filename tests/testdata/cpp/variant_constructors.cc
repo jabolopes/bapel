@@ -1,6 +1,7 @@
 
+#include "variant_constructors.h"
+
 #include "bapel/core.h"
-#include "variant_constructors_private.h"
 
 namespace modules::variant_constructors {
 ::modules::variant_constructors::Color make_red() {

@@ -1,8 +1,9 @@
 
+#include "call_infer.h"
+
 #include "bapel/collections.h"
 #include "bapel/core.h"
 #include "bapel/region.h"
-#include "call_infer_private.h"
 
 namespace modules::call_infer {
 ::modules::bapel_core::Optional<int64_t> test_opt(bool flag) {

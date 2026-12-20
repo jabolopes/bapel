@@ -1,5 +1,5 @@
 
-#include "blocks_private.h"
+#include "blocks.h"
 
 namespace modules::blocks::internal {
 std::monostate blocks1() {

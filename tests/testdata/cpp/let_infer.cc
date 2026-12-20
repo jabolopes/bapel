@@ -1,8 +1,9 @@
 
+#include "let_infer.h"
+
 #include "bapel/collections.h"
 #include "bapel/core.h"
 #include "bapel/region.h"
-#include "let_infer_private.h"
 
 namespace modules::let_infer {
 int64_t test_let_infer() {

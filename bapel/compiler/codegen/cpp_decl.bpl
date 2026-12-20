@@ -36,13 +36,6 @@ fn is_mode_public(mode: &PrinterMode) -> bool {
   }
 }
 
-fn is_mode_private(mode: &PrinterMode) -> bool {
-  match *mode {
-    mode_private_header _ => true,
-    _ => false
-  }
-}
-
 fn is_mode_source(mode: &PrinterMode) -> bool {
   match *mode {
     mode_source _ => true,
@@ -50,8 +43,8 @@ fn is_mode_source(mode: &PrinterMode) -> bool {
   }
 }
 
-fn should_emit_in_header(m: &PrinterMode, export_flag: bool) -> bool {
-  (is_mode_public m && export_flag) || (is_mode_private m && !export_flag)
+fn should_emit_in_header(m: &PrinterMode, _export_flag: bool) -> bool {
+  is_mode_public m
 }
 
 impl ['m: Region, 'o: Region] CppPrinter 'm 'o {
@@ -707,14 +700,9 @@ fn print_module_top(p: &Self) -> () {
     mode_public_header _ => {
       p.write "#pragma once\n\n#include <array>\n#include <cstdlib>\n#include <cmath>\n#include <functional>\n#include <optional>\n#include <string>\n#include <tuple>\n#include <variant>\n#include <vector>\n\n#include \"bapel/core_variant.h\"\n\n";
     },
-    mode_private_header _ => {
-      let h_path = to_header_path (p.mod_reg, &(mod_ref.module_id));
-      format (p, "#pragma once\n\n#include \"{h_path}\"\n\n");
-    },
     mode_source _ => {
       let h_path = to_header_path (p.mod_reg, &(mod_ref.module_id));
-      let priv_prefix = if h_path.ends_with ".h" { h_path.substr (0, h_path.size () - 2) } else { h_path };
-      format (p, "\n#include \"{priv_prefix}_private.h\"\n\n");
+      format (p, "\n#include \"{h_path}\"\n\n");
     }
   }
   ()
@@ -795,7 +783,7 @@ fn print_module_content ['m: Region, 'o: Region](p: &CppPrinter 'm 'o) -> () {
   let raw_tis = mod_ref.trait_impls;
   let tis = group_inherent_impls (p.mod_reg, &raw_tis);
 
-  if is_mode_public (&m) || is_mode_private (&m) {
+  if is_mode_public (&m) {
     for f in fns {
       if should_emit_in_header (&m, f.export_flag) {
         p.print_function_signature &f;

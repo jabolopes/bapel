@@ -1,6 +1,7 @@
 
+#include "bidirectional_infer.h"
+
 #include "bapel/core.h"
-#include "bidirectional_infer_private.h"
 
 namespace modules::bidirectional_infer {
 ::modules::bapel_core::Optional<int64_t> make_vec() {

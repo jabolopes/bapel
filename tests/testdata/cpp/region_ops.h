@@ -19,3 +19,9 @@ struct Node {
   int64_t val;
 };
 }  // namespace modules::region_ops
+namespace modules::region_ops::internal {
+int64_t readNode(const ::modules::region_ops::Node* p);
+}
+namespace modules::region_ops::internal {
+int64_t testRegionAllocAndDefer();
+}

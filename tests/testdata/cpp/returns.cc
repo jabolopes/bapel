@@ -1,5 +1,5 @@
 
-#include "returns_private.h"
+#include "returns.h"
 
 namespace modules::returns::internal {
 int8_t return1() { return static_cast<int8_t>(0); }

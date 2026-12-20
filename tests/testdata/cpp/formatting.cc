@@ -1,8 +1,9 @@
 
+#include "formatting.h"
+
 #include "bapel/core.h"
 #include "bapel/format.h"
 #include "bapel/region.h"
-#include "formatting_private.h"
 
 namespace modules::formatting {
 int64_t test_formatting() {

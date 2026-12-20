@@ -1,8 +1,9 @@
 
+#include "block_semicolon.h"
+
 #include "bapel/collections.h"
 #include "bapel/core.h"
 #include "bapel/region.h"
-#include "block_semicolon_private.h"
 
 namespace modules::block_semicolon {
 std::monostate push_one(

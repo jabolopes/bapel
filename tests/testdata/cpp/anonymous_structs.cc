@@ -1,5 +1,5 @@
 
-#include "anonymous_structs_private.h"
+#include "anonymous_structs.h"
 
 namespace modules::anonymous_structs {
 int64_t eval(::modules::anonymous_structs::Expr e) {
