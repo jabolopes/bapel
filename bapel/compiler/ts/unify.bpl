@@ -23,7 +23,7 @@ fn same_named_ids ['m: Region](a: &Vec 'm (NamedType 'm (IrType 'm)), b: &Vec 'm
   ok
 }
 
-pub type UnificationState ['m: Region] = struct {
+type UnificationState ['m: Region] = struct {
   mod_reg: RegionHandle 'm,
   solutions: Map 'm i64 (IrType 'm),
   defaults: Map 'm i64 (IrType 'm),
@@ -610,7 +610,7 @@ fn unify_impl(
   Result::err (err.freeze ())
 }
 
-pub fn unify(ctx: &Context 'm 'r, state: &UnificationState 'm, left: &IrType 'm, right: &IrType 'm) -> Result () (String 'r) {
+fn unify(ctx: &Context 'm 'r, state: &UnificationState 'm, left: &IrType 'm, right: &IrType 'm) -> Result () (String 'r) {
   is_wellformed_type_res (ctx, left)?;
   is_wellformed_type_res (ctx, right)?;
   let assumed = Vec::mk ctx.reg;

@@ -900,7 +900,7 @@ fn ir_struct_field_write_to ['m: Region, 'W: Writer](w: &'W, f: &NamedType 'm (I
   }
 }
 
-pub fn ir_struct_field_write ['m: Region, 'r: Region](sb: &StringBuilder 'r, f: &NamedType 'm (IrType 'm)) -> () {
+fn ir_struct_field_write ['m: Region, 'r: Region](sb: &StringBuilder 'r, f: &NamedType 'm (IrType 'm)) -> () {
   ir_struct_field_write_to ['m, StringBuilder 'r] (sb, f);
 }
 
@@ -913,7 +913,7 @@ fn ir_variant_tag_write_to ['m: Region, 'W: Writer](w: &'W, t: &NamedType 'm (Ir
   }
 }
 
-pub fn ir_variant_tag_write ['m: Region, 'r: Region](sb: &StringBuilder 'r, t: &NamedType 'm (IrType 'm)) -> () {
+fn ir_variant_tag_write ['m: Region, 'r: Region](sb: &StringBuilder 'r, t: &NamedType 'm (IrType 'm)) -> () {
   ir_variant_tag_write_to ['m, StringBuilder 'r] (sb, t);
 }
 
@@ -1081,7 +1081,7 @@ impl ['m: Region] Formatter for (IrType 'm) {
   }
 }
 
-pub fn equals_type_vec ['m: Region](a: &Vec 'm (IrType 'm), b: &Vec 'm (IrType 'm)) -> bool {
+fn equals_type_vec ['m: Region](a: &Vec 'm (IrType 'm), b: &Vec 'm (IrType 'm)) -> bool {
   let n = a.size ();
   if n != b.size () { return false; }
   for i in Range::mk (0, n) {
@@ -1092,7 +1092,7 @@ pub fn equals_type_vec ['m: Region](a: &Vec 'm (IrType 'm), b: &Vec 'm (IrType '
   true
 }
 
-pub fn equals_named_type_vec ['m: Region](a: &Vec 'm (NamedType 'm (IrType 'm)), b: &Vec 'm (NamedType 'm (IrType 'm))) -> bool {
+fn equals_named_type_vec ['m: Region](a: &Vec 'm (NamedType 'm (IrType 'm)), b: &Vec 'm (NamedType 'm (IrType 'm))) -> bool {
   let n = a.size ();
   if n != b.size () {
     return false
@@ -1110,7 +1110,7 @@ pub fn equals_named_type_vec ['m: Region](a: &Vec 'm (NamedType 'm (IrType 'm)),
   ok
 }
 
-pub fn vec_contains_str ['r: Region, 'm: Region](v: &Vec 'r (String 'm), target: &String 'm) -> bool {
+fn vec_contains_str ['r: Region, 'm: Region](v: &Vec 'r (String 'm), target: &String 'm) -> bool {
   let n = v.size ();
   let i = 0;
   let found = false;
@@ -1124,7 +1124,7 @@ pub fn vec_contains_str ['r: Region, 'm: Region](v: &Vec 'r (String 'm), target:
   found
 }
 
-pub fn collect_free_type_vars ['m: Region](t: &IrType 'm, bound: &Set 'm (String 'm), out: &Set 'm (String 'm)) -> () {
+fn collect_free_type_vars ['m: Region](t: &IrType 'm, bound: &Set 'm (String 'm), out: &Set 'm (String 'm)) -> () {
   match t.data {
     var_t v => {
       if !(bound.contains (&v)) {
@@ -1341,11 +1341,11 @@ pub fn ir_substitute_type ['m: Region](reg: RegionHandle 'm, t: &IrType 'm, sour
   }
 }
 
-pub fn ir_named_type_equals ['m: Region](a: &NamedType 'm (IrType 'm), b: &NamedType 'm (IrType 'm)) -> bool {
+fn ir_named_type_equals ['m: Region](a: &NamedType 'm (IrType 'm), b: &NamedType 'm (IrType 'm)) -> bool {
   a.id == b.id && ir_type_equals ['m] (a.typ.as_raw (), b.typ.as_raw ())
 }
 
-pub fn ir_type_param_equals ['m: Region](a: &TypeParam 'm (IrType 'm), b: &TypeParam 'm (IrType 'm)) -> bool {
+fn ir_type_param_equals ['m: Region](a: &TypeParam 'm (IrType 'm), b: &TypeParam 'm (IrType 'm)) -> bool {
   a.var == b.var &&
   a.kind.equals (&b.kind) &&
   equals_type_vec ['m] (&a.bounds, &b.bounds)

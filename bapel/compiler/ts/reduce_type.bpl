@@ -26,7 +26,7 @@ fn apply_substs ['m: Region, 'r: Region](
 }
 
 scope ['m: Region, 'r: Region] {
-pub fn reduce_whnf(ctx: &Context 'm 'r, typ: &IrType 'm) -> IrType 'm {
+fn reduce_whnf(ctx: &Context 'm 'r, typ: &IrType 'm) -> IrType 'm {
   match typ.data {
     app_t a => {
       let fun = reduce_whnf (ctx, a.fun.as_raw ());
@@ -129,7 +129,7 @@ fn predicate_impl(
   }
 }
 
-pub fn predicate_type(ctx: &Context 'm 'r, typ: &IrType 'm) -> IrType 'm {
+fn predicate_type(ctx: &Context 'm 'r, typ: &IrType 'm) -> IrType 'm {
   let tvars = Vec::mk ctx.reg;
   let res = predicate_impl (ctx, typ, &tvars);
   let out = res.0;
@@ -144,7 +144,7 @@ pub fn predicate_type(ctx: &Context 'm 'r, typ: &IrType 'm) -> IrType 'm {
   out
 }
 
-pub fn resolve_head_unfolded(ctx: &Context 'm 'r, typ: &IrType 'm) -> IrType 'm {
+fn resolve_head_unfolded(ctx: &Context 'm 'r, typ: &IrType 'm) -> IrType 'm {
   let red = reduce_whnf (ctx, typ);
   red.unfold_mu ctx.mod_reg
 }
@@ -204,7 +204,7 @@ fn peel_to_head(
   cur
 }
 
-pub fn lookup_field_type(ctx: &Context 'm 'r, typ: &IrType 'm, label: &String 'm) -> Optional (IrType 'm) {
+fn lookup_field_type(ctx: &Context 'm 'r, typ: &IrType 'm, label: &String 'm) -> Optional (IrType 'm) {
   let substs = Vec::mk ctx.reg;
   let head = peel_to_head (ctx, typ, &substs);
   match head.lookup_projection_field label {
@@ -213,7 +213,7 @@ pub fn lookup_field_type(ctx: &Context 'm 'r, typ: &IrType 'm, label: &String 'm
   }
 }
 
-pub fn lookup_variant_tag_type(ctx: &Context 'm 'r, typ: &IrType 'm, tag_name: &String 'm) -> (i64, IrType 'm) {
+fn lookup_variant_tag_type(ctx: &Context 'm 'r, typ: &IrType 'm, tag_name: &String 'm) -> (i64, IrType 'm) {
   let substs = Vec::mk ctx.reg;
   let head = peel_to_head (ctx, typ, &substs);
   match head.data {

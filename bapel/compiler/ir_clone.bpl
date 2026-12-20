@@ -6,7 +6,7 @@ imports {
   bapel.region
 }
 
-pub fn clone_pos ['a: Region, 'b: Region](p: &Pos 'a, dst: RegionHandle 'b) -> Pos 'b {
+fn clone_pos ['a: Region, 'b: Region](p: &Pos 'a, dst: RegionHandle 'b) -> Pos 'b {
   struct {
     filename = String::from_view (dst, p.filename),
     begin_line = p.begin_line,
@@ -14,7 +14,7 @@ pub fn clone_pos ['a: Region, 'b: Region](p: &Pos 'a, dst: RegionHandle 'b) -> P
   }
 }
 
-pub fn clone_symbol ['a: Region, 'b: Region](s: &IrSymbol 'a, dst: RegionHandle 'b) -> IrSymbol 'b {
+fn clone_symbol ['a: Region, 'b: Region](s: &IrSymbol 'a, dst: RegionHandle 'b) -> IrSymbol 'b {
   struct {
     module_id = String::from_view (dst, s.module_id),
     name = String::from_view (dst, s.name),
@@ -29,7 +29,7 @@ pub fn clone_module_id ['a: Region, 'b: Region](m: &ModuleID 'a, dst: RegionHand
   }
 }
 
-pub fn clone_kind ['a: Region, 'b: Region](k: &IrKind 'a, dst: RegionHandle 'b) -> IrKind 'b {
+fn clone_kind ['a: Region, 'b: Region](k: &IrKind 'a, dst: RegionHandle 'b) -> IrKind 'b {
   match *k {
     type_kind _ => IrKind::new_type ['b] (),
     region_kind _ => IrKind::new_region ['b] (),
@@ -66,7 +66,7 @@ fn clone_named_types ['a: Region, 'b: Region](nts: &Vec 'a (NamedType 'a (IrType
   out
 }
 
-pub fn clone_type ['a: Region, 'b: Region](typ: &IrType 'a, dst: RegionHandle 'b) -> IrType 'b {
+fn clone_type ['a: Region, 'b: Region](typ: &IrType 'a, dst: RegionHandle 'b) -> IrType 'b {
   let p = clone_pos (&(typ.pos), dst);
   let data: IrTypeData 'b (IrType 'b) = match typ.data {
     app_t a => {

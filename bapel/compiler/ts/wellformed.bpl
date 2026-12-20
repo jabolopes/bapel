@@ -141,7 +141,7 @@ fn is_wellformed_type_res(ctx: &Context 'm 'r, t: &IrType 'm) -> Result () (Stri
   }
 }
 
-pub fn is_wellformed_type(ctx: &Context 'm 'r, t: &IrType 'm) -> Optional (String 'r) {
+fn is_wellformed_type(ctx: &Context 'm 'r, t: &IrType 'm) -> Optional (String 'r) {
   match is_wellformed_type_res (ctx, t) {
     ok _ => Optional::none (),
     err msg => Optional::some msg

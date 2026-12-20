@@ -9,7 +9,7 @@ imports {
 
 
 scope ['m: Region, 'r: Region] {
-pub fn solve_term(ctx: &Context 'm 'r, state: &UnificationState 'm, term: &IrTerm 'm) -> IrTerm 'm {
+fn solve_term(ctx: &Context 'm 'r, state: &UnificationState 'm, term: &IrTerm 'm) -> IrTerm 'm {
   let new_typ = match term.typ {
     some t => Optional::some (state.solve_type (&t)),
     none _ => Optional::none ()
@@ -171,7 +171,7 @@ fn type_has_evar ['m: Region](t: &IrType 'm) -> bool {
   }
 }
 
-pub fn find_unsolved_let_evar ['m: Region](term: &IrTerm 'm) -> Optional (String 'm) {
+fn find_unsolved_let_evar ['m: Region](term: &IrTerm 'm) -> Optional (String 'm) {
   let none_s = Optional::none ();
   match term.data {
     let_t c => {

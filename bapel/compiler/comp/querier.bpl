@@ -10,7 +10,7 @@ imports {
   bapel.region
 }
 
-pub fn filter_exported_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> Vec 'm (IrDecl 'm) {
+fn filter_exported_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> Vec 'm (IrDecl 'm) {
   let out = Vec::mk mod_reg;
   region tmp : Global {
     let exported_types = Set::mk [tmp, String tmp] tmp;
@@ -193,7 +193,7 @@ fn comp_query_parsed_file ['m: Region](
   Result::ok q
 }
 
-pub type CompDesugaredFile ['m: Region] = struct {
+type CompDesugaredFile ['m: Region] = struct {
   module_id: ModuleID 'm,
   mod_impls: Vec 'm (IrImpl 'm),
   mod_flags: Vec 'm (String 'm),

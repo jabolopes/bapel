@@ -8,7 +8,7 @@ imports {
   bapel.region
 }
 
-pub type AnonymousType ['m: Region] = struct {
+type AnonymousType ['m: Region] = struct {
   name_type: IrType 'm,
   alias_decl: IrDecl 'm
 }

@@ -10,7 +10,7 @@ imports {
 
 
 scope ['m: Region, 'r: Region] {
-pub fn satisfies_bound(ctx: &Context 'm 'r, self_type: &IrType 'm, bound: &IrType 'm) -> Optional (String 'r) {
+fn satisfies_bound(ctx: &Context 'm 'r, self_type: &IrType 'm, bound: &IrType 'm) -> Optional (String 'r) {
   match self_type.data {
     var_t v => {
       match ctx.lookup_type_param (&v) {
@@ -48,7 +48,7 @@ pub fn satisfies_bound(ctx: &Context 'm 'r, self_type: &IrType 'm, bound: &IrTyp
   Optional::some (err.freeze ())
 }
 
-pub fn satisfies_bounds(ctx: &Context 'm 'r, self_type: &IrType 'm, bounds: &Vec 'm (IrType 'm)) -> Optional (String 'r) {
+fn satisfies_bounds(ctx: &Context 'm 'r, self_type: &IrType 'm, bounds: &Vec 'm (IrType 'm)) -> Optional (String 'r) {
   for b in bounds {
     match satisfies_bound (ctx, self_type, &b) {
       some e => return Optional::some e,

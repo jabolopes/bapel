@@ -8,7 +8,7 @@ imports {
   bapel.region
 }
 
-pub type CppPrinter ['m: Region, 'o: Region] = struct {
+type CppPrinter ['m: Region, 'o: Region] = struct {
   mod_reg: RegionHandle 'm,
   out_reg: RegionHandle 'o,
   out: StringBuilder 'o,
@@ -37,7 +37,7 @@ impl ['m: Region, 'o: Region] Writer for (CppPrinter 'm 'o) {
   }
 }
 
-pub fn is_type_decl ['m: Region](d: &IrDecl 'm) -> bool {
+fn is_type_decl ['m: Region](d: &IrDecl 'm) -> bool {
   match d.data {
     name_decl _ => true,
     alias_decl _ => true,
@@ -45,12 +45,12 @@ pub fn is_type_decl ['m: Region](d: &IrDecl 'm) -> bool {
   }
 }
 
-pub fn hash_type ['m: Region](mod_reg: RegionHandle 'm, typ: &IrType 'm) -> String 'm {
+fn hash_type ['m: Region](mod_reg: RegionHandle 'm, typ: &IrType 'm) -> String 'm {
   let s = typ.to_string mod_reg;
   fnv1a_hash_str (mod_reg, s)
 }
 
-pub fn canonical_mu_hash ['m: Region](mod_reg: RegionHandle 'm, typ: &IrType 'm) -> String 'm {
+fn canonical_mu_hash ['m: Region](mod_reg: RegionHandle 'm, typ: &IrType 'm) -> String 'm {
   match typ.data {
     mu_t m => {
       let mu_name: String 'm = "__mu";
@@ -63,7 +63,7 @@ pub fn canonical_mu_hash ['m: Region](mod_reg: RegionHandle 'm, typ: &IrType 'm)
   }
 }
 
-pub fn find_decl_in_list ['m: Region, 's: Region](mod_reg: RegionHandle 'm, list: &Vec 'm (IrDecl 'm), id: String 's) -> Optional (IrDecl 'm) {
+fn find_decl_in_list ['m: Region, 's: Region](mod_reg: RegionHandle 'm, list: &Vec 'm (IrDecl 'm), id: String 's) -> Optional (IrDecl 'm) {
   for &d in list {
     let did = d.id mod_reg;
     if String::eq (did, id) {
@@ -73,7 +73,7 @@ pub fn find_decl_in_list ['m: Region, 's: Region](mod_reg: RegionHandle 'm, list
   Optional::none ()
 }
 
-pub fn find_mu_name_in_list ['m: Region](mod_reg: RegionHandle 'm, list: &Vec 'm (IrDecl 'm), h: String 'm) -> String 'm {
+fn find_mu_name_in_list ['m: Region](mod_reg: RegionHandle 'm, list: &Vec 'm (IrDecl 'm), h: String 'm) -> String 'm {
   for &d in list {
     match d.data {
       alias_decl ad => {
@@ -128,7 +128,7 @@ fn named_types_match_shape ['m: Region](tbody: &IrType 'm, dbody: &IrType 'm) ->
   }
 }
 
-pub fn match_mu_shape_in_list ['m: Region](list: &Vec 'm (IrDecl 'm), tbody: &IrType 'm) -> Optional (IrDecl 'm) {
+fn match_mu_shape_in_list ['m: Region](list: &Vec 'm (IrDecl 'm), tbody: &IrType 'm) -> Optional (IrDecl 'm) {
   for d in list {
     match d.data {
       alias_decl ad => {
@@ -149,7 +149,7 @@ pub fn match_mu_shape_in_list ['m: Region](list: &Vec 'm (IrDecl 'm), tbody: &Ir
   Optional::none ()
 }
 
-pub fn find_trait_decl_in_list ['m: Region, 's: Region](list: &Vec 'm (IrDecl 'm), id: String 's) -> Optional (IrDecl 'm) {
+fn find_trait_decl_in_list ['m: Region, 's: Region](list: &Vec 'm (IrDecl 'm), id: String 's) -> Optional (IrDecl 'm) {
   for d in list {
     match d.data {
       trait_decl td => {

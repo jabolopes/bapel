@@ -10,7 +10,7 @@ imports {
 
 
 scope ['m: Region, 'r: Region] {
-pub fn infer_kind(ctx: &Context 'm 'r, typ: &IrType 'm) -> (Optional (IrKind 'm), String 'r) {
+fn infer_kind(ctx: &Context 'm 'r, typ: &IrType 'm) -> (Optional (IrKind 'm), String 'r) {
   let empty_s: String 'r = "";
   match typ.data {
     app_t a => {

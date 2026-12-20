@@ -8,7 +8,7 @@ imports {
   bapel.region
 }
 
-pub fn ts_match_type ['m: Region, 'r: Region](
+fn ts_match_type ['m: Region, 'r: Region](
   mod_reg: RegionHandle 'm,
   pattern: &IrType 'm,
   target: &IrType 'm,
@@ -104,7 +104,7 @@ pub type ContextNode ['m: Region, 'r: Region] = struct {
   next: 'r.Ptr (ContextNode 'm 'r)
 }
 
-pub fn qualified_key ['m: Region](mod_reg: RegionHandle 'm, module_id: String 'm, name: String 'm) -> String 'm {
+fn qualified_key ['m: Region](mod_reg: RegionHandle 'm, module_id: String 'm, name: String 'm) -> String 'm {
   if module_id.empty () {
     return name;
   }

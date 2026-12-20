@@ -55,7 +55,7 @@ fn operator_type ['m: Region, 's: Region](mod_reg: RegionHandle 'm, op: String '
 }
 
 scope ['m: Region, 'r: Region] {
-pub fn new_default_context(mod_reg: RegionHandle 'm, reg: RegionHandle 'r) -> Context 'm 'r {
+fn new_default_context(mod_reg: RegionHandle 'm, reg: RegionHandle 'r) -> Context 'm 'r {
   let ctx = Context::empty ['m, 'r] (mod_reg, reg);
   let k = IrKind::new_type ();
 
@@ -597,7 +597,7 @@ pub fn typecheck_module ['m: Region](
   }
 }
 
-pub fn comp_typecheck_module_from_file_in ['s: Region, 'm: Region, 'f: Region](
+fn comp_typecheck_module_from_file_in ['s: Region, 'm: Region, 'f: Region](
   mod_reg: RegionHandle 'm,
   q: &CompQuerier 's,
   options: TypecheckOptions,

@@ -7,7 +7,7 @@ imports {
   bapel.region
 }
 
-pub fn ast_desugar_expr ['m: Region](reg: RegionHandle 'm, expr: &AstExpr 'm) -> IrTerm 'm {
+fn ast_desugar_expr ['m: Region](reg: RegionHandle 'm, expr: &AstExpr 'm) -> IrTerm 'm {
   let none_t = Optional::none [IrType 'm] ();
   let pos = expr.pos;
   match expr.data {
@@ -238,7 +238,7 @@ pub fn ast_desugar_expr ['m: Region](reg: RegionHandle 'm, expr: &AstExpr 'm) ->
   }
 }
 
-pub fn ast_desugar_function ['m: Region](reg: RegionHandle 'm, f: &AstFunction 'm) -> IrFunction 'm {
+fn ast_desugar_function ['m: Region](reg: RegionHandle 'm, f: &AstFunction 'm) -> IrFunction 'm {
   let body = ast_desugar_expr (reg, &(f.body));
   let out = IrFunction::new_fn (f.export_flag, f.id, f.type_params, f.args, f.ret_type, body);
   out.pos <- f.pos;

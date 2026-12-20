@@ -6,7 +6,7 @@ imports {
   bapel.region
 }
 
-pub fn rfind_colon_colon ['r: Region](s: String 'r) -> i64 {
+fn rfind_colon_colon ['r: Region](s: String 'r) -> i64 {
   let n = s.size ();
   let i = n - 2;
   for i >= 0 {
@@ -67,7 +67,7 @@ fn subns_cpp_name ['m: Region, 's: Region, 'k: Region](reg: RegionHandle 'm, mod
   res.freeze ()
 }
 
-pub fn inherent_cpp_name ['m: Region, 's: Region](reg: RegionHandle 'm, mod_id: String 'm, bapel_name: String 's) -> String 'm {
+fn inherent_cpp_name ['m: Region, 's: Region](reg: RegionHandle 'm, mod_id: String 'm, bapel_name: String 's) -> String 'm {
   subns_cpp_name (reg, mod_id, "inherents", bapel_name)
 }
 
@@ -75,15 +75,15 @@ fn trait_cpp_name ['m: Region, 's: Region](reg: RegionHandle 'm, mod_id: String 
   subns_cpp_name (reg, mod_id, "traits", bapel_name)
 }
 
-pub fn mod_cpp_ns ['m: Region](reg: RegionHandle 'm, mod_id: String 'm) -> String 'm {
+fn mod_cpp_ns ['m: Region](reg: RegionHandle 'm, mod_id: String 'm) -> String 'm {
   replace_dots (reg, mod_id, "_")
 }
 
-pub fn is_anonymous_type_id ['r: Region](id: String 'r) -> bool {
+fn is_anonymous_type_id ['r: Region](id: String 'r) -> bool {
   id.starts_with "anonymous::__anonym_"
 }
 
-pub fn anonymous_hash_suffix ['r: Region](id: String 'r) -> String 'r {
+fn anonymous_hash_suffix ['r: Region](id: String 'r) -> String 'r {
   id.substr (20, id.size () - 20)
 }
 
