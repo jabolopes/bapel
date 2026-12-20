@@ -8,7 +8,7 @@ imports {
 }
 
 impls {
-  "ast_expr.bpl"
-  "ast_decl.bpl"
-  "ast_desugar.bpl"
+  "ast/expr.bpl"
+  "ast/decl.bpl"
+  "ast/desugar.bpl"
 }
