@@ -11,7 +11,7 @@ imports {
 
 in "tests/testdata/in/for_in.bpl" in lines 14-103 pub fn test_for_in() -> i64 {
   region r : Global {
-  let v = Vec::mk [r, i64] r
+  let v = Vec.mk [r, i64] r
   v.push 1
   v.push 2
   v.push 3
@@ -41,7 +41,7 @@ in "tests/testdata/in/for_in.bpl" in lines 14-103 pub fn test_for_in() -> i64 {
   ()
 }
 }
-  let pts = Vec::mk [r, Point] r
+  let pts = Vec.mk [r, Point] r
   pts.push struct{x = 3, y = 4}
   let px = 0
   for &p in pts {
@@ -49,7 +49,7 @@ in "tests/testdata/in/for_in.bpl" in lines 14-103 pub fn test_for_in() -> i64 {
   ()
 }
   let rsum = 0
-  for i in Range::mk (0, 5) {
+  for i in Range.mk (0, 5) {
   rsum <- + (rsum, i)
   ()
 }
@@ -73,7 +73,7 @@ in "tests/testdata/in/for_in.bpl" in lines 14-103 pub fn test_for_in() -> i64 {
   msum <- + (msum, x)
   ()
 }
-  let mp = Map::mk [r, i64, i64] r
+  let mp = Map.mk [r, i64, i64] r
   mp.insert (1, 10)
   mp.insert (2, 20)
   let map_sum = 0
@@ -81,7 +81,7 @@ in "tests/testdata/in/for_in.bpl" in lines 14-103 pub fn test_for_in() -> i64 {
   map_sum <- + (+ (map_sum, kv.0), kv.1)
   ()
 }
-  let st = Set::mk [r, i64] r
+  let st = Set.mk [r, i64] r
   st.insert 5
   st.insert 7
   let set_sum = 0

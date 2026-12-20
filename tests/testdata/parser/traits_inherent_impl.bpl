@@ -77,20 +77,20 @@ in "tests/testdata/in/traits_inherent_impl.bpl" in lines 82-96 impl IntList {
 
 in "tests/testdata/in/traits_inherent_impl.bpl" in lines 98-102 pub fn test_vector(v: Ptr (Vector i64)) -> i64 {
   let a: i64 = v.get 0
-  let b: i64 = Vector::get [i64] (v, 1)
+  let b: i64 = Vector.get [i64] (v, 1)
   + (a, b)
 }
 
 in "tests/testdata/in/traits_inherent_impl.bpl" in lines 104-115 pub fn test_point() -> i64 {
-  let a: i64 = Point::mk (1, 2).sum ()
-  let p1: Point = Point::mk (3, 4)
+  let a: i64 = Point.mk (1, 2).sum ()
+  let p1: Point = Point.mk (3, 4)
   let b: i64 = p1.sum
   let ref_p1: Ptr Point = Ptr::mk p1
   let c: i64 = ref_p1.sum ()
   let d: i64 = ref_p1.sum
-  let p2: Point = Point::mk (5, 6)
+  let p2: Point = Point.mk (5, 6)
   let p3: Point = p1.add (Ptr::mk p2)
-  let e: i64 = Point::sum (Ptr::mk p3)
+  let e: i64 = Point.sum (Ptr::mk p3)
   + (+ (+ (+ (a, b), c), d), e)
 }
 
@@ -99,7 +99,7 @@ in "tests/testdata/in/traits_inherent_impl.bpl" in lines 117-124 pub fn test_nod
   let b: i64 = n.get_val
   let c: i64 = n.next_val ()
   let d: i64 = n.next_val
-  let e: i64 = Node::get_val n
+  let e: i64 = Node.get_val n
   + (+ (+ (+ (a, b), c), d), e)
 }
 
@@ -110,7 +110,7 @@ in "tests/testdata/in/traits_inherent_impl.bpl" in lines 126-135 pub fn test_col
   let ref_c1: Ptr Color = Ptr::mk c1
   let c: bool = ref_c1.is_red ()
   let d: bool = ref_c1.is_red
-  let e: bool = Color::is_red (Ptr::mk c1)
+  let e: bool = Color.is_red (Ptr::mk c1)
   && (&& (&& (&& (a, b), c), d), e)
 }
 
@@ -124,7 +124,7 @@ in "tests/testdata/in/traits_inherent_impl.bpl" in lines 137-153 pub fn test_int
   let s2: i64 = empty.sum
   let s3: i64 = l.sum ()
   let s4: i64 = l.sum
-  let s5: i64 = IntList::sum l
+  let s5: i64 = IntList.sum l
   ifelse (&& (&& (&& (a, b), c), d), {
   + (s1, s2)
 }, {

@@ -15,7 +15,7 @@ pub type Node = struct {
 pub fn mkNode(v: i64) -> Node {
   struct {
     val = v,
-    next = RegionPtr::unset [Global, Node] ()
+    next = RegionPtr.unset [Global, Node] ()
   }
 }
 

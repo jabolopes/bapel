@@ -84,7 +84,7 @@ impl ['m: Region] AstFunction 'm {
     let tpn = self.type_params.size ();
     if tpn > 0 {
       sb.append " [";
-      for ti in Range::mk (0, tpn) {
+      for ti in Range.mk (0, tpn) {
         if ti > 0 { sb.append ", "; () }
         let tp = self.type_params.get ti;
         sb.append "'";
@@ -92,7 +92,7 @@ impl ['m: Region] AstFunction 'm {
         let bn = tp.bounds.size ();
         if bn > 0 {
           sb.append ": ";
-          for bi in Range::mk (0, bn) {
+          for bi in Range.mk (0, bn) {
             if bi > 0 { sb.append " + "; () }
             let b = tp.bounds.get bi;
             b.format (sb, "");
@@ -104,7 +104,7 @@ impl ['m: Region] AstFunction 'm {
     }
     sb.append "(";
     let an = self.args.size ();
-    for ai in Range::mk (0, an) {
+    for ai in Range.mk (0, an) {
       if ai > 0 { sb.append ", "; () }
       let a = self.args.get ai;
       format (sb, "{a.id}: {a.typ}");
@@ -116,7 +116,7 @@ impl ['m: Region] AstFunction 'm {
 
 impl ['m: Region] AstSourceFile 'm {
   fn to_string ['r: Region](self: &Self, tmp: RegionHandle 'r, with_pos: bool) -> String 'r {
-      let sb = StringBuilder::mk tmp;
+      let sb = StringBuilder.mk tmp;
       match self.case_val {
         ast_base_file _ => { sb.append "module "; () },
         ast_impl_file _ => { sb.append "implements "; () }
@@ -209,7 +209,7 @@ impl ['m: Region] AstSourceFile 'm {
             let tpn = tr.type_params.size ();
             if tpn > 0 {
               sb.append " [";
-              for ti in Range::mk (0, tpn) {
+              for ti in Range.mk (0, tpn) {
                 if ti > 0 { sb.append ", "; () }
                 let tp = tr.type_params.get ti;
                 sb.append "'";
@@ -232,7 +232,7 @@ impl ['m: Region] AstSourceFile 'm {
               let mtn = m.type_params.size ();
               if mtn > 0 {
                 sb.append " [";
-                for mti in Range::mk (0, mtn) {
+                for mti in Range.mk (0, mtn) {
                   if mti > 0 { sb.append ", "; () }
                   let tp = m.type_params.get mti;
                   sb.append "'";
@@ -243,7 +243,7 @@ impl ['m: Region] AstSourceFile 'm {
               }
               sb.append "(";
               let an = m.args.size ();
-              for ai in Range::mk (0, an) {
+              for ai in Range.mk (0, an) {
                 if ai > 0 { sb.append ", "; () }
                 let a = m.args.get ai;
                 format (&sb, "{a.id}: {a.typ}");
@@ -264,7 +264,7 @@ impl ['m: Region] AstSourceFile 'm {
             let tpn = im.type_params.size ();
             if tpn > 0 {
               sb.append " [";
-              for ti in Range::mk (0, tpn) {
+              for ti in Range.mk (0, tpn) {
                 if ti > 0 { sb.append ", "; () }
                 let tp = im.type_params.get ti;
                 sb.append "'";
@@ -300,26 +300,26 @@ impl ['m: Region] AstSourceFile 'm {
   fn validate(self: &Self, reg: RegionHandle 'm) -> Optional (String 'm) {
     let is_impl = match self.case_val { ast_impl_file _ => true, _ => false };
     if is_impl && self.file_impls.size () > 0 {
-      let sb = StringBuilder::mk reg;
+      let sb = StringBuilder.mk reg;
       sb.append "implementation file \"";
       sb.append self.module_id.name;
       sb.append "\" has an 'impls' section. The 'impls' section can only be used in base files";
-      return Optional::some (sb.freeze ());
+      return Optional.some (sb.freeze ());
     }
     region tmp : Global {
-      let seen = Set::mk [tmp, String tmp] tmp;
+      let seen = Set.mk [tmp, String tmp] tmp;
       for f in self.file_impls {
-        let k = String::from_view (tmp, f.value);
+        let k = String.from_view (tmp, f.value);
         if seen.contains (&k) {
-          let sb = StringBuilder::mk reg;
+          let sb = StringBuilder.mk reg;
           sb.append "file \"";
           sb.append self.module_id.name;
           sb.append "\" has an 'impls' section that contains duplicated implementation files";
-          return Optional::some (sb.freeze ());
+          return Optional.some (sb.freeze ());
         }
         seen.insert k;
       }
-      Optional::none ()
+      Optional.none ()
     }
   }
 }

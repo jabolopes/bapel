@@ -65,7 +65,7 @@ in "tests/testdata/in/traits_bounds_ok.bpl" in lines 74-81 impl Size for IntList
 }
 
 in "tests/testdata/in/traits_bounds_ok.bpl" in lines 83-85 pub fn print_size ['t: Size](x: Ptr 't) -> i64 {
-  Size::size x
+  Size.size x
 }
 
 in "tests/testdata/in/traits_bounds_ok.bpl" in lines 87-89 pub fn print_size_dot ['t: Size](x: Ptr 't) -> i64 {

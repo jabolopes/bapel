@@ -82,7 +82,7 @@ impl ['m: Region] IrSignature 'm {
     let nt = sig.type_params.size ();
     if nt > 0 {
       sb.append " [";
-      for i in Range::mk (0, nt) {
+      for i in Range.mk (0, nt) {
         if i > 0 { sb.append ", "; () }
         let tp = sig.type_params.get i;
         sb.append "'";
@@ -93,7 +93,7 @@ impl ['m: Region] IrSignature 'm {
     }
     sb.append "(";
     let na = sig.args.size ();
-    for j in Range::mk (0, na) {
+    for j in Range.mk (0, na) {
       if j > 0 { sb.append ", "; () }
       let a = sig.args.get j;
       a.write_str sb;
@@ -129,7 +129,7 @@ impl ['m: Region] IrDecl 'm {
       module_id = "",
       export_flag = export_flag,
       is_extern = false,
-      pos = Pos::empty ()
+      pos = Pos.empty ()
     }
   }
 
@@ -158,7 +158,7 @@ impl ['m: Region] IrDecl 'm {
       module_id = "",
       export_flag = export_flag,
       is_extern = false,
-      pos = Pos::empty ()
+      pos = Pos.empty ()
     }
   }
 
@@ -186,7 +186,7 @@ impl ['m: Region] IrDecl 'm {
       name_decl n => n.id,
       trait_decl tr => tr.id,
       impl_decl im => {
-        let sb = StringBuilder::mk reg;
+        let sb = StringBuilder.mk reg;
         sb.append "impl:";
         match im.case_val {
           inherent_impl _ => {
@@ -248,7 +248,7 @@ impl ['m: Region] IrDecl 'm {
         let nt = tr.type_params.size ();
         if nt > 0 {
           sb.append " [";
-          for i in Range::mk (0, nt) {
+          for i in Range.mk (0, nt) {
             if i > 0 { sb.append ", "; () }
             let tp = tr.type_params.get i;
             sb.append "'";
@@ -271,7 +271,7 @@ impl ['m: Region] IrDecl 'm {
         let nt = im.type_params.size ();
         if nt > 0 {
           sb.append " [";
-          for i in Range::mk (0, nt) {
+          for i in Range.mk (0, nt) {
             if i > 0 { sb.append ", "; () }
             let tp = im.type_params.get i;
             sb.append "'";
@@ -308,7 +308,7 @@ impl ['m: Region] IrDecl 'm {
   }
 
   fn to_bpl_string ['r: Region](d: &Self, reg: RegionHandle 'r, with_pos: bool) -> String 'r {
-    let sb = StringBuilder::mk reg;
+    let sb = StringBuilder.mk reg;
     d.write_bpl (&sb, with_pos);
     sb.freeze ()
   }
@@ -318,25 +318,25 @@ impl ['m: Region] IrFunction 'm {
   fn to_decl(f: &Self, reg: RegionHandle 'm) -> IrDecl 'm {
     let n_args = f.args.size ();
     let arg_type = if n_args == 0 {
-      IrType::new_unit ()
+      IrType.new_unit ()
     } else if n_args == 1 {
       let a0 = f.args.get 0;
       a0.typ
     } else {
-      let elems = Vec::mk reg;
+      let elems = Vec.mk reg;
       for ai in f.args {
         elems.push ai.typ;
       }
-      IrType::new_tuple elems
+      IrType.new_tuple elems
     };
-    let ft = IrType::new_fun (reg, arg_type, f.ret_type);
+    let ft = IrType.new_fun (reg, arg_type, f.ret_type);
     let nt = f.type_params.size ();
     let ti = nt - 1;
     for ti >= 0 {
-      ft <- IrType::new_forall (reg, f.type_params.get ti, ft);
+      ft <- IrType.new_forall (reg, f.type_params.get ti, ft);
       ti <- ti - 1;
     }
-    IrDecl::new_term (f.id, ft, f.export_flag, f.pos)
+    IrDecl.new_term (f.id, ft, f.export_flag, f.pos)
   }
 
   fn write_bpl ['r: Region](f: &Self, reg: RegionHandle 'r, sb: &StringBuilder 'r, with_pos: bool) -> () {
@@ -353,7 +353,7 @@ impl ['m: Region] IrFunction 'm {
     let nt = f.type_params.size ();
     if nt > 0 {
       sb.append "[";
-      for i in Range::mk (0, nt) {
+      for i in Range.mk (0, nt) {
         if i > 0 { sb.append ", "; () }
         let tp = f.type_params.get i;
         sb.append "'";
@@ -366,7 +366,7 @@ impl ['m: Region] IrFunction 'm {
     }
     sb.append "(";
     let na = f.args.size ();
-    for j in Range::mk (0, na) {
+    for j in Range.mk (0, na) {
       if j > 0 { sb.append ", "; () }
       let a = f.args.get j;
       a.write_str sb;
@@ -392,14 +392,14 @@ impl ['m: Region] IrFunction 'm {
       ret_type = ret_type,
       body = body,
       export_flag = export_flag,
-      pos = Pos::empty ()
+      pos = Pos.empty ()
     }
   }
 }
 
 impl ['m: Region] IrTraitImpl 'm {
   fn to_decl(ti: &Self, reg: RegionHandle 'm) -> IrDecl 'm {
-    let sigs = Vec::mk reg;
+    let sigs = Vec.mk reg;
     for m in ti.methods {
       let sig = struct {
         id = m.id,
@@ -409,7 +409,7 @@ impl ['m: Region] IrTraitImpl 'm {
       };
       sigs.push sig;
     }
-    IrDecl::new_impl (ti.case_val, ti.type_params, ti.trait_type, ti.type_name, sigs, ti.pos)
+    IrDecl.new_impl (ti.case_val, ti.type_params, ti.trait_type, ti.type_name, sigs, ti.pos)
   }
 
   fn new_trait_impl(
@@ -439,7 +439,7 @@ impl ['m: Region] IrTraitImpl 'm {
     struct {
       case_val = variant { ImplCase inherent_impl = () },
       type_params = type_params,
-      trait_type = IrType::new_unit (),
+      trait_type = IrType.new_unit (),
       type_name = type_name,
       methods = methods,
       is_extern = false,
@@ -456,7 +456,7 @@ impl ['m: Region] IrTraitImpl 'm {
     let nt = ti.type_params.size ();
     if nt > 0 {
       sb.append " [";
-      for i in Range::mk (0, nt) {
+      for i in Range.mk (0, nt) {
         if i > 0 { sb.append ", "; () }
         let tp = ti.type_params.get i;
         sb.append "'";
@@ -491,7 +491,7 @@ impl ['m: Region] IrTraitImpl 'm {
   }
 
   fn key ['r: Region](ti: &Self, reg: RegionHandle 'r) -> String 'r {
-    let sb = StringBuilder::mk reg;
+    let sb = StringBuilder.mk reg;
     match ti.case_val {
       inherent_impl _ => {
         sb.append "inherent:";
@@ -515,7 +515,7 @@ impl ['m: Region] IrTraitImpl 'm {
 impl ['m: Region] Formatter for (IrDecl 'm) {
   fn format ['W: Writer](self: &Self, w: &'W, spec: String Static) -> () {
     region tmp : Global {
-      let sb = StringBuilder::mk tmp;
+      let sb = StringBuilder.mk tmp;
       self.write_bpl (&sb, spec == "pos");
       w.write_str (sb.freeze ());
     }
@@ -525,7 +525,7 @@ impl ['m: Region] Formatter for (IrDecl 'm) {
 impl ['m: Region] Formatter for (IrFunction 'm) {
   fn format ['W: Writer](self: &Self, w: &'W, spec: String Static) -> () {
     region tmp : Global {
-      let sb = StringBuilder::mk tmp;
+      let sb = StringBuilder.mk tmp;
       self.write_bpl (tmp, &sb, spec == "pos");
       w.write_str (sb.freeze ());
     }

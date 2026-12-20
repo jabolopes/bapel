@@ -27,7 +27,7 @@ impl Size for S {
 type Unrelated = struct { y: i64 }
 
 fn printSize['t: Size](x: & 't) -> i64 {
-  Size::size x
+  Size.size x
 }
 
 fn run() -> i64 {

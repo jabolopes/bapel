@@ -95,7 +95,7 @@ impl ['m: Region] IrFile 'm {
     sb.append "file \"";
     sb.append f.filename.value;
     sb.append "\" (";
-    let cs = IrFile::case_string f;
+    let cs = IrFile.case_string f;
     sb.append cs;
     sb.append ") {\n";
     let ni = f.file_imports.size ();
@@ -151,7 +151,7 @@ impl ['m: Region] IrFile 'm {
 
 impl ['m: Region] IrModule 'm {
   fn to_bpl_string ['r: Region](m: &Self, tmp: RegionHandle 'r, with_pos: bool) -> String 'r {
-    let sb = StringBuilder::mk tmp;
+    let sb = StringBuilder.mk tmp;
     sb.append "module ";
     sb.append m.module_id.name;
     sb.append "\n";
@@ -244,7 +244,7 @@ impl ['m: Region] IrModule 'm {
 
 impl ['m: Region] IrTypedModule 'm {
   fn to_bpl_string ['r: Region](m: &Self, tmp: RegionHandle 'r, with_pos: bool) -> String 'r {
-    let sb = StringBuilder::mk tmp;
+    let sb = StringBuilder.mk tmp;
     sb.append "module ";
     sb.append m.module_id.name;
     sb.append "\n";

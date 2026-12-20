@@ -5,7 +5,7 @@ imports {
 }
 
 pub fn make_ok(x: i64) -> Result i64 i32 {
-  Result::ok [i64, i32] x
+  Result.ok [i64, i32] x
 }
 
 pub fn multiple_wildcards(x: i64) -> i64 {
@@ -20,5 +20,5 @@ pub fn wildcard_with_try(x: i64) -> Result i64 i32 {
   let _: i64 = make_ok x?;
   let _: i64 = make_ok (x + 1)?;
   make_ok (x + 2)?;
-  Result::ok [i64, i32] x
+  Result.ok [i64, i32] x
 }

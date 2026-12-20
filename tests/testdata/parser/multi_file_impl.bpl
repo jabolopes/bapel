@@ -22,6 +22,6 @@ in "tests/testdata/in/multi_file_impl.bpl" in lines 15-22 impl Counter {
 }
 
 in "tests/testdata/in/multi_file_impl.bpl" in lines 24-27 pub fn test_counter() -> i64 {
-  let c = Counter::mk 10
+  let c = Counter.mk 10
   c.add 5
 }

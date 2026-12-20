@@ -6,7 +6,7 @@ imports {
 }
 
 in "tests/testdata/in/wildcard.bpl" in lines 7-9 pub fn make_ok(x: i64) -> Result i64 i32 {
-  Result::ok [i64, i32] x
+  Result.ok [i64, i32] x
 }
 
 in "tests/testdata/in/wildcard.bpl" in lines 11-17 pub fn multiple_wildcards(x: i64) -> i64 {
@@ -25,5 +25,5 @@ in "tests/testdata/in/wildcard.bpl" in lines 19-24 pub fn wildcard_with_try(x: i
   let _: i64 = (make_ok x)?
   let _: i64 = (make_ok (+ (x, 1)))?
   (make_ok (+ (x, 2)))?
-  Result::ok [i64, i32] x
+  Result.ok [i64, i32] x
 }

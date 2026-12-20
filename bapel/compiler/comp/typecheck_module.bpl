@@ -23,106 +23,106 @@ type SymbolStatus ['m: Region] = struct {
 }
 
 fn operator_type ['m: Region, 's: Region](mod_reg: RegionHandle 'm, op: String 's) -> IrType 'm {
-  let bool_t: IrType 'm = IrType::new_name "bool";
-  let a_var: IrType 'm = IrType::new_var "a";
+  let bool_t: IrType 'm = IrType.new_name "bool";
+  let a_var: IrType 'm = IrType.new_var "a";
   let tp_a: TypeParam 'm (IrType 'm) = struct {
     var = "a",
-    kind = IrKind::new_type (),
-    bounds = Vec::mk mod_reg
+    kind = IrKind.new_type (),
+    bounds = Vec.mk mod_reg
   };
   if op == "||" || op == "&&" {
-    let args = Vec::mk mod_reg;
+    let args = Vec.mk mod_reg;
     args.push bool_t;
     args.push bool_t;
-    return IrType::new_fun (mod_reg, IrType::new_tuple args, bool_t);
+    return IrType.new_fun (mod_reg, IrType.new_tuple args, bool_t);
   }
   if op == "!" {
-    return IrType::new_fun (mod_reg, bool_t, bool_t);
+    return IrType.new_fun (mod_reg, bool_t, bool_t);
   }
   if op == "!=" || op == "==" || op == ">" || op == ">=" || op == "<" || op == "<=" {
-    let args = Vec::mk mod_reg;
+    let args = Vec.mk mod_reg;
     args.push a_var;
     args.push a_var;
-    return IrType::new_forall (mod_reg, tp_a, IrType::new_fun (mod_reg, IrType::new_tuple args, bool_t));
+    return IrType.new_forall (mod_reg, tp_a, IrType.new_fun (mod_reg, IrType.new_tuple args, bool_t));
   }
   if op == "+" || op == "-" || op == "*" || op == "/" {
-    let args = Vec::mk mod_reg;
+    let args = Vec.mk mod_reg;
     args.push a_var;
     args.push a_var;
-    return IrType::new_forall (mod_reg, tp_a, IrType::new_fun (mod_reg, IrType::new_tuple args, a_var));
+    return IrType.new_forall (mod_reg, tp_a, IrType.new_fun (mod_reg, IrType.new_tuple args, a_var));
   }
-  IrType::new_unit ()
+  IrType.new_unit ()
 }
 
 scope ['m: Region, 'r: Region] {
 fn new_default_context(mod_reg: RegionHandle 'm, reg: RegionHandle 'r) -> Context 'm 'r {
-  let ctx = Context::empty ['m, 'r] (mod_reg, reg);
-  let k = IrKind::new_type ();
+  let ctx = Context.empty ['m, 'r] (mod_reg, reg);
+  let k = IrKind.new_type ();
 
-  ctx <- ctx.add_bind_unchecked (Binding::new_const ("bool", k));
-  ctx <- ctx.add_bind_unchecked (Binding::new_const ("i8", k));
-  ctx <- ctx.add_bind_unchecked (Binding::new_const ("i16", k));
-  ctx <- ctx.add_bind_unchecked (Binding::new_const ("i32", k));
-  ctx <- ctx.add_bind_unchecked (Binding::new_const ("i64", k));
-  ctx <- ctx.add_bind_unchecked (Binding::new_const ("f32", k));
-  ctx <- ctx.add_bind_unchecked (Binding::new_const ("f64", k));
-  ctx <- ctx.add_bind_unchecked (Binding::new_const ("void", k));
+  ctx <- ctx.add_bind_unchecked (Binding.new_const ("bool", k));
+  ctx <- ctx.add_bind_unchecked (Binding.new_const ("i8", k));
+  ctx <- ctx.add_bind_unchecked (Binding.new_const ("i16", k));
+  ctx <- ctx.add_bind_unchecked (Binding.new_const ("i32", k));
+  ctx <- ctx.add_bind_unchecked (Binding.new_const ("i64", k));
+  ctx <- ctx.add_bind_unchecked (Binding.new_const ("f32", k));
+  ctx <- ctx.add_bind_unchecked (Binding.new_const ("f64", k));
+  ctx <- ctx.add_bind_unchecked (Binding.new_const ("void", k));
 
-  let bool_t: IrType 'm = IrType::new_name "bool";
-  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl ("true", bool_t));
-  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl ("false", bool_t));
+  let bool_t: IrType 'm = IrType.new_name "bool";
+  ctx <- ctx.add_bind_unchecked (Binding.new_term_decl ("true", bool_t));
+  ctx <- ctx.add_bind_unchecked (Binding.new_term_decl ("false", bool_t));
 
-  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl ("||", operator_type (mod_reg, "||")));
-  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl ("&&", operator_type (mod_reg, "&&")));
-  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl ("!=", operator_type (mod_reg, "!=")));
-  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl ("==", operator_type (mod_reg, "==")));
-  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl (">", operator_type (mod_reg, ">")));
-  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl (">=", operator_type (mod_reg, ">=")));
-  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl ("<", operator_type (mod_reg, "<")));
-  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl ("<=", operator_type (mod_reg, "<=")));
-  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl ("+", operator_type (mod_reg, "+")));
-  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl ("-", operator_type (mod_reg, "-")));
-  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl ("*", operator_type (mod_reg, "*")));
-  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl ("/", operator_type (mod_reg, "/")));
-  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl ("!", operator_type (mod_reg, "!")));
+  ctx <- ctx.add_bind_unchecked (Binding.new_term_decl ("||", operator_type (mod_reg, "||")));
+  ctx <- ctx.add_bind_unchecked (Binding.new_term_decl ("&&", operator_type (mod_reg, "&&")));
+  ctx <- ctx.add_bind_unchecked (Binding.new_term_decl ("!=", operator_type (mod_reg, "!=")));
+  ctx <- ctx.add_bind_unchecked (Binding.new_term_decl ("==", operator_type (mod_reg, "==")));
+  ctx <- ctx.add_bind_unchecked (Binding.new_term_decl (">", operator_type (mod_reg, ">")));
+  ctx <- ctx.add_bind_unchecked (Binding.new_term_decl (">=", operator_type (mod_reg, ">=")));
+  ctx <- ctx.add_bind_unchecked (Binding.new_term_decl ("<", operator_type (mod_reg, "<")));
+  ctx <- ctx.add_bind_unchecked (Binding.new_term_decl ("<=", operator_type (mod_reg, "<=")));
+  ctx <- ctx.add_bind_unchecked (Binding.new_term_decl ("+", operator_type (mod_reg, "+")));
+  ctx <- ctx.add_bind_unchecked (Binding.new_term_decl ("-", operator_type (mod_reg, "-")));
+  ctx <- ctx.add_bind_unchecked (Binding.new_term_decl ("*", operator_type (mod_reg, "*")));
+  ctx <- ctx.add_bind_unchecked (Binding.new_term_decl ("/", operator_type (mod_reg, "/")));
+  ctx <- ctx.add_bind_unchecked (Binding.new_term_decl ("!", operator_type (mod_reg, "!")));
 
   let tp_a: TypeParam 'm (IrType 'm) = struct {
     var = "a",
     kind = k,
-    bounds = Vec::mk ['m, IrType 'm] ctx.mod_reg
+    bounds = Vec.mk ['m, IrType 'm] ctx.mod_reg
   };
-  let a_var: IrType 'm = IrType::new_var "a";
-  let unit_t = IrType::new_unit ();
+  let a_var: IrType 'm = IrType.new_var "a";
+  let unit_t = IrType.new_unit ();
 
   // ifthen: forall ['a] (bool, 'a) -> ()
-  let ifthen_args = Vec::mk mod_reg;
+  let ifthen_args = Vec.mk mod_reg;
   ifthen_args.push bool_t;
   ifthen_args.push a_var;
-  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl (
+  ctx <- ctx.add_bind_unchecked (Binding.new_term_decl (
     "ifthen",
-    IrType::new_forall (mod_reg, tp_a, IrType::new_fun (mod_reg, IrType::new_tuple ifthen_args, unit_t))
+    IrType.new_forall (mod_reg, tp_a, IrType.new_fun (mod_reg, IrType.new_tuple ifthen_args, unit_t))
   ));
 
   // ifelse: forall ['a] (bool, 'a, 'a) -> 'a
-  let ifelse_args = Vec::mk mod_reg;
+  let ifelse_args = Vec.mk mod_reg;
   ifelse_args.push bool_t;
   ifelse_args.push a_var;
   ifelse_args.push a_var;
-  ctx <- ctx.add_bind_unchecked (Binding::new_term_decl (
+  ctx <- ctx.add_bind_unchecked (Binding.new_term_decl (
     "ifelse",
-    IrType::new_forall (mod_reg, tp_a, IrType::new_fun (mod_reg, IrType::new_tuple ifelse_args, a_var))
+    IrType.new_forall (mod_reg, tp_a, IrType.new_fun (mod_reg, IrType.new_tuple ifelse_args, a_var))
   ));
 
   // Built-in region types: Static, Global :: Region; RegionHandle :: Region -> *; RegionPtr, RegionMutPtr :: Region -> * -> *
-  let rk = IrKind::new_region ();
-  let rhandle_k = IrKind::new_arrow (mod_reg, rk, k);
-  let rptr_k = IrKind::new_arrow (mod_reg, rk, IrKind::new_arrow (mod_reg, k, k));
-  ctx <- ctx.add_bind_unchecked (Binding::new_const ("Static", rk));
-  ctx <- ctx.add_bind_unchecked (Binding::new_const ("Global", rk));
-  ctx <- ctx.add_bind_unchecked (Binding::new_const ("RegionHandle", rhandle_k));
-  ctx <- ctx.add_bind_unchecked (Binding::new_const ("String", rhandle_k));
-  ctx <- ctx.add_bind_unchecked (Binding::new_const ("RegionPtr", rptr_k));
-  ctx <- ctx.add_bind_unchecked (Binding::new_const ("RegionMutPtr", rptr_k));
+  let rk = IrKind.new_region ();
+  let rhandle_k = IrKind.new_arrow (mod_reg, rk, k);
+  let rptr_k = IrKind.new_arrow (mod_reg, rk, IrKind.new_arrow (mod_reg, k, k));
+  ctx <- ctx.add_bind_unchecked (Binding.new_const ("Static", rk));
+  ctx <- ctx.add_bind_unchecked (Binding.new_const ("Global", rk));
+  ctx <- ctx.add_bind_unchecked (Binding.new_const ("RegionHandle", rhandle_k));
+  ctx <- ctx.add_bind_unchecked (Binding.new_const ("String", rhandle_k));
+  ctx <- ctx.add_bind_unchecked (Binding.new_const ("RegionPtr", rptr_k));
+  ctx <- ctx.add_bind_unchecked (Binding.new_const ("RegionMutPtr", rptr_k));
 
   ctx
 }
@@ -137,27 +137,27 @@ fn check_function_in_ctx(
   add_infer_ns (monotonic_now_ns () - ti0);
   match ri.0 {
     some msg => {
-      let e = StringBuilder::mk ctx.reg;
+      let e = StringBuilder.mk ctx.reg;
       format (&e, "{fn_val.pos}:\n{msg}");
-      return Result::err (e.freeze ());
+      return Result.err (e.freeze ());
     },
     none _ => ()
   }
   if options.skip_term_typechecker {
     let pair = (ri.1, ri.2);
-    return Result::ok pair;
+    return Result.ok pair;
   }
   let tc0 = monotonic_now_ns ();
   let rt = typecheck_function (ctx, &(ri.1));
   add_typecheck_ns (monotonic_now_ns () - tc0);
   match rt.0 {
     some rtm => {
-      return Result::err (String::from_view (ctx.reg, rtm));
+      return Result.err (String.from_view (ctx.reg, rtm));
     },
     none _ => ()
   }
   let pair = (ri.1, rt.1);
-  Result::ok pair
+  Result.ok pair
 }
 
 fn check_trait_impl_in_ctx(
@@ -168,26 +168,26 @@ fn check_trait_impl_in_ctx(
 ) -> Result (IrTraitImpl 'm) (String 'r) {
   let bv = ti.type_name.base_name ();
   if bv == "" {
-    let err = StringBuilder::mk ctx.reg;
+    let err = StringBuilder.mk ctx.reg;
     format (&err, "{ti.pos}: invalid type in impl: {ti.type_name}");
-    return Result::err (err.freeze ());
+    return Result.err (err.freeze ());
   }
-  let base_type = String::from_view (ctx.mod_reg, bv);
+  let base_type = String.from_view (ctx.mod_reg, bv);
   let trait_bv = ti.trait_type.base_name ();
-  let trait_base = String::from_view (ctx.mod_reg, trait_bv);
+  let trait_base = String.from_view (ctx.mod_reg, trait_bv);
   let is_local_trait = match ti.case_val {
     trait_impl _ => local_types.contains (&trait_base),
     inherent_impl _ => false
   };
   if !(local_types.contains (&base_type)) && !is_local_trait && bv != "Ptr" {
-    let err = StringBuilder::mk ctx.reg;
+    let err = StringBuilder.mk ctx.reg;
     format (&err, "{ti.pos}: coherence violation: cannot implement trait for foreign type \"{bv}\"");
-    return Result::err (err.freeze ());
+    return Result.err (err.freeze ());
   }
 
   let method_ctx = *ctx;
   for tp in ti.type_params {
-    method_ctx <- method_ctx.add_bind_unchecked (Binding::new_type_param (tp.var, tp.kind, tp.bounds));
+    method_ctx <- method_ctx.add_bind_unchecked (Binding.new_type_param (tp.var, tp.kind, tp.bounds));
   }
 
   let is_inherent = match ti.case_val {
@@ -196,31 +196,31 @@ fn check_trait_impl_in_ctx(
   };
 
   if is_inherent {
-    let new_methods = Vec::mk ctx.mod_reg;
+    let new_methods = Vec.mk ctx.mod_reg;
     for m in ti.methods {
       let r = check_function_in_ctx (&method_ctx, options, &m)?;
       new_methods.push r.0;
     }
     let out_ti = *ti;
     out_ti.methods <- new_methods;
-    return Result::ok out_ti;
+    return Result.ok out_ti;
   }
 
   let trait_name = ti.trait_type.base_name ();
-  let trait_name_r = String::from_view (ctx.mod_reg, trait_name);
+  let trait_name_r = String.from_view (ctx.mod_reg, trait_name);
   let opt_tr = ctx.lookup_trait (&trait_name_r);
   let tr = match opt_tr {
     some v => v,
     none _ => {
-      let err = StringBuilder::mk ctx.reg;
+      let err = StringBuilder.mk ctx.reg;
       format (&err, "trait \"{trait_name}\" not found");
-      return Result::err (err.freeze ());
+      return Result.err (err.freeze ());
     }
   };
 
-  let impl_by_name = Map::mk ctx.reg;
+  let impl_by_name = Map.mk ctx.reg;
   let mn = ti.methods.size ();
-  for mi in Range::mk (0, mn) {
+  for mi in Range.mk (0, mn) {
     let m = ti.methods.get mi;
     impl_by_name.insert (m.id, mi);
   }
@@ -233,54 +233,54 @@ fn check_trait_impl_in_ctx(
     let idx = match opt_idx {
       some v => v,
       none _ => {
-        let e = StringBuilder::mk ctx.reg;
+        let e = StringBuilder.mk ctx.reg;
         format (&e, "method \"{tm.id}\" of trait {ti.trait_type} is not implemented for {ti.type_name}");
-        return Result::err (e.freeze ());
+        return Result.err (e.freeze ());
       }
     };
     let impl_m = new_methods.get idx;
 
-    let exp_args = Vec::mk ctx.mod_reg;
+    let exp_args = Vec.mk ctx.mod_reg;
     let ean = tm.args.size ();
     for a in tm.args {
-      let st = IrType::substitute_var (&(a.typ), ctx.mod_reg, "Self", &(ti.type_name));
+      let st = IrType.substitute_var (&(a.typ), ctx.mod_reg, "Self", &(ti.type_name));
       let k = 0;
       for k < tr.type_params.size () && k < trait_args.size () {
         let tp = tr.type_params.get k;
         let ta = trait_args.get k;
-        st <- IrType::substitute_var (&st, ctx.mod_reg, tp.var, &ta);
+        st <- IrType.substitute_var (&st, ctx.mod_reg, tp.var, &ta);
         k <- k + 1;
       }
       exp_args.push st;
     }
-    let exp_ret = IrType::substitute_var (&(tm.ret_type), ctx.mod_reg, "Self", &(ti.type_name));
+    let exp_ret = IrType.substitute_var (&(tm.ret_type), ctx.mod_reg, "Self", &(ti.type_name));
     let rk = 0;
     for rk < tr.type_params.size () && rk < trait_args.size () {
       let tp = tr.type_params.get rk;
       let ta = trait_args.get rk;
-      exp_ret <- IrType::substitute_var (&exp_ret, ctx.mod_reg, tp.var, &ta);
+      exp_ret <- IrType.substitute_var (&exp_ret, ctx.mod_reg, tp.var, &ta);
       rk <- rk + 1;
     }
-    let exp_arg_t = if ean == 1 { exp_args.get 0 } else { IrType::new_tuple exp_args };
-    let exp_type = IrType::new_fun (ctx.mod_reg, exp_arg_t, exp_ret);
+    let exp_arg_t = if ean == 1 { exp_args.get 0 } else { IrType.new_tuple exp_args };
+    let exp_type = IrType.new_fun (ctx.mod_reg, exp_arg_t, exp_ret);
     let empn = tm.type_params.size ();
     let empi = empn - 1;
     for empi >= 0 {
-      exp_type <- IrType::new_forall (ctx.mod_reg, tm.type_params.get empi, exp_type);
+      exp_type <- IrType.new_forall (ctx.mod_reg, tm.type_params.get empi, exp_type);
       empi <- empi - 1;
     }
 
-    let act_args = Vec::mk ctx.mod_reg;
+    let act_args = Vec.mk ctx.mod_reg;
     let aan = impl_m.args.size ();
     for a in impl_m.args {
       act_args.push a.typ;
     }
-    let act_arg_t = if aan == 1 { act_args.get 0 } else { IrType::new_tuple act_args };
-    let act_type = IrType::new_fun (ctx.mod_reg, act_arg_t, impl_m.ret_type);
+    let act_arg_t = if aan == 1 { act_args.get 0 } else { IrType.new_tuple act_args };
+    let act_type = IrType.new_fun (ctx.mod_reg, act_arg_t, impl_m.ret_type);
     let ampn = impl_m.type_params.size ();
     let ampi = ampn - 1;
     for ampi >= 0 {
-      act_type <- IrType::new_forall (ctx.mod_reg, impl_m.type_params.get ampi, act_type);
+      act_type <- IrType.new_forall (ctx.mod_reg, impl_m.type_params.get ampi, act_type);
       ampi <- ampi - 1;
     }
 
@@ -294,9 +294,9 @@ fn check_trait_impl_in_ctx(
       }
     };
     if sub_err {
-      let e = StringBuilder::mk ctx.reg;
+      let e = StringBuilder.mk ctx.reg;
       format (&e, "method \"{impl_m.id}\" has type {act_type} that does not match trait signature {exp_type}");
-      return Result::err (e.freeze ());
+      return Result.err (e.freeze ());
     }
     let r = check_function_in_ctx (&method_ctx, options, &impl_m)?;
     new_methods.set (idx, r.0);
@@ -304,7 +304,7 @@ fn check_trait_impl_in_ctx(
 
   let out_ti = *ti;
   out_ti.methods <- new_methods;
-  Result::ok out_ti
+  Result.ok out_ti
 }
 }
 
@@ -319,23 +319,23 @@ pub fn typecheck_module ['m: Region](
     mod_impls = mod.mod_impls,
     mod_flags = mod.mod_flags,
     import_decls = mod.import_decls,
-    decls = Vec::mk mod_reg,
-    trait_impls = Vec::mk mod_reg,
-    functions = Vec::mk mod_reg
+    decls = Vec.mk mod_reg,
+    trait_impls = Vec.mk mod_reg,
+    functions = Vec.mk mod_reg
   };
 
   region tc_reg : Global {
   let base_ctx = if options.skip_default_context {
-    Context::empty ['m, tc_reg] (mod_reg, tc_reg)
+    Context.empty ['m, tc_reg] (mod_reg, tc_reg)
   } else {
     new_default_context ['m, tc_reg] (mod_reg, tc_reg)
   };
 
   // Step 1: Collect & topologically sort module-local declarations.
-  let merged_decls = Vec::mk mod_reg;
-  let local_types = Set::mk tc_reg;
-  let symbols = Map::mk [tc_reg, String 'm, SymbolStatus 'm] tc_reg;
-  let err = Optional::none ();
+  let merged_decls = Vec.mk mod_reg;
+  let local_types = Set.mk tc_reg;
+  let symbols = Map.mk [tc_reg, String 'm, SymbolStatus 'm] tc_reg;
+  let err = Optional.none ();
 
   let nd = mod.decls.size ();
   let di = 0;
@@ -353,9 +353,9 @@ pub fn typecheck_module ['m: Region](
           none _ => false
         };
         if already_decl {
-          let e = StringBuilder::mk mod_reg;
+          let e = StringBuilder.mk mod_reg;
           format (&e, "{d.pos}: symbol \"{td.id}\" already declared");
-          err <- Optional::some (e.freeze ());
+          err <- Optional.some (e.freeze ());
         } else {
           let st = struct { sym_decl = d, declared = true, defined = false };
           symbols.insert (td.id, st);
@@ -386,7 +386,7 @@ pub fn typecheck_module ['m: Region](
     let d = mod.import_decls.get ini;
     let ar = ctx.add_symbol (&d);
     match ar.0 {
-      some msg => { err <- Optional::some (String::from_view (mod_reg, msg)); () },
+      some msg => { err <- Optional.some (String.from_view (mod_reg, msg)); () },
       none _ => { ctx <- ar.1; () }
     }
     ini <- ini + 1;
@@ -400,7 +400,7 @@ pub fn typecheck_module ['m: Region](
         let d = sorted_decls.get sdi;
         let ar = ctx.add_symbol (&d);
         match ar.0 {
-          some msg => { err <- Optional::some (String::from_view (mod_reg, msg)); () },
+          some msg => { err <- Optional.some (String.from_view (mod_reg, msg)); () },
           none _ => { ctx <- ar.1; () }
         }
         sdi <- sdi + 1;
@@ -412,7 +412,7 @@ pub fn typecheck_module ['m: Region](
     none _ => {
       let tin = mod.trait_impls.size ();
       region tmp : Global {
-        let seen_inh_methods = Set::mk [tmp, String tmp] tmp;
+        let seen_inh_methods = Set.mk [tmp, String tmp] tmp;
         let tii = 0;
         for tii < tin && (match err { none _ => true, some _ => false }) {
           let ti = mod.trait_impls.get tii;
@@ -423,13 +423,13 @@ pub fn typecheck_module ['m: Region](
               let mi = 0;
               for mi < mn && (match err { none _ => true, some _ => false }) {
                 let m = ti.methods.get mi;
-                let ksb = StringBuilder::mk tmp;
+                let ksb = StringBuilder.mk tmp;
                 format (&ksb, "{bn}::{m.id}");
                 let key = ksb.freeze ();
                 if seen_inh_methods.contains &key {
-                  let e = StringBuilder::mk mod_reg;
+                  let e = StringBuilder.mk mod_reg;
                   format (&e, "{m.pos}: duplicate inherent method \"{m.id}\" for type \"{bn}\"");
-                  err <- Optional::some (e.freeze ());
+                  err <- Optional.some (e.freeze ());
                 } else {
                   seen_inh_methods.insert key;
                   ()
@@ -444,7 +444,7 @@ pub fn typecheck_module ['m: Region](
               let td = ti.to_decl mod_reg;
               let ar = ctx.add_symbol &td;
               match ar.0 {
-                some msg => { err <- Optional::some (String::from_view (mod_reg, msg)); () },
+                some msg => { err <- Optional.some (String.from_view (mod_reg, msg)); () },
                 none _ => { ctx <- ar.1; () }
               }
             },
@@ -465,9 +465,9 @@ pub fn typecheck_module ['m: Region](
         let wf = is_wellformed_decl (&ctx, &d);
         match wf {
           some wfs => {
-            let e = StringBuilder::mk mod_reg;
+            let e = StringBuilder.mk mod_reg;
             format (&e, "{d.pos}: {wfs}");
-            err <- Optional::some (e.freeze ());
+            err <- Optional.some (e.freeze ());
           },
           none _ => ()
         }
@@ -483,8 +483,8 @@ pub fn typecheck_module ['m: Region](
 
   // Step 3: Infer & verify bodies across the module.
   let out_decls = mod.decls;
-  let out_trait_impls = Vec::mk mod_reg;
-  let out_functions = Vec::mk mod_reg;
+  let out_trait_impls = Vec.mk mod_reg;
+  let out_functions = Vec.mk mod_reg;
 
   let fnn = mod.functions.size ();
   let fni = 0;
@@ -502,9 +502,9 @@ pub fn typecheck_module ['m: Region](
       none _ => false
     };
     if was_defined {
-      let e = StringBuilder::mk mod_reg;
+      let e = StringBuilder.mk mod_reg;
       format (&e, "{d.pos}: symbol \"{id}\" already defined");
-      err <- Optional::some (e.freeze ());
+      err <- Optional.some (e.freeze ());
     } else {
       let st = struct { sym_decl = d, declared = was_declared, defined = true };
       symbols.insert (id, st);
@@ -516,7 +516,7 @@ pub fn typecheck_module ['m: Region](
           ()
         },
         err msg => {
-          err <- Optional::some (String::from_view (mod_reg, msg));
+          err <- Optional.some (String.from_view (mod_reg, msg));
         }
       }
     }
@@ -538,7 +538,7 @@ pub fn typecheck_module ['m: Region](
           ()
         },
         err msg => {
-          err <- Optional::some (String::from_view (mod_reg, msg));
+          err <- Optional.some (String.from_view (mod_reg, msg));
         }
       }
     }
@@ -560,9 +560,9 @@ pub fn typecheck_module ['m: Region](
       match opt_st {
         some st => {
           if st.declared && !(st.defined) && !(st.sym_decl.is_extern) {
-            let e = StringBuilder::mk mod_reg;
+            let e = StringBuilder.mk mod_reg;
             format (&e, "{st.sym_decl.pos}: symbol \"{k}\" is declared but not defined");
-            err <- Optional::some (e.freeze ());
+            err <- Optional.some (e.freeze ());
           }
         },
         none _ => ()
@@ -593,7 +593,7 @@ pub fn typecheck_module ['m: Region](
     trait_impls = cleaned_impls,
     functions = out_functions
   };
-  (Optional::none (), typed)
+  (Optional.none (), typed)
   }
 }
 
@@ -606,10 +606,10 @@ fn comp_typecheck_module_from_file_in ['s: Region, 'm: Region, 'f: Region](
   let mod = (comp_normalize_module_in (mod_reg, q, base_filename))?;
   let res = typecheck_module (mod_reg, options, &mod);
   match res.0 {
-    some msg => { return Result::err msg; },
+    some msg => { return Result.err msg; },
     none _ => ()
   }
-  Result::ok res.1
+  Result.ok res.1
 }
 
 pub fn comp_typecheck_module_from_file ['s: Region, 'f: Region](

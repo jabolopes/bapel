@@ -54,16 +54,16 @@ impl ['m: Region] Pos 'm {
   }
 
   fn to_string ['r: Region](p: &Self, reg: RegionHandle 'r) -> String 'r {
-    let s = StringBuilder::mk reg;
+    let s = StringBuilder.mk reg;
     p.format (&s, "");
     s.freeze ()
   }
 
   fn to_error_string ['r: Region](p: &Self, reg: RegionHandle 'r) -> String 'r {
     if p.filename.empty () {
-      return String::from_view (reg, "");
+      return String.from_view (reg, "");
     }
-    let s = StringBuilder::mk reg;
+    let s = StringBuilder.mk reg;
     if p.begin_line == p.end_line {
       format (&s, "in \"{p.filename}\" in line {p.begin_line}");
     } else {
@@ -101,11 +101,11 @@ pub type ModuleID ['m: Region] = struct {
 
 impl ['m: Region] ModuleID 'm {
   fn mk(name: String 'm) -> ModuleID 'm {
-    struct { name = name, pos = Pos::empty () }
+    struct { name = name, pos = Pos.empty () }
   }
 
   fn to_filename ['r: Region](self: &Self, reg: RegionHandle 'r) -> String 'r {
-    let s = StringBuilder::mk reg;
+    let s = StringBuilder.mk reg;
     let n = self.name.size ();
     let i = 0;
     for i < n {
@@ -121,7 +121,7 @@ impl ['m: Region] ModuleID 'm {
   }
 
   fn to_string ['r: Region](self: &Self, reg: RegionHandle 'r, with_pos: bool) -> String 'r {
-    let s = StringBuilder::mk reg;
+    let s = StringBuilder.mk reg;
     if with_pos {
       self.format (&s, "pos");
     } else {
@@ -147,7 +147,7 @@ pub type Filename ['m: Region] = struct {
 
 impl ['m: Region] Filename 'm {
   fn to_string ['r: Region](self: &Self, reg: RegionHandle 'r, with_pos: bool) -> String 'r {
-    let s = StringBuilder::mk reg;
+    let s = StringBuilder.mk reg;
     if with_pos {
       self.format (&s, "pos");
     } else {

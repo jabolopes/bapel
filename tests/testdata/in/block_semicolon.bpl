@@ -20,7 +20,7 @@ pub fn let_only() -> () {
 //    while diverging statements (return, break, continue) still unify with any type.
 pub fn test_blocks(flag: bool) -> i64 {
   region r : Global {
-    let v = Vec::mk [r, i64] r;
+    let v = Vec.mk [r, i64] r;
 
     // if without else ending in ';'
     if flag {
@@ -28,7 +28,7 @@ pub fn test_blocks(flag: bool) -> i64 {
     }
 
     // match arm ending in ';' vs '()'
-    let opt = Optional::some 20;
+    let opt = Optional.some 20;
     match opt {
       some x => {
         v.push x;
@@ -37,7 +37,7 @@ pub fn test_blocks(flag: bool) -> i64 {
     }
 
     // for-in body ending in ';'
-    let copy = Vec::mk [r, i64] r;
+    let copy = Vec.mk [r, i64] r;
     for x in v {
       copy.push x;
     }

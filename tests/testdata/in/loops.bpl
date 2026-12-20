@@ -66,7 +66,7 @@ fn testInfiniteLoop(n: i64) -> i64 {
 }
 
 fn checkStep(i: i64) -> Result bool i64 {
-  if i < 5 { Result::ok true } else { Result::ok false }
+  if i < 5 { Result.ok true } else { Result.ok false }
 }
 
 fn testTryInForCondition() -> Result i64 i64 {
@@ -74,7 +74,7 @@ fn testTryInForCondition() -> Result i64 i64 {
   for checkStep i? {
     i <- i + 1;
   }
-  Result::ok i
+  Result.ok i
 }
 
 fn testBreakInMatch(opt: Optional i64) -> i64 {

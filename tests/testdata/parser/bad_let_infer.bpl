@@ -9,7 +9,7 @@ imports {
 
 in "tests/testdata/in/bad_let_infer.bpl" in lines 10-15 pub fn test_unconstrained() -> () {
   region r : Global {
-  let v = Vec::mk r
+  let v = Vec.mk r
   ()
 }
 }

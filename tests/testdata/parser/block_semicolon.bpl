@@ -19,14 +19,14 @@ in "tests/testdata/in/block_semicolon.bpl" in lines 15-17 pub fn let_only() -> (
 
 in "tests/testdata/in/block_semicolon.bpl" in lines 21-67 pub fn test_blocks(flag: bool) -> i64 {
   region r : Global {
-  let v = Vec::mk [r, i64] r
+  let v = Vec.mk [r, i64] r
   ifelse (flag, {
   v.push 10
   ()
 }, {
   ()
 })
-  let opt = Optional::some 20
+  let opt = Optional.some 20
   case opt {
     some x -> {
   v.push x
@@ -34,7 +34,7 @@ in "tests/testdata/in/block_semicolon.bpl" in lines 21-67 pub fn test_blocks(fla
 }
     none _ -> ()
 }
-  let copy = Vec::mk [r, i64] r
+  let copy = Vec.mk [r, i64] r
   for x in v {
   copy.push x
   ()

@@ -77,7 +77,7 @@ fn acceptStr ['r: Region](s: String 'r) -> i64 {
 
 fn testCovariantSliceAndString(cond: bool, gs: Slice Global i64, gstr: String Global) -> i64 {
   region rpc : Global {
-    let v: Vec rpc i64 = Vec::mk [rpc, i64] rpc;
+    let v: Vec rpc i64 = Vec.mk [rpc, i64] rpc;
     v.push 42;
     let ms: MutSlice rpc i64 = v.as_mut_slice ();
     // MutSlice rpc <: Slice rpc (downgrade)

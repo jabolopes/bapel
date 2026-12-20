@@ -27,5 +27,5 @@ impl ['a] Indexable 'a for (Vector 'a) {
 }
 
 fn run(v: &Vector i8) -> i8 {
-  Indexable::get (v, 0)
+  Indexable.get (v, 0)
 }

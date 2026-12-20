@@ -14,8 +14,8 @@ type RenameContext ['m: Region, 'r: Region] = struct {
 impl ['m: Region, 'r: Region] RenameContext 'm 'r {
   fn mk(reg: RegionHandle 'r) -> RenameContext 'm 'r {
     struct {
-      left = Vec::mk reg,
-      right = Vec::mk reg
+      left = Vec.mk reg,
+      right = Vec.mk reg
     }
   }
 
@@ -24,7 +24,7 @@ impl ['m: Region, 'r: Region] RenameContext 'm 'r {
   }
 
   fn is_identity(self: &Self) -> bool {
-    for i in Range::mk (0, self.left.size ()) {
+    for i in Range.mk (0, self.left.size ()) {
       if self.left.get i != self.right.get i {
         return false;
       }

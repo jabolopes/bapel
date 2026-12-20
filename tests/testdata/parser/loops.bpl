@@ -98,9 +98,9 @@ in "tests/testdata/in/loops.bpl" in lines 59-66 fn testInfiniteLoop(n: i64) -> i
 
 in "tests/testdata/in/loops.bpl" in lines 68-70 fn checkStep(i: i64) -> Result bool i64 {
   ifelse (< (i, 5), {
-  Result::ok true
+  Result.ok true
 }, {
-  Result::ok false
+  Result.ok false
 })
 }
 
@@ -110,7 +110,7 @@ in "tests/testdata/in/loops.bpl" in lines 72-78 fn testTryInForCondition() -> Re
   i <- + (i, 1)
   ()
 }
-  Result::ok i
+  Result.ok i
 }
 
 in "tests/testdata/in/loops.bpl" in lines 80-92 fn testBreakInMatch(opt: Optional i64) -> i64 {

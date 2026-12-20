@@ -81,7 +81,7 @@ impl Size for IntList {
 }
 
 pub fn print_size['t: Size](x: &'t) -> i64 {
-  Size::size x
+  Size.size x
 }
 
 pub fn print_size_dot['t: Size](x: &'t) -> i64 {

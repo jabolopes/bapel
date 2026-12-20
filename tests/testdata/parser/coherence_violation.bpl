@@ -7,6 +7,6 @@ imports {
 
 in "tests/testdata/in/coherence_violation.bpl" in lines 8-12 impl ['r] Error for String 'r {
   in "tests/testdata/in/coherence_violation.bpl" in lines 9-11 fn error_code(self: Ptr Self) -> ErrorCode {
-  ErrorCode::ok ()
+  ErrorCode.ok ()
 }
 }

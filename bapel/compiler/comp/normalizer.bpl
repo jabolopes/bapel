@@ -31,21 +31,21 @@ fn resolve_module_import_rec ['s: Region, 'm: Region, 'r: Region](
 ) -> Result () (String 'm) {
   let norm = module_id.to_filename tmp;
   if visiting.contains (&norm) {
-    let sb = StringBuilder::mk mod_reg;
+    let sb = StringBuilder.mk mod_reg;
     format (&sb, "import cycle with module \"{module_id.name}\"");
-    return Result::err (sb.freeze ());
+    return Result.err (sb.freeze ());
   }
   if completed.contains (&norm) {
-    return Result::ok ();
+    return Result.ok ();
   }
 
   visiting.insert (norm, true);
   let mq = match q.query_module_exports module_id {
     ok v => v,
-    err e => { return Result::err (String::from_view (mod_reg, e)); }
+    err e => { return Result.err (String.from_view (mod_reg, e)); }
   };
   let imp_fn = q.finder.base_source_filename (mod_reg, module_id);
-  let deps = Vec::mk ['m, ModuleID 'm] mod_reg;
+  let deps = Vec.mk ['m, ModuleID 'm] mod_reg;
   for dep_s in mq.file_imports {
     deps.push (clone_module_id (&dep_s, mod_reg));
   }
@@ -60,7 +60,7 @@ fn resolve_module_import_rec ['s: Region, 'm: Region, 'r: Region](
     (resolve_module_import_rec ['s, 'm, 'r] (q, mod_reg, &dep, mod, visiting, completed, tmp))?;
   }
 
-  let imp_mod_name = String::from_view (mod_reg, module_id.name);
+  let imp_mod_name = String.from_view (mod_reg, module_id.name);
   for d_s in mq.decls {
     let d = clone_decl (&d_s, mod_reg);
     d.module_id <- imp_mod_name;
@@ -69,7 +69,7 @@ fn resolve_module_import_rec ['s: Region, 'm: Region, 'r: Region](
 
   visiting.remove (&norm);
   completed.insert (norm, true);
-  Result::ok ()
+  Result.ok ()
 }
 
 fn comp_assemble_ast_module ['s: Region, 'm: Region](
@@ -81,8 +81,8 @@ fn comp_assemble_ast_module ['s: Region, 'm: Region](
   let reg = mod_reg;
 
   region tmp : Global {
-    let visiting = Map::mk [tmp, String tmp, bool] tmp;
-    let completed = Map::mk [tmp, String tmp, bool] tmp;
+    let visiting = Map.mk [tmp, String tmp, bool] tmp;
+    let completed = Map.mk [tmp, String tmp, bool] tmp;
     if !(mod.module_id.name.empty ()) {
       let self_norm = mod.module_id.to_filename tmp;
       visiting.insert (self_norm, true);
@@ -91,23 +91,23 @@ fn comp_assemble_ast_module ['s: Region, 'm: Region](
 
     // 1. Resolve all impls declared in the base file.
     let old_impls = mod.mod_impls;
-    let new_impls = Vec::mk ['m, IrImpl 'm] reg;
+    let new_impls = Vec.mk ['m, IrImpl 'm] reg;
     let base_fn = if mod.files.size () == 0 {
-      let ef: Filename 'm = struct { value = "", pos = Pos::empty () };
+      let ef: Filename 'm = struct { value = "", pos = Pos.empty () };
       ef
     } else {
       let f0 = mod.files.get 0;
       f0.filename
     };
 
-    let seen_impls = Set::mk [tmp, String tmp] tmp;
+    let seen_impls = Set.mk [tmp, String tmp] tmp;
     for im in old_impls {
       let impl_fn = q.finder.impl_source_filename (reg, &base_fn, &(im.relative_filename));
-      let impl_key = String::from_view (tmp, impl_fn.value);
+      let impl_key = String.from_view (tmp, impl_fn.value);
       if seen_impls.contains (&impl_key) {
-        let sb = StringBuilder::mk reg;
+        let sb = StringBuilder.mk reg;
         format (&sb, "duplicate implementation file \"{impl_fn.value}\" in impls section");
-        return Result::err (sb.freeze ());
+        return Result.err (sb.freeze ());
       }
       seen_impls.insert impl_key;
       new_impls.push (struct { relative_filename = impl_fn });
@@ -116,19 +116,19 @@ fn comp_assemble_ast_module ['s: Region, 'm: Region](
       if path_v.ends_with ".bpl" {
         let impl_desugared = (comp_parse_ast_file (reg, path_v, false))?;
         if impl_desugared.module_id.name != mod.module_id.name {
-          let sb = StringBuilder::mk reg;
+          let sb = StringBuilder.mk reg;
           format (&sb, "implementation file \"{path_v}\" declares module \"{impl_desugared.module_id.name}\", expected \"{mod.module_id.name}\"");
-          return Result::err (sb.freeze ());
+          return Result.err (sb.freeze ());
         }
         if impl_desugared.mod_impls.size () > 0 {
-          let sb = StringBuilder::mk reg;
+          let sb = StringBuilder.mk reg;
           format (&sb, "implementation file \"{path_v}\" cannot declare an impls section (only the base file may)");
-          return Result::err (sb.freeze ());
+          return Result.err (sb.freeze ());
         }
         if impl_desugared.mod_flags.size () > 0 {
-          let sb = StringBuilder::mk reg;
+          let sb = StringBuilder.mk reg;
           format (&sb, "implementation file \"{path_v}\" cannot declare a flags section (only the base file may)");
-          return Result::err (sb.freeze ());
+          return Result.err (sb.freeze ());
         }
         let f = impl_desugared.file;
         f.filename <- impl_fn;
@@ -140,16 +140,16 @@ fn comp_assemble_ast_module ['s: Region, 'm: Region](
 
     // 2. Prepare per-file decls and resolve all imported modules.
     let fn_n = mod.files.size ();
-    for fi in Range::mk (0, fn_n) {
+    for fi in Range.mk (0, fn_n) {
       let f = mod.files.get fi;
       let prep = prepare_ast_file_decls (reg, &f);
       match prep.0 {
-        some err => { return Result::err err; },
+        some err => { return Result.err err; },
         none _ => ()
       }
       let prep_file = prep.1;
       let ldn = prep_file.decls.size ();
-      for ldi in Range::mk (0, ldn) {
+      for ldi in Range.mk (0, ldn) {
         let ld = prep_file.decls.get ldi;
         ld.module_id <- mod.module_id.name;
         prep_file.decls.set (ldi, ld);
@@ -164,11 +164,11 @@ fn comp_assemble_ast_module ['s: Region, 'm: Region](
     mod.mod_imports <- sort_resolved_imports (reg, &(mod.mod_imports));
     let fin = comp_finalize_decls (reg, &(mod.import_decls));
     match fin.0 {
-      some err => { return Result::err err; },
+      some err => { return Result.err err; },
       none _ => ()
     }
     mod.import_decls <- fin.1;
-    Result::ok mod
+    Result.ok mod
   }
 }
 
@@ -178,24 +178,24 @@ pub fn comp_normalize_module_in ['s: Region, 'm: Region, 'f: Region](
   base_filename: String 'f
 ) -> Result (IrModule 'm) (String 'm) {
   let base = (comp_parse_ast_file (mod_reg, base_filename, true))?;
-  let files = Vec::mk ['m, AstFile 'm] mod_reg;
+  let files = Vec.mk ['m, AstFile 'm] mod_reg;
   files.push base.file;
   let mod: AstModule 'm = struct {
     module_id = base.module_id,
-    mod_imports = Vec::mk ['m, IrResolvedImport 'm] mod_reg,
+    mod_imports = Vec.mk ['m, IrResolvedImport 'm] mod_reg,
     mod_impls = base.mod_impls,
     mod_flags = base.mod_flags,
-    import_decls = Vec::mk ['m, IrDecl 'm] mod_reg,
+    import_decls = Vec.mk ['m, IrDecl 'm] mod_reg,
     files = files
   };
   let assembled = (comp_assemble_ast_module (q, mod_reg, &mod))?;
   let named = comp_lower_and_resolve (mod_reg, &assembled);
   let rew = rewrite_self_recursive_module (mod_reg, &named);
   match rew.0 {
-    some err => { return Result::err err; },
+    some err => { return Result.err err; },
     none _ => ()
   }
-  Result::ok rew.1
+  Result.ok rew.1
 }
 
 pub fn comp_normalize_module ['s: Region, 'f: Region](

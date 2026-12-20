@@ -93,7 +93,7 @@ in "tests/testdata/in/region_lattice.bpl" in lines 74-76 fn acceptStr ['r](s: St
 
 in "tests/testdata/in/region_lattice.bpl" in lines 78-95 fn testCovariantSliceAndString(cond: bool, gs: Slice Global i64, gstr: String Global) -> i64 {
   region rpc : Global {
-  let v: Vec rpc i64 = Vec::mk [rpc, i64] rpc
+  let v: Vec rpc i64 = Vec.mk [rpc, i64] rpc
   v.push 42
   let ms: MutSlice rpc i64 = v.as_mut_slice ()
   let s1: Slice rpc i64 = ms

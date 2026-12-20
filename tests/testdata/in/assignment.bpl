@@ -64,17 +64,17 @@ fn assignTupleDestructure() -> i64 {
 }
 
 fn assignVariant() -> Result i64 i32 {
-  let r: Result i64 i32 = Result::err 1;
-  r <- Result::ok 90;
+  let r: Result i64 i32 = Result.err 1;
+  r <- Result.ok 90;
   r
 }
 
 fn getVal() -> Result i64 i32 {
-  Result::ok 100
+  Result.ok 100
 }
 
 fn assignHoistedRhs(p: &Point, cond: bool) -> Result () i32 {
   p.x <- getVal ()?;
   p.y <- if cond { 1 } else { 2 };
-  Result::ok ()
+  Result.ok ()
 }

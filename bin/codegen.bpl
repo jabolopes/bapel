@@ -12,9 +12,9 @@ imports {
 }
 
 fn mk_session_querier ['s: Region](reg: RegionHandle 's) -> CompQuerier 's {
-  let finder = CompModuleFinder::empty reg;
+  let finder = CompModuleFinder.empty reg;
   finder.add_prefix ("", ".");
-  CompQuerier::mk (reg, finder)
+  CompQuerier.mk (reg, finder)
 }
 
 fn print_module_to_file ['m: Region, 'p: Region](
@@ -43,13 +43,13 @@ fn compile_typed_module ['s: Region, 'p: Region](
     output_base
   };
 
-  let h_sb = StringBuilder::mk reg;
+  let h_sb = StringBuilder.mk reg;
   h_sb.append base;
   h_sb.append ".h";
   if !print_module_to_file (reg, &mod, variant { PrinterMode mode_public_header = () }, h_sb.freeze ()) {
     return 1;
   }
-  let cc_sb = StringBuilder::mk reg;
+  let cc_sb = StringBuilder.mk reg;
   cc_sb.append base;
   cc_sb.append ".cc";
   if !print_module_to_file (reg, &mod, variant { PrinterMode mode_source = () }, cc_sb.freeze ()) {
@@ -61,19 +61,19 @@ fn compile_typed_module ['s: Region, 'p: Region](
 fn print_query_result ['s: Region](q: &CompSourceFileQuery 's) -> () {
   region tmp : Global {
     for imp in q.file_imports {
-      let sb = StringBuilder::mk tmp;
+      let sb = StringBuilder.mk tmp;
       sb.append "import ";
       sb.append imp.name;
       print [String tmp] (sb.freeze ());
     }
     for im in q.file_impls {
-      let sb = StringBuilder::mk tmp;
+      let sb = StringBuilder.mk tmp;
       sb.append "impl ";
       sb.append im.value;
       print [String tmp] (sb.freeze ());
     }
     for fl in q.file_flags {
-      let sb = StringBuilder::mk tmp;
+      let sb = StringBuilder.mk tmp;
       sb.append "flag ";
       sb.append fl.value;
       print [String tmp] (sb.freeze ());
@@ -115,7 +115,7 @@ fn typechecker_run ['s: Region, 'a: Region](
   match comp_typecheck_module_from_file (q, opts, input_file) {
     ok mod => (0, mod.to_bpl_string (q.reg, true)),
     err e => {
-      let msg = StringBuilder::mk q.reg;
+      let msg = StringBuilder.mk q.reg;
       msg.append "Failed to typecheck \"";
       msg.append input_file;
       msg.append "\": ";

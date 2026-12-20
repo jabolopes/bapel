@@ -14,7 +14,7 @@ type ParamInfo ['m: Region] = struct {
 }
 
 fn non_regular_err ['m: Region](reg: RegionHandle 'm, pos: &Pos 'm, alias_id: &String 'm) -> String 'm {
-  let err = StringBuilder::mk reg;
+  let err = StringBuilder.mk reg;
   let fp = pos.to_error_string reg;
   format (&err, "{fp}: non-regular recursive type \"{*alias_id}\": recursive occurrences must match the declared type parameters");
   err.freeze ()
@@ -32,13 +32,13 @@ fn rewrite_type_self_rec(
     name_t n => {
       if n.name == *alias_id {
         if params.size () == 0 {
-          let v = IrType::new_var (*self_var);
+          let v = IrType.new_var (*self_var);
           v.pos <- typ.pos;
-          return Result::ok v;
+          return Result.ok v;
         }
-        return Result::err (non_regular_err (mod_reg, pos, alias_id));
+        return Result.err (non_regular_err (mod_reg, pos, alias_id));
       }
-      Result::ok (*typ)
+      Result.ok (*typ)
     },
     app_t a => {
       let head = typ.app_fun ();
@@ -63,33 +63,33 @@ fn rewrite_type_self_rec(
           i <- i + 1;
         }
         if matches {
-          let v = IrType::new_var (*self_var);
+          let v = IrType.new_var (*self_var);
           v.pos <- typ.pos;
-          return Result::ok v;
+          return Result.ok v;
         }
-        return Result::err (non_regular_err (mod_reg, pos, alias_id));
+        return Result.err (non_regular_err (mod_reg, pos, alias_id));
       }
       let r1 = rewrite_type_self_rec (mod_reg, a.fun.as_raw (), alias_id, params, self_var, pos)?;
       let r2 = rewrite_type_self_rec (mod_reg, a.arg.as_raw (), alias_id, params, self_var, pos)?;
-      let res = IrType::new_app (mod_reg, r1, r2);
+      let res = IrType.new_app (mod_reg, r1, r2);
       res.pos <- typ.pos;
-      Result::ok res
+      Result.ok res
     },
     array_t arr => {
       let r = rewrite_type_self_rec (mod_reg, arr.elem.as_raw (), alias_id, params, self_var, pos)?;
-      let res = IrType::new_array (mod_reg, r, arr.size);
+      let res = IrType.new_array (mod_reg, r, arr.size);
       res.pos <- typ.pos;
-      Result::ok res
+      Result.ok res
     },
     fun_t f => {
       let r1 = rewrite_type_self_rec (mod_reg, f.arg.as_raw (), alias_id, params, self_var, pos)?;
       let r2 = rewrite_type_self_rec (mod_reg, f.ret.as_raw (), alias_id, params, self_var, pos)?;
-      let res = IrType::new_fun (mod_reg, r1, r2);
+      let res = IrType.new_fun (mod_reg, r1, r2);
       res.pos <- typ.pos;
-      Result::ok res
+      Result.ok res
     },
     forall_t fa => {
-      let new_bounds = Vec::mk mod_reg;
+      let new_bounds = Vec.mk mod_reg;
       for b in fa.param.bounds {
         new_bounds.push (rewrite_type_self_rec (mod_reg, &b, alias_id, params, self_var, pos)?);
       }
@@ -99,59 +99,59 @@ fn rewrite_type_self_rec(
         kind = fa.param.kind,
         bounds = new_bounds
       };
-      let res = IrType::new_forall (mod_reg, np, rbody);
+      let res = IrType.new_forall (mod_reg, np, rbody);
       res.pos <- typ.pos;
-      Result::ok res
+      Result.ok res
     },
     lambda_t l => {
       let r = rewrite_type_self_rec (mod_reg, l.body.as_raw (), alias_id, params, self_var, pos)?;
-      let res = IrType::new_lambda (mod_reg, l.var, l.kind, r);
+      let res = IrType.new_lambda (mod_reg, l.var, l.kind, r);
       res.pos <- typ.pos;
-      Result::ok res
+      Result.ok res
     },
     mu_t m => {
       let r = rewrite_type_self_rec (mod_reg, m.body.as_raw (), alias_id, params, self_var, pos)?;
-      let res = IrType::new_mu (mod_reg, m.var, m.kind, r);
+      let res = IrType.new_mu (mod_reg, m.var, m.kind, r);
       res.pos <- typ.pos;
-      Result::ok res
+      Result.ok res
     },
     struct_t fields => {
-      let new_fields = Vec::mk mod_reg;
+      let new_fields = Vec.mk mod_reg;
       for f in fields {
         let rf = rewrite_type_self_rec (mod_reg, f.typ.as_raw (), alias_id, params, self_var, pos)?;
         new_fields.push (struct { id = f.id, typ = mod_reg.alloc rf });
       }
-      let res = IrType::new_struct new_fields;
+      let res = IrType.new_struct new_fields;
       res.pos <- typ.pos;
-      Result::ok res
+      Result.ok res
     },
     tuple_t elems => {
-      let new_elems = Vec::mk mod_reg;
+      let new_elems = Vec.mk mod_reg;
       for e in elems {
         new_elems.push (rewrite_type_self_rec (mod_reg, &e, alias_id, params, self_var, pos)?);
       }
-      let res = IrType::new_tuple new_elems;
+      let res = IrType.new_tuple new_elems;
       res.pos <- typ.pos;
-      Result::ok res
+      Result.ok res
     },
     variant_t tags => {
-      let new_tags = Vec::mk mod_reg;
+      let new_tags = Vec.mk mod_reg;
       for tag in tags {
         let rt = rewrite_type_self_rec (mod_reg, tag.typ.as_raw (), alias_id, params, self_var, pos)?;
         new_tags.push (struct { id = tag.id, typ = mod_reg.alloc rt });
       }
-      let res = IrType::new_variant new_tags;
+      let res = IrType.new_variant new_tags;
       res.pos <- typ.pos;
-      Result::ok res
+      Result.ok res
     },
-    _ => Result::ok (*typ)
+    _ => Result.ok (*typ)
   }
 }
 
 fn rewrite_single_decl(d: &IrDecl 'm) -> Result (IrDecl 'm) (String 'm) {
   match d.data {
     alias_decl ad => {
-      let params = Vec::mk mod_reg;
+      let params = Vec.mk mod_reg;
       let cur = ad.typ;
       let peeling = true;
       for peeling {
@@ -166,14 +166,14 @@ fn rewrite_single_decl(d: &IrDecl 'm) -> Result (IrDecl 'm) (String 'm) {
         }
       }
 
-      let names = Set::mk mod_reg;
+      let names = Set.mk mod_reg;
       cur.get_free_names (&names);
       if !(names.contains (&(ad.id))) {
-        return Result::ok (*d);
+        return Result.ok (*d);
       }
 
-      let bound = Vec::mk mod_reg;
-      let used = Set::mk mod_reg;
+      let bound = Vec.mk mod_reg;
+      let used = Set.mk mod_reg;
       cur.collect_free_vars (&bound, &used);
       let pn = params.size ();
       for p in params {
@@ -183,7 +183,7 @@ fn rewrite_single_decl(d: &IrDecl 'm) -> Result (IrDecl 'm) (String 'm) {
       let self_var: String 'm = "self";
       let idx: i64 = 0;
       for used.contains (&self_var) {
-        let sb = StringBuilder::mk mod_reg;
+        let sb = StringBuilder.mk mod_reg;
         format (&sb, "self{idx}");
         self_var <- sb.freeze ();
         idx <- idx + 1;
@@ -191,28 +191,28 @@ fn rewrite_single_decl(d: &IrDecl 'm) -> Result (IrDecl 'm) (String 'm) {
 
       let r = rewrite_type_self_rec (mod_reg, &cur, &(ad.id), &params, &self_var, &(d.pos))?;
 
-      let result = IrType::new_mu (mod_reg, self_var, IrKind::new_type (), r);
+      let result = IrType.new_mu (mod_reg, self_var, IrKind.new_type (), r);
       let ri = pn - 1;
       for ri >= 0 {
         let p = params.get ri;
-        result <- IrType::new_lambda (mod_reg, p.name, p.kind, result);
+        result <- IrType.new_lambda (mod_reg, p.name, p.kind, result);
         ri <- ri - 1;
       }
-      let new_d = IrDecl::new_alias (ad.id, ad.kind, result, d.export_flag);
+      let new_d = IrDecl.new_alias (ad.id, ad.kind, result, d.export_flag);
       new_d.module_id <- d.module_id;
       new_d.pos <- d.pos;
-      Result::ok new_d
+      Result.ok new_d
     },
-    _ => Result::ok (*d)
+    _ => Result.ok (*d)
   }
 }
 
 fn rewrite_self_recursive_decls_res(decls: &Vec 'm (IrDecl 'm)) -> Result (Vec 'm (IrDecl 'm)) (String 'm) {
-  let out = Vec::mk mod_reg;
+  let out = Vec.mk mod_reg;
   for d in decls {
     out.push (rewrite_single_decl (mod_reg, &d)?);
   }
-  Result::ok out
+  Result.ok out
 }
 
 fn rewrite_self_recursive_module_res(mod_in: &IrModule 'm) -> Result (IrModule 'm) (String 'm) {
@@ -222,13 +222,13 @@ fn rewrite_self_recursive_module_res(mod_in: &IrModule 'm) -> Result (IrModule '
   let out_mod = *mod_in;
   out_mod.import_decls <- new_imp;
   out_mod.decls <- new_decls;
-  Result::ok out_mod
+  Result.ok out_mod
 }
 
 fn rewrite_self_recursive_module(mod_in: &IrModule 'm) -> (Optional (String 'm), IrModule 'm) {
   match rewrite_self_recursive_module_res (mod_reg, mod_in) {
-    ok m => (Optional::none (), m),
-    err msg => (Optional::some msg, *mod_in)
+    ok m => (Optional.none (), m),
+    err msg => (Optional.some msg, *mod_in)
   }
 }
 }

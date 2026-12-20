@@ -12,9 +12,9 @@ in "tests/testdata/in/bad_for_in_ptr_only.bpl" in lines 13-23 impl Iterator i64 
   ifelse (< (self.cur, self.end), {
   let v = self.cur
   self.cur <- + (v, 1)
-  Optional::some v
+  Optional.some v
 }, {
-  Optional::none ()
+  Optional.none ()
 })
 }
 }

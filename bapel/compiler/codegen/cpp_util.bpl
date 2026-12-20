@@ -19,7 +19,7 @@ fn rfind_colon_colon ['r: Region](s: String 'r) -> i64 {
 }
 
 fn replace_dots ['m: Region, 'r: Region](reg: RegionHandle 'm, s: String 'm, repl: String 'r) -> String 'm {
-  let sb = StringBuilder::mk reg;
+  let sb = StringBuilder.mk reg;
   let n = s.size ();
   let i = 0;
   for i < n {
@@ -36,7 +36,7 @@ fn replace_dots ['m: Region, 'r: Region](reg: RegionHandle 'm, s: String 'm, rep
 }
 
 fn to_header_path ['m: Region](reg: RegionHandle 'm, module_id: &ModuleID 'm) -> String 'm {
-  let sb = StringBuilder::mk reg;
+  let sb = StringBuilder.mk reg;
   sb.append (replace_dots (reg, module_id.name, "/"));
   sb.append ".h";
   sb.freeze ()
@@ -44,7 +44,7 @@ fn to_header_path ['m: Region](reg: RegionHandle 'm, module_id: &ModuleID 'm) ->
 
 fn subns_cpp_name ['m: Region, 's: Region, 'k: Region](reg: RegionHandle 'm, mod_id: String 'm, subns: String 'k, bapel_name: String 's) -> String 'm {
   let pos = rfind_colon_colon bapel_name;
-  let res = StringBuilder::mk reg;
+  let res = StringBuilder.mk reg;
   if !(mod_id.empty ()) {
     res.append "modules::";
     res.append (mod_cpp_ns (reg, mod_id));

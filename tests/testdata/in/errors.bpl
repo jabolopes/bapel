@@ -24,16 +24,16 @@ pub type Pair = struct {
 }
 
 pub fn make_ok(x: i64) -> Result i64 MyError {
-  Result::ok [i64, MyError] x
+  Result.ok [i64, MyError] x
 }
 
 pub fn make_err() -> Result i64 MyError {
-  Result::err [i64, MyError] (variant { MyError bad_input = () })
+  Result.err [i64, MyError] (variant { MyError bad_input = () })
 }
 
 pub fn propagate_basic(x: i64) -> Result i64 MyError {
   let v: i64 = make_ok x?;
-  Result::ok [i64, MyError] (v + 1)
+  Result.ok [i64, MyError] (v + 1)
 }
 
 pub fn propagate_nested(x: i64) -> Result Pair MyError {
@@ -41,7 +41,7 @@ pub fn propagate_nested(x: i64) -> Result Pair MyError {
     a = make_ok x?,
     b = make_ok (x + 1)?
   };
-  Result::ok [Pair, MyError] p
+  Result.ok [Pair, MyError] p
 }
 
 pub fn propagate_in_loop(n: i64) -> Result i64 MyError {
@@ -52,13 +52,13 @@ pub fn propagate_in_loop(n: i64) -> Result i64 MyError {
     sum <- sum + v;
     i <- i + 1;
   }
-  Result::ok [i64, MyError] sum
+  Result.ok [i64, MyError] sum
 }
 
 pub fn propagate_assign(x: i64) -> Result i64 MyError {
   let acc: i64 = 0;
   acc <- make_ok x?;
-  Result::ok [i64, MyError] acc
+  Result.ok [i64, MyError] acc
 }
 
 pub fn check_helpers(x: i64) -> i32 {

@@ -65,13 +65,13 @@ in "tests/testdata/in/assignment.bpl" in lines 59-64 fn assignTupleDestructure()
 }
 
 in "tests/testdata/in/assignment.bpl" in lines 66-70 fn assignVariant() -> Result i64 i32 {
-  let r: Result i64 i32 = Result::err 1
-  r <- Result::ok 90
+  let r: Result i64 i32 = Result.err 1
+  r <- Result.ok 90
   r
 }
 
 in "tests/testdata/in/assignment.bpl" in lines 72-74 fn getVal() -> Result i64 i32 {
-  Result::ok 100
+  Result.ok 100
 }
 
 in "tests/testdata/in/assignment.bpl" in lines 76-80 fn assignHoistedRhs(p: Ptr Point, cond: bool) -> Result () i32 {
@@ -81,5 +81,5 @@ in "tests/testdata/in/assignment.bpl" in lines 76-80 fn assignHoistedRhs(p: Ptr 
 }, {
   2
 })
-  Result::ok ()
+  Result.ok ()
 }

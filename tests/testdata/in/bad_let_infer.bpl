@@ -9,7 +9,7 @@ imports {
 
 pub fn test_unconstrained() -> () {
   region r : Global {
-    let v = Vec::mk r;
+    let v = Vec.mk r;
     ()
   }
 }

@@ -22,6 +22,6 @@ impl Counter {
 }
 
 pub fn test_counter() -> i64 {
-  let c = Counter::mk 10;
+  let c = Counter.mk 10;
   c.add 5
 }

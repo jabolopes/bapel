@@ -27,6 +27,6 @@ in "tests/testdata/in/region_global.bpl" in lines 12-24 fn testGlobalAlloc() -> 
 }
 
 in "tests/testdata/in/region_global.bpl" in lines 26-29 fn testUnsetAndOom() -> bool {
-  let u: GlobalPtr i64 = GlobalPtr::unset ()
+  let u: GlobalPtr i64 = GlobalPtr.unset ()
   && (! (u.is_set ()), ! (global_is_oom ()))
 }

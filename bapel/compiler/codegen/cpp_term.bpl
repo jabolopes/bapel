@@ -34,7 +34,7 @@ fn print_types_bind ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, types: &Vec '
   let old_pos = p.position;
   p.position <- variant { Position bind_position = () };
   let n = types.size ();
-  for i in Range::mk (0, n) {
+  for i in Range.mk (0, n) {
     if i > 0 { p.write ", "; }
     let t = types.get i;
     p.print_type &t;
@@ -72,7 +72,7 @@ fn print_arg_terms_for_callee ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, id:
         return ();
       }
       let n = elems.size ();
-      for i in Range::mk (0, n) {
+      for i in Range.mk (0, n) {
         if i > 0 { p.write ", "; }
         let e = elems.get i;
         p.print_term &e;
@@ -99,7 +99,7 @@ fn is_type_abs_term ['m: Region](t: &IrTerm 'm) -> bool {
 }
 
 fn filter_non_region_type_args ['m: Region](mod_reg: RegionHandle 'm, fun_term: &IrTerm 'm, types: &Vec 'm (IrType 'm)) -> Vec 'm (IrType 'm) {
-  let out = Vec::mk mod_reg;
+  let out = Vec.mk mod_reg;
   let cur = match fun_term.typ {
     some ty => ty,
     none _ => return *types
@@ -213,11 +213,11 @@ fn print_app_term_term ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, term: &IrT
                 let e1 = elems.get 1;
                 p.print_term &e1;
               } else {
-                let rest = Vec::mk p.mod_reg;
-                for i in Range::mk (1, en) {
+                let rest = Vec.mk p.mod_reg;
+                for i in Range.mk (1, en) {
                   rest.push (elems.get i);
                 }
-                let rest_tuple = IrTerm::new_tuple rest;
+                let rest_tuple = IrTerm.new_tuple rest;
                 p.print_term &rest_tuple;
               }
               p.write ")";
@@ -252,9 +252,9 @@ fn print_app_term_term ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, term: &IrT
               _ => ()
             }
             let tn = types.size ();
-            let trait_args = Vec::mk p.mod_reg;
-            let method_args = Vec::mk p.mod_reg;
-            for ti in Range::mk (0, tn) {
+            let trait_args = Vec.mk p.mod_reg;
+            let method_args = Vec.mk p.mod_reg;
+            for ti in Range.mk (0, tn) {
               if ti < trait_arity {
                 trait_args.push (types.get ti);
               } else {
@@ -286,12 +286,12 @@ fn print_app_term_term ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, term: &IrT
               let arity = decl_arity (&d);
               let tn = types.size ();
               if tn >= arity {
-                let type_args = Vec::mk p.mod_reg;
-                let method_args = Vec::mk p.mod_reg;
-                for ti in Range::mk (0, arity) {
+                let type_args = Vec.mk p.mod_reg;
+                let method_args = Vec.mk p.mod_reg;
+                for ti in Range.mk (0, arity) {
                   type_args.push (types.get ti);
                 }
-                for ti in Range::mk (arity, tn) {
+                for ti in Range.mk (arity, tn) {
                   method_args.push (types.get ti);
                 }
                 let mapped_type = inherent_cpp_name (p.mod_reg, d.module_id, trait_name);
@@ -443,7 +443,7 @@ fn print_match_term ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, term: &IrTerm
       let arms = c.arms;
       let n = arms.size ();
       let has_default = false;
-      for i in Range::mk (0, n) {
+      for i in Range.mk (0, n) {
         let arm = arms.get i;
         let arm_body: &IrTerm 'm = arm.body.as_raw ();
         if arm.tag == "_" {
@@ -541,7 +541,7 @@ fn print_projection_term(p: &Self, term: &IrTerm 'm) -> () {
         some rt => rt,
         none _ => match term.typ {
           some tt => tt,
-          none _ => IrType::new_name ""
+          none _ => IrType.new_name ""
         }
       };
       match obj_type.data {
@@ -604,7 +604,7 @@ fn print_lambda_term(p: &Self, term: &IrTerm 'm) -> () {
   let tn = tvars.size ();
   if tn > 0 {
     p.write "<";
-    for ti in Range::mk (0, tn) {
+    for ti in Range.mk (0, tn) {
       if ti > 0 { p.write ", "; }
       let tp = tvars.get ti;
       p.write "typename ";
@@ -630,7 +630,7 @@ fn print_lambda_term(p: &Self, term: &IrTerm 'm) -> () {
 
   p.write "(";
   if !argless {
-    for ai in Range::mk (0, an) {
+    for ai in Range.mk (0, an) {
       if ai > 0 { p.write ", "; }
       let a = args.get ai;
       p.print_type (&(a.typ));
@@ -654,15 +654,15 @@ fn resolve_injection_tag_type(
 ) -> Optional (IrType 'm) {
   let idx = match tag_index {
     some i => i,
-    none _ => return Optional::none ()
+    none _ => return Optional.none ()
   };
   let vname = variant_type.base_name ();
   if vname == "" {
-    return Optional::none ();
+    return Optional.none ();
   }
   let vd = match p.find_decl vname {
     some d => d,
-    none _ => return Optional::none ()
+    none _ => return Optional.none ()
   };
   match vd.data {
     alias_decl ad => {
@@ -689,7 +689,7 @@ fn resolve_injection_tag_type(
               tag_type <- tag_type.substitute_var (p.mod_reg, vp, &va);
               pi <- pi + 1;
             }
-            return Optional::some tag_type;
+            return Optional.some tag_type;
           }
           ()
         },
@@ -698,7 +698,7 @@ fn resolve_injection_tag_type(
     },
     _ => ()
   }
-  Optional::none ()
+  Optional.none ()
 }
 
 fn print_term(p: &Self, term: &IrTerm 'm) -> () {
@@ -741,7 +741,7 @@ fn print_term(p: &Self, term: &IrTerm 'm) -> () {
     block terms => {
       p.write "{\n";
       let n = terms.size ();
-      for i in Range::mk (0, n) {
+      for i in Range.mk (0, n) {
         let t = terms.get i;
         if i + 1 == n {
           p.print_term &t;
@@ -874,7 +874,7 @@ fn print_term(p: &Self, term: &IrTerm 'm) -> () {
           }
         }
       }
-      for i in Range::mk (0, n) {
+      for i in Range.mk (0, n) {
         if i > 0 { p.write ", "; }
         let e = elems.get i;
         p.print_term &e;
@@ -886,7 +886,7 @@ fn print_term(p: &Self, term: &IrTerm 'm) -> () {
       let was_last = emit_last_term_prefix p;
       p.write "{";
       let n = values.size ();
-      for i in Range::mk (0, n) {
+      for i in Range.mk (0, n) {
         if i > 0 { p.write ", "; }
         let lv = values.get i;
         format (p, ".{lv.label} = ");

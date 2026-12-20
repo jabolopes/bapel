@@ -97,20 +97,20 @@ impl IntList {
 
 pub fn test_vector(v: &Vector i64) -> i64 {
   let a: i64 = v.get 0;
-  let b: i64 = Vector::get [i64] (v, 1);
+  let b: i64 = Vector.get [i64] (v, 1);
   a + b
 }
 
 pub fn test_point() -> i64 {
-  let a: i64 = (Point::mk (1, 2)).sum ();
-  let p1: Point = Point::mk (3, 4);
+  let a: i64 = (Point.mk (1, 2)).sum ();
+  let p1: Point = Point.mk (3, 4);
   let b: i64 = p1.sum;
   let ref_p1: &Point = &p1;
   let c: i64 = ref_p1.sum ();
   let d: i64 = ref_p1.sum;
-  let p2: Point = Point::mk (5, 6);
+  let p2: Point = Point.mk (5, 6);
   let p3: Point = p1.add (&p2);
-  let e: i64 = Point::sum (&p3);
+  let e: i64 = Point.sum (&p3);
   a + b + c + d + e
 }
 
@@ -119,7 +119,7 @@ pub fn test_node(n: &Node) -> i64 {
   let b: i64 = n.get_val;
   let c: i64 = n.next_val ();
   let d: i64 = n.next_val;
-  let e: i64 = Node::get_val n;
+  let e: i64 = Node.get_val n;
   a + b + c + d + e
 }
 
@@ -130,7 +130,7 @@ pub fn test_color() -> bool {
   let ref_c1: &Color = &c1;
   let c: bool = ref_c1.is_red ();
   let d: bool = ref_c1.is_red;
-  let e: bool = Color::is_red (&c1);
+  let e: bool = Color.is_red (&c1);
   a && b && c && d && e
 }
 
@@ -144,7 +144,7 @@ pub fn test_int_list(l: &IntList) -> i64 {
   let s2: i64 = empty.sum;
   let s3: i64 = l.sum ();
   let s4: i64 = l.sum;
-  let s5: i64 = IntList::sum l;
+  let s5: i64 = IntList.sum l;
   if a && b && c && d {
     s1 + s2
   } else {

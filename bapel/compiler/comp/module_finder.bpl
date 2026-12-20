@@ -29,29 +29,29 @@ impl ['s: Region] CompModuleFinder 's {
   fn empty(reg: RegionHandle 's) -> CompModuleFinder 's {
     struct {
       reg = reg,
-      modules_by_name = Map::mk ['s, String 's, String 's] reg,
-      modules_by_prefix = Map::mk ['s, String 's, String 's] reg
+      modules_by_name = Map.mk ['s, String 's, String 's] reg,
+      modules_by_prefix = Map.mk ['s, String 's, String 's] reg
     }
   }
 
   fn add_module ['a: Region, 'b: Region](self: &Self, name: String 'a, pkg: String 'b) -> () {
-    self.modules_by_name.insert (String::from_view (self.reg, name), String::from_view (self.reg, pkg));
+    self.modules_by_name.insert (String.from_view (self.reg, name), String.from_view (self.reg, pkg));
     ()
   }
 
   fn add_prefix ['a: Region, 'b: Region](self: &Self, pref: String 'a, pkg: String 'b) -> () {
-    self.modules_by_prefix.insert (String::from_view (self.reg, pref), String::from_view (self.reg, pkg));
+    self.modules_by_prefix.insert (String.from_view (self.reg, pref), String.from_view (self.reg, pkg));
     ()
   }
 
   fn lookup_module_by_name ['m: Region](self: &Self, module_id: &ModuleID 'm) -> Optional (String 's) {
-    let key = String::from_view (self.reg, module_id.name);
+    let key = String.from_view (self.reg, module_id.name);
     self.modules_by_name.get (&key)
   }
 
   fn lookup_module_by_prefix ['m: Region](self: &Self, module_id: &ModuleID 'm) -> Optional (String 's) {
-    let name = String::from_view (self.reg, module_id.name);
-    let res = Optional::none ();
+    let name = String.from_view (self.reg, module_id.name);
+    let res = Optional.none ();
     let done = false;
     for !done {
       let idx = rfind_char (name, '.');
@@ -63,7 +63,7 @@ impl ['s: Region] CompModuleFinder 's {
       }
       match self.modules_by_prefix.get (&name) {
         some v => {
-          res <- Optional::some v;
+          res <- Optional.some v;
           done <- true;
         },
         none _ => {
@@ -86,7 +86,7 @@ impl ['s: Region] CompModuleFinder 's {
     };
     let norm = region tmp : Global {
       let to_file = module_id.to_filename tmp;
-      let sb = StringBuilder::mk tmp;
+      let sb = StringBuilder.mk tmp;
       if !(pkg.empty ()) && pkg != "." {
         sb.append pkg;
         sb.append "/";
@@ -96,7 +96,7 @@ impl ['s: Region] CompModuleFinder 's {
       sb.append ".bpl";
       lexically_normal (reg, sb.freeze ())
     };
-    struct { value = norm, pos = Pos::empty () }
+    struct { value = norm, pos = Pos.empty () }
   }
 
   fn impl_source_filename ['r: Region, 'a: Region, 'b: Region](
@@ -107,7 +107,7 @@ impl ['s: Region] CompModuleFinder 's {
   ) -> Filename 'r {
     let idx = rfind_char (base_filename.value, '/');
     let norm = region tmp : Global {
-      let sb = StringBuilder::mk tmp;
+      let sb = StringBuilder.mk tmp;
       if idx >= 0 {
         sb.append (base_filename.value.substr (0, idx));
         sb.append "/";
@@ -116,6 +116,6 @@ impl ['s: Region] CompModuleFinder 's {
       sb.append relative_impl_filename.value;
       lexically_normal (reg, sb.freeze ())
     };
-    struct { value = norm, pos = Pos::empty () }
+    struct { value = norm, pos = Pos.empty () }
   }
 }

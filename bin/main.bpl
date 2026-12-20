@@ -28,7 +28,7 @@ type BazelTarget ['r: Region] = struct {
 }
 
 fn concat2 ['r: Region, 'a: Region, 'b: Region](reg: RegionHandle 'r, a: String 'a, b: String 'b) -> String 'r {
-  let sb = StringBuilder::mk reg;
+  let sb = StringBuilder.mk reg;
   sb.append a;
   sb.append b;
   sb.freeze ()
@@ -66,7 +66,7 @@ fn execInDir ['r: Region, 'c: Region, 'a: Region, 'd: Region](
 }
 
 fn replaceChar ['r: Region, 's: Region](reg: RegionHandle 'r, s: String 's, from: i8, to: i8) -> String 'r {
-  let sb = StringBuilder::mk reg;
+  let sb = StringBuilder.mk reg;
   let n = s.size ();
   let i = 0;
   for i < n {
@@ -82,7 +82,7 @@ fn replaceChar ['r: Region, 's: Region](reg: RegionHandle 'r, s: String 's, from
 }
 
 fn sanitizeTargetName ['r: Region, 's: Region](reg: RegionHandle 'r, s: String 's) -> String 'r {
-  let sb = StringBuilder::mk reg;
+  let sb = StringBuilder.mk reg;
   let n = s.size ();
   let i = 0;
   for i < n {
@@ -99,7 +99,7 @@ fn sanitizeTargetName ['r: Region, 's: Region](reg: RegionHandle 'r, s: String '
 
 fn vecContains ['r: Region, 's: Region](v: &Vec 'r (String 'r), s: String 's) -> bool {
   for item in v {
-    if String::eq (item, s) {
+    if String.eq (item, s) {
       return true;
     }
   }
@@ -122,9 +122,9 @@ fn buildImpls ['r: Region, 'a: Region](
 ) -> i64 {
   for implFile in implFiles {
     let fullImplPath: String 'r = if implFile.starts_with "../" {
-      String::from_view (reg, implFile.substr (3, implFile.size () - 3))
+      String.from_view (reg, implFile.substr (3, implFile.size () - 3))
     } else if exists implFile {
-      String::from_view (reg, implFile)
+      String.from_view (reg, implFile)
     } else {
       join (reg, baseFileDir, implFile)
     };
@@ -186,9 +186,9 @@ fn buildModule ['r: Region, 's: Region](
     return 0;
   }
 
-  let mid: ModuleID 's = struct { name = String::from_view (session.reg, moduleID), pos = Pos::empty () };
+  let mid: ModuleID 's = struct { name = String.from_view (session.reg, moduleID), pos = Pos.empty () };
   let baseFn = session.finder.base_source_filename (session.reg, &mid);
-  let baseFile = String::from_view (reg, baseFn.value);
+  let baseFile = String.from_view (reg, baseFn.value);
   if !exists baseFile {
     print [String 'r] (concat2 (reg, "File not found: ", baseFile));
     return 1;
@@ -204,8 +204,8 @@ fn buildModule ['r: Region, 's: Region](
     return 1;
   }
 
-  let importsList = Vec::mk ['r, String 'r] reg;
-  let implsList = Vec::mk ['r, String 'r] reg;
+  let importsList = Vec.mk ['r, String 'r] reg;
+  let implsList = Vec.mk ['r, String 'r] reg;
   let opts: TypecheckOptions = struct {
     skip_default_context = false,
     skip_term_typechecker = false,
@@ -222,17 +222,17 @@ fn buildModule ['r: Region, 's: Region](
         timers.typecheck_ns <- timers.typecheck_ns + (tn2 - tn1);
         match tc_res.0 {
           some e => {
-            let out = Stderr::mk ();
+            let out = Stderr.mk ();
             format (&out, "Typecheck error in {baseFile}:\n{e}\n");
             1
           },
           none _ => {
             let typed = tc_res.1;
             for imp in typed.mod_imports {
-              importsList.push (String::from_view (reg, imp.module_id.name));
+              importsList.push (String.from_view (reg, imp.module_id.name));
             }
             for im in typed.mod_impls {
-              implsList.push (String::from_view (reg, im.relative_filename.value));
+              implsList.push (String.from_view (reg, im.relative_filename.value));
             }
             let tc0 = monotonic_now_ns ();
             let res = compile_typed_module (mod_reg, &typed, outPath);
@@ -246,7 +246,7 @@ fn buildModule ['r: Region, 's: Region](
         }
       },
       err e => {
-        let out = Stderr::mk ();
+        let out = Stderr.mk ();
         format (&out, "Typecheck error in {baseFile}:\n{e}\n");
         1
       }
@@ -256,14 +256,14 @@ fn buildModule ['r: Region, 's: Region](
     return ccRes;
   }
 
-  let deps = Vec::mk ['r, String 'r] reg;
+  let deps = Vec.mk ['r, String 'r] reg;
   let err = buildImports (reg, session, &importsList, builtModules, &deps, targets, timers);
   if err != 0 {
     return err;
   }
 
-  let srcs = Vec::mk ['r, String 'r] reg;
-  let hdrs = Vec::mk ['r, String 'r] reg;
+  let srcs = Vec.mk ['r, String 'r] reg;
+  let hdrs = Vec.mk ['r, String 'r] reg;
   srcs.push (concat2 (reg, baseOutputBasename, ".cc"));
   hdrs.push (concat2 (reg, baseOutputBasename, ".h"));
 
@@ -275,7 +275,7 @@ fn buildModule ['r: Region, 's: Region](
   let targetName = sanitizeTargetName (reg, moduleID);
   if isRoot {
     appendVectors (&srcs, &hdrs);
-    let emptyHdrs = Vec::mk ['r, String 'r] reg;
+    let emptyHdrs = Vec.mk ['r, String 'r] reg;
     let target: BazelTarget 'r = struct {
       kind = "cc_binary",
       name = targetName,
@@ -315,7 +315,7 @@ fn writeVector ['r: Region, 'l: Region](sb: &StringBuilder 'r, label: String 'l,
 }
 
 fn writeBuildFile ['r: Region](reg: RegionHandle 'r, targets: &Vec 'r (BazelTarget 'r)) -> bool {
-  let sb = StringBuilder::mk reg;
+  let sb = StringBuilder.mk reg;
   sb.append "load(\"@rules_cc//cc:defs.bzl\", \"cc_binary\", \"cc_library\")\n\n";
   for target in targets {
     format (&sb, "{target.kind}(\n    name = \"{target.name}\",\n");
@@ -361,8 +361,8 @@ fn build ['r: Region](reg: RegionHandle 'r, moduleID: String 'r, codegenOnly: bo
   let p0 = parser_ffi::parse_total_ns ();
   let i0 = infer_total_ns ();
   let c0 = typecheck_total_ns ();
-  let builtModules = Vec::mk ['r, String 'r] reg;
-  let targets = Vec::mk ['r, BazelTarget 'r] reg;
+  let builtModules = Vec.mk ['r, String 'r] reg;
+  let targets = Vec.mk ['r, BazelTarget 'r] reg;
   let timers: PhaseTimers = struct { normalize_ns = 0, typecheck_ns = 0, codegen_ns = 0 };
   let err: i64 = region session_reg : Global {
     let session = mk_session_querier session_reg;
@@ -373,7 +373,7 @@ fn build ['r: Region](reg: RegionHandle 'r, moduleID: String 'r, codegenOnly: bo
   let i1 = infer_total_ns ();
   let c1 = typecheck_total_ns ();
   if showStats {
-    let out = Stderr::mk ();
+    let out = Stderr.mk ();
     let parse_ns = p1 - p0;
     let norm_only_ns = if timers.normalize_ns > parse_ns { timers.normalize_ns - parse_ns } else { 0 };
     let parse_ms = parse_ns / 1000000;
@@ -403,13 +403,13 @@ fn build ['r: Region](reg: RegionHandle 'r, moduleID: String 'r, codegenOnly: bo
   }
 
   let targetName = sanitizeTargetName (reg, moduleID);
-  let sb = StringBuilder::mk reg;
+  let sb = StringBuilder.mk reg;
   sb.append "/";
   sb.append "/:";
   sb.append targetName;
   let bazelTarget = sb.freeze ();
 
-  let bazelArgs = Vec::mk ['r, String 'r] reg;
+  let bazelArgs = Vec.mk ['r, String 'r] reg;
   bazelArgs.push "build";
   bazelArgs.push bazelTarget;
 
@@ -418,7 +418,7 @@ fn build ['r: Region](reg: RegionHandle 'r, moduleID: String 'r, codegenOnly: bo
   let t3 = monotonic_now_ns ();
   if showStats {
     let ms = (t3 - t2) / 1000000;
-    let sb2 = StringBuilder::mk reg;
+    let sb2 = StringBuilder.mk reg;
     format (&sb2, "PHASE bazel ms={ms}");
     eprint [String 'r] (sb2.freeze ());
   }
@@ -440,9 +440,9 @@ fn build ['r: Region](reg: RegionHandle 'r, moduleID: String 'r, codegenOnly: bo
 }
 
 fn getSubArgs ['r: Region](reg: RegionHandle 'r, args: &Vec 'r (String 'r), start: i64) -> Vec 'r (String 'r) {
-  let sub = Vec::mk ['r, String 'r] reg;
+  let sub = Vec.mk ['r, String 'r] reg;
   let n = args.size ();
-  for i in Range::mk (start, n) {
+  for i in Range.mk (start, n) {
     sub.push (args.get i);
   }
   sub
@@ -453,10 +453,10 @@ pub fn main(argc: Argc, argv: Argv) -> i32 {
   let showStats = false;
   let rc: i32 = region main_reg : Global {
     let rawArgs = get_args main_reg;
-    let args = Vec::mk [main_reg, String main_reg] main_reg;
+    let args = Vec.mk [main_reg, String main_reg] main_reg;
     let codegenOnly = false;
     let rawCount = rawArgs.size ();
-    for i in Range::mk (0, rawCount) {
+    for i in Range.mk (0, rawCount) {
       let a = rawArgs.get i;
       if i > 0 && a == "--stats" {
         showStats <- true;
@@ -490,7 +490,7 @@ pub fn main(argc: Argc, argv: Argv) -> i32 {
       let t1 = monotonic_now_ns ();
       if showStats {
         let ms = (t1 - t0) / 1000000;
-        let sb = StringBuilder::mk main_reg;
+        let sb = StringBuilder.mk main_reg;
         format (&sb, "PHASE cc ms={ms}");
         eprint [String main_reg] (sb.freeze ());
       }
@@ -519,7 +519,7 @@ pub fn main(argc: Argc, argv: Argv) -> i32 {
             }
           } else {
             let session = mk_session_querier qreg;
-            let mid: ModuleID qreg = struct { name = String::from_view (qreg, input), pos = Pos::empty () };
+            let mid: ModuleID qreg = struct { name = String.from_view (qreg, input), pos = Pos.empty () };
             match session.query_module (&mid) {
               ok res => { print_query_result (&res); 0 },
               err e => { eprint [String qreg] e; 1 }

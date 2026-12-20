@@ -52,7 +52,7 @@ fn print_typename_template_header(p: &Self, tvars: &Vec 'm (String 'm)) -> () {
   let n = tvars.size ();
   if n > 0 {
     p.write "template <";
-    for i in Range::mk (0, n) {
+    for i in Range.mk (0, n) {
       if i > 0 { p.write ", "; }
       p.write "typename ";
       let tv = tvars.get i;
@@ -66,7 +66,7 @@ fn print_typename_template_header(p: &Self, tvars: &Vec 'm (String 'm)) -> () {
 }
 
 fn non_region_lambda_vars ['m: Region](reg: RegionHandle 'm, typ: &IrType 'm) -> Vec 'm (String 'm) {
-  let out = Vec::mk reg;
+  let out = Vec.mk reg;
   let cur = *typ;
   let running = true;
   for running {
@@ -94,7 +94,7 @@ fn print_alias_decl ['s: Region](p: &Self, id: String 's, typ: &IrType 'm, tvars
       p.print_alias_decl (id, &body, &lvars, is_internal);
     },
     mu_t m => {
-      let self_name = StringBuilder::mk p.mod_reg;
+      let self_name = StringBuilder.mk p.mod_reg;
       let mod_ref = p.mod;
       self_name.append "::modules::";
       self_name.append (mod_cpp_ns (p.mod_reg, mod_ref.module_id.name));
@@ -112,7 +112,7 @@ fn print_alias_decl ['s: Region](p: &Self, id: String 's, typ: &IrType 'm, tvars
       let tn = tvars.size ();
       if tn > 0 {
         self_name.append "<";
-        for ti in Range::mk (0, tn) {
+        for ti in Range.mk (0, tn) {
           if ti > 0 { self_name.append ", "; () }
           let tv = tvars.get ti;
           self_name.append tv;
@@ -260,7 +260,7 @@ fn print_decl(p: &Self, d: &IrDecl 'm) -> () {
           let base_id = ns_res.1;
           let tvars = typ.forall_type_params p.mod_reg;
           p.print_template_params (&tvars, false);
-          let inner_decl = IrDecl::new_term (String::from_view (p.mod_reg, base_id), typ.forall_body (), d.export_flag, d.pos);
+          let inner_decl = IrDecl.new_term (String.from_view (p.mod_reg, base_id), typ.forall_body (), d.export_flag, d.pos);
           p.print_decl &inner_decl;
           p.close_namespace (ns_res.0);
         },
@@ -310,7 +310,7 @@ fn print_type_def(p: &Self, d: &IrDecl 'm) -> () {
       }
       let ns_res = p.open_namespace (ad.id);
       let base_id = ns_res.1;
-      let empty_tvars = Vec::mk p.mod_reg;
+      let empty_tvars = Vec.mk p.mod_reg;
       p.print_alias_decl (base_id, &(ad.typ), &empty_tvars, !(d.export_flag));
       p.write ";\n";
       p.close_namespace (ns_res.0);
@@ -339,7 +339,7 @@ fn print_function_signature(p: &Self, f: &IrFunction 'm) -> () {
   format (p, " {base_id}(");
   let args = f.args;
   let n = args.size ();
-  for i in Range::mk (0, n) {
+  for i in Range.mk (0, n) {
     if i > 0 { p.write ", "; }
     let a = args.get i;
     p.print_type (&(a.typ));
@@ -370,7 +370,7 @@ fn print_function_body ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, body: &IrT
         p.write "{\n";
         let n = terms.size ();
         let needs_unit_ret = n == 0;
-        for i in Range::mk (0, n) {
+        for i in Range.mk (0, n) {
           let t: IrTerm 'm = terms.get i;
           if i + 1 == n {
             p.print_term &t;
@@ -414,7 +414,7 @@ fn print_function_full ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, f: &IrFunc
   format (p, " {base_id}(");
   let args = f.args;
   let n = args.size ();
-  for i in Range::mk (0, n) {
+  for i in Range.mk (0, n) {
     if i > 0 { p.write ", "; }
     let a = args.get i;
     p.print_type (&(a.typ));
@@ -429,7 +429,7 @@ fn print_function_full ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, f: &IrFunc
 }
 
 fn non_region_type_vars ['m: Region](reg: RegionHandle 'm, tps_raw: &Vec 'm (TypeParam 'm (IrType 'm))) -> Vec 'm (String 'm) {
-  let tvars = Vec::mk reg;
+  let tvars = Vec.mk reg;
   for tp in tps_raw {
     if !(tp.kind.is_region_kind ()) {
       tvars.push tp.var;
@@ -458,8 +458,8 @@ fn impl_is_exported ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, ti: &IrTraitI
 }
 
 fn group_inherent_impls ['m: Region](reg: RegionHandle 'm, tis: &Vec 'm (IrTraitImpl 'm)) -> Vec 'm (IrTraitImpl 'm) {
-  let out: Vec 'm (IrTraitImpl 'm) = Vec::mk reg;
-  let inh_idx = Map::mk ['m, String 'm, i64] reg;
+  let out: Vec 'm (IrTraitImpl 'm) = Vec.mk reg;
+  let inh_idx = Map.mk ['m, String 'm, i64] reg;
   for ti in tis {
     match ti.case_val {
       inherent_impl _ => {
@@ -467,7 +467,7 @@ fn group_inherent_impls ['m: Region](reg: RegionHandle 'm, tis: &Vec 'm (IrTrait
         match inh_idx.get (&bn) {
           some idx => {
             let existing = out.get idx;
-            let merged_methods: Vec 'm (IrFunction 'm) = Vec::mk reg;
+            let merged_methods: Vec 'm (IrFunction 'm) = Vec.mk reg;
             for em in existing.methods {
               merged_methods.push em;
             }
@@ -515,7 +515,7 @@ fn print_impl_method_decls(p: &Self, methods: &Vec 'm (IrFunction 'm)) -> () {
     format (p, " {m.id}(");
     let margs = m.args;
     let an = margs.size ();
-    for ai in Range::mk (0, an) {
+    for ai in Range.mk (0, an) {
       if ai > 0 { p.write ", "; }
       let a = margs.get ai;
       p.print_type (&(a.typ));
@@ -654,7 +654,7 @@ fn print_impl_method_defs(p: &Self, ti: &IrTraitImpl 'm, want_generic: bool) -> 
         inherent_impl _ => {
           if tn > 0 {
             p.write "<";
-            for tvi in Range::mk (0, tn) {
+            for tvi in Range.mk (0, tn) {
               if tvi > 0 { p.write ", "; }
               p.write (tvars.get tvi);
             }
@@ -678,7 +678,7 @@ fn print_impl_method_defs(p: &Self, ti: &IrTraitImpl 'm, want_generic: bool) -> 
       format (p, "::{m.id}(");
       let margs = m.args;
       let an = margs.size ();
-      for ai in Range::mk (0, an) {
+      for ai in Range.mk (0, an) {
         if ai > 0 { p.write ", "; }
         let a = margs.get ai;
         p.print_type (&(a.typ));
@@ -817,7 +817,7 @@ fn print_module_content ['m: Region, 'o: Region](p: &CppPrinter 'm 'o) -> () {
 }
 
 pub fn print_module_to_string_in ['m: Region, 'o: Region](mod_reg: RegionHandle 'm, out_reg: RegionHandle 'o, mod_in: &IrTypedModule 'm, mode: PrinterMode) -> String 'o {
-  let p = CppPrinter::mk (mod_reg, out_reg, mode, mod_in);
+  let p = CppPrinter.mk (mod_reg, out_reg, mode, mod_in);
   print_module_content (&p);
   let sb = p.out;
   sb.freeze ()

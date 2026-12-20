@@ -9,9 +9,9 @@ imports {
 }
 
 fn clean_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> Vec 'm (IrDecl 'm) {
-  let out = Vec::mk mod_reg;
+  let out = Vec.mk mod_reg;
   region tmp : Global {
-    let seen = Map::mk tmp;
+    let seen = Map.mk tmp;
     for d in decls {
       let id = d.id mod_reg;
       if !(seen.contains (&id)) {
@@ -26,9 +26,9 @@ fn clean_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)
 }
 
 fn clean_trait_impls ['m: Region](mod_reg: RegionHandle 'm, tis: &Vec 'm (IrTraitImpl 'm)) -> Vec 'm (IrTraitImpl 'm) {
-  let out = Vec::mk mod_reg;
+  let out = Vec.mk mod_reg;
   region tmp : Global {
-    let seen = Set::mk tmp;
+    let seen = Set.mk tmp;
     for ti in tis {
       let key = ti.key tmp;
       if !(seen.contains &key) {
@@ -43,12 +43,12 @@ fn clean_trait_impls ['m: Region](mod_reg: RegionHandle 'm, tis: &Vec 'm (IrTrai
 }
 
 fn sort_decls_by_id ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> Vec 'm (IrDecl 'm) {
-  let res = Vec::mk mod_reg;
+  let res = Vec.mk mod_reg;
   let n = decls.size ();
   for d in decls {
     res.push d;
   }
-  for i in Range::mk (1, n) {
+  for i in Range.mk (1, n) {
     let key = res.get i;
     let key_id = key.id mod_reg;
     let j = i - 1;
@@ -71,8 +71,8 @@ fn sort_decls_by_id ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDec
 fn comp_topo_sort_alias_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> Result (Vec 'm (IrDecl 'm)) (String 'm) {
   region tmp : Global {
   let n = decls.size ();
-  let name_to_id = Map::mk tmp;
-  for i in Range::mk (0, n) {
+  let name_to_id = Map.mk tmp;
+  for i in Range.mk (0, n) {
     let d = decls.get i;
     match d.data {
       alias_decl a => { name_to_id.insert (a.id, i); () },
@@ -80,18 +80,18 @@ fn comp_topo_sort_alias_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec
     }
   }
 
-  let adj = Vec::mk tmp;
-  let in_deg = Vec::mk tmp;
-  for k in Range::mk (0, n) {
-    adj.push (Vec::mk tmp);
+  let adj = Vec.mk tmp;
+  let in_deg = Vec.mk tmp;
+  for k in Range.mk (0, n) {
+    adj.push (Vec.mk tmp);
     in_deg.push 0;
   }
 
-  for i2 in Range::mk (0, n) {
+  for i2 in Range.mk (0, n) {
     let d = decls.get i2;
     match d.data {
       alias_decl a => {
-        let names = Set::mk tmp;
+        let names = Set.mk tmp;
         a.typ.get_free_names &names;
         let keys = names.values ();
         for nm in keys {
@@ -111,15 +111,15 @@ fn comp_topo_sort_alias_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec
     }
   }
 
-  let queue = Vec::mk tmp;
-  for qi in Range::mk (0, n) {
+  let queue = Vec.mk tmp;
+  for qi in Range.mk (0, n) {
     if in_deg.get qi == 0 {
       queue.push qi;
       ()
     }
   }
 
-  let sorted = Vec::mk mod_reg;
+  let sorted = Vec.mk mod_reg;
   for queue.size () > 0 {
     let u = queue.get (queue.size () - 1);
     queue.pop_back ();
@@ -136,18 +136,18 @@ fn comp_topo_sort_alias_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec
   }
 
   if sorted.size () != n {
-    return Result::err "cyclic dependency between type declarations";
+    return Result.err "cyclic dependency between type declarations";
   }
-  Result::ok sorted
+  Result.ok sorted
   }
 }
 
 fn topo_sort_decls_res ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> Result (Vec 'm (IrDecl 'm)) (String 'm) {
-  let name_decls = Vec::mk mod_reg;
-  let alias_decls = Vec::mk mod_reg;
-  let trait_decls = Vec::mk mod_reg;
-  let term_decls = Vec::mk mod_reg;
-  let impl_decls = Vec::mk mod_reg;
+  let name_decls = Vec.mk mod_reg;
+  let alias_decls = Vec.mk mod_reg;
+  let trait_decls = Vec.mk mod_reg;
+  let term_decls = Vec.mk mod_reg;
+  let impl_decls = Vec.mk mod_reg;
 
   for d in decls {
     match d.data {
@@ -166,19 +166,19 @@ fn topo_sort_decls_res ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (Ir
 
   let sorted_aliases = comp_topo_sort_alias_decls (mod_reg, &alias_decls)?;
 
-  let out = Vec::mk mod_reg;
+  let out = Vec.mk mod_reg;
   for x in s_names { out.push x; }
   for x in sorted_aliases { out.push x; }
   for x in s_traits { out.push x; }
   for x in s_terms { out.push x; }
   for x in s_impls { out.push x; }
-  Result::ok out
+  Result.ok out
 }
 
 fn comp_topo_sort_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> (Optional (String 'm), Vec 'm (IrDecl 'm)) {
   match topo_sort_decls_res (mod_reg, decls) {
-    ok sorted => (Optional::none (), sorted),
-    err msg => (Optional::some msg, Vec::mk mod_reg)
+    ok sorted => (Optional.none (), sorted),
+    err msg => (Optional.some msg, Vec.mk mod_reg)
   }
 }
 

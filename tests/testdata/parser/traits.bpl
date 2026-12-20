@@ -56,7 +56,7 @@ in "tests/testdata/in/traits.bpl" in lines 55-57 pub fn make_point(x: i64, y: i6
 
 in "tests/testdata/in/traits.bpl" in lines 65-69 impl Size for Node {
   in "tests/testdata/in/traits.bpl" in lines 66-68 fn size(n: Ptr Self) -> i64 {
-  + (Ptr::get n.val, Size::size Ptr::get n.next)
+  + (Ptr::get n.val, Size.size Ptr::get n.next)
 }
 }
 
@@ -77,14 +77,14 @@ in "tests/testdata/in/traits.bpl" in lines 92-99 impl Size for IntList {
   in "tests/testdata/in/traits.bpl" in lines 93-98 fn size(l: Ptr Self) -> i64 {
   case Ptr::get l {
     nil u -> 0
-    cons pair -> + (pair.0, Size::size pair.1)
+    cons pair -> + (pair.0, Size.size pair.1)
 }
 }
 }
 
 in "tests/testdata/in/traits.bpl" in lines 101-105 pub fn test_vector(v: Ptr (Vector i64)) -> i64 {
   let a: i64 = v.get 0
-  let b: i64 = Indexable::get (v, 1)
+  let b: i64 = Indexable.get (v, 1)
   + (a, b)
 }
 
@@ -97,7 +97,7 @@ in "tests/testdata/in/traits.bpl" in lines 107-119 pub fn test_point() -> i64 {
   let ref_p: Ptr Point = Ptr::mk p
   let c: i64 = ref_p.size ()
   let d: i64 = ref_p.size
-  let e: i64 = Size::size (Ptr::mk p)
+  let e: i64 = Size.size (Ptr::mk p)
   let f: i64 = p.add (Ptr::mk p2)
   + (+ (+ (+ (+ (+ (tmp, a), b), c), d), e), f)
 }
@@ -105,7 +105,7 @@ in "tests/testdata/in/traits.bpl" in lines 107-119 pub fn test_point() -> i64 {
 in "tests/testdata/in/traits.bpl" in lines 121-126 pub fn test_node(n: Ptr Node) -> i64 {
   let a: i64 = n.size ()
   let b: i64 = n.size
-  let c: i64 = Size::size n
+  let c: i64 = Size.size n
   + (+ (a, b), c)
 }
 
@@ -116,7 +116,7 @@ in "tests/testdata/in/traits.bpl" in lines 128-137 pub fn test_color() -> i64 {
   let ref_col: Ptr Color = Ptr::mk col
   let c: i64 = ref_col.size ()
   let d: i64 = ref_col.size
-  let e: i64 = Size::size (Ptr::mk col)
+  let e: i64 = Size.size (Ptr::mk col)
   + (+ (+ (+ (a, b), c), d), e)
 }
 
@@ -126,6 +126,6 @@ in "tests/testdata/in/traits.bpl" in lines 139-147 pub fn test_int_list(l: Ptr I
   let b: i64 = empty.size
   let c: i64 = l.size ()
   let d: i64 = l.size
-  let e: i64 = Size::size l
+  let e: i64 = Size.size l
   + (+ (+ (+ (a, b), c), d), e)
 }

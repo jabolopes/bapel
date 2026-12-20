@@ -27,5 +27,5 @@ in "tests/testdata/in/parameterized_traits.bpl" in lines 23-27 impl ['a] Indexab
 }
 
 in "tests/testdata/in/parameterized_traits.bpl" in lines 29-31 fn run(v: Ptr (Vector i8)) -> i8 {
-  Indexable::get (v, 0)
+  Indexable.get (v, 0)
 }

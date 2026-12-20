@@ -118,7 +118,7 @@ impl Formatter for bool {
 }
 
 pub fn to_string_spec ['r: Region, 'T: Formatter](reg: RegionHandle 'r, x: &'T, spec: String Static) -> String 'r {
-  let sb = StringBuilder::mk reg;
+  let sb = StringBuilder.mk reg;
   x.format (&sb, spec);
   sb.freeze ()
 }

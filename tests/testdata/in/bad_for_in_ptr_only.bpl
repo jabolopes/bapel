@@ -15,9 +15,9 @@ impl Iterator i64 for Range {
     if self.cur < self.end {
       let v = self.cur;
       self.cur <- v + 1;
-      Optional::some v
+      Optional.some v
     } else {
-      Optional::none ()
+      Optional.none ()
     }
   }
 }

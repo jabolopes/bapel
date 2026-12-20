@@ -27,7 +27,7 @@ impl Formatter for Point {
 
 pub fn test_formatting() -> i64 {
   region r : Global {
-    let sb = StringBuilder::mk r;
+    let sb = StringBuilder.mk r;
     let s: String Static = "hello";
     s.format (&sb, "");
     sb.write_char ' ';
@@ -46,7 +46,7 @@ pub fn test_formatting() -> i64 {
     sb.write_str " ";
     p.format (&sb, "pos");
 
-    let out = Stdout::mk ();
+    let out = Stdout.mk ();
     p.format (&out, "pos");
     out.write_char '\n';
 

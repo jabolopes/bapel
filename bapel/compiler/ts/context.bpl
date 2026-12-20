@@ -38,9 +38,9 @@ fn ts_match_type ['m: Region, 'r: Region](
       mu_t tm => {
         if !pm.kind.equals (&(tm.kind)) { return false; }
         let mu_name = "__mu";
-        let mu_var: IrType 'm = IrType::new_var "__mu";
-        let p_body = IrType::substitute_var (pm.body.as_raw (), mod_reg, pm.var, &mu_var);
-        let t_body = IrType::substitute_var (tm.body.as_raw (), mod_reg, tm.var, &mu_var);
+        let mu_var: IrType 'm = IrType.new_var "__mu";
+        let p_body = IrType.substitute_var (pm.body.as_raw (), mod_reg, pm.var, &mu_var);
+        let t_body = IrType.substitute_var (tm.body.as_raw (), mod_reg, tm.var, &mu_var);
         ts_match_type ['m] (mod_reg, &p_body, &t_body, vars, subs)
       },
       _ => false
@@ -108,7 +108,7 @@ fn qualified_key ['m: Region](mod_reg: RegionHandle 'm, module_id: String 'm, na
   if module_id.empty () {
     return name;
   }
-  let sb = StringBuilder::mk mod_reg;
+  let sb = StringBuilder.mk mod_reg;
   format (&sb, "{module_id}@{name}");
   sb.freeze ()
 }
@@ -135,16 +135,16 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
     struct {
       mod_reg = mod_reg,
       reg = reg,
-      head = RegionPtr::unset ['r, ContextNode 'm 'r] (),
-      aliases = Map::mk reg,
-      mod_aliases = Map::mk reg,
-      consts = Map::mk reg,
-      mod_consts = Map::mk reg,
-      traits = Map::mk reg,
-      global_terms = Map::mk reg,
-      mod_terms = Map::mk reg,
-      trait_impls = Vec::mk reg,
-      mu_aliases = Vec::mk reg,
+      head = RegionPtr.unset ['r, ContextNode 'm 'r] (),
+      aliases = Map.mk reg,
+      mod_aliases = Map.mk reg,
+      consts = Map.mk reg,
+      mod_consts = Map.mk reg,
+      traits = Map.mk reg,
+      global_terms = Map.mk reg,
+      mod_terms = Map.mk reg,
+      trait_impls = Vec.mk reg,
+      mu_aliases = Vec.mk reg,
       size_val = 0,
       tvar_gen = 0
     }
@@ -225,19 +225,19 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
     match mu_type.data {
       mu_t _ => {
         let mu_v = self.mu_aliases;
-        let empty_vars = Set::mk self.reg;
+        let empty_vars = Set.mk self.reg;
         let idx = mu_v.size () - 1;
         for idx >= 0 {
           let ad = mu_v.get idx;
-          let empty_subs = Map::mk self.reg;
+          let empty_subs = Map.mk self.reg;
           if ts_match_type ['m, 'r] (self.mod_reg, &(ad.typ), mu_type, &empty_vars, &empty_subs) {
-            return Optional::some ad.name;
+            return Optional.some ad.name;
           }
           idx <- idx - 1;
         }
-        Optional::none ()
+        Optional.none ()
       },
-      _ => Optional::none ()
+      _ => Optional.none ()
     }
   }
 
@@ -252,7 +252,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
       match cur.bind {
         region_bind rb => {
           if rb.name == *name {
-            return Optional::some rb.parent;
+            return Optional.some rb.parent;
           }
         },
         _ => ()
@@ -260,9 +260,9 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
       cur <- cur.next;
     }
     if *name == "Global" {
-      return Optional::some "Static";
+      return Optional.some "Static";
     }
-    Optional::none ()
+    Optional.none ()
   }
 
   fn is_region_in_scope(self: &Self, name: &String 'm) -> bool {
@@ -284,7 +284,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
       return true;
     }
     let cur = *b;
-    for steps in Range::mk (0, 64) {
+    for steps in Range.mk (0, 64) {
       let parent = match self.lookup_region_parent (&cur) {
         some p => p,
         none _ => return false
@@ -297,15 +297,15 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
 
   fn region_join(self: &Self, a: &String 'm, b: &String 'm) -> Optional (String 'm) {
     if *a == *b {
-      return Optional::some (*a);
+      return Optional.some (*a);
     }
     if self.region_outlives (a, b) {
-      return Optional::some (*b);
+      return Optional.some (*b);
     }
     if self.region_outlives (b, a) {
-      return Optional::some (*a);
+      return Optional.some (*a);
     }
-    Optional::none ()
+    Optional.none ()
   }
 
   fn lookup_alias_sym(self: &Self, sym: &IrSymbol 'm) -> Optional (AliasBindData 'm) {
@@ -313,12 +313,12 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
       let mm = self.mod_aliases;
       match mm.get &(sym.module_id) {
         some sub => match sub.get &(sym.name) {
-          some v => return Optional::some v,
+          some v => return Optional.some v,
           none _ => ()
         },
         none _ => ()
       }
-      return Optional::none ();
+      return Optional.none ();
     }
     self.lookup_alias &(sym.name)
   }
@@ -333,8 +333,8 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
   fn lookup_const(self: &Self, name: &String 'm) -> Optional (ConstBindData 'm) {
     match self.lookup_region_parent name {
       some _ => {
-        let cbd = struct { name = *name, kind = IrKind::new_region ['m] () };
-        return Optional::some cbd;
+        let cbd = struct { name = *name, kind = IrKind.new_region ['m] () };
+        return Optional.some cbd;
       },
       none _ => ()
     }
@@ -366,12 +366,12 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
       let mm = self.mod_consts;
       match mm.get &(sym.module_id) {
         some sub => match sub.get &(sym.name) {
-          some v => return Optional::some v,
+          some v => return Optional.some v,
           none _ => ()
         },
         none _ => ()
       }
-      return Optional::none ();
+      return Optional.none ();
     }
     self.lookup_const &(sym.name)
   }
@@ -396,14 +396,14 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
       match cur.bind {
         type_param_bind tp => {
           if tp.name == *tvar {
-            return Optional::some tp;
+            return Optional.some tp;
           }
         },
         _ => ()
       }
       cur <- cur.next;
     }
-    Optional::none ()
+    Optional.none ()
   }
 
   fn contains_type_param(self: &Self, tvar: &String 'm) -> bool {
@@ -438,7 +438,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
     for cur.is_set () {
       match cur.bind {
         term_def_bind td => {
-          if td.name == *name { return Optional::some td.typ; }
+          if td.name == *name { return Optional.some td.typ; }
         },
         _ => ()
       }
@@ -475,7 +475,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
 
   fn lookup_term_sym(self: &Self, sym: &IrSymbol 'm) -> Optional (IrType 'm) {
     if sym.module_id == "__unresolved" {
-      return Optional::none ();
+      return Optional.none ();
     }
     if sym.module_id.empty () {
       return self.lookup_term &(sym.name);
@@ -483,7 +483,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
     let mm = self.mod_terms;
     match mm.get &(sym.module_id) {
       some sub => match sub.get &(sym.name) {
-        some v => return Optional::some v,
+        some v => return Optional.some v,
         none _ => ()
       },
       none _ => ()
@@ -521,37 +521,37 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
       let fast_ok = (ti_trait == "" || want_trait == "" || ti_trait == want_trait) &&
                     (ti_type == "" || want_type == "" || ti_type == want_type);
       if fast_ok {
-        let vars = Set::mk self.reg;
+        let vars = Set.mk self.reg;
         for tp in ti.type_params {
           vars.insert tp.var;
         }
-        let subs = Map::mk self.reg;
+        let subs = Map.mk self.reg;
         if ts_match_type ['m, 'r] (self.mod_reg, &(ti.trait_type), trait_type, &vars, &subs) &&
            ts_match_type ['m, 'r] (self.mod_reg, &(ti.type_name), type_name, &vars, &subs) {
-          return Optional::some ti;
+          return Optional.some ti;
         }
       }
       idx <- idx - 1;
     }
-    Optional::none ()
+    Optional.none ()
   }
 
   fn enter_scope(self: &Self) -> Context 'm 'r {
     let lvl = self.lookup_scope_level ();
-    self.add_bind_unchecked (Binding::new_scope (lvl + 1))
+    self.add_bind_unchecked (Binding.new_scope (lvl + 1))
   }
 
   fn add_tvar(self: &Self, name: String 'm) -> Context 'm 'r {
-    self.add_bind_unchecked (Binding::new_tvar (self.mod_reg, name))
+    self.add_bind_unchecked (Binding.new_tvar (self.mod_reg, name))
   }
 
   fn enter_function(self: &Self, type_params: &Vec 'm (TypeParam 'm (IrType 'm)), args: &Vec 'm (FunctionArg 'm)) -> Context 'm 'r {
     let c = self.enter_scope ();
     for tp in type_params {
-      c <- c.add_bind_unchecked (Binding::new_type_param (tp.var, tp.kind, tp.bounds));
+      c <- c.add_bind_unchecked (Binding.new_type_param (tp.var, tp.kind, tp.bounds));
     }
     for a in args {
-      c <- c.add_bind_unchecked (Binding::new_term_def (a.id, a.typ));
+      c <- c.add_bind_unchecked (Binding.new_term_def (a.id, a.typ));
     }
     c
   }
@@ -571,7 +571,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
       return (found, self.tvar_gen);
     }
     let gen = self.tvar_gen;
-    let sb = StringBuilder::mk self.mod_reg;
+    let sb = StringBuilder.mk self.mod_reg;
     format (&sb, "ꞇ{gen}");
     (sb.freeze (), gen + 1)
   }
@@ -580,11 +580,11 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
     match typ.data {
       forall_t fa => {
         let gen = self.tvar_gen;
-        let sb = StringBuilder::mk self.mod_reg;
+        let sb = StringBuilder.mk self.mod_reg;
         format (&sb, "ꞇ{gen}");
         let fresh_name = sb.freeze ();
-        let fresh_var = IrType::new_var fresh_name;
-        let new_bounds = Vec::mk self.mod_reg;
+        let fresh_var = IrType.new_var fresh_name;
+        let new_bounds = Vec.mk self.mod_reg;
         for b in fa.param.bounds {
           new_bounds.push (b.substitute_var (self.mod_reg, fa.param.var, &fresh_var));
         }
@@ -593,8 +593,8 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
           kind = fa.param.kind,
           bounds = new_bounds
         };
-        let body = IrType::substitute_var (fa.body.as_raw (), self.mod_reg, fa.param.var, &fresh_var);
-        let next_ctx = self.add_bind_unchecked (Binding::new_type_param (tp.var, tp.kind, tp.bounds));
+        let body = IrType.substitute_var (fa.body.as_raw (), self.mod_reg, fa.param.var, &fresh_var);
+        let next_ctx = self.add_bind_unchecked (Binding.new_type_param (tp.var, tp.kind, tp.bounds));
         let next_ctx2 = next_ctx;
         next_ctx2.tvar_gen <- gen + 1;
         (next_ctx2, tp, body)
@@ -608,8 +608,8 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
       forall_t fa => {
         let fres = self.gen_fresh_var_name ();
         let fresh_name = fres.0;
-        let fresh_var = IrType::new_var fresh_name;
-        let new_bounds = Vec::mk self.mod_reg;
+        let fresh_var = IrType.new_var fresh_name;
+        let new_bounds = Vec.mk self.mod_reg;
         for b in fa.param.bounds {
           new_bounds.push (b.substitute_var (self.mod_reg, fa.param.var, &fresh_var));
         }
@@ -618,8 +618,8 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
           kind = fa.param.kind,
           bounds = new_bounds
         };
-        let body = IrType::substitute_var (fa.body.as_raw (), self.mod_reg, fa.param.var, &fresh_var);
-        let next_ctx = self.add_bind_unchecked (Binding::new_type_param (tp.var, tp.kind, tp.bounds));
+        let body = IrType.substitute_var (fa.body.as_raw (), self.mod_reg, fa.param.var, &fresh_var);
+        let next_ctx = self.add_bind_unchecked (Binding.new_type_param (tp.var, tp.kind, tp.bounds));
         let next_ctx2 = next_ctx;
         next_ctx2.tvar_gen <- fres.1;
         (next_ctx2, tp, body)
@@ -627,14 +627,14 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
       lambda_t l => {
         let fres = self.gen_fresh_var_name ();
         let fresh_name = fres.0;
-        let fresh_var = IrType::new_var fresh_name;
+        let fresh_var = IrType.new_var fresh_name;
         let tp = struct {
           var = fresh_name,
           kind = l.kind,
-          bounds = Vec::mk ['m, IrType 'm] self.mod_reg
+          bounds = Vec.mk ['m, IrType 'm] self.mod_reg
         };
-        let body = IrType::substitute_var (l.body.as_raw (), self.mod_reg, l.var, &fresh_var);
-        let next_ctx = self.add_bind_unchecked (Binding::new_type_param (tp.var, tp.kind, tp.bounds));
+        let body = IrType.substitute_var (l.body.as_raw (), self.mod_reg, l.var, &fresh_var);
+        let next_ctx = self.add_bind_unchecked (Binding.new_type_param (tp.var, tp.kind, tp.bounds));
         let next_ctx2 = next_ctx;
         next_ctx2.tvar_gen <- fres.1;
         (next_ctx2, tp, body)
@@ -642,14 +642,14 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
       mu_t m => {
         let fres = self.gen_fresh_var_name ();
         let fresh_name = fres.0;
-        let fresh_var = IrType::new_var fresh_name;
+        let fresh_var = IrType.new_var fresh_name;
         let tp = struct {
           var = fresh_name,
           kind = m.kind,
-          bounds = Vec::mk ['m, IrType 'm] self.mod_reg
+          bounds = Vec.mk ['m, IrType 'm] self.mod_reg
         };
-        let body = IrType::substitute_var (m.body.as_raw (), self.mod_reg, m.var, &fresh_var);
-        let next_ctx = self.add_bind_unchecked (Binding::new_type_param (tp.var, tp.kind, tp.bounds));
+        let body = IrType.substitute_var (m.body.as_raw (), self.mod_reg, m.var, &fresh_var);
+        let next_ctx = self.add_bind_unchecked (Binding.new_type_param (tp.var, tp.kind, tp.bounds));
         let next_ctx2 = next_ctx;
         next_ctx2.tvar_gen <- fres.1;
         (next_ctx2, tp, body)
@@ -657,8 +657,8 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
       _ => {
         let empty_tp: TypeParam 'm (IrType 'm) = struct {
           var = "",
-          kind = IrKind::new_type (),
-          bounds = Vec::mk ['m, IrType 'm] self.mod_reg
+          kind = IrKind.new_type (),
+          bounds = Vec.mk ['m, IrType 'm] self.mod_reg
         };
         (*self, empty_tp, *typ)
       }
@@ -666,8 +666,8 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
   }
 
   fn lookup_method(self: &Self, receiver_type: &IrType 'm, method_name: &String 'm) -> (bool, String 'm, IrType 'm, Vec 'm (IrType 'm)) {
-    let empty_t = IrType::new_unit ();
-    let empty_args = Vec::mk ['m, IrType 'm] self.mod_reg;
+    let empty_t = IrType.new_unit ();
+    let empty_args = Vec.mk ['m, IrType 'm] self.mod_reg;
     let value_type = *receiver_type;
     let peeling = true;
     for peeling {
@@ -688,14 +688,14 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
 
     match self.lookup_mu_alias_name (&value_type) {
       some mu_name => {
-        value_type <- IrType::new_name mu_name;
+        value_type <- IrType.new_name mu_name;
       },
       none _ => ()
     }
 
     let base_name = value_type.base_name ();
     if base_name != "" {
-      let sb = StringBuilder::mk self.mod_reg;
+      let sb = StringBuilder.mk self.mod_reg;
       format (&sb, "{base_name}::{*method_name}");
       let inh_name = sb.freeze ();
       match self.lookup_term (&inh_name) {
@@ -725,7 +725,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
               let b = tp.bounds.get bi;
               let tname = b.base_name ();
               if tname != "" {
-                let sb = StringBuilder::mk self.mod_reg;
+                let sb = StringBuilder.mk self.mod_reg;
                 format (&sb, "{tname}::{*method_name}");
                 let tm_name = sb.freeze ();
                 match self.lookup_term (&tm_name) {
@@ -733,7 +733,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
                     found <- true;
                     found_name <- tm_name;
                     found_type <- t;
-                    let targs = Vec::mk ['m, IrType 'm] self.mod_reg;
+                    let targs = Vec.mk ['m, IrType 'm] self.mod_reg;
                     targs.push value_type;
                     let bargs = b.app_args self.mod_reg;
                     for ba in bargs {
@@ -762,20 +762,20 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
       let ti = v.get idx;
       let ti_base = ti.type_name.base_name ();
       if ti_base == "" || base_name == "" || ti_base == base_name {
-        let vars = Set::mk self.reg;
+        let vars = Set.mk self.reg;
         for tp in ti.type_params {
           vars.insert tp.var;
         }
-        let subs = Map::mk self.reg;
+        let subs = Map.mk self.reg;
         if ts_match_type ['m, 'r] (self.mod_reg, &(ti.type_name), &value_type, &vars, &subs) {
           let tname = ti.trait_type.base_name ();
           if tname != "" {
-            let sb = StringBuilder::mk self.mod_reg;
+            let sb = StringBuilder.mk self.mod_reg;
             format (&sb, "{tname}::{*method_name}");
             let tm_name = sb.freeze ();
             match self.lookup_term (&tm_name) {
               some t => {
-                let targs = Vec::mk ['m, IrType 'm] self.mod_reg;
+                let targs = Vec.mk ['m, IrType 'm] self.mod_reg;
                 targs.push value_type;
                 let raw_args = ti.trait_type.app_args self.mod_reg;
                 for ra in raw_args {
@@ -783,7 +783,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
                   let skeys = subs.keys ();
                   for sk in skeys {
                     match subs.get (&sk) {
-                      some sv => { sub_ra <- IrType::substitute_var (&sub_ra, self.mod_reg, sk, &sv); },
+                      some sv => { sub_ra <- IrType.substitute_var (&sub_ra, self.mod_reg, sk, &sv); },
                       none _ => ()
                     }
                   }
@@ -805,86 +805,86 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
   fn add_symbol(self: &Self, d: &IrDecl 'm) -> (Optional (String 'r), Context 'm 'r) {
     match d.data {
       term_decl td => {
-        let c = self.add_bind_unchecked (Binding::new_term_decl (td.id, td.typ));
+        let c = self.add_bind_unchecked (Binding.new_term_decl (td.id, td.typ));
         if !(d.module_id.empty ()) {
           let mm = c.mod_terms;
           let sub = match mm.get &(d.module_id) {
             some existing => existing,
             none _ => {
-              let fresh = Map::mk self.reg;
+              let fresh = Map.mk self.reg;
               mm.insert (d.module_id, fresh);
               fresh
             }
           };
           sub.insert (td.id, td.typ);
         }
-        (Optional::none (), c)
+        (Optional.none (), c)
       },
       alias_decl ad => {
-        let c = self.add_bind_unchecked (Binding::new_alias (ad.id, ad.typ));
+        let c = self.add_bind_unchecked (Binding.new_alias (ad.id, ad.typ));
         if !(d.module_id.empty ()) {
           let mm = c.mod_aliases;
           let sub = match mm.get &(d.module_id) {
             some existing => existing,
             none _ => {
-              let fresh = Map::mk self.reg;
+              let fresh = Map.mk self.reg;
               mm.insert (d.module_id, fresh);
               fresh
             }
           };
           sub.insert (ad.id, struct { name = ad.id, typ = ad.typ });
         }
-        (Optional::none (), c)
+        (Optional.none (), c)
       },
       name_decl nd => {
-        let c = self.add_bind_unchecked (Binding::new_const (nd.id, nd.kind));
+        let c = self.add_bind_unchecked (Binding.new_const (nd.id, nd.kind));
         if !(d.module_id.empty ()) {
           let mm = c.mod_consts;
           let sub = match mm.get &(d.module_id) {
             some existing => existing,
             none _ => {
-              let fresh = Map::mk self.reg;
+              let fresh = Map.mk self.reg;
               mm.insert (d.module_id, fresh);
               fresh
             }
           };
           sub.insert (nd.id, struct { name = nd.id, kind = nd.kind });
         }
-        (Optional::none (), c)
+        (Optional.none (), c)
       },
       trait_decl td => {
-        let c = self.add_bind_unchecked (Binding::new_trait (td.id, td.type_params, td.methods));
+        let c = self.add_bind_unchecked (Binding.new_trait (td.id, td.type_params, td.methods));
         for m in td.methods {
-          let args = Vec::mk self.mod_reg;
+          let args = Vec.mk self.mod_reg;
           let an = m.args.size ();
           for a in m.args {
             args.push a.typ;
           }
-          let arg_t = if an == 1 { args.get 0 } else { IrType::new_tuple args };
-          let mt = IrType::new_fun (self.mod_reg, arg_t, m.ret_type);
+          let arg_t = if an == 1 { args.get 0 } else { IrType.new_tuple args };
+          let mt = IrType.new_fun (self.mod_reg, arg_t, m.ret_type);
           let mpn = m.type_params.size ();
           let mpi = mpn - 1;
           for mpi >= 0 {
-            mt <- IrType::new_forall (self.mod_reg, m.type_params.get mpi, mt);
+            mt <- IrType.new_forall (self.mod_reg, m.type_params.get mpi, mt);
             mpi <- mpi - 1;
           }
           let tpn = td.type_params.size ();
           let tpi = tpn - 1;
           for tpi >= 0 {
-            mt <- IrType::new_forall (self.mod_reg, td.type_params.get tpi, mt);
+            mt <- IrType.new_forall (self.mod_reg, td.type_params.get tpi, mt);
             tpi <- tpi - 1;
           }
           let self_tp: TypeParam 'm (IrType 'm) = struct {
             var = "Self",
-            kind = IrKind::new_type ['m] (),
-            bounds = Vec::mk ['m, IrType 'm] self.mod_reg
+            kind = IrKind.new_type ['m] (),
+            bounds = Vec.mk ['m, IrType 'm] self.mod_reg
           };
-          mt <- IrType::new_forall (self.mod_reg, self_tp, mt);
-          let sb = StringBuilder::mk self.mod_reg;
+          mt <- IrType.new_forall (self.mod_reg, self_tp, mt);
+          let sb = StringBuilder.mk self.mod_reg;
           format (&sb, "{td.id}::{m.id}");
-          c <- c.add_bind_unchecked (Binding::new_term_decl (sb.freeze (), mt));
+          c <- c.add_bind_unchecked (Binding.new_term_decl (sb.freeze (), mt));
         }
-        (Optional::none (), c)
+        (Optional.none (), c)
       },
       impl_decl im => {
         let is_inherent = match im.case_val {
@@ -894,39 +894,39 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
         if is_inherent {
           let bn = im.type_name.base_name ();
           if bn == "" {
-            let err = StringBuilder::mk self.reg;
+            let err = StringBuilder.mk self.reg;
             format (&err, "invalid type for inherent impl: {im.type_name}");
-            return (Optional::some (err.freeze ()), *self);
+            return (Optional.some (err.freeze ()), *self);
           }
           let c = *self;
           for m in im.methods {
-            let sb = StringBuilder::mk self.mod_reg;
+            let sb = StringBuilder.mk self.mod_reg;
             format (&sb, "{bn}::{m.id}");
             let mname = sb.freeze ();
-            let args = Vec::mk self.mod_reg;
+            let args = Vec.mk self.mod_reg;
             let an = m.args.size ();
             for a in m.args {
               args.push a.typ;
             }
-            let arg_t = if an == 1 { args.get 0 } else { IrType::new_tuple args };
-          let mt = IrType::new_fun (self.mod_reg, arg_t, m.ret_type);
+            let arg_t = if an == 1 { args.get 0 } else { IrType.new_tuple args };
+          let mt = IrType.new_fun (self.mod_reg, arg_t, m.ret_type);
             let m_tpn = m.type_params.size ();
             let m_tpi = m_tpn - 1;
             for m_tpi >= 0 {
-              mt <- IrType::new_forall (self.mod_reg, m.type_params.get m_tpi, mt);
+              mt <- IrType.new_forall (self.mod_reg, m.type_params.get m_tpi, mt);
               m_tpi <- m_tpi - 1;
             }
             let i_tpn = im.type_params.size ();
             let i_tpi = i_tpn - 1;
             for i_tpi >= 0 {
-              mt <- IrType::new_forall (self.mod_reg, im.type_params.get i_tpi, mt);
+              mt <- IrType.new_forall (self.mod_reg, im.type_params.get i_tpi, mt);
               i_tpi <- i_tpi - 1;
             }
-            c <- c.add_bind_unchecked (Binding::new_term_decl (mname, mt));
+            c <- c.add_bind_unchecked (Binding.new_term_decl (mname, mt));
           }
-          return (Optional::none (), c);
+          return (Optional.none (), c);
         }
-        (Optional::none (), self.add_bind_unchecked (Binding::new_trait_impl (im.type_params, im.trait_type, im.type_name, Vec::empty ())))
+        (Optional.none (), self.add_bind_unchecked (Binding.new_trait_impl (im.type_params, im.trait_type, im.type_name, Vec.empty ())))
       }
     }
   }

@@ -11,44 +11,44 @@ imports {
 scope ['m: Region, 'r: Region] {
 fn solve_term(ctx: &Context 'm 'r, state: &UnificationState 'm, term: &IrTerm 'm) -> IrTerm 'm {
   let new_typ = match term.typ {
-    some t => Optional::some (state.solve_type (&t)),
-    none _ => Optional::none ()
+    some t => Optional.some (state.solve_type (&t)),
+    none _ => Optional.none ()
   };
   let pos = term.pos;
 
   match term.data {
-    app_term c => IrTerm::new_app_term (ctx.mod_reg, 
+    app_term c => IrTerm.new_app_term (ctx.mod_reg, 
       solve_term (ctx, state, c.fun.as_raw ()),
       solve_term (ctx, state, c.arg.as_raw ()),
       new_typ,
       pos
     ),
-    app_type c => IrTerm::new_app_type (ctx.mod_reg, 
+    app_type c => IrTerm.new_app_type (ctx.mod_reg, 
       solve_term (ctx, state, c.fun.as_raw ()),
       state.solve_type (&(c.arg)),
       new_typ,
       pos
     ),
-    assign c => IrTerm::new_assign (ctx.mod_reg, 
+    assign c => IrTerm.new_assign (ctx.mod_reg, 
       solve_term (ctx, state, c.arg.as_raw ()),
       solve_term (ctx, state, c.ret.as_raw ()),
       new_typ,
       pos
     ),
     block terms => {
-      let nt = Vec::mk ctx.mod_reg;
+      let nt = Vec.mk ctx.mod_reg;
       for t in terms {
         nt.push (solve_term (ctx, state, &t));
       }
-      IrTerm::new_block (nt, new_typ, pos)
+      IrTerm.new_block (nt, new_typ, pos)
     },
     injection c => {
       let svt = state.solve_type (&(c.variant_type));
       let final_idx = match svt.find_tag_idx (&(c.tag)) {
-        some v => Optional::some v,
+        some v => Optional.some v,
         none _ => c.tag_index
       };
-      IrTerm::new_injection (ctx.mod_reg, 
+      IrTerm.new_injection (ctx.mod_reg, 
         svt,
         c.tag,
         solve_term (ctx, state, c.value.as_raw ()),
@@ -62,25 +62,25 @@ fn solve_term(ctx: &Context 'm 'r, state: &UnificationState 'm, term: &IrTerm 'm
         id = c.arg.id,
         typ = state.solve_type (&(c.arg.typ))
       };
-      IrTerm::new_lambda (ctx.mod_reg, new_arg, solve_term (ctx, state, c.body.as_raw ()), new_typ, pos)
+      IrTerm.new_lambda (ctx.mod_reg, new_arg, solve_term (ctx, state, c.body.as_raw ()), new_typ, pos)
     },
     let_t c => {
       let new_vt = match c.var_type {
-        some vt => Optional::some (state.solve_type (&vt)),
-        none _ => Optional::none ()
+        some vt => Optional.some (state.solve_type (&vt)),
+        none _ => Optional.none ()
       };
-      IrTerm::new_let (ctx.mod_reg, c.var, new_vt, solve_term (ctx, state, c.value.as_raw ()), new_typ, pos)
+      IrTerm.new_let (ctx.mod_reg, c.var, new_vt, solve_term (ctx, state, c.value.as_raw ()), new_typ, pos)
     },
     match_t c => {
       let st = solve_term (ctx, state, c.term.as_raw ());
-      let new_arms = Vec::mk ctx.mod_reg;
+      let new_arms = Vec.mk ctx.mod_reg;
       for arm in c.arms {
         let final_idx = match arm.index {
           some _ => arm.index,
           none _ => match st.typ {
             some stt => {
               let tr = lookup_variant_tag_type (ctx, &stt, &(arm.tag));
-              if tr.0 >= 0 { Optional::some tr.0 } else { arm.index }
+              if tr.0 >= 0 { Optional.some tr.0 } else { arm.index }
             },
             none _ => arm.index
           }
@@ -93,44 +93,44 @@ fn solve_term(ctx: &Context 'm 'r, state: &UnificationState 'm, term: &IrTerm 'm
           index = final_idx
         });
       }
-      IrTerm::new_match (ctx.mod_reg, st, new_arms, new_typ, pos)
+      IrTerm.new_match (ctx.mod_reg, st, new_arms, new_typ, pos)
     },
     projection c => {
       let st = solve_term (ctx, state, c.term.as_raw ());
       let rtype = match st.typ {
         some stt => {
           let red = reduce_whnf (ctx, &stt);
-          Optional::some (red.unfold_mu ctx.mod_reg)
+          Optional.some (red.unfold_mu ctx.mod_reg)
         },
         none _ => c.reduced_type
       };
-      IrTerm::new_projection (ctx.mod_reg, st, c.label, rtype, new_typ, pos)
+      IrTerm.new_projection (ctx.mod_reg, st, c.label, rtype, new_typ, pos)
     },
-    return_t expr => IrTerm::new_return (ctx.mod_reg, solve_term (ctx, state, expr.as_raw ()), new_typ, pos),
-    try_t expr => IrTerm::new_try (ctx.mod_reg, solve_term (ctx, state, expr.as_raw ()), new_typ, pos),
-    loop_t body => IrTerm::new_loop (ctx.mod_reg, solve_term (ctx, state, body.as_raw ()), new_typ, pos),
-    region_t r => IrTerm::new_region (ctx.mod_reg, r.name, r.parent, solve_term (ctx, state, r.body.as_raw ()), new_typ, pos),
-    break_t _ => IrTerm::new_break (new_typ, pos),
-    continue_t _ => IrTerm::new_continue (new_typ, pos),
+    return_t expr => IrTerm.new_return (ctx.mod_reg, solve_term (ctx, state, expr.as_raw ()), new_typ, pos),
+    try_t expr => IrTerm.new_try (ctx.mod_reg, solve_term (ctx, state, expr.as_raw ()), new_typ, pos),
+    loop_t body => IrTerm.new_loop (ctx.mod_reg, solve_term (ctx, state, body.as_raw ()), new_typ, pos),
+    region_t r => IrTerm.new_region (ctx.mod_reg, r.name, r.parent, solve_term (ctx, state, r.body.as_raw ()), new_typ, pos),
+    break_t _ => IrTerm.new_break (new_typ, pos),
+    continue_t _ => IrTerm.new_continue (new_typ, pos),
     struct_t values => {
-      let nvals = Vec::mk ctx.mod_reg;
+      let nvals = Vec.mk ctx.mod_reg;
       for lv in values {
         let sv = solve_term (ctx, state, lv.value.as_raw ());
         nvals.push (struct { label = lv.label, value = ctx.mod_reg.alloc sv });
       }
-      IrTerm::new_struct (nvals, new_typ, pos)
+      IrTerm.new_struct (nvals, new_typ, pos)
     },
     tuple_t elems => {
-      let ne = Vec::mk ctx.mod_reg;
+      let ne = Vec.mk ctx.mod_reg;
       for e in elems {
         ne.push (solve_term (ctx, state, &e));
       }
-      let res = IrTerm::new_tuple ne;
+      let res = IrTerm.new_tuple ne;
       res.typ <- new_typ;
       res.pos <- pos;
       res
     },
-    type_abs c => IrTerm::new_type_abs (ctx.mod_reg, c.param, solve_term (ctx, state, c.body.as_raw ()), new_typ, pos),
+    type_abs c => IrTerm.new_type_abs (ctx.mod_reg, c.param, solve_term (ctx, state, c.body.as_raw ()), new_typ, pos),
     _ => {
       let out = *term;
       out.typ <- new_typ;
@@ -172,13 +172,13 @@ fn type_has_evar ['m: Region](t: &IrType 'm) -> bool {
 }
 
 fn find_unsolved_let_evar ['m: Region](term: &IrTerm 'm) -> Optional (String 'm) {
-  let none_s = Optional::none ();
+  let none_s = Optional.none ();
   match term.data {
     let_t c => {
       match c.var_type {
         some vt => {
           if type_has_evar ['m] (&vt) {
-            return Optional::some c.var;
+            return Optional.some c.var;
           }
         },
         none _ => ()
@@ -188,7 +188,7 @@ fn find_unsolved_let_evar ['m: Region](term: &IrTerm 'm) -> Optional (String 'm)
     block terms => {
       for t in terms {
         match find_unsolved_let_evar ['m] (&t) {
-          some v => return Optional::some v,
+          some v => return Optional.some v,
           none _ => ()
         }
       }
@@ -196,7 +196,7 @@ fn find_unsolved_let_evar ['m: Region](term: &IrTerm 'm) -> Optional (String 'm)
     },
     app_term c => {
       match find_unsolved_let_evar ['m] (c.fun.as_raw ()) {
-        some v => return Optional::some v,
+        some v => return Optional.some v,
         none _ => ()
       }
       find_unsolved_let_evar ['m] (c.arg.as_raw ())
@@ -204,7 +204,7 @@ fn find_unsolved_let_evar ['m: Region](term: &IrTerm 'm) -> Optional (String 'm)
     app_type c => find_unsolved_let_evar ['m] (c.fun.as_raw ()),
     assign c => {
       match find_unsolved_let_evar ['m] (c.arg.as_raw ()) {
-        some v => return Optional::some v,
+        some v => return Optional.some v,
         none _ => ()
       }
       find_unsolved_let_evar ['m] (c.ret.as_raw ())
@@ -215,12 +215,12 @@ fn find_unsolved_let_evar ['m: Region](term: &IrTerm 'm) -> Optional (String 'm)
     return_t e => find_unsolved_let_evar ['m] (e.as_raw ()),
     match_t c => {
       match find_unsolved_let_evar ['m] (c.term.as_raw ()) {
-        some v => return Optional::some v,
+        some v => return Optional.some v,
         none _ => ()
       }
       for arm in c.arms {
         match find_unsolved_let_evar ['m] (arm.body.as_raw ()) {
-          some v => return Optional::some v,
+          some v => return Optional.some v,
           none _ => ()
         }
       }

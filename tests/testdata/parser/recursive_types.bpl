@@ -9,7 +9,7 @@ imports {
 /* tests/testdata/in/recursive_types.bpl:10-13 */ pub type Node = struct{val: i64, next: RegionPtr Global Node}
 
 in "tests/testdata/in/recursive_types.bpl" in lines 15-20 pub fn mkNode(v: i64) -> Node {
-  struct{val = v, next = RegionPtr::unset [Global, Node] ()}
+  struct{val = v, next = RegionPtr.unset [Global, Node] ()}
 }
 
 /* tests/testdata/in/recursive_types.bpl:23-26 */ pub type IntList = variant{nil (), cons (i64, RegionPtr Global IntList)}

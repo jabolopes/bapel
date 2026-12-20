@@ -54,9 +54,9 @@ fn canonical_mu_hash ['m: Region](mod_reg: RegionHandle 'm, typ: &IrType 'm) -> 
   match typ.data {
     mu_t m => {
       let mu_name: String 'm = "__mu";
-      let target = IrType::new_var mu_name;
-      let norm_body = IrType::substitute_var (m.body.as_raw (), mod_reg, m.var, &target);
-      let norm = IrType::new_mu (mod_reg, mu_name, m.kind, norm_body);
+      let target = IrType.new_var mu_name;
+      let norm_body = IrType.substitute_var (m.body.as_raw (), mod_reg, m.var, &target);
+      let norm = IrType.new_mu (mod_reg, mu_name, m.kind, norm_body);
       hash_type (mod_reg, &norm)
     },
     _ => hash_type (mod_reg, typ)
@@ -66,11 +66,11 @@ fn canonical_mu_hash ['m: Region](mod_reg: RegionHandle 'm, typ: &IrType 'm) -> 
 fn find_decl_in_list ['m: Region, 's: Region](mod_reg: RegionHandle 'm, list: &Vec 'm (IrDecl 'm), id: String 's) -> Optional (IrDecl 'm) {
   for &d in list {
     let did = d.id mod_reg;
-    if String::eq (did, id) {
-      return Optional::some (d.get ());
+    if String.eq (did, id) {
+      return Optional.some (d.get ());
     }
   }
-  Optional::none ()
+  Optional.none ()
 }
 
 fn find_mu_name_in_list ['m: Region](mod_reg: RegionHandle 'm, list: &Vec 'm (IrDecl 'm), h: String 'm) -> String 'm {
@@ -136,7 +136,7 @@ fn match_mu_shape_in_list ['m: Region](list: &Vec 'm (IrDecl 'm), tbody: &IrType
         match lbody.data {
           mu_t dm => {
             if named_types_match_shape (tbody, dm.body.as_raw ()) {
-              return Optional::some d;
+              return Optional.some d;
             }
             ()
           },
@@ -146,22 +146,22 @@ fn match_mu_shape_in_list ['m: Region](list: &Vec 'm (IrDecl 'm), tbody: &IrType
       _ => ()
     }
   }
-  Optional::none ()
+  Optional.none ()
 }
 
 fn find_trait_decl_in_list ['m: Region, 's: Region](list: &Vec 'm (IrDecl 'm), id: String 's) -> Optional (IrDecl 'm) {
   for d in list {
     match d.data {
       trait_decl td => {
-        if String::eq (td.id, id) {
-          return Optional::some d;
+        if String.eq (td.id, id) {
+          return Optional.some d;
         }
         ()
       },
       _ => ()
     }
   }
-  Optional::none ()
+  Optional.none ()
 }
 
 impl ['m: Region, 'o: Region] CppPrinter 'm 'o {
@@ -198,7 +198,7 @@ impl ['m: Region, 'o: Region] CppPrinter 'm 'o {
     for d in list {
       match d.data {
         alias_decl ad => {
-          let h = CppPrinter::canonical_hash_type (self, &(ad.typ));
+          let h = CppPrinter.canonical_hash_type (self, &(ad.typ));
           if is_anonymous_type_id ad.id {
             self.decl_by_hash.insert (h, d);
             ()
@@ -217,29 +217,29 @@ impl ['m: Region, 'o: Region] CppPrinter 'm 'o {
     let p: CppPrinter 'm 'o = struct {
       mod_reg = mod_reg,
       out_reg = out_reg,
-      out = StringBuilder::mk ['o] out_reg,
+      out = StringBuilder.mk ['o] out_reg,
       mode = mode,
       idgen = 0,
       position = variant { Position type_position = () },
       auto_type = false,
       last_term = false,
       var_destination = "",
-      mu_self_names = Map::mk out_reg,
+      mu_self_names = Map.mk out_reg,
       in_variant_base = false,
       mod = mod,
-      decl_by_id = Map::mk out_reg,
-      trait_by_id = Map::mk out_reg,
-      fn_names = Set::mk out_reg,
-      mu_name_by_hash = Map::mk out_reg,
-      decl_by_hash = Map::mk out_reg
+      decl_by_id = Map.mk out_reg,
+      trait_by_id = Map.mk out_reg,
+      fn_names = Set.mk out_reg,
+      mu_name_by_hash = Map.mk out_reg,
+      decl_by_hash = Map.mk out_reg
     };
-    CppPrinter::index_decls_pass1 (&p, &(mod.decls));
-    CppPrinter::index_decls_pass1 (&p, &(mod.import_decls));
+    CppPrinter.index_decls_pass1 (&p, &(mod.decls));
+    CppPrinter.index_decls_pass1 (&p, &(mod.import_decls));
     for f in mod.functions {
       p.fn_names.insert f.id;
     }
-    CppPrinter::index_decls_hashes (&p, &(mod.decls));
-    CppPrinter::index_decls_hashes (&p, &(mod.import_decls));
+    CppPrinter.index_decls_hashes (&p, &(mod.decls));
+    CppPrinter.index_decls_hashes (&p, &(mod.import_decls));
     p
   }
 
@@ -251,14 +251,14 @@ impl ['m: Region, 'o: Region] CppPrinter 'm 'o {
   fn gen_id(self: &Self) -> String 'm {
     let id = self.idgen;
     self.idgen <- id + 1;
-    let res = StringBuilder::mk self.mod_reg;
+    let res = StringBuilder.mk self.mod_reg;
     res.append "__v_";
     res.append_i64 id;
     res.freeze ()
   }
 
   fn find_decl ['s: Region](self: &Self, id: String 's) -> Optional (IrDecl 'm) {
-    let k = String::from_view (self.mod_reg, id);
+    let k = String.from_view (self.mod_reg, id);
     self.decl_by_id.get (&k)
   }
 
@@ -267,49 +267,49 @@ impl ['m: Region, 'o: Region] CppPrinter 'm 'o {
       mu_t _ => {
         let h = canonical_mu_hash (self.mod_reg, typ);
         match self.mu_name_by_hash.get (&h) {
-          some name => return IrType::new_name name,
+          some name => return IrType.new_name name,
           none _ => ()
         }
         *typ
       },
-      app_t a => IrType::new_app (self.mod_reg, 
-        CppPrinter::normalize_mu_refs (self, a.fun.as_raw ()),
-        CppPrinter::normalize_mu_refs (self, a.arg.as_raw ())
+      app_t a => IrType.new_app (self.mod_reg, 
+        CppPrinter.normalize_mu_refs (self, a.fun.as_raw ()),
+        CppPrinter.normalize_mu_refs (self, a.arg.as_raw ())
       ),
-      array_t arr => IrType::new_array (self.mod_reg, 
-        CppPrinter::normalize_mu_refs (self, arr.elem.as_raw ()),
+      array_t arr => IrType.new_array (self.mod_reg, 
+        CppPrinter.normalize_mu_refs (self, arr.elem.as_raw ()),
         arr.size
       ),
-      fun_t fn_t => IrType::new_fun (self.mod_reg, 
-        CppPrinter::normalize_mu_refs (self, fn_t.arg.as_raw ()),
-        CppPrinter::normalize_mu_refs (self, fn_t.ret.as_raw ())
+      fun_t fn_t => IrType.new_fun (self.mod_reg, 
+        CppPrinter.normalize_mu_refs (self, fn_t.arg.as_raw ()),
+        CppPrinter.normalize_mu_refs (self, fn_t.ret.as_raw ())
       ),
       struct_t fields => {
-        let new_fields = Vec::mk self.mod_reg;
+        let new_fields = Vec.mk self.mod_reg;
         for f in fields {
           new_fields.push (struct {
             id = f.id,
-            typ = self.mod_reg.alloc (CppPrinter::normalize_mu_refs (self, f.typ.as_raw ()))
+            typ = self.mod_reg.alloc (CppPrinter.normalize_mu_refs (self, f.typ.as_raw ()))
           });
         }
-        IrType::new_struct new_fields
+        IrType.new_struct new_fields
       },
       tuple_t elems => {
-        let new_elems = Vec::mk self.mod_reg;
+        let new_elems = Vec.mk self.mod_reg;
         for e in elems {
-          new_elems.push (CppPrinter::normalize_mu_refs (self, &e));
+          new_elems.push (CppPrinter.normalize_mu_refs (self, &e));
         }
-        IrType::new_tuple new_elems
+        IrType.new_tuple new_elems
       },
       variant_t tags => {
-        let new_tags = Vec::mk self.mod_reg;
+        let new_tags = Vec.mk self.mod_reg;
         for tag in tags {
           new_tags.push (struct {
             id = tag.id,
-            typ = self.mod_reg.alloc (CppPrinter::normalize_mu_refs (self, tag.typ.as_raw ()))
+            typ = self.mod_reg.alloc (CppPrinter.normalize_mu_refs (self, tag.typ.as_raw ()))
           });
         }
-        IrType::new_variant new_tags
+        IrType.new_variant new_tags
       },
       _ => *typ
     }
@@ -319,24 +319,24 @@ impl ['m: Region, 'o: Region] CppPrinter 'm 'o {
     match typ.data {
       mu_t _ => canonical_mu_hash (self.mod_reg, typ),
       _ => {
-        let norm = CppPrinter::normalize_mu_refs (self, typ);
+        let norm = CppPrinter.normalize_mu_refs (self, typ);
         hash_type (self.mod_reg, &norm)
       }
     }
   }
 
   fn find_decl_for_hash_in_list(self: &Self, list: &Vec 'm (IrDecl 'm), target_hash: String 'm) -> Optional (IrDecl 'm) {
-    let fallback: Optional (IrDecl 'm) = Optional::none ();
+    let fallback: Optional (IrDecl 'm) = Optional.none ();
     let has_fallback = false;
     for &d in list {
       match d.data {
         alias_decl ad => {
-          if CppPrinter::canonical_hash_type (self, &(ad.typ)) == target_hash {
+          if CppPrinter.canonical_hash_type (self, &(ad.typ)) == target_hash {
             if is_anonymous_type_id ad.id {
-              return Optional::some (d.get ());
+              return Optional.some (d.get ());
             }
             if !has_fallback {
-              fallback <- Optional::some (d.get ());
+              fallback <- Optional.some (d.get ());
               has_fallback <- true;
             }
           }
@@ -349,9 +349,9 @@ impl ['m: Region, 'o: Region] CppPrinter 'm 'o {
   }
 
   fn find_decl_for_type(self: &Self, typ: &IrType 'm) -> Optional (IrDecl 'm) {
-    let target_hash = CppPrinter::canonical_hash_type (self, typ);
+    let target_hash = CppPrinter.canonical_hash_type (self, typ);
     match self.decl_by_hash.get (&target_hash) {
-      some d => return Optional::some d,
+      some d => return Optional.some d,
       none _ => ()
     }
 
@@ -360,22 +360,22 @@ impl ['m: Region, 'o: Region] CppPrinter 'm 'o {
       mu_t tm => {
         let tbody = tm.body.as_raw ();
         match match_mu_shape_in_list (&(m.decls), tbody) {
-          some d => return Optional::some d,
+          some d => return Optional.some d,
           none _ => ()
         }
         match_mu_shape_in_list (&(m.import_decls), tbody)
       },
-      _ => Optional::none ()
+      _ => Optional.none ()
     }
   }
 
   fn find_trait_decl ['s: Region](self: &Self, id: String 's) -> Optional (IrDecl 'm) {
-    let k = String::from_view (self.mod_reg, id);
+    let k = String.from_view (self.mod_reg, id);
     self.trait_by_id.get (&k)
   }
 
   fn has_function ['s: Region](self: &Self, id: String 's) -> bool {
-    let k = String::from_view (self.mod_reg, id);
+    let k = String.from_view (self.mod_reg, id);
     self.fn_names.contains (&k)
   }
 
@@ -384,11 +384,11 @@ impl ['m: Region, 'o: Region] CppPrinter 'm 'o {
     if last_pos >= 0 {
       let type_pfx = id.substr (0, last_pos);
       let method_name = id.substr (last_pos + 2, id.size () - (last_pos + 2));
-      let opt_d = CppPrinter::find_decl (self, type_pfx);
+      let opt_d = CppPrinter.find_decl (self, type_pfx);
       match opt_d {
         some d => {
           if is_type_decl (&d) {
-            let res = StringBuilder::mk self.mod_reg;
+            let res = StringBuilder.mk self.mod_reg;
             res.append "::";
             let inh = inherent_cpp_name (self.mod_reg, d.module_id, type_pfx);
             res.append inh;
@@ -399,11 +399,11 @@ impl ['m: Region, 'o: Region] CppPrinter 'm 'o {
         },
         none _ => ()
       }
-      let res = StringBuilder::mk self.mod_reg;
+      let res = StringBuilder.mk self.mod_reg;
       res.append "::";
       res.append id;
       return res.freeze ();
     }
-    String::from_view (self.mod_reg, id)
+    String.from_view (self.mod_reg, id)
   }
 }

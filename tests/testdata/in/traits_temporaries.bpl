@@ -28,11 +28,11 @@ fn make_s(val: i64) -> S {
 }
 
 fn printSize['t: Size](x: & 't) -> i64 {
-  Size::size x
+  Size.size x
 }
 
 fn run() -> i64 {
   let a: i64 = printSize [S] &(make_s 10);
-  let b: i64 = Size::size &(make_s 20);
+  let b: i64 = Size.size &(make_s 20);
   a + b
 }

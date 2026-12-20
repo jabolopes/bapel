@@ -28,11 +28,11 @@ in "tests/testdata/in/traits_temporaries.bpl" in lines 26-28 fn make_s(val: i64)
 }
 
 in "tests/testdata/in/traits_temporaries.bpl" in lines 30-32 fn printSize ['t: Size](x: Ptr 't) -> i64 {
-  Size::size x
+  Size.size x
 }
 
 in "tests/testdata/in/traits_temporaries.bpl" in lines 34-38 fn run() -> i64 {
   let a: i64 = printSize [S] (Ptr::mk (make_s 10))
-  let b: i64 = Size::size (Ptr::mk (make_s 20))
+  let b: i64 = Size.size (Ptr::mk (make_s 20))
   + (a, b)
 }

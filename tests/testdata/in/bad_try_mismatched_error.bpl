@@ -7,5 +7,5 @@ imports {
 
 pub fn f(x: Result i64 i32) -> Result i64 bool {
   let y: i64 = x?;
-  Result::ok [i64, bool] y
+  Result.ok [i64, bool] y
 }

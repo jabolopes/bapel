@@ -24,6 +24,6 @@ fn testGlobalAlloc() -> i64 {
 }
 
 fn testUnsetAndOom() -> bool {
-  let u: GlobalPtr i64 = GlobalPtr::unset ();
+  let u: GlobalPtr i64 = GlobalPtr.unset ();
   !(u.is_set ()) && !(global_is_oom ())
 }

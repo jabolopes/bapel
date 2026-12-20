@@ -26,7 +26,7 @@ in "tests/testdata/in/traits_bounds_error.bpl" in lines 21-25 impl Size for S {
 /* tests/testdata/in/traits_bounds_error.bpl:27 */ type Unrelated = struct{y: i64}
 
 in "tests/testdata/in/traits_bounds_error.bpl" in lines 29-31 fn printSize ['t: Size](x: Ptr 't) -> i64 {
-  Size::size x
+  Size.size x
 }
 
 in "tests/testdata/in/traits_bounds_error.bpl" in lines 33-36 fn run() -> i64 {

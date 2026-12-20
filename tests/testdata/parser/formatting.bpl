@@ -28,7 +28,7 @@ in "tests/testdata/in/formatting.bpl" in lines 14-26 impl Formatter for Point {
 
 in "tests/testdata/in/formatting.bpl" in lines 28-60 pub fn test_formatting() -> i64 {
   region r : Global {
-  let sb = StringBuilder::mk r
+  let sb = StringBuilder.mk r
   let s: String Static = "hello"
   s.format (Ptr::mk sb, "")
   sb.write_char ' '
@@ -46,7 +46,7 @@ in "tests/testdata/in/formatting.bpl" in lines 28-60 pub fn test_formatting() ->
   p.format (Ptr::mk sb, "")
   sb.write_str " "
   p.format (Ptr::mk sb, "pos")
-  let out = Stdout::mk ()
+  let out = Stdout.mk ()
   p.format (Ptr::mk out, "pos")
   out.write_char '\n'
   format (Ptr::mk sb, " | {s} {n} 0x{n:x} 0X{n:X} {b:unknown} {p} {p:pos} {ok} sum={+ (p.x, p.y)}")

@@ -84,9 +84,9 @@ impl ['r: Region, 'a] Iterator 'a for (VecIter 'r 'a) {
     let i = self.idx;
     if i < self.vec.size () {
       self.idx <- i + 1;
-      Optional::some (self.vec.get i)
+      Optional.some (self.vec.get i)
     } else {
-      Optional::none ()
+      Optional.none ()
     }
   }
 }
@@ -107,9 +107,9 @@ impl ['r: Region, 'a] Iterator ('r.MutPtr 'a) for (VecPtrIter 'r 'a) {
     let i = self.idx;
     if i < self.vec.size () {
       self.idx <- i + 1;
-      Optional::some (self.vec.get_ptr i)
+      Optional.some (self.vec.get_ptr i)
     } else {
-      Optional::none ()
+      Optional.none ()
     }
   }
 }
@@ -130,9 +130,9 @@ impl ['r: Region, 'a] Iterator 'a for (SliceIter 'r 'a) {
     let i = self.idx;
     if i < self.slice.size () {
       self.idx <- i + 1;
-      Optional::some (self.slice.get i)
+      Optional.some (self.slice.get i)
     } else {
-      Optional::none ()
+      Optional.none ()
     }
   }
 }
@@ -153,9 +153,9 @@ impl ['r: Region, 'a] Iterator ('r.Ptr 'a) for (SlicePtrIter 'r 'a) {
     let i = self.idx;
     if i < self.slice.size () {
       self.idx <- i + 1;
-      Optional::some (self.slice.get_ptr i)
+      Optional.some (self.slice.get_ptr i)
     } else {
-      Optional::none ()
+      Optional.none ()
     }
   }
 }
@@ -176,9 +176,9 @@ impl ['r: Region, 'a] Iterator 'a for (MutSliceIter 'r 'a) {
     let i = self.idx;
     if i < self.slice.size () {
       self.idx <- i + 1;
-      Optional::some (self.slice.get i)
+      Optional.some (self.slice.get i)
     } else {
-      Optional::none ()
+      Optional.none ()
     }
   }
 }
@@ -199,9 +199,9 @@ impl ['r: Region, 'a] Iterator ('r.MutPtr 'a) for (MutSlicePtrIter 'r 'a) {
     let i = self.idx;
     if i < self.slice.size () {
       self.idx <- i + 1;
-      Optional::some (self.slice.get_ptr i)
+      Optional.some (self.slice.get_ptr i)
     } else {
-      Optional::none ()
+      Optional.none ()
     }
   }
 }
@@ -252,9 +252,9 @@ impl Iterator i64 for Range {
     let i = self.cur;
     if i < self.end {
       self.cur <- i + 1;
-      Optional::some i
+      Optional.some i
     } else {
-      Optional::none ()
+      Optional.none ()
     }
   }
 }

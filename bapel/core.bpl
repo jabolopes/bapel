@@ -58,7 +58,7 @@ pub type Optional ['a] = variant {
 
 pub fn parse_i64 ['r: Region](s: String 'r) -> Optional i64 {
   let r = parse_i64_raw s;
-  if r.0 { Optional::some r.1 } else { Optional::none () }
+  if r.0 { Optional.some r.1 } else { Optional.none () }
 }
 
 pub type Result ['t, 'e] = variant {
@@ -156,7 +156,7 @@ pub trait Error {
 impl ['t, 'e: Error] Error for (Result 't 'e) {
   fn error_code(self: &Self) -> ErrorCode {
     match *self {
-      ok _ => ErrorCode::ok (),
+      ok _ => ErrorCode.ok (),
       err err_val => err_val.error_code ()
     }
   }
