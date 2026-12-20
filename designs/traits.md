@@ -22,7 +22,9 @@ Additionally, the proposed Runtime Linear Memory Model (LMM) requires a `Send` c
 
 An `impl` block without a trait name defines "inherent methods" directly for a type. In the scope of the `impl` block, `Self` refers to the type being implemented.
 
-For the MVP, method call syntax (e.g., `x.size()`) is **not supported**. Methods must be called using their fully qualified names (e.g., `String::size &s`).
+### Method Call Syntax
+- **Associated / static calls:** Use dot projection (`String.size &s`, `Vector.mk reg`, `Indexable.get (v, 0)`) — see [`designs/projection.md`](projection.md).
+- **Instance method calls:** Receiver syntax (`s.size ()`, `v.push x`) resolves to the corresponding inherent or trait method with auto-borrow / auto-deref.
 
 #### Inherent Methods for C++ Types (Opaque Types)
 
