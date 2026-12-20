@@ -2,6 +2,7 @@ implements bapel.compiler.comp
 
 imports {
   bapel.collections
+  bapel.compiler.ast
   bapel.compiler.ir
   bapel.core
   bapel.format
@@ -570,9 +571,347 @@ fn index_import_decl ['m: Region, 'r: Region](
   }
 }
 
-fn comp_resolve_names ['m: Region](
+fn lower_expr ['m: Region, 'r: Region](
+  env: &ResolveEnv 'm 'r,
+  expr: &AstExpr 'm
+) -> IrTerm 'm {
+  let reg = env.mod_reg;
+  let none_t = Optional::none [IrType 'm] ();
+  let pos = expr.pos;
+  match expr.data {
+    ast_app_term at => {
+      let fun = if at.fun.is_set () { lower_expr (env, at.fun.as_raw ()) } else { IrTerm::new_unit () };
+      let arg = if at.arg.is_set () { lower_expr (env, at.arg.as_raw ()) } else { IrTerm::new_unit () };
+      IrTerm::new_app_term (reg, fun, arg, none_t, pos)
+    },
+    ast_app_type at => {
+      let fun = if at.fun.is_set () { lower_expr (env, at.fun.as_raw ()) } else { IrTerm::new_unit () };
+      let arg_t = resolve_type (env, at.arg);
+      IrTerm::new_app_type (reg, fun, arg_t, none_t, pos)
+    },
+    ast_assign a => {
+      let ret = if a.ret.is_set () { lower_expr (env, a.ret.as_raw ()) } else { IrTerm::new_unit () };
+      let arg = if a.arg.is_set () { lower_expr (env, a.arg.as_raw ()) } else { IrTerm::new_unit () };
+      IrTerm::new_assign (reg, arg, ret, none_t, pos)
+    },
+    ast_block exprs => {
+      let saved_v = env.vscope.size ();
+      let terms = Vec::mk ['m, IrTerm 'm] reg;
+      for e in exprs {
+        let t = lower_expr (env, &e);
+        match e.data {
+          ast_let lt => {
+            env.vscope.push lt.var;
+            ()
+          },
+          _ => ()
+        }
+        terms.push t;
+      }
+      pop_scope_to (&env.vscope, saved_v);
+      IrTerm::new_block (terms, none_t, pos)
+    },
+    ast_const lit => {
+      let t = IrTerm::new_const lit;
+      t.pos <- pos;
+      t
+    },
+    ast_for_in f => {
+      let iter_expr = if f.iter.is_set () { lower_expr (env, f.iter.as_raw ()) } else { IrTerm::new_unit () };
+      let saved_v = env.vscope.size ();
+      env.vscope.push f.var;
+      let body = if f.body.is_set () { lower_expr (env, f.body.as_raw ()) } else { IrTerm::new_unit () };
+      pop_scope_to (&env.vscope, saved_v);
+
+      let iter_method: String 'm = if f.by_ref { "iter_ptr" } else { "iter" };
+      let iter_proj = IrTerm::new_projection (reg, iter_expr, iter_method, none_t, none_t, pos);
+      let iter_call = IrTerm::new_app_term (reg, iter_proj, IrTerm::new_unit (), none_t, pos);
+      let it_name: String 'm = "__it";
+      let let_it = IrTerm::new_let (reg, it_name, none_t, iter_call, none_t, pos);
+
+      let it_var = IrTerm::new_var it_name;
+      it_var.pos <- pos;
+      let next_proj = IrTerm::new_projection (reg, it_var, "next", none_t, none_t, pos);
+      let next_call = IrTerm::new_app_term (reg, next_proj, IrTerm::new_unit (), none_t, pos);
+
+      let arms = Vec::mk ['m, MatchArm 'm (IrTerm 'm)] reg;
+      let none_body = IrTerm::new_break (none_t, pos);
+      let none_arm: MatchArm 'm (IrTerm 'm) = struct {
+        tag = "none",
+        arg = "_",
+        body = reg.alloc none_body,
+        index = Optional::none ()
+      };
+      arms.push none_arm;
+      let some_arm: MatchArm 'm (IrTerm 'm) = struct {
+        tag = "some",
+        arg = f.var,
+        body = reg.alloc body,
+        index = Optional::none ()
+      };
+      arms.push some_arm;
+      let match_term = IrTerm::new_match (reg, next_call, arms, none_t, pos);
+
+      let loop_v = Vec::mk ['m, IrTerm 'm] reg;
+      loop_v.push match_term;
+      let loop_block = IrTerm::new_block (loop_v, none_t, pos);
+      let loop_term = IrTerm::new_loop (reg, loop_block, none_t, pos);
+
+      let outer_v = Vec::mk ['m, IrTerm 'm] reg;
+      outer_v.push let_it;
+      outer_v.push loop_term;
+      IrTerm::new_block (outer_v, none_t, pos)
+    },
+    ast_fmt f => {
+      let writer_ir = if f.writer.is_set () { lower_expr (env, f.writer.as_raw ()) } else { IrTerm::new_unit () };
+      let w_name: String 'm = "__w";
+      let let_w = IrTerm::new_let (reg, w_name, none_t, writer_ir, none_t, pos);
+
+      let stmts = Vec::mk ['m, IrTerm 'm] reg;
+      stmts.push let_w;
+
+      for part in f.parts {
+        match part {
+          fmt_lit s => {
+            let w_var = IrTerm::new_var w_name;
+            w_var.pos <- pos;
+            let ws_proj = IrTerm::new_projection (reg, w_var, "write_str", none_t, none_t, pos);
+            let lit_term = IrTerm::new_const (variant { (IrLiteral 'm) str_lit = s });
+            lit_term.pos <- pos;
+            let call = IrTerm::new_app_term (reg, ws_proj, lit_term, none_t, pos);
+            stmts.push call;
+          },
+          fmt_expr fe => {
+            let val_ir = if fe.expr.is_set () { lower_expr (env, fe.expr.as_raw ()) } else { IrTerm::new_unit () };
+            let v_name: String 'm = "__v";
+            let let_v = IrTerm::new_let (reg, v_name, none_t, val_ir, none_t, pos);
+            let v_var = IrTerm::new_var v_name;
+            v_var.pos <- pos;
+            let fmt_proj = IrTerm::new_projection (reg, v_var, "format", none_t, none_t, pos);
+            let w_var = IrTerm::new_var w_name;
+            w_var.pos <- pos;
+            let spec_term = IrTerm::new_const (variant { (IrLiteral 'm) str_lit = fe.spec });
+            spec_term.pos <- pos;
+            let fmt_args = Vec::mk ['m, IrTerm 'm] reg;
+            fmt_args.push w_var;
+            fmt_args.push spec_term;
+            let fmt_tuple = IrTerm::new_tuple fmt_args;
+            fmt_tuple.pos <- pos;
+            let fmt_call = IrTerm::new_app_term (reg, fmt_proj, fmt_tuple, none_t, pos);
+            let inner = Vec::mk ['m, IrTerm 'm] reg;
+            inner.push let_v;
+            inner.push fmt_call;
+            inner.push (IrTerm::new_unit ());
+            stmts.push (IrTerm::new_block (inner, none_t, pos));
+          }
+        }
+      }
+
+      stmts.push (IrTerm::new_unit ());
+      IrTerm::new_block (stmts, none_t, pos)
+    },
+    ast_for f => {
+      let body = if f.body.is_set () { lower_expr (env, f.body.as_raw ()) } else { IrTerm::new_unit () };
+      if f.cond.is_set () {
+        let cond = lower_expr (env, f.cond.as_raw ());
+        let brk_v = Vec::mk ['m, IrTerm 'm] reg;
+        brk_v.push (IrTerm::new_break (none_t, pos));
+        let break_block = IrTerm::new_block (brk_v, none_t, pos);
+        let ifelse_var: IrTerm 'm = IrTerm::new_var "ifelse";
+        ifelse_var.pos <- pos;
+        let arg_v = Vec::mk ['m, IrTerm 'm] reg;
+        arg_v.push cond;
+        arg_v.push body;
+        arg_v.push break_block;
+        let args = IrTerm::new_tuple arg_v;
+        args.pos <- pos;
+        let ifelse_term = IrTerm::new_app_term (reg, ifelse_var, args, none_t, pos);
+        let loop_v = Vec::mk ['m, IrTerm 'm] reg;
+        loop_v.push ifelse_term;
+        let loop_body = IrTerm::new_block (loop_v, none_t, pos);
+        IrTerm::new_loop (reg, loop_body, none_t, pos)
+      } else {
+        IrTerm::new_loop (reg, body, none_t, pos)
+      }
+    },
+    ast_break _ => IrTerm::new_break (none_t, pos),
+    ast_continue _ => IrTerm::new_continue (none_t, pos),
+    ast_try t => {
+      let inner = if t.is_set () { lower_expr (env, t.as_raw ()) } else { IrTerm::new_unit () };
+      IrTerm::new_try (reg, inner, none_t, pos)
+    },
+    ast_region r => {
+      let saved_v = env.vscope.size ();
+      let saved_t = env.tscope.size ();
+      env.vscope.push r.name;
+      env.tscope.push r.name;
+      let body = if r.body.is_set () { lower_expr (env, r.body.as_raw ()) } else { IrTerm::new_unit () };
+      pop_scope_to (&env.vscope, saved_v);
+      pop_scope_to (&env.tscope, saved_t);
+      IrTerm::new_region (reg, r.name, r.parent, body, none_t, pos)
+    },
+    ast_injection inj => {
+      let vt = resolve_type (env, inj.variant_type);
+      let val = if inj.value.is_set () { lower_expr (env, inj.value.as_raw ()) } else { IrTerm::new_unit () };
+      IrTerm::new_injection (reg, vt, inj.tag, val, inj.tag_index, none_t, pos)
+    },
+    ast_lambda lam => {
+      let arg: FunctionArg 'm = struct {
+        id = lam.arg.id,
+        typ = resolve_type (env, lam.arg.typ)
+      };
+      let saved_v = env.vscope.size ();
+      env.vscope.push arg.id;
+      let body = if lam.body.is_set () { lower_expr (env, lam.body.as_raw ()) } else { IrTerm::new_unit () };
+      pop_scope_to (&env.vscope, saved_v);
+      IrTerm::new_lambda (reg, arg, body, none_t, pos)
+    },
+    ast_let lt => {
+      let vt = match lt.var_type {
+        some t => Optional::some (resolve_type (env, t)),
+        none _ => Optional::none ()
+      };
+      let val = if lt.value.is_set () { lower_expr (env, lt.value.as_raw ()) } else { IrTerm::new_unit () };
+      IrTerm::new_let (reg, lt.var, vt, val, none_t, pos)
+    },
+    ast_match m => {
+      let term = if m.expr.is_set () { lower_expr (env, m.expr.as_raw ()) } else { IrTerm::new_unit () };
+      let arms = Vec::mk ['m, MatchArm 'm (IrTerm 'm)] reg;
+      for a in m.arms {
+        let saved_v = env.vscope.size ();
+        if a.arg != "_" {
+          env.vscope.push a.arg;
+          ()
+        }
+        let b = if a.body.is_set () { lower_expr (env, a.body.as_raw ()) } else { IrTerm::new_unit () };
+        pop_scope_to (&env.vscope, saved_v);
+        let ma: MatchArm 'm (IrTerm 'm) = struct {
+          tag = a.tag,
+          arg = a.arg,
+          body = reg.alloc b,
+          index = a.index
+        };
+        arms.push ma;
+      }
+      IrTerm::new_match (reg, term, arms, none_t, pos)
+    },
+    ast_projection p => {
+      let term = if p.expr.is_set () { lower_expr (env, p.expr.as_raw ()) } else { IrTerm::new_unit () };
+      IrTerm::new_projection (reg, term, p.label, none_t, none_t, pos)
+    },
+    ast_return r => {
+      let val = if r.is_set () { lower_expr (env, r.as_raw ()) } else { IrTerm::new_unit () };
+      IrTerm::new_return (reg, val, none_t, pos)
+    },
+    ast_struct vals => {
+      let out = Vec::mk ['m, LabelValue 'm (IrTerm 'm)] reg;
+      for lv in vals {
+        let v = if lv.value.is_set () { lower_expr (env, lv.value.as_raw ()) } else { IrTerm::new_unit () };
+        let ilv: LabelValue 'm (IrTerm 'm) = struct { label = lv.label, value = reg.alloc v };
+        out.push ilv;
+      }
+      IrTerm::new_struct (out, none_t, pos)
+    },
+    ast_tuple elems => {
+      let n = elems.size ();
+      if n == 1 {
+        let e0: AstExpr 'm = elems.get 0;
+        let t = lower_expr (env, &e0);
+        t.pos <- pos;
+        t
+      } else {
+        let out = Vec::mk ['m, IrTerm 'm] reg;
+        for e in elems {
+          out.push (lower_expr (env, &e));
+        }
+        let t = IrTerm::new_tuple out;
+        t.pos <- pos;
+        t
+      }
+    },
+    ast_type_abs ta => {
+      let saved_t = env.tscope.size ();
+      env.tscope.push ta.param.var;
+      let new_param = resolve_type_param (env, ta.param);
+      let body = if ta.body.is_set () { lower_expr (env, ta.body.as_raw ()) } else { IrTerm::new_unit () };
+      pop_scope_to (&env.tscope, saved_t);
+      IrTerm::new_type_abs (reg, new_param, body, none_t, pos)
+    },
+    ast_var v => {
+      let sym = resolve_term_symbol (env, IrSymbol::mk v);
+      struct {
+        data = variant { (IrTermData 'm (IrTerm 'm)) var_t = sym },
+        typ = none_t,
+        pos = pos
+      }
+    }
+  }
+}
+
+fn lower_function ['m: Region, 'r: Region](
+  env: &ResolveEnv 'm 'r,
+  f: &AstFunction 'm
+) -> IrFunction 'm {
+  let saved_t = env.tscope.size ();
+  let saved_v = env.vscope.size ();
+  for tp in f.type_params {
+    env.tscope.push tp.var;
+  }
+  let new_tps = Vec::mk env.mod_reg;
+  for tp in f.type_params {
+    new_tps.push (resolve_type_param (env, tp));
+  }
+  let new_args = Vec::mk env.mod_reg;
+  for a in f.args {
+    let na: FunctionArg 'm = struct {
+      id = a.id,
+      typ = resolve_type (env, a.typ)
+    };
+    new_args.push na;
+    env.vscope.push a.id;
+  }
+  let new_ret = resolve_type (env, f.ret_type);
+  let body = lower_expr (env, &f.body);
+  pop_scope_to (&env.vscope, saved_v);
+  pop_scope_to (&env.tscope, saved_t);
+  let out = IrFunction::new_fn (f.export_flag, f.id, new_tps, new_args, new_ret, body);
+  out.pos <- f.pos;
+  out
+}
+
+fn lower_trait_impl ['m: Region, 'r: Region](
+  env: &ResolveEnv 'm 'r,
+  ti: &AstImpl 'm
+) -> IrTraitImpl 'm {
+  let saved_t = env.tscope.size ();
+  for tp in ti.type_params {
+    env.tscope.push tp.var;
+  }
+  let new_tps = Vec::mk env.mod_reg;
+  for tp in ti.type_params {
+    new_tps.push (resolve_type_param (env, tp));
+  }
+  let new_type_name = resolve_type (env, ti.type_name);
+  let new_methods = Vec::mk ['m, IrFunction 'm] env.mod_reg;
+  for m in ti.methods {
+    let ir_m = lower_function (env, &m);
+    new_methods.push (comp_substitute_self_in_function (env.mod_reg, &ir_m, &new_type_name));
+  }
+  let out = match ti.case_val {
+    trait_impl _ => {
+      let new_trait = resolve_type (env, ti.trait_type);
+      IrTraitImpl::new_trait_impl (new_tps, new_trait, new_type_name, new_methods, ti.pos)
+    },
+    inherent_impl _ => IrTraitImpl::new_inherent_impl (new_tps, new_type_name, new_methods, ti.pos)
+  };
+  pop_scope_to (&env.tscope, saved_t);
+  out.is_extern <- ti.is_extern;
+  out
+}
+
+fn comp_lower_and_resolve ['m: Region](
   mod_reg: RegionHandle 'm,
-  mod_in: &IrUnresolvedModule 'm
+  mod_in: &AstModule 'm
 ) -> IrModule 'm {
   let mod = *mod_in;
   region tmp : Global {
@@ -586,6 +925,21 @@ fn comp_resolve_names ['m: Region](
         local_terms.insert (String::from_view (tmp, fn_val.id), !(fn_val.export_flag));
       }
       for ti in f.trait_impls {
+        match ti.case_val {
+          inherent_impl _ => {
+            let base = ti.type_name.base_name ();
+            if !(base.empty ()) {
+              for m in ti.methods {
+                let sb = StringBuilder::mk tmp;
+                format (&sb, "{base}::{m.id}");
+                local_terms.insert (sb.freeze (), false);
+              }
+            }
+          },
+          _ => ()
+        }
+      }
+      for ti in f.synth_trait_impls {
         match ti.case_val {
           inherent_impl _ => {
             let base = ti.type_name.base_name ();
@@ -654,11 +1008,21 @@ fn comp_resolve_names ['m: Region](
         for d in f.decls {
           out_decls.push (resolve_decl (&env, d));
         }
+        let file_tis = Vec::mk ['m, IrTraitImpl 'm] mod_reg;
         for ti in f.trait_impls {
-          out_trait_impls.push (resolve_trait_impl (&env, ti));
+          file_tis.push (lower_trait_impl (&env, &ti));
+        }
+        let cleaned_tis = clean_trait_impls (mod_reg, &file_tis);
+        let raw_resolved_decls = Vec::mk mod_reg;
+        for d in f.raw_decls {
+          raw_resolved_decls.push (resolve_decl (&env, d));
+        }
+        let synth_tis = comp_synthesize_variant_constructors (mod_reg, &raw_resolved_decls, &cleaned_tis);
+        for ti in synth_tis {
+          out_trait_impls.push ti;
         }
         for fn_val in f.functions {
-          out_functions.push (resolve_function (&env, fn_val));
+          out_functions.push (lower_function (&env, &fn_val));
         }
       }
     }

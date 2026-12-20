@@ -2,6 +2,7 @@ implements bapel.compiler.comp
 
 imports {
   bapel.collections
+  bapel.compiler.ast
   bapel.compiler.ir
   bapel.compiler.parser
   bapel.core
@@ -9,20 +10,21 @@ imports {
   bapel.region
 }
 
-type IrUnresolvedModule ['m: Region] = struct {
+// TODO: Move AstModule to bapel.compiler.ast.
+type AstModule ['m: Region] = struct {
   module_id: ModuleID 'm,
   mod_imports: Vec 'm (IrResolvedImport 'm),
   mod_impls: Vec 'm (IrImpl 'm),
   mod_flags: Vec 'm (String 'm),
   import_decls: Vec 'm (IrDecl 'm),
-  files: Vec 'm (IrFile 'm)
+  files: Vec 'm (AstFile 'm)
 }
 
 fn resolve_module_import_rec ['s: Region, 'm: Region, 'r: Region](
   q: &CompQuerier 's,
   mod_reg: RegionHandle 'm,
   module_id: &ModuleID 'm,
-  mod: &IrUnresolvedModule 'm,
+  mod: &AstModule 'm,
   visiting: &Map 'r (String 'r) bool,
   completed: &Map 'r (String 'r) bool,
   tmp: RegionHandle 'r
@@ -70,11 +72,11 @@ fn resolve_module_import_rec ['s: Region, 'm: Region, 'r: Region](
   Result::ok ()
 }
 
-fn comp_resolve_module ['s: Region, 'm: Region](
+fn comp_assemble_ast_module ['s: Region, 'm: Region](
   q: &CompQuerier 's,
   mod_reg: RegionHandle 'm,
-  mod_in: &IrUnresolvedModule 'm
-) -> Result (IrUnresolvedModule 'm) (String 'm) {
+  mod_in: &AstModule 'm
+) -> Result (AstModule 'm) (String 'm) {
   let mod = *mod_in;
   let reg = mod_reg;
 
@@ -112,7 +114,7 @@ fn comp_resolve_module ['s: Region, 'm: Region](
 
       let path_v = impl_fn.value;
       if path_v.ends_with ".bpl" {
-        let impl_desugared = (comp_parse_and_desugar_file (reg, path_v, false))?;
+        let impl_desugared = (comp_parse_ast_file (reg, path_v, false))?;
         if impl_desugared.module_id.name != mod.module_id.name {
           let sb = StringBuilder::mk reg;
           format (&sb, "implementation file \"{path_v}\" declares module \"{impl_desugared.module_id.name}\", expected \"{mod.module_id.name}\"");
@@ -140,7 +142,7 @@ fn comp_resolve_module ['s: Region, 'm: Region](
     let fn_n = mod.files.size ();
     for fi in Range::mk (0, fn_n) {
       let f = mod.files.get fi;
-      let prep = prepare_file_decls (reg, &f);
+      let prep = prepare_ast_file_decls (reg, &f);
       match prep.0 {
         some err => { return Result::err err; },
         none _ => ()
@@ -175,10 +177,10 @@ pub fn comp_normalize_module_in ['s: Region, 'm: Region, 'f: Region](
   q: &CompQuerier 's,
   base_filename: String 'f
 ) -> Result (IrModule 'm) (String 'm) {
-  let base = (comp_parse_and_desugar_file (mod_reg, base_filename, true))?;
-  let files = Vec::mk ['m, IrFile 'm] mod_reg;
+  let base = (comp_parse_ast_file (mod_reg, base_filename, true))?;
+  let files = Vec::mk ['m, AstFile 'm] mod_reg;
   files.push base.file;
-  let mod: IrUnresolvedModule 'm = struct {
+  let mod: AstModule 'm = struct {
     module_id = base.module_id,
     mod_imports = Vec::mk ['m, IrResolvedImport 'm] mod_reg,
     mod_impls = base.mod_impls,
@@ -186,8 +188,8 @@ pub fn comp_normalize_module_in ['s: Region, 'm: Region, 'f: Region](
     import_decls = Vec::mk ['m, IrDecl 'm] mod_reg,
     files = files
   };
-  let resolved = (comp_resolve_module (q, mod_reg, &mod))?;
-  let named = comp_resolve_names (mod_reg, &resolved);
+  let assembled = (comp_assemble_ast_module (q, mod_reg, &mod))?;
+  let named = comp_lower_and_resolve (mod_reg, &assembled);
   let rew = rewrite_self_recursive_module (mod_reg, &named);
   match rew.0 {
     some err => { return Result::err err; },

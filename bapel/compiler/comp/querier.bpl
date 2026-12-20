@@ -2,6 +2,7 @@ implements bapel.compiler.comp
 
 imports {
   bapel.collections
+  bapel.compiler.ast
   bapel.compiler.ir
   bapel.compiler.parser
   bapel.core
@@ -191,6 +192,157 @@ fn comp_query_parsed_file ['m: Region](
     decls = synth_decls
   };
   Result::ok q
+}
+
+// TODO: Move AstFile and CompAstFile to bapel.compiler.ast.
+type AstFile ['m: Region] = struct {
+  case_val: IrFileCase,
+  filename: Filename 'm,
+  file_imports: Vec 'm (IrImport 'm),
+  decls: Vec 'm (IrDecl 'm),
+  raw_decls: Vec 'm (IrDecl 'm),
+  trait_impls: Vec 'm (AstImpl 'm),
+  synth_trait_impls: Vec 'm (IrTraitImpl 'm),
+  functions: Vec 'm (AstFunction 'm)
+}
+
+type CompAstFile ['m: Region] = struct {
+  module_id: ModuleID 'm,
+  mod_impls: Vec 'm (IrImpl 'm),
+  mod_flags: Vec 'm (String 'm),
+  file: AstFile 'm
+}
+
+fn ast_fn_to_decl ['m: Region](mod_reg: RegionHandle 'm, f: &AstFunction 'm) -> IrDecl 'm {
+  let arg_t = if f.args.size () == 0 {
+    IrType::new_unit ()
+  } else if f.args.size () == 1 {
+    let a0 = f.args.get 0;
+    a0.typ
+  } else {
+    let elems = Vec::mk ['m, IrType 'm] mod_reg;
+    for a in f.args {
+      elems.push a.typ;
+    }
+    IrType::new_tuple elems
+  };
+  let fn_t = IrType::new_fun (mod_reg, arg_t, f.ret_type);
+  let i = f.type_params.size () - 1;
+  for i >= 0 {
+    fn_t <- IrType::new_forall (mod_reg, f.type_params.get i, fn_t);
+    i <- i - 1;
+  }
+  IrDecl::new_term (f.id, fn_t, f.export_flag, f.pos)
+}
+
+fn prepare_ast_file_decls ['m: Region](mod_reg: RegionHandle 'm, f: &AstFile 'm) -> (Optional (String 'm), AstFile 'm) {
+  let decls = Vec::mk mod_reg;
+  for d in f.decls {
+    decls.push d;
+  }
+  for fn_val in f.functions {
+    decls.push (ast_fn_to_decl (mod_reg, &fn_val));
+  }
+  let cleaned_imps = clean_imports (mod_reg, &(f.file_imports));
+  let empty_tis = Vec::mk ['m, IrTraitImpl 'm] mod_reg;
+  let synth_tis = comp_synthesize_variant_constructors (mod_reg, &decls, &empty_tis);
+  let fin_res = comp_finalize_decls (mod_reg, &decls);
+  match fin_res.0 {
+    some err => { return (Optional::some err, *f); },
+    none _ => ()
+  }
+  let out_f = *f;
+  out_f.file_imports <- cleaned_imps;
+  out_f.decls <- fin_res.1;
+  out_f.raw_decls <- decls;
+  out_f.synth_trait_impls <- synth_tis;
+  (Optional::none (), out_f)
+}
+
+fn comp_parse_ast_file ['m: Region, 'f: Region](
+  mod_reg: RegionHandle 'm,
+  filename: String 'f,
+  is_base: bool
+) -> Result (CompAstFile 'm) (String 'm) {
+  let sf = (parser_ffi::parse_ast_file (mod_reg, filename))?;
+
+  let mod_impls = Vec::mk ['m, IrImpl 'm] mod_reg;
+  for rel in sf.file_impls {
+    mod_impls.push (struct { relative_filename = rel });
+  }
+
+  let mod_flags = Vec::mk mod_reg;
+  for fl in sf.file_flags {
+    mod_flags.push (String::from_view (mod_reg, fl.value));
+  }
+
+  let file_imports = Vec::mk ['m, IrImport 'm] mod_reg;
+  for mid in sf.file_imports {
+    file_imports.push (struct { module_id = mid });
+  }
+
+  let decls = Vec::mk mod_reg;
+  let trait_impls = Vec::mk ['m, AstImpl 'm] mod_reg;
+  let functions = Vec::mk ['m, AstFunction 'm] mod_reg;
+
+  for s in sf.body {
+    match s {
+      ast_decl_source d => {
+        let is_trait = match d.data { trait_decl _ => true, _ => false };
+        if is_trait {
+          decls.push (comp_desugar_trait_decl (mod_reg, &d));
+        } else {
+          decls.push d;
+        }
+      },
+      ast_fn_source f => { functions.push f; () },
+      ast_trait_source tr => {
+        let ir_methods = Vec::mk ['m, IrSignature 'm] mod_reg;
+        for m in tr.methods {
+          let sig: IrSignature 'm = struct {
+            id = m.id,
+            type_params = m.type_params,
+            args = m.args,
+            ret_type = m.ret_type
+          };
+          ir_methods.push sig;
+        }
+        let d = IrDecl::new_trait (tr.id, tr.type_params, ir_methods, tr.export_flag, tr.pos);
+        decls.push (comp_desugar_trait_decl (mod_reg, &d));
+      },
+      ast_impl_source im => {
+        trait_impls.push im;
+        ()
+      }
+    }
+  }
+
+  let fn_val: Filename 'm = struct {
+    value = String::from_view (mod_reg, filename),
+    pos = Pos::empty ()
+  };
+  let f: AstFile 'm = struct {
+    case_val = if is_base {
+      variant { IrFileCase file_base = () }
+    } else {
+      variant { IrFileCase file_impl = () }
+    },
+    filename = fn_val,
+    file_imports = file_imports,
+    decls = decls,
+    raw_decls = Vec::mk ['m, IrDecl 'm] mod_reg,
+    trait_impls = trait_impls,
+    synth_trait_impls = Vec::mk ['m, IrTraitImpl 'm] mod_reg,
+    functions = functions
+  };
+
+  let out: CompAstFile 'm = struct {
+    module_id = sf.module_id,
+    mod_impls = mod_impls,
+    mod_flags = mod_flags,
+    file = f
+  };
+  Result::ok out
 }
 
 type CompDesugaredFile ['m: Region] = struct {
