@@ -138,62 +138,143 @@ impl ['m: Region] UnificationState 'm {
   }
 
   fn solve_type(self: &Self, typ: &IrType 'm) -> IrType 'm {
+    if self.solutions.size () == 0 {
+      return *typ;
+    }
+    let res = self.solve_type_inner typ;
+    res.1
+  }
+
+  fn solve_type_inner(self: &Self, typ: &IrType 'm) -> (bool, IrType 'm) {
     match typ.data {
       exist_var_t _ => {
         if self.is_assigned typ {
           let sol = self.get_solution typ;
-          return self.solve_type (&sol);
+          let resolved = self.solve_type_inner &sol;
+          return (true, resolved.1);
         }
-        *typ
+        (false, *typ)
       },
-      app_t a => IrType::new_app (self.mod_reg, 
-        self.solve_type (a.fun.as_raw ()),
-        self.solve_type (a.arg.as_raw ())
-      ),
-      array_t arr => IrType::new_array (self.mod_reg, 
-        self.solve_type (arr.elem.as_raw ()),
-        arr.size
-      ),
-      fun_t f => IrType::new_fun (self.mod_reg, 
-        self.solve_type (f.arg.as_raw ()),
-        self.solve_type (f.ret.as_raw ())
-      ),
-      forall_t fa => IrType::new_forall (self.mod_reg, 
-        fa.param,
-        self.solve_type (fa.body.as_raw ())
-      ),
-      lambda_t l => IrType::new_lambda (self.mod_reg, 
-        l.var,
-        l.kind,
-        self.solve_type (l.body.as_raw ())
-      ),
-      mu_t m => IrType::new_mu (self.mod_reg, 
-        m.var,
-        m.kind,
-        self.solve_type (m.body.as_raw ())
-      ),
-      struct_t fields => {
-        let nf = Vec::mk self.mod_reg;
-        for f in fields {
-          nf.push (struct { id = f.id, typ = self.mod_reg.alloc (self.solve_type (f.typ.as_raw ())) });
+      app_t a => {
+        let f = self.solve_type_inner (a.fun.as_raw ());
+        let x = self.solve_type_inner (a.arg.as_raw ());
+        if !f.0 && !x.0 {
+          return (false, *typ);
         }
-        IrType::new_struct nf
+        (true, IrType::new_app (self.mod_reg, f.1, x.1))
+      },
+      array_t arr => {
+        let e = self.solve_type_inner (arr.elem.as_raw ());
+        if !e.0 {
+          return (false, *typ);
+        }
+        (true, IrType::new_array (self.mod_reg, e.1, arr.size))
+      },
+      fun_t f => {
+        let a = self.solve_type_inner (f.arg.as_raw ());
+        let r = self.solve_type_inner (f.ret.as_raw ());
+        if !a.0 && !r.0 {
+          return (false, *typ);
+        }
+        (true, IrType::new_fun (self.mod_reg, a.1, r.1))
+      },
+      forall_t fa => {
+        let b = self.solve_type_inner (fa.body.as_raw ());
+        if !b.0 {
+          return (false, *typ);
+        }
+        (true, IrType::new_forall (self.mod_reg, fa.param, b.1))
+      },
+      lambda_t l => {
+        let b = self.solve_type_inner (l.body.as_raw ());
+        if !b.0 {
+          return (false, *typ);
+        }
+        (true, IrType::new_lambda (self.mod_reg, l.var, l.kind, b.1))
+      },
+      mu_t m => {
+        let b = self.solve_type_inner (m.body.as_raw ());
+        if !b.0 {
+          return (false, *typ);
+        }
+        (true, IrType::new_mu (self.mod_reg, m.var, m.kind, b.1))
+      },
+      struct_t fields => {
+        let changed = false;
+        let nf = fields;
+        let n = fields.size ();
+        for i in Range::mk (0, n) {
+          let f = fields.get i;
+          let fr = self.solve_type_inner (f.typ.as_raw ());
+          if fr.0 {
+            if !changed {
+              changed <- true;
+              nf <- Vec::mk self.mod_reg;
+              for j in Range::mk (0, i) {
+                nf.push (fields.get j);
+              }
+            }
+            nf.push (struct { id = f.id, typ = self.mod_reg.alloc fr.1 });
+          } else if changed {
+            nf.push f;
+          }
+        }
+        if !changed {
+          return (false, *typ);
+        }
+        (true, IrType::new_struct nf)
       },
       tuple_t elems => {
-        let ne = Vec::mk self.mod_reg;
-        for e in elems {
-          ne.push (self.solve_type (&e));
+        let changed = false;
+        let ne = elems;
+        let n = elems.size ();
+        for i in Range::mk (0, n) {
+          let e = elems.get i;
+          let er = self.solve_type_inner &e;
+          if er.0 {
+            if !changed {
+              changed <- true;
+              ne <- Vec::mk self.mod_reg;
+              for j in Range::mk (0, i) {
+                ne.push (elems.get j);
+              }
+            }
+            ne.push er.1;
+          } else if changed {
+            ne.push e;
+          }
         }
-        IrType::new_tuple ne
+        if !changed {
+          return (false, *typ);
+        }
+        (true, IrType::new_tuple ne)
       },
       variant_t tags => {
-        let nt = Vec::mk self.mod_reg;
-        for tag in tags {
-          nt.push (struct { id = tag.id, typ = self.mod_reg.alloc (self.solve_type (tag.typ.as_raw ())) });
+        let changed = false;
+        let nt = tags;
+        let n = tags.size ();
+        for i in Range::mk (0, n) {
+          let tag = tags.get i;
+          let tr = self.solve_type_inner (tag.typ.as_raw ());
+          if tr.0 {
+            if !changed {
+              changed <- true;
+              nt <- Vec::mk self.mod_reg;
+              for j in Range::mk (0, i) {
+                nt.push (tags.get j);
+              }
+            }
+            nt.push (struct { id = tag.id, typ = self.mod_reg.alloc tr.1 });
+          } else if changed {
+            nt.push tag;
+          }
         }
-        IrType::new_variant nt
+        if !changed {
+          return (false, *typ);
+        }
+        (true, IrType::new_variant nt)
       },
-      _ => *typ
+      _ => (false, *typ)
     }
   }
 }
