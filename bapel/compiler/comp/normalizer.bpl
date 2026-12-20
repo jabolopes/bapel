@@ -10,8 +10,8 @@ imports {
   bapel.region
 }
 
-fn resolve_module_import_rec ['s: Region, 'm: Region, 'r: Region](
-  q: &CompQuerier 's,
+fn resolve_module_import_rec ['m: Region, 'r: Region, 'Q: ModuleQuerier](
+  q: &'Q,
   mod_reg: RegionHandle 'm,
   module_id: &ModuleID 'm,
   mod: &AstModule 'm,
@@ -30,11 +30,11 @@ fn resolve_module_import_rec ['s: Region, 'm: Region, 'r: Region](
   }
 
   visiting.insert (norm, true);
-  let mq = match q.query_module_exports module_id {
+  let mq = match q.query_exports (mod_reg, module_id) {
     ok v => v,
-    err e => { return Result.err (String.from_view (mod_reg, e)); }
+    err e => { return Result.err e; }
   };
-  let imp_fn = q.finder.base_source_filename (mod_reg, module_id);
+  let imp_fn = q.resolve_base_filename (mod_reg, module_id);
   let deps = Vec.mk ['m, ModuleID 'm] mod_reg;
   for dep_s in mq.file_imports {
     deps.push (clone_module_id (&dep_s, mod_reg));
@@ -47,7 +47,7 @@ fn resolve_module_import_rec ['s: Region, 'm: Region, 'r: Region](
   mod.mod_imports.push ri;
 
   for dep in deps {
-    (resolve_module_import_rec ['s, 'm, 'r] (q, mod_reg, &dep, mod, visiting, completed, tmp))?;
+    (resolve_module_import_rec ['m, 'r, 'Q] (q, mod_reg, &dep, mod, visiting, completed, tmp))?;
   }
 
   let imp_mod_name = String.from_view (mod_reg, module_id.name);
@@ -62,8 +62,8 @@ fn resolve_module_import_rec ['s: Region, 'm: Region, 'r: Region](
   Result.ok ()
 }
 
-fn comp_assemble_ast_module ['s: Region, 'm: Region](
-  q: &CompQuerier 's,
+fn comp_assemble_ast_module ['m: Region, 'Q: ModuleQuerier](
+  q: &'Q,
   mod_reg: RegionHandle 'm,
   mod_in: &AstModule 'm
 ) -> Result (AstModule 'm) (String 'm) {
@@ -92,7 +92,7 @@ fn comp_assemble_ast_module ['s: Region, 'm: Region](
 
     let seen_impls = Set.mk [tmp, String tmp] tmp;
     for im in old_impls {
-      let impl_fn = q.finder.impl_source_filename (reg, &base_fn, &(im.relative_filename));
+      let impl_fn = q.resolve_impl_filename (reg, &base_fn, &(im.relative_filename));
       let impl_key = String.from_view (tmp, impl_fn.value);
       if seen_impls.contains (&impl_key) {
         let sb = StringBuilder.mk reg;
@@ -147,7 +147,7 @@ fn comp_assemble_ast_module ['s: Region, 'm: Region](
       mod.files.set (fi, prep_file);
 
       for imp in prep_file.file_imports {
-        (resolve_module_import_rec ['s, 'm, tmp] (q, reg, &(imp.module_id), &mod, &visiting, &completed, tmp))?;
+        (resolve_module_import_rec ['m, tmp, 'Q] (q, reg, &(imp.module_id), &mod, &visiting, &completed, tmp))?;
       }
     }
 
@@ -162,9 +162,9 @@ fn comp_assemble_ast_module ['s: Region, 'm: Region](
   }
 }
 
-pub fn comp_normalize_module_in ['s: Region, 'm: Region, 'f: Region](
+pub fn comp_normalize_module_in ['m: Region, 'f: Region, 'Q: ModuleQuerier](
   mod_reg: RegionHandle 'm,
-  q: &CompQuerier 's,
+  q: &'Q,
   base_filename: String 'f
 ) -> Result (IrModule 'm) (String 'm) {
   let base = (comp_parse_ast_file (mod_reg, base_filename, true))?;
@@ -178,7 +178,7 @@ pub fn comp_normalize_module_in ['s: Region, 'm: Region, 'f: Region](
     import_decls = Vec.mk ['m, IrDecl 'm] mod_reg,
     files = files
   };
-  let assembled = (comp_assemble_ast_module (q, mod_reg, &mod))?;
+  let assembled = (comp_assemble_ast_module ['m, 'Q] (q, mod_reg, &mod))?;
   let named = comp_lower_and_resolve (mod_reg, &assembled);
   let rew = rewrite_self_recursive_module (mod_reg, &named);
   match rew.0 {

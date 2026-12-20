@@ -304,6 +304,12 @@ fn comp_parse_ast_file ['m: Region, 'f: Region](
 }
 
 
+pub trait ModuleQuerier {
+  fn resolve_base_filename ['m: Region](self: &Self, reg: RegionHandle 'm, module_id: &ModuleID 'm) -> Filename 'm
+  fn resolve_impl_filename ['m: Region](self: &Self, reg: RegionHandle 'm, base: &Filename 'm, rel: &Filename 'm) -> Filename 'm
+  fn query_exports ['m: Region](self: &Self, mod_reg: RegionHandle 'm, module_id: &ModuleID 'm) -> Result (CompSourceFileQuery 'm) (String 'm)
+}
+
 pub type CompQuerier ['s: Region] = struct {
   reg: RegionHandle 's,
   finder: CompModuleFinder 's,
@@ -405,6 +411,48 @@ impl ['s: Region] CompQuerier 's {
       file_impls = q.file_impls,
       file_flags = q.file_flags,
       decls = exp_decls
+    };
+    Result.ok out
+  }
+}
+
+impl ['s: Region] ModuleQuerier for (CompQuerier 's) {
+  fn resolve_base_filename ['m: Region](self: &Self, reg: RegionHandle 'm, module_id: &ModuleID 'm) -> Filename 'm {
+    self.finder.base_source_filename (reg, module_id)
+  }
+
+  fn resolve_impl_filename ['m: Region](self: &Self, reg: RegionHandle 'm, base: &Filename 'm, rel: &Filename 'm) -> Filename 'm {
+    self.finder.impl_source_filename (reg, base, rel)
+  }
+
+  fn query_exports ['m: Region](self: &Self, mod_reg: RegionHandle 'm, module_id: &ModuleID 'm) -> Result (CompSourceFileQuery 'm) (String 'm) {
+    let mq = match self.query_module_exports module_id {
+      ok v => v,
+      err e => return Result.err (String.from_view (mod_reg, e))
+    };
+    let imps = Vec.mk ['m, ModuleID 'm] mod_reg;
+    for dep_s in mq.file_imports {
+      imps.push (clone_module_id (&dep_s, mod_reg));
+    }
+    let out_impls = Vec.mk ['m, Filename 'm] mod_reg;
+    for im_s in mq.file_impls {
+      let fn_v: Filename 'm = struct { value = String.from_view (mod_reg, im_s.value), pos = Pos.empty () };
+      out_impls.push fn_v;
+    }
+    let out_flags = Vec.mk ['m, Filename 'm] mod_reg;
+    for fl_s in mq.file_flags {
+      let fl_v: Filename 'm = struct { value = String.from_view (mod_reg, fl_s.value), pos = Pos.empty () };
+      out_flags.push fl_v;
+    }
+    let decls = Vec.mk ['m, IrDecl 'm] mod_reg;
+    for d_s in mq.decls {
+      decls.push (clone_decl (&d_s, mod_reg));
+    }
+    let out: CompSourceFileQuery 'm = struct {
+      file_imports = imps,
+      file_impls = out_impls,
+      file_flags = out_flags,
+      decls = decls
     };
     Result.ok out
   }
