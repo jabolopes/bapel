@@ -77,6 +77,14 @@ fn resolve_type_symbol ['m: Region, 'r: Region](env: &ResolveEnv 'm 'r, sym: IrS
   IrSymbol::resolved ("__unresolved", sym.name, false)
 }
 
+fn is_term_in_scope ['m: Region, 'r: Region](env: &ResolveEnv 'm 'r, name: String 'm) -> bool {
+  if is_builtin_term name || scope_contains (&env.vscope, name) {
+    return true;
+  }
+  let key = String::from_view (env.reg, name);
+  env.local_terms.contains &key || env.imp_terms.contains &key
+}
+
 fn resolve_term_symbol ['m: Region, 'r: Region](env: &ResolveEnv 'm 'r, sym: IrSymbol 'm) -> IrSymbol 'm {
   if !(sym.module_id.empty ()) {
     return sym;
@@ -796,6 +804,27 @@ fn lower_expr ['m: Region, 'r: Region](
       IrTerm::new_match (reg, term, arms, none_t, pos)
     },
     ast_projection p => {
+      if p.expr.is_set () {
+        let base_expr = p.expr.as_raw ();
+        match base_expr.data {
+          ast_var base_name => {
+            if !(is_term_in_scope (env, base_name)) {
+              let sb = StringBuilder::mk reg;
+              format (&sb, "{base_name}::{p.label}");
+              let qual = sb.freeze ();
+              let sym = resolve_term_symbol (env, IrSymbol::mk qual);
+              if sym.module_id != "__unresolved" {
+                return struct {
+                  data = variant { (IrTermData 'm (IrTerm 'm)) var_t = sym },
+                  typ = none_t,
+                  pos = pos
+                };
+              }
+            }
+          },
+          _ => ()
+        }
+      }
       let term = if p.expr.is_set () { lower_expr (env, p.expr.as_raw ()) } else { IrTerm::new_unit () };
       IrTerm::new_projection (reg, term, p.label, none_t, none_t, pos)
     },
