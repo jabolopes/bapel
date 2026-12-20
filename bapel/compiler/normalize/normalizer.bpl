@@ -36,14 +36,13 @@ fn sort_resolved_imports ['m: Region](mod_reg: RegionHandle 'm, imps: &Vec 'm (I
   for i in Range.mk (1, n) {
     let key = res.get i;
     let j = i - 1;
-    let done = false;
-    for j >= 0 && !done {
+    for j >= 0 {
       let cur = res.get j;
       if cur.module_id.name > key.module_id.name {
         res.set (j + 1, cur);
         j <- j - 1;
       } else {
-        done <- true;
+        break;
       }
     }
     res.set (j + 1, key);

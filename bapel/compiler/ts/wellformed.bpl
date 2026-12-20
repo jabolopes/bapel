@@ -27,17 +27,15 @@ fn has_duplicate_rstrings ['m: Region, 'r: Region](ids: &Vec 'r (String 'm)) -> 
   }
   region tmp : Global {
     let seen = Set.mk tmp;
-    let i = 0;
     let dup = false;
-    for i < n && !dup {
-      let s = ids.get i;
+    for s in ids {
       if seen.contains (&s) {
         dup <- true;
+        break;
       } else {
         seen.insert s;
         ()
       }
-      i <- i + 1;
     }
     dup
   }

@@ -121,15 +121,14 @@ fn comp_synthesize_variant_constructors ['m: Region](mod_reg: RegionHandle 'm,
       alias_decl ad => {
         let tps = Vec.mk mod_reg;
         let curr = ad.typ;
-        let peeling = true;
-        for peeling {
+        for {
           match curr.data {
             lambda_t lt => {
               tps.push (struct { var = lt.var, kind = lt.kind, bounds = Vec.mk ['m, IrType 'm] mod_reg });
               curr <- lt.body.get ();
             },
             _ => {
-              peeling <- false;
+              break;
             }
           }
         }
@@ -142,13 +141,12 @@ fn comp_synthesize_variant_constructors ['m: Region](mod_reg: RegionHandle 'm,
 
             let existing_idx = 0 - 1;
             let tin = out_tis.size ();
-            let tii = 0;
-            for tii < tin && existing_idx < 0 {
+            for tii in Range.mk (0, tin) {
               let ti = out_tis.get tii;
               if is_inherent_case (&ti.case_val) && ti.type_name.base_name () == ad.id {
                 existing_idx <- tii;
+                break;
               }
-              tii <- tii + 1;
             }
 
             let new_methods = if existing_idx >= 0 {
@@ -248,15 +246,14 @@ pub fn comp_synthesize_query_variant_constructors ['m: Region](mod_reg: RegionHa
         alias_decl ad => {
           let tps = Vec.mk mod_reg;
           let curr = ad.typ;
-          let peeling = true;
-          for peeling {
+          for {
             match curr.data {
               lambda_t lt => {
                 tps.push (struct { var = lt.var, kind = lt.kind, bounds = Vec.mk ['m, IrType 'm] mod_reg });
                 curr <- lt.body.get ();
               },
               _ => {
-                peeling <- false;
+                break;
               }
             }
           }
@@ -269,18 +266,17 @@ pub fn comp_synthesize_query_variant_constructors ['m: Region](mod_reg: RegionHa
 
               let existing_idx = 0 - 1;
               let on = out_decls.size ();
-              let oi = 0;
-              for oi < on && existing_idx < 0 {
+              for oi in Range.mk (0, on) {
                 let od = out_decls.get oi;
                 match od.data {
                   impl_decl id => {
                     if is_inherent_case (&id.case_val) && id.type_name.base_name () == ad.id {
                       existing_idx <- oi;
+                      break;
                     }
                   },
                   _ => ()
                 }
-                oi <- oi + 1;
               }
 
               let new_sigs = Vec.mk mod_reg;

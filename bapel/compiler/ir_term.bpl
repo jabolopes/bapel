@@ -334,8 +334,7 @@ impl ['m: Region] IrTerm 'm {
     let tvars = Vec.mk reg;
     let args = Vec.mk reg;
     let cur = *self;
-    let peeling_t = true;
-    for peeling_t {
+    for {
       match cur.data {
         type_abs ta => {
           tvars.push ta.param;
@@ -343,12 +342,11 @@ impl ['m: Region] IrTerm 'm {
           cur <- next;
         },
         _ => {
-          peeling_t <- false;
+          break;
         }
       }
     }
-    let peeling_l = true;
-    for peeling_l {
+    for {
       match cur.data {
         lambda l => {
           args.push l.arg;
@@ -356,7 +354,7 @@ impl ['m: Region] IrTerm 'm {
           cur <- next;
         },
         _ => {
-          peeling_l <- false;
+          break;
         }
       }
     }

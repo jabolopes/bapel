@@ -52,8 +52,7 @@ impl ['s: Region] CompModuleFinder 's {
   fn lookup_module_by_prefix ['m: Region](self: &Self, module_id: &ModuleID 'm) -> Optional (String 's) {
     let name = String.from_view (self.reg, module_id.name);
     let res = Optional.none ();
-    let done = false;
-    for !done {
+    for {
       let idx = rfind_char (name, '.');
       if idx < 0 {
         let empty_s: String 's = "";
@@ -64,11 +63,11 @@ impl ['s: Region] CompModuleFinder 's {
       match self.modules_by_prefix.get (&name) {
         some v => {
           res <- Optional.some v;
-          done <- true;
+          break;
         },
         none _ => {
           if name.empty () {
-            done <- true;
+            break;
           }
         }
       }

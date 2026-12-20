@@ -19,15 +19,14 @@ scope ['m: Region, 'r: Region] {
 fn resolve_trait_method_app(ctx: &Context 'm 'r, term: &IrTerm 'm) -> (bool, String 'm, Vec 'r (IrType 'm)) {
   let rev_args = Vec.mk ctx.reg;
   let curr = *term;
-  let looping = true;
-  for looping {
+  for {
     match curr.data {
       app_type at => {
         rev_args.push at.arg;
         curr <- at.fun.get ();
       },
       _ => {
-        looping <- false;
+        break;
       }
     }
   }
@@ -246,15 +245,12 @@ fn typecheck_injection(
       }
       let found = false;
       let tag_type: IrType 'm = IrType.new_name "";
-      let n = tags.size ();
-      let i = 0;
-      for i < n && !found {
-        let tag = tags.get i;
+      for tag in tags {
         if tag.id == *tag_name {
           tag_type <- tag.typ.get ();
           found <- true;
+          break;
         }
-        i <- i + 1;
       }
       if !found {
         let err = StringBuilder.mk ctx.reg;

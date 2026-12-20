@@ -101,17 +101,14 @@ fn named_ids_equal ['m: Region](a: &Vec 'm (NamedType 'm (IrType 'm)), b: &Vec '
   if na != nb {
     return false;
   }
-  let i = 0;
-  let ok = true;
-  for i < na && ok {
+  for i in Range.mk (0, na) {
     let fa = a.get i;
     let fb = b.get i;
     if fa.id != fb.id {
-      ok <- false;
+      return false;
     }
-    i <- i + 1;
   }
-  ok
+  true
 }
 
 fn named_types_match_shape ['m: Region](tbody: &IrType 'm, dbody: &IrType 'm) -> bool {

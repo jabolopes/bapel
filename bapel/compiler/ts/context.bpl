@@ -56,17 +56,14 @@ fn ts_match_type ['m: Region, 'r: Region](
       tuple_t te => {
         let n = pe.size ();
         if n != te.size () { return false; }
-        let i = 0;
-        let ok = true;
-        for i < n && ok {
+        for i in Range.mk (0, n) {
           let a = pe.get i;
           let b = te.get i;
           if !ts_match_type ['m] (mod_reg, &a, &b, vars, subs) {
-            ok <- false;
+            return false;
           }
-          i <- i + 1;
         }
-        ok
+        true
       },
       _ => false
     },
@@ -74,17 +71,14 @@ fn ts_match_type ['m: Region, 'r: Region](
       struct_t tf => {
         let n = pf.size ();
         if n != tf.size () { return false; }
-        let i = 0;
-        let ok = true;
-        for i < n && ok {
+        for i in Range.mk (0, n) {
           let a = pf.get i;
           let b = tf.get i;
           if a.id != b.id || !ts_match_type ['m] (mod_reg, a.typ.as_raw (), b.typ.as_raw (), vars, subs) {
-            ok <- false;
+            return false;
           }
-          i <- i + 1;
         }
-        ok
+        true
       },
       _ => false
     },
@@ -414,23 +408,20 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
   }
 
   fn contains_type_param_in_scope(self: &Self, tvar: &String 'm) -> bool {
-    let found = false;
-    let done = false;
     let cur = self.head;
-    for cur.is_set () && !done {
+    for cur.is_set () {
       match cur.bind {
-        scope_bind _ => { done <- true; () },
+        scope_bind _ => { break; },
         type_param_bind tp => {
           if tp.name == *tvar {
-            found <- true;
-            done <- true;
+            return true;
           }
         },
         _ => ()
       }
       cur <- cur.next;
     }
-    found
+    false
   }
 
   fn lookup_term(self: &Self, name: &String 'm) -> Optional (IrType 'm) {
@@ -454,23 +445,20 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
   }
 
   fn contains_term_def_in_scope(self: &Self, name: &String 'm) -> bool {
-    let found = false;
-    let done = false;
     let cur = self.head;
-    for cur.is_set () && !done {
+    for cur.is_set () {
       match cur.bind {
-        scope_bind _ => { done <- true; () },
+        scope_bind _ => { break; },
         term_def_bind td => {
           if td.name == *name {
-            found <- true;
-            done <- true;
+            return true;
           }
         },
         _ => ()
       }
       cur <- cur.next;
     }
-    found
+    false
   }
 
   fn lookup_term_sym(self: &Self, sym: &IrSymbol 'm) -> Optional (IrType 'm) {
@@ -493,20 +481,17 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
   }
 
   fn lookup_scope_level(self: &Self) -> i64 {
-    let lvl = 0;
-    let done = false;
     let cur = self.head;
-    for cur.is_set () && !done {
+    for cur.is_set () {
       match cur.bind {
         scope_bind s => {
-          lvl <- s.level;
-          done <- true;
+          return s.level;
         },
         _ => ()
       }
       cur <- cur.next;
     }
-    lvl
+    0
   }
 
   fn lookup_trait_impl(self: &Self, trait_type: &IrType 'm, type_name: &IrType 'm) -> Optional (TraitImplBindData 'm) {
@@ -558,17 +543,11 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
 
   fn gen_fresh_var_name(self: &Self) -> (String 'm, i64) {
     let alphabet: String 'm = "abcdefghijklmnopqrstuvwxyz";
-    let found: String 'm = "";
-    let i = 0;
-    for i < 26 && found.empty () {
+    for i in Range.mk (0, 26) {
       let cand = alphabet.substr (i, 1);
       if !self.contains_type_param (&cand) {
-        found <- cand;
+        return (cand, self.tvar_gen);
       }
-      i <- i + 1;
-    }
-    if !(found.empty ()) {
-      return (found, self.tvar_gen);
     }
     let gen = self.tvar_gen;
     let sb = StringBuilder.mk self.mod_reg;
@@ -669,8 +648,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
     let empty_t = IrType.new_unit ();
     let empty_args = Vec.mk ['m, IrType 'm] self.mod_reg;
     let value_type = *receiver_type;
-    let peeling = true;
-    for peeling {
+    for {
       let is_ptr = match value_type.data {
         app_t a => {
           let bn = value_type.base_name ();
@@ -683,7 +661,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
         },
         _ => false
       };
-      if !is_ptr { peeling <- false; }
+      if !is_ptr { break; }
     }
 
     match self.lookup_mu_alias_name (&value_type) {
@@ -715,14 +693,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
       var_t v => {
         match self.lookup_type_param (&v) {
           some tp => {
-            let bn = tp.bounds.size ();
-            let bi = 0;
-            let found = false;
-            let found_name: String 'm = "";
-            let found_type = empty_t;
-            let found_args = empty_args;
-            for bi < bn && !found {
-              let b = tp.bounds.get bi;
+            for b in tp.bounds {
               let tname = b.base_name ();
               if tname != "" {
                 let sb = StringBuilder.mk self.mod_reg;
@@ -730,24 +701,17 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
                 let tm_name = sb.freeze ();
                 match self.lookup_term (&tm_name) {
                   some t => {
-                    found <- true;
-                    found_name <- tm_name;
-                    found_type <- t;
                     let targs = Vec.mk ['m, IrType 'm] self.mod_reg;
                     targs.push value_type;
                     let bargs = b.app_args self.mod_reg;
                     for ba in bargs {
                       targs.push ba;
                     }
-                    found_args <- targs;
+                    return (true, tm_name, t, targs);
                   },
                   none _ => ()
                 }
               }
-              bi <- bi + 1;
-            }
-            if found {
-              return (true, found_name, found_type, found_args);
             }
           },
           none _ => ()

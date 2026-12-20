@@ -733,14 +733,13 @@ fn infer_match(
         } else {
           let found_idx = 0 - 1;
           let tag_type = IrType.new_unit ();
-          let ti = 0;
-          for ti < tn && found_idx < 0 {
+          for ti in Range.mk (0, tn) {
             let tag = tags.get ti;
             if tag.id == arm.tag {
               found_idx <- ti;
               tag_type <- tag.typ.get ();
+              break;
             }
-            ti <- ti + 1;
           }
           if found_idx < 0 {
             let msg = StringBuilder.mk ctx.reg;

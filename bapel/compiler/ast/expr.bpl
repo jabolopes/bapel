@@ -261,18 +261,17 @@ impl ['m: Region] AstExpr 'm {
       ast_app_type _ => {
         let args = Vec.mk ['r, IrType 'm] reg;
         let cur = *self;
-        let walking = true;
-        for walking {
+        for {
           match cur.data {
             ast_app_type at => {
               args.push at.arg;
               if at.fun.is_set () {
                 cur <- at.fun.get ();
               } else {
-                walking <- false;
+                break;
               }
             },
-            _ => { walking <- false; }
+            _ => { break; }
           }
         }
         AstExpr.write_bpl ['m, 'r] (&cur, reg, sb);

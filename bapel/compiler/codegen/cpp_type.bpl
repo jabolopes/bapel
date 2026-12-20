@@ -17,17 +17,14 @@ fn match_named_types ['m: Region](
   let np = pitems.size ();
   let nt = titems.size ();
   if np != nt { return false; }
-  let i = 0;
-  let ok = true;
-  for i < np && ok {
+  for i in Range.mk (0, np) {
     let pi = pitems.get i;
     let ti = titems.get i;
     if pi.id != ti.id || !match_type (pi.typ.as_raw (), ti.typ.as_raw (), vars, subs) {
-      ok <- false;
+      return false;
     }
-    i <- i + 1;
   }
-  ok
+  true
 }
 
 fn match_type ['m: Region](
@@ -84,17 +81,14 @@ fn match_type ['m: Region](
           let np = pelems.size ();
           let nt = telems.size ();
           if np != nt { return false; }
-          let i = 0;
-          let ok = true;
-          for i < np && ok {
+          for i in Range.mk (0, np) {
             let pe = pelems.get i;
             let te = telems.get i;
             if !match_type (&pe, &te, vars, subs) {
-              ok <- false;
+              return false;
             }
-            i <- i + 1;
           }
-          ok
+          true
         },
         _ => false
       }
@@ -131,11 +125,7 @@ fn try_print_generic_struct_in_list(
   list: &Vec 'm (IrDecl 'm),
   typ: &IrType 'm
 ) -> bool {
-  let n = list.size ();
-  let i = 0;
-  let matched = false;
-  for i < n && !matched {
-    let d = list.get i;
+  for d in list {
     match d.data {
       alias_decl ad => {
         match ad.typ.data {
@@ -174,7 +164,7 @@ fn try_print_generic_struct_in_list(
                     }
                     p.write ">";
                   }
-                  matched <- true;
+                  return true;
                 }
                 ()
               },
@@ -186,9 +176,8 @@ fn try_print_generic_struct_in_list(
       },
       _ => ()
     }
-    i <- i + 1;
   }
-  matched
+  false
 }
 
 fn filter_non_region_type_app_args ['s: Region](

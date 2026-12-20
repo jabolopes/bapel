@@ -202,8 +202,7 @@ impl ['m: Region] IrType 'm {
   fn forall_vars(self: &Self, reg: RegionHandle 'm) -> Vec 'm (String 'm) {
     let out = Vec.mk reg;
     let cur = *self;
-    let running = true;
-    for running {
+    for {
       match cur.data {
         forall_t fa => {
           out.push fa.param.var;
@@ -211,7 +210,7 @@ impl ['m: Region] IrType 'm {
           cur <- next;
         },
         _ => {
-          running <- false;
+          break;
         }
       }
     }
@@ -221,8 +220,7 @@ impl ['m: Region] IrType 'm {
   fn forall_type_params(self: &Self, reg: RegionHandle 'm) -> Vec 'm (TypeParam 'm (IrType 'm)) {
     let out = Vec.mk reg;
     let cur = *self;
-    let running = true;
-    for running {
+    for {
       match cur.data {
         forall_t fa => {
           out.push fa.param;
@@ -230,7 +228,7 @@ impl ['m: Region] IrType 'm {
           cur <- next;
         },
         _ => {
-          running <- false;
+          break;
         }
       }
     }
@@ -247,8 +245,7 @@ impl ['m: Region] IrType 'm {
   fn lambda_vars(self: &Self, reg: RegionHandle 'm) -> Vec 'm (String 'm) {
     let out = Vec.mk reg;
     let cur = *self;
-    let running = true;
-    for running {
+    for {
       match cur.data {
         lambda_t l => {
           out.push l.var;
@@ -256,7 +253,7 @@ impl ['m: Region] IrType 'm {
           cur <- next;
         },
         _ => {
-          running <- false;
+          break;
         }
       }
     }
@@ -977,8 +974,7 @@ fn ir_type_write_to ['m: Region, 'W: Writer](w: &'W, t: &IrType 'm) -> () {
       w.write_str "forall [";
       let cur = *t;
       let first = true;
-      let running = true;
-      for running {
+      for {
         match cur.data {
           forall_t fa => {
             if !first {
@@ -989,7 +985,7 @@ fn ir_type_write_to ['m: Region, 'W: Writer](w: &'W, t: &IrType 'm) -> () {
             cur <- fa.body.get ();
           },
           _ => {
-            running <- false;
+            break;
           }
         }
       }
@@ -1097,31 +1093,23 @@ fn equals_named_type_vec ['m: Region](a: &Vec 'm (NamedType 'm (IrType 'm)), b: 
   if n != b.size () {
     return false
   }
-  let ok = true;
-  let i = 0;
-  for i < n && ok {
+  for i in Range.mk (0, n) {
     let fa = a.get i;
     let fb = b.get i;
     if fa.id != fb.id || !(ir_type_equals ['m] (fa.typ.as_raw (), fb.typ.as_raw ())) {
-      ok <- false;
+      return false;
     }
-    i <- i + 1;
   }
-  ok
+  true
 }
 
 fn vec_contains_str ['r: Region, 'm: Region](v: &Vec 'r (String 'm), target: &String 'm) -> bool {
-  let n = v.size ();
-  let i = 0;
-  let found = false;
-  for i < n && !found {
-    let s = v.get i;
+  for s in *v {
     if s == *target {
-      found <- true;
+      return true;
     }
-    i <- i + 1;
   }
-  found
+  false
 }
 
 fn collect_free_type_vars ['m: Region](t: &IrType 'm, bound: &Set 'm (String 'm), out: &Set 'm (String 'm)) -> () {
@@ -1204,7 +1192,7 @@ fn pick_fresh_binder ['m: Region](reg: RegionHandle 'm, t: &IrType 'm, binder_va
     c <- c + 1;
   }
   let idx = 0;
-  for true {
+  for {
     let sb = StringBuilder.mk reg;
     sb.append "t";
     sb.append_i64 idx;

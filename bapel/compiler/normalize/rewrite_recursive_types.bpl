@@ -51,16 +51,19 @@ fn rewrite_type_self_rec(
         let pn = params.size ();
         let an = args.size ();
         let matches = an == pn;
-        let i = 0;
-        for i < an && matches {
-          let arg = args.get i;
-          let p = params.get i;
-          let ok = match arg.data {
-            var_t v => v == p.name,
-            _ => false
-          };
-          if !ok { matches <- false; }
-          i <- i + 1;
+        if matches {
+          for i in Range.mk (0, an) {
+            let arg = args.get i;
+            let p = params.get i;
+            let ok = match arg.data {
+              var_t v => v == p.name,
+              _ => false
+            };
+            if !ok {
+              matches <- false;
+              break;
+            }
+          }
         }
         if matches {
           let v = IrType.new_var (*self_var);
@@ -153,15 +156,14 @@ fn rewrite_single_decl(d: &IrDecl 'm) -> Result (IrDecl 'm) (String 'm) {
     alias_decl ad => {
       let params = Vec.mk mod_reg;
       let cur = ad.typ;
-      let peeling = true;
-      for peeling {
+      for {
         match cur.data {
           lambda_t l => {
             params.push (struct { name = l.var, kind = l.kind });
             cur <- l.body.get ();
           },
           _ => {
-            peeling <- false;
+            break;
           }
         }
       }

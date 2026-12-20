@@ -400,11 +400,10 @@ fn is_pure_lvalue_path ['m: Region](term: &IrTerm 'm) -> bool {
     projection pr => is_pure_lvalue_path ['m] (pr.term.as_raw ()),
     app_term at => {
       let cur = at.fun.get ();
-      let peeling = true;
-      for peeling {
+      for {
         match cur.data {
           app_type ta => { cur <- ta.fun.get (); },
-          _ => { peeling <- false; }
+          _ => { break; }
         }
       }
       match cur.data {
@@ -496,14 +495,12 @@ fn print_match_term ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, term: &IrTerm
 
 fn find_field_name ['m: Region](fields: &Vec 'm (NamedType 'm (IrType 'm)), label: &String 'm) -> String 'm {
   let n = fields.size ();
-  let i = 0;
   let found: String 'm = "";
-  for i < n && found.empty () {
-    let f = fields.get i;
+  for f in fields {
     if f.id == *label {
       found <- f.id;
+      break;
     }
-    i <- i + 1;
   }
   if found.empty () {
     match parse_i64 (*label) {
@@ -521,16 +518,13 @@ fn find_field_name ['m: Region](fields: &Vec 'm (NamedType 'm (IrType 'm)), labe
 
 fn find_tag_index ['m: Region](tags: &Vec 'm (NamedType 'm (IrType 'm)), label: &String 'm) -> i64 {
   let n = tags.size ();
-  let i = 0;
-  let found = 0 - 1;
-  for i < n && found < 0 {
+  for i in Range.mk (0, n) {
     let tag = tags.get i;
     if tag.id == *label {
-      found <- i;
+      return i;
     }
-    i <- i + 1;
   }
-  found
+  0 - 1
 }
 
 impl ['m: Region, 'o: Region] CppPrinter 'm 'o {

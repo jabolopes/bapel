@@ -338,10 +338,7 @@ pub fn typecheck_module ['m: Region](
   let symbols = Map.mk [tc_reg, String 'm, SymbolStatus 'm] tc_reg;
   let err = Optional.none ();
 
-  let nd = mod.decls.size ();
-  let di = 0;
-  for di < nd && (match err { none _ => true, some _ => false }) {
-    let d = mod.decls.get di;
+  for d in mod.decls {
     merged_decls.push d;
     match d.data {
       name_decl nd_ => { local_types.insert nd_.id; () },
@@ -357,6 +354,7 @@ pub fn typecheck_module ['m: Region](
           let e = StringBuilder.mk mod_reg;
           format (&e, "{d.pos}: symbol \"{td.id}\" already declared");
           err <- Optional.some (e.freeze ());
+          break;
         } else {
           let st = struct { sym_decl = d, declared = true, defined = false };
           symbols.insert (td.id, st);
@@ -365,7 +363,6 @@ pub fn typecheck_module ['m: Region](
       },
       _ => ()
     }
-    di <- di + 1;
   }
   match err {
     some _ => { return (err, empty_typed); },
@@ -381,49 +378,41 @@ pub fn typecheck_module ['m: Region](
 
   // Step 2: Build single whole-module checking context.
   let ctx = base_ctx;
-  let nin = mod.import_decls.size ();
-  let ini = 0;
-  for ini < nin && (match err { none _ => true, some _ => false }) {
-    let d = mod.import_decls.get ini;
+  for d in mod.import_decls {
     let ar = ctx.add_symbol (&d);
     match ar.0 {
-      some msg => { err <- Optional.some (String.from_view (mod_reg, msg)); () },
+      some msg => {
+        err <- Optional.some (String.from_view (mod_reg, msg));
+        break;
+      },
       none _ => { ctx <- ar.1; () }
     }
-    ini <- ini + 1;
   }
   match err {
     none _ => {
       ctx <- ctx.enter_scope ();
-      let sdn = sorted_decls.size ();
-      let sdi = 0;
-      for sdi < sdn && (match err { none _ => true, some _ => false }) {
-        let d = sorted_decls.get sdi;
+      for d in sorted_decls {
         let ar = ctx.add_symbol (&d);
         match ar.0 {
-          some msg => { err <- Optional.some (String.from_view (mod_reg, msg)); () },
+          some msg => {
+            err <- Optional.some (String.from_view (mod_reg, msg));
+            break;
+          },
           none _ => { ctx <- ar.1; () }
         }
-        sdi <- sdi + 1;
       }
     },
     some _ => ()
   }
   match err {
     none _ => {
-      let tin = mod.trait_impls.size ();
       region tmp : Global {
         let seen_inh_methods = Set.mk [tmp, String tmp] tmp;
-        let tii = 0;
-        for tii < tin && (match err { none _ => true, some _ => false }) {
-          let ti = mod.trait_impls.get tii;
+        for ti in mod.trait_impls {
           match ti.case_val {
             inherent_impl _ => {
               let bn = ti.type_name.base_name ();
-              let mn = ti.methods.size ();
-              let mi = 0;
-              for mi < mn && (match err { none _ => true, some _ => false }) {
-                let m = ti.methods.get mi;
+              for m in ti.methods {
                 let ksb = StringBuilder.mk tmp;
                 format (&ksb, "{bn}::{m.id}");
                 let key = ksb.freeze ();
@@ -431,11 +420,11 @@ pub fn typecheck_module ['m: Region](
                   let e = StringBuilder.mk mod_reg;
                   format (&e, "{m.pos}: duplicate inherent method \"{m.id}\" for type \"{bn}\"");
                   err <- Optional.some (e.freeze ());
+                  break;
                 } else {
                   seen_inh_methods.insert key;
                   ()
                 }
-                mi <- mi + 1;
               }
             },
             trait_impl _ => ()
@@ -445,13 +434,15 @@ pub fn typecheck_module ['m: Region](
               let td = ti.to_decl mod_reg;
               let ar = ctx.add_symbol &td;
               match ar.0 {
-                some msg => { err <- Optional.some (String.from_view (mod_reg, msg)); () },
+                some msg => {
+                  err <- Optional.some (String.from_view (mod_reg, msg));
+                  break;
+                },
                 none _ => { ctx <- ar.1; () }
               }
             },
-            some _ => ()
+            some _ => { break; }
           }
-          tii <- tii + 1;
         }
         ()
       };
@@ -460,19 +451,17 @@ pub fn typecheck_module ['m: Region](
   }
   match err {
     none _ => {
-      let fdi = 0;
-      for fdi < nd && (match err { none _ => true, some _ => false }) {
-        let d = mod.decls.get fdi;
+      for d in mod.decls {
         let wf = is_wellformed_decl (&ctx, &d);
         match wf {
           some wfs => {
             let e = StringBuilder.mk mod_reg;
             format (&e, "{d.pos}: {wfs}");
             err <- Optional.some (e.freeze ());
+            break;
           },
           none _ => ()
         }
-        fdi <- fdi + 1;
       }
     },
     some _ => ()
@@ -487,10 +476,7 @@ pub fn typecheck_module ['m: Region](
   let out_trait_impls = Vec.mk mod_reg;
   let out_functions = Vec.mk mod_reg;
 
-  let fnn = mod.functions.size ();
-  let fni = 0;
-  for fni < fnn && (match err { none _ => true, some _ => false }) {
-    let fn_val = mod.functions.get fni;
+  for fn_val in mod.functions {
     let d = fn_val.to_decl mod_reg;
     let id = d.id mod_reg;
     let opt_s = symbols.get (&id);
@@ -506,6 +492,7 @@ pub fn typecheck_module ['m: Region](
       let e = StringBuilder.mk mod_reg;
       format (&e, "{d.pos}: symbol \"{id}\" already defined");
       err <- Optional.some (e.freeze ());
+      break;
     } else {
       let st = struct { sym_decl = d, declared = was_declared, defined = true };
       symbols.insert (id, st);
@@ -518,16 +505,17 @@ pub fn typecheck_module ['m: Region](
         },
         err msg => {
           err <- Optional.some (String.from_view (mod_reg, msg));
+          break;
         }
       }
     }
-    fni <- fni + 1;
+  }
+  match err {
+    some _ => { return (err, empty_typed); },
+    none _ => ()
   }
 
-  let tin = mod.trait_impls.size ();
-  let tii = 0;
-  for tii < tin && (match err { none _ => true, some _ => false }) {
-    let ti = mod.trait_impls.get tii;
+  for ti in mod.trait_impls {
     if ti.is_extern {
       out_trait_impls.push ti;
       ()
@@ -540,10 +528,10 @@ pub fn typecheck_module ['m: Region](
         },
         err msg => {
           err <- Optional.some (String.from_view (mod_reg, msg));
+          break;
         }
       }
     }
-    tii <- tii + 1;
   }
   match err {
     some _ => { return (err, empty_typed); },
@@ -553,10 +541,7 @@ pub fn typecheck_module ['m: Region](
   // Step 5: Check undefined terms across the module.
   if !(options.skip_undefined_term_checks) {
     let skeys = symbols.keys ();
-    let skn = skeys.size ();
-    let ski = 0;
-    for ski < skn && (match err { none _ => true, some _ => false }) {
-      let k = skeys.get ski;
+    for k in skeys {
       let opt_st = symbols.get (&k);
       match opt_st {
         some st => {
@@ -564,11 +549,11 @@ pub fn typecheck_module ['m: Region](
             let e = StringBuilder.mk mod_reg;
             format (&e, "{st.sym_decl.pos}: symbol \"{k}\" is declared but not defined");
             err <- Optional.some (e.freeze ());
+            break;
           }
         },
         none _ => ()
       }
-      ski <- ski + 1;
     }
   }
   match err {

@@ -12,15 +12,12 @@ imports {
 fn same_named_ids ['m: Region](a: &Vec 'm (NamedType 'm (IrType 'm)), b: &Vec 'm (NamedType 'm (IrType 'm))) -> bool {
   let n = a.size ();
   if n != b.size () { return false; }
-  let i = 0;
-  let ok = true;
-  for i < n && ok {
+  for i in Range.mk (0, n) {
     let fa = a.get i;
     let fb = b.get i;
-    if fa.id != fb.id { ok <- false; }
-    i <- i + 1;
+    if fa.id != fb.id { return false; }
   }
-  ok
+  true
 }
 
 type UnificationState ['m: Region] = struct {

@@ -68,8 +68,7 @@ fn print_typename_template_header(p: &Self, tvars: &Vec 'm (String 'm)) -> () {
 fn non_region_lambda_vars ['m: Region](reg: RegionHandle 'm, typ: &IrType 'm) -> Vec 'm (String 'm) {
   let out = Vec.mk reg;
   let cur = *typ;
-  let running = true;
-  for running {
+  for {
     match cur.data {
       lambda_t l => {
         if !(l.kind.is_region_kind ()) {
@@ -78,7 +77,7 @@ fn non_region_lambda_vars ['m: Region](reg: RegionHandle 'm, typ: &IrType 'm) ->
         }
         cur <- l.body.get ();
       },
-      _ => { running <- false; }
+      _ => { break; }
     }
   }
   out

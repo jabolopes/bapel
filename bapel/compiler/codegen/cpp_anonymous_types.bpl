@@ -341,17 +341,14 @@ fn record_anonymous_types_in_alias(
       let lambda_vars = Vec.mk mod_reg;
       let lambda_kinds = Vec.mk mod_reg;
       let cur = ad.typ;
-      let peeling = true;
-      for peeling {
+      for {
         match cur.data {
           lambda_t l => {
             lambda_vars.push l.var;
             lambda_kinds.push l.kind;
             cur <- l.body.get ();
           },
-          _ => {
-            peeling <- false;
-          }
+          _ => { break; }
         }
       }
 
