@@ -52,21 +52,18 @@ fn is_wellformed_type_res(ctx: &Context 'm 'r, t: &IrType 'm) -> Result () (Stri
     },
     array_t arr => is_wellformed_type_res (ctx, arr.elem.as_raw ()),
     exist_var_t _ => Result::ok (),
-    forall_t _ => {
-      let res = ctx.add_fresh_type t;
-      let new_ctx = res.0;
-      let body = res.2;
-      is_wellformed_type_res (&new_ctx, &body)
+    forall_t fa => {
+      let new_ctx = ctx.add_bind_unchecked (Binding::new_type_param (fa.param.var, fa.param.kind, fa.param.bounds));
+      is_wellformed_type_res (&new_ctx, fa.body.as_raw ())
     },
     fun_t f => {
       is_wellformed_type_res (ctx, f.arg.as_raw ())?;
       is_wellformed_type_res (ctx, f.ret.as_raw ())
     },
-    lambda_t _ => {
-      let res = ctx.add_fresh_type t;
-      let new_ctx = res.0;
-      let body = res.2;
-      is_wellformed_type_res (&new_ctx, &body)
+    lambda_t l => {
+      let empty_bounds = Vec::mk ['m, IrType 'm] ctx.mod_reg;
+      let new_ctx = ctx.add_bind_unchecked (Binding::new_type_param (l.var, l.kind, empty_bounds));
+      is_wellformed_type_res (&new_ctx, l.body.as_raw ())
     },
     mu_t m => {
       if !(m.kind.is_type_kind ()) {
@@ -83,10 +80,9 @@ fn is_wellformed_type_res(ctx: &Context 'm 'r, t: &IrType 'm) -> Result () (Stri
         },
         _ => ()
       }
-      let res = ctx.add_fresh_type t;
-      let new_ctx = res.0;
-      let body = res.2;
-      is_wellformed_type_res (&new_ctx, &body)
+      let empty_bounds = Vec::mk ['m, IrType 'm] ctx.mod_reg;
+      let new_ctx = ctx.add_bind_unchecked (Binding::new_type_param (m.var, m.kind, empty_bounds));
+      is_wellformed_type_res (&new_ctx, body_ptr)
     },
     name_t sym => {
       if ctx.contains_alias_sym (&sym) || ctx.contains_const_sym (&sym) || ctx.contains_trait_sym (&sym) {

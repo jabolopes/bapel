@@ -1,6 +1,7 @@
 implements bapel.compiler.ts
 
 imports {
+  bapel.collections
   bapel.compiler.ir
   bapel.core
   bapel.format
@@ -45,11 +46,9 @@ pub fn infer_kind(ctx: &Context 'm 'r, typ: &IrType 'm) -> (Optional (IrKind 'm)
     },
     array_t _ => (Optional::some (IrKind::new_type ()), empty_s),
     exist_var_t _ => (Optional::some (IrKind::new_type ()), empty_s),
-    forall_t _ => {
-      let res = ctx.add_fresh_type typ;
-      let new_ctx = res.0;
-      let body = res.2;
-      let b_res = infer_kind (&new_ctx, &body);
+    forall_t fa => {
+      let new_ctx = ctx.add_bind_unchecked (Binding::new_type_param (fa.param.var, fa.param.kind, fa.param.bounds));
+      let b_res = infer_kind (&new_ctx, fa.body.as_raw ());
       let bk = match b_res.0 {
         some k => k,
         none _ => return b_res
@@ -64,10 +63,9 @@ pub fn infer_kind(ctx: &Context 'm 'r, typ: &IrType 'm) -> (Optional (IrKind 'm)
     },
     fun_t _ => (Optional::some (IrKind::new_type ()), empty_s),
     lambda_t l => {
-      let res = ctx.add_fresh_type typ;
-      let new_ctx = res.0;
-      let body = res.2;
-      let b_res = infer_kind (&new_ctx, &body);
+      let empty_bounds = Vec::mk ['m, IrType 'm] ctx.mod_reg;
+      let new_ctx = ctx.add_bind_unchecked (Binding::new_type_param (l.var, l.kind, empty_bounds));
+      let b_res = infer_kind (&new_ctx, l.body.as_raw ());
       let rk = match b_res.0 {
         some k => k,
         none _ => return b_res
@@ -79,10 +77,9 @@ pub fn infer_kind(ctx: &Context 'm 'r, typ: &IrType 'm) -> (Optional (IrKind 'm)
         let msg: String 'r = "recursive mu type must have kind *";
         return (Optional::none (), msg);
       }
-      let res = ctx.add_fresh_type typ;
-      let new_ctx = res.0;
-      let body = res.2;
-      let b_res = infer_kind (&new_ctx, &body);
+      let empty_bounds = Vec::mk ['m, IrType 'm] ctx.mod_reg;
+      let new_ctx = ctx.add_bind_unchecked (Binding::new_type_param (m.var, m.kind, empty_bounds));
+      let b_res = infer_kind (&new_ctx, m.body.as_raw ());
       let bk = match b_res.0 {
         some k => k,
         none _ => return b_res
