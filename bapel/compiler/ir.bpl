@@ -1,10 +1,5 @@
 module bapel.compiler.ir
 
-imports {
-  bapel.core
-  bapel.format
-}
-
 impls {
   "ir_base.bpl"
   "ir_kind.bpl"
