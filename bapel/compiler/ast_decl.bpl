@@ -70,6 +70,33 @@ pub type AstSourceFile ['m: Region] = struct {
   body: Vec 'm (AstSource 'm)
 }
 
+pub type AstFile ['m: Region] = struct {
+  case_val: IrFileCase,
+  filename: Filename 'm,
+  file_imports: Vec 'm (IrImport 'm),
+  decls: Vec 'm (IrDecl 'm),
+  raw_decls: Vec 'm (IrDecl 'm),
+  trait_impls: Vec 'm (AstImpl 'm),
+  synth_trait_impls: Vec 'm (IrTraitImpl 'm),
+  functions: Vec 'm (AstFunction 'm)
+}
+
+pub type CompAstFile ['m: Region] = struct {
+  module_id: ModuleID 'm,
+  mod_impls: Vec 'm (IrImpl 'm),
+  mod_flags: Vec 'm (String 'm),
+  file: AstFile 'm
+}
+
+pub type AstModule ['m: Region] = struct {
+  module_id: ModuleID 'm,
+  mod_imports: Vec 'm (IrResolvedImport 'm),
+  mod_impls: Vec 'm (IrImpl 'm),
+  mod_flags: Vec 'm (String 'm),
+  import_decls: Vec 'm (IrDecl 'm),
+  files: Vec 'm (AstFile 'm)
+}
+
 impl ['m: Region] AstFunction 'm {
   fn write_bpl ['r: Region](self: &Self, reg: RegionHandle 'r, sb: &StringBuilder 'r, with_pos: bool) -> () {
     if with_pos {

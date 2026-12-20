@@ -10,16 +10,6 @@ imports {
   bapel.region
 }
 
-// TODO: Move AstModule to bapel.compiler.ast.
-type AstModule ['m: Region] = struct {
-  module_id: ModuleID 'm,
-  mod_imports: Vec 'm (IrResolvedImport 'm),
-  mod_impls: Vec 'm (IrImpl 'm),
-  mod_flags: Vec 'm (String 'm),
-  import_decls: Vec 'm (IrDecl 'm),
-  files: Vec 'm (AstFile 'm)
-}
-
 fn resolve_module_import_rec ['s: Region, 'm: Region, 'r: Region](
   q: &CompQuerier 's,
   mod_reg: RegionHandle 'm,

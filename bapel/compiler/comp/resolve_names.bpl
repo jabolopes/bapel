@@ -203,154 +203,6 @@ fn resolve_type ['m: Region, 'r: Region](env: &ResolveEnv 'm 'r, typ: IrType 'm)
   }
 }
 
-fn resolve_opt_type ['m: Region, 'r: Region](
-  env: &ResolveEnv 'm 'r,
-  opt: Optional (IrType 'm)
-) -> Optional (IrType 'm) {
-  match opt {
-    some t => Optional.some (resolve_type (env, t)),
-    none _ => Optional.none ()
-  }
-}
-
-fn resolve_term ['m: Region, 'r: Region](env: &ResolveEnv 'm 'r, term: IrTerm 'm) -> IrTerm 'm {
-  let rtyp = resolve_opt_type (env, term.typ);
-  let pos = term.pos;
-  match term.data {
-    var_t sym => {
-      let rsym = resolve_term_symbol (env, sym);
-      struct {
-        data = variant { (IrTermData 'm (IrTerm 'm)) var_t = rsym },
-        typ = rtyp,
-        pos = pos
-      }
-    },
-    app_term a => {
-      let rf = resolve_term (env, a.fun.get ());
-      let ra = resolve_term (env, a.arg.get ());
-      IrTerm.new_app_term (env.mod_reg, rf, ra, rtyp, pos)
-    },
-    app_type a => {
-      let rf = resolve_term (env, a.fun.get ());
-      let ra = resolve_type (env, a.arg);
-      IrTerm.new_app_type (env.mod_reg, rf, ra, rtyp, pos)
-    },
-    assign a => {
-      let ra = resolve_term (env, a.arg.get ());
-      let rr = resolve_term (env, a.ret.get ());
-      IrTerm.new_assign (env.mod_reg, ra, rr, rtyp, pos)
-    },
-    block terms => {
-      let saved = env.vscope.size ();
-      let new_terms = Vec.mk env.mod_reg;
-      for t in terms {
-        let rt = resolve_term (env, t);
-        match rt.data {
-          let_t l => {
-            env.vscope.push l.var;
-            ()
-          },
-          _ => ()
-        }
-        new_terms.push rt;
-      }
-      pop_scope_to (&(env.vscope), saved);
-      IrTerm.new_block (new_terms, rtyp, pos)
-    },
-    injection inj => {
-      let rvt = resolve_type (env, inj.variant_type);
-      let rv = resolve_term (env, inj.value.get ());
-      IrTerm.new_injection (env.mod_reg, rvt, inj.tag, rv, inj.tag_index, rtyp, pos)
-    },
-    lambda l => {
-      let rarg_t = resolve_type (env, l.arg.typ);
-      let saved = env.vscope.size ();
-      env.vscope.push l.arg.id;
-      let rb = resolve_term (env, l.body.get ());
-      pop_scope_to (&(env.vscope), saved);
-      let arg: FunctionArg 'm = struct { id = l.arg.id, typ = rarg_t };
-      IrTerm.new_lambda (env.mod_reg, arg, rb, rtyp, pos)
-    },
-    let_t l => {
-      let rvt = resolve_opt_type (env, l.var_type);
-      let rv = resolve_term (env, l.value.get ());
-      IrTerm.new_let (env.mod_reg, l.var, rvt, rv, rtyp, pos)
-    },
-    match_t m => {
-      let rt = resolve_term (env, m.term.get ());
-      let new_arms = Vec.mk ['m, MatchArm 'm (IrTerm 'm)] env.mod_reg;
-      for arm in m.arms {
-        let saved = env.vscope.size ();
-        if arm.arg != "_" {
-          env.vscope.push arm.arg;
-          ()
-        }
-        let rb = resolve_term (env, arm.body.get ());
-        pop_scope_to (&(env.vscope), saved);
-        new_arms.push (struct {
-          tag = arm.tag,
-          arg = arm.arg,
-          body = env.mod_reg.alloc rb,
-          index = arm.index
-        });
-      }
-      IrTerm.new_match (env.mod_reg, rt, new_arms, rtyp, pos)
-    },
-    projection p => {
-      let rt = resolve_term (env, p.term.get ());
-      let rred = resolve_opt_type (env, p.reduced_type);
-      IrTerm.new_projection (env.mod_reg, rt, p.label, rred, rtyp, pos)
-    },
-    return_t r => {
-      let rr = resolve_term (env, r.get ());
-      IrTerm.new_return (env.mod_reg, rr, rtyp, pos)
-    },
-    loop_t b => {
-      let rb = resolve_term (env, b.get ());
-      IrTerm.new_loop (env.mod_reg, rb, rtyp, pos)
-    },
-    try_t t => {
-      let rt = resolve_term (env, t.get ());
-      IrTerm.new_try (env.mod_reg, rt, rtyp, pos)
-    },
-    region_t r => {
-      let saved_t = env.tscope.size ();
-      let saved_v = env.vscope.size ();
-      env.tscope.push r.name;
-      env.vscope.push r.name;
-      let rb = resolve_term (env, r.body.get ());
-      pop_scope_to (&(env.tscope), saved_t);
-      pop_scope_to (&(env.vscope), saved_v);
-      IrTerm.new_region (env.mod_reg, r.name, r.parent, rb, rtyp, pos)
-    },
-    struct_t fields => {
-      let new_fields = Vec.mk ['m, LabelValue 'm (IrTerm 'm)] env.mod_reg;
-      for f in fields {
-        let rv = resolve_term (env, f.value.get ());
-        new_fields.push (struct { label = f.label, value = env.mod_reg.alloc rv });
-      }
-      IrTerm.new_struct (new_fields, rtyp, pos)
-    },
-    tuple_t elems => {
-      let new_elems = Vec.mk env.mod_reg;
-      for e in elems {
-        new_elems.push (resolve_term (env, e));
-      }
-      let out = IrTerm.new_tuple new_elems;
-      struct { data = out.data, typ = rtyp, pos = pos }
-    },
-    type_abs ta => {
-      let rtp = resolve_type_param (env, ta.param);
-      let saved = env.tscope.size ();
-      env.tscope.push rtp.var;
-      let rb = resolve_term (env, ta.body.get ());
-      pop_scope_to (&(env.tscope), saved);
-      IrTerm.new_type_abs (env.mod_reg, rtp, rb, rtyp, pos)
-    },
-    _ => struct { data = term.data, typ = rtyp, pos = pos }
-  }
-}
-
 fn resolve_signature ['m: Region, 'r: Region](
   env: &ResolveEnv 'm 'r,
   sig: IrSignature 'm
@@ -367,44 +219,12 @@ fn resolve_signature ['m: Region, 'r: Region](
     new_args.push (struct { id = a.id, typ = resolve_type (env, a.typ) });
   }
   let rret = resolve_type (env, sig.ret_type);
-  pop_scope_to (&(env.tscope), saved_t);
+  pop_scope_to (&env.tscope, saved_t);
   struct {
     id = sig.id,
     type_params = new_tps,
     args = new_args,
     ret_type = rret
-  }
-}
-
-fn resolve_function ['m: Region, 'r: Region](
-  env: &ResolveEnv 'm 'r,
-  fn_val: IrFunction 'm
-) -> IrFunction 'm {
-  let saved_t = env.tscope.size ();
-  let saved_v = env.vscope.size ();
-  let new_tps = Vec.mk env.mod_reg;
-  for tp_in in fn_val.type_params {
-    let tp = resolve_type_param (env, tp_in);
-    env.tscope.push tp.var;
-    new_tps.push tp;
-  }
-  let new_args = Vec.mk env.mod_reg;
-  for a in fn_val.args {
-    new_args.push (struct { id = a.id, typ = resolve_type (env, a.typ) });
-    env.vscope.push a.id;
-  }
-  let rret = resolve_type (env, fn_val.ret_type);
-  let rbody = resolve_term (env, fn_val.body);
-  pop_scope_to (&(env.vscope), saved_v);
-  pop_scope_to (&(env.tscope), saved_t);
-  struct {
-    id = fn_val.id,
-    type_params = new_tps,
-    args = new_args,
-    ret_type = rret,
-    body = rbody,
-    export_flag = fn_val.export_flag,
-    pos = fn_val.pos
   }
 }
 
@@ -455,35 +275,6 @@ fn resolve_decl ['m: Region, 'r: Region](env: &ResolveEnv 'm 'r, d: IrDecl 'm) -
       struct { data = out.data, module_id = d.module_id, export_flag = d.export_flag, is_extern = d.is_extern, pos = d.pos }
     },
     _ => d
-  }
-}
-
-fn resolve_trait_impl ['m: Region, 'r: Region](
-  env: &ResolveEnv 'm 'r,
-  ti: IrTraitImpl 'm
-) -> IrTraitImpl 'm {
-  let saved_t = env.tscope.size ();
-  let new_tps = Vec.mk env.mod_reg;
-  for tp_in in ti.type_params {
-    let tp = resolve_type_param (env, tp_in);
-    env.tscope.push tp.var;
-    new_tps.push tp;
-  }
-  let rtt = resolve_type (env, ti.trait_type);
-  let rtn = resolve_type (env, ti.type_name);
-  let new_methods = Vec.mk env.mod_reg;
-  for m in ti.methods {
-    new_methods.push (resolve_function (env, m));
-  }
-  pop_scope_to (&(env.tscope), saved_t);
-  struct {
-    case_val = ti.case_val,
-    type_params = new_tps,
-    trait_type = rtt,
-    type_name = rtn,
-    methods = new_methods,
-    is_extern = ti.is_extern,
-    pos = ti.pos
   }
 }
 
