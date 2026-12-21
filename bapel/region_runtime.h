@@ -120,8 +120,8 @@ struct RegionStatsEntry {
 };
 
 inline std::map<std::string, RegionStatsEntry>& region_stats_table() {
-  static std::map<std::string, RegionStatsEntry> table;
-  return table;
+  static auto* table = new std::map<std::string, RegionStatsEntry>();
+  return *table;
 }
 
 inline void record_region_stats(const std::string& path, uint64_t bytes, uint64_t allocs,
