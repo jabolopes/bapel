@@ -1,31 +1,17 @@
 CXX = clang++
 CXXFLAGS = -O1 -std=c++20 -Wno-deprecated-declarations -I.
-TEST_OBJ_DIR = tests/.obj
-TEST_SRCS = tests/test_main.cc $(wildcard tests/*_test.cc)
-
-TEST_OBJS = $(patsubst tests/%.cc,$(TEST_OBJ_DIR)/%.o,$(TEST_SRCS))
-DEPS = $(TEST_OBJS:.o=.d)
 
 .DEFAULT_GOAL := all
-
--include $(DEPS)
 
 .PHONY: all
 all: bpl
 
-$(TEST_OBJ_DIR):
-	mkdir -p $(TEST_OBJ_DIR)
-
-$(TEST_OBJ_DIR)/%.o: tests/%.cc | $(TEST_OBJ_DIR)
-	$(CXX) $(CXXFLAGS) -MMD -MP -c $< -o $@
-
-tests/test_runner: $(TEST_OBJS)
-	$(CXX) $(TEST_OBJS) -o $@
+tests/region_test: tests/region_test.cc bapel/region_runtime.h bapel/core_region.h bapel/core_string.h
+	$(CXX) $(CXXFLAGS) tests/region_test.cc -o $@
 
 .PHONY: test
-test: bpl
-	$(MAKE) -j$$(nproc) tests/test_runner
-	./tests/test_runner
+test: bpl tests/region_test
+	./tests/region_test
 	./bpl build tests.query_test
 	./out/tests.query_test
 	./bpl build tests.ir_type_test
@@ -42,10 +28,12 @@ bench: bpl
 	./bpl build tests.bench_test
 	./out/tests.bench_test
 
+tests/region_test_san: tests/region_test.cc bapel/region_runtime.h bapel/core_region.h bapel/core_string.h
+	$(CXX) -O1 -g -std=c++20 -Wno-deprecated-declarations -fsanitize=address,undefined -fno-omit-frame-pointer -I. tests/region_test.cc -o $@
+
 .PHONY: san
-san: bpl
-	$(MAKE) -j$$(nproc) TEST_OBJ_DIR=tests/.obj-san CXXFLAGS="-O1 -g -std=c++20 -Wno-deprecated-declarations -fsanitize=address,undefined -fno-omit-frame-pointer -I." LDFLAGS="-fsanitize=address,undefined" tests/test_runner_san
-	./tests/test_runner_san
+san: bpl tests/region_test_san
+	./tests/region_test_san
 	./bpl build --san tests.query_test
 	./out/tests.query_test.san
 	./bpl build --san tests.ir_type_test
@@ -54,9 +42,6 @@ san: bpl
 	./out/tests.golden_tests.san
 	./bpl build --san tests.typecheck_test
 	./out/tests.typecheck_test.san
-
-tests/test_runner_san: $(TEST_OBJS)
-	$(CXX) $(LDFLAGS) $(TEST_OBJS) -o $@
 
 .PHONY: regen
 regen: bpl
@@ -81,7 +66,7 @@ bootstrap: bpl
 
 .PHONY: clean
 clean:
-	rm -rf out/ bpl tests/test_runner tests/test_runner_san $(TEST_OBJ_DIR) tests/.obj-san
+	rm -rf out/ bpl tests/region_test tests/region_test_san
 
 .PHONY: gen-parser
 gen-parser:

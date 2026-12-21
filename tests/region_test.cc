@@ -1,9 +1,51 @@
 #include "bapel/core_region.h"
 #include "bapel/core_string.h"
-#include "tests/test_util.h"
 
 #include <cstdint>
+#include <functional>
+#include <iostream>
+#include <string>
 #include <vector>
+
+namespace {
+struct TestEntry {
+  std::string name;
+  std::function<void(int&)> fn;
+};
+std::vector<TestEntry>& test_registry() {
+  static std::vector<TestEntry> r;
+  return r;
+}
+}  // namespace
+
+#define TEST(suite, name)                                                                     \
+  static void suite##_##name(int& _fails);                                                    \
+  static struct suite##_##name##_Reg {                                                        \
+    suite##_##name##_Reg() { test_registry().push_back({#suite "." #name, suite##_##name}); } \
+  } suite##_##name##_reg;                                                                     \
+  static void suite##_##name(int& _fails)
+
+#define EXPECT_TRUE(cond)                                                               \
+  do {                                                                                  \
+    if (!(cond)) {                                                                      \
+      std::cerr << __FILE__ << ":" << __LINE__ << ": EXPECT_TRUE failed: " #cond "\n"; \
+      ++_fails;                                                                         \
+    }                                                                                   \
+  } while (0)
+#define EXPECT_FALSE(cond) EXPECT_TRUE(!(cond))
+#define EXPECT_EQ(a, b)                                                                       \
+  do {                                                                                        \
+    auto _a = (a); auto _b = (b);                                                             \
+    if (!(_a == _b)) {                                                                        \
+      std::cerr << __FILE__ << ":" << __LINE__ << ": EXPECT_EQ failed: " #a " == " #b "\n";  \
+      ++_fails;                                                                               \
+    }                                                                                         \
+  } while (0)
+#define EXPECT_NE(a, b) EXPECT_TRUE((a) != (b))
+#define ASSERT_TRUE(cond) do { if (!(cond)) { EXPECT_TRUE(cond); return; } } while (0)
+#define ASSERT_FALSE(cond) ASSERT_TRUE(!(cond))
+#define ASSERT_EQ(a, b) do { auto _a = (a); auto _b = (b); if (!(_a == _b)) { EXPECT_EQ(_a, _b); return; } } while (0)
+#define ASSERT_NE(a, b) ASSERT_TRUE((a) != (b))
 
 namespace {
 
@@ -239,4 +281,17 @@ TEST(RegionTest, StringMethodsAndHashKey) {
   vals.sort();
   EXPECT_EQ(vals.at(0).view(), "alpha");
   EXPECT_EQ(vals.at(1).view(), "beta");
+}
+
+int main() {
+  int total_fails = 0;
+  for (const auto& t : test_registry()) {
+    int fails = 0;
+    t.fn(fails);
+    if (fails > 0) {
+      std::cerr << "[  FAILED  ] " << t.name << "\n";
+      total_fails += fails;
+    }
+  }
+  return total_fails == 0 ? 0 : 1;
 }

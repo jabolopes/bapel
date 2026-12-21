@@ -290,13 +290,13 @@ pub fn main () -> i32 {
       return 1;
     };
 
-    // Load budgets from tests/perf/budgets.txt
+    // Load budgets from tests/bench_budgets.txt
     let region_budgets: Map reg (String reg) RegionBudget = Map.mk reg;
     let max_user_ms: i64 = 0;
     let min_loc_per_sec: i64 = 0;
-    match read_file (reg, "tests/perf/budgets.txt") {
+    match read_file (reg, "tests/bench_budgets.txt") {
       none _ => {
-        format (&err_out, "ERROR: failed to read tests/perf/budgets.txt\n");
+        format (&err_out, "ERROR: failed to read tests/bench_budgets.txt\n");
         return 1;
       },
       some content => {
@@ -445,7 +445,7 @@ pub fn main () -> i32 {
         none _ => {
           let c_na = pad_left (reg, "N/A", 10);
           format (&out, "  {c_name} {c_inst} {c_peak} {c_na} {c_tot} {c_na} {c_ch}    FAIL\n");
-          format (&err_out, "FAIL: {rname} has no budget in tests/perf/budgets.txt\n");
+          format (&err_out, "FAIL: {rname} has no budget in tests/bench_budgets.txt\n");
           fails <- fails + 1;
         },
         some b => {

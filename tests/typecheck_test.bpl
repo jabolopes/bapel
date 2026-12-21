@@ -11,22 +11,6 @@ imports {
   tests.test_util
 }
 
-fn default_opts () -> TypecheckOptions {
-  struct {
-    skip_default_context = false,
-    skip_term_typechecker = false,
-    skip_undefined_term_checks = false
-  }
-}
-
-fn expect_true (cond: bool, msg: String Static, fails: &i32) -> () {
-  if !cond {
-    let err_out = Stderr.mk ();
-    format (&err_out, "FAIL: {msg}\n");
-    *fails <- *fails + 1;
-  };
-}
-
 fn test_multi_file_module (fails: &i32) -> () {
   region reg : Global {
     let tmp_dir = "/tmp/bapel_multi_file_test";
@@ -35,7 +19,7 @@ fn test_multi_file_module (fails: &i32) -> () {
     let finder = CompModuleFinder.empty reg;
     finder.add_prefix ("", ".");
     let querier = CompQuerier.mk (reg, finder);
-    let opts = default_opts ();
+    let opts = default_typecheck_options ();
 
     // 1. Equal-weight type, fn, trait, and impl blocks across base and impl files,
     //    plus per-file import scoping (impl imports bapel.core, base does not).
@@ -198,7 +182,7 @@ fn test_zero_global_allocations (fails: &i32) -> () {
     let finder = CompModuleFinder.empty arena;
     finder.add_prefix ("", ".");
     let querier = CompQuerier.mk (arena, finder);
-    let opts = default_opts ();
+    let opts = default_typecheck_options ();
     match comp_typecheck_module_from_file (&querier, opts, "bapel/compiler/ir.bpl") {
       err e => {
         let err_out = Stderr.mk ();

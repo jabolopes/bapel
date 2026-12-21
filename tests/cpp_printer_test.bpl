@@ -12,14 +12,6 @@ imports {
   tests.test_util
 }
 
-fn default_opts () -> TypecheckOptions {
-  struct {
-    skip_default_context = false,
-    skip_term_typechecker = false,
-    skip_undefined_term_checks = false
-  }
-}
-
 fn compile_to_files ['s: Region, 'f: Region, 'b: Region](
   reg: RegionHandle 's,
   querier: &CompQuerier 's,
@@ -28,7 +20,7 @@ fn compile_to_files ['s: Region, 'f: Region, 'b: Region](
   fails: &i32
 ) -> bool {
   let err_out = Stderr.mk ();
-  match comp_typecheck_module_from_file (querier, default_opts (), in_file) {
+  match comp_typecheck_module_from_file (querier, default_typecheck_options (), in_file) {
     err e => {
       format (&err_out, "FAIL: typecheck failed for {in_file}: {e}\n");
       *fails <- *fails + 1;

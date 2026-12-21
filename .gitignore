@@ -1,7 +1,5 @@
 /.agents/
 /bpl
 out/
-tests/test_runner
-tests/test_runner_san
-tests/.obj/
-tests/.obj-san/
+tests/region_test
+tests/region_test_san

@@ -6,6 +6,7 @@ imports {
   bapel.core
   bapel.format
   bapel.region
+  tests.test_util
 }
 
 fn mk_tp ['r: Region](reg: RegionHandle 'r, name: String Static) -> TypeParam 'r (IrType 'r) {
@@ -18,24 +19,6 @@ fn mk_pair ['r: Region](reg: RegionHandle 'r, a: IrType 'r, b: IrType 'r) -> IrT
   v.push a;
   v.push b;
   IrType.new_tuple v
-}
-
-fn expect_true (cond: bool, msg: String Static, fails: &i32) -> () {
-  if !cond {
-    eprint [String Static] msg;
-    *fails <- *fails + 1;
-  };
-}
-
-fn expect_eq_str ['r: Region](got: String 'r, want: String Static, label: String Static, fails: &i32) -> () {
-  if got != want {
-    region tmp : Global {
-      let sb = StringBuilder.mk tmp;
-      format (&sb, "FAIL ({label}): got \"{got}\", want \"{want}\"");
-      eprint [String tmp] (sb.freeze ());
-    };
-    *fails <- *fails + 1;
-  };
 }
 
 fn test_forall_vars (fails: &i32) -> () {

@@ -226,6 +226,30 @@ impl ['r: Region] (TestDirectives 'r) {
   }
 }
 
+pub fn default_typecheck_options () -> TypecheckOptions {
+  struct {
+    skip_default_context = false,
+    skip_term_typechecker = false,
+    skip_undefined_term_checks = false
+  }
+}
+
+pub fn expect_true (cond: bool, msg: String Static, fails: &i32) -> () {
+  if !cond {
+    let err_out = Stderr.mk ();
+    format (&err_out, "FAIL: {msg}\n");
+    *fails <- *fails + 1;
+  };
+}
+
+pub fn expect_eq_str ['r: Region](got: String 'r, want: String Static, label: String Static, fails: &i32) -> () {
+  if got != want {
+    let err_out = Stderr.mk ();
+    format (&err_out, "FAIL ({label}): got \"{got}\", want \"{want}\"\n");
+    *fails <- *fails + 1;
+  };
+}
+
 pub fn diff_out_regen ['r: Region, 'w: Region](
   reg: RegionHandle 'r,
   got: String 'r,
