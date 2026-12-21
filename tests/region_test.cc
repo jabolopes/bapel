@@ -254,7 +254,7 @@ TEST(RegionTest, SetInsertContainsRemoveAndOom) {
 
 TEST(RegionTest, StringMethodsAndHashKey) {
   bapel::ArenaRegion ar;
-  auto s = ::modules::bapel_core::inherents::String::from_view(&ar.region, "hello_world");
+  auto s = ::modules::bapel_core::inherents::String::clone_into(bapel::RegionString("hello_world"), &ar.region);
   EXPECT_FALSE(::modules::bapel_core::inherents::String::empty(s));
   EXPECT_EQ(::modules::bapel_core::inherents::String::size(s), 11);
   EXPECT_EQ(::modules::bapel_core::inherents::String::at(s, 0), 'h');
@@ -269,8 +269,8 @@ TEST(RegionTest, StringMethodsAndHashKey) {
   EXPECT_FALSE(::modules::bapel_core::inherents::String::ends_with(s, "hello"));
 
   // Map and Set keyed by RegionString, plus Vec<RegionString>::sort
-  auto a = ::modules::bapel_core::inherents::String::from_view(&ar.region, "beta");
-  auto b = ::modules::bapel_core::inherents::String::from_view(&ar.region, "alpha");
+  auto a = ::modules::bapel_core::inherents::String::clone_into(bapel::RegionString("beta"), &ar.region);
+  auto b = ::modules::bapel_core::inherents::String::clone_into(bapel::RegionString("alpha"), &ar.region);
   bapel::Set<bapel::RegionString> set(&ar.region);
   EXPECT_TRUE(set.insert(a));
   EXPECT_TRUE(set.insert(b));

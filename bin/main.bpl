@@ -124,9 +124,9 @@ fn buildImpls ['r: Region, 'a: Region](
 ) -> i64 {
   for implFile in implFiles {
     let fullImplPath: String 'r = if implFile.starts_with "../" {
-      String.from_view (reg, implFile.substr (3, implFile.size () - 3))
+      (implFile.substr (3, implFile.size () - 3)).clone_into reg
     } else if exists implFile {
-      String.from_view (reg, implFile)
+      implFile.clone_into reg
     } else {
       join (reg, baseFileDir, implFile)
     };
@@ -188,9 +188,9 @@ fn buildModule ['r: Region, 's: Region](
     return 0;
   }
 
-  let mid: ModuleID 's = struct { name = String.from_view (session.reg, moduleID), pos = Pos.empty () };
+  let mid: ModuleID 's = struct { name = moduleID.clone_into session.reg, pos = Pos.empty () };
   let baseFn = session.finder.base_source_filename (session.reg, &mid);
-  let baseFile = String.from_view (reg, baseFn.value);
+  let baseFile = baseFn.value.clone_into reg;
   if !exists baseFile {
     print [String 'r] (concat2 (reg, "File not found: ", baseFile));
     return 1;
@@ -231,10 +231,10 @@ fn buildModule ['r: Region, 's: Region](
           none _ => {
             let typed = tc_res.1;
             for imp in typed.mod_imports {
-              importsList.push (String.from_view (reg, imp.module_id.name));
+              importsList.push (imp.module_id.name.clone_into reg);
             }
             for im in typed.mod_impls {
-              implsList.push (String.from_view (reg, im.relative_filename.value));
+              implsList.push (im.relative_filename.value.clone_into reg);
             }
             let tc0 = monotonic_now_ns ();
             let res = compile_typed_module (mod_reg, &typed, outPath);
@@ -542,7 +542,7 @@ pub fn main(argc: Argc, argv: Argv) -> i32 {
             }
           } else {
             let session = mk_session_querier qreg;
-            let mid: ModuleID qreg = struct { name = String.from_view (qreg, input), pos = Pos.empty () };
+            let mid: ModuleID qreg = struct { name = input.clone_into qreg, pos = Pos.empty () };
             match session.query_module (&mid) {
               ok res => { print_query_result (&res); 0 },
               err e => { eprint [String qreg] e; 1 }

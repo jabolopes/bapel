@@ -152,7 +152,7 @@ int64_t testCovariantSliceAndString(
       ::modules::bapel_collections::Slice<int64_t> s2 = gs;
       ::modules::bapel_core::String rs1 = gstr;
       ::modules::bapel_core::String rs2 =
-          ::RegionHandle::copy_string(rpc, "hi");
+          ::modules::bapel_core::inherents::String::clone_into("hi", rpc);
       ::modules::bapel_collections::Slice<int64_t> js;
       if (cond) {
         js = gs;

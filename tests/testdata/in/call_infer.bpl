@@ -38,7 +38,7 @@ pub fn test_collections() -> i64 {
     let v = Vec.mk r;
     v.push 10;
     let m = Map.mk r;
-    let k = String.from_view (r, "a");
+    let k = "a".clone_into r;
     m.insert (k, 20);
     let s = Set.mk r;
     s.insert k;

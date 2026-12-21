@@ -37,7 +37,7 @@ fn wrap_region_ptr_get ['m: Region](mod_reg: RegionHandle 'm, cur_term: IrTerm '
   let fn_name = if kind_id == 1 { "RegionPtr::get" } else { "RegionMutPtr::get" };
   let r_var: IrType 'm = IrType.new_var "r";
   let a_var: IrType 'm = IrType.new_var "a";
-  let rptr_ra = IrType.new_app (mod_reg, IrType.new_app (mod_reg, IrType.new_name (String.from_view (mod_reg, ctor_name)), r_var), a_var);
+  let rptr_ra = IrType.new_app (mod_reg, IrType.new_app (mod_reg, IrType.new_name (ctor_name.clone_into mod_reg), r_var), a_var);
   let tp_r: TypeParam 'm (IrType 'm) = struct {
     var = "r",
     kind = IrKind.new_region ['m] (),
@@ -52,12 +52,12 @@ fn wrap_region_ptr_get ['m: Region](mod_reg: RegionHandle 'm, cur_term: IrTerm '
     tp_r,
     IrType.new_forall (mod_reg, tp_a, IrType.new_fun (mod_reg, rptr_ra, IrType.new_var "a"))
   );
-  let rptr_reg_a = IrType.new_app (mod_reg, IrType.new_app (mod_reg, IrType.new_name (String.from_view (mod_reg, ctor_name)), reg), IrType.new_var "a");
+  let rptr_reg_a = IrType.new_app (mod_reg, IrType.new_app (mod_reg, IrType.new_name (ctor_name.clone_into mod_reg), reg), IrType.new_var "a");
   let inst1_ty = IrType.new_forall (mod_reg, tp_a, IrType.new_fun (mod_reg, rptr_reg_a, IrType.new_var "a"));
-  let rptr_reg_inner = IrType.new_app (mod_reg, IrType.new_app (mod_reg, IrType.new_name (String.from_view (mod_reg, ctor_name)), reg), inner);
+  let rptr_reg_inner = IrType.new_app (mod_reg, IrType.new_app (mod_reg, IrType.new_name (ctor_name.clone_into mod_reg), reg), inner);
   let inst2_ty = IrType.new_fun (mod_reg, rptr_reg_inner, inner);
   let var_term: IrTerm 'm = struct {
-    data = variant { (IrTermData 'm (IrTerm 'm)) var_t = IrSymbol.mk (String.from_view (mod_reg, fn_name)) },
+    data = variant { (IrTermData 'm (IrTerm 'm)) var_t = IrSymbol.mk (fn_name.clone_into mod_reg) },
     typ = Optional.some fn_ty,
     pos = pos
   };
@@ -504,7 +504,7 @@ fn infer_const(
   }
   if !parent_is_app_type {
     let def_name = if lit.is_int () { "i64" } else { "f64" };
-    let def_s = String.from_view (ctx.mod_reg, def_name);
+    let def_s = def_name.clone_into ctx.mod_reg;
     let has_expect_or_def = match *expect_type {
       some _ => true,
       none _ => ctx.contains_const (&def_s)
@@ -922,12 +922,12 @@ fn infer_try(
   let ok_var_name = "__try_v";
   let err_var_name = "__try_e";
   let ok_body = IrTerm.mk (
-    variant { (IrTermData 'm (IrTerm 'm)) var_t = IrSymbol.mk (String.from_view (ctx.mod_reg, ok_var_name)) },
+    variant { (IrTermData 'm (IrTerm 'm)) var_t = IrSymbol.mk (ok_var_name.clone_into ctx.mod_reg) },
     Optional.some ok_type,
     pos
   );
   let err_var = IrTerm.mk (
-    variant { (IrTermData 'm (IrTerm 'm)) var_t = IrSymbol.mk (String.from_view (ctx.mod_reg, err_var_name)) },
+    variant { (IrTermData 'm (IrTerm 'm)) var_t = IrSymbol.mk (err_var_name.clone_into ctx.mod_reg) },
     Optional.some err_type,
     pos
   );
@@ -947,13 +947,13 @@ fn infer_try(
   let arms = Vec.mk ['m, MatchArm 'm (IrTerm 'm)] ctx.mod_reg;
   arms.push (struct {
     tag = "ok",
-    arg = String.from_view (ctx.mod_reg, ok_var_name),
+    arg = ok_var_name.clone_into ctx.mod_reg,
     body = ctx.mod_reg.alloc ok_body,
     index = Optional.some 0
   });
   arms.push (struct {
     tag = "err",
-    arg = String.from_view (ctx.mod_reg, err_var_name),
+    arg = err_var_name.clone_into ctx.mod_reg,
     body = ctx.mod_reg.alloc err_ret,
     index = Optional.some 1
   });

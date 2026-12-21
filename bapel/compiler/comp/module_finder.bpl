@@ -35,22 +35,22 @@ impl ['s: Region] CompModuleFinder 's {
   }
 
   fn add_module ['a: Region, 'b: Region](self: &Self, name: String 'a, pkg: String 'b) -> () {
-    self.modules_by_name.insert (String.from_view (self.reg, name), String.from_view (self.reg, pkg));
+    self.modules_by_name.insert (name.clone_into self.reg, pkg.clone_into self.reg);
     ()
   }
 
   fn add_prefix ['a: Region, 'b: Region](self: &Self, pref: String 'a, pkg: String 'b) -> () {
-    self.modules_by_prefix.insert (String.from_view (self.reg, pref), String.from_view (self.reg, pkg));
+    self.modules_by_prefix.insert (pref.clone_into self.reg, pkg.clone_into self.reg);
     ()
   }
 
   fn lookup_module_by_name ['m: Region](self: &Self, module_id: &ModuleID 'm) -> Optional (String 's) {
-    let key = String.from_view (self.reg, module_id.name);
+    let key = module_id.name.clone_into self.reg;
     self.modules_by_name.get (&key)
   }
 
   fn lookup_module_by_prefix ['m: Region](self: &Self, module_id: &ModuleID 'm) -> Optional (String 's) {
-    let name = String.from_view (self.reg, module_id.name);
+    let name = module_id.name.clone_into self.reg;
     let res = Optional.none ();
     for {
       let idx = rfind_char (name, '.');

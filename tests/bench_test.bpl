@@ -64,7 +64,7 @@ fn split_ws ['r: Region, 's: Region](reg: RegionHandle 'r, s: String 's) -> Vec 
       i <- i + 1;
     };
     if i > start {
-      out.push (reg.copy_string (s.substr (start, i - start)));
+      out.push ((s.substr (start, i - start)).clone_into reg);
     };
   };
   out

@@ -29,7 +29,7 @@ extern {
   }
 
   impl ['r: Region] (String 'r) {
-    fn from_view ['s: Region](r: RegionHandle 'r, s: String 's) -> String 'r
+    fn clone_into ['dst: Region](s: String 'r, dst: RegionHandle 'dst) -> String 'dst
     fn size(s: String 'r) -> i64
     fn empty(s: String 'r) -> bool
     fn at(s: String 'r, i: i64) -> i8

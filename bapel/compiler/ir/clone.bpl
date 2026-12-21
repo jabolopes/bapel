@@ -8,7 +8,7 @@ imports {
 
 fn clone_pos ['a: Region, 'b: Region](p: &Pos 'a, dst: RegionHandle 'b) -> Pos 'b {
   struct {
-    filename = String.from_view (dst, p.filename),
+    filename = p.filename.clone_into dst,
     begin_line = p.begin_line,
     end_line = p.end_line
   }
@@ -16,15 +16,15 @@ fn clone_pos ['a: Region, 'b: Region](p: &Pos 'a, dst: RegionHandle 'b) -> Pos '
 
 fn clone_symbol ['a: Region, 'b: Region](s: &IrSymbol 'a, dst: RegionHandle 'b) -> IrSymbol 'b {
   struct {
-    module_id = String.from_view (dst, s.module_id),
-    name = String.from_view (dst, s.name),
+    module_id = s.module_id.clone_into dst,
+    name = s.name.clone_into dst,
     is_internal = s.is_internal
   }
 }
 
 pub fn clone_module_id ['a: Region, 'b: Region](m: &ModuleID 'a, dst: RegionHandle 'b) -> ModuleID 'b {
   struct {
-    name = String.from_view (dst, m.name),
+    name = m.name.clone_into dst,
     pos = clone_pos (&(m.pos), dst)
   }
 }
@@ -47,7 +47,7 @@ fn clone_type_param ['a: Region, 'b: Region](tp: &TypeParam 'a (IrType 'a), dst:
     bounds.push (clone_type ['a, 'b] (&b, dst));
   }
   struct {
-    var = String.from_view (dst, tp.var),
+    var = tp.var.clone_into dst,
     kind = clone_kind (&(tp.kind), dst),
     bounds = bounds
   }
@@ -58,7 +58,7 @@ fn clone_named_types ['a: Region, 'b: Region](nts: &Vec 'a (NamedType 'a (IrType
   for nt in nts {
     let t = nt.typ.get ();
     let cloned: NamedType 'b (IrType 'b) = struct {
-      id = String.from_view (dst, nt.id),
+      id = nt.id.clone_into dst,
       typ = dst.alloc (clone_type ['a, 'b] (&t, dst))
     };
     out.push cloned;
@@ -112,7 +112,7 @@ fn clone_type ['a: Region, 'b: Region](typ: &IrType 'a, dst: RegionHandle 'b) ->
       let body = l.body.get ();
       variant {
         (IrTypeData 'b (IrType 'b)) lambda_t = struct {
-          var = String.from_view (dst, l.var),
+          var = l.var.clone_into dst,
           kind = clone_kind (&(l.kind), dst),
           body = dst.alloc (clone_type ['a, 'b] (&body, dst))
         }
@@ -122,7 +122,7 @@ fn clone_type ['a: Region, 'b: Region](typ: &IrType 'a, dst: RegionHandle 'b) ->
       let body = m.body.get ();
       variant {
         (IrTypeData 'b (IrType 'b)) mu_t = struct {
-          var = String.from_view (dst, m.var),
+          var = m.var.clone_into dst,
           kind = clone_kind (&(m.kind), dst),
           body = dst.alloc (clone_type ['a, 'b] (&body, dst))
         }
@@ -138,7 +138,7 @@ fn clone_type ['a: Region, 'b: Region](typ: &IrType 'a, dst: RegionHandle 'b) ->
       variant { (IrTypeData 'b (IrType 'b)) tuple_t = out }
     },
     variant_t cases => variant { (IrTypeData 'b (IrType 'b)) variant_t = clone_named_types (&cases, dst) },
-    var_t v => variant { (IrTypeData 'b (IrType 'b)) var_t = String.from_view (dst, v) }
+    var_t v => variant { (IrTypeData 'b (IrType 'b)) var_t = v.clone_into dst }
   };
   IrType.mk (data, p)
 }
@@ -155,7 +155,7 @@ fn clone_function_args ['a: Region, 'b: Region](args: &Vec 'a (FunctionArg 'a), 
   let out = Vec.mk ['b, FunctionArg 'b] dst;
   for a in args {
     let ca: FunctionArg 'b = struct {
-      id = String.from_view (dst, a.id),
+      id = a.id.clone_into dst,
       typ = clone_type ['a, 'b] (&(a.typ), dst)
     };
     out.push ca;
@@ -167,7 +167,7 @@ fn clone_signatures ['a: Region, 'b: Region](sigs: &Vec 'a (IrSignature 'a), dst
   let out = Vec.mk ['b, IrSignature 'b] dst;
   for s in sigs {
     let cs: IrSignature 'b = struct {
-      id = String.from_view (dst, s.id),
+      id = s.id.clone_into dst,
       type_params = clone_type_params (&(s.type_params), dst),
       args = clone_function_args (&(s.args), dst),
       ret_type = clone_type ['a, 'b] (&(s.ret_type), dst)
@@ -181,26 +181,26 @@ pub fn clone_decl ['a: Region, 'b: Region](d: &IrDecl 'a, dst: RegionHandle 'b) 
   let data: IrDeclData 'b = match d.data {
     term_decl td => variant {
       (IrDeclData 'b) term_decl = struct {
-        id = String.from_view (dst, td.id),
+        id = td.id.clone_into dst,
         typ = clone_type ['a, 'b] (&(td.typ), dst)
       }
     },
     alias_decl ad => variant {
       (IrDeclData 'b) alias_decl = struct {
-        id = String.from_view (dst, ad.id),
+        id = ad.id.clone_into dst,
         kind = clone_kind (&(ad.kind), dst),
         typ = clone_type ['a, 'b] (&(ad.typ), dst)
       }
     },
     name_decl nd => variant {
       (IrDeclData 'b) name_decl = struct {
-        id = String.from_view (dst, nd.id),
+        id = nd.id.clone_into dst,
         kind = clone_kind (&(nd.kind), dst)
       }
     },
     trait_decl tr => variant {
       (IrDeclData 'b) trait_decl = struct {
-        id = String.from_view (dst, tr.id),
+        id = tr.id.clone_into dst,
         type_params = clone_type_params (&(tr.type_params), dst),
         methods = clone_signatures (&(tr.methods), dst)
       }
@@ -217,7 +217,7 @@ pub fn clone_decl ['a: Region, 'b: Region](d: &IrDecl 'a, dst: RegionHandle 'b) 
   };
   struct {
     data = data,
-    module_id = String.from_view (dst, d.module_id),
+    module_id = d.module_id.clone_into dst,
     export_flag = d.export_flag,
     is_extern = d.is_extern,
     pos = clone_pos (&(d.pos), dst)

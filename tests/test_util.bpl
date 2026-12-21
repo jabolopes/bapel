@@ -71,7 +71,7 @@ pub fn replace_string ['r: Region, 's: Region, 'f: Region, 't: Region](
 ) -> String 'r {
   let flen = from.size ();
   if flen == 0 {
-    return reg.copy_string str;
+    return str.clone_into reg;
   };
   let slen = str.size ();
   let sb = StringBuilder.mk reg;
@@ -144,7 +144,7 @@ impl ['r: Region] (TestDirectives 'r) {
       skip_term_typechecker = false,
       skip_undefined_term_checks = false
     };
-    let expect_err = reg.copy_string "";
+    let expect_err = "".clone_into reg;
     match read_file (reg, filepath) {
       none _ => struct {
         skipped_stages = skipped,

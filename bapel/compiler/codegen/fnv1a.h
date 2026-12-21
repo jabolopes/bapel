@@ -14,7 +14,7 @@ inline ::modules::bapel_core::String fnv1a_hash_str(bapel::Region* reg, std::str
     h *= 1099511628211ULL;
   }
   std::string str = std::to_string(h);
-  return ::modules::bapel_core::inherents::String::from_view(reg, str);
+  return reg->copy_string(str);
 }
 
 } // namespace modules::bapel_compiler_codegen_cpp

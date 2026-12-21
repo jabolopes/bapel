@@ -61,7 +61,7 @@ fn resolve_type_symbol ['m: Region, 'r: Region](env: &ResolveEnv 'm 'r, sym: IrS
   if is_builtin_type sym.name || scope_contains (&(env.tscope), sym.name) {
     return sym;
   }
-  let key = String.from_view (env.reg, sym.name);
+  let key = sym.name.clone_into env.reg;
   match env.local_types.get (&key) {
     some is_int => {
       return IrSymbol.resolved (env.cur_mod_id, sym.name, is_int);
@@ -81,7 +81,7 @@ fn is_term_in_scope ['m: Region, 'r: Region](env: &ResolveEnv 'm 'r, name: Strin
   if is_builtin_term name || scope_contains (&env.vscope, name) {
     return true;
   }
-  let key = String.from_view (env.reg, name);
+  let key = name.clone_into env.reg;
   env.local_terms.contains &key || env.imp_terms.contains &key
 }
 
@@ -92,7 +92,7 @@ fn resolve_term_symbol ['m: Region, 'r: Region](env: &ResolveEnv 'm 'r, sym: IrS
   if is_builtin_term sym.name || scope_contains (&(env.vscope), sym.name) {
     return sym;
   }
-  let key = String.from_view (env.reg, sym.name);
+  let key = sym.name.clone_into env.reg;
   match env.local_terms.get (&key) {
     some is_int => {
       return IrSymbol.resolved (env.cur_mod_id, sym.name, is_int);
@@ -287,19 +287,19 @@ fn index_local_decl ['m: Region, 'r: Region](
   let is_int = !(d.export_flag);
   match d.data {
     alias_decl ad => {
-      local_types.insert (String.from_view (reg, ad.id), is_int);
+      local_types.insert (ad.id.clone_into reg, is_int);
       ()
     },
     name_decl nd => {
-      local_types.insert (String.from_view (reg, nd.id), is_int);
+      local_types.insert (nd.id.clone_into reg, is_int);
       ()
     },
     term_decl td => {
-      local_terms.insert (String.from_view (reg, td.id), is_int);
+      local_terms.insert (td.id.clone_into reg, is_int);
       ()
     },
     trait_decl td => {
-      local_types.insert (String.from_view (reg, td.id), is_int);
+      local_types.insert (td.id.clone_into reg, is_int);
       for m in td.methods {
         let sb = StringBuilder.mk reg;
         format (&sb, "{td.id}::{m.id}");
@@ -333,19 +333,19 @@ fn index_import_decl ['m: Region, 'r: Region](
   let mid = d.module_id;
   match d.data {
     alias_decl ad => {
-      imp_types.insert (String.from_view (reg, ad.id), mid);
+      imp_types.insert (ad.id.clone_into reg, mid);
       ()
     },
     name_decl nd => {
-      imp_types.insert (String.from_view (reg, nd.id), mid);
+      imp_types.insert (nd.id.clone_into reg, mid);
       ()
     },
     term_decl td => {
-      imp_terms.insert (String.from_view (reg, td.id), mid);
+      imp_terms.insert (td.id.clone_into reg, mid);
       ()
     },
     trait_decl td => {
-      imp_types.insert (String.from_view (reg, td.id), mid);
+      imp_types.insert (td.id.clone_into reg, mid);
       for m in td.methods {
         let sb = StringBuilder.mk reg;
         format (&sb, "{td.id}::{m.id}");
@@ -742,7 +742,7 @@ fn comp_lower_and_resolve ['m: Region](
         index_local_decl (tmp, &d, &local_types, &local_terms);
       }
       for fn_val in f.functions {
-        local_terms.insert (String.from_view (tmp, fn_val.id), !(fn_val.export_flag));
+        local_terms.insert (fn_val.id.clone_into tmp, !(fn_val.export_flag));
       }
       for ti in f.trait_impls {
         match ti.case_val {
@@ -778,7 +778,7 @@ fn comp_lower_and_resolve ['m: Region](
 
     let decls_by_mod = Map.mk [tmp, String tmp, Vec tmp (IrDecl 'm)] tmp;
     for d in mod.import_decls {
-      let k = String.from_view (tmp, d.module_id);
+      let k = d.module_id.clone_into tmp;
       match decls_by_mod.get (&k) {
         some v => {
           v.push d;
@@ -802,7 +802,7 @@ fn comp_lower_and_resolve ['m: Region](
         let imp_types = Map.mk [tmp, String tmp, String 'm] tmp;
         let imp_terms = Map.mk [tmp, String tmp, String 'm] tmp;
         for imp in f.file_imports {
-          let mname = String.from_view (tmp, imp.module_id.name);
+          let mname = imp.module_id.name.clone_into tmp;
           match decls_by_mod.get (&mname) {
             some md => {
               for d in md {

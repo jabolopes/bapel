@@ -81,7 +81,7 @@ importDecls {
   fn err(val: 'e) -> Result 't 'e
 }
   /* bapel.core:31-41 */ pub impl ['r] String 'r {
-  fn from_view ['s](r: RegionHandle 'r, s: String 's) -> String 'r
+  fn clone_into ['dst](s: String 'r, dst: RegionHandle 'dst) -> String 'dst
   fn size(s: String 'r) -> i64
   fn empty(s: String 'r) -> bool
   fn at(s: String 'r, i: i64) -> i8

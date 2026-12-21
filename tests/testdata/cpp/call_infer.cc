@@ -60,7 +60,7 @@ int64_t test_collections() {
           m = ::modules::bapel_collections::inherents::Map::mk<
               ::modules::bapel_core::String, int64_t>(r);
       ::modules::bapel_core::String k =
-          ::modules::bapel_core::inherents::String::from_view(r, "a");
+          ::modules::bapel_core::inherents::String::clone_into("a", r);
       ::modules::bapel_collections::inherents::Map::insert<
           ::modules::bapel_core::String, int64_t>(
           ::modules::bapel_core::inherents::Ptr<

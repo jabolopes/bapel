@@ -21,9 +21,9 @@ fn filter_exported_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (
     for d in decls {
       if d.export_flag {
         match d.data {
-          name_decl nd => { exported_types.insert (String.from_view (tmp, nd.id)); () },
-          alias_decl ad => { exported_types.insert (String.from_view (tmp, ad.id)); () },
-          trait_decl tr => { exported_types.insert (String.from_view (tmp, tr.id)); () },
+          name_decl nd => { exported_types.insert (nd.id.clone_into tmp); () },
+          alias_decl ad => { exported_types.insert (ad.id.clone_into tmp); () },
+          trait_decl tr => { exported_types.insert (tr.id.clone_into tmp); () },
           _ => ()
         }
       }
@@ -32,8 +32,8 @@ fn filter_exported_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (
     for d in decls {
       let keep = match d.data {
         impl_decl im => {
-          let head_name = String.from_view (tmp, im.type_name.base_name ());
-          let trait_name = String.from_view (tmp, im.trait_type.base_name ());
+          let head_name = (im.type_name.base_name ()).clone_into tmp;
+          let trait_name = (im.trait_type.base_name ()).clone_into tmp;
           let has_type = !(head_name.empty ()) && exported_types.contains (&head_name);
           let has_trait = !(trait_name.empty ()) && exported_types.contains (&trait_name);
           has_type || has_trait
@@ -143,7 +143,7 @@ impl ['s: Region] CompQuerier 's {
   }
 
   fn parse_file ['r: Region](self: &Self, filename: String 'r) -> Result (ParsedFile 's) (String 's) {
-    let key = String.from_view (self.reg, filename);
+    let key = filename.clone_into self.reg;
     match self.parsed_cache.get (&key) {
       some pf => return Result.ok pf,
       none _ => ()
@@ -168,13 +168,13 @@ impl ['s: Region] CompQuerier 's {
   }
 
   fn register_module ['r: Region](self: &Self, name: String 'r, query: CompSourceFileQuery 's) -> () {
-    let k = String.from_view (self.reg, name);
+    let k = name.clone_into self.reg;
     self.cache.insert (k, query);
     ()
   }
 
   fn query_module ['m: Region](self: &Self, module_id: &ModuleID 'm) -> Result (CompSourceFileQuery 's) (String 's) {
-    let key = String.from_view (self.reg, module_id.name);
+    let key = module_id.name.clone_into self.reg;
     match self.cache.get (&key) {
       some v => { return Result.ok v; },
       none _ => ()
@@ -190,7 +190,7 @@ impl ['s: Region] CompQuerier 's {
     let base_q = (self.query_source_file base_fn.value)?;
     let all_decls = Vec.mk ['s, IrDecl 's] self.reg;
     for d in base_q.decls {
-      d.pos.filename <- String.from_view (self.reg, module_id.name);
+      d.pos.filename <- module_id.name.clone_into self.reg;
       all_decls.push d;
     }
 
@@ -199,7 +199,7 @@ impl ['s: Region] CompQuerier 's {
       match self.query_source_file impl_fn.value {
         ok iq => {
           for d in iq.decls {
-            d.pos.filename <- String.from_view (self.reg, module_id.name);
+            d.pos.filename <- module_id.name.clone_into self.reg;
             all_decls.push d;
           }
         },
@@ -242,7 +242,7 @@ impl ['s: Region] ModuleQuerier for (CompQuerier 's) {
   fn query_exports ['m: Region](self: &Self, mod_reg: RegionHandle 'm, module_id: &ModuleID 'm) -> Result (CompSourceFileQuery 'm) (String 'm) {
     let mq = match self.query_module_exports module_id {
       ok v => v,
-      err e => return Result.err (String.from_view (mod_reg, e))
+      err e => return Result.err (e.clone_into mod_reg)
     };
     let imps = Vec.mk ['m, ModuleID 'm] mod_reg;
     for dep_s in mq.file_imports {
@@ -250,12 +250,12 @@ impl ['s: Region] ModuleQuerier for (CompQuerier 's) {
     }
     let out_impls = Vec.mk ['m, Filename 'm] mod_reg;
     for im_s in mq.file_impls {
-      let fn_v: Filename 'm = struct { value = String.from_view (mod_reg, im_s.value), pos = Pos.empty () };
+      let fn_v: Filename 'm = struct { value = im_s.value.clone_into mod_reg, pos = Pos.empty () };
       out_impls.push fn_v;
     }
     let out_flags = Vec.mk ['m, Filename 'm] mod_reg;
     for fl_s in mq.file_flags {
-      let fl_v: Filename 'm = struct { value = String.from_view (mod_reg, fl_s.value), pos = Pos.empty () };
+      let fl_v: Filename 'm = struct { value = fl_s.value.clone_into mod_reg, pos = Pos.empty () };
       out_flags.push fl_v;
     }
     let decls = Vec.mk ['m, IrDecl 'm] mod_reg;

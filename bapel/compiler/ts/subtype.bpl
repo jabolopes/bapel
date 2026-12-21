@@ -319,8 +319,8 @@ impl ['m: Region, 'r: Region] Subtype 'm 'r {
             return Result.err (msg.freeze ());
           }
         } else {
-          let lr = String.from_view (self.ctx.mod_reg, lp.1);
-          let rr = String.from_view (self.ctx.mod_reg, rp.1);
+          let lr = lp.1.clone_into self.ctx.mod_reg;
+          let rr = rp.1.clone_into self.ctx.mod_reg;
           if !(self.ctx.region_outlives (&lr, &rr)) {
             let msg = StringBuilder.mk self.ctx.reg;
             format (&msg, "region {lp.1} does not outlive region {rp.1}");

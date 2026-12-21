@@ -42,7 +42,6 @@ importDecls {
   fn next(self: Ptr 'Self) -> Optional 'item
 }
   /* bapel.region:44 */ pub RegionHandle::alloc: forall ['r, 'a] (RegionHandle 'r, 'a) -> RegionMutPtr 'r 'a
-  /* bapel.region:47 */ pub RegionHandle::copy_string: forall ['r, 's] (RegionHandle 'r, String 's) -> String 'r
   /* bapel.region:46 */ pub RegionHandle::defer: forall ['r] (RegionHandle 'r, () -> ()) -> bool
   /* bapel.region:45 */ pub RegionHandle::is_oom: forall ['r] RegionHandle 'r -> bool
   /* bapel.region:41 */ pub RegionMutPtr::as_ptr: forall ['r, 'a] RegionMutPtr 'r 'a -> RegionPtr 'r 'a
@@ -67,8 +66,8 @@ importDecls {
   /* bapel.core:59-62 */ pub parse_i64: forall ['r] String 'r -> Optional i64
   /* bapel.core:14 */ pub parse_i64_raw: forall ['r] String 'r -> (bool, i64)
   /* bapel.core:21 */ pub print: forall ['a] 'a -> ()
-  /* bapel.region:50 */ pub region_stats_dump: () -> ()
-  /* bapel.region:49 */ pub region_stats_enable: () -> ()
+  /* bapel.region:49 */ pub region_stats_dump: () -> ()
+  /* bapel.region:48 */ pub region_stats_enable: () -> ()
   /* bapel.core:156-163 */ pub impl ['t, 'e] Error for Result 't 'e {
   fn error_code(self: Ptr (Result 't 'e)) -> ErrorCode
 }
@@ -218,7 +217,7 @@ importDecls {
   fn get_ptr(s: Slice 'r 'a, i: i64) -> RegionPtr 'r 'a
 }
   /* bapel.core:31-41 */ pub impl ['r] String 'r {
-  fn from_view ['s](r: RegionHandle 'r, s: String 's) -> String 'r
+  fn clone_into ['dst](s: String 'r, dst: RegionHandle 'dst) -> String 'dst
   fn size(s: String 'r) -> i64
   fn empty(s: String 'r) -> bool
   fn at(s: String 'r, i: i64) -> i8
@@ -288,7 +287,7 @@ functions {
     (let v: Vec r i64 = (((Vec::mk:(forall ['a, 'b] RegionHandle 'a -> Vec 'a 'b) [r]):(forall ['a] RegionHandle r -> Vec r 'a) [i64]):(RegionHandle r -> Vec r i64) r:(RegionHandle r)):(Vec r i64)):(Vec r i64)
     (((Vec::push:(forall ['a, 'b] (Ptr (Vec 'a 'b), 'b) -> bool) [r]):(forall ['a] (Ptr (Vec r 'a), 'a) -> bool) [i64]):((Ptr (Vec r i64), i64) -> bool) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Vec r i64]):(Vec r i64 -> Ptr (Vec r i64)) v:(Vec r i64)):(Ptr (Vec r i64)), (10:(forall ['a] 'a) [i64]):i64):(Ptr (Vec r i64), i64)):bool
     (let m: Map r (String r) i64 = ((((Map::mk:(forall ['a, 'b, 'c] RegionHandle 'a -> Map 'a 'b 'c) [r]):(forall ['a, 'b] RegionHandle r -> Map r 'a 'b) [String r]):(forall ['a] RegionHandle r -> Map r (String r) 'a) [i64]):(RegionHandle r -> Map r (String r) i64) r:(RegionHandle r)):(Map r (String r) i64)):(Map r (String r) i64)
-    (let k: String r = (((String::from_view:(forall ['a, 'b] (RegionHandle 'a, String 'b) -> String 'a) [r]):(forall ['a] (RegionHandle r, String 'a) -> String r) [Static]):((RegionHandle r, String Static) -> String r) (r:(RegionHandle r), "a":(String Static)):(RegionHandle r, String Static)):(String r)):(String r)
+    (let k: String r = (((String::clone_into:(forall ['a, 'b] (String 'a, RegionHandle 'b) -> String 'b) [Static]):(forall ['a] (String Static, RegionHandle 'a) -> String 'a) [r]):((String Static, RegionHandle r) -> String r) ("a":(String Static), r:(RegionHandle r)):(String Static, RegionHandle r)):(String r)):(String r)
     ((((Map::insert:(forall ['a, 'b, 'c] (Ptr (Map 'a 'b 'c), 'b, 'c) -> bool) [r]):(forall ['a, 'b] (Ptr (Map r 'a 'b), 'a, 'b) -> bool) [String r]):(forall ['a] (Ptr (Map r (String r) 'a), String r, 'a) -> bool) [i64]):((Ptr (Map r (String r) i64), String r, i64) -> bool) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Map r (String r) i64]):(Map r (String r) i64 -> Ptr (Map r (String r) i64)) m:(Map r (String r) i64)):(Ptr (Map r (String r) i64)), k:(String r), (20:(forall ['a] 'a) [i64]):i64):(Ptr (Map r (String r) i64), String r, i64)):bool
     (let s: Set r (String r) = (((Set::mk:(forall ['a, 'b] RegionHandle 'a -> Set 'a 'b) [r]):(forall ['a] RegionHandle r -> Set r 'a) [String r]):(RegionHandle r -> Set r (String r)) r:(RegionHandle r)):(Set r (String r))):(Set r (String r))
     (((Set::insert:(forall ['a, 'b] (Ptr (Set 'a 'b), 'b) -> bool) [r]):(forall ['a] (Ptr (Set r 'a), 'a) -> bool) [String r]):((Ptr (Set r (String r)), String r) -> bool) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Set r (String r)]):(Set r (String r) -> Ptr (Set r (String r))) s:(Set r (String r))):(Ptr (Set r (String r))), k:(String r)):(Ptr (Set r (String r)), String r)):bool

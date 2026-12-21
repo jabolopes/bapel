@@ -20,7 +20,7 @@ fn testRegionCollections() -> i64 {
     sb.append "hello ";
     sb.append "world";
     let rs: String r = sb.freeze ();
-    let rs2: String r = r.copy_string rs;
+    let rs2: String r = rs.clone_into r;
     let slen: i64 = rs2.size ();
 
     let m: Map r (String r) i64 = Map.mk [r, String r, i64] r;

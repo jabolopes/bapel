@@ -259,7 +259,7 @@ fn print_decl(p: &Self, d: &IrDecl 'm) -> () {
           let base_id = ns_res.1;
           let tvars = typ.forall_type_params p.mod_reg;
           p.print_template_params (&tvars, false);
-          let inner_decl = IrDecl.new_term (String.from_view (p.mod_reg, base_id), typ.forall_body (), d.export_flag, d.pos);
+          let inner_decl = IrDecl.new_term (base_id.clone_into p.mod_reg, typ.forall_body (), d.export_flag, d.pos);
           p.print_decl &inner_decl;
           p.close_namespace (ns_res.0);
         },

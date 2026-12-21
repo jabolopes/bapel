@@ -336,7 +336,7 @@ impl ['m: Region] AstSourceFile 'm {
     region tmp : Global {
       let seen = Set.mk [tmp, String tmp] tmp;
       for f in self.file_impls {
-        let k = String.from_view (tmp, f.value);
+        let k = f.value.clone_into tmp;
         if seen.contains (&k) {
           let sb = StringBuilder.mk reg;
           sb.append "file \"";

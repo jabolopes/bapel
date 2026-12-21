@@ -40,7 +40,7 @@ in "tests/testdata/in/call_infer.bpl" in lines 36-52 pub fn test_collections() -
   let v = Vec.mk r
   v.push 10
   let m = Map.mk r
-  let k = String.from_view (r, "a")
+  let k = "a".clone_into r
   m.insert (k, 20)
   let s = Set.mk r
   s.insert k

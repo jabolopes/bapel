@@ -50,7 +50,8 @@ int64_t testRegionCollections() {
           ::modules::bapel_core::inherents::StringBuilder::freeze(
               ::modules::bapel_core::inherents::Ptr<
                   ::modules::bapel_core::StringBuilder>::mk(sb));
-      ::modules::bapel_core::String rs2 = ::RegionHandle::copy_string(r, rs);
+      ::modules::bapel_core::String rs2 =
+          ::modules::bapel_core::inherents::String::clone_into(rs, r);
       int64_t slen = ::modules::bapel_core::inherents::String::size(rs2);
       ::modules::bapel_collections::Map<::modules::bapel_core::String, int64_t>
           m = ::modules::bapel_collections::inherents::Map::mk<

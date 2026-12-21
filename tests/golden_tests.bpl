@@ -359,7 +359,8 @@ fn stage_selected (target: String Static) -> bool {
   }
 }
 
-pub fn main () -> i32 {
+pub fn main (argc: Argc, argv: Argv) -> i32 {
+  init (argc, argv);
   let regen = has_regen_flag ();
   let fails: i32 = 0;
   if stage_selected "parse" {

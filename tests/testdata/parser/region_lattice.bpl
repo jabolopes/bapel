@@ -99,7 +99,7 @@ in "tests/testdata/in/region_lattice.bpl" in lines 78-95 fn testCovariantSliceAn
   let s1: Slice rpc i64 = ms
   let s2: Slice rpc i64 = gs
   let rs1: String rpc = gstr
-  let rs2: String rpc = rpc.copy_string "hi"
+  let rs2: String rpc = "hi".clone_into rpc
   let js: Slice rpc i64 = ifelse (cond, {
   gs
 }, {

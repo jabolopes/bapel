@@ -95,9 +95,6 @@ template <typename F>
 inline bool defer(bapel::Region* r, F&& fn) {
   return r->defer(std::forward<F>(fn));
 }
-inline bapel::RegionString copy_string(bapel::Region* r, std::string_view sv) {
-  return r->copy_string(sv);
-}
 }  // namespace RegionHandle
 
 inline std::monostate region_stats_enable() {

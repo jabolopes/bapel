@@ -86,7 +86,7 @@ fn testCovariantSliceAndString(cond: bool, gs: Slice Global i64, gstr: String Gl
     let s2: Slice rpc i64 = gs;
     // RegionString Global <: RegionString rpc (covariant)
     let rs1: String rpc = gstr;
-    let rs2: String rpc = rpc.copy_string "hi";
+    let rs2: String rpc = "hi".clone_into rpc;
     // Lattice join for Slice and RegionString
     let js: Slice rpc i64 = if cond { gs } else { ms };
     let jstr: String rpc = if cond { gstr } else { rs2 };

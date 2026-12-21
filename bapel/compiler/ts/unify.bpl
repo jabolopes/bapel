@@ -289,8 +289,8 @@ fn try_join_region_types(
   if lp.0 == 0 || rp.0 == 0 || (lp.0 == rp.0 && lp.1 == rp.1) {
     return Optional.none ();
   }
-  let lr = String.from_view (ctx.mod_reg, lp.1);
-  let rr = String.from_view (ctx.mod_reg, rp.1);
+  let lr = lp.1.clone_into ctx.mod_reg;
+  let rr = rp.1.clone_into ctx.mod_reg;
   let jname = match ctx.region_join (&lr, &rr) {
     some j => j,
     none _ => return Optional.none ()
@@ -305,7 +305,7 @@ fn try_join_region_types(
       let jelem = state.solve_type (&(lp.2));
       let jty = IrType.new_app (
         ctx.mod_reg,
-        IrType.new_app (ctx.mod_reg, IrType.new_name (String.from_view (ctx.mod_reg, "RegionPtr")), jreg),
+        IrType.new_app (ctx.mod_reg, IrType.new_name ("RegionPtr".clone_into ctx.mod_reg), jreg),
         jelem
       );
       Optional.some jty

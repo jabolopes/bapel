@@ -255,7 +255,7 @@ impl ['m: Region, 'o: Region] CppPrinter 'm 'o {
   }
 
   fn find_decl ['s: Region](self: &Self, id: String 's) -> Optional (IrDecl 'm) {
-    let k = String.from_view (self.mod_reg, id);
+    let k = id.clone_into self.mod_reg;
     self.decl_by_id.get (&k)
   }
 
@@ -367,12 +367,12 @@ impl ['m: Region, 'o: Region] CppPrinter 'm 'o {
   }
 
   fn find_trait_decl ['s: Region](self: &Self, id: String 's) -> Optional (IrDecl 'm) {
-    let k = String.from_view (self.mod_reg, id);
+    let k = id.clone_into self.mod_reg;
     self.trait_by_id.get (&k)
   }
 
   fn has_function ['s: Region](self: &Self, id: String 's) -> bool {
-    let k = String.from_view (self.mod_reg, id);
+    let k = id.clone_into self.mod_reg;
     self.fn_names.contains (&k)
   }
 
@@ -401,6 +401,6 @@ impl ['m: Region, 'o: Region] CppPrinter 'm 'o {
       res.append id;
       return res.freeze ();
     }
-    String.from_view (self.mod_reg, id)
+    id.clone_into self.mod_reg
   }
 }

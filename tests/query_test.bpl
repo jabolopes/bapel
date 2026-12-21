@@ -51,7 +51,7 @@ fn test_query_module () -> i32 {
     finder.add_prefix ("", ".");
     let session = CompQuerier.mk (qreg, finder);
     let mid: ModuleID qreg = struct {
-      name = String.from_view (qreg, "bapel.core"),
+      name = "bapel.core".clone_into qreg,
       pos = Pos.empty ()
     };
     match session.query_module (&mid) {

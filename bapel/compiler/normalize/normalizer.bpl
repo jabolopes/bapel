@@ -117,7 +117,7 @@ fn comp_parse_ast_file ['m: Region, 'f: Region](
 
   let mod_flags = Vec.mk mod_reg;
   for fl in sf.file_flags {
-    mod_flags.push (String.from_view (mod_reg, fl.value));
+    mod_flags.push (fl.value.clone_into mod_reg);
   }
 
   let file_imports = Vec.mk ['m, IrImport 'm] mod_reg;
@@ -162,7 +162,7 @@ fn comp_parse_ast_file ['m: Region, 'f: Region](
   }
 
   let fn_val: Filename 'm = struct {
-    value = String.from_view (mod_reg, filename),
+    value = filename.clone_into mod_reg,
     pos = Pos.empty ()
   };
   let f: AstFile 'm = struct {
@@ -238,7 +238,7 @@ fn resolve_module_import_rec ['m: Region, 'r: Region, 'Q: ModuleQuerier](
     (resolve_module_import_rec ['m, 'r, 'Q] (q, mod_reg, &dep, mod, visiting, completed, tmp))?;
   }
 
-  let imp_mod_name = String.from_view (mod_reg, module_id.name);
+  let imp_mod_name = module_id.name.clone_into mod_reg;
   for d_s in mq.decls {
     let d = clone_decl (&d_s, mod_reg);
     d.module_id <- imp_mod_name;
@@ -281,7 +281,7 @@ fn comp_assemble_ast_module ['m: Region, 'Q: ModuleQuerier](
     let seen_impls = Set.mk [tmp, String tmp] tmp;
     for im in old_impls {
       let impl_fn = q.resolve_impl_filename (reg, &base_fn, &(im.relative_filename));
-      let impl_key = String.from_view (tmp, impl_fn.value);
+      let impl_key = impl_fn.value.clone_into tmp;
       if seen_impls.contains (&impl_key) {
         let sb = StringBuilder.mk reg;
         format (&sb, "duplicate implementation file \"{impl_fn.value}\" in impls section");

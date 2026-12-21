@@ -61,7 +61,7 @@ impl ['m: Region] Pos 'm {
 
   fn to_error_string ['r: Region](p: &Self, reg: RegionHandle 'r) -> String 'r {
     if p.filename.empty () {
-      return String.from_view (reg, "");
+      return "".clone_into reg;
     }
     let s = StringBuilder.mk reg;
     if p.begin_line == p.end_line {

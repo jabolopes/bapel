@@ -8,8 +8,8 @@ namespace inherents {
 struct String {
   String() = delete;
 
-  static inline ::modules::bapel_core::String from_view(bapel::Region* r, std::string_view sv) {
-    return r->copy_string(sv);
+  static inline ::modules::bapel_core::String clone_into(::modules::bapel_core::String s, bapel::Region* dst) {
+    return dst->copy_string(s.sv);
   }
   static inline int64_t size(::modules::bapel_core::String s) { return s.size(); }
   static inline bool empty(::modules::bapel_core::String s) { return s.empty(); }

@@ -153,7 +153,7 @@ fn check_function_in_ctx(
   add_typecheck_ns (monotonic_now_ns () - tc0);
   match rt.0 {
     some rtm => {
-      return Result.err (String.from_view (ctx.reg, rtm));
+      return Result.err (rtm.clone_into ctx.reg);
     },
     none _ => ()
   }
@@ -173,9 +173,9 @@ fn check_trait_impl_in_ctx(
     format (&err, "{ti.pos}: invalid type in impl: {ti.type_name}");
     return Result.err (err.freeze ());
   }
-  let base_type = String.from_view (ctx.mod_reg, bv);
+  let base_type = bv.clone_into ctx.mod_reg;
   let trait_bv = ti.trait_type.base_name ();
-  let trait_base = String.from_view (ctx.mod_reg, trait_bv);
+  let trait_base = trait_bv.clone_into ctx.mod_reg;
   let is_local_trait = match ti.case_val {
     trait_impl _ => local_types.contains (&trait_base),
     inherent_impl _ => false
@@ -208,7 +208,7 @@ fn check_trait_impl_in_ctx(
   }
 
   let trait_name = ti.trait_type.base_name ();
-  let trait_name_r = String.from_view (ctx.mod_reg, trait_name);
+  let trait_name_r = trait_name.clone_into ctx.mod_reg;
   let opt_tr = ctx.lookup_trait (&trait_name_r);
   let tr = match opt_tr {
     some v => v,
@@ -382,7 +382,7 @@ pub fn typecheck_module ['m: Region](
     let ar = ctx.add_symbol (&d);
     match ar.0 {
       some msg => {
-        err <- Optional.some (String.from_view (mod_reg, msg));
+        err <- Optional.some (msg.clone_into mod_reg);
         break;
       },
       none _ => { ctx <- ar.1; () }
@@ -395,7 +395,7 @@ pub fn typecheck_module ['m: Region](
         let ar = ctx.add_symbol (&d);
         match ar.0 {
           some msg => {
-            err <- Optional.some (String.from_view (mod_reg, msg));
+            err <- Optional.some (msg.clone_into mod_reg);
             break;
           },
           none _ => { ctx <- ar.1; () }
@@ -435,7 +435,7 @@ pub fn typecheck_module ['m: Region](
               let ar = ctx.add_symbol &td;
               match ar.0 {
                 some msg => {
-                  err <- Optional.some (String.from_view (mod_reg, msg));
+                  err <- Optional.some (msg.clone_into mod_reg);
                   break;
                 },
                 none _ => { ctx <- ar.1; () }
@@ -504,7 +504,7 @@ pub fn typecheck_module ['m: Region](
           ()
         },
         err msg => {
-          err <- Optional.some (String.from_view (mod_reg, msg));
+          err <- Optional.some (msg.clone_into mod_reg);
           break;
         }
       }
@@ -527,7 +527,7 @@ pub fn typecheck_module ['m: Region](
           ()
         },
         err msg => {
-          err <- Optional.some (String.from_view (mod_reg, msg));
+          err <- Optional.some (msg.clone_into mod_reg);
           break;
         }
       }

@@ -42,7 +42,6 @@ importDecls {
   fn next(self: Ptr 'Self) -> Optional 'item
 }
   /* bapel.region:44 */ pub RegionHandle::alloc: forall ['r, 'a] (RegionHandle 'r, 'a) -> RegionMutPtr 'r 'a
-  /* bapel.region:47 */ pub RegionHandle::copy_string: forall ['r, 's] (RegionHandle 'r, String 's) -> String 'r
   /* bapel.region:46 */ pub RegionHandle::defer: forall ['r] (RegionHandle 'r, () -> ()) -> bool
   /* bapel.region:45 */ pub RegionHandle::is_oom: forall ['r] RegionHandle 'r -> bool
   /* bapel.region:41 */ pub RegionMutPtr::as_ptr: forall ['r, 'a] RegionMutPtr 'r 'a -> RegionPtr 'r 'a
@@ -67,8 +66,8 @@ importDecls {
   /* bapel.core:59-62 */ pub parse_i64: forall ['r] String 'r -> Optional i64
   /* bapel.core:14 */ pub parse_i64_raw: forall ['r] String 'r -> (bool, i64)
   /* bapel.core:21 */ pub print: forall ['a] 'a -> ()
-  /* bapel.region:50 */ pub region_stats_dump: () -> ()
-  /* bapel.region:49 */ pub region_stats_enable: () -> ()
+  /* bapel.region:49 */ pub region_stats_dump: () -> ()
+  /* bapel.region:48 */ pub region_stats_enable: () -> ()
   /* bapel.core:156-163 */ pub impl ['t, 'e] Error for Result 't 'e {
   fn error_code(self: Ptr (Result 't 'e)) -> ErrorCode
 }
@@ -218,7 +217,7 @@ importDecls {
   fn get_ptr(s: Slice 'r 'a, i: i64) -> RegionPtr 'r 'a
 }
   /* bapel.core:31-41 */ pub impl ['r] String 'r {
-  fn from_view ['s](r: RegionHandle 'r, s: String 's) -> String 'r
+  fn clone_into ['dst](s: String 'r, dst: RegionHandle 'dst) -> String 'dst
   fn size(s: String 'r) -> i64
   fn empty(s: String 'r) -> bool
   fn at(s: String 'r, i: i64) -> i8
@@ -347,7 +346,7 @@ functions {
     (let s1: Slice rpc i64 = ms:(MutSlice rpc i64)):(Slice rpc i64)
     (let s2: Slice rpc i64 = gs:(Slice Global i64)):(Slice rpc i64)
     (let rs1: String rpc = gstr:(String Global)):(String rpc)
-    (let rs2: String rpc = (((RegionHandle::copy_string:(forall ['a, 'b] (RegionHandle 'a, String 'b) -> String 'a) [rpc]):(forall ['a] (RegionHandle rpc, String 'a) -> String rpc) [Static]):((RegionHandle rpc, String Static) -> String rpc) (rpc:(RegionHandle rpc), "hi":(String Static)):(RegionHandle rpc, String Static)):(String rpc)):(String rpc)
+    (let rs2: String rpc = (((String::clone_into:(forall ['a, 'b] (String 'a, RegionHandle 'b) -> String 'b) [Static]):(forall ['a] (String Static, RegionHandle 'a) -> String 'a) [rpc]):((String Static, RegionHandle rpc) -> String rpc) ("hi":(String Static), rpc:(RegionHandle rpc)):(String Static, RegionHandle rpc)):(String rpc)):(String rpc)
     (let js: Slice rpc i64 = ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [Slice rpc i64]):((bool, Slice rpc i64, Slice rpc i64) -> Slice rpc i64) (cond:bool, {
       gs:(Slice Global i64)
     }:(Slice Global i64), {
