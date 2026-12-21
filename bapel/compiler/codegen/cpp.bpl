@@ -8,13 +8,13 @@ imports {
 
 impls {
   "fnv1a.h"
-  "cpp_util.bpl"
-  "cpp_anonymous_types.bpl"
-  "cpp_printer.bpl"
-  "cpp_type.bpl"
-  "cpp_hoist.bpl"
-  "cpp_term.bpl"
-  "cpp_decl.bpl"
+  "cpp/util.bpl"
+  "cpp/anonymous_types.bpl"
+  "cpp/printer.bpl"
+  "cpp/type.bpl"
+  "cpp/hoist.bpl"
+  "cpp/term.bpl"
+  "cpp/decl.bpl"
 }
 
 extern {
