@@ -352,7 +352,7 @@ fn ensureWorkspaceSetup() -> bool {
   true
 }
 
-fn build ['r: Region](reg: RegionHandle 'r, moduleID: String 'r, codegenOnly: bool, showStats: bool) -> i64 {
+fn build ['r: Region](reg: RegionHandle 'r, moduleID: String 'r, codegenOnly: bool, showStats: bool, san: bool) -> i64 {
   if !ensureWorkspaceSetup () {
     print [String Static] "Failed to setup workspace";
     return 1;
@@ -412,6 +412,13 @@ fn build ['r: Region](reg: RegionHandle 'r, moduleID: String 'r, codegenOnly: bo
 
   let bazelArgs = Vec.mk ['r, String 'r] reg;
   bazelArgs.push "build";
+  if san {
+    bazelArgs.push "--copt=-O1";
+    bazelArgs.push "--copt=-g";
+    bazelArgs.push "--copt=-fno-omit-frame-pointer";
+    bazelArgs.push "--copt=-fsanitize=address,undefined";
+    bazelArgs.push "--linkopt=-fsanitize=address,undefined";
+  };
   bazelArgs.push bazelTarget;
 
   let t2 = monotonic_now_ns ();
@@ -430,7 +437,11 @@ fn build ['r: Region](reg: RegionHandle 'r, moduleID: String 'r, codegenOnly: bo
   }
 
   let bazelBinPath = join (reg, join (reg, "out", "bazel-bin"), targetName);
-  let outputPath = join (reg, "out", moduleID);
+  let outputPath = if san {
+    concat2 (reg, join (reg, "out", moduleID), ".san")
+  } else {
+    join (reg, "out", moduleID)
+  };
 
   if !copyFile (bazelBinPath, outputPath) {
     print [String Static] "Failed to copy built binary";
@@ -456,6 +467,7 @@ pub fn main(argc: Argc, argv: Argv) -> i32 {
     let rawArgs = get_args main_reg;
     let args = Vec.mk [main_reg, String main_reg] main_reg;
     let codegenOnly = false;
+    let san = false;
     let rawCount = rawArgs.size ();
     for i in Range.mk (0, rawCount) {
       let a = rawArgs.get i;
@@ -464,6 +476,8 @@ pub fn main(argc: Argc, argv: Argv) -> i32 {
         region_stats_enable ();
       } else if i > 0 && a == "--codegen-only" {
         codegenOnly <- true;
+      } else if i > 0 && a == "--san" {
+        san <- true;
       } else {
         args.push a;
         ()
@@ -498,11 +512,11 @@ pub fn main(argc: Argc, argv: Argv) -> i32 {
       cc_rc
     } else if command == "build" {
       if count < 3 {
-        print [String Static] "usage: bpl build [--codegen-only] [--stats] <module>";
+        print [String Static] "usage: bpl build [--codegen-only] [--stats] [--san] <module>";
         1
       } else {
         let buildTarget = args.get 2;
-        let err = build (main_reg, buildTarget, codegenOnly, showStats);
+        let err = build (main_reg, buildTarget, codegenOnly, showStats, san);
         i64_to_i32 err
       }
     } else if command == "query" {

@@ -42,9 +42,17 @@ bench:
 	python3 tests/perf/bench.py
 
 .PHONY: san
-san:
+san: bpl
 	$(MAKE) -j$$(nproc) TEST_OBJ_DIR=tests/.obj-san CXXFLAGS="-O1 -g -std=c++20 -Wno-deprecated-declarations -fsanitize=address,undefined -fno-omit-frame-pointer -I." LDFLAGS="-fsanitize=address,undefined" tests/test_runner_san
 	./tests/test_runner_san
+	./bpl build --san tests.query_test
+	./out/tests.query_test.san
+	./bpl build --san tests.ir_type_test
+	./out/tests.ir_type_test.san
+	./bpl build --san tests.golden_tests
+	./out/tests.golden_tests.san
+	./bpl build --san tests.typecheck_test
+	./out/tests.typecheck_test.san
 
 tests/test_runner_san: $(TEST_OBJS)
 	$(CXX) $(LDFLAGS) $(TEST_OBJS) -o $@
