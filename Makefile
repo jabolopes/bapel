@@ -63,6 +63,8 @@ test: bpl
 	./tests/test_runner
 	./bpl build tests.query_test
 	./out/tests.query_test
+	./bpl build tests.ir_type_test
+	./out/tests.ir_type_test
 
 .PHONY: bench
 bench:

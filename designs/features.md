@@ -362,4 +362,19 @@ Introducing a backend-agnostic **LIR** (`AST → IR → LIR → C++` / C / LLVM)
 - **Monomorphization & traits (optional / future):** Specialize generic functions and resolve `Trait.method` calls to concrete functions so backends only see plain, non-template functions and structs.
 - **Control-flow & region lowering:** Lower `region`, `try ?`, and `match` into explicit lifecycle and tag-switch statements.
 
+---
+
+## 40. Clean Up `String` Region Copying (`String.from_view` & `RegionHandle.copy_string`)
+
+**Status:** Proposed
+
+### Motivation
+- `String.from_view (reg, s)` is a holdover name from when `StringView` existed; Bapel no longer has a separate view type.
+- `RegionHandle.copy_string` special-cases `String` on `RegionHandle`, whereas regions shouldn't need special-case knowledge of `String` (they aren't aware of other types).
+
+### Planned Direction
+- Rename `String.from_view` to a cleaner method name (e.g., `String.copy` or `String.clone_into`, aligned with #30 `CloneInto`).
+- Remove `RegionHandle.copy_string` so `RegionHandle` remains type-agnostic.
+
+
 
