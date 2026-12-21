@@ -211,10 +211,6 @@ public:
     return visitChildren(ctx);
   }
 
-  virtual antlrcpp::Any visitTupleTypeArgs(bapelParser::TupleTypeArgsContext *ctx) override {
-    return visitChildren(ctx);
-  }
-
   virtual antlrcpp::Any visitVariantType(bapelParser::VariantTypeContext *ctx) override {
     return visitChildren(ctx);
   }
@@ -315,35 +311,15 @@ public:
     return visitChildren(ctx);
   }
 
-  virtual antlrcpp::Any visitOperatorExpr(bapelParser::OperatorExprContext *ctx) override {
+  virtual antlrcpp::Any visitOpBinary(bapelParser::OpBinaryContext *ctx) override {
     return visitChildren(ctx);
   }
 
-  virtual antlrcpp::Any visitLogicalOrExpr(bapelParser::LogicalOrExprContext *ctx) override {
+  virtual antlrcpp::Any visitOpApplicative(bapelParser::OpApplicativeContext *ctx) override {
     return visitChildren(ctx);
   }
 
-  virtual antlrcpp::Any visitLogicalAndExpr(bapelParser::LogicalAndExprContext *ctx) override {
-    return visitChildren(ctx);
-  }
-
-  virtual antlrcpp::Any visitEqualityExpr(bapelParser::EqualityExprContext *ctx) override {
-    return visitChildren(ctx);
-  }
-
-  virtual antlrcpp::Any visitComparisonExpr(bapelParser::ComparisonExprContext *ctx) override {
-    return visitChildren(ctx);
-  }
-
-  virtual antlrcpp::Any visitAdditiveExpr(bapelParser::AdditiveExprContext *ctx) override {
-    return visitChildren(ctx);
-  }
-
-  virtual antlrcpp::Any visitMultiplicativeExpr(bapelParser::MultiplicativeExprContext *ctx) override {
-    return visitChildren(ctx);
-  }
-
-  virtual antlrcpp::Any visitUnaryExpr(bapelParser::UnaryExprContext *ctx) override {
+  virtual antlrcpp::Any visitOpUnary(bapelParser::OpUnaryContext *ctx) override {
     return visitChildren(ctx);
   }
 
@@ -372,6 +348,10 @@ public:
   }
 
   virtual antlrcpp::Any visitDerefExpr(bapelParser::DerefExprContext *ctx) override {
+    return visitChildren(ctx);
+  }
+
+  virtual antlrcpp::Any visitParenExpr(bapelParser::ParenExprContext *ctx) override {
     return visitChildren(ctx);
   }
 

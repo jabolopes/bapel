@@ -117,8 +117,6 @@ public:
 
     virtual antlrcpp::Any visitTupleType(bapelParser::TupleTypeContext *context) = 0;
 
-    virtual antlrcpp::Any visitTupleTypeArgs(bapelParser::TupleTypeArgsContext *context) = 0;
-
     virtual antlrcpp::Any visitVariantType(bapelParser::VariantTypeContext *context) = 0;
 
     virtual antlrcpp::Any visitTags(bapelParser::TagsContext *context) = 0;
@@ -169,21 +167,11 @@ public:
 
     virtual antlrcpp::Any visitExpressionStatement(bapelParser::ExpressionStatementContext *context) = 0;
 
-    virtual antlrcpp::Any visitOperatorExpr(bapelParser::OperatorExprContext *context) = 0;
+    virtual antlrcpp::Any visitOpBinary(bapelParser::OpBinaryContext *context) = 0;
 
-    virtual antlrcpp::Any visitLogicalOrExpr(bapelParser::LogicalOrExprContext *context) = 0;
+    virtual antlrcpp::Any visitOpApplicative(bapelParser::OpApplicativeContext *context) = 0;
 
-    virtual antlrcpp::Any visitLogicalAndExpr(bapelParser::LogicalAndExprContext *context) = 0;
-
-    virtual antlrcpp::Any visitEqualityExpr(bapelParser::EqualityExprContext *context) = 0;
-
-    virtual antlrcpp::Any visitComparisonExpr(bapelParser::ComparisonExprContext *context) = 0;
-
-    virtual antlrcpp::Any visitAdditiveExpr(bapelParser::AdditiveExprContext *context) = 0;
-
-    virtual antlrcpp::Any visitMultiplicativeExpr(bapelParser::MultiplicativeExprContext *context) = 0;
-
-    virtual antlrcpp::Any visitUnaryExpr(bapelParser::UnaryExprContext *context) = 0;
+    virtual antlrcpp::Any visitOpUnary(bapelParser::OpUnaryContext *context) = 0;
 
     virtual antlrcpp::Any visitApplicativeExpr(bapelParser::ApplicativeExprContext *context) = 0;
 
@@ -198,6 +186,8 @@ public:
     virtual antlrcpp::Any visitProjectionExpr(bapelParser::ProjectionExprContext *context) = 0;
 
     virtual antlrcpp::Any visitDerefExpr(bapelParser::DerefExprContext *context) = 0;
+
+    virtual antlrcpp::Any visitParenExpr(bapelParser::ParenExprContext *context) = 0;
 
     virtual antlrcpp::Any visitInjectionExpr(bapelParser::InjectionExprContext *context) = 0;
 

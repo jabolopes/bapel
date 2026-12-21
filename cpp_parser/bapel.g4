@@ -81,9 +81,7 @@ declNoTerm: PUB typeDecl
 
 termDecl: id COLON type_;
 
-typeDecl: TYPE id typeAbstraction? ASSIGN type_
-        | TYPE id typeAbstraction?
-        ;
+typeDecl: TYPE id typeAbstraction? (ASSIGN type_)?;
 
 typeAbstraction: LBRACKET boundedTvar (COMMA boundedTvar)* RBRACKET;
 boundedTvar: tvar (COLON traitBound)?;
@@ -115,24 +113,17 @@ primaryType: arrayType
            | regionPtrType
            | SINGLE_QUOTE IDENTIFIER
            | id
-           | LPAREN type_ RPAREN
            ;
 
 regionPtrType: (SINGLE_QUOTE IDENTIFIER | IDENTIFIER) DOT IDENTIFIER;
 
-arrayType: LBRACKET type_ COMMA INT_LITERAL RBRACKET
-         | LBRACKET type_ RBRACKET
-         | LBRACKET type_ COMMA MINUS INT_LITERAL RBRACKET
-         ;
+arrayType: LBRACKET type_ (COMMA MINUS? INT_LITERAL)? RBRACKET;
 
 structType: STRUCT LBRACE (fields (COMMA?) )? RBRACE;
 fields: field (COMMA field)*;
 field: id COLON type_;
 
-tupleType: LPAREN RPAREN
-         | LPAREN tupleTypeArgs RPAREN
-         ;
-tupleTypeArgs: type_ (COMMA type_)+;
+tupleType: LPAREN (type_ (COMMA type_)*)? RPAREN;
 
 variantType: VARIANT LBRACE (tags (COMMA?) )? RBRACE;
 tags: tag (COMMA tag)*;
@@ -197,44 +188,22 @@ statement: letStatement
          | expressionStatement
          ;
 
-letStatement: LET id COLON type_ ASSIGN expression SEMI
-            | LET id ASSIGN expression SEMI
-            ;
+letStatement: LET id (COLON type_)? ASSIGN expression SEMI;
 
 expressionStatement: expressionWithoutBlock SEMI
                    | expressionWithBlock SEMI?
                    ;
 
 // Operators
-operatorExpr: logicalOrExpr;
-
-logicalOrExpr: logicalOrExpr OR logicalAndExpr
-             | logicalAndExpr
-             ;
-
-logicalAndExpr: logicalAndExpr AND equalityExpr
-              | equalityExpr
-              ;
-
-equalityExpr: equalityExpr (NE | EQ) typeApplicativeArgs? comparisonExpr
-            | comparisonExpr
+operatorExpr: applicativeExpr                                                       # opApplicative
+            | op=(NOT | MINUS) typeApplicativeArgs? operatorExpr                    # opUnary
+            | operatorExpr op=(MUL | DIV) typeApplicativeArgs? operatorExpr         # opBinary
+            | operatorExpr op=(PLUS | MINUS) typeApplicativeArgs? operatorExpr      # opBinary
+            | operatorExpr op=(GT | GE | LT | LE) typeApplicativeArgs? operatorExpr # opBinary
+            | operatorExpr op=(NE | EQ) typeApplicativeArgs? operatorExpr           # opBinary
+            | operatorExpr op=AND operatorExpr                                      # opBinary
+            | operatorExpr op=OR operatorExpr                                       # opBinary
             ;
-
-comparisonExpr: comparisonExpr (GT | GE | LT | LE) typeApplicativeArgs? additiveExpr
-              | additiveExpr
-              ;
-
-additiveExpr: additiveExpr (PLUS | MINUS) typeApplicativeArgs? multiplicativeExpr
-            | multiplicativeExpr
-            ;
-
-multiplicativeExpr: multiplicativeExpr (MUL | DIV) typeApplicativeArgs? unaryExpr
-                  | unaryExpr
-                  ;
-
-unaryExpr: (NOT | MINUS) typeApplicativeArgs? unaryExpr
-         | applicativeExpr
-         ;
 
 applicativeExpr: applicativeExpr basePrimaryExpr
                | applicativeExpr QUESTION
@@ -245,9 +214,7 @@ typeApplicativeExpr: primaryExpr typeApplicativeArgs
                    | primaryExpr
                    ;
 
-typeApplicativeArgs: LBRACKET tupleTypeArgs RBRACKET
-                   | LBRACKET type_ RBRACKET
-                   ;
+typeApplicativeArgs: LBRACKET type_ (COMMA type_)* RBRACKET;
 
 basePrimaryExpr: AMP projectionExpr
                | projectionExpr
@@ -268,10 +235,11 @@ derefExpr: injectionExpr
          | RUNE_LITERAL
          | STRING_LITERAL
          | structExpr
-         | tupleExpr
+         | parenExpr
          | varExpr
-         | LPAREN expression RPAREN
          ;
+
+parenExpr: LPAREN (expression (COMMA expression)*)? RPAREN;
 
 injectionExpr: VARIANT LBRACE type_ labelValue RBRACE;
 

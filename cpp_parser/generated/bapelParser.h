@@ -41,20 +41,18 @@ public:
     RuleType_ = 34, RuleForallType = 35, RuleFunctionType = 36, RulePtrType = 37, 
     RuleAppType = 38, RulePrimaryType = 39, RuleRegionPtrType = 40, RuleArrayType = 41, 
     RuleStructType = 42, RuleFields = 43, RuleField = 44, RuleTupleType = 45, 
-    RuleTupleTypeArgs = 46, RuleVariantType = 47, RuleTags = 48, RuleTag = 49, 
-    RuleExpression = 50, RuleExpressionWithoutBlock = 51, RuleExpressionWithBlock = 52, 
-    RuleAssignLhs = 53, RuleAssignTerm = 54, RuleReturnTerm = 55, RuleBreakTerm = 56, 
-    RuleContinueTerm = 57, RuleIfTerm = 58, RuleForTerm = 59, RuleLambdaTerm = 60, 
-    RuleMatchTerm = 61, RuleMatchArms = 62, RuleMatchArm = 63, RuleRegionTerm = 64, 
-    RuleBlockExpr = 65, RuleBlockStatements = 66, RuleStatements = 67, RuleStatement = 68, 
-    RuleLetStatement = 69, RuleExpressionStatement = 70, RuleOperatorExpr = 71, 
-    RuleLogicalOrExpr = 72, RuleLogicalAndExpr = 73, RuleEqualityExpr = 74, 
-    RuleComparisonExpr = 75, RuleAdditiveExpr = 76, RuleMultiplicativeExpr = 77, 
-    RuleUnaryExpr = 78, RuleApplicativeExpr = 79, RuleTypeApplicativeExpr = 80, 
-    RuleTypeApplicativeArgs = 81, RuleBasePrimaryExpr = 82, RulePrimaryExpr = 83, 
-    RuleProjectionExpr = 84, RuleDerefExpr = 85, RuleInjectionExpr = 86, 
-    RuleStructExpr = 87, RuleLabelValues = 88, RuleLabelValue = 89, RuleTupleExpr = 90, 
-    RuleTupleExprArgs = 91, RuleVarExpr = 92, RuleId = 93, RuleIdTokens = 94
+    RuleVariantType = 46, RuleTags = 47, RuleTag = 48, RuleExpression = 49, 
+    RuleExpressionWithoutBlock = 50, RuleExpressionWithBlock = 51, RuleAssignLhs = 52, 
+    RuleAssignTerm = 53, RuleReturnTerm = 54, RuleBreakTerm = 55, RuleContinueTerm = 56, 
+    RuleIfTerm = 57, RuleForTerm = 58, RuleLambdaTerm = 59, RuleMatchTerm = 60, 
+    RuleMatchArms = 61, RuleMatchArm = 62, RuleRegionTerm = 63, RuleBlockExpr = 64, 
+    RuleBlockStatements = 65, RuleStatements = 66, RuleStatement = 67, RuleLetStatement = 68, 
+    RuleExpressionStatement = 69, RuleOperatorExpr = 70, RuleApplicativeExpr = 71, 
+    RuleTypeApplicativeExpr = 72, RuleTypeApplicativeArgs = 73, RuleBasePrimaryExpr = 74, 
+    RulePrimaryExpr = 75, RuleProjectionExpr = 76, RuleDerefExpr = 77, RuleParenExpr = 78, 
+    RuleInjectionExpr = 79, RuleStructExpr = 80, RuleLabelValues = 81, RuleLabelValue = 82, 
+    RuleTupleExpr = 83, RuleTupleExprArgs = 84, RuleVarExpr = 85, RuleId = 86, 
+    RuleIdTokens = 87
   };
 
   explicit bapelParser(antlr4::TokenStream *input);
@@ -113,7 +111,6 @@ public:
   class FieldsContext;
   class FieldContext;
   class TupleTypeContext;
-  class TupleTypeArgsContext;
   class VariantTypeContext;
   class TagsContext;
   class TagContext;
@@ -139,13 +136,6 @@ public:
   class LetStatementContext;
   class ExpressionStatementContext;
   class OperatorExprContext;
-  class LogicalOrExprContext;
-  class LogicalAndExprContext;
-  class EqualityExprContext;
-  class ComparisonExprContext;
-  class AdditiveExprContext;
-  class MultiplicativeExprContext;
-  class UnaryExprContext;
   class ApplicativeExprContext;
   class TypeApplicativeExprContext;
   class TypeApplicativeArgsContext;
@@ -153,6 +143,7 @@ public:
   class PrimaryExprContext;
   class ProjectionExprContext;
   class DerefExprContext;
+  class ParenExprContext;
   class InjectionExprContext;
   class StructExprContext;
   class LabelValuesContext;
@@ -737,9 +728,9 @@ public:
     virtual size_t getRuleIndex() const override;
     antlr4::tree::TerminalNode *TYPE();
     IdContext *id();
+    TypeAbstractionContext *typeAbstraction();
     antlr4::tree::TerminalNode *ASSIGN();
     Type_Context *type_();
-    TypeAbstractionContext *typeAbstraction();
 
 
     virtual antlrcpp::Any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
@@ -895,9 +886,6 @@ public:
     antlr4::tree::TerminalNode *SINGLE_QUOTE();
     antlr4::tree::TerminalNode *IDENTIFIER();
     IdContext *id();
-    antlr4::tree::TerminalNode *LPAREN();
-    Type_Context *type_();
-    antlr4::tree::TerminalNode *RPAREN();
 
 
     virtual antlrcpp::Any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
@@ -928,9 +916,9 @@ public:
     virtual size_t getRuleIndex() const override;
     antlr4::tree::TerminalNode *LBRACKET();
     Type_Context *type_();
+    antlr4::tree::TerminalNode *RBRACKET();
     antlr4::tree::TerminalNode *COMMA();
     antlr4::tree::TerminalNode *INT_LITERAL();
-    antlr4::tree::TerminalNode *RBRACKET();
     antlr4::tree::TerminalNode *MINUS();
 
 
@@ -994,19 +982,6 @@ public:
     virtual size_t getRuleIndex() const override;
     antlr4::tree::TerminalNode *LPAREN();
     antlr4::tree::TerminalNode *RPAREN();
-    TupleTypeArgsContext *tupleTypeArgs();
-
-
-    virtual antlrcpp::Any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
-   
-  };
-
-  TupleTypeContext* tupleType();
-
-  class  TupleTypeArgsContext : public antlr4::ParserRuleContext {
-  public:
-    TupleTypeArgsContext(antlr4::ParserRuleContext *parent, size_t invokingState);
-    virtual size_t getRuleIndex() const override;
     std::vector<Type_Context *> type_();
     Type_Context* type_(size_t i);
     std::vector<antlr4::tree::TerminalNode *> COMMA();
@@ -1017,7 +992,7 @@ public:
    
   };
 
-  TupleTypeArgsContext* tupleTypeArgs();
+  TupleTypeContext* tupleType();
 
   class  VariantTypeContext : public antlr4::ParserRuleContext {
   public:
@@ -1398,11 +1373,11 @@ public:
     virtual size_t getRuleIndex() const override;
     antlr4::tree::TerminalNode *LET();
     IdContext *id();
-    antlr4::tree::TerminalNode *COLON();
-    Type_Context *type_();
     antlr4::tree::TerminalNode *ASSIGN();
     ExpressionContext *expression();
     antlr4::tree::TerminalNode *SEMI();
+    antlr4::tree::TerminalNode *COLON();
+    Type_Context *type_();
 
 
     virtual antlrcpp::Any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
@@ -1429,133 +1404,64 @@ public:
   class  OperatorExprContext : public antlr4::ParserRuleContext {
   public:
     OperatorExprContext(antlr4::ParserRuleContext *parent, size_t invokingState);
+   
+    OperatorExprContext() = default;
+    void copyFrom(OperatorExprContext *context);
+    using antlr4::ParserRuleContext::copyFrom;
+
     virtual size_t getRuleIndex() const override;
-    LogicalOrExprContext *logicalOrExpr();
 
-
-    virtual antlrcpp::Any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
    
   };
 
-  OperatorExprContext* operatorExpr();
-
-  class  LogicalOrExprContext : public antlr4::ParserRuleContext {
+  class  OpBinaryContext : public OperatorExprContext {
   public:
-    LogicalOrExprContext(antlr4::ParserRuleContext *parent, size_t invokingState);
-    virtual size_t getRuleIndex() const override;
-    LogicalAndExprContext *logicalAndExpr();
-    LogicalOrExprContext *logicalOrExpr();
-    antlr4::tree::TerminalNode *OR();
+    OpBinaryContext(OperatorExprContext *ctx);
 
-
-    virtual antlrcpp::Any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
-   
-  };
-
-  LogicalOrExprContext* logicalOrExpr();
-  LogicalOrExprContext* logicalOrExpr(int precedence);
-  class  LogicalAndExprContext : public antlr4::ParserRuleContext {
-  public:
-    LogicalAndExprContext(antlr4::ParserRuleContext *parent, size_t invokingState);
-    virtual size_t getRuleIndex() const override;
-    EqualityExprContext *equalityExpr();
-    LogicalAndExprContext *logicalAndExpr();
-    antlr4::tree::TerminalNode *AND();
-
-
-    virtual antlrcpp::Any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
-   
-  };
-
-  LogicalAndExprContext* logicalAndExpr();
-  LogicalAndExprContext* logicalAndExpr(int precedence);
-  class  EqualityExprContext : public antlr4::ParserRuleContext {
-  public:
-    EqualityExprContext(antlr4::ParserRuleContext *parent, size_t invokingState);
-    virtual size_t getRuleIndex() const override;
-    ComparisonExprContext *comparisonExpr();
-    EqualityExprContext *equalityExpr();
-    antlr4::tree::TerminalNode *NE();
-    antlr4::tree::TerminalNode *EQ();
+    antlr4::Token *op = nullptr;
+    std::vector<OperatorExprContext *> operatorExpr();
+    OperatorExprContext* operatorExpr(size_t i);
+    antlr4::tree::TerminalNode *MUL();
+    antlr4::tree::TerminalNode *DIV();
     TypeApplicativeArgsContext *typeApplicativeArgs();
-
-
-    virtual antlrcpp::Any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
-   
-  };
-
-  EqualityExprContext* equalityExpr();
-  EqualityExprContext* equalityExpr(int precedence);
-  class  ComparisonExprContext : public antlr4::ParserRuleContext {
-  public:
-    ComparisonExprContext(antlr4::ParserRuleContext *parent, size_t invokingState);
-    virtual size_t getRuleIndex() const override;
-    AdditiveExprContext *additiveExpr();
-    ComparisonExprContext *comparisonExpr();
+    antlr4::tree::TerminalNode *PLUS();
+    antlr4::tree::TerminalNode *MINUS();
     antlr4::tree::TerminalNode *GT();
     antlr4::tree::TerminalNode *GE();
     antlr4::tree::TerminalNode *LT();
     antlr4::tree::TerminalNode *LE();
-    TypeApplicativeArgsContext *typeApplicativeArgs();
-
-
-    virtual antlrcpp::Any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
-   
-  };
-
-  ComparisonExprContext* comparisonExpr();
-  ComparisonExprContext* comparisonExpr(int precedence);
-  class  AdditiveExprContext : public antlr4::ParserRuleContext {
-  public:
-    AdditiveExprContext(antlr4::ParserRuleContext *parent, size_t invokingState);
-    virtual size_t getRuleIndex() const override;
-    MultiplicativeExprContext *multiplicativeExpr();
-    AdditiveExprContext *additiveExpr();
-    antlr4::tree::TerminalNode *PLUS();
-    antlr4::tree::TerminalNode *MINUS();
-    TypeApplicativeArgsContext *typeApplicativeArgs();
-
+    antlr4::tree::TerminalNode *NE();
+    antlr4::tree::TerminalNode *EQ();
+    antlr4::tree::TerminalNode *AND();
+    antlr4::tree::TerminalNode *OR();
 
     virtual antlrcpp::Any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
-   
   };
 
-  AdditiveExprContext* additiveExpr();
-  AdditiveExprContext* additiveExpr(int precedence);
-  class  MultiplicativeExprContext : public antlr4::ParserRuleContext {
+  class  OpApplicativeContext : public OperatorExprContext {
   public:
-    MultiplicativeExprContext(antlr4::ParserRuleContext *parent, size_t invokingState);
-    virtual size_t getRuleIndex() const override;
-    UnaryExprContext *unaryExpr();
-    MultiplicativeExprContext *multiplicativeExpr();
-    antlr4::tree::TerminalNode *MUL();
-    antlr4::tree::TerminalNode *DIV();
-    TypeApplicativeArgsContext *typeApplicativeArgs();
+    OpApplicativeContext(OperatorExprContext *ctx);
 
+    ApplicativeExprContext *applicativeExpr();
 
     virtual antlrcpp::Any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
-   
   };
 
-  MultiplicativeExprContext* multiplicativeExpr();
-  MultiplicativeExprContext* multiplicativeExpr(int precedence);
-  class  UnaryExprContext : public antlr4::ParserRuleContext {
+  class  OpUnaryContext : public OperatorExprContext {
   public:
-    UnaryExprContext(antlr4::ParserRuleContext *parent, size_t invokingState);
-    virtual size_t getRuleIndex() const override;
-    UnaryExprContext *unaryExpr();
+    OpUnaryContext(OperatorExprContext *ctx);
+
+    antlr4::Token *op = nullptr;
+    OperatorExprContext *operatorExpr();
     antlr4::tree::TerminalNode *NOT();
     antlr4::tree::TerminalNode *MINUS();
     TypeApplicativeArgsContext *typeApplicativeArgs();
-    ApplicativeExprContext *applicativeExpr();
-
 
     virtual antlrcpp::Any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
-   
   };
 
-  UnaryExprContext* unaryExpr();
-
+  OperatorExprContext* operatorExpr();
+  OperatorExprContext* operatorExpr(int precedence);
   class  ApplicativeExprContext : public antlr4::ParserRuleContext {
   public:
     ApplicativeExprContext(antlr4::ParserRuleContext *parent, size_t invokingState);
@@ -1591,9 +1497,11 @@ public:
     TypeApplicativeArgsContext(antlr4::ParserRuleContext *parent, size_t invokingState);
     virtual size_t getRuleIndex() const override;
     antlr4::tree::TerminalNode *LBRACKET();
-    TupleTypeArgsContext *tupleTypeArgs();
+    std::vector<Type_Context *> type_();
+    Type_Context* type_(size_t i);
     antlr4::tree::TerminalNode *RBRACKET();
-    Type_Context *type_();
+    std::vector<antlr4::tree::TerminalNode *> COMMA();
+    antlr4::tree::TerminalNode* COMMA(size_t i);
 
 
     virtual antlrcpp::Any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
@@ -1658,11 +1566,8 @@ public:
     antlr4::tree::TerminalNode *RUNE_LITERAL();
     antlr4::tree::TerminalNode *STRING_LITERAL();
     StructExprContext *structExpr();
-    TupleExprContext *tupleExpr();
+    ParenExprContext *parenExpr();
     VarExprContext *varExpr();
-    antlr4::tree::TerminalNode *LPAREN();
-    ExpressionContext *expression();
-    antlr4::tree::TerminalNode *RPAREN();
 
 
     virtual antlrcpp::Any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
@@ -1670,6 +1575,24 @@ public:
   };
 
   DerefExprContext* derefExpr();
+
+  class  ParenExprContext : public antlr4::ParserRuleContext {
+  public:
+    ParenExprContext(antlr4::ParserRuleContext *parent, size_t invokingState);
+    virtual size_t getRuleIndex() const override;
+    antlr4::tree::TerminalNode *LPAREN();
+    antlr4::tree::TerminalNode *RPAREN();
+    std::vector<ExpressionContext *> expression();
+    ExpressionContext* expression(size_t i);
+    std::vector<antlr4::tree::TerminalNode *> COMMA();
+    antlr4::tree::TerminalNode* COMMA(size_t i);
+
+
+    virtual antlrcpp::Any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
+   
+  };
+
+  ParenExprContext* parenExpr();
 
   class  InjectionExprContext : public antlr4::ParserRuleContext {
   public:
@@ -1828,12 +1751,7 @@ public:
 
   virtual bool sempred(antlr4::RuleContext *_localctx, size_t ruleIndex, size_t predicateIndex) override;
   bool appTypeSempred(AppTypeContext *_localctx, size_t predicateIndex);
-  bool logicalOrExprSempred(LogicalOrExprContext *_localctx, size_t predicateIndex);
-  bool logicalAndExprSempred(LogicalAndExprContext *_localctx, size_t predicateIndex);
-  bool equalityExprSempred(EqualityExprContext *_localctx, size_t predicateIndex);
-  bool comparisonExprSempred(ComparisonExprContext *_localctx, size_t predicateIndex);
-  bool additiveExprSempred(AdditiveExprContext *_localctx, size_t predicateIndex);
-  bool multiplicativeExprSempred(MultiplicativeExprContext *_localctx, size_t predicateIndex);
+  bool operatorExprSempred(OperatorExprContext *_localctx, size_t predicateIndex);
   bool applicativeExprSempred(ApplicativeExprContext *_localctx, size_t predicateIndex);
   bool projectionExprSempred(ProjectionExprContext *_localctx, size_t predicateIndex);
 

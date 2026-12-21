@@ -604,7 +604,7 @@ public:
       typ.pos = id.pos;
       return typ;
     }
-    return ctx->type_()->accept(this);
+    return IrType{};
   }
 
   antlrcpp::Any visitRegionPtrType(bapelParser::RegionPtrTypeContext *ctx) override {
@@ -662,20 +662,15 @@ public:
 
   antlrcpp::Any visitTupleType(bapelParser::TupleTypeContext *ctx) override {
     std::vector<IrType> elems;
-    if (ctx->tupleTypeArgs()) {
-      elems = ctx->tupleTypeArgs()->accept(this).as<std::vector<IrType>>();
-    }
-    IrType typ = (elems.size() == 1) ? std::move(elems[0]) : ::modules::bapel_compiler_ir::inherents::IrType::new_tuple(to_bpl_vec(reg_, elems));
-    typ.pos = pos_from_context(filename_, ctx);
-    return typ;
-  }
-
-  antlrcpp::Any visitTupleTypeArgs(bapelParser::TupleTypeArgsContext *ctx) override {
-    std::vector<IrType> elems;
     for (auto* typ : ctx->type_()) {
       elems.push_back(typ->accept(this).as<IrType>());
     }
-    return elems;
+    if (elems.size() == 1) {
+      return std::move(elems[0]);
+    }
+    IrType typ = ::modules::bapel_compiler_ir::inherents::IrType::new_tuple(to_bpl_vec(reg_, elems));
+    typ.pos = pos_from_context(filename_, ctx);
+    return typ;
   }
 
   antlrcpp::Any visitVariantType(bapelParser::VariantTypeContext *ctx) override {
@@ -1032,108 +1027,31 @@ public:
     return ctx->expressionWithBlock()->accept(this);
   }
 
-  antlrcpp::Any visitOperatorExpr(bapelParser::OperatorExprContext *ctx) override {
-    return ctx->logicalOrExpr()->accept(this);
-  }
-
-  antlrcpp::Any visitLogicalOrExpr(bapelParser::LogicalOrExprContext *ctx) override {
-    if (ctx->logicalOrExpr()) {
-      AstExpr left = ctx->logicalOrExpr()->accept(this).as<AstExpr>();
-      AstExpr right = ctx->logicalAndExpr()->accept(this).as<AstExpr>();
-      antlr4::Token* op_tok = ctx->OR()->getSymbol();
-      AstExpr op_expr = ::modules::bapel_compiler_ast::inherents::AstExpr::new_var(reg_->copy_string(op_tok->getText()), pos_from_token(filename_, op_tok));
-      return new_bin_op_expr(reg_, std::move(op_expr), {}, std::move(left), std::move(right));
-    }
-    return ctx->logicalAndExpr()->accept(this);
-  }
-
-  antlrcpp::Any visitLogicalAndExpr(bapelParser::LogicalAndExprContext *ctx) override {
-    if (ctx->logicalAndExpr()) {
-      AstExpr left = ctx->logicalAndExpr()->accept(this).as<AstExpr>();
-      AstExpr right = ctx->equalityExpr()->accept(this).as<AstExpr>();
-      antlr4::Token* op_tok = ctx->AND()->getSymbol();
-      AstExpr op_expr = ::modules::bapel_compiler_ast::inherents::AstExpr::new_var(reg_->copy_string(op_tok->getText()), pos_from_token(filename_, op_tok));
-      return new_bin_op_expr(reg_, std::move(op_expr), {}, std::move(left), std::move(right));
-    }
-    return ctx->equalityExpr()->accept(this);
-  }
-
-  antlrcpp::Any visitEqualityExpr(bapelParser::EqualityExprContext *ctx) override {
-    if (ctx->equalityExpr()) {
-      AstExpr left = ctx->equalityExpr()->accept(this).as<AstExpr>();
-      AstExpr right = ctx->comparisonExpr()->accept(this).as<AstExpr>();
-      antlr4::Token* op_tok = ctx->NE() ? ctx->NE()->getSymbol() : ctx->EQ()->getSymbol();
-      AstExpr op_expr = ::modules::bapel_compiler_ast::inherents::AstExpr::new_var(reg_->copy_string(op_tok->getText()), pos_from_token(filename_, op_tok));
-      std::vector<IrType> type_args;
-      if (ctx->typeApplicativeArgs()) {
-        type_args = ctx->typeApplicativeArgs()->accept(this).as<std::vector<IrType>>();
-      }
-      return new_bin_op_expr(reg_, std::move(op_expr), type_args, std::move(left), std::move(right));
-    }
-    return ctx->comparisonExpr()->accept(this);
-  }
-
-  antlrcpp::Any visitComparisonExpr(bapelParser::ComparisonExprContext *ctx) override {
-    if (ctx->comparisonExpr()) {
-      AstExpr left = ctx->comparisonExpr()->accept(this).as<AstExpr>();
-      AstExpr right = ctx->additiveExpr()->accept(this).as<AstExpr>();
-      antlr4::Token* op_tok = nullptr;
-      if (ctx->GT()) op_tok = ctx->GT()->getSymbol();
-      else if (ctx->GE()) op_tok = ctx->GE()->getSymbol();
-      else if (ctx->LT()) op_tok = ctx->LT()->getSymbol();
-      else op_tok = ctx->LE()->getSymbol();
-      AstExpr op_expr = ::modules::bapel_compiler_ast::inherents::AstExpr::new_var(reg_->copy_string(op_tok->getText()), pos_from_token(filename_, op_tok));
-      std::vector<IrType> type_args;
-      if (ctx->typeApplicativeArgs()) {
-        type_args = ctx->typeApplicativeArgs()->accept(this).as<std::vector<IrType>>();
-      }
-      return new_bin_op_expr(reg_, std::move(op_expr), type_args, std::move(left), std::move(right));
-    }
-    return ctx->additiveExpr()->accept(this);
-  }
-
-  antlrcpp::Any visitAdditiveExpr(bapelParser::AdditiveExprContext *ctx) override {
-    if (ctx->additiveExpr()) {
-      AstExpr left = ctx->additiveExpr()->accept(this).as<AstExpr>();
-      AstExpr right = ctx->multiplicativeExpr()->accept(this).as<AstExpr>();
-      antlr4::Token* op_tok = ctx->PLUS() ? ctx->PLUS()->getSymbol() : ctx->MINUS()->getSymbol();
-      AstExpr op_expr = ::modules::bapel_compiler_ast::inherents::AstExpr::new_var(reg_->copy_string(op_tok->getText()), pos_from_token(filename_, op_tok));
-      std::vector<IrType> type_args;
-      if (ctx->typeApplicativeArgs()) {
-        type_args = ctx->typeApplicativeArgs()->accept(this).as<std::vector<IrType>>();
-      }
-      return new_bin_op_expr(reg_, std::move(op_expr), type_args, std::move(left), std::move(right));
-    }
-    return ctx->multiplicativeExpr()->accept(this);
-  }
-
-  antlrcpp::Any visitMultiplicativeExpr(bapelParser::MultiplicativeExprContext *ctx) override {
-    if (ctx->multiplicativeExpr()) {
-      AstExpr left = ctx->multiplicativeExpr()->accept(this).as<AstExpr>();
-      AstExpr right = ctx->unaryExpr()->accept(this).as<AstExpr>();
-      antlr4::Token* op_tok = ctx->MUL() ? ctx->MUL()->getSymbol() : ctx->DIV()->getSymbol();
-      AstExpr op_expr = ::modules::bapel_compiler_ast::inherents::AstExpr::new_var(reg_->copy_string(op_tok->getText()), pos_from_token(filename_, op_tok));
-      std::vector<IrType> type_args;
-      if (ctx->typeApplicativeArgs()) {
-        type_args = ctx->typeApplicativeArgs()->accept(this).as<std::vector<IrType>>();
-      }
-      return new_bin_op_expr(reg_, std::move(op_expr), type_args, std::move(left), std::move(right));
-    }
-    return ctx->unaryExpr()->accept(this);
-  }
-
-  antlrcpp::Any visitUnaryExpr(bapelParser::UnaryExprContext *ctx) override {
-    if (ctx->unaryExpr()) {
-      AstExpr operand = ctx->unaryExpr()->accept(this).as<AstExpr>();
-      antlr4::Token* op_tok = ctx->NOT() ? ctx->NOT()->getSymbol() : ctx->MINUS()->getSymbol();
-      AstExpr op_expr = ::modules::bapel_compiler_ast::inherents::AstExpr::new_var(reg_->copy_string(op_tok->getText()), pos_from_token(filename_, op_tok));
-      std::vector<IrType> type_args;
-      if (ctx->typeApplicativeArgs()) {
-        type_args = ctx->typeApplicativeArgs()->accept(this).as<std::vector<IrType>>();
-      }
-      return new_unary_op_expr(reg_, std::move(op_expr), type_args, std::move(operand));
-    }
+  antlrcpp::Any visitOpApplicative(bapelParser::OpApplicativeContext *ctx) override {
     return ctx->applicativeExpr()->accept(this);
+  }
+
+  antlrcpp::Any visitOpUnary(bapelParser::OpUnaryContext *ctx) override {
+    AstExpr operand = ctx->operatorExpr()->accept(this).as<AstExpr>();
+    antlr4::Token* op_tok = ctx->op;
+    AstExpr op_expr = ::modules::bapel_compiler_ast::inherents::AstExpr::new_var(reg_->copy_string(op_tok->getText()), pos_from_token(filename_, op_tok));
+    std::vector<IrType> type_args;
+    if (ctx->typeApplicativeArgs()) {
+      type_args = ctx->typeApplicativeArgs()->accept(this).as<std::vector<IrType>>();
+    }
+    return new_unary_op_expr(reg_, std::move(op_expr), type_args, std::move(operand));
+  }
+
+  antlrcpp::Any visitOpBinary(bapelParser::OpBinaryContext *ctx) override {
+    AstExpr left = ctx->operatorExpr(0)->accept(this).as<AstExpr>();
+    AstExpr right = ctx->operatorExpr(1)->accept(this).as<AstExpr>();
+    antlr4::Token* op_tok = ctx->op;
+    AstExpr op_expr = ::modules::bapel_compiler_ast::inherents::AstExpr::new_var(reg_->copy_string(op_tok->getText()), pos_from_token(filename_, op_tok));
+    std::vector<IrType> type_args;
+    if (ctx->typeApplicativeArgs()) {
+      type_args = ctx->typeApplicativeArgs()->accept(this).as<std::vector<IrType>>();
+    }
+    return new_bin_op_expr(reg_, std::move(op_expr), type_args, std::move(left), std::move(right));
   }
 
   antlrcpp::Any visitApplicativeExpr(bapelParser::ApplicativeExprContext *ctx) override {
@@ -1172,10 +1090,11 @@ public:
   }
 
   antlrcpp::Any visitTypeApplicativeArgs(bapelParser::TypeApplicativeArgsContext *ctx) override {
-    if (ctx->tupleTypeArgs()) {
-      return ctx->tupleTypeArgs()->accept(this);
+    std::vector<IrType> elems;
+    for (auto* typ : ctx->type_()) {
+      elems.push_back(typ->accept(this).as<IrType>());
     }
-    return std::vector<IrType>{ctx->type_()->accept(this).as<IrType>()};
+    return elems;
   }
 
   antlrcpp::Any visitPrimaryExpr(bapelParser::PrimaryExprContext *ctx) override {
@@ -1253,9 +1172,22 @@ public:
       return ::modules::bapel_compiler_ast::inherents::AstExpr::new_const(parse_string_literal(reg_, pos, tok->getText()), pos);
     }
     if (ctx->structExpr()) return ctx->structExpr()->accept(this);
-    if (ctx->tupleExpr()) return ctx->tupleExpr()->accept(this);
+    if (ctx->parenExpr()) return ctx->parenExpr()->accept(this);
     if (ctx->varExpr()) return ctx->varExpr()->accept(this);
-    return ctx->expression()->accept(this);
+    return AstExpr{};
+  }
+
+  antlrcpp::Any visitParenExpr(bapelParser::ParenExprContext *ctx) override {
+    auto exprs = ctx->expression();
+    if (exprs.size() == 1) {
+      return exprs[0]->accept(this);
+    }
+    std::vector<AstExpr> elems;
+    elems.reserve(exprs.size());
+    for (auto* expr : exprs) {
+      elems.push_back(expr->accept(this).as<AstExpr>());
+    }
+    return ::modules::bapel_compiler_ast::inherents::AstExpr::new_tuple(to_bpl_vec(reg_, elems), pos_from_context(filename_, ctx));
   }
 
   antlrcpp::Any visitInjectionExpr(bapelParser::InjectionExprContext *ctx) override {
