@@ -12,21 +12,11 @@ tests/region_test: tests/region_test.cc bapel/region_runtime.h bapel/core_region
 .PHONY: test
 test: bpl tests/region_test
 	./tests/region_test
-	./bpl build tests.query_test
-	./out/tests.query_test
-	./bpl build tests.ir_type_test
-	./out/tests.ir_type_test
-	./bpl build tests.golden_tests
-	./out/tests.golden_tests
-	./bpl build tests.typecheck_test
-	./out/tests.typecheck_test
-	./bpl build tests.cpp_printer_test
-	./out/tests.cpp_printer_test
+	./bpl test tests.query_test tests.ir_type_test tests.golden_tests tests.typecheck_test tests.cpp_printer_test
 
 .PHONY: bench
 bench: bpl
-	./bpl build tests.bench_test
-	./out/tests.bench_test
+	./bpl test tests.bench_test
 
 tests/region_test_san: tests/region_test.cc bapel/region_runtime.h bapel/core_region.h bapel/core_string.h
 	$(CXX) -O1 -g -std=c++20 -Wno-deprecated-declarations -fsanitize=address,undefined -fno-omit-frame-pointer -I. tests/region_test.cc -o $@
@@ -34,20 +24,12 @@ tests/region_test_san: tests/region_test.cc bapel/region_runtime.h bapel/core_re
 .PHONY: san
 san: bpl tests/region_test_san
 	./tests/region_test_san
-	./bpl build --san tests.query_test
-	./out/tests.query_test.san
-	./bpl build --san tests.ir_type_test
-	./out/tests.ir_type_test.san
-	./bpl build --san tests.golden_tests
-	./out/tests.golden_tests.san
-	./bpl build --san tests.typecheck_test
-	./out/tests.typecheck_test.san
+	./bpl test --san tests.query_test tests.ir_type_test tests.golden_tests tests.typecheck_test
 
 .PHONY: regen
 regen: bpl
 	rm -f tests/testdata/parser/* tests/testdata/normalize/* tests/testdata/typecheck/* tests/testdata/cpp/* tests/testdata/stlc/*.out
-	./bpl build tests.golden_tests
-	./out/tests.golden_tests -regen
+	./bpl test tests.golden_tests -- -regen
 
 .PHONY: bpl
 bpl: bootstrap/bpl
@@ -57,8 +39,7 @@ bpl: bootstrap/bpl
 
 .PHONY: bootstrap
 bootstrap: bpl
-	./bpl build tests.bootstrap_test
-	./out/tests.bootstrap_test
+	./bpl test tests.bootstrap_test
 	rm -f bpl
 	cp out/bin.main bpl
 	$(MAKE) bench

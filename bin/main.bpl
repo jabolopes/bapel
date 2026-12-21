@@ -18,6 +18,7 @@ imports {
 
 impls {
   "codegen.bpl"
+  "cmd_test.bpl"
 }
 
 type BazelTarget ['r: Region] = struct {
@@ -466,12 +467,18 @@ pub fn main(argc: Argc, argv: Argv) -> i32 {
   let rc: i32 = region main_reg : Global {
     let rawArgs = get_args main_reg;
     let args = Vec.mk [main_reg, String main_reg] main_reg;
+    let passArgs = Vec.mk [main_reg, String main_reg] main_reg;
     let codegenOnly = false;
     let san = false;
+    let afterDashDash = false;
     let rawCount = rawArgs.size ();
     for i in Range.mk (0, rawCount) {
       let a = rawArgs.get i;
-      if i > 0 && a == "--stats" {
+      if afterDashDash {
+        passArgs.push a;
+      } else if i > 0 && a == "--" {
+        afterDashDash <- true;
+      } else if i > 0 && a == "--stats" {
         showStats <- true;
         region_stats_enable ();
       } else if i > 0 && a == "--codegen-only" {
@@ -480,14 +487,13 @@ pub fn main(argc: Argc, argv: Argv) -> i32 {
         san <- true;
       } else {
         args.push a;
-        ()
       };
     }
 
     let count = args.size ();
 
     if count < 2 {
-      print [String Static] "expected subcommand, e.g., 'parse', 'cc', 'build', 'query'";
+      print [String Static] "expected subcommand, e.g., 'parse', 'cc', 'build', 'test', 'query'";
       return 1;
     }
 
@@ -519,6 +525,8 @@ pub fn main(argc: Argc, argv: Argv) -> i32 {
         let err = build (main_reg, buildTarget, codegenOnly, showStats, san);
         i64_to_i32 err
       }
+    } else if command == "test" {
+      cmd_test (main_reg, &args, &passArgs, showStats, san)
     } else if command == "query" {
       if count < 3 {
         print [String Static] "usage: bpl query <input>";
