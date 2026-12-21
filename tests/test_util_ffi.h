@@ -81,4 +81,8 @@ inline bapel::RegionString clang_format(bapel::Region* reg, std::string_view fil
   return reg->copy_string(oss.str());
 }
 
+inline int64_t global_bytes_allocated() {
+  return static_cast<int64_t>(bapel::global_region().bytes_allocated());
+}
+
 }  // namespace modules::tests_test_util

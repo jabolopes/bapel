@@ -69,6 +69,8 @@ test: bpl
 	./out/tests.stlc_test
 	./bpl build tests.golden_tests
 	./out/tests.golden_tests
+	./bpl build tests.typecheck_test
+	./out/tests.typecheck_test
 
 .PHONY: bench
 bench:
@@ -83,9 +85,8 @@ tests/test_runner_san: $(ALL_TEST_OBJS)
 	$(CXX) $(LDFLAGS) $(ALL_TEST_OBJS) -lantlr4-runtime -o $@
 
 .PHONY: regen
-regen: tests/test_runner
+regen: bpl
 	rm -f tests/testdata/parser/* tests/testdata/normalize/* tests/testdata/typecheck/* tests/testdata/cpp/* tests/testdata/stlc/*.out
-	./tests/test_runner -regen
 	./bpl build tests.stlc_test
 	./out/tests.stlc_test -regen
 	./bpl build tests.golden_tests
