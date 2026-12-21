@@ -1,11 +1,11 @@
 module bapel.compiler.ir
 
 impls {
-  "ir_base.bpl"
-  "ir_kind.bpl"
-  "ir_type.bpl"
-  "ir_term.bpl"
-  "ir_decl.bpl"
-  "ir_clone.bpl"
-  "ir_module.bpl"
+  "ir/base.bpl"
+  "ir/kind.bpl"
+  "ir/type.bpl"
+  "ir/term.bpl"
+  "ir/decl.bpl"
+  "ir/clone.bpl"
+  "ir/module.bpl"
 }
