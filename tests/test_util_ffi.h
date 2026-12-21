@@ -5,9 +5,13 @@
 #include "bapel/region.h"
 
 #include <algorithm>
+#include <cstdlib>
 #include <filesystem>
+#include <fstream>
+#include <sstream>
 #include <string>
 #include <string_view>
+#include <unistd.h>
 #include <vector>
 
 namespace modules::tests_test_util {
@@ -57,6 +61,24 @@ inline bapel::Vec<bapel::RegionString> glob(bapel::Region* reg, std::string_view
     out.push(reg->copy_string(m));
   }
   return out;
+}
+
+inline bapel::RegionString clang_format(bapel::Region* reg, std::string_view filename, std::string_view code) {
+  std::filesystem::path dir = std::filesystem::temp_directory_path() / ("bapel_cf_" + std::to_string(getpid()));
+  std::error_code ec;
+  std::filesystem::create_directories(dir, ec);
+  std::filesystem::path path = dir / std::filesystem::path{std::string(filename)}.filename();
+  {
+    std::ofstream ofs(path);
+    ofs.write(code.data(), static_cast<std::streamsize>(code.size()));
+  }
+  std::string cmd = "clang-format -i " + path.string() + " 2>/dev/null";
+  (void)std::system(cmd.c_str());
+  std::ifstream ifs(path);
+  std::ostringstream oss;
+  oss << ifs.rdbuf();
+  std::filesystem::remove_all(dir, ec);
+  return reg->copy_string(oss.str());
 }
 
 }  // namespace modules::tests_test_util

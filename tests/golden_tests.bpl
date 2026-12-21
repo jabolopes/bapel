@@ -4,6 +4,7 @@ imports {
   bapel.args
   bapel.collections
   bapel.compiler.ast
+  bapel.compiler.codegen.cpp
   bapel.compiler.comp
   bapel.compiler.ir
   bapel.compiler.parser
@@ -181,6 +182,95 @@ fn test_infer_goldens (regen: bool, fails: &i32) -> () {
   };
 }
 
+fn test_typecheck_goldens (regen: bool, fails: &i32) -> () {
+  region reg : Global {
+    let err_out = Stderr.mk ();
+    let matches = glob (reg, "tests/testdata/in/*.bpl");
+    if matches.size () == 0 {
+      format (&err_out, "FAIL: TypecheckTest.GoldenFiles found no input files\n");
+      *fails <- *fails + 1;
+      return ();
+    };
+
+    let finder = CompModuleFinder.empty reg;
+    finder.add_prefix ("", ".");
+    let querier = CompQuerier.mk (reg, finder);
+
+    for in_file in matches {
+      region tmp : Global {
+        let directives = TestDirectives.parse_from_file (tmp, in_file);
+        if directives.should_run_stage "typecheck" {
+          let want_file = replace_string (tmp, replace_extension (tmp, in_file, ".out"), "tests/testdata/in/", "tests/testdata/typecheck/");
+          let opts = directives.typecheck_options;
+          opts.skip_term_typechecker <- false;
+          let expect_err = directives.expects_error "typecheck";
+          match comp_typecheck_module_from_file (&querier, opts, in_file) {
+            ok mod => {
+              if expect_err {
+                format (&err_out, "FAIL: expected typecheck error for {in_file} but typechecking succeeded\n");
+                *fails <- *fails + 1;
+              } else {
+                let got = mod.to_bpl_string (tmp, true);
+                check_golden (tmp, in_file, want_file, got, regen, fails);
+              };
+            },
+            err e => {
+              if !expect_err {
+                format (&err_out, "FAIL: typecheck failed on {in_file}:\n{e}\n");
+                *fails <- *fails + 1;
+              } else {
+                let sb = StringBuilder.mk tmp;
+                format (&sb, "{e}\n");
+                check_golden (tmp, in_file, want_file, sb.freeze (), regen, fails);
+              };
+            }
+          };
+        };
+      };
+    };
+  };
+}
+
+fn test_cpp_codegen_goldens (regen: bool, fails: &i32) -> () {
+  region reg : Global {
+    let err_out = Stderr.mk ();
+    let matches = glob (reg, "tests/testdata/in/*.bpl");
+    if matches.size () == 0 {
+      format (&err_out, "FAIL: CppPrinterTest.GoldenFiles found no input files\n");
+      *fails <- *fails + 1;
+      return ();
+    };
+
+    let finder = CompModuleFinder.empty reg;
+    finder.add_prefix ("", ".");
+    let querier = CompQuerier.mk (reg, finder);
+
+    for in_file in matches {
+      region tmp : Global {
+        let directives = TestDirectives.parse_from_file (tmp, in_file);
+        if directives.should_run_stage "cpp_codegen" {
+          let opts = directives.typecheck_options;
+          match comp_typecheck_module_from_file (&querier, opts, in_file) {
+            err e => {
+              format (&err_out, "FAIL: cpp_codegen typecheck failed on {in_file}:\n{e}\n");
+              *fails <- *fails + 1;
+            },
+            ok typed => {
+              let mod = record_anonymous_types_from_module (reg, &typed);
+              let want_h = replace_string (tmp, replace_extension (tmp, in_file, ".h"), "tests/testdata/in/", "tests/testdata/cpp/");
+              let want_cc = replace_string (tmp, replace_extension (tmp, in_file, ".cc"), "tests/testdata/in/", "tests/testdata/cpp/");
+              let got_h = clang_format (tmp, want_h, print_module_to_string_in (reg, tmp, &mod, PrinterMode.mode_public_header ()));
+              let got_cc = clang_format (tmp, want_cc, print_module_to_string_in (reg, tmp, &mod, PrinterMode.mode_source ()));
+              check_golden (tmp, in_file, want_h, got_h, regen, fails);
+              check_golden (tmp, in_file, want_cc, got_cc, regen, fails);
+            }
+          };
+        };
+      };
+    };
+  };
+}
+
 fn stage_selected (target: String Static) -> bool {
   region tmp : Global {
     let args = get_args tmp;
@@ -210,6 +300,12 @@ pub fn main () -> i32 {
   };
   if stage_selected "infer" {
     test_infer_goldens (regen, &fails);
+  };
+  if stage_selected "typecheck" {
+    test_typecheck_goldens (regen, &fails);
+  };
+  if stage_selected "cpp_codegen" {
+    test_cpp_codegen_goldens (regen, &fails);
   };
   if fails != 0 { 1 } else { 0 }
 }

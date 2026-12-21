@@ -16,54 +16,6 @@ using namespace ::modules::bapel_compiler_codegen_cpp;
 
 namespace stdfs = std::filesystem;
 
-TEST(CppPrinterTest, GoldenFiles) {
-  auto matches = tests::glob("tests/testdata/in/*.bpl");
-  ASSERT_FALSE(matches.empty());
-
-  comp::Session session;
-
-  for (const auto& inFile : matches) {
-    auto directives = tests::TestDirectives::parse_from_file(inFile);
-    if (!directives.should_run_stage("cpp_codegen")) {
-      continue;
-    }
-
-    ctx.run(inFile, [&](tests::TestContext& sub_ctx) {
-      std::error_code ec;
-      stdfs::path temp_dir = stdfs::temp_directory_path() / ("bapel_test_codegen_" + std::to_string(std::rand()) + "_" + std::to_string(std::chrono::system_clock::now().time_since_epoch().count()));
-      stdfs::create_directories(temp_dir, ec);
-      if (ec) {
-        sub_ctx.add_error("Failed to create temporary directory: " + ec.message(), __FILE__, __LINE__);
-        return;
-      }
-
-      std::string baseName = tests::trim_extension(tests::path_base(inFile));
-      std::string gotFilenameBase = (temp_dir / baseName).string();
-
-      int status = codegen::compile_module(&session, inFile, gotFilenameBase);
-      if (status != 0) {
-        sub_ctx.add_error("codegen::compile_module failed for " + inFile, __FILE__, __LINE__);
-        stdfs::remove_all(temp_dir, ec);
-        return;
-      }
-
-      std::string wantFileH = tests::replace_string(tests::replace_extension(inFile, ".h"), "tests/testdata/in/", "tests/testdata/cpp/");
-      std::string wantFileCc = tests::replace_string(tests::replace_extension(inFile, ".cc"), "tests/testdata/in/", "tests/testdata/cpp/");
-
-      std::string diff_str;
-      if (!tests::diff_out_regen_file(gotFilenameBase + ".h", wantFileH, diff_str)) {
-        sub_ctx.add_error(".h diff in " + inFile + ":\n" + diff_str, __FILE__, __LINE__);
-      }
-
-      if (!tests::diff_out_regen_file(gotFilenameBase + ".cc", wantFileCc, diff_str)) {
-        sub_ctx.add_error(".cc diff in " + inFile + ":\n" + diff_str, __FILE__, __LINE__);
-      }
-
-      stdfs::remove_all(temp_dir, ec);
-    });
-  }
-}
-
 TEST(CppPrinterTest, IsValidCpp) {
   auto matches = tests::glob("tests/testdata/cpp/*.cc");
   ASSERT_FALSE(matches.empty());
