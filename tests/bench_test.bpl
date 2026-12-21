@@ -110,6 +110,8 @@ type BenchOutput ['r: Region] = struct {
   user_ms: i64,
   sys_ms: i64,
   max_rss_kb: i64,
+  phases: String 'r,
+  mem_mgmt: String 'r,
   regions: Vec 'r (RegionStat 'r),
   raw: String 'r
 }
@@ -123,6 +125,8 @@ fn execute_bench ['r: Region, 'c: Region](reg: RegionHandle 'r, cmd: String 'c) 
   let user_ms: i64 = 0;
   let sys_ms: i64 = 0;
   let max_rss_kb: i64 = 0;
+  let phases_sb = StringBuilder.mk reg;
+  let mem_sb = StringBuilder.mk reg;
   let regions: Vec 'r (RegionStat 'r) = Vec.mk reg;
 
   let n = raw.size ();
@@ -149,6 +153,25 @@ fn execute_bench ['r: Region, 'c: Region](reg: RegionHandle 'r, cmd: String 'c) 
         } else if k == "max_rss_kb" {
           max_rss_kb <- parse_i64 v;
         };
+      };
+    } else if line.starts_with "PHASE " {
+      let toks = split_ws (reg, line);
+      if toks.size () >= 3 {
+        if phases_sb.size () > 0 {
+          phases_sb.append "  |  ";
+        };
+        let pname = toks.get 1;
+        let pms = kv_val (toks.get 2);
+        format (&phases_sb, "{pname}={pms}ms");
+      };
+    } else if line.starts_with "MEM " {
+      let toks = split_ws (reg, line);
+      let tn = toks.size ();
+      for i in Range.mk (1, tn) {
+        if i > 1 {
+          mem_sb.append "  |  ";
+        };
+        mem_sb.append (toks.get i);
       };
     } else if line.starts_with "REGION " {
       let toks = split_ws (reg, line);
@@ -202,9 +225,59 @@ fn execute_bench ['r: Region, 'c: Region](reg: RegionHandle 'r, cmd: String 'c) 
     user_ms = user_ms,
     sys_ms = sys_ms,
     max_rss_kb = max_rss_kb,
+    phases = phases_sb.freeze (),
+    mem_mgmt = mem_sb.freeze (),
     regions = regions,
     raw = raw
   }
+}
+
+fn fmt_bytes ['r: Region](reg: RegionHandle 'r, n: i64) -> String 'r {
+  let sb = StringBuilder.mk reg;
+  if n >= 1048576 {
+    let mb = n / 1048576;
+    let rem = n - mb * 1048576;
+    let tenths = rem * 10 / 1048576;
+    format (&sb, "{mb}.{tenths} MB");
+  } else if n >= 1024 {
+    let kb = n / 1024;
+    let rem = n - kb * 1024;
+    let tenths = rem * 10 / 1024;
+    format (&sb, "{kb}.{tenths} KB");
+  } else {
+    format (&sb, "{n} B");
+  };
+  sb.freeze ()
+}
+
+fn pad_right ['r: Region, 's: Region](reg: RegionHandle 'r, s: String 's, width: i64) -> String 'r {
+  let sb = StringBuilder.mk reg;
+  sb.append s;
+  let n = s.size ();
+  let i = n;
+  for i < width {
+    sb.append " ";
+    i <- i + 1;
+  };
+  sb.freeze ()
+}
+
+fn pad_left ['r: Region, 's: Region](reg: RegionHandle 'r, s: String 's, width: i64) -> String 'r {
+  let sb = StringBuilder.mk reg;
+  let n = s.size ();
+  let i = n;
+  for i < width {
+    sb.append " ";
+    i <- i + 1;
+  };
+  sb.append s;
+  sb.freeze ()
+}
+
+fn i64_str ['r: Region](reg: RegionHandle 'r, v: i64) -> String 'r {
+  let sb = StringBuilder.mk reg;
+  format (&sb, "{v}");
+  sb.freeze ()
 }
 
 pub fn main () -> i32 {
@@ -271,8 +344,31 @@ pub fn main () -> i32 {
     let r1_rss_mb = r1.max_rss_kb / 1024;
     let r1_wall = r1.wall_ms;
     let r1_user = r1.user_ms;
-    format (&out, "=== bpl cc bapel/compiler/ts.bpl ===\n");
+    let r1_phases = r1.phases;
+    let r1_mem = r1.mem_mgmt;
+    format (&out, "\n=== bpl cc bapel/compiler/ts.bpl ===\n");
     format (&out, "  Wall: {r1_wall}ms | User: {r1_user}ms | Peak RSS: {r1_rss_mb} MB | Throughput: {r1_loc_s} LOC/s ({ts_loc} LOC)\n");
+    if r1_phases.size () > 0 {
+      format (&out, "  Phases:     {r1_phases}\n");
+    };
+    if r1_mem.size () > 0 {
+      format (&out, "  MemMgmt:    {r1_mem}\n");
+    };
+    format (&out, "  Region                   Inst       Peak      Total    Allocs   Chunks  ChunkBytes\n");
+    for rs in r1.regions {
+      let c_name = pad_right (reg, rs.name, 22);
+      let c_inst = pad_left (reg, i64_str (reg, rs.instances), 6);
+      let c_peak = pad_left (reg, fmt_bytes (reg, rs.peak), 10);
+      let c_tot = pad_left (reg, fmt_bytes (reg, rs.total), 10);
+      let c_all = pad_left (reg, i64_str (reg, rs.allocs), 9);
+      let ch_sb = StringBuilder.mk reg;
+      let ca = rs.chunk_allocs;
+      let cf = rs.chunk_frees;
+      format (&ch_sb, "{ca}/{cf}");
+      let c_ch = pad_left (reg, ch_sb.freeze (), 8);
+      let c_cb = pad_left (reg, fmt_bytes (reg, rs.chunk_bytes), 11);
+      format (&out, "  {c_name} {c_inst} {c_peak} {c_tot} {c_all} {c_ch} {c_cb}\n");
+    };
 
     // 2. Budget-enforced: bpl build --codegen-only --stats bin.main (retry once on transient timing failure)
     let r2 = execute_bench (reg, "./bpl build --codegen-only --stats bin.main");
@@ -295,43 +391,72 @@ pub fn main () -> i32 {
     let r2_rss_mb = r2.max_rss_kb / 1024;
     let r2_wall = r2.wall_ms;
     let r2_user = r2.user_ms;
+    let r2_phases = r2.phases;
+    let r2_mem = r2.mem_mgmt;
     format (&out, "\n=== bpl build --codegen-only bin.main ===\n");
     format (&out, "  Wall: {r2_wall}ms | User: {r2_user}ms | Peak RSS: {r2_rss_mb} MB | Throughput: {loc_per_sec} LOC/s ({all_loc} LOC)\n");
+    if r2_phases.size () > 0 {
+      format (&out, "  Phases:     {r2_phases}\n");
+    };
+    if r2_mem.size () > 0 {
+      format (&out, "  MemMgmt:    {r2_mem}\n");
+    };
 
     let fails: i32 = 0;
-    if max_user_ms > 0 && r2.user_ms > max_user_ms {
-      format (&err_out, "FAIL: user time {r2_user}ms > limit {max_user_ms}ms\n");
-      fails <- fails + 1;
+    if max_user_ms > 0 {
+      let st = if r2.user_ms <= max_user_ms { "OK" } else { "FAIL" };
+      format (&out, "  Timing budget:     user={r2_user} ms <= {max_user_ms} ms  [{st}]\n");
+      if r2.user_ms > max_user_ms {
+        fails <- fails + 1;
+      };
     };
-    if min_loc_per_sec > 0 && loc_per_sec < min_loc_per_sec {
-      format (&err_out, "FAIL: throughput {loc_per_sec} LOC/s < min {min_loc_per_sec} LOC/s\n");
-      fails <- fails + 1;
+    if min_loc_per_sec > 0 {
+      let st = if loc_per_sec >= min_loc_per_sec { "OK" } else { "FAIL" };
+      format (&out, "  Throughput budget: {loc_per_sec} LOC/s >= {min_loc_per_sec} LOC/s  [{st}]\n");
+      if loc_per_sec < min_loc_per_sec {
+        fails <- fails + 1;
+      };
     };
     if r2.regions.size () == 0 {
       format (&err_out, "FAIL: no REGION stats found in stderr\n");
       return 1;
     };
 
+    format (&out, "  Region                  Inst       Peak      Limit      Total      Limit    Chunks  Status\n");
     for rs in r2.regions {
       let rname = rs.name;
       let peak = rs.peak;
       let total = rs.total;
       let ca = rs.chunk_allocs;
       let cf = rs.chunk_frees;
+      let ch_sb = StringBuilder.mk reg;
+      format (&ch_sb, "{ca}/{cf}");
+      let c_name = pad_right (reg, rname, 22);
+      let c_inst = pad_left (reg, i64_str (reg, rs.instances), 5);
+      let c_peak = pad_left (reg, fmt_bytes (reg, peak), 10);
+      let c_tot = pad_left (reg, fmt_bytes (reg, total), 10);
+      let c_ch = pad_left (reg, ch_sb.freeze (), 9);
+
       if ca != cf {
         format (&err_out, "FAIL: {rname} leaked chunks ({ca} != {cf})\n");
         fails <- fails + 1;
       };
       match region_budgets.get (&rname) {
         none _ => {
+          let c_na = pad_left (reg, "N/A", 10);
+          format (&out, "  {c_name} {c_inst} {c_peak} {c_na} {c_tot} {c_na} {c_ch}    FAIL\n");
           format (&err_out, "FAIL: {rname} has no budget in tests/perf/budgets.txt\n");
           fails <- fails + 1;
         },
         some b => {
           let max_p = b.max_peak;
           let max_t = b.max_total;
-          if peak > max_p || total > max_t {
-            format (&err_out, "FAIL: {rname} peak={peak} (limit {max_p}), total={total} (limit {max_t})\n");
+          let ok = peak <= max_p && total <= max_t && ca == cf;
+          let c_lp = pad_left (reg, fmt_bytes (reg, max_p), 10);
+          let c_lt = pad_left (reg, fmt_bytes (reg, max_t), 10);
+          let st = if ok { "     OK" } else { "   FAIL" };
+          format (&out, "  {c_name} {c_inst} {c_peak} {c_lp} {c_tot} {c_lt} {c_ch} {st}\n");
+          if !ok {
             fails <- fails + 1;
           };
         }
