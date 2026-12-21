@@ -1,4 +1,5 @@
 #include "bapel/core_region.h"
+#include "bapel/core_string.h"
 #include "tests/test_util.h"
 
 #include <cstdint>

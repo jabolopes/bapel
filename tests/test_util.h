@@ -16,7 +16,13 @@
 #include <utility>
 #include <vector>
 
-#include "tests/comp_session.h"
+namespace comp {
+struct TypecheckOptions {
+  bool skip_default_context = false;
+  bool skip_term_typechecker = false;
+  bool skip_undefined_term_checks = false;
+};
+}  // namespace comp
 
 template <typename T>
 inline std::ostream& operator<<(std::ostream& os, const std::vector<T>& vec) {
