@@ -67,6 +67,8 @@ test: bpl
 	./out/tests.ir_type_test
 	./bpl build tests.stlc_test
 	./out/tests.stlc_test
+	./bpl build tests.golden_tests
+	./out/tests.golden_tests
 
 .PHONY: bench
 bench:
@@ -86,6 +88,8 @@ regen: tests/test_runner
 	./tests/test_runner -regen
 	./bpl build tests.stlc_test
 	./out/tests.stlc_test -regen
+	./bpl build tests.golden_tests
+	./out/tests.golden_tests -regen
 
 .PHONY: bpl
 bpl: bootstrap/bpl
