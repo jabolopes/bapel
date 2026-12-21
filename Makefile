@@ -63,13 +63,9 @@ bpl: bootstrap/bpl
 
 .PHONY: bootstrap
 bootstrap: bpl
-	rm -f out/bpl.stage1 out/bpl.stage2
-	cp bpl out/bpl.stage1
-	./out/bpl.stage1 build bin.main
-	cp out/bin.main out/bpl.stage2
-	./out/bpl.stage2 build bin.main
-	cmp out/bpl.stage2 out/bin.main
-	rm -f bpl out/bpl.stage1 out/bpl.stage2
+	./bpl build tests.bootstrap_test
+	./out/tests.bootstrap_test
+	rm -f bpl
 	cp out/bin.main bpl
 	$(MAKE) bench
 	cp bpl bootstrap/bpl
