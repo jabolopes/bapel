@@ -38,8 +38,9 @@ test: bpl
 	./out/tests.cpp_printer_test
 
 .PHONY: bench
-bench:
-	python3 tests/perf/bench.py
+bench: bpl
+	./bpl build tests.bench_test
+	./out/tests.bench_test
 
 .PHONY: san
 san: bpl

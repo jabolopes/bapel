@@ -102,4 +102,25 @@ inline std::tuple<int64_t, bapel::RegionString> run_cmd(bapel::Region* reg, std:
   return {static_cast<int64_t>(ret), reg->copy_string(output)};
 }
 
+inline int64_t count_bpl_loc(std::string_view dir) {
+  int64_t total = 0;
+  std::error_code ec;
+  std::filesystem::path root{std::string(dir)};
+  if (std::filesystem::is_regular_file(root, ec)) {
+    std::ifstream ifs(root);
+    std::string line;
+    while (std::getline(ifs, line)) ++total;
+    return total;
+  }
+  if (!std::filesystem::is_directory(root, ec)) return 0;
+  for (const auto& entry : std::filesystem::recursive_directory_iterator(root, ec)) {
+    if (entry.is_regular_file(ec) && entry.path().extension() == ".bpl") {
+      std::ifstream ifs(entry.path());
+      std::string line;
+      while (std::getline(ifs, line)) ++total;
+    }
+  }
+  return total;
+}
+
 }  // namespace modules::tests_test_util

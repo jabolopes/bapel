@@ -19,6 +19,7 @@ extern {
   pub clang_format: forall ['r: Region, 'f: Region, 'c: Region] (RegionHandle 'r, String 'f, String 'c) -> String 'r
   pub global_bytes_allocated: () -> i64
   pub run_cmd: forall ['r: Region, 'c: Region] (RegionHandle 'r, String 'c) -> (i64, String 'r)
+  pub count_bpl_loc: forall ['d: Region] String 'd -> i64
 }
 
 pub fn has_regen_flag () -> bool {
