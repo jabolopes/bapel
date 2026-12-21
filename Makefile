@@ -16,7 +16,7 @@ DEPS = $(ALL_TEST_OBJS:.o=.d)
 -include $(DEPS)
 
 .PHONY: all
-all: bpl query
+all: bpl
 
 $(TEST_OBJ_DIR):
 	mkdir -p $(TEST_OBJ_DIR)
@@ -58,16 +58,18 @@ tests/test_runner: $(ALL_TEST_OBJS)
 	$(CXX) $(ALL_TEST_OBJS) -lantlr4-runtime -o $@
 
 .PHONY: test
-test:
+test: bpl
 	$(MAKE) -j$$(nproc) tests/test_runner
 	./tests/test_runner
+	./bpl build tests.query_test
+	./out/tests.query_test
 
 .PHONY: bench
 bench:
 	python3 tests/perf/bench.py
 
 .PHONY: san
-san:
+san: bpl
 	$(MAKE) -j$$(nproc) TEST_OBJ_DIR=tests/.obj-san CXXFLAGS="-O1 -g -std=c++20 -Wno-deprecated-declarations -fsanitize=address,undefined -fno-omit-frame-pointer \$$(PARSER_INCLUDES)" LDFLAGS="-fsanitize=address,undefined" tests/test_runner_san
 	./tests/test_runner_san
 
@@ -97,12 +99,6 @@ bootstrap: bpl
 	cp out/bin.main bpl
 	$(MAKE) bench
 	cp bpl bootstrap/bpl
-
-.PHONY: query
-query: bpl
-	./bpl query bapel/core
-	./bpl query ./bapel/core.bpl
-	./bpl query ./bapel/core_impl.h
 
 .PHONY: clean
 clean:
