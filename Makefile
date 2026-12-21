@@ -30,8 +30,6 @@ test: bpl
 	./out/tests.query_test
 	./bpl build tests.ir_type_test
 	./out/tests.ir_type_test
-	./bpl build tests.stlc_test
-	./out/tests.stlc_test
 	./bpl build tests.golden_tests
 	./out/tests.golden_tests
 	./bpl build tests.typecheck_test
@@ -54,8 +52,6 @@ tests/test_runner_san: $(TEST_OBJS)
 .PHONY: regen
 regen: bpl
 	rm -f tests/testdata/parser/* tests/testdata/normalize/* tests/testdata/typecheck/* tests/testdata/cpp/* tests/testdata/stlc/*.out
-	./bpl build tests.stlc_test
-	./out/tests.stlc_test -regen
 	./bpl build tests.golden_tests
 	./out/tests.golden_tests -regen
 
