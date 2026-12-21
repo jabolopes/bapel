@@ -65,6 +65,8 @@ test: bpl
 	./out/tests.query_test
 	./bpl build tests.ir_type_test
 	./out/tests.ir_type_test
+	./bpl build tests.stlc_test
+	./out/tests.stlc_test
 
 .PHONY: bench
 bench:
@@ -82,6 +84,8 @@ tests/test_runner_san: $(ALL_TEST_OBJS)
 regen: tests/test_runner
 	rm -f tests/testdata/parser/* tests/testdata/normalize/* tests/testdata/typecheck/* tests/testdata/cpp/* tests/testdata/stlc/*.out
 	./tests/test_runner -regen
+	./bpl build tests.stlc_test
+	./out/tests.stlc_test -regen
 
 .PHONY: bpl
 bpl: bootstrap/bpl
