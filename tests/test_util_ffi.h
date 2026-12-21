@@ -5,12 +5,14 @@
 #include "bapel/region.h"
 
 #include <algorithm>
+#include <cstdio>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <sstream>
 #include <string>
 #include <string_view>
+#include <tuple>
 #include <unistd.h>
 #include <vector>
 
@@ -83,6 +85,21 @@ inline bapel::RegionString clang_format(bapel::Region* reg, std::string_view fil
 
 inline int64_t global_bytes_allocated() {
   return static_cast<int64_t>(bapel::global_region().bytes_allocated());
+}
+
+inline std::tuple<int64_t, bapel::RegionString> run_cmd(bapel::Region* reg, std::string_view cmd) {
+  std::string full_cmd = std::string(cmd) + " 2>&1";
+  FILE* fp = popen(full_cmd.c_str(), "r");
+  if (!fp) {
+    return {-1, reg->copy_string("failed to execute command")};
+  }
+  char buf[1024];
+  std::string output;
+  while (fgets(buf, sizeof(buf), fp) != nullptr) {
+    output += buf;
+  }
+  int ret = pclose(fp);
+  return {static_cast<int64_t>(ret), reg->copy_string(output)};
 }
 
 }  // namespace modules::tests_test_util

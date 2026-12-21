@@ -71,6 +71,8 @@ test: bpl
 	./out/tests.golden_tests
 	./bpl build tests.typecheck_test
 	./out/tests.typecheck_test
+	./bpl build tests.cpp_printer_test
+	./out/tests.cpp_printer_test
 
 .PHONY: bench
 bench:
