@@ -163,8 +163,8 @@ namespace modules::loops::internal {
           __hoist_0 = __try_v;
         } else if (__v_0.index() == 1) {
           [[maybe_unused]] auto __try_e = std::get<1>(__v_0);
-          return ::modules::bapel_core::Result<int64_t, int64_t>(
-              std::in_place_index<1>, __try_e);
+          return ::modules::bapel_core::inherents::Result<
+              int64_t, int64_t>::err(__try_e);
           ;
         }
       };

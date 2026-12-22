@@ -166,8 +166,7 @@ fn ast_desugar_expr ['m: Region](reg: RegionHandle 'm, expr: &AstExpr 'm) -> IrT
     ast_break _ => IrTerm.new_break (none_t, pos),
     ast_continue _ => IrTerm.new_continue (none_t, pos),
     ast_try t => {
-      let inner = if t.is_set () { ast_desugar_expr (reg, t.as_raw ()) } else { IrTerm.new_unit () };
-      IrTerm.new_try (reg, inner, none_t, pos)
+      if t.is_set () { ast_desugar_expr (reg, t.as_raw ()) } else { IrTerm.new_unit () }
     },
     ast_region r => {
       let body = if r.body.is_set () { ast_desugar_expr (reg, r.body.as_raw ()) } else { IrTerm.new_unit () };

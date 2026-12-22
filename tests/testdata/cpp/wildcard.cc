@@ -35,8 +35,8 @@ namespace modules::wildcard {
         (void)__try_v;
       } else if (__v_0.index() == 1) {
         [[maybe_unused]] auto __try_e = std::get<1>(__v_0);
-        return ::modules::bapel_core::Result<int64_t, int32_t>(
-            std::in_place_index<1>, __try_e);
+        return ::modules::bapel_core::inherents::Result<int64_t, int32_t>::err(
+            __try_e);
         ;
       }
     };
@@ -51,8 +51,8 @@ namespace modules::wildcard {
         (void)__try_v;
       } else if (__v_1.index() == 1) {
         [[maybe_unused]] auto __try_e = std::get<1>(__v_1);
-        return ::modules::bapel_core::Result<int64_t, int32_t>(
-            std::in_place_index<1>, __try_e);
+        return ::modules::bapel_core::inherents::Result<int64_t, int32_t>::err(
+            __try_e);
         ;
       }
     };
@@ -67,8 +67,8 @@ namespace modules::wildcard {
         (void)__try_v;
       } else if (__v_2.index() == 1) {
         [[maybe_unused]] auto __try_e = std::get<1>(__v_2);
-        return ::modules::bapel_core::Result<int64_t, int32_t>(
-            std::in_place_index<1>, __try_e);
+        return ::modules::bapel_core::inherents::Result<int64_t, int32_t>::err(
+            __try_e);
         ;
       }
     };

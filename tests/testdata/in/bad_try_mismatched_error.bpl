@@ -1,4 +1,4 @@
-// @expect-error: infer
+// @expect-error: typecheck
 module bad_try_mismatched_error
 
 imports {

@@ -103,7 +103,9 @@ decls {
 
 functions {
   /* tests/testdata/in/bad_try_non_result_operand.bpl:8-11 */pub fn f(x: i64) -> Result i64 i32 {
-  let y: i64 = (x)?
+  let y: i64 = case x {
+      ok __try_v -> __try_v
+      err __try_e -> return Result::err __try_e}
   Result::ok [i64] [i32] y
 }
 }

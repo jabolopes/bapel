@@ -63,7 +63,6 @@ pub type IrTermData ['m: Region, 'e] = variant {
   loop_t 'm.MutPtr 'e,
   break_t (),
   continue_t (),
-  try_t 'm.MutPtr 'e,
   region_t struct {
     name: String 'm,
     parent: String 'm,
@@ -299,16 +298,6 @@ impl ['m: Region] IrTerm 'm {
     }
   }
 
-  fn new_try(reg: RegionHandle 'm, expr: IrTerm 'm, typ: Optional (IrType 'm), pos: Pos 'm) -> IrTerm 'm {
-    struct {
-      data = variant {
-        (IrTermData 'm (IrTerm 'm)) try_t = reg.alloc expr
-      },
-      typ = typ,
-      pos = pos
-    }
-  }
-
   fn app_types(self: &Self, reg: RegionHandle 'm) -> (IrTerm 'm, Vec 'm (IrType 'm)) {
     match self.data {
       app_type at => {
@@ -496,12 +485,6 @@ impl ['m: Region] IrTerm 'm {
       },
       break_t _ => { sb.append "break"; () },
       continue_t _ => { sb.append "continue"; () },
-      try_t e => {
-        sb.append "(";
-        IrTerm.write_compact ['m, 'r] (e.as_raw (), sb);
-        sb.append ")?";
-        ()
-      },
       region_t r => {
         sb.append "region ";
         sb.append r.name;
@@ -754,14 +737,6 @@ impl ['m: Region] IrTerm 'm {
     },
     break_t _ => { sb.append "break"; () },
     continue_t _ => { sb.append "continue"; () },
-    try_t e => {
-      sb.append "(";
-      if e.is_set () {
-        IrTerm.write_bpl ['m, 'r] (e.as_raw (), reg, sb);
-      }
-      sb.append ")?";
-      ()
-    },
     region_t r => {
       sb.append "region ";
       sb.append r.name;
@@ -953,9 +928,6 @@ fn ir_substitute_type_in_term ['m: Region](reg: RegionHandle 'm, term: &IrTerm '
     },
     return_t r => variant {
       (IrTermData 'm (IrTerm 'm)) return_t = sub_term_ptr (reg, &r, source, target)
-    },
-    try_t e => variant {
-      (IrTermData 'm (IrTerm 'm)) try_t = sub_term_ptr (reg, &e, source, target)
     },
     loop_t b => variant {
       (IrTermData 'm (IrTerm 'm)) loop_t = sub_term_ptr (reg, &b, source, target)

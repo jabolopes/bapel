@@ -108,7 +108,6 @@ fn solve_term(ctx: &Context 'm 'r, state: &UnificationState 'm, term: &IrTerm 'm
       IrTerm.new_projection (ctx.mod_reg, st, c.label, rtype, new_typ, pos)
     },
     return_t expr => IrTerm.new_return (ctx.mod_reg, solve_term (ctx, state, expr.as_raw ()), new_typ, pos),
-    try_t expr => IrTerm.new_try (ctx.mod_reg, solve_term (ctx, state, expr.as_raw ()), new_typ, pos),
     loop_t body => IrTerm.new_loop (ctx.mod_reg, solve_term (ctx, state, body.as_raw ()), new_typ, pos),
     region_t r => IrTerm.new_region (ctx.mod_reg, r.name, r.parent, solve_term (ctx, state, r.body.as_raw ()), new_typ, pos),
     break_t _ => IrTerm.new_break (new_typ, pos),

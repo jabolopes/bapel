@@ -1,8 +1,16 @@
 in "tests/testdata/in/bad_try_non_result_return.bpl" in lines 8-11:
-'?' operator requires enclosing function to return Result, got i64
-  inferring (x)?
-  inferring let y: i64 = (x)?
+expected type i64; got Result ^8 i32
+  unifying i64 and Result ^8 i32
+  inferring return Result::err __try_e
+  inferring case x {
+  ok __try_v -> __try_v
+  err __try_e -> return Result::err __try_e}
+  inferring let y: i64 = case x {
+  ok __try_v -> __try_v
+  err __try_e -> return Result::err __try_e}
   inferring {
-  let y: i64 = (x)?
+  let y: i64 = case x {
+  ok __try_v -> __try_v
+  err __try_e -> return Result::err __try_e}
   y
 }

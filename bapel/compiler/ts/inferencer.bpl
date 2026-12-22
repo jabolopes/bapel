@@ -879,99 +879,6 @@ fn infer_region(
   infer_ok (out, *ctx)
 }
 
-fn infer_try(
-  ctx: &Context 'm 'r,
-  state: &UnificationState 'm,
-  expect_returns: &Vec 'r (IrType 'm),
-  evar: &IrType 'm,
-  expr_ptr: &IrTerm 'm,
-  pos: Pos 'm
-) -> Result (IrTerm 'm, Context 'm 'r) (String 'r) {
-  let none_t = Optional.none ();
-  let en = expect_returns.size ();
-  if en == 0 {
-    return infer_err "'?' operator must be inside a function or lambda";
-  }
-  let ret_type = expect_returns.get (en - 1);
-  let ret_solved = state.solve_type (&ret_type);
-  let ret_base = ret_solved.base_name ();
-  let ret_args = ret_solved.app_args ctx.mod_reg;
-  if ret_base != "Result" || ret_args.size () != 2 {
-    let err = StringBuilder.mk ctx.reg;
-    format (&err, "'?' operator requires enclosing function to return Result, got {ret_solved}");
-    return infer_err (err.freeze ());
-  }
-  let ret_err_type = ret_args.get 1;
-
-  let re = infer_term_res (ctx, state, expect_returns, expr_ptr, false, &none_t)?;
-  let expr_term = re.0;
-  let expr_typ = match expr_term.typ {
-    some v => v,
-    none _ => {
-      return infer_err "'?' operator operand has no type";
-    }
-  };
-  let expr_solved = state.solve_type (&expr_typ);
-  let expr_base = expr_solved.base_name ();
-  let expr_args = expr_solved.app_args ctx.mod_reg;
-  if expr_base != "Result" || expr_args.size () != 2 {
-    let err = StringBuilder.mk ctx.reg;
-    format (&err, "'?' operator requires a Result operand, got {expr_solved}");
-    return infer_err (err.freeze ());
-  }
-  let ok_type = expr_args.get 0;
-  let err_type = expr_args.get 1;
-
-  unify (ctx, state, &err_type, &ret_err_type)?;
-  unify (ctx, state, evar, &ok_type)?;
-
-  let ok_var_name = "__try_v";
-  let err_var_name = "__try_e";
-  let ok_body = IrTerm.mk (
-    variant { (IrTermData 'm (IrTerm 'm)) var_t = IrSymbol.mk (ok_var_name.clone_into ctx.mod_reg) },
-    Optional.some ok_type,
-    pos
-  );
-  let err_var = IrTerm.mk (
-    variant { (IrTermData 'm (IrTerm 'm)) var_t = IrSymbol.mk (err_var_name.clone_into ctx.mod_reg) },
-    Optional.some err_type,
-    pos
-  );
-  let err_inj = IrTerm.new_injection (ctx.mod_reg, 
-    ret_solved,
-    "err",
-    err_var,
-    Optional.some 1,
-    Optional.some ret_solved,
-    pos
-  );
-  let err_ret = IrTerm.new_return (ctx.mod_reg, 
-    err_inj,
-    Optional.some ret_solved,
-    pos
-  );
-  let arms = Vec.mk ['m, MatchArm 'm (IrTerm 'm)] ctx.mod_reg;
-  arms.push (struct {
-    tag = "ok",
-    arg = ok_var_name.clone_into ctx.mod_reg,
-    body = ctx.mod_reg.alloc ok_body,
-    index = Optional.some 0
-  });
-  arms.push (struct {
-    tag = "err",
-    arg = err_var_name.clone_into ctx.mod_reg,
-    body = ctx.mod_reg.alloc err_ret,
-    index = Optional.some 1
-  });
-  let out = IrTerm.new_match (ctx.mod_reg, 
-    expr_term,
-    arms,
-    Optional.some ok_type,
-    pos
-  );
-  infer_ok (out, *ctx)
-}
-
 fn infer_struct(
   ctx: &Context 'm 'r,
   state: &UnificationState 'm,
@@ -1172,7 +1079,6 @@ fn infer_term_impl(
       unify (ctx, state, evar, &unit_t);
       infer_ok (IrTerm.new_break (Optional.some unit_t, pos), *ctx)
     },
-    try_t expr => infer_try (ctx, state, expect_returns, evar, expr.as_raw (), pos),
     continue_t _ => {
       let unit_t = IrType.new_unit ();
       unify (ctx, state, evar, &unit_t);

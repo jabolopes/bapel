@@ -823,7 +823,6 @@ fn print_term(p: &Self, term: &IrTerm 'm) -> () {
     continue_t _ => {
       p.write "continue;";
     },
-    try_t _ => (),
     tuple_t elems => {
       let was_last = emit_last_term_prefix p;
       let n = elems.size ();

@@ -565,17 +565,46 @@ fn lower_expr ['m: Region, 'r: Region](
     ast_continue _ => IrTerm.new_continue (none_t, pos),
     ast_try t => {
       let inner = if t.is_set () { lower_expr (env, t.as_raw ()) } else { IrTerm.new_unit () };
+      let ok_name: String 'm = "__try_v";
+      let err_name: String 'm = "__try_e";
+      let ok_body = IrTerm.new_var ok_name;
+      ok_body.pos <- pos;
+      let err_var = IrTerm.new_var err_name;
+      err_var.pos <- pos;
+      let err_ctor_name: String 'm = "Result::err";
+      let err_ctor = IrTerm.mk (
+        variant { (IrTermData 'm (IrTerm 'm)) var_t = resolve_term_symbol (env, IrSymbol.mk err_ctor_name) },
+        none_t,
+        pos
+      );
+      let err_call = IrTerm.new_app_term (reg, err_ctor, err_var, none_t, pos);
+      let err_ret = IrTerm.new_return (reg, err_call, none_t, pos);
+      let arms = Vec.mk ['m, MatchArm 'm (IrTerm 'm)] reg;
+      arms.push (struct {
+        tag = "ok",
+        arg = ok_name,
+        body = reg.alloc ok_body,
+        index = Optional.none (),
+        by_ref = false
+      });
+      arms.push (struct {
+        tag = "err",
+        arg = err_name,
+        body = reg.alloc err_ret,
+        index = Optional.none (),
+        by_ref = false
+      });
       if is_pure_lvalue_ir (&inner) {
-        IrTerm.new_try (reg, inner, none_t, pos)
+        IrTerm.new_match (reg, inner, arms, none_t, pos)
       } else {
         let scrut_name = next_pat_tmp env;
         let let_scrut = IrTerm.new_let (reg, scrut_name, none_t, inner, none_t, pos);
         let scrut_var = IrTerm.new_var scrut_name;
         scrut_var.pos <- pos;
-        let try_term = IrTerm.new_try (reg, scrut_var, none_t, pos);
+        let m_term = IrTerm.new_match (reg, scrut_var, arms, none_t, pos);
         let stmts = Vec.mk ['m, IrTerm 'm] reg;
         stmts.push let_scrut;
-        stmts.push try_term;
+        stmts.push m_term;
         IrTerm.new_block (stmts, none_t, pos)
       }
     },

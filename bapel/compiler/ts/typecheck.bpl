@@ -585,7 +585,6 @@ fn typecheck_term_impl(
     let_t c => typecheck_let (ctx, expect_returns, c.var, c.var_type, c.value.as_raw (), term),
     match_t c => typecheck_match (ctx, expect_returns, c.term.as_raw (), &(c.arms), term),
     projection c => typecheck_term_res (ctx, expect_returns, c.term.as_raw ()),
-    try_t expr => typecheck_term_res (ctx, expect_returns, expr.as_raw ()),
     return_t expr => {
       let en = expect_returns.size ();
       if en == 0 {

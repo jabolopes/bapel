@@ -33,9 +33,8 @@ propagate_basic(int64_t x) {
         v = __try_v;
       } else if (__v_0.index() == 1) {
         [[maybe_unused]] auto __try_e = std::get<1>(__v_0);
-        return ::modules::bapel_core::Result<int64_t,
-                                             ::modules::errors::MyError>(
-            std::in_place_index<1>, __try_e);
+        return ::modules::bapel_core::inherents::Result<
+            int64_t, ::modules::errors::MyError>::err(__try_e);
         ;
       }
     };
@@ -60,9 +59,8 @@ propagate_nested(int64_t x) {
         __hoist_0 = __try_v;
       } else if (__v_1.index() == 1) {
         [[maybe_unused]] auto __try_e = std::get<1>(__v_1);
-        return ::modules::bapel_core::Result<::modules::errors::Pair,
-                                             ::modules::errors::MyError>(
-            std::in_place_index<1>, __try_e);
+        return ::modules::bapel_core::inherents::Result<
+            ::modules::errors::Pair, ::modules::errors::MyError>::err(__try_e);
         ;
       }
     };
@@ -78,9 +76,8 @@ propagate_nested(int64_t x) {
         __hoist_1 = __try_v;
       } else if (__v_2.index() == 1) {
         [[maybe_unused]] auto __try_e = std::get<1>(__v_2);
-        return ::modules::bapel_core::Result<::modules::errors::Pair,
-                                             ::modules::errors::MyError>(
-            std::in_place_index<1>, __try_e);
+        return ::modules::bapel_core::inherents::Result<
+            ::modules::errors::Pair, ::modules::errors::MyError>::err(__try_e);
         ;
       }
     };
@@ -109,9 +106,8 @@ propagate_in_loop(int64_t n) {
             v = __try_v;
           } else if (__v_3.index() == 1) {
             [[maybe_unused]] auto __try_e = std::get<1>(__v_3);
-            return ::modules::bapel_core::Result<int64_t,
-                                                 ::modules::errors::MyError>(
-                std::in_place_index<1>, __try_e);
+            return ::modules::bapel_core::inherents::Result<
+                int64_t, ::modules::errors::MyError>::err(__try_e);
             ;
           }
         };
@@ -144,9 +140,8 @@ propagate_assign(int64_t x) {
         __hoist_0 = __try_v;
       } else if (__v_4.index() == 1) {
         [[maybe_unused]] auto __try_e = std::get<1>(__v_4);
-        return ::modules::bapel_core::Result<int64_t,
-                                             ::modules::errors::MyError>(
-            std::in_place_index<1>, __try_e);
+        return ::modules::bapel_core::inherents::Result<
+            int64_t, ::modules::errors::MyError>::err(__try_e);
         ;
       }
     };

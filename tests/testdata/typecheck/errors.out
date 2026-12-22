@@ -139,7 +139,7 @@ functions {
     (let __pat_0: Result i64 MyError = (make_ok:(i64 -> Result i64 MyError) x:i64):(Result i64 MyError)):(Result i64 MyError)
     (case __pat_0:(Result i64 MyError) {
         ok __try_v -> __try_v:i64
-        err __try_e -> (return (variant{(Result i64 MyError) err = __try_e:MyError}):(Result i64 MyError)):(Result i64 MyError)}):i64
+        err __try_e -> (return (((Result::err:(forall ['a, 'b] 'b -> Result 'a 'b) [i64]):(forall ['a] 'a -> Result i64 'a) [MyError]):(MyError -> Result i64 MyError) __try_e:MyError):(Result i64 MyError)):i64}):i64
   }:i64):i64
   (((Result::ok:(forall ['a, 'b] 'a -> Result 'a 'b) [i64]):(forall ['a] i64 -> Result i64 'a) [MyError]):(i64 -> Result i64 MyError) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (v:i64, (1:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64)):(Result i64 MyError)
 }:(Result i64 MyError)
@@ -148,12 +148,12 @@ functions {
     (let __pat_1: Result i64 MyError = (make_ok:(i64 -> Result i64 MyError) x:i64):(Result i64 MyError)):(Result i64 MyError)
     (case __pat_1:(Result i64 MyError) {
         ok __try_v -> __try_v:i64
-        err __try_e -> (return (variant{(Result Pair MyError) err = __try_e:MyError}):(Result Pair MyError)):(Result Pair MyError)}):i64
+        err __try_e -> (return (((Result::err:(forall ['a, 'b] 'b -> Result 'a 'b) [Pair]):(forall ['a] 'a -> Result Pair 'a) [MyError]):(MyError -> Result Pair MyError) __try_e:MyError):(Result Pair MyError)):i64}):i64
   }:i64, b = {
     (let __pat_2: Result i64 MyError = (make_ok:(i64 -> Result i64 MyError) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (x:i64, (1:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64)):(Result i64 MyError)):(Result i64 MyError)
     (case __pat_2:(Result i64 MyError) {
         ok __try_v -> __try_v:i64
-        err __try_e -> (return (variant{(Result Pair MyError) err = __try_e:MyError}):(Result Pair MyError)):(Result Pair MyError)}):i64
+        err __try_e -> (return (((Result::err:(forall ['a, 'b] 'b -> Result 'a 'b) [Pair]):(forall ['a] 'a -> Result Pair 'a) [MyError]):(MyError -> Result Pair MyError) __try_e:MyError):(Result Pair MyError)):i64}):i64
   }:i64}:Pair):Pair
   (((Result::ok:(forall ['a, 'b] 'a -> Result 'a 'b) [Pair]):(forall ['a] Pair -> Result Pair 'a) [MyError]):(Pair -> Result Pair MyError) p:Pair):(Result Pair MyError)
 }:(Result Pair MyError)
@@ -166,7 +166,7 @@ functions {
         (let __pat_3: Result i64 MyError = (make_ok:(i64 -> Result i64 MyError) i:i64):(Result i64 MyError)):(Result i64 MyError)
         (case __pat_3:(Result i64 MyError) {
             ok __try_v -> __try_v:i64
-            err __try_e -> (return (variant{(Result i64 MyError) err = __try_e:MyError}):(Result i64 MyError)):(Result i64 MyError)}):i64
+            err __try_e -> (return (((Result::err:(forall ['a, 'b] 'b -> Result 'a 'b) [i64]):(forall ['a] 'a -> Result i64 'a) [MyError]):(MyError -> Result i64 MyError) __try_e:MyError):(Result i64 MyError)):i64}):i64
       }:i64):i64
       (sum:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (sum:i64, v:i64):(i64, i64)):i64):()
       (i:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (i:i64, (1:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64):()
@@ -183,7 +183,7 @@ functions {
     (let __pat_4: Result i64 MyError = (make_ok:(i64 -> Result i64 MyError) x:i64):(Result i64 MyError)):(Result i64 MyError)
     (case __pat_4:(Result i64 MyError) {
         ok __try_v -> __try_v:i64
-        err __try_e -> (return (variant{(Result i64 MyError) err = __try_e:MyError}):(Result i64 MyError)):(Result i64 MyError)}):i64
+        err __try_e -> (return (((Result::err:(forall ['a, 'b] 'b -> Result 'a 'b) [i64]):(forall ['a] 'a -> Result i64 'a) [MyError]):(MyError -> Result i64 MyError) __try_e:MyError):(Result i64 MyError)):i64}):i64
   }:i64):()
   (((Result::ok:(forall ['a, 'b] 'a -> Result 'a 'b) [i64]):(forall ['a] i64 -> Result i64 'a) [MyError]):(i64 -> Result i64 MyError) acc:i64):(Result i64 MyError)
 }:(Result i64 MyError)

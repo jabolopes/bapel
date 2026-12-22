@@ -231,7 +231,9 @@ functions {
   for {
     ifelse ({
       let __pat_0 = checkStep i
-      (__pat_0)?
+      case __pat_0 {
+          ok __try_v -> __try_v
+          err __try_e -> return Result::err __try_e}
     }, {
       i <- + (i, 1)
       ()
