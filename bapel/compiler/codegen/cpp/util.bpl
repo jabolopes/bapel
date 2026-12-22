@@ -1,6 +1,7 @@
 implements bapel.compiler.codegen.cpp
 
 imports {
+  bapel.collections
   bapel.compiler.ir
   bapel.core
   bapel.region
@@ -20,9 +21,7 @@ fn rfind_colon_colon ['r: Region](s: String 'r) -> i64 {
 
 fn replace_dots ['m: Region, 'r: Region](reg: RegionHandle 'm, s: String 'm, repl: String 'r) -> String 'm {
   let sb = StringBuilder.mk reg;
-  let n = s.size ();
-  let i = 0;
-  for i < n {
+  for i in Range.mk (0, s.size ()) {
     if s.at i == '.' {
       sb.append repl;
       ()
@@ -30,7 +29,6 @@ fn replace_dots ['m: Region, 'r: Region](reg: RegionHandle 'm, s: String 'm, rep
       sb.append (s.substr (i, 1));
       ()
     }
-    i <- i + 1;
   }
   sb.freeze ()
 }

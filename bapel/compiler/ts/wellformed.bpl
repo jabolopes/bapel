@@ -29,13 +29,11 @@ fn has_duplicate_rstrings ['m: Region, 'r: Region](ids: &Vec 'r (String 'm)) -> 
     let seen = Set.mk tmp;
     let dup = false;
     for s in ids {
-      if seen.contains (&s) {
+      if seen.contains &s {
         dup <- true;
         break;
-      } else {
-        seen.insert s;
-        ()
       }
+      seen.insert s;
     }
     dup
   }
@@ -64,7 +62,7 @@ fn is_wellformed_type_res(ctx: &Context 'm 'r, t: &IrType 'm) -> Result () (Stri
       is_wellformed_type_res (&new_ctx, l.body.as_raw ())
     },
     mu_t m => {
-      if !(m.kind.is_type_kind ()) {
+      if !m.kind.is_type_kind () {
         return Result.err "recursive mu type must have kind *";
       }
       let body_ptr = m.body.as_raw ();
@@ -83,7 +81,7 @@ fn is_wellformed_type_res(ctx: &Context 'm 'r, t: &IrType 'm) -> Result () (Stri
       is_wellformed_type_res (&new_ctx, body_ptr)
     },
     name_t sym => {
-      if ctx.contains_alias_sym (&sym) || ctx.contains_const_sym (&sym) || ctx.contains_trait_sym (&sym) {
+      if ctx.contains_alias_sym &sym || ctx.contains_const_sym &sym || ctx.contains_trait_sym &sym {
         return Result.ok ();
       }
       let err = StringBuilder.mk ctx.reg;
@@ -97,7 +95,7 @@ fn is_wellformed_type_res(ctx: &Context 'm 'r, t: &IrType 'm) -> Result () (Stri
       for f in fields {
         ids.push f.id;
       }
-      if has_duplicate_rstrings (&ids) {
+      if has_duplicate_rstrings &ids {
         let err = StringBuilder.mk ctx.reg;
         format (&err, "struct type {*t} contains duplicate fields");
         return Result.err (err.freeze ());
@@ -118,7 +116,7 @@ fn is_wellformed_type_res(ctx: &Context 'm 'r, t: &IrType 'm) -> Result () (Stri
       for tag in tags {
         ids.push tag.id;
       }
-      if has_duplicate_rstrings (&ids) {
+      if has_duplicate_rstrings &ids {
         let err = StringBuilder.mk ctx.reg;
         format (&err, "variant type {*t} contains duplicate tags");
         return Result.err (err.freeze ());
@@ -129,7 +127,7 @@ fn is_wellformed_type_res(ctx: &Context 'm 'r, t: &IrType 'm) -> Result () (Stri
       Result.ok ()
     },
     var_t v => {
-      if ctx.contains_type_param (&v) {
+      if ctx.contains_type_param &v {
         return Result.ok ();
       }
       let err = StringBuilder.mk ctx.reg;
@@ -156,7 +154,7 @@ fn is_wellformed_decl_res(ctx: &Context 'm 'r, d: &IrDecl 'm) -> Result () (Stri
       for tp in td.type_params {
         tp_ids.push tp.var;
       }
-      if has_duplicate_rstrings (&tp_ids) {
+      if has_duplicate_rstrings &tp_ids {
         let err = StringBuilder.mk ctx.reg;
         format (&err, "trait \"{td.id}\" contains duplicate type parameters");
         return Result.err (err.freeze ());
@@ -165,7 +163,7 @@ fn is_wellformed_decl_res(ctx: &Context 'm 'r, d: &IrDecl 'm) -> Result () (Stri
       for m in td.methods {
         m_ids.push m.id;
       }
-      if has_duplicate_rstrings (&m_ids) {
+      if has_duplicate_rstrings &m_ids {
         let err = StringBuilder.mk ctx.reg;
         format (&err, "trait \"{td.id}\" contains duplicate methods");
         return Result.err (err.freeze ());

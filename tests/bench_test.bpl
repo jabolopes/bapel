@@ -119,8 +119,7 @@ type BenchOutput ['r: Region] = struct {
 fn execute_bench ['r: Region, 'c: Region](reg: RegionHandle 'r, cmd: String 'c) -> BenchOutput 'r {
   let sb = StringBuilder.mk reg;
   format (&sb, "/usr/bin/time -f \"TIME wall=%e user=%U sys=%S max_rss_kb=%M\" {cmd}");
-  let res = run_cmd (reg, sb.freeze ());
-  let raw = res.1;
+  let (rc, raw) = run_cmd (reg, sb.freeze ());
   let wall_ms: i64 = 0;
   let user_ms: i64 = 0;
   let sys_ms: i64 = 0;
@@ -220,7 +219,7 @@ fn execute_bench ['r: Region, 'c: Region](reg: RegionHandle 'r, cmd: String 'c) 
   };
 
   struct {
-    rc = res.0,
+    rc = rc,
     wall_ms = wall_ms,
     user_ms = user_ms,
     sys_ms = sys_ms,
@@ -254,10 +253,8 @@ fn pad_right ['r: Region, 's: Region](reg: RegionHandle 'r, s: String 's, width:
   let sb = StringBuilder.mk reg;
   sb.append s;
   let n = s.size ();
-  let i = n;
-  for i < width {
+  for i in Range.mk (n, width) {
     sb.append " ";
-    i <- i + 1;
   };
   sb.freeze ()
 }
@@ -265,10 +262,8 @@ fn pad_right ['r: Region, 's: Region](reg: RegionHandle 'r, s: String 's, width:
 fn pad_left ['r: Region, 's: Region](reg: RegionHandle 'r, s: String 's, width: i64) -> String 'r {
   let sb = StringBuilder.mk reg;
   let n = s.size ();
-  let i = n;
-  for i < width {
+  for i in Range.mk (n, width) {
     sb.append " ";
-    i <- i + 1;
   };
   sb.append s;
   sb.freeze ()
@@ -441,7 +436,7 @@ pub fn main () -> i32 {
         format (&err_out, "FAIL: {rname} leaked chunks ({ca} != {cf})\n");
         fails <- fails + 1;
       };
-      match region_budgets.get (&rname) {
+      match region_budgets.get &rname {
         none _ => {
           let c_na = pad_left (reg, "N/A", 10);
           format (&out, "  {c_name} {c_inst} {c_peak} {c_na} {c_tot} {c_na} {c_ch}    FAIL\n");

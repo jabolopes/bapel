@@ -305,14 +305,13 @@ impl ['m: Region] AstExpr 'm {
           let a: &AstExpr 'm = at.arg.as_raw ();
           match a.data { ast_app_term _ => true, ast_lambda _ => true, _ => false }
         } else { false };
-        if fun_paren { sb.append "("; () }
+        if fun_paren { sb.append "("; }
         if at.fun.is_set () { AstExpr.write_bpl ['m, 'r] (at.fun.as_raw (), reg, sb); }
-        if fun_paren { sb.append ")"; () }
+        if fun_paren { sb.append ")"; }
         sb.append " ";
-        if arg_paren { sb.append "("; () }
+        if arg_paren { sb.append "("; }
         if at.arg.is_set () { AstExpr.write_bpl ['m, 'r] (at.arg.as_raw (), reg, sb); }
-        if arg_paren { sb.append ")"; () }
-        ()
+        if arg_paren { sb.append ")"; }
       },
       ast_app_type _ => {
         let args = Vec.mk ['r, IrType 'm] reg;
@@ -330,17 +329,16 @@ impl ['m: Region] AstExpr 'm {
             _ => { break; }
           }
         }
-        AstExpr.write_bpl ['m, 'r] (&cur, reg, sb);
+        cur.write_bpl (reg, sb);
         sb.append " [";
         let i = args.size () - 1;
         for i >= 0 {
-          if i < args.size () - 1 { sb.append ", "; () }
+          if i < args.size () - 1 { sb.append ", "; }
           let a = args.get i;
           a.format (sb, "");
           i <- i - 1;
         }
         sb.append "]";
-        ()
       },
       ast_assign a => {
         if a.ret.is_set () { AstExpr.write_bpl ['m, 'r] (a.ret.as_raw (), reg, sb); }

@@ -85,16 +85,14 @@ impl ['m: Region] IrFile 'm {
     sb.append "file \"";
     sb.append f.filename.value;
     sb.append "\" (";
-    let cs = IrFile.case_string f;
-    sb.append cs;
+    sb.append (f.case_string ());
     sb.append ") {\n";
     let ni = f.file_imports.size ();
     if ni > 0 {
       sb.append "  imports {\n";
       for imp in f.file_imports {
         sb.append "    ";
-        let ms = imp.module_id.to_string (reg, with_pos);
-        sb.append ms;
+        sb.append (imp.module_id.to_string (reg, with_pos));
         sb.append "\n";
       }
       sb.append "  }\n";

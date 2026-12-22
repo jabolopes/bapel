@@ -204,7 +204,7 @@ fn test_zero_global_allocations (fails: &i32) -> () {
 
 pub fn main () -> i32 {
   let fails: i32 = 0;
-  test_multi_file_module (&fails);
-  test_zero_global_allocations (&fails);
+  test_multi_file_module &fails;
+  test_zero_global_allocations &fails;
   if fails != 0 { 1 } else { 0 }
 }

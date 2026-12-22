@@ -38,13 +38,10 @@ type ResolveEnv ['m: Region, 'r: Region] = struct {
 }
 
 fn scope_contains ['m: Region, 'r: Region](scope_vec: &Vec 'r (String 'm), name: String 'm) -> bool {
-  let n = scope_vec.size ();
-  let i = n - 1;
-  for i >= 0 {
-    if scope_vec.get i == name {
+  for s in *scope_vec {
+    if s == name {
       return true;
     }
-    i <- i - 1;
   }
   false
 }
@@ -59,17 +56,17 @@ fn resolve_type_symbol ['m: Region, 'r: Region](env: &ResolveEnv 'm 'r, sym: IrS
   if !(sym.module_id.empty ()) {
     return sym;
   }
-  if is_builtin_type sym.name || scope_contains (&(env.tscope), sym.name) {
+  if is_builtin_type sym.name || scope_contains (&env.tscope, sym.name) {
     return sym;
   }
   let key = sym.name.clone_into env.reg;
-  match env.local_types.get (&key) {
+  match env.local_types.get &key {
     some is_int => {
       return IrSymbol.resolved (env.cur_mod_id, sym.name, is_int);
     },
     none _ => ()
   }
-  match env.imp_types.get (&key) {
+  match env.imp_types.get &key {
     some imp_mod => {
       return IrSymbol.resolved (imp_mod, sym.name, false);
     },
@@ -90,17 +87,17 @@ fn resolve_term_symbol ['m: Region, 'r: Region](env: &ResolveEnv 'm 'r, sym: IrS
   if !(sym.module_id.empty ()) {
     return sym;
   }
-  if is_builtin_term sym.name || scope_contains (&(env.vscope), sym.name) {
+  if is_builtin_term sym.name || scope_contains (&env.vscope, sym.name) {
     return sym;
   }
   let key = sym.name.clone_into env.reg;
-  match env.local_terms.get (&key) {
+  match env.local_terms.get &key {
     some is_int => {
       return IrSymbol.resolved (env.cur_mod_id, sym.name, is_int);
     },
     none _ => ()
   }
-  match env.imp_terms.get (&key) {
+  match env.imp_terms.get &key {
     some imp_mod => {
       return IrSymbol.resolved (imp_mod, sym.name, false);
     },
@@ -157,7 +154,7 @@ fn resolve_type ['m: Region, 'r: Region](env: &ResolveEnv 'm 'r, typ: IrType 'm)
       let saved = env.tscope.size ();
       env.tscope.push rtp.var;
       let rb = resolve_type (env, f.body.get ());
-      pop_scope_to (&(env.tscope), saved);
+      pop_scope_to (&env.tscope, saved);
       let out = IrType.new_forall (env.mod_reg, rtp, rb);
       IrType.mk (out.data, pos)
     },
@@ -165,7 +162,7 @@ fn resolve_type ['m: Region, 'r: Region](env: &ResolveEnv 'm 'r, typ: IrType 'm)
       let saved = env.tscope.size ();
       env.tscope.push l.var;
       let rb = resolve_type (env, l.body.get ());
-      pop_scope_to (&(env.tscope), saved);
+      pop_scope_to (&env.tscope, saved);
       let out = IrType.new_lambda (env.mod_reg, l.var, l.kind, rb);
       IrType.mk (out.data, pos)
     },
@@ -173,7 +170,7 @@ fn resolve_type ['m: Region, 'r: Region](env: &ResolveEnv 'm 'r, typ: IrType 'm)
       let saved = env.tscope.size ();
       env.tscope.push m.var;
       let rb = resolve_type (env, m.body.get ());
-      pop_scope_to (&(env.tscope), saved);
+      pop_scope_to (&env.tscope, saved);
       let out = IrType.new_mu (env.mod_reg, m.var, m.kind, rb);
       IrType.mk (out.data, pos)
     },
@@ -253,7 +250,7 @@ fn resolve_decl ['m: Region, 'r: Region](env: &ResolveEnv 'm 'r, d: IrDecl 'm) -
       for m in td.methods {
         new_methods.push (resolve_signature (env, m));
       }
-      pop_scope_to (&(env.tscope), saved_t);
+      pop_scope_to (&env.tscope, saved_t);
       let out = IrDecl.new_trait (td.id, new_tps, new_methods, d.export_flag, d.pos);
       struct { data = out.data, module_id = d.module_id, export_flag = d.export_flag, is_extern = d.is_extern, pos = d.pos }
     },
@@ -271,7 +268,7 @@ fn resolve_decl ['m: Region, 'r: Region](env: &ResolveEnv 'm 'r, d: IrDecl 'm) -
       for m in id.methods {
         new_methods.push (resolve_signature (env, m));
       }
-      pop_scope_to (&(env.tscope), saved_t);
+      pop_scope_to (&env.tscope, saved_t);
       let out = IrDecl.new_impl (id.case_val, new_tps, rtt, rtn, new_methods, d.pos);
       struct { data = out.data, module_id = d.module_id, export_flag = d.export_flag, is_extern = d.is_extern, pos = d.pos }
     },
@@ -594,7 +591,7 @@ fn lower_expr ['m: Region, 'r: Region](
         index = Optional.none (),
         by_ref = false
       });
-      if is_pure_lvalue_ir (&inner) {
+      if is_pure_lvalue_ir &inner {
         IrTerm.new_match (reg, inner, arms, none_t, pos)
       } else {
         let scrut_name = next_pat_tmp env;
@@ -680,7 +677,7 @@ fn lower_expr ['m: Region, 'r: Region](
         };
         arms.push ma;
       }
-      if is_pure_lvalue_ir (&term) {
+      if is_pure_lvalue_ir &term {
         IrTerm.new_match (reg, term, arms, none_t, pos)
       } else {
         let scrut_name = next_pat_tmp env;
@@ -879,7 +876,7 @@ fn comp_lower_and_resolve ['m: Region](
     let decls_by_mod = Map.mk [tmp, String tmp, Vec tmp (IrDecl 'm)] tmp;
     for d in mod.import_decls {
       let k = d.module_id.clone_into tmp;
-      match decls_by_mod.get (&k) {
+      match decls_by_mod.get &k {
         some v => {
           v.push d;
           decls_by_mod.insert (k, v);
@@ -898,53 +895,51 @@ fn comp_lower_and_resolve ['m: Region](
     let out_trait_impls = Vec.mk mod_reg;
     let out_functions = Vec.mk mod_reg;
     for f in mod.files {
-      if true {
-        let imp_types = Map.mk [tmp, String tmp, String 'm] tmp;
-        let imp_terms = Map.mk [tmp, String tmp, String 'm] tmp;
-        for imp in f.file_imports {
-          let mname = imp.module_id.name.clone_into tmp;
-          match decls_by_mod.get (&mname) {
-            some md => {
-              for d in md {
-                index_import_decl (tmp, &d, &imp_types, &imp_terms);
-              }
-            },
-            none _ => ()
-          }
+      let imp_types = Map.mk [tmp, String tmp, String 'm] tmp;
+      let imp_terms = Map.mk [tmp, String tmp, String 'm] tmp;
+      for imp in f.file_imports {
+        let mname = imp.module_id.name.clone_into tmp;
+        match decls_by_mod.get &mname {
+          some md => {
+            for d in md {
+              index_import_decl (tmp, &d, &imp_types, &imp_terms);
+            }
+          },
+          none _ => ()
         }
+      }
 
-        let env: ResolveEnv 'm tmp = struct {
-          mod_reg = mod_reg,
-          reg = tmp,
-          cur_mod_id = mod.module_id.name,
-          local_types = local_types,
-          local_terms = local_terms,
-          imp_types = imp_types,
-          imp_terms = imp_terms,
-          tscope = Vec.mk tmp,
-          vscope = Vec.mk tmp,
-          pat_counter = 0
-        };
+      let env: ResolveEnv 'm tmp = struct {
+        mod_reg = mod_reg,
+        reg = tmp,
+        cur_mod_id = mod.module_id.name,
+        local_types = local_types,
+        local_terms = local_terms,
+        imp_types = imp_types,
+        imp_terms = imp_terms,
+        tscope = Vec.mk tmp,
+        vscope = Vec.mk tmp,
+        pat_counter = 0
+      };
 
-        for d in f.decls {
-          out_decls.push (resolve_decl (&env, d));
-        }
-        let file_tis = Vec.mk ['m, IrTraitImpl 'm] mod_reg;
-        for ti in f.trait_impls {
-          file_tis.push (lower_trait_impl (&env, &ti));
-        }
-        let cleaned_tis = clean_trait_impls (mod_reg, &file_tis);
-        let raw_resolved_decls = Vec.mk mod_reg;
-        for d in f.raw_decls {
-          raw_resolved_decls.push (resolve_decl (&env, d));
-        }
-        let synth_tis = comp_synthesize_variant_constructors (mod_reg, &raw_resolved_decls, &cleaned_tis);
-        for ti in synth_tis {
-          out_trait_impls.push ti;
-        }
-        for fn_val in f.functions {
-          out_functions.push (lower_function (&env, &fn_val));
-        }
+      for d in f.decls {
+        out_decls.push (resolve_decl (&env, d));
+      }
+      let file_tis = Vec.mk ['m, IrTraitImpl 'm] mod_reg;
+      for ti in f.trait_impls {
+        file_tis.push (lower_trait_impl (&env, &ti));
+      }
+      let cleaned_tis = clean_trait_impls (mod_reg, &file_tis);
+      let raw_resolved_decls = Vec.mk mod_reg;
+      for d in f.raw_decls {
+        raw_resolved_decls.push (resolve_decl (&env, d));
+      }
+      let synth_tis = comp_synthesize_variant_constructors (mod_reg, &raw_resolved_decls, &cleaned_tis);
+      for ti in synth_tis {
+        out_trait_impls.push ti;
+      }
+      for fn_val in f.functions {
+        out_functions.push (lower_function (&env, &fn_val));
       }
     }
 

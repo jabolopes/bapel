@@ -214,7 +214,7 @@ impl ['r: Region] (TestDirectives 'r) {
   }
 
   fn should_run_stage (self: &(TestDirectives 'r), stage: String 'r) -> bool {
-    if self.skipped_stages.contains (&stage) {
+    if self.skipped_stages.contains &stage {
       return false;
     };
     if self.expect_error_stage.size () > 0 {

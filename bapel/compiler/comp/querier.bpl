@@ -34,8 +34,8 @@ fn filter_exported_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (
         impl_decl im => {
           let head_name = (im.type_name.base_name ()).clone_into tmp;
           let trait_name = (im.trait_type.base_name ()).clone_into tmp;
-          let has_type = !(head_name.empty ()) && exported_types.contains (&head_name);
-          let has_trait = !(trait_name.empty ()) && exported_types.contains (&trait_name);
+          let has_type = !(head_name.empty ()) && exported_types.contains &head_name;
+          let has_trait = !(trait_name.empty ()) && exported_types.contains &trait_name;
           has_type || has_trait
         },
         _ => d.export_flag
@@ -179,7 +179,7 @@ impl ['s: Region] CompQuerier 's {
 
   fn parse_ast_file ['r: Region](self: &Self, filename: String 'r) -> Result (AstSourceFile 's) (String 's) {
     let key = filename.clone_into self.reg;
-    match self.parsed_cache.get (&key) {
+    match self.parsed_cache.get &key {
       some sf => return Result.ok sf,
       none _ => ()
     }
@@ -210,7 +210,7 @@ impl ['s: Region] CompQuerier 's {
 
   fn query_module ['m: Region](self: &Self, module_id: &ModuleID 'm) -> Result (CompSourceFileQuery 's) (String 's) {
     let key = module_id.name.clone_into self.reg;
-    match self.cache.get (&key) {
+    match self.cache.get &key {
       some v => { return Result.ok v; },
       none _ => ()
     }

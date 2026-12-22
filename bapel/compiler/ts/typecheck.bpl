@@ -43,7 +43,7 @@ fn resolve_trait_method_app(ctx: &Context 'm 'r, term: &IrTerm 'm) -> (bool, Str
       let pos = vid.find ("::", 0);
       if pos >= 0 {
         let trait_name = vid.substr (0, pos);
-        if ctx.contains_trait (&trait_name) {
+        if ctx.contains_trait &trait_name {
           return (true, trait_name, type_args);
         }
       }
@@ -109,11 +109,7 @@ fn typecheck_app_type(
   match ft.data {
     forall_t forall_type => {
       is_wellformed_type_res (ctx, arg_type)?;
-      let kres = infer_kind (ctx, arg_type);
-      let arg_kind = match kres.0 {
-        some v => v,
-        none _ => { return Result.err kres.1; }
-      };
+      let arg_kind = infer_kind_res (ctx, arg_type)?;
       if !forall_type.param.kind.equals &arg_kind {
         return Result.err "expected argument in type application to match forall type's kind";
       }
@@ -123,16 +119,14 @@ fn typecheck_app_type(
         none _ => ()
       }
 
-      let tm_res = resolve_trait_method_app (ctx, term);
-      if tm_res.0 {
-        let opt_tb = ctx.lookup_trait (&(tm_res.1));
-        match opt_tb {
+      let (is_tm, trait_name, targs) = resolve_trait_method_app (ctx, term);
+      if is_tm {
+        match ctx.lookup_trait &trait_name {
           some tb => {
             let expected_args = tb.type_params.size () + 1;
-            let targs = tm_res.2;
             if targs.size () == expected_args {
               let self_type = targs.get 0;
-              let trait_type = IrType.new_name tm_res.1;
+              let trait_type = IrType.new_name trait_name;
               for i in Range.mk (1, expected_args) {
                 trait_type <- IrType.new_app (ctx.mod_reg, trait_type, targs.get i);
               }
@@ -208,12 +202,8 @@ fn typecheck_const(
   } else {
     match term.typ {
       some tt => {
-        let kres = infer_kind (ctx, &tt);
-        let k = match kres.0 {
-          some v => v,
-          none _ => { return Result.err kres.1; }
-        };
-        if !(k.is_type_kind ()) {
+        let k = infer_kind_res (ctx, &tt)?;
+        if !k.is_type_kind () {
           return Result.err "expected type to have kind *";
         }
       },
@@ -235,12 +225,8 @@ fn typecheck_injection(
   let vt = reduced.unfold_mu ctx.mod_reg;
   match vt.data {
     variant_t tags => {
-      let kres = infer_kind (ctx, &vt);
-      let k = match kres.0 {
-        some v => v,
-        none _ => { return Result.err kres.1; }
-      };
-      if !(k.is_type_kind ()) {
+      let k = infer_kind_res (ctx, &vt)?;
+      if !k.is_type_kind () {
         return Result.err "expected variant type to have kind *";
       }
       let found = false;
@@ -279,12 +265,8 @@ fn typecheck_lambda(
   body_ptr: &IrTerm 'm,
   term: &IrTerm 'm
 ) -> Result (Context 'm 'r) (String 'r) {
-  let kres = infer_kind (ctx, &(arg.typ));
-  let k = match kres.0 {
-    some v => v,
-    none _ => { return Result.err kres.1; }
-  };
-  if !(k.is_type_kind ()) {
+  let k = infer_kind_res (ctx, &(arg.typ))?;
+  if !k.is_type_kind () {
     return Result.err "expected lambda argument to have kind *";
   }
   let empty_tps = Vec.empty ();
@@ -372,12 +354,8 @@ fn typecheck_let(
   match var_type_opt {
     some vt => {
       is_wellformed_type_res (ctx, &vt)?;
-      let kres = infer_kind (ctx, &vt);
-      let k = match kres.0 {
-        some v => v,
-        none _ => { return Result.err kres.1; }
-      };
-      if !(k.is_type_kind ()) {
+      let k = infer_kind_res (ctx, &vt)?;
+      if !k.is_type_kind () {
         return Result.err "expected let variable to have kind *";
       }
     },
@@ -385,7 +363,7 @@ fn typecheck_let(
   }
 
   let is_wildcard = var_name == "_";
-  if !is_wildcard && ctx.contains_term_def_in_scope (&var_name) {
+  if !is_wildcard && ctx.contains_term_def_in_scope &var_name {
     let err = StringBuilder.mk ctx.reg;
     format (&err, "Context is not wellformed: term \"{var_name}\" is already defined");
     return Result.err (err.freeze ());
@@ -467,7 +445,7 @@ fn typecheck_match(
             format (&msg, "invalid tag index for match arm \"{arm.tag}\"");
             return Result.err (msg.freeze ());
           }
-          if seen.contains (&idx) {
+          if seen.contains &idx {
             let msg = StringBuilder.mk ctx.reg;
             format (&msg, "duplicate match arm for tag \"{arm.tag}\"");
             return Result.err (msg.freeze ());
@@ -503,7 +481,7 @@ fn typecheck_match(
 
       if !has_wildcard && remaining > 0 {
         for ti in Range.mk (0, tn) {
-          if !(seen.contains (&ti)) {
+          if !seen.contains &ti {
             let tag = tags.get ti;
             let msg = StringBuilder.mk ctx.reg;
             format (&msg, "non-exhaustive match: missing tag \"{tag.id}\" of variant type");
@@ -534,7 +512,7 @@ fn typecheck_region(
   parent: String 'm,
   body_ptr: &IrTerm 'm
 ) -> Result (Context 'm 'r) (String 'r) {
-  if !(ctx.is_region_in_scope (&parent)) {
+  if !ctx.is_region_in_scope &parent {
     let msg = StringBuilder.mk ctx.reg;
     format (&msg, "unknown parent region \"{parent}\"");
     return Result.err (msg.freeze ());
@@ -642,8 +620,7 @@ fn typecheck_term_impl(
       Result.ok (*ctx)
     },
     var_t sym => {
-      let opt_t = ctx.lookup_term_sym (&sym);
-      match opt_t {
+      match ctx.lookup_term_sym &sym {
         some vt => {
           match term.typ {
             some tt => { subtype (ctx, &vt, &tt)?; },

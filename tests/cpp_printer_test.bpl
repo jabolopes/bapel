@@ -70,9 +70,8 @@ fn test_is_valid_cpp (fails: &i32) -> () {
           let in_dir = parent_path (tmp, cc_file);
           let cmd_sb = StringBuilder.mk tmp;
           format (&cmd_sb, "clang++ -std=c++20 -fsyntax-only {cc_file} -I{in_dir} -I. -Iout");
-          let res = run_cmd (tmp, cmd_sb.freeze ());
-          if res.0 != 0 {
-            let out = res.1;
+          let (rc, out) = run_cmd (tmp, cmd_sb.freeze ());
+          if rc != 0 {
             format (&err_out, "FAIL: clang++ syntax check failed for {cc_file}:\n{out}\n");
             *fails <- *fails + 1;
           };
@@ -113,9 +112,8 @@ fn test_cross_module_variant_anon_struct (fails: &i32) -> () {
       return ();
     };
 
-    let res = run_cmd (reg, "clang++ -std=c++20 -fsyntax-only /tmp/bapel_cross_mod_variant/mod_b.cc -I/tmp/bapel_cross_mod_variant -I. -Iout");
-    if res.0 != 0 {
-      let out = res.1;
+    let (rc, out) = run_cmd (reg, "clang++ -std=c++20 -fsyntax-only /tmp/bapel_cross_mod_variant/mod_b.cc -I/tmp/bapel_cross_mod_variant -I. -Iout");
+    if rc != 0 {
       format (&err_out, "FAIL: clang++ failed for mod_b.cc:\n{out}\n");
       *fails <- *fails + 1;
     };
@@ -124,7 +122,7 @@ fn test_cross_module_variant_anon_struct (fails: &i32) -> () {
 
 pub fn main () -> i32 {
   let fails: i32 = 0;
-  test_is_valid_cpp (&fails);
-  test_cross_module_variant_anon_struct (&fails);
+  test_is_valid_cpp &fails;
+  test_cross_module_variant_anon_struct &fails;
   if fails != 0 { 1 } else { 0 }
 }

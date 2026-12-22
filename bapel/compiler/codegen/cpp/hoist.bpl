@@ -218,7 +218,7 @@ fn hoist_stmt(term: &IrTerm 'm, counter: &i64) -> IrTerm 'm {
           },
           _ => if is_if_app_term (mod_reg, &e) {
             hoist_if_stmt (mod_reg, &e, &stmts, counter)
-          } else if is_cpp_statement (&e) {
+          } else if is_cpp_statement &e {
             hoist_stmt (mod_reg, &e, counter)
           } else {
             hoist_expr (mod_reg, &e, &stmts, counter)

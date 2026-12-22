@@ -20,7 +20,7 @@ fn apply_substs ['m: Region, 'r: Region](
 ) -> IrType 'm {
   let out = *typ;
   for s in substs {
-    out <- IrType.substitute_var (&out, mod_reg, s.var, &(s.val));
+    out <- IrType.substitute_var (&out, mod_reg, s.var, &s.val);
   }
   out
 }
@@ -39,8 +39,8 @@ fn reduce_whnf(ctx: &Context 'm 'r, typ: &IrType 'm) -> IrType 'm {
       }
     },
     name_t sym => {
-      match ctx.lookup_alias_sym (&sym) {
-        some ad => reduce_whnf (ctx, &(ad.typ)),
+      match ctx.lookup_alias_sym &sym {
+        some ad => reduce_whnf (ctx, &ad.typ),
         none _ => *typ
       }
     },
@@ -58,50 +58,41 @@ fn predicate_impl(
 ) -> (IrType 'm, Context 'm 'r) {
   match typ.data {
     forall_t _ => {
-      let res = ctx.add_fresh_type typ;
-      let new_ctx = res.0;
-      tvars.push res.1;
-      let body = res.2;
+      let (new_ctx, tp, body) = ctx.add_fresh_type typ;
+      tvars.push tp;
       predicate_impl (&new_ctx, &body, tvars)
     },
     lambda_t _ => {
-      let res = ctx.add_fresh_type typ;
-      let new_ctx = res.0;
-      tvars.push res.1;
-      let body = res.2;
+      let (new_ctx, tp, body) = ctx.add_fresh_type typ;
+      tvars.push tp;
       predicate_impl (&new_ctx, &body, tvars)
     },
     mu_t _ => {
-      let res = ctx.add_fresh_type typ;
-      let new_ctx = res.0;
-      let tp = res.1;
-      let body = res.2;
-      let pr = predicate_impl (&new_ctx, &body, tvars);
-      (IrType.new_mu (ctx.mod_reg, tp.var, tp.kind, pr.0), *ctx)
+      let (new_ctx, tp, body) = ctx.add_fresh_type typ;
+      let (pr_ty, _) = predicate_impl (&new_ctx, &body, tvars);
+      (IrType.new_mu (ctx.mod_reg, tp.var, tp.kind, pr_ty), *ctx)
     },
     app_t a => {
-      let r1 = predicate_impl (ctx, a.fun.as_raw (), tvars);
-      let c1 = r1.1;
-      let r2 = predicate_impl (&c1, a.arg.as_raw (), tvars);
-      (IrType.new_app (ctx.mod_reg, r1.0, r2.0), r2.1)
+      let (t1, c1) = predicate_impl (ctx, a.fun.as_raw (), tvars);
+      let (t2, c2) = predicate_impl (&c1, a.arg.as_raw (), tvars);
+      (IrType.new_app (ctx.mod_reg, t1, t2), c2)
     },
     array_t arr => {
-      let r = predicate_impl (ctx, arr.elem.as_raw (), tvars);
-      (IrType.new_array (ctx.mod_reg, r.0, arr.size), r.1)
+      let (t1, c1) = predicate_impl (ctx, arr.elem.as_raw (), tvars);
+      (IrType.new_array (ctx.mod_reg, t1, arr.size), c1)
     },
     fun_t f => {
-      let r1 = predicate_impl (ctx, f.arg.as_raw (), tvars);
-      let c1 = r1.1;
-      let r2 = predicate_impl (&c1, f.ret.as_raw (), tvars);
-      (IrType.new_fun (ctx.mod_reg, r1.0, r2.0), r2.1)
+      let (t1, c1) = predicate_impl (ctx, f.arg.as_raw (), tvars);
+      let (t2, c2) = predicate_impl (&c1, f.ret.as_raw (), tvars);
+      (IrType.new_fun (ctx.mod_reg, t1, t2), c2)
     },
     struct_t fields => {
       let nf = Vec.mk ctx.mod_reg;
       let cur_ctx = *ctx;
       for f in fields {
-        let r = predicate_impl (&cur_ctx, f.typ.as_raw (), tvars);
-        cur_ctx <- r.1;
-        nf.push (struct { id = f.id, typ = ctx.mod_reg.alloc r.0 });
+        let (ft, next_ctx) = predicate_impl (&cur_ctx, f.typ.as_raw (), tvars);
+        cur_ctx <- next_ctx;
+        nf.push (struct { id = f.id, typ = ctx.mod_reg.alloc ft });
       }
       (IrType.new_struct nf, cur_ctx)
     },
@@ -109,9 +100,9 @@ fn predicate_impl(
       let ne = Vec.mk ctx.mod_reg;
       let cur_ctx = *ctx;
       for e in elems {
-        let r = predicate_impl (&cur_ctx, &e, tvars);
-        cur_ctx <- r.1;
-        ne.push r.0;
+        let (et, next_ctx) = predicate_impl (&cur_ctx, &e, tvars);
+        cur_ctx <- next_ctx;
+        ne.push et;
       }
       (IrType.new_tuple ne, cur_ctx)
     },
@@ -119,9 +110,9 @@ fn predicate_impl(
       let nt = Vec.mk ctx.mod_reg;
       let cur_ctx = *ctx;
       for tag in tags {
-        let r = predicate_impl (&cur_ctx, tag.typ.as_raw (), tvars);
-        cur_ctx <- r.1;
-        nt.push (struct { id = tag.id, typ = ctx.mod_reg.alloc r.0 });
+        let (tt, next_ctx) = predicate_impl (&cur_ctx, tag.typ.as_raw (), tvars);
+        cur_ctx <- next_ctx;
+        nt.push (struct { id = tag.id, typ = ctx.mod_reg.alloc tt });
       }
       (IrType.new_variant nt, cur_ctx)
     },
@@ -131,8 +122,7 @@ fn predicate_impl(
 
 fn predicate_type(ctx: &Context 'm 'r, typ: &IrType 'm) -> IrType 'm {
   let tvars = Vec.mk ctx.reg;
-  let res = predicate_impl (ctx, typ, &tvars);
-  let out = res.0;
+  let (out, _) = predicate_impl (ctx, typ, &tvars);
   out.pos <- typ.pos;
   let n = tvars.size ();
   let i = n - 1;
@@ -167,7 +157,7 @@ fn peel_to_head(
         cur <- a.fun.get ();
       },
       name_t sym => {
-        match ctx.lookup_alias_sym (&sym) {
+        match ctx.lookup_alias_sym &sym {
           some ad => {
             match alias_self {
               none _ => { alias_self <- Optional.some (*typ); },

@@ -67,7 +67,7 @@ fn print_arg_terms_for_callee ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, id:
         if elems.size () == 0 {
           p.write "std::monostate()";
         } else {
-          p.print_term (arg);
+          p.print_term arg;
         }
         return ();
       }
@@ -79,7 +79,7 @@ fn print_arg_terms_for_callee ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, id:
       }
       ()
     },
-    _ => p.print_term (arg)
+    _ => p.print_term arg
   }
 }
 
@@ -278,8 +278,8 @@ fn print_app_term_term ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, term: &IrT
 
         match p.find_decl trait_name {
           some d => {
-            if is_type_decl (&d) {
-              let arity = decl_arity (&d);
+            if is_type_decl &d {
+              let arity = decl_arity &d;
               let tn = types.size ();
               if tn >= arity {
                 let type_args = Vec.mk p.mod_reg;
@@ -346,12 +346,12 @@ fn print_let_term ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, term: &IrTerm '
           let empty_dest: String 'm = "";
           p.var_destination <- empty_dest;
           p.last_term <- false;
-          p.print_term (val_term);
+          p.print_term val_term;
           p.var_destination <- old_dest;
           p.last_term <- old_last;
         } else {
           p.write "(void)(";
-          p.print_term (val_term);
+          p.print_term val_term;
           p.write ")";
         }
         return ();
@@ -378,12 +378,12 @@ fn print_let_term ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, term: &IrTerm '
         p.var_destination <- c.var;
         p.last_term <- true;
         p.write ";\n";
-        p.print_term (val_term);
+        p.print_term val_term;
         p.var_destination <- old_dest;
         p.last_term <- old_last;
       } else {
         p.write " = ";
-        p.print_term (val_term);
+        p.print_term val_term;
       }
     },
     _ => ()
@@ -442,7 +442,7 @@ fn print_match_term ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, term: &IrTerm
         if non_returning && dest_s.empty () && arm_is_var {
           p.write "(void)";
         }
-        p.print_term (arm_body);
+        p.print_term arm_body;
         p.write ";\n}\n";
       }
       if !has_default && !non_returning {
@@ -459,26 +459,22 @@ fn print_match_term ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, term: &IrTerm
 }
 
 fn find_field_name ['m: Region](fields: &Vec 'm (NamedType 'm (IrType 'm)), label: &String 'm) -> String 'm {
-  let n = fields.size ();
-  let found: String 'm = "";
   for f in fields {
     if f.id == *label {
-      found <- f.id;
-      break;
+      return f.id;
     }
   }
-  if found.empty () {
-    match parse_i64 (*label) {
-      some idx => {
-        if idx >= 0 && idx < n {
-          let f = fields.get idx;
-          found <- f.id;
-        }
-      },
-      none _ => ()
-    }
+  match parse_i64 (*label) {
+    some idx => {
+      if idx >= 0 && idx < fields.size () {
+        let f = fields.get idx;
+        return f.id;
+      }
+    },
+    none _ => ()
   }
-  found
+  let empty: String 'm = "";
+  empty
 }
 
 fn find_tag_index ['m: Region](tags: &Vec 'm (NamedType 'm (IrType 'm)), label: &String 'm) -> i64 {
@@ -638,12 +634,11 @@ fn resolve_injection_tag_type(
             let vargs = variant_type.app_args p.mod_reg;
             let pn = vparams.size ();
             let an = vargs.size ();
-            let pi = 0;
-            for pi < pn && pi < an {
+            let limit = if pn < an { pn } else { an };
+            for pi in Range.mk (0, limit) {
               let vp = vparams.get pi;
               let va = vargs.get pi;
               tag_type <- tag_type.substitute_var (p.mod_reg, vp, &va);
-              pi <- pi + 1;
             }
             return Optional.some tag_type;
           }
@@ -756,18 +751,18 @@ fn print_term(p: &Self, term: &IrTerm 'm) -> () {
         },
         _ => ()
       }
-      p.print_term (val_term);
+      p.print_term val_term;
       p.write ")";
       restore_last_term (p, was_last);
     },
     lambda _ => {
       let was_last = emit_last_term_prefix p;
-      p.print_lambda_term (term);
+      p.print_lambda_term term;
       restore_last_term (p, was_last);
     },
     type_abs _ => {
       let was_last = emit_last_term_prefix p;
-      p.print_lambda_term (term);
+      p.print_lambda_term term;
       restore_last_term (p, was_last);
     },
     let_t _ => {
@@ -781,7 +776,7 @@ fn print_term(p: &Self, term: &IrTerm 'm) -> () {
     },
     projection _ => {
       let was_last = emit_last_term_prefix p;
-      p.print_projection_term (term);
+      p.print_projection_term term;
       restore_last_term (p, was_last);
     },
     return_t r => {

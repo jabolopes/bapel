@@ -17,8 +17,8 @@ fn ts_match_type ['m: Region, 'r: Region](
 ) -> bool {
   match pattern.data {
     var_t pv => {
-      if vars.contains (&pv) {
-        match subs.get (&pv) {
+      if vars.contains &pv {
+        match subs.get &pv {
           some existing => return existing.equals target,
           none _ => ()
         }
@@ -36,8 +36,7 @@ fn ts_match_type ['m: Region, 'r: Region](
     },
     mu_t pm => match target.data {
       mu_t tm => {
-        if !pm.kind.equals (&(tm.kind)) { return false; }
-        let mu_name = "__mu";
+        if !pm.kind.equals &(tm.kind) { return false; }
         let mu_var: IrType 'm = IrType.new_var "__mu";
         let p_body = IrType.substitute_var (pm.body.as_raw (), mod_reg, pm.var, &mu_var);
         let t_body = IrType.substitute_var (tm.body.as_raw (), mod_reg, tm.var, &mu_var);
@@ -279,7 +278,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
     }
     let cur = *b;
     for steps in Range.mk (0, 64) {
-      let parent = match self.lookup_region_parent (&cur) {
+      let parent = match self.lookup_region_parent &cur {
         some p => p,
         none _ => return false
       };
@@ -379,8 +378,8 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
 
   fn contains_trait_sym(self: &Self, sym: &IrSymbol 'm) -> bool {
     let k = qualified_key (self.mod_reg, sym.module_id, sym.name);
-    if self.contains_trait (&k) { return true; }
-    if !(sym.module_id.empty ()) && sym.module_id != "__unresolved" { return self.contains_trait (&(sym.name)); }
+    if self.contains_trait &k { return true; }
+    if !(sym.module_id.empty ()) && sym.module_id != "__unresolved" { return self.contains_trait &(sym.name); }
     false
   }
 
@@ -545,7 +544,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
     let alphabet: String 'm = "abcdefghijklmnopqrstuvwxyz";
     for i in Range.mk (0, 26) {
       let cand = alphabet.substr (i, 1);
-      if !self.contains_type_param (&cand) {
+      if !self.contains_type_param &cand {
         return (cand, self.tvar_gen);
       }
     }
@@ -574,9 +573,8 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
         };
         let body = IrType.substitute_var (fa.body.as_raw (), self.mod_reg, fa.param.var, &fresh_var);
         let next_ctx = self.add_bind_unchecked (Binding.new_type_param (tp.var, tp.kind, tp.bounds));
-        let next_ctx2 = next_ctx;
-        next_ctx2.tvar_gen <- gen + 1;
-        (next_ctx2, tp, body)
+        next_ctx.tvar_gen <- gen + 1;
+        (next_ctx, tp, body)
       },
       _ => self.add_fresh_type typ
     }
@@ -585,8 +583,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
   fn add_fresh_type(self: &Self, typ: &IrType 'm) -> (Context 'm 'r, TypeParam 'm (IrType 'm), IrType 'm) {
     match typ.data {
       forall_t fa => {
-        let fres = self.gen_fresh_var_name ();
-        let fresh_name = fres.0;
+        let (fresh_name, next_gen) = self.gen_fresh_var_name ();
         let fresh_var = IrType.new_var fresh_name;
         let new_bounds = Vec.mk self.mod_reg;
         for b in fa.param.bounds {
@@ -599,13 +596,11 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
         };
         let body = IrType.substitute_var (fa.body.as_raw (), self.mod_reg, fa.param.var, &fresh_var);
         let next_ctx = self.add_bind_unchecked (Binding.new_type_param (tp.var, tp.kind, tp.bounds));
-        let next_ctx2 = next_ctx;
-        next_ctx2.tvar_gen <- fres.1;
-        (next_ctx2, tp, body)
+        next_ctx.tvar_gen <- next_gen;
+        (next_ctx, tp, body)
       },
       lambda_t l => {
-        let fres = self.gen_fresh_var_name ();
-        let fresh_name = fres.0;
+        let (fresh_name, next_gen) = self.gen_fresh_var_name ();
         let fresh_var = IrType.new_var fresh_name;
         let tp = struct {
           var = fresh_name,
@@ -614,13 +609,11 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
         };
         let body = IrType.substitute_var (l.body.as_raw (), self.mod_reg, l.var, &fresh_var);
         let next_ctx = self.add_bind_unchecked (Binding.new_type_param (tp.var, tp.kind, tp.bounds));
-        let next_ctx2 = next_ctx;
-        next_ctx2.tvar_gen <- fres.1;
-        (next_ctx2, tp, body)
+        next_ctx.tvar_gen <- next_gen;
+        (next_ctx, tp, body)
       },
       mu_t m => {
-        let fres = self.gen_fresh_var_name ();
-        let fresh_name = fres.0;
+        let (fresh_name, next_gen) = self.gen_fresh_var_name ();
         let fresh_var = IrType.new_var fresh_name;
         let tp = struct {
           var = fresh_name,
@@ -629,9 +622,8 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
         };
         let body = IrType.substitute_var (m.body.as_raw (), self.mod_reg, m.var, &fresh_var);
         let next_ctx = self.add_bind_unchecked (Binding.new_type_param (tp.var, tp.kind, tp.bounds));
-        let next_ctx2 = next_ctx;
-        next_ctx2.tvar_gen <- fres.1;
-        (next_ctx2, tp, body)
+        next_ctx.tvar_gen <- next_gen;
+        (next_ctx, tp, body)
       },
       _ => {
         let empty_tp: TypeParam 'm (IrType 'm) = struct {
@@ -664,7 +656,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
       if !is_ptr { break; }
     }
 
-    match self.lookup_mu_alias_name (&value_type) {
+    match self.lookup_mu_alias_name &value_type {
       some mu_name => {
         value_type <- IrType.new_name mu_name;
       },
@@ -676,7 +668,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
       let sb = StringBuilder.mk self.mod_reg;
       format (&sb, "{base_name}::{*method_name}");
       let inh_name = sb.freeze ();
-      match self.lookup_term (&inh_name) {
+      match self.lookup_term &inh_name {
         some t => return (true, inh_name, t, empty_args),
         none _ => ()
       }
@@ -684,14 +676,14 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
 
     // If receiver is RegionPtr/RegionMutPtr and method was not found on the pointer type itself,
     // peel the region pointer and look up the method on the pointed-to type.
-    let r_unwrapped = value_type.unwrap_region_ptr ();
-    if r_unwrapped.0 != 0 {
-      return self.lookup_method (&(r_unwrapped.2), method_name);
+    let (r_kind, _, r_inner) = value_type.unwrap_region_ptr ();
+    if r_kind != 0 {
+      return self.lookup_method (&r_inner, method_name);
     }
 
     match value_type.data {
       var_t v => {
-        match self.lookup_type_param (&v) {
+        match self.lookup_type_param &v {
           some tp => {
             for b in tp.bounds {
               let tname = b.base_name ();
@@ -699,7 +691,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
                 let sb = StringBuilder.mk self.mod_reg;
                 format (&sb, "{tname}::{*method_name}");
                 let tm_name = sb.freeze ();
-                match self.lookup_term (&tm_name) {
+                match self.lookup_term &tm_name {
                   some t => {
                     let targs = Vec.mk ['m, IrType 'm] self.mod_reg;
                     targs.push value_type;
@@ -737,7 +729,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
             let sb = StringBuilder.mk self.mod_reg;
             format (&sb, "{tname}::{*method_name}");
             let tm_name = sb.freeze ();
-            match self.lookup_term (&tm_name) {
+            match self.lookup_term &tm_name {
               some t => {
                 let targs = Vec.mk ['m, IrType 'm] self.mod_reg;
                 targs.push value_type;
@@ -746,7 +738,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
                   let sub_ra = ra;
                   let skeys = subs.keys ();
                   for sk in skeys {
-                    match subs.get (&sk) {
+                    match subs.get &sk {
                       some sv => { sub_ra <- IrType.substitute_var (&sub_ra, self.mod_reg, sk, &sv); },
                       none _ => ()
                     }
@@ -873,7 +865,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
               args.push a.typ;
             }
             let arg_t = if an == 1 { args.get 0 } else { IrType.new_tuple args };
-          let mt = IrType.new_fun (self.mod_reg, arg_t, m.ret_type);
+            let mt = IrType.new_fun (self.mod_reg, arg_t, m.ret_type);
             let m_tpn = m.type_params.size ();
             let m_tpi = m_tpn - 1;
             for m_tpi >= 0 {

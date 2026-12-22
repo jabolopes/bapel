@@ -155,7 +155,7 @@ fn comp_synthesize_variant_constructors ['m: Region](mod_reg: RegionHandle 'm,
             let tin = out_tis.size ();
             for tii in Range.mk (0, tin) {
               let ti = out_tis.get tii;
-              if is_inherent_case (&ti.case_val) && ti.type_name.base_name () == ad.id {
+              if is_inherent_case &ti.case_val && ti.type_name.base_name () == ad.id {
                 existing_idx <- tii;
                 break;
               }
@@ -171,7 +171,7 @@ fn comp_synthesize_variant_constructors ['m: Region](mod_reg: RegionHandle 'm,
             let added_any = false;
             for tag in tags {
               let tag_typ: IrType 'm = tag.typ.get ();
-              if !is_anon_struct_type (&tag_typ) && !has_method_name (&new_methods, &tag.id) {
+              if !is_anon_struct_type &tag_typ && !has_method_name (&new_methods, &tag.id) {
                 let args = Vec.mk ['m, FunctionArg 'm] mod_reg;
                 let val_term = match tag_typ.data {
                   tuple_t elems => {
@@ -253,107 +253,106 @@ pub fn comp_synthesize_query_variant_constructors ['m: Region](mod_reg: RegionHa
     out_decls.push d;
   }
   for d in decls {
-    if d.export_flag {
-      match d.data {
-        alias_decl ad => {
-          let tps = Vec.mk mod_reg;
-          let curr = ad.typ;
-          for {
-            match curr.data {
-              lambda_t lt => {
-                tps.push (struct { var = lt.var, kind = lt.kind, bounds = Vec.mk ['m, IrType 'm] mod_reg });
-                curr <- lt.body.get ();
-              },
-              _ => {
-                break;
-              }
+    if !d.export_flag { continue; }
+    match d.data {
+      alias_decl ad => {
+        let tps = Vec.mk mod_reg;
+        let curr = ad.typ;
+        for {
+          match curr.data {
+            lambda_t lt => {
+              tps.push (struct { var = lt.var, kind = lt.kind, bounds = Vec.mk ['m, IrType 'm] mod_reg });
+              curr <- lt.body.get ();
+            },
+            _ => {
+              break;
             }
           }
-          match curr.data {
-            variant_t tags => {
-              let self_type = IrType.new_name ad.id;
-              for tp in tps {
-                self_type <- IrType.new_app (mod_reg, self_type, IrType.new_var tp.var);
-              }
+        }
+        match curr.data {
+          variant_t tags => {
+            let self_type = IrType.new_name ad.id;
+            for tp in tps {
+              self_type <- IrType.new_app (mod_reg, self_type, IrType.new_var tp.var);
+            }
 
-              let existing_idx = 0 - 1;
-              let on = out_decls.size ();
-              for oi in Range.mk (0, on) {
-                let od = out_decls.get oi;
-                match od.data {
-                  impl_decl id => {
-                    if is_inherent_case (&id.case_val) && id.type_name.base_name () == ad.id {
-                      existing_idx <- oi;
-                      break;
+            let existing_idx = 0 - 1;
+            let on = out_decls.size ();
+            for oi in Range.mk (0, on) {
+              let od = out_decls.get oi;
+              match od.data {
+                impl_decl id => {
+                  if is_inherent_case &id.case_val && id.type_name.base_name () == ad.id {
+                    existing_idx <- oi;
+                    break;
+                  }
+                },
+                _ => ()
+              }
+            }
+
+            let new_sigs = Vec.mk mod_reg;
+            if existing_idx >= 0 {
+              let od = out_decls.get existing_idx;
+              match od.data {
+                impl_decl id => { new_sigs <- id.methods; () },
+                _ => ()
+              }
+            }
+
+            let added_any = false;
+            for tag in tags {
+              let tag_typ: IrType 'm = tag.typ.get ();
+              if !is_anon_struct_type &tag_typ && !has_sig_name (&new_sigs, &tag.id) {
+                let args = Vec.mk ['m, FunctionArg 'm] mod_reg;
+                match tag_typ.data {
+                  tuple_t elems => {
+                    let en = elems.size ();
+                    for ei in Range.mk (0, en) {
+                      let sb = StringBuilder.mk mod_reg;
+                      sb.append "v";
+                      sb.append_i64 ei;
+                      args.push (struct { id = sb.freeze (), typ = elems.get ei });
                     }
                   },
-                  _ => ()
-                }
-              }
-
-              let new_sigs = Vec.mk mod_reg;
-              if existing_idx >= 0 {
-                let od = out_decls.get existing_idx;
-                match od.data {
-                  impl_decl id => { new_sigs <- id.methods; () },
-                  _ => ()
-                }
-              }
-
-              let added_any = false;
-              for tag in tags {
-                let tag_typ: IrType 'm = tag.typ.get ();
-                if !is_anon_struct_type (&tag_typ) && !has_sig_name (&new_sigs, &tag.id) {
-                  let args = Vec.mk ['m, FunctionArg 'm] mod_reg;
-                  match tag_typ.data {
-                    tuple_t elems => {
-                      let en = elems.size ();
-                      for ei in Range.mk (0, en) {
-                        let sb = StringBuilder.mk mod_reg;
-                        sb.append "v";
-                        sb.append_i64 ei;
-                        args.push (struct { id = sb.freeze (), typ = elems.get ei });
-                      }
-                    },
-                    _ => {
-                      args.push (struct { id = "val", typ = tag_typ });
-                      ()
-                    }
+                  _ => {
+                    args.push (struct { id = "val", typ = tag_typ });
+                    ()
                   }
-                  let sig = struct {
-                    id = tag.id,
-                    type_params = Vec.empty ['m, TypeParam 'm (IrType 'm)] (),
-                    args = args,
-                    ret_type = self_type
-                  };
-                  new_sigs.push sig;
-                  added_any <- true;
                 }
+                let sig = struct {
+                  id = tag.id,
+                  type_params = Vec.empty ['m, TypeParam 'm (IrType 'm)] (),
+                  args = args,
+                  ret_type = self_type
+                };
+                new_sigs.push sig;
+                added_any <- true;
               }
+            }
 
-              if added_any {
-                let new_decl = IrDecl.new_impl (
-                  variant { ImplCase inherent_impl = () },
-                  tps,
-                  IrType.new_unit (),
-                  self_type,
-                  new_sigs,
-                  d.pos
-                );
-                new_decl.export_flag <- true;
-                if existing_idx >= 0 {
-                  out_decls.set (existing_idx, new_decl);
-                } else {
-                  out_decls.push new_decl;
-                  ()
-                }
+            if added_any {
+              let new_decl = IrDecl.new_impl (
+                variant { ImplCase inherent_impl = () },
+                tps,
+                IrType.new_unit (),
+                self_type,
+                new_sigs,
+                d.pos
+              );
+              new_decl.export_flag <- true;
+              if existing_idx >= 0 {
+                out_decls.set (existing_idx, new_decl);
+              } else {
+                out_decls.push new_decl;
+                ()
               }
-            },
-            _ => ()
-          }
-        },
-        _ => ()
-      }
+            }
+          },
+          _ => ()
+        }
+      },
+      _ => ()
     }
   }
   out_decls
@@ -454,7 +453,7 @@ fn emit_ir_pattern_bindings ['m: Region, 'r: Region](
   match *pat {
     pat_var v => {
       if v.by_ref {
-        let target = if is_pure_lvalue_ir (&base_term) {
+        let target = if is_pure_lvalue_ir &base_term {
           base_term
         } else {
           let tmp_name = next_pat_tmp env;
@@ -473,7 +472,7 @@ fn emit_ir_pattern_bindings ['m: Region, 'r: Region](
       }
     },
     pat_tuple elems => {
-      if !has_type && is_pure_lvalue_ir (&base_term) {
+      if !has_type && is_pure_lvalue_ir &base_term {
         emit_tuple_elems (env, &elems, &base_term, pos, out);
       } else {
         let tmp_name = next_pat_tmp env;
@@ -484,7 +483,7 @@ fn emit_ir_pattern_bindings ['m: Region, 'r: Region](
       }
     },
     pat_struct fields => {
-      if !has_type && is_pure_lvalue_ir (&base_term) {
+      if !has_type && is_pure_lvalue_ir &base_term {
         emit_struct_fields (env, &fields, &base_term, pos, out);
       } else {
         let tmp_name = next_pat_tmp env;

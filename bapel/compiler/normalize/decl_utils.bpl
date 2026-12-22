@@ -14,7 +14,7 @@ fn clean_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)
     let seen = Map.mk tmp;
     for d in decls {
       let id = d.id mod_reg;
-      if !(seen.contains (&id)) {
+      if !(seen.contains &id) {
         seen.insert (id, true);
         out.push d;
         ()
@@ -94,7 +94,7 @@ fn comp_topo_sort_alias_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec
         a.typ.get_free_names &names;
         let keys = names.values ();
         for nm in keys {
-          match name_to_id.get (&nm) {
+          match name_to_id.get &nm {
             some dep_idx => {
               if dep_idx != i2 {
                 let row = adj.get dep_idx;

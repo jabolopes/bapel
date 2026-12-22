@@ -37,7 +37,7 @@ impl ['m: Region] IrKind 'm {
 
   fn is_type_kind(k: &Self) -> bool {
     match *k {
-      type_kind u => true,
+      type_kind _ => true,
       _ => false
     }
   }
@@ -51,15 +51,15 @@ impl ['m: Region] IrKind 'm {
 
   fn is_arrow_kind(k: &Self) -> bool {
     match *k {
-      arrow_kind a => true,
+      arrow_kind _ => true,
       _ => false
     }
   }
 
   fn equals(a: &Self, b: &IrKind 'm) -> bool {
     match *a {
-      type_kind u => match *b {
-        type_kind v => true,
+      type_kind _ => match *b {
+        type_kind _ => true,
         _ => false
       },
       region_kind _ => match *b {

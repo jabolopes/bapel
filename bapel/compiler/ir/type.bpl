@@ -192,8 +192,8 @@ impl ['m: Region] IrType 'm {
     match self.data {
       name_t n => n.name,
       app_t _ => {
-        let fun = IrType.app_fun self;
-        IrType.base_name (&fun)
+        let fun = self.app_fun ();
+        fun.base_name ()
       },
       _ => ""
     }
@@ -206,8 +206,7 @@ impl ['m: Region] IrType 'm {
       match cur.data {
         forall_t fa => {
           out.push fa.param.var;
-          let next = fa.body.get ();
-          cur <- next;
+          cur <- fa.body.get ();
         },
         _ => {
           break;
@@ -224,8 +223,7 @@ impl ['m: Region] IrType 'm {
       match cur.data {
         forall_t fa => {
           out.push fa.param;
-          let next = fa.body.get ();
-          cur <- next;
+          cur <- fa.body.get ();
         },
         _ => {
           break;
@@ -249,8 +247,7 @@ impl ['m: Region] IrType 'm {
       match cur.data {
         lambda_t l => {
           out.push l.var;
-          let next = l.body.get ();
-          cur <- next;
+          cur <- l.body.get ();
         },
         _ => {
           break;
@@ -305,7 +302,7 @@ impl ['m: Region] IrType 'm {
       forall_t fa => {
         bound.push fa.param.var;
         for b in fa.param.bounds {
-          IrType.collect_free_vars (&b, bound, out);
+          b.collect_free_vars (bound, out);
         }
         IrType.collect_free_vars ['m] (fa.body.as_raw (), bound, out);
         bound.pop_back ();
@@ -327,7 +324,7 @@ impl ['m: Region] IrType 'm {
       },
       tuple_t elems => {
         for e in elems {
-          IrType.collect_free_vars (&e, bound, out);
+          e.collect_free_vars (bound, out);
         }
       },
       variant_t tags => {
@@ -341,8 +338,8 @@ impl ['m: Region] IrType 'm {
   }
 
   fn substitute_var(self: &Self, reg: RegionHandle 'm, var_name: String 'm, target: &IrType 'm) -> IrType 'm {
-    let res = self.substitute_var_inner (reg, var_name, target);
-    res.1
+    let (_, res) = self.substitute_var_inner (reg, var_name, target);
+    res
   }
 
   fn substitute_var_inner(self: &Self, reg: RegionHandle 'm, var_name: String 'm, target: &IrType 'm) -> (bool, IrType 'm) {
@@ -354,27 +351,27 @@ impl ['m: Region] IrType 'm {
         (false, *self)
       },
       app_t a => {
-        let f = IrType.substitute_var_inner ['m] (a.fun.as_raw (), reg, var_name, target);
-        let x = IrType.substitute_var_inner ['m] (a.arg.as_raw (), reg, var_name, target);
-        if !f.0 && !x.0 {
+        let (f_changed, f_val) = IrType.substitute_var_inner ['m] (a.fun.as_raw (), reg, var_name, target);
+        let (x_changed, x_val) = IrType.substitute_var_inner ['m] (a.arg.as_raw (), reg, var_name, target);
+        if !f_changed && !x_changed {
           return (false, *self);
         }
-        (true, IrType.new_app (reg, f.1, x.1))
+        (true, IrType.new_app (reg, f_val, x_val))
       },
       array_t arr => {
-        let e = IrType.substitute_var_inner ['m] (arr.elem.as_raw (), reg, var_name, target);
-        if !e.0 {
+        let (e_changed, e_val) = IrType.substitute_var_inner ['m] (arr.elem.as_raw (), reg, var_name, target);
+        if !e_changed {
           return (false, *self);
         }
-        (true, IrType.new_array (reg, e.1, arr.size))
+        (true, IrType.new_array (reg, e_val, arr.size))
       },
       fun_t fn_t => {
-        let a = IrType.substitute_var_inner ['m] (fn_t.arg.as_raw (), reg, var_name, target);
-        let r = IrType.substitute_var_inner ['m] (fn_t.ret.as_raw (), reg, var_name, target);
-        if !a.0 && !r.0 {
+        let (a_changed, a_val) = IrType.substitute_var_inner ['m] (fn_t.arg.as_raw (), reg, var_name, target);
+        let (r_changed, r_val) = IrType.substitute_var_inner ['m] (fn_t.ret.as_raw (), reg, var_name, target);
+        if !a_changed && !r_changed {
           return (false, *self);
         }
-        (true, IrType.new_fun (reg, a.1, r.1))
+        (true, IrType.new_fun (reg, a_val, r_val))
       },
       forall_t fa => {
         if fa.param.var == var_name {
@@ -392,11 +389,11 @@ impl ['m: Region] IrType 'm {
           let renamed_var = IrType.new_var renamed;
           let rb = Vec.mk reg;
           for b in fa.param.bounds {
-            let b1 = IrType.substitute_var (&b, reg, p_var, &renamed_var);
-            rb.push (IrType.substitute_var (&b1, reg, var_name, target));
+            let b1 = b.substitute_var (reg, p_var, &renamed_var);
+            rb.push (b1.substitute_var (reg, var_name, target));
           }
           let body1 = IrType.substitute_var (fa.body.as_raw (), reg, p_var, &renamed_var);
-          let body2 = IrType.substitute_var (&body1, reg, var_name, target);
+          let body2 = body1.substitute_var (reg, var_name, target);
           let new_param = struct {
             var = renamed,
             kind = fa.param.kind,
@@ -407,30 +404,24 @@ impl ['m: Region] IrType 'm {
         let bounds_changed = false;
         let new_bounds = fa.param.bounds;
         let bn = fa.param.bounds.size ();
-        if bn > 0 {
-          let i = 0;
-          for i < bn {
-            let b = fa.param.bounds.get i;
-            let br = IrType.substitute_var_inner (&b, reg, var_name, target);
-            if br.0 {
-              if !bounds_changed {
-                bounds_changed <- true;
-                new_bounds <- Vec.mk reg;
-                let j = 0;
-                for j < i {
-                  new_bounds.push (fa.param.bounds.get j);
-                  j <- j + 1;
-                }
+        for i in Range.mk (0, bn) {
+          let b = fa.param.bounds.get i;
+          let (b_changed, b_val) = b.substitute_var_inner (reg, var_name, target);
+          if b_changed {
+            if !bounds_changed {
+              bounds_changed <- true;
+              new_bounds <- Vec.mk reg;
+              for j in Range.mk (0, i) {
+                new_bounds.push (fa.param.bounds.get j);
               }
-              new_bounds.push br.1;
-            } else if bounds_changed {
-              new_bounds.push b;
             }
-            i <- i + 1;
+            new_bounds.push b_val;
+          } else if bounds_changed {
+            new_bounds.push b;
           }
         }
-        let body_res = IrType.substitute_var_inner (fa.body.as_raw (), reg, var_name, target);
-        if !bounds_changed && !body_res.0 {
+        let (body_changed, body_val) = IrType.substitute_var_inner (fa.body.as_raw (), reg, var_name, target);
+        if !bounds_changed && !body_changed {
           return (false, *self);
         }
         let new_param = struct {
@@ -438,7 +429,7 @@ impl ['m: Region] IrType 'm {
           kind = fa.param.kind,
           bounds = new_bounds
         };
-        (true, IrType.new_forall (reg, new_param, body_res.1))
+        (true, IrType.new_forall (reg, new_param, body_val))
       },
       lambda_t l => {
         if l.var == var_name {
@@ -454,14 +445,14 @@ impl ['m: Region] IrType 'm {
           let renamed = sb.freeze ();
           let renamed_var = IrType.new_var renamed;
           let body1 = IrType.substitute_var (l.body.as_raw (), reg, l.var, &renamed_var);
-          let body2 = IrType.substitute_var (&body1, reg, var_name, target);
+          let body2 = body1.substitute_var (reg, var_name, target);
           return (true, IrType.new_lambda ['m] (reg, renamed, l.kind, body2));
         }
-        let b = IrType.substitute_var_inner (l.body.as_raw (), reg, var_name, target);
-        if !b.0 {
+        let (b_changed, b_val) = IrType.substitute_var_inner (l.body.as_raw (), reg, var_name, target);
+        if !b_changed {
           return (false, *self);
         }
-        (true, IrType.new_lambda ['m] (reg, l.var, l.kind, b.1))
+        (true, IrType.new_lambda ['m] (reg, l.var, l.kind, b_val))
       },
       mu_t m => {
         if m.var == var_name {
@@ -477,41 +468,37 @@ impl ['m: Region] IrType 'm {
           let renamed = sb.freeze ();
           let renamed_var = IrType.new_var renamed;
           let body1 = IrType.substitute_var (m.body.as_raw (), reg, m.var, &renamed_var);
-          let body2 = IrType.substitute_var (&body1, reg, var_name, target);
+          let body2 = body1.substitute_var (reg, var_name, target);
           return (true, IrType.new_mu ['m] (reg, renamed, m.kind, body2));
         }
-        let b = IrType.substitute_var_inner (m.body.as_raw (), reg, var_name, target);
-        if !b.0 {
+        let (b_changed, b_val) = IrType.substitute_var_inner (m.body.as_raw (), reg, var_name, target);
+        if !b_changed {
           return (false, *self);
         }
-        (true, IrType.new_mu ['m] (reg, m.var, m.kind, b.1))
+        (true, IrType.new_mu ['m] (reg, m.var, m.kind, b_val))
       },
       struct_t fields => {
         let changed = false;
         let new_fields = fields;
         let n = fields.size ();
-        let i = 0;
-        for i < n {
+        for i in Range.mk (0, n) {
           let f = fields.get i;
-          let fr = IrType.substitute_var_inner ['m] (f.typ.as_raw (), reg, var_name, target);
-          if fr.0 {
+          let (f_changed, f_val) = IrType.substitute_var_inner ['m] (f.typ.as_raw (), reg, var_name, target);
+          if f_changed {
             if !changed {
               changed <- true;
               new_fields <- Vec.mk reg;
-              let j = 0;
-              for j < i {
+              for j in Range.mk (0, i) {
                 new_fields.push (fields.get j);
-                j <- j + 1;
               }
             }
             new_fields.push (struct {
               id = f.id,
-              typ = reg.alloc fr.1
+              typ = reg.alloc f_val
             });
           } else if changed {
             new_fields.push f;
           }
-          i <- i + 1;
         }
         if !changed {
           return (false, *self);
@@ -522,25 +509,21 @@ impl ['m: Region] IrType 'm {
         let changed = false;
         let new_elems = elems;
         let n = elems.size ();
-        let i = 0;
-        for i < n {
+        for i in Range.mk (0, n) {
           let e = elems.get i;
-          let er = IrType.substitute_var_inner (&e, reg, var_name, target);
-          if er.0 {
+          let (e_changed, e_val) = e.substitute_var_inner (reg, var_name, target);
+          if e_changed {
             if !changed {
               changed <- true;
               new_elems <- Vec.mk reg;
-              let j = 0;
-              for j < i {
+              for j in Range.mk (0, i) {
                 new_elems.push (elems.get j);
-                j <- j + 1;
               }
             }
-            new_elems.push er.1;
+            new_elems.push e_val;
           } else if changed {
             new_elems.push e;
           }
-          i <- i + 1;
         }
         if !changed {
           return (false, *self);
@@ -551,28 +534,24 @@ impl ['m: Region] IrType 'm {
         let changed = false;
         let new_tags = tags;
         let n = tags.size ();
-        let i = 0;
-        for i < n {
+        for i in Range.mk (0, n) {
           let tag = tags.get i;
-          let tr = IrType.substitute_var_inner ['m] (tag.typ.as_raw (), reg, var_name, target);
-          if tr.0 {
+          let (t_changed, t_val) = IrType.substitute_var_inner ['m] (tag.typ.as_raw (), reg, var_name, target);
+          if t_changed {
             if !changed {
               changed <- true;
               new_tags <- Vec.mk reg;
-              let j = 0;
-              for j < i {
+              for j in Range.mk (0, i) {
                 new_tags.push (tags.get j);
-                j <- j + 1;
               }
             }
             new_tags.push (struct {
               id = tag.id,
-              typ = reg.alloc tr.1
+              typ = reg.alloc t_val
             });
           } else if changed {
             new_tags.push tag;
           }
-          i <- i + 1;
         }
         if !changed {
           return (false, *self);
@@ -821,7 +800,7 @@ pub fn ir_type_equals ['m: Region](a: &IrType 'm, b: &IrType 'm) -> bool {
     forall_t fa => match b.data {
       forall_t fb =>
         fa.param.var == fb.param.var &&
-        fa.param.kind.equals (&fb.param.kind) &&
+        fa.param.kind.equals &fb.param.kind &&
         equals_type_vec ['m] (&fa.param.bounds, &fb.param.bounds) &&
         ir_type_equals ['m] (fa.body.as_raw (), fb.body.as_raw ()),
       _ => false
@@ -835,19 +814,19 @@ pub fn ir_type_equals ['m: Region](a: &IrType 'm, b: &IrType 'm) -> bool {
     lambda_t la => match b.data {
       lambda_t lb =>
         la.var == lb.var &&
-        la.kind.equals (&lb.kind) &&
+        la.kind.equals &lb.kind &&
         ir_type_equals ['m] (la.body.as_raw (), lb.body.as_raw ()),
       _ => false
     },
     mu_t ma => match b.data {
       mu_t mb =>
         ma.var == mb.var &&
-        ma.kind.equals (&mb.kind) &&
+        ma.kind.equals &mb.kind &&
         ir_type_equals ['m] (ma.body.as_raw (), mb.body.as_raw ()),
       _ => false
     },
     name_t na => match b.data {
-      name_t nb => na.equals (&nb),
+      name_t nb => na.equals &nb,
       _ => false
     },
     struct_t sa => match b.data {
@@ -1083,7 +1062,7 @@ fn equals_type_vec ['m: Region](a: &Vec 'm (IrType 'm), b: &Vec 'm (IrType 'm)) 
   for i in Range.mk (0, n) {
     let ta = a.get i;
     let tb = b.get i;
-    if !(ta.equals (&tb)) { return false; }
+    if !(ta.equals &tb) { return false; }
   }
   true
 }
@@ -1115,7 +1094,7 @@ fn vec_contains_str ['r: Region, 'm: Region](v: &Vec 'r (String 'm), target: &St
 fn collect_free_type_vars ['m: Region](t: &IrType 'm, bound: &Set 'm (String 'm), out: &Set 'm (String 'm)) -> () {
   match t.data {
     var_t v => {
-      if !(bound.contains (&v)) {
+      if !(bound.contains &v) {
         out.insert v;
         ()
       }
@@ -1197,7 +1176,7 @@ fn pick_fresh_binder ['m: Region](reg: RegionHandle 'm, t: &IrType 'm, binder_va
     sb.append "t";
     sb.append_i64 idx;
     let s = sb.freeze ();
-    if !(used.contains (&s)) {
+    if !(used.contains &s) {
       return s;
     }
     idx <- idx + 1;
@@ -1228,7 +1207,7 @@ pub fn ir_substitute_type ['m: Region](reg: RegionHandle 'm, t: &IrType 'm, sour
       let target_free = Set.mk reg;
       let empty_b = Set.mk reg;
       collect_free_type_vars ['m] (target, &empty_b, &target_free);
-      if target_free.contains (&v) {
+      if target_free.contains &v {
         let fresh = pick_fresh_binder (reg, t, &v, source, &target_free);
         let v_type = IrType.new_var v;
         let f_type = IrType.new_var fresh;
@@ -1258,7 +1237,7 @@ pub fn ir_substitute_type ['m: Region](reg: RegionHandle 'm, t: &IrType 'm, sour
       let target_free = Set.mk reg;
       let empty_b = Set.mk reg;
       collect_free_type_vars ['m] (target, &empty_b, &target_free);
-      if target_free.contains (&v) {
+      if target_free.contains &v {
         let fresh = pick_fresh_binder (reg, t, &v, source, &target_free);
         let v_type = IrType.new_var v;
         let f_type = IrType.new_var fresh;
@@ -1277,7 +1256,7 @@ pub fn ir_substitute_type ['m: Region](reg: RegionHandle 'm, t: &IrType 'm, sour
       let target_free = Set.mk reg;
       let empty_b = Set.mk reg;
       collect_free_type_vars ['m] (target, &empty_b, &target_free);
-      if target_free.contains (&v) {
+      if target_free.contains &v {
         let fresh = pick_fresh_binder (reg, t, &v, source, &target_free);
         let v_type = IrType.new_var v;
         let f_type = IrType.new_var fresh;
@@ -1335,6 +1314,6 @@ fn ir_named_type_equals ['m: Region](a: &NamedType 'm (IrType 'm), b: &NamedType
 
 fn ir_type_param_equals ['m: Region](a: &TypeParam 'm (IrType 'm), b: &TypeParam 'm (IrType 'm)) -> bool {
   a.var == b.var &&
-  a.kind.equals (&b.kind) &&
+  a.kind.equals &b.kind &&
   equals_type_vec ['m] (&a.bounds, &b.bounds)
 }

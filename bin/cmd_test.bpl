@@ -42,13 +42,11 @@ fn cmd_test ['r: Region](
       join (reg, "./out", target)
     };
     let t0 = monotonic_now_ns ();
-    let res = exec (reg, binPath, passArgs);
+    let (code, output) = exec (reg, binPath, passArgs);
     let t1 = monotonic_now_ns ();
     let ms = (t1 - t0) / 1000000;
-    let output = res.1;
 
-    if res.0 != 0 {
-      let code = res.0;
+    if code != 0 {
       format (&err_out, "FAIL {target} (exit {code}, {ms}ms)\n");
       if output.size () > 0 {
         format (&err_out, "{output}");

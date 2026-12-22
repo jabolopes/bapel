@@ -70,15 +70,13 @@ fn execInDir ['r: Region, 'c: Region, 'a: Region, 'd: Region](
 fn replaceChar ['r: Region, 's: Region](reg: RegionHandle 'r, s: String 's, from: i8, to: i8) -> String 'r {
   let sb = StringBuilder.mk reg;
   let n = s.size ();
-  let i = 0;
-  for i < n {
+  for i in Range.mk (0, n) {
     let c = s.at i;
     if c == from {
       sb.append_char to;
     } else {
       sb.append_char c;
     }
-    i <- i + 1;
   }
   sb.freeze ()
 }
@@ -86,15 +84,13 @@ fn replaceChar ['r: Region, 's: Region](reg: RegionHandle 'r, s: String 's, from
 fn sanitizeTargetName ['r: Region, 's: Region](reg: RegionHandle 'r, s: String 's) -> String 'r {
   let sb = StringBuilder.mk reg;
   let n = s.size ();
-  let i = 0;
-  for i < n {
+  for i in Range.mk (0, n) {
     let c = s.at i;
     if c == '.' || c == '/' {
       sb.append_char '_';
     } else {
       sb.append_char c;
     }
-    i <- i + 1;
   }
   sb.freeze ()
 }
@@ -219,17 +215,16 @@ fn buildModule ['r: Region, 's: Region](
       ok norm_mod => {
         let tn1 = monotonic_now_ns ();
         timers.normalize_ns <- timers.normalize_ns + (tn1 - tn0);
-        let tc_res = typecheck_module (mod_reg, opts, &norm_mod);
+        let (tc_err, typed) = typecheck_module (mod_reg, opts, &norm_mod);
         let tn2 = monotonic_now_ns ();
         timers.typecheck_ns <- timers.typecheck_ns + (tn2 - tn1);
-        match tc_res.0 {
+        match tc_err {
           some e => {
             let out = Stderr.mk ();
             format (&out, "Typecheck error in {baseFile}:\n{e}\n");
             1
           },
           none _ => {
-            let typed = tc_res.1;
             for imp in typed.mod_imports {
               importsList.push (imp.module_id.name.clone_into reg);
             }
@@ -423,7 +418,7 @@ fn build ['r: Region](reg: RegionHandle 'r, moduleID: String 'r, codegenOnly: bo
   bazelArgs.push bazelTarget;
 
   let t2 = monotonic_now_ns ();
-  let bazelRes = execInDir (reg, "bazel", &bazelArgs, "out");
+  let (bazel_rc, bazel_out) = execInDir (reg, "bazel", &bazelArgs, "out");
   let t3 = monotonic_now_ns ();
   if showStats {
     let ms = (t3 - t2) / 1000000;
@@ -431,10 +426,10 @@ fn build ['r: Region](reg: RegionHandle 'r, moduleID: String 'r, codegenOnly: bo
     format (&sb2, "PHASE bazel ms={ms}");
     eprint [String 'r] (sb2.freeze ());
   }
-  if bazelRes.0 != 0 {
+  if bazel_rc != 0 {
     print [String Static] "Bazel build failed";
-    print [String 'r] bazelRes.1;
-    return bazelRes.0;
+    print [String 'r] bazel_out;
+    return bazel_rc;
   }
 
   let bazelBinPath = join (reg, join (reg, "out", "bazel-bin"), targetName);
@@ -504,9 +499,9 @@ pub fn main(argc: Argc, argv: Argv) -> i32 {
       let t0 = monotonic_now_ns ();
       let cc_rc: i32 = region session_reg : Global {
         let session = mk_session_querier session_reg;
-        let res = typechecker_run (&session, &subArgs);
-        print [String session_reg] res.1;
-        i64_to_i32 res.0
+        let (cc_code, cc_out) = typechecker_run (&session, &subArgs);
+        print [String session_reg] cc_out;
+        i64_to_i32 cc_code
       };
       let t1 = monotonic_now_ns ();
       if showStats {
@@ -537,14 +532,14 @@ pub fn main(argc: Argc, argv: Argv) -> i32 {
         region qreg : Global {
           if is_file {
             match comp_query_source_file (qreg, input) {
-              ok res => { print_query_result (&res); 0 },
+              ok res => { print_query_result &res; 0 },
               err e => { eprint [String qreg] e; 1 }
             }
           } else {
             let session = mk_session_querier qreg;
             let mid: ModuleID qreg = struct { name = input.clone_into qreg, pos = Pos.empty () };
-            match session.query_module (&mid) {
-              ok res => { print_query_result (&res); 0 },
+            match session.query_module &mid {
+              ok res => { print_query_result &res; 0 },
               err e => { eprint [String qreg] e; 1 }
             }
           }
@@ -552,9 +547,9 @@ pub fn main(argc: Argc, argv: Argv) -> i32 {
       }
     } else if command == "parse" {
       let subArgs = getSubArgs (main_reg, &args, 2);
-      let res = bapel_parser::run (main_reg, &subArgs);
-      print [String main_reg] res.1;
-      i64_to_i32 res.0
+      let (parse_code, parse_out) = bapel_parser::run (main_reg, &subArgs);
+      print [String main_reg] parse_out;
+      i64_to_i32 parse_code
     } else {
       print [String main_reg] (concat2 (main_reg, "unknown command: ", command));
       1

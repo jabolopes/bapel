@@ -46,12 +46,11 @@ impl ['s: Region] CompModuleFinder 's {
 
   fn lookup_module_by_name ['m: Region](self: &Self, module_id: &ModuleID 'm) -> Optional (String 's) {
     let key = module_id.name.clone_into self.reg;
-    self.modules_by_name.get (&key)
+    self.modules_by_name.get &key
   }
 
   fn lookup_module_by_prefix ['m: Region](self: &Self, module_id: &ModuleID 'm) -> Optional (String 's) {
     let name = module_id.name.clone_into self.reg;
-    let res = Optional.none ();
     for {
       let idx = rfind_char (name, '.');
       if idx < 0 {
@@ -60,19 +59,16 @@ impl ['s: Region] CompModuleFinder 's {
       } else {
         name <- name.substr (0, idx);
       }
-      match self.modules_by_prefix.get (&name) {
-        some v => {
-          res <- Optional.some v;
-          break;
-        },
+      match self.modules_by_prefix.get &name {
+        some v => { return Optional.some v; },
         none _ => {
           if name.empty () {
-            break;
+            return Optional.none ();
           }
         }
       }
     }
-    res
+    Optional.none ()
   }
 
   fn base_source_filename ['r: Region, 'm: Region](self: &Self, reg: RegionHandle 'r, module_id: &ModuleID 'm) -> Filename 'r {

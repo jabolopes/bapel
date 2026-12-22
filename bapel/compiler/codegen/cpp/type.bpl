@@ -35,8 +35,8 @@ fn match_type ['m: Region](
 ) -> bool {
   match pat.data {
     var_t v => {
-      if vars.contains (&v) {
-        match subs.get (&v) {
+      if vars.contains &v {
+        match subs.get &v {
           some ex => return ir_type_equals (&ex, target),
           none _ => ()
         }
@@ -105,7 +105,7 @@ fn match_type ['m: Region](
 
 impl ['m: Region, 'o: Region] CppPrinter 'm 'o {
 fn write_decl_name(p: &Self, d: &IrDecl 'm) -> () {
-  let did = IrDecl.id (d, p.mod_reg);
+  let did = d.id p.mod_reg;
   if is_anonymous_type_id did {
     p.write "::";
     p.write did;
@@ -141,11 +141,11 @@ fn try_print_generic_struct_in_list(
                 }
                 let subs = Map.mk p.mod_reg;
                 if match_type (&body, typ, &var_set, &subs) && subs.size () == vn {
-                  let did = IrDecl.id (&d, p.mod_reg);
+                  let did = d.id p.mod_reg;
                   p.write_decl_name &d;
                   let raw_args = Vec.mk p.mod_reg;
                   for v in lvars {
-                    match subs.get (&v) {
+                    match subs.get &v {
                       some sub => {
                         raw_args.push sub;
                         ()
@@ -294,7 +294,7 @@ fn print_type(p: &Self, typ: &IrType 'm) -> () {
       format (p, ", {arr.size}>");
     },
     exist_var_t _ => {
-      typ.write_str (&(p.out));
+      typ.write_str &p.out;
     },
     forall_t _ => {
       let non_reg_vars = Vec.mk p.mod_reg;
@@ -465,7 +465,7 @@ fn print_type(p: &Self, typ: &IrType 'm) -> () {
     },
     var_t v => {
       let self_names = p.mu_self_names;
-      match self_names.get (&v) {
+      match self_names.get &v {
         some s => p.write s,
         none _ => p.write v
       }

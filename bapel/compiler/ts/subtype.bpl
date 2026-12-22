@@ -13,7 +13,7 @@ scope ['m: Region, 'r: Region] {
 fn satisfies_bound(ctx: &Context 'm 'r, self_type: &IrType 'm, bound: &IrType 'm) -> Optional (String 'r) {
   match self_type.data {
     var_t v => {
-      match ctx.lookup_type_param (&v) {
+      match ctx.lookup_type_param &v {
         some tp => {
           for b in tp.bounds {
             if b.equals bound {
@@ -304,43 +304,43 @@ impl ['m: Region, 'r: Region] Subtype 'm 'r {
     // Region-indexed subtyping (left <: right, i.e., left is actual/subtype, right is expected/supertype):
     // - RegionPtr r T (1): covariant in r (outlives) and T
     // - RegionMutPtr r T (2) downgrades to RegionPtr r T (1); invariant in r and T
-    let lp = extract_region_ptr (&left);
-    let rp = extract_region_ptr (&right);
-    if lp.0 != 0 && rp.0 != 0 {
-      let ll = self.rn.lookup_left &lp.1;
-      let rl = self.rn.lookup_right &rp.1;
+    let (lk, lreg, lelem) = extract_region_ptr &left;
+    let (rk, rreg, relem) = extract_region_ptr &right;
+    if lk != 0 && rk != 0 {
+      let ll = self.rn.lookup_left &lreg;
+      let rl = self.rn.lookup_right &rreg;
       let bound_reg = ll >= 0 || rl >= 0;
-      if rp.0 == 1 {
+      if rk == 1 {
         // Expected read-only (RegionPtr).
         if bound_reg {
           if ll != rl {
             let msg = StringBuilder.mk self.ctx.reg;
-            format (&msg, "region {lp.1} does not outlive region {rp.1}");
+            format (&msg, "region {lreg} does not outlive region {rreg}");
             return Result.err (msg.freeze ());
           }
         } else {
-          let lr = lp.1.clone_into self.ctx.mod_reg;
-          let rr = rp.1.clone_into self.ctx.mod_reg;
+          let lr = lreg.clone_into self.ctx.mod_reg;
+          let rr = rreg.clone_into self.ctx.mod_reg;
           if !(self.ctx.region_outlives (&lr, &rr)) {
             let msg = StringBuilder.mk self.ctx.reg;
-            format (&msg, "region {lp.1} does not outlive region {rp.1}");
+            format (&msg, "region {lreg} does not outlive region {rreg}");
             return Result.err (msg.freeze ());
           }
         }
-        return self.check (&lp.2, &rp.2);
+        return self.check (&lelem, &relem);
       } else {
         // Expected mutable (RegionMutPtr): invariant in region and element.
-        if lp.0 != rp.0 {
+        if lk != rk {
           return Result.err "cannot convert read-only region pointer/slice to mutable";
         }
-        if !(self.rn.vars_equal (&lp.1, &rp.1)) {
+        if !(self.rn.vars_equal (&lreg, &rreg)) {
           let msg = StringBuilder.mk self.ctx.reg;
-          format (&msg, "mutable region pointer/slice is invariant: expected region {rp.1}, got {lp.1}");
+          format (&msg, "mutable region pointer/slice is invariant: expected region {rreg}, got {lreg}");
           return Result.err (msg.freeze ());
         }
-        self.check (&lp.2, &rp.2)?;
+        self.check (&lelem, &relem)?;
         let sw = self.swapped ();
-        return sw.check (&rp.2, &lp.2);
+        return sw.check (&relem, &lelem);
       }
     }
 
@@ -499,7 +499,7 @@ impl ['m: Region, 'r: Region] Subtype 'm 'r {
       },
       name_t ln => match right.data {
         name_t rname => {
-          if ln.name == rname.name && self.ctx.contains_const (&ln.name) {
+          if ln.name == rname.name && self.ctx.contains_const &ln.name {
             return Result.ok ();
           }
         },

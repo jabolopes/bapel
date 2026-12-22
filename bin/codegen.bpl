@@ -47,13 +47,13 @@ fn compile_typed_module ['s: Region, 'p: Region](
   let h_sb = StringBuilder.mk reg;
   h_sb.append base;
   h_sb.append ".h";
-  if !print_module_to_file (reg, &mod, variant { PrinterMode mode_public_header = () }, h_sb.freeze ()) {
+  if !print_module_to_file (reg, &mod, PrinterMode.mode_public_header (), h_sb.freeze ()) {
     return 1;
   }
   let cc_sb = StringBuilder.mk reg;
   cc_sb.append base;
   cc_sb.append ".cc";
-  if !print_module_to_file (reg, &mod, variant { PrinterMode mode_source = () }, cc_sb.freeze ()) {
+  if !print_module_to_file (reg, &mod, PrinterMode.mode_source (), cc_sb.freeze ()) {
     return 1;
   }
   0

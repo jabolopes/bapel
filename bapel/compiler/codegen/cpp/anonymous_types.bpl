@@ -199,7 +199,7 @@ fn gen_name_type(
   name_sb.append hash;
   let name = name_sb.freeze ();
 
-  match anonymous_types.types.get (&hash) {
+  match anonymous_types.types.get &hash {
     some cur => {
       if export_flag && !cur.alias_decl.export_flag {
         let updated_decl = struct {
@@ -319,7 +319,7 @@ fn record_anonymous_types(typ: &IrType 'm,
     struct_t _ => {
       let keys = mu_subst.keys ();
       for k in keys {
-        match mu_subst.get (&k) {
+        match mu_subst.get &k {
           some target => {
             mapped <- mapped.substitute_var (mod_reg, k, &target);
           },
@@ -417,10 +417,7 @@ fn record_anonymous_types_in_alias(
         pos = d.pos
       }
     },
-    _ => {
-      let r = *d;
-      r
-    }
+    _ => *d
   }
 }
 
@@ -479,10 +476,7 @@ fn rewrite_decl_for_anonym(
       out.is_extern <- d.is_extern;
       out
     },
-    _ => {
-      let r = *d;
-      r
-    }
+    _ => *d
   }
 }
 
@@ -499,7 +493,7 @@ pub fn record_anonymous_types_from_module(mod_in: &IrTypedModule 'm) -> IrTypedM
     new_import_decls.push (rewrite_decl_for_anonym (mod_reg, &d, &import_anons, &empty_mu, &empty_reg_vars));
   }
   for h in import_anons.order {
-    match import_anons.types.get (&h) {
+    match import_anons.types.get &h {
       some a => {
         new_import_decls.push a.alias_decl;
         ()
@@ -580,7 +574,7 @@ pub fn record_anonymous_types_from_module(mod_in: &IrTypedModule 'm) -> IrTypedM
     let e = decl_anon_ends.get ri;
     for k in Range.mk (s, e) {
       let h = anonymous_types.order.get k;
-      match anonymous_types.types.get (&h) {
+      match anonymous_types.types.get &h {
         some a => {
           final_decls.push a.alias_decl;
           ()

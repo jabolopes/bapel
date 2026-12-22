@@ -27,14 +27,14 @@ fn test_forall_vars (fails: &i32) -> () {
     let tps0: Vec reg (TypeParam reg (IrType reg)) = Vec.mk reg;
     let t0 = IrType.mk_forall_vars (reg, &tps0, IrType.new_name ("i8".clone_into reg));
     let w0 = IrType.new_name ("i8".clone_into reg);
-    expect_true (t0.equals (&w0), "FAIL: ForallVars empty params", fails);
+    expect_true (t0.equals &w0, "FAIL: ForallVars empty params", fails);
 
     // Single param
     let tps1: Vec reg (TypeParam reg (IrType reg)) = Vec.mk reg;
     tps1.push (mk_tp (reg, "a"));
     let t1 = IrType.mk_forall_vars (reg, &tps1, IrType.new_var ("a".clone_into reg));
     let w1 = IrType.new_forall (reg, mk_tp (reg, "a"), IrType.new_var ("a".clone_into reg));
-    expect_true (t1.equals (&w1), "FAIL: ForallVars single param equals", fails);
+    expect_true (t1.equals &w1, "FAIL: ForallVars single param equals", fails);
     expect_eq_str (t1.to_string reg, "forall ['a] 'a", "ForallVars single param", fails);
 
     // Multiple params
@@ -52,7 +52,7 @@ fn test_forall_vars (fails: &i32) -> () {
         IrType.new_fun (reg, IrType.new_var ("a".clone_into reg), IrType.new_var ("b".clone_into reg))
       )
     );
-    expect_true (t2.equals (&w2), "FAIL: ForallVars multiple params equals", fails);
+    expect_true (t2.equals &w2, "FAIL: ForallVars multiple params equals", fails);
     expect_eq_str (t2.to_string reg, "forall ['a, 'b] 'a -> 'b", "ForallVars multiple params", fails);
   };
 }
@@ -110,12 +110,12 @@ fn test_substitute_type (fails: &i32) -> () {
     // Simple substitution
     let t_simple = IrType.new_var ("a".clone_into reg);
     let res_simple = ir_substitute_type (reg, &t_simple, &va, &i32_t);
-    expect_true (res_simple.equals (&i32_t), "FAIL: SubstituteType simple", fails);
+    expect_true (res_simple.equals &i32_t, "FAIL: SubstituteType simple", fails);
 
     // Shadowing in ForallType
     let t_fshad = IrType.new_forall (reg, mk_tp (reg, "a"), IrType.new_var ("a".clone_into reg));
     let res_fshad = ir_substitute_type (reg, &t_fshad, &va, &i32_t);
-    expect_true (res_fshad.equals (&t_fshad), "FAIL: SubstituteType ForallType shadowing", fails);
+    expect_true (res_fshad.equals &t_fshad, "FAIL: SubstituteType ForallType shadowing", fails);
 
     // Capture avoidance in ForallType: forall ['b] 'a -> ('a, 'b) with ['a -> 'b]
     let t_fcap = IrType.new_forall (
@@ -133,7 +133,7 @@ fn test_substitute_type (fails: &i32) -> () {
     // Shadowing in LambdaType
     let t_lshad = IrType.new_lambda (reg, "a".clone_into reg, IrKind.type_kind (), IrType.new_var ("a".clone_into reg));
     let res_lshad = ir_substitute_type (reg, &t_lshad, &va, &i32_t);
-    expect_true (res_lshad.equals (&t_lshad), "FAIL: SubstituteType LambdaType shadowing", fails);
+    expect_true (res_lshad.equals &t_lshad, "FAIL: SubstituteType LambdaType shadowing", fails);
 
     // Capture avoidance in LambdaType
     let t_lcap = IrType.new_lambda (reg, "b".clone_into reg, IrKind.type_kind (), IrType.new_var ("a".clone_into reg));
@@ -165,12 +165,12 @@ fn test_substitute_type (fails: &i32) -> () {
       IrKind.type_kind (),
       mk_pair (reg, IrType.new_name ("i64".clone_into reg), IrType.new_var ("self".clone_into reg))
     );
-    expect_true (res_mfree.equals (&want_mfree), "FAIL: SubstituteType MuType free var", fails);
+    expect_true (res_mfree.equals &want_mfree, "FAIL: SubstituteType MuType free var", fails);
 
     // Shadowing in MuType
     let t_mshad = IrType.new_mu (reg, "a".clone_into reg, IrKind.type_kind (), IrType.new_var ("a".clone_into reg));
     let res_mshad = ir_substitute_type (reg, &t_mshad, &va, &i32_t);
-    expect_true (res_mshad.equals (&t_mshad), "FAIL: SubstituteType MuType shadowing", fails);
+    expect_true (res_mshad.equals &t_mshad, "FAIL: SubstituteType MuType shadowing", fails);
 
     // Capture avoidance in MuType: mu 'b. ('a, 'b) with ['a -> 'b]
     let t_mcap = IrType.new_mu (
@@ -211,17 +211,17 @@ fn test_mu_type_equality (fails: &i32) -> () {
       mk_pair (reg, IrType.new_name ("i32".clone_into reg), IrType.new_var ("self".clone_into reg))
     );
 
-    expect_true (t1.equals (&t2), "FAIL: MuTypeEquality t1 == t2", fails);
-    expect_true (!(t1.equals (&t3)), "FAIL: MuTypeEquality t1 != t3", fails);
-    expect_true (!(t1.equals (&t4)), "FAIL: MuTypeEquality t1 != t4", fails);
+    expect_true (t1.equals &t2, "FAIL: MuTypeEquality t1 == t2", fails);
+    expect_true (!(t1.equals &t3), "FAIL: MuTypeEquality t1 != t3", fails);
+    expect_true (!(t1.equals &t4), "FAIL: MuTypeEquality t1 != t4", fails);
   };
 }
 
 pub fn main () -> i32 {
   let fails: i32 = 0;
-  test_forall_vars (&fails);
-  test_formatting (&fails);
-  test_substitute_type (&fails);
-  test_mu_type_equality (&fails);
+  test_forall_vars &fails;
+  test_formatting &fails;
+  test_substitute_type &fails;
+  test_mu_type_equality &fails;
   if fails != 0 { 1 } else { 0 }
 }

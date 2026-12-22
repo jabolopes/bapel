@@ -9,10 +9,9 @@ imports {
 }
 
 fn run_step ['r: Region](reg: RegionHandle 'r, label: String Static, cmd: String Static) -> bool {
-  let res = run_cmd (reg, cmd);
-  if res.0 != 0 {
+  let (rc, out) = run_cmd (reg, cmd);
+  if rc != 0 {
     let err_out = Stderr.mk ();
-    let out = res.1;
     format (&err_out, "FAIL: bootstrap {label} failed ({cmd}):\n{out}\n");
     false
   } else {

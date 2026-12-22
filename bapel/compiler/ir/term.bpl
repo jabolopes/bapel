@@ -255,56 +255,35 @@ impl ['m: Region] IrTerm 'm {
   }
 
   fn new_loop(reg: RegionHandle 'm, body: IrTerm 'm, typ: Optional (IrType 'm), pos: Pos 'm) -> IrTerm 'm {
-    struct {
-      data = variant {
-        (IrTermData 'm (IrTerm 'm)) loop_t = reg.alloc body
-      },
-      typ = typ,
-      pos = pos
-    }
+    IrTerm.mk (variant { (IrTermData 'm (IrTerm 'm)) loop_t = reg.alloc body }, typ, pos)
   }
 
   fn new_region(reg: RegionHandle 'm, name: String 'm, parent: String 'm, body: IrTerm 'm, typ: Optional (IrType 'm), pos: Pos 'm) -> IrTerm 'm {
-    struct {
-      data = variant {
-        (IrTermData 'm (IrTerm 'm)) region_t = struct {
-          name = name,
-          parent = parent,
-          body = reg.alloc body
-        }
-      },
-      typ = typ,
-      pos = pos
-    }
+    IrTerm.mk (
+      variant { (IrTermData 'm (IrTerm 'm)) region_t = struct {
+        name = name,
+        parent = parent,
+        body = reg.alloc body
+      } },
+      typ,
+      pos
+    )
   }
 
   fn new_break(typ: Optional (IrType 'm), pos: Pos 'm) -> IrTerm 'm {
-    struct {
-      data = variant {
-        (IrTermData 'm (IrTerm 'm)) break_t = ()
-      },
-      typ = typ,
-      pos = pos
-    }
+    IrTerm.mk (variant { (IrTermData 'm (IrTerm 'm)) break_t = () }, typ, pos)
   }
 
   fn new_continue(typ: Optional (IrType 'm), pos: Pos 'm) -> IrTerm 'm {
-    struct {
-      data = variant {
-        (IrTermData 'm (IrTerm 'm)) continue_t = ()
-      },
-      typ = typ,
-      pos = pos
-    }
+    IrTerm.mk (variant { (IrTermData 'm (IrTerm 'm)) continue_t = () }, typ, pos)
   }
 
   fn app_types(self: &Self, reg: RegionHandle 'm) -> (IrTerm 'm, Vec 'm (IrType 'm)) {
     match self.data {
       app_type at => {
-        let res = IrTerm.app_types ['m] (at.fun.as_raw (), reg);
-        let types = res.1;
+        let (fun, types) = IrTerm.app_types ['m] (at.fun.as_raw (), reg);
         types.push at.arg;
-        (res.0, types)
+        (fun, types)
       },
       _ => (*self, Vec.mk reg)
     }
@@ -313,8 +292,8 @@ impl ['m: Region] IrTerm 'm {
   fn app_args(self: &Self, reg: RegionHandle 'm) -> (IrTerm 'm, Vec 'm (IrType 'm), IrTerm 'm) {
     match self.data {
       app_term at => {
-        let app_t = IrTerm.app_types ['m] (at.fun.as_raw (), reg);
-        (app_t.0, app_t.1, at.arg.get ())
+        let (fun, types) = IrTerm.app_types ['m] (at.fun.as_raw (), reg);
+        (fun, types, at.arg.get ())
       },
       _ => (*self, Vec.empty (), IrTerm.new_tuple (Vec.empty ()))
     }
@@ -328,8 +307,7 @@ impl ['m: Region] IrTerm 'm {
       match cur.data {
         type_abs ta => {
           tvars.push ta.param;
-          let next = ta.body.get ();
-          cur <- next;
+          cur <- ta.body.get ();
         },
         _ => {
           break;
@@ -340,8 +318,7 @@ impl ['m: Region] IrTerm 'm {
       match cur.data {
         lambda l => {
           args.push l.arg;
-          let next = l.body.get ();
-          cur <- next;
+          cur <- l.body.get ();
         },
         _ => {
           break;
@@ -820,7 +797,7 @@ impl ['m: Region] IrTerm 'm {
         }
       },
       _ => {
-        out.push (*self); ()
+        out.push (*self);
       }
     }
   }

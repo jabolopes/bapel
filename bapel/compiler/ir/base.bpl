@@ -1,6 +1,7 @@
 implements bapel.compiler.ir
 
 imports {
+  bapel.collections
   bapel.core
   bapel.format
   bapel.region
@@ -106,16 +107,13 @@ impl ['m: Region] ModuleID 'm {
 
   fn to_filename ['r: Region](self: &Self, reg: RegionHandle 'r) -> String 'r {
     let s = StringBuilder.mk reg;
-    let n = self.name.size ();
-    let i = 0;
-    for i < n {
+    for i in Range.mk (0, self.name.size ()) {
       let c = self.name.at i;
       if c == '.' {
         s.append_char '/';
       } else {
         s.append_char c;
       }
-      i <- i + 1;
     }
     s.freeze ()
   }
@@ -181,28 +179,28 @@ pub type IrLiteral ['m: Region] = variant {
 impl ['m: Region] IrLiteral 'm {
   fn is_int(l: &Self) -> bool {
     match *l {
-      int_lit v => true,
+      int_lit _ => true,
       _ => false
     }
   }
 
   fn is_float(l: &Self) -> bool {
     match *l {
-      float_lit v => true,
+      float_lit _ => true,
       _ => false
     }
   }
 
   fn is_rune(l: &Self) -> bool {
     match *l {
-      rune_lit v => true,
+      rune_lit _ => true,
       _ => false
     }
   }
 
   fn is_str(l: &Self) -> bool {
     match *l {
-      str_lit v => true,
+      str_lit _ => true,
       _ => false
     }
   }

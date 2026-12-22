@@ -169,8 +169,8 @@ fn rewrite_single_decl(d: &IrDecl 'm) -> Result (IrDecl 'm) (String 'm) {
       }
 
       let names = Set.mk mod_reg;
-      cur.get_free_names (&names);
-      if !(names.contains (&(ad.id))) {
+      cur.get_free_names &names;
+      if !(names.contains &ad.id) {
         return Result.ok (*d);
       }
 
@@ -184,14 +184,14 @@ fn rewrite_single_decl(d: &IrDecl 'm) -> Result (IrDecl 'm) (String 'm) {
 
       let self_var: String 'm = "self";
       let idx: i64 = 0;
-      for used.contains (&self_var) {
+      for used.contains &self_var {
         let sb = StringBuilder.mk mod_reg;
         format (&sb, "self{idx}");
         self_var <- sb.freeze ();
         idx <- idx + 1;
       }
 
-      let r = rewrite_type_self_rec (mod_reg, &cur, &(ad.id), &params, &self_var, &(d.pos))?;
+      let r = rewrite_type_self_rec (mod_reg, &cur, &ad.id, &params, &self_var, &d.pos)?;
 
       let result = IrType.new_mu (mod_reg, self_var, IrKind.new_type (), r);
       let ri = pn - 1;
@@ -218,8 +218,8 @@ fn rewrite_self_recursive_decls_res(decls: &Vec 'm (IrDecl 'm)) -> Result (Vec '
 }
 
 fn rewrite_self_recursive_module_res(mod_in: &IrModule 'm) -> Result (IrModule 'm) (String 'm) {
-  let new_imp = rewrite_self_recursive_decls_res (mod_reg, &(mod_in.import_decls))?;
-  let new_decls = rewrite_self_recursive_decls_res (mod_reg, &(mod_in.decls))?;
+  let new_imp = rewrite_self_recursive_decls_res (mod_reg, &mod_in.import_decls)?;
+  let new_decls = rewrite_self_recursive_decls_res (mod_reg, &mod_in.decls)?;
 
   let out_mod = *mod_in;
   out_mod.import_decls <- new_imp;

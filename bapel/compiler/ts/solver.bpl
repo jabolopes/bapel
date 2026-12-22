@@ -11,7 +11,7 @@ imports {
 scope ['m: Region, 'r: Region] {
 fn solve_term(ctx: &Context 'm 'r, state: &UnificationState 'm, term: &IrTerm 'm) -> IrTerm 'm {
   let new_typ = match term.typ {
-    some t => Optional.some (state.solve_type (&t)),
+    some t => Optional.some (state.solve_type &t),
     none _ => Optional.none ()
   };
   let pos = term.pos;
@@ -25,7 +25,7 @@ fn solve_term(ctx: &Context 'm 'r, state: &UnificationState 'm, term: &IrTerm 'm
     ),
     app_type c => IrTerm.new_app_type (ctx.mod_reg, 
       solve_term (ctx, state, c.fun.as_raw ()),
-      state.solve_type (&(c.arg)),
+      state.solve_type &c.arg,
       new_typ,
       pos
     ),
@@ -43,8 +43,8 @@ fn solve_term(ctx: &Context 'm 'r, state: &UnificationState 'm, term: &IrTerm 'm
       IrTerm.new_block (nt, new_typ, pos)
     },
     injection c => {
-      let svt = state.solve_type (&(c.variant_type));
-      let final_idx = match svt.find_tag_idx (&(c.tag)) {
+      let svt = state.solve_type &c.variant_type;
+      let final_idx = match svt.find_tag_idx &c.tag {
         some v => Optional.some v,
         none _ => c.tag_index
       };
@@ -60,13 +60,13 @@ fn solve_term(ctx: &Context 'm 'r, state: &UnificationState 'm, term: &IrTerm 'm
     lambda c => {
       let new_arg = struct {
         id = c.arg.id,
-        typ = state.solve_type (&(c.arg.typ))
+        typ = state.solve_type &c.arg.typ
       };
       IrTerm.new_lambda (ctx.mod_reg, new_arg, solve_term (ctx, state, c.body.as_raw ()), new_typ, pos)
     },
     let_t c => {
       let new_vt = match c.var_type {
-        some vt => Optional.some (state.solve_type (&vt)),
+        some vt => Optional.some (state.solve_type &vt),
         none _ => Optional.none ()
       };
       IrTerm.new_let (ctx.mod_reg, c.var, new_vt, solve_term (ctx, state, c.value.as_raw ()), new_typ, pos)
@@ -79,8 +79,8 @@ fn solve_term(ctx: &Context 'm 'r, state: &UnificationState 'm, term: &IrTerm 'm
           some _ => arm.index,
           none _ => match st.typ {
             some stt => {
-              let tr = lookup_variant_tag_type (ctx, &stt, &(arm.tag));
-              if tr.0 >= 0 { Optional.some tr.0 } else { arm.index }
+              let (tag_idx, _) = lookup_variant_tag_type (ctx, &stt, &arm.tag);
+              if tag_idx >= 0 { Optional.some tag_idx } else { arm.index }
             },
             none _ => arm.index
           }
@@ -157,7 +157,7 @@ fn type_has_evar ['m: Region](t: &IrType 'm) -> bool {
     },
     tuple_t elems => {
       for e in elems {
-        if type_has_evar ['m] (&e) { return true; }
+        if type_has_evar ['m] &e { return true; }
       }
       false
     },
@@ -177,7 +177,7 @@ fn find_unsolved_let_evar ['m: Region](term: &IrTerm 'm) -> Optional (String 'm)
     let_t c => {
       match c.var_type {
         some vt => {
-          if type_has_evar ['m] (&vt) {
+          if type_has_evar ['m] &vt {
             return Optional.some c.var;
           }
         },
@@ -187,7 +187,7 @@ fn find_unsolved_let_evar ['m: Region](term: &IrTerm 'm) -> Optional (String 'm)
     },
     block terms => {
       for t in terms {
-        match find_unsolved_let_evar ['m] (&t) {
+        match find_unsolved_let_evar ['m] &t {
           some v => return Optional.some v,
           none _ => ()
         }

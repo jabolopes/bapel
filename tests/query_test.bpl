@@ -54,7 +54,7 @@ fn test_query_module () -> i32 {
       name = "bapel.core".clone_into qreg,
       pos = Pos.empty ()
     };
-    match session.query_module (&mid) {
+    match session.query_module &mid {
       ok res => {
         if res.decls.size () == 0 {
           eprint [String Static] "FAIL: query module bapel.core returned no decls";

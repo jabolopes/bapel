@@ -190,12 +190,12 @@ impl ['m: Region] IrDecl 'm {
         sb.append "impl:";
         match im.case_val {
           inherent_impl _ => {
-            im.type_name.write_str (&sb);
+            im.type_name.write_str &sb;
           },
           trait_impl _ => {
-            im.trait_type.write_str (&sb);
+            im.trait_type.write_str &sb;
             sb.append ":";
-            im.type_name.write_str (&sb);
+            im.type_name.write_str &sb;
           }
         }
         sb.freeze ()

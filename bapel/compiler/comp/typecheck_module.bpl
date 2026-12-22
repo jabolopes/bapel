@@ -175,10 +175,10 @@ fn check_trait_impl_in_ctx(
   let trait_bv = ti.trait_type.base_name ();
   let trait_base = trait_bv.clone_into ctx.mod_reg;
   let is_local_trait = match ti.case_val {
-    trait_impl _ => local_types.contains (&trait_base),
+    trait_impl _ => local_types.contains &trait_base,
     inherent_impl _ => false
   };
-  if !(local_types.contains (&base_type)) && !is_local_trait && bv != "Ptr" {
+  if !(local_types.contains &base_type) && !is_local_trait && bv != "Ptr" {
     let err = StringBuilder.mk ctx.reg;
     format (&err, "{ti.pos}: coherence violation: cannot implement trait for foreign type \"{bv}\"");
     return Result.err (err.freeze ());
@@ -197,8 +197,8 @@ fn check_trait_impl_in_ctx(
   if is_inherent {
     let new_methods = Vec.mk ctx.mod_reg;
     for m in ti.methods {
-      let r = check_function_in_ctx (&method_ctx, options, &m)?;
-      new_methods.push r.0;
+      let (checked_m, _) = check_function_in_ctx (&method_ctx, options, &m)?;
+      new_methods.push checked_m;
     }
     let out_ti = *ti;
     out_ti.methods <- new_methods;
@@ -207,7 +207,7 @@ fn check_trait_impl_in_ctx(
 
   let trait_name = ti.trait_type.base_name ();
   let trait_name_r = trait_name.clone_into ctx.mod_reg;
-  let opt_tr = ctx.lookup_trait (&trait_name_r);
+  let opt_tr = ctx.lookup_trait &trait_name_r;
   let tr = match opt_tr {
     some v => v,
     none _ => {
@@ -297,8 +297,8 @@ fn check_trait_impl_in_ctx(
       format (&e, "method \"{impl_m.id}\" has type {act_type} that does not match trait signature {exp_type}");
       return Result.err (e.freeze ());
     }
-    let r = check_function_in_ctx (&method_ctx, options, &impl_m)?;
-    new_methods.set (idx, r.0);
+    let (checked_m, _) = check_function_in_ctx (&method_ctx, options, &impl_m)?;
+    new_methods.set (idx, checked_m);
   }
 
   let out_ti = *ti;
@@ -334,7 +334,6 @@ pub fn typecheck_module ['m: Region](
   let merged_decls = Vec.mk mod_reg;
   let local_types = Set.mk tc_reg;
   let symbols = Map.mk [tc_reg, String 'm, SymbolStatus 'm] tc_reg;
-  let err = Optional.none ();
 
   for d in mod.decls {
     merged_decls.push d;
@@ -351,20 +350,14 @@ pub fn typecheck_module ['m: Region](
         if already_decl {
           let e = StringBuilder.mk mod_reg;
           format (&e, "{d.pos}: symbol \"{td.id}\" already declared");
-          err <- Optional.some (e.freeze ());
-          break;
-        } else {
-          let st = struct { sym_decl = d, declared = true, defined = false };
-          symbols.insert (td.id, st);
-          ()
+          return (Optional.some (e.freeze ()), empty_typed);
         }
+        let st = struct { sym_decl = d, declared = true, defined = false };
+        symbols.insert (td.id, st);
+        ()
       },
       _ => ()
     }
-  }
-  match err {
-    some _ => { return (err, empty_typed); },
-    none _ => ()
   }
 
   let (sort_err, sorted_decls) = comp_topo_sort_decls (mod_reg, &merged_decls);
@@ -376,96 +369,61 @@ pub fn typecheck_module ['m: Region](
   // Step 2: Build single whole-module checking context.
   let ctx = base_ctx;
   for d in mod.import_decls {
-    let (ar_err, new_ctx) = ctx.add_symbol (&d);
+    let (ar_err, new_ctx) = ctx.add_symbol &d;
     match ar_err {
-      some msg => {
-        err <- Optional.some (msg.clone_into mod_reg);
-        break;
-      },
-      none _ => { ctx <- new_ctx; () }
+      some msg => { return (Optional.some (msg.clone_into mod_reg), empty_typed); },
+      none _ => { ctx <- new_ctx; }
     }
   }
-  match err {
-    none _ => {
-      ctx <- ctx.enter_scope ();
-      for d in sorted_decls {
-        let (ar_err, new_ctx) = ctx.add_symbol (&d);
-        match ar_err {
-          some msg => {
-            err <- Optional.some (msg.clone_into mod_reg);
-            break;
-          },
-          none _ => { ctx <- new_ctx; () }
-        }
-      }
-    },
-    some _ => ()
+
+  ctx <- ctx.enter_scope ();
+  for d in sorted_decls {
+    let (ar_err, new_ctx) = ctx.add_symbol &d;
+    match ar_err {
+      some msg => { return (Optional.some (msg.clone_into mod_reg), empty_typed); },
+      none _ => { ctx <- new_ctx; }
+    }
   }
-  match err {
-    none _ => {
-      region tmp : Global {
-        let seen_inh_methods = Set.mk [tmp, String tmp] tmp;
-        for ti in mod.trait_impls {
-          match ti.case_val {
-            inherent_impl _ => {
-              let bn = ti.type_name.base_name ();
-              for m in ti.methods {
-                let ksb = StringBuilder.mk tmp;
-                format (&ksb, "{bn}::{m.id}");
-                let key = ksb.freeze ();
-                if seen_inh_methods.contains &key {
-                  let e = StringBuilder.mk mod_reg;
-                  format (&e, "{m.pos}: duplicate inherent method \"{m.id}\" for type \"{bn}\"");
-                  err <- Optional.some (e.freeze ());
-                  break;
-                } else {
-                  seen_inh_methods.insert key;
-                  ()
-                }
-              }
-            },
-            trait_impl _ => ()
+
+  region tmp : Global {
+    let seen_inh_methods = Set.mk [tmp, String tmp] tmp;
+    for ti in mod.trait_impls {
+      match ti.case_val {
+        inherent_impl _ => {
+          let bn = ti.type_name.base_name ();
+          for m in ti.methods {
+            let ksb = StringBuilder.mk tmp;
+            format (&ksb, "{bn}::{m.id}");
+            let key = ksb.freeze ();
+            if seen_inh_methods.contains &key {
+              let e = StringBuilder.mk mod_reg;
+              format (&e, "{m.pos}: duplicate inherent method \"{m.id}\" for type \"{bn}\"");
+              return (Optional.some (e.freeze ()), empty_typed);
+            }
+            seen_inh_methods.insert key;
           }
-          match err {
-            none _ => {
-              let td = ti.to_decl mod_reg;
-              let ar = ctx.add_symbol &td;
-              match ar.0 {
-                some msg => {
-                  err <- Optional.some (msg.clone_into mod_reg);
-                  break;
-                },
-                none _ => { ctx <- ar.1; () }
-              }
-            },
-            some _ => { break; }
-          }
-        }
-        ()
-      };
-    },
-    some _ => ()
-  }
-  match err {
-    none _ => {
-      for d in mod.decls {
-        let wf = is_wellformed_decl (&ctx, &d);
-        match wf {
-          some wfs => {
-            let e = StringBuilder.mk mod_reg;
-            format (&e, "{d.pos}: {wfs}");
-            err <- Optional.some (e.freeze ());
-            break;
-          },
-          none _ => ()
-        }
+        },
+        trait_impl _ => ()
       }
-    },
-    some _ => ()
-  }
-  match err {
-    some _ => { return (err, empty_typed); },
-    none _ => ()
+      let td = ti.to_decl mod_reg;
+      let (ar_err, new_ctx) = ctx.add_symbol &td;
+      match ar_err {
+        some msg => { return (Optional.some (msg.clone_into mod_reg), empty_typed); },
+        none _ => { ctx <- new_ctx; }
+      }
+    }
+  };
+
+  for d in mod.decls {
+    let wf = is_wellformed_decl (&ctx, &d);
+    match wf {
+      some wfs => {
+        let e = StringBuilder.mk mod_reg;
+        format (&e, "{d.pos}: {wfs}");
+        return (Optional.some (e.freeze ()), empty_typed);
+      },
+      none _ => ()
+    }
   }
 
   // Step 3: Infer & verify bodies across the module.
@@ -476,7 +434,7 @@ pub fn typecheck_module ['m: Region](
   for fn_val in mod.functions {
     let d = fn_val.to_decl mod_reg;
     let id = d.id mod_reg;
-    let opt_s = symbols.get (&id);
+    let opt_s = symbols.get &id;
     let was_declared = match opt_s {
       some sv => sv.declared,
       none _ => false
@@ -488,80 +446,55 @@ pub fn typecheck_module ['m: Region](
     if was_defined {
       let e = StringBuilder.mk mod_reg;
       format (&e, "{d.pos}: symbol \"{id}\" already defined");
-      err <- Optional.some (e.freeze ());
-      break;
-    } else {
-      let st = struct { sym_decl = d, declared = was_declared, defined = true };
-      symbols.insert (id, st);
-      let r = check_function_in_ctx (&ctx, &options, &fn_val);
-      match r {
-        ok pair => {
-          ctx <- pair.1;
-          out_functions.push pair.0;
-          ()
-        },
-        err msg => {
-          err <- Optional.some (msg.clone_into mod_reg);
-          break;
-        }
-      }
+      return (Optional.some (e.freeze ()), empty_typed);
     }
-  }
-  match err {
-    some _ => { return (err, empty_typed); },
-    none _ => ()
+    let st = struct { sym_decl = d, declared = was_declared, defined = true };
+    symbols.insert (id, st);
+    let r = check_function_in_ctx (&ctx, &options, &fn_val);
+    match r {
+      ok pair => {
+        let (checked_fn, new_ctx) = pair;
+        ctx <- new_ctx;
+        out_functions.push checked_fn;
+      },
+      err msg => { return (Optional.some (msg.clone_into mod_reg), empty_typed); }
+    }
   }
 
   for ti in mod.trait_impls {
     if ti.is_extern {
       out_trait_impls.push ti;
-      ()
-    } else {
-      let r = check_trait_impl_in_ctx (&ctx, &options, &local_types, &ti);
-      match r {
-        ok checked_ti => {
-          out_trait_impls.push checked_ti;
-          ()
-        },
-        err msg => {
-          err <- Optional.some (msg.clone_into mod_reg);
-          break;
-        }
-      }
+      continue;
     }
-  }
-  match err {
-    some _ => { return (err, empty_typed); },
-    none _ => ()
+    let r = check_trait_impl_in_ctx (&ctx, &options, &local_types, &ti);
+    match r {
+      ok checked_ti => { out_trait_impls.push checked_ti; },
+      err msg => { return (Optional.some (msg.clone_into mod_reg), empty_typed); }
+    }
   }
 
   // Step 5: Check undefined terms across the module.
   if !(options.skip_undefined_term_checks) {
     let skeys = symbols.keys ();
     for k in skeys {
-      let opt_st = symbols.get (&k);
+      let opt_st = symbols.get &k;
       match opt_st {
         some st => {
           if st.declared && !(st.defined) && !(st.sym_decl.is_extern) {
             let e = StringBuilder.mk mod_reg;
             format (&e, "{st.sym_decl.pos}: symbol \"{k}\" is declared but not defined");
-            err <- Optional.some (e.freeze ());
-            break;
+            return (Optional.some (e.freeze ()), empty_typed);
           }
         },
         none _ => ()
       }
     }
   }
-  match err {
-    some _ => { return (err, empty_typed); },
-    none _ => ()
-  }
 
   // Step 6: Clean & sort declarations into IrTypedModule 'm.
-  let fin_decls = comp_finalize_decls (mod_reg, &out_decls);
-  match fin_decls.0 {
-    some _ => { return (fin_decls.0, empty_typed); },
+  let (fin_err, fin_decls) = comp_finalize_decls (mod_reg, &out_decls);
+  match fin_err {
+    some _ => { return (fin_err, empty_typed); },
     none _ => ()
   }
   let cleaned_impls = clean_trait_impls (mod_reg, &out_trait_impls);
@@ -572,7 +505,7 @@ pub fn typecheck_module ['m: Region](
     mod_impls = mod.mod_impls,
     mod_flags = mod.mod_flags,
     import_decls = mod.import_decls,
-    decls = fin_decls.1,
+    decls = fin_decls,
     trait_impls = cleaned_impls,
     functions = out_functions
   };
@@ -587,12 +520,12 @@ fn comp_typecheck_module_from_file_in ['s: Region, 'm: Region, 'f: Region](
   base_filename: String 'f
 ) -> Result (IrTypedModule 'm) (String 'm) {
   let mod = (comp_normalize_module_in (mod_reg, q, base_filename))?;
-  let res = typecheck_module (mod_reg, options, &mod);
-  match res.0 {
+  let (tc_err, typed) = typecheck_module (mod_reg, options, &mod);
+  match tc_err {
     some msg => { return Result.err msg; },
     none _ => ()
   }
-  Result.ok res.1
+  Result.ok typed
 }
 
 pub fn comp_typecheck_module_from_file ['s: Region, 'f: Region](
