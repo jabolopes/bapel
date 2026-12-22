@@ -29,8 +29,9 @@ pub fn is_red(c: Color) -> bool {
 }
 ```
 
-* **Tag arm (`<tag> <var> => <expr>`):** Matches a specific variant tag and
-  binds its payload to `<var>` in `<expr>` (or discards it if `<var>` is `_`).
+* **Tag arm (`<tag> <pat> => <expr>`):** Matches a specific variant tag and
+  binds its payload to `<pat>` (a variable `x`, by-ref `&x`, wildcard `_`,
+  tuple `(a, &b)`, or struct `{ x, &y }`) in `<expr>`.
 * **Wildcard arm (`_ => <expr>`):** Matches any remaining variant tags without
   binding a variable. At most one `_` arm is allowed and it must be the last
   arm. A trailing `_` arm is allowed even when all tags are already covered
@@ -87,16 +88,16 @@ Independently verifies the elaborated `match_t`:
 
 ---
 
-## 4. Current C++17 Code Generation ([`bapel/compiler/codegen/cpp_term.bpl`](../bapel/compiler/codegen/cpp_term.bpl#L382-L465))
+## 4. Current C++17 Code Generation ([`bapel/compiler/codegen/cpp/term.bpl`](../bapel/compiler/codegen/cpp/term.bpl))
 
 `print_match_term` lowers `match_t` to an `if / else if / else` chain on
 `<v>.index()`:
-* Uses `is_pure_lvalue_path` (checking `var_t`, `projection`, and `Ptr::get`)
-  to decide how to bind the scrutinee:
-  * If lvalue: `const auto &<v> = <scrutinee>;` and binds each arm payload by
-    value (`auto <arg> = std::get<<idx>>(<v>);`).
-  * If temporary: `auto <v> = <scrutinee>;` and binds each arm payload as a
-    reference into the local temporary (`auto &<arg> = std::get<<idx>>(<v>);`).
+* Because `normalize` materializes rvalue scrutinees into a local `let __match_N = ...;`
+  before lowering, the scrutinee in Core IR is always an lvalue and binds as
+  `auto &<v> = <scrutinee>;`.
+* For each arm:
+  * If `arm.by_ref`: `auto <arg> = &std::get<<idx>>(<v>);` (binds `&Payload`).
+  * Otherwise: `auto <arg> = std::get<<idx>>(<v>);` (binds `Payload` by value).
 * Skips binding `<arg>` when `arm.arg == "_"`.
 * Lowers `_ =>` to `else { <body>; }`.
 
@@ -133,7 +134,7 @@ all constructs:
 | **`let`** | `let x = y;` | `let &x = y;` (or `let x = &y;`) |
 | **Destructuring** | `let (a, b) = pair;` | `let (a, &b) = pair;` |
 | **`match`** | `match opt { some x => ... }` | `match opt { some &x => ... }` |
-| **`for` loop (future)** | `for x in vec { ... }` | `for &x in vec { ... }` |
+| **`for` loop** | `for x in vec { ... }` | `for &x in vec { ... }` |
 
 **Design rules:**
 * In Bapel patterns, `&x` **always** means "bind `x` as a pointer (`by_ref`)"
@@ -181,34 +182,24 @@ region checking, and C++ codegen.
   * Parameter patterns desugar into the same `let` sequence at the top of the
     function/lambda body.
 
-### 6.4 Minimal IR & Codegen Changes
+### 6.4 Implementation Status
 
-* **`bapel/compiler/ir_term.bpl`:**
-  * `IrTermData` requires **no new variants**—`let`, `fn`, `lambda`, and `for`
-    destructuring all desugar onto existing `let_t`, `projection`, and `&`
-    nodes.
-  * Add `by_ref: bool` to `MatchArm` (`false` = `tag x =>` copies payload,
-    `true` = `tag &x =>` binds `&Payload` pointing into the variant). `match`
-    is the one exception because `MatchArm` performs both tag dispatch and
-    payload extraction, and `IrTerm` has no standalone variant-payload
-    projection.
-  * Add `IrTerm::is_place(term: &Self) -> bool`.
-* **Typechecking & Region Checking (`bapel/compiler/ts/`):**
-  * In `infer_match` / `typecheck_match`, bind `arm.arg` to `Payload` when
-    `by_ref == false` and `&Payload` (inheriting the scrutinee's region) when
-    `by_ref == true`.
-  * Validate `IrTerm::is_place` on `&expr` and `lhs <- rhs` in Bapel instead of
+* **Completed:**
+  * `AstPattern` (`pat_var` with `by_ref`, `pat_tuple`, `pat_struct`) in `let`,
+    `for-in`, and `match` arms, desugared in `bapel/compiler/normalize/desugar.bpl`
+    with `is_pure_lvalue_ir` preserving reference identity.
+  * `MatchArm.by_ref: bool` in `bapel/compiler/ir/term.bpl`, inferred and
+    typechecked in `bapel/compiler/ts/`.
+  * Rvalue `match` scrutinee materialization in `normalize`, allowing
+    `is_pure_lvalue_path` to be removed from `bapel/compiler/codegen/cpp/term.bpl`.
+* **Remaining:**
+  * Function and lambda parameter patterns (`fn foo((a, &b): ...)` / `|(a, &b)| ...`).
+  * Validating `is_place` on `&expr` and `lhs <- rhs` in Bapel instead of
     deferring to `clang++`.
-* **C++ Codegen (`bapel/compiler/codegen/cpp_term.bpl`):**
-  * Replace `is_pure_lvalue_path` with `IrTerm::is_place`.
-  * In `print_match_term`, bind the scrutinee as non-`const` `auto &v = ...;`
-    when any arm has `by_ref == true` and the scrutinee is a place (so `&x`
-    arms can mutate in place), emitting `auto x = &std::get<idx>(v);` for
-    `by_ref == true` and `auto x = std::get<idx>(v);` for `by_ref == false`.
 
 ### 6.5 `if let` & `matches!`
 * **`if let tag x = expr { then_body }` (with optional `else { else_body }`):**
-  * Pure AST desugaring in `ast_desugar.bpl` into `match expr { tag x => { then_body }, _ => { else_body } }` (or `_ => ()` when `else` is omitted).
+  * Pure AST desugaring in `bapel/compiler/normalize/` into `match expr { tag x => { then_body }, _ => { else_body } }` (or `_ => ()` when `else` is omitted).
   * Requires no new `IrTerm` variants, typechecker rules, or C++ codegen.
 * **`matches! (expr, tag)` (or `expr is tag`):**
   * Desugars to `match expr { tag _ => true, _ => false }` to eliminate 4-line tag-checking `match` boilerplate.

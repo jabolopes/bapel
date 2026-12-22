@@ -134,9 +134,9 @@ fn check_function_in_ctx(
   fn_val: &IrFunction 'm
 ) -> Result (IrFunction 'm, Context 'm 'r) (String 'r) {
   let ti0 = monotonic_now_ns ();
-  let ri = infer_function (ctx, fn_val);
+  let (inf_err, inf_fn, inf_ctx) = infer_function (ctx, fn_val);
   add_infer_ns (monotonic_now_ns () - ti0);
-  match ri.0 {
+  match inf_err {
     some msg => {
       let e = StringBuilder.mk ctx.reg;
       format (&e, "{fn_val.pos}:\n{msg}");
@@ -145,20 +145,18 @@ fn check_function_in_ctx(
     none _ => ()
   }
   if options.skip_term_typechecker {
-    let pair = (ri.1, ri.2);
-    return Result.ok pair;
+    return Result.ok (inf_fn, inf_ctx);
   }
   let tc0 = monotonic_now_ns ();
-  let rt = typecheck_function (ctx, &(ri.1));
+  let (tc_err, tc_ctx) = typecheck_function (ctx, &inf_fn);
   add_typecheck_ns (monotonic_now_ns () - tc0);
-  match rt.0 {
+  match tc_err {
     some rtm => {
       return Result.err (rtm.clone_into ctx.reg);
     },
     none _ => ()
   }
-  let pair = (ri.1, rt.1);
-  Result.ok pair
+  Result.ok (inf_fn, tc_ctx)
 }
 
 fn check_trait_impl_in_ctx(
@@ -369,36 +367,35 @@ pub fn typecheck_module ['m: Region](
     none _ => ()
   }
 
-  let sort_res = comp_topo_sort_decls (mod_reg, &merged_decls);
-  match sort_res.0 {
-    some _ => { return (sort_res.0, empty_typed); },
+  let (sort_err, sorted_decls) = comp_topo_sort_decls (mod_reg, &merged_decls);
+  match sort_err {
+    some _ => { return (sort_err, empty_typed); },
     none _ => ()
   }
-  let sorted_decls = sort_res.1;
 
   // Step 2: Build single whole-module checking context.
   let ctx = base_ctx;
   for d in mod.import_decls {
-    let ar = ctx.add_symbol (&d);
-    match ar.0 {
+    let (ar_err, new_ctx) = ctx.add_symbol (&d);
+    match ar_err {
       some msg => {
         err <- Optional.some (msg.clone_into mod_reg);
         break;
       },
-      none _ => { ctx <- ar.1; () }
+      none _ => { ctx <- new_ctx; () }
     }
   }
   match err {
     none _ => {
       ctx <- ctx.enter_scope ();
       for d in sorted_decls {
-        let ar = ctx.add_symbol (&d);
-        match ar.0 {
+        let (ar_err, new_ctx) = ctx.add_symbol (&d);
+        match ar_err {
           some msg => {
             err <- Optional.some (msg.clone_into mod_reg);
             break;
           },
-          none _ => { ctx <- ar.1; () }
+          none _ => { ctx <- new_ctx; () }
         }
       }
     },

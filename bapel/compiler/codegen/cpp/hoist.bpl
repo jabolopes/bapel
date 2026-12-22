@@ -12,8 +12,7 @@ scope ['m: Region](mod_reg: RegionHandle 'm) {
 fn is_if_app_term(term: &IrTerm 'm) -> bool {
   match term.data {
     app_term _ => {
-      let app_res = term.app_args mod_reg;
-      let id = app_res.0;
+      let (id, _, _) = term.app_args mod_reg;
       match id.data {
         var_t vname => {
           let vv = vname.name;

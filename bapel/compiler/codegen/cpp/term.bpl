@@ -122,9 +122,7 @@ fn filter_non_region_type_args ['m: Region](mod_reg: RegionHandle 'm, fun_term: 
 }
 
 fn print_app_type_term ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, term: &IrTerm 'm) -> () {
-  let app_res = term.app_types p.mod_reg;
-  let arg = app_res.0;
-  let types = app_res.1;
+  let (arg, types) = term.app_types p.mod_reg;
   match arg.data {
     const_t _ => {
       p.write "static_cast<";
@@ -146,10 +144,8 @@ fn print_app_type_term ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, term: &IrT
 }
 
 fn print_app_term_term ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, term: &IrTerm 'm) -> () {
-  let app_res = term.app_args p.mod_reg;
-  let id = app_res.0;
-  let types = filter_non_region_type_args (p.mod_reg, &id, &(app_res.1));
-  let arg = app_res.2;
+  let (id, raw_types, arg) = term.app_args p.mod_reg;
+  let types = filter_non_region_type_args (p.mod_reg, &id, &raw_types);
 
   match id.data {
     var_t vname => {
@@ -558,10 +554,7 @@ fn print_projection_term(p: &Self, term: &IrTerm 'm) -> () {
 }
 
 fn print_lambda_term(p: &Self, term: &IrTerm 'm) -> () {
-  let fn_res = term.to_function p.mod_reg;
-  let tvars = fn_res.0;
-  let args = fn_res.1;
-  let body = fn_res.2;
+  let (tvars, args, body) = term.to_function p.mod_reg;
 
   p.write "[&]";
   let tn = tvars.size ();
