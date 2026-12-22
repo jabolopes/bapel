@@ -140,7 +140,7 @@ namespace modules::traits::traits {
 int64_t Size<::modules::traits::Color>::size(
     ::modules::traits::Ptr<::modules::traits::Color> c) {
   {
-    const auto& __v_0 =
+    auto& __v_0 =
         ::modules::traits::inherents::Ptr<::modules::traits::Color>::get(c);
     if (__v_0.index() == 0) {
       [[maybe_unused]] auto u = std::get<0>(__v_0);
@@ -156,7 +156,7 @@ namespace modules::traits::traits {
 int64_t Size<::modules::traits::IntList>::size(
     ::modules::traits::Ptr<::modules::traits::IntList> l) {
   {
-    const auto& __v_1 =
+    auto& __v_1 =
         ::modules::traits::inherents::Ptr<::modules::traits::IntList>::get(l);
     if (__v_1.index() == 0) {
       [[maybe_unused]] auto u = std::get<0>(__v_1);

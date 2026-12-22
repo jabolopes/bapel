@@ -9,14 +9,14 @@ namespace modules::variants {
   int64_t v2 = std::get<0>(v);
   int64_t v3;
   {
-    const auto& __v_0 = v;
+    auto& __v_0 = v;
     if (__v_0.index() == 0) {
       [[maybe_unused]] auto l = std::get<0>(__v_0);
       v3 = l;
     }
   };
   {
-    const auto& __v_1 = v;
+    auto& __v_1 = v;
     if (__v_1.index() == 0) {
       [[maybe_unused]] auto l = std::get<0>(__v_1);
       (void)l;

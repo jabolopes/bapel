@@ -182,7 +182,7 @@ int64_t testBreakInMatch(::modules::bapel_core::Optional<int64_t> opt) {
   int64_t sum = static_cast<int64_t>(0);
   while (true) {
     {
-      const auto& __v_1 = opt;
+      auto& __v_1 = opt;
       if (__v_1.index() == 1) {
         [[maybe_unused]] auto v = std::get<1>(__v_1);
         {

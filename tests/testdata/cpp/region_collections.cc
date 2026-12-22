@@ -73,7 +73,7 @@ int64_t testRegionCollections() {
                   ::modules::bapel_core::String>::mk(k));
       int64_t mv;
       {
-        const auto& __v_0 = opt;
+        auto& __v_0 = opt;
         if (__v_0.index() == 1) {
           [[maybe_unused]] auto v = std::get<1>(__v_0);
           mv = v;

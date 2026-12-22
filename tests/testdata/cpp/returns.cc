@@ -110,7 +110,7 @@ int64_t value_for_early_return(int64_t n) {
 namespace modules::returns::internal {
 int64_t match_exhaustive_value(::modules::returns::internal::Choice t) {
   {
-    const auto& __v_0 = t;
+    auto& __v_0 = t;
     if (__v_0.index() == 0) {
       [[maybe_unused]] auto x = std::get<0>(__v_0);
       return x;
@@ -127,7 +127,7 @@ int64_t match_exhaustive_value(::modules::returns::internal::Choice t) {
 namespace modules::returns::internal {
 int64_t match_wildcard_value(::modules::returns::internal::Choice t) {
   {
-    const auto& __v_1 = t;
+    auto& __v_1 = t;
     if (__v_1.index() == 0) {
       [[maybe_unused]] auto x = std::get<0>(__v_1);
       return x;
@@ -141,7 +141,7 @@ int64_t match_wildcard_value(::modules::returns::internal::Choice t) {
 namespace modules::returns::internal {
 std::monostate unit_match_exhaustive(::modules::returns::internal::Choice t) {
   {
-    const auto& __v_2 = t;
+    auto& __v_2 = t;
     if (__v_2.index() == 0) {
       [[maybe_unused]] auto v = std::get<0>(__v_2);
       {

@@ -424,22 +424,9 @@ fn print_match_term ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, term: &IrTerm
   match term.data {
     match_t c => {
       let by_ref = is_pure_lvalue_path ['m] (c.term.as_raw ());
-      // TODO: Remove any_arm_by_ref and always emit `auto &` for lvalue scrutinees
-      // (only kept to avoid churning existing C++ golden files).
-      let any_arm_by_ref = false;
-      for a in c.arms {
-        if a.by_ref {
-          any_arm_by_ref <- true;
-          break;
-        }
-      }
       let variant_id = p.gen_id ();
       if by_ref {
-        if any_arm_by_ref {
-          format (p, "{{\nauto &{variant_id} = ");
-        } else {
-          format (p, "{{\nconst auto &{variant_id} = ");
-        }
+        format (p, "{{\nauto &{variant_id} = ");
       } else {
         format (p, "{{\nauto {variant_id} = ");
       }

@@ -54,7 +54,7 @@ int64_t match_arm_shadow(::modules::scoping::Opt<bool> o) {
   int64_t v = static_cast<int64_t>(7);
   bool b;
   {
-    const auto& __v_0 = o;
+    auto& __v_0 = o;
     if (__v_0.index() == 0) {
       b = false;
     } else if (__v_0.index() == 1) {

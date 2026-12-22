@@ -167,7 +167,7 @@ namespace modules::bapel_core::traits {
 ::modules::bapel_core::ErrorCode Error<::modules::errors::MyError>::error_code(
     ::modules::bapel_core::Ptr<::modules::errors::MyError> self) {
   {
-    const auto& __v_5 =
+    auto& __v_5 =
         ::modules::bapel_core::inherents::Ptr<::modules::errors::MyError>::get(
             self);
     if (__v_5.index() == 0) {

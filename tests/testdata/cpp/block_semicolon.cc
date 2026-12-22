@@ -40,7 +40,7 @@ int64_t test_blocks(bool flag) {
           ::modules::bapel_core::inherents::Optional<int64_t>::some(
               static_cast<int64_t>(20));
       {
-        const auto& __v_0 = opt;
+        auto& __v_0 = opt;
         if (__v_0.index() == 1) {
           [[maybe_unused]] auto x = std::get<1>(__v_0);
           {

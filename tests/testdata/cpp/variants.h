@@ -73,7 +73,7 @@ template <typename a>
   a v2 = std::get<0>(v);
   a v3;
   {
-    const auto& __v_0 = v;
+    auto& __v_0 = v;
     if (__v_0.index() == 0) {
       [[maybe_unused]] auto l = std::get<0>(__v_0);
       v3 = l;
@@ -83,7 +83,7 @@ template <typename a>
     }
   };
   {
-    const auto& __v_1 = v;
+    auto& __v_1 = v;
     if (__v_1.index() == 0) {
       [[maybe_unused]] auto l = std::get<0>(__v_1);
       (void)l;
@@ -107,7 +107,7 @@ template <typename a>
   int8_t v2 = std::get<1>(v);
   int8_t v3;
   {
-    const auto& __v_2 = v;
+    auto& __v_2 = v;
     if (__v_2.index() == 0) {
       [[maybe_unused]] auto l = std::get<0>(__v_2);
       v3 = v2;
@@ -117,7 +117,7 @@ template <typename a>
     }
   };
   {
-    const auto& __v_3 = v;
+    auto& __v_3 = v;
     if (__v_3.index() == 0) {
       [[maybe_unused]] auto l = std::get<0>(__v_3);
       (void)v2;
@@ -141,7 +141,7 @@ template <typename a>
   std::monostate v2 = std::get<0>(v);
   std::monostate v3;
   {
-    const auto& __v_4 = v;
+    auto& __v_4 = v;
     if (__v_4.index() == 0) {
       [[maybe_unused]] auto l = std::get<0>(__v_4);
       v3 = l;
@@ -151,7 +151,7 @@ template <typename a>
     }
   };
   {
-    const auto& __v_5 = v;
+    auto& __v_5 = v;
     if (__v_5.index() == 0) {
       [[maybe_unused]] auto l = std::get<0>(__v_5);
       (void)l;
@@ -175,7 +175,7 @@ template <typename a>
   a v2 = std::get<1>(v);
   a v3;
   {
-    const auto& __v_6 = v;
+    auto& __v_6 = v;
     if (__v_6.index() == 0) {
       [[maybe_unused]] auto l = std::get<0>(__v_6);
       v3 = v2;
@@ -185,7 +185,7 @@ template <typename a>
     }
   };
   {
-    const auto& __v_7 = v;
+    auto& __v_7 = v;
     if (__v_7.index() == 0) {
       [[maybe_unused]] auto l = std::get<0>(__v_7);
       (void)v2;

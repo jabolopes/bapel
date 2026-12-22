@@ -4,7 +4,7 @@
 namespace modules::pattern_match {
 bool is_red(::modules::pattern_match::Color c) {
   {
-    const auto& __v_0 = c;
+    auto& __v_0 = c;
     if (__v_0.index() == 0) {
       [[maybe_unused]] auto u = std::get<0>(__v_0);
       return true;
@@ -18,7 +18,7 @@ bool is_red(::modules::pattern_match::Color c) {
 namespace modules::pattern_match {
 int64_t color_code(::modules::pattern_match::Color c) {
   {
-    const auto& __v_1 = c;
+    auto& __v_1 = c;
     if (__v_1.index() == 0) {
       [[maybe_unused]] auto u = std::get<0>(__v_1);
       return static_cast<int64_t>(1);
@@ -38,7 +38,7 @@ int64_t color_code(::modules::pattern_match::Color c) {
 namespace modules::pattern_match {
 int64_t always_zero(::modules::pattern_match::Color c) {
   {
-    const auto& __v_2 = c;
+    auto& __v_2 = c;
     {
       return static_cast<int64_t>(0);
     }

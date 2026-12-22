@@ -175,7 +175,7 @@ bool Color::is_red(
     ::modules::traits_inherent_impl::Ptr<::modules::traits_inherent_impl::Color>
         c) {
   {
-    const auto& __v_0 = ::modules::traits_inherent_impl::inherents::Ptr<
+    auto& __v_0 = ::modules::traits_inherent_impl::inherents::Ptr<
         ::modules::traits_inherent_impl::Color>::get(c);
     if (__v_0.index() == 0) {
       [[maybe_unused]] auto u = std::get<0>(__v_0);
@@ -202,7 +202,7 @@ bool IntList::is_nil(::modules::traits_inherent_impl::Ptr<
                      ::modules::traits_inherent_impl::IntList>
                          l) {
   {
-    const auto& __v_1 = ::modules::traits_inherent_impl::inherents::Ptr<
+    auto& __v_1 = ::modules::traits_inherent_impl::inherents::Ptr<
         ::modules::traits_inherent_impl::IntList>::get(l);
     if (__v_1.index() == 0) {
       [[maybe_unused]] auto u = std::get<0>(__v_1);
@@ -217,7 +217,7 @@ int64_t IntList::sum(::modules::traits_inherent_impl::Ptr<
                      ::modules::traits_inherent_impl::IntList>
                          l) {
   {
-    const auto& __v_2 = ::modules::traits_inherent_impl::inherents::Ptr<
+    auto& __v_2 = ::modules::traits_inherent_impl::inherents::Ptr<
         ::modules::traits_inherent_impl::IntList>::get(l);
     if (__v_2.index() == 0) {
       [[maybe_unused]] auto u = std::get<0>(__v_2);

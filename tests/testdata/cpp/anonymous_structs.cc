@@ -4,7 +4,7 @@
 namespace modules::anonymous_structs {
 int64_t eval(::modules::anonymous_structs::Expr e) {
   {
-    const auto& __v_0 = e;
+    auto& __v_0 = e;
     if (__v_0.index() == 0) {
       [[maybe_unused]] auto x = std::get<0>(__v_0);
       return x;

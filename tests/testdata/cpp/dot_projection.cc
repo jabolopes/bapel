@@ -42,7 +42,7 @@ int64_t test_associated() {
           static_cast<int64_t>(10));
   int64_t a;
   {
-    const auto& __v_0 = opt;
+    auto& __v_0 = opt;
     if (__v_0.index() == 1) {
       [[maybe_unused]] auto v = std::get<1>(__v_0);
       a = v;
@@ -52,7 +52,7 @@ int64_t test_associated() {
   };
   int64_t b;
   {
-    const auto& __v_1 = res;
+    auto& __v_1 = res;
     if (__v_1.index() == 0) {
       [[maybe_unused]] auto v = std::get<0>(__v_1);
       b = v;
