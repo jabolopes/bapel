@@ -364,14 +364,36 @@ fn push_pattern_vscope ['m: Region, 'r: Region](env: &ResolveEnv 'm 'r, pat: &As
     },
     pat_tuple elems => {
       for p in elems { push_pattern_vscope (env, &p); }
+    },
+    pat_struct fields => {
+      for f in fields { push_pattern_vscope (env, &f.pat); }
     }
+  }
+}
+
+fn is_pure_lvalue_ir ['m: Region](t: &IrTerm 'm) -> bool {
+  match t.data {
+    var_t _ => true,
+    projection p => p.term.is_set () && is_pure_lvalue_ir (p.term.as_raw ()),
+    app_term a => {
+      if a.fun.is_set () && a.arg.is_set () {
+        let is_deref = match (a.fun.as_raw ()).data {
+          var_t v => v.name == "Ptr::get" || v.name == "RegionPtr::get" || v.name == "RegionMutPtr::get",
+          _ => false
+        };
+        is_deref && is_pure_lvalue_ir (a.arg.as_raw ())
+      } else {
+        false
+      }
+    },
+    _ => false
   }
 }
 
 fn emit_tuple_elems ['m: Region, 'r: Region](
   env: &ResolveEnv 'm 'r,
   elems: &Vec 'm (AstPattern 'm),
-  tmp_name: String 'm,
+  base_term: &IrTerm 'm,
   pos: Pos 'm,
   out: &Vec 'm (IrTerm 'm)
 ) -> () {
@@ -382,12 +404,28 @@ fn emit_tuple_elems ['m: Region, 'r: Region](
     let sub = elems.get i;
     let is_wild = match sub { pat_var sv => sv.name == "_", _ => false };
     if !is_wild {
-      let tmp_var = IrTerm.new_var tmp_name;
-      tmp_var.pos <- pos;
       let lbl_sb = StringBuilder.mk reg;
       format (&lbl_sb, "{i}");
-      let proj = IrTerm.new_projection (reg, tmp_var, lbl_sb.freeze (), none_t, none_t, pos);
+      let proj = IrTerm.new_projection (reg, *base_term, lbl_sb.freeze (), none_t, none_t, pos);
       emit_ir_pattern_bindings (env, &sub, none_t, proj, pos, out);
+    }
+  }
+}
+
+fn emit_struct_fields ['m: Region, 'r: Region](
+  env: &ResolveEnv 'm 'r,
+  fields: &Vec 'm (AstStructPatField 'm (AstPattern 'm)),
+  base_term: &IrTerm 'm,
+  pos: Pos 'm,
+  out: &Vec 'm (IrTerm 'm)
+) -> () {
+  let reg = env.mod_reg;
+  let none_t = Optional.none ();
+  for f in *fields {
+    let is_wild = match f.pat { pat_var sv => sv.name == "_", _ => false };
+    if !is_wild {
+      let proj = IrTerm.new_projection (reg, *base_term, f.field, none_t, none_t, pos);
+      emit_ir_pattern_bindings (env, &f.pat, none_t, proj, pos, out);
     }
   }
 }
@@ -402,22 +440,49 @@ fn emit_ir_pattern_bindings ['m: Region, 'r: Region](
 ) -> () {
   let reg = env.mod_reg;
   let none_t = Optional.none ();
+  let has_type = match var_type { some _ => true, none _ => false };
   match *pat {
     pat_var v => {
-      let val = if v.by_ref {
+      if v.by_ref {
+        let target = if is_pure_lvalue_ir (&base_term) {
+          base_term
+        } else {
+          let tmp_name = next_pat_tmp env;
+          out.push (IrTerm.new_let (reg, tmp_name, none_t, base_term, none_t, pos));
+          let tv = IrTerm.new_var tmp_name;
+          tv.pos <- pos;
+          tv
+        };
         let ptr_mk_name: String 'm = "Ptr::mk";
         let ptr_mk = IrTerm.new_var ptr_mk_name;
         ptr_mk.pos <- pos;
-        IrTerm.new_app_term (reg, ptr_mk, base_term, none_t, pos)
+        let val = IrTerm.new_app_term (reg, ptr_mk, target, none_t, pos);
+        out.push (IrTerm.new_let (reg, v.name, var_type, val, none_t, pos));
       } else {
-        base_term
-      };
-      out.push (IrTerm.new_let (reg, v.name, var_type, val, none_t, pos));
+        out.push (IrTerm.new_let (reg, v.name, var_type, base_term, none_t, pos));
+      }
     },
     pat_tuple elems => {
-      let tmp_name = next_pat_tmp env;
-      out.push (IrTerm.new_let (reg, tmp_name, var_type, base_term, none_t, pos));
-      emit_tuple_elems (env, &elems, tmp_name, pos, out);
+      if !has_type && is_pure_lvalue_ir (&base_term) {
+        emit_tuple_elems (env, &elems, &base_term, pos, out);
+      } else {
+        let tmp_name = next_pat_tmp env;
+        out.push (IrTerm.new_let (reg, tmp_name, var_type, base_term, none_t, pos));
+        let tv = IrTerm.new_var tmp_name;
+        tv.pos <- pos;
+        emit_tuple_elems (env, &elems, &tv, pos, out);
+      }
+    },
+    pat_struct fields => {
+      if !has_type && is_pure_lvalue_ir (&base_term) {
+        emit_struct_fields (env, &fields, &base_term, pos, out);
+      } else {
+        let tmp_name = next_pat_tmp env;
+        out.push (IrTerm.new_let (reg, tmp_name, var_type, base_term, none_t, pos));
+        let tv = IrTerm.new_var tmp_name;
+        tv.pos <- pos;
+        emit_struct_fields (env, &fields, &tv, pos, out);
+      }
     }
   }
 }
@@ -432,8 +497,11 @@ fn prepend_ir_pattern_bindings ['m: Region, 'r: Region](
   let reg = env.mod_reg;
   let none_t = Optional.none ();
   let stmts = Vec.mk ['m, IrTerm 'm] reg;
+  let tv = IrTerm.new_var tmp_name;
+  tv.pos <- pos;
   match *pat {
-    pat_tuple elems => emit_tuple_elems (env, &elems, tmp_name, pos, &stmts),
+    pat_tuple elems => emit_tuple_elems (env, &elems, &tv, pos, &stmts),
+    pat_struct fields => emit_struct_fields (env, &fields, &tv, pos, &stmts),
     _ => ()
   }
   stmts.push body;

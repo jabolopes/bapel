@@ -800,6 +800,22 @@ public:
       return ::modules::bapel_compiler_ast::inherents::AstPattern::new_var(
           reg_->copy_string(pat->IDENTIFIER()->getText()), pat->AMP() != nullptr);
     }
+    if (pat->LBRACE()) {
+      std::vector<AstStructPatField<AstPattern>> fields;
+      for (auto* sf : pat->structPatField()) {
+        std::string fname = sf->IDENTIFIER()->getText();
+        AstPattern fpat = sf->pattern()
+            ? build_pattern(sf->pattern())
+            : ::modules::bapel_compiler_ast::inherents::AstPattern::new_var(
+                  reg_->copy_string(fname), sf->AMP() != nullptr);
+        fields.push_back(AstStructPatField<AstPattern>{
+            .field = reg_->copy_string(fname),
+            .pat = std::move(fpat),
+        });
+      }
+      return ::modules::bapel_compiler_ast::inherents::AstPattern::new_struct(
+          to_bpl_vec(reg_, fields));
+    }
     std::vector<AstPattern> elems;
     for (auto* sub : pat->pattern()) {
       elems.push_back(build_pattern(sub));

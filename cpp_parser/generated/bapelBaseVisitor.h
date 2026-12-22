@@ -287,6 +287,10 @@ public:
     return visitChildren(ctx);
   }
 
+  virtual antlrcpp::Any visitStructPatField(bapelParser::StructPatFieldContext *ctx) override {
+    return visitChildren(ctx);
+  }
+
   virtual antlrcpp::Any visitRegionTerm(bapelParser::RegionTermContext *ctx) override {
     return visitChildren(ctx);
   }

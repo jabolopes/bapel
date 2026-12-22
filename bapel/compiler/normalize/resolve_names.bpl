@@ -436,7 +436,7 @@ fn lower_expr ['m: Region, 'r: Region](
           loop_var <- v.name;
           is_by_ref <- v.by_ref;
         },
-        pat_tuple _ => {
+        _ => {
           let tmp_name = next_pat_tmp env;
           loop_var <- tmp_name;
           body <- prepend_ir_pattern_bindings (env, &f.pat, tmp_name, raw_body, pos);
@@ -618,9 +618,10 @@ fn lower_expr ['m: Region, 'r: Region](
             arm_arg <- v.name;
             arm_by_ref <- v.by_ref;
           },
-          pat_tuple _ => {
+          _ => {
             let tmp_name = next_pat_tmp env;
             arm_arg <- tmp_name;
+            arm_by_ref <- true;
             b <- prepend_ir_pattern_bindings (env, &a.pat, tmp_name, raw_b, pos);
           }
         }

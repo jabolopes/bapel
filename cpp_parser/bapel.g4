@@ -179,7 +179,12 @@ matchArm: id pattern FAT_ARROW expression
 
 pattern: AMP? IDENTIFIER
        | LPAREN pattern (COMMA pattern)+ RPAREN
+       | LBRACE structPatField (COMMA structPatField)* COMMA? RBRACE
        ;
+
+structPatField: IDENTIFIER COLON pattern
+              | AMP? IDENTIFIER
+              ;
 
 regionTerm: REGION IDENTIFIER COLON IDENTIFIER blockExpr;
 

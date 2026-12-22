@@ -15,13 +15,12 @@ int64_t let_destructure() {
       static_cast<int64_t>(1),
       std::make_tuple(static_cast<int64_t>(2), static_cast<int64_t>(3)));
   int64_t c = std::get<0>(__pat_1);
-  std::tuple<int64_t, int64_t> __pat_2 = std::get<1>(__pat_1);
-  int64_t d = std::get<0>(__pat_2);
-  std::tuple<int64_t, int64_t> __pat_3 =
+  int64_t d = std::get<0>(std::get<1>(__pat_1));
+  std::tuple<int64_t, int64_t> __pat_2 =
       std::make_tuple(static_cast<int64_t>(100), static_cast<int64_t>(200));
-  int64_t x = std::get<0>(__pat_3);
+  int64_t x = std::get<0>(__pat_2);
   ::modules::bapel_core::Ptr<int64_t> y =
-      ::modules::bapel_core::inherents::Ptr<int64_t>::mk(std::get<1>(__pat_3));
+      ::modules::bapel_core::inherents::Ptr<int64_t>::mk(std::get<1>(__pat_2));
   ::modules::bapel_core::inherents::Ptr<int64_t>::get(y) =
       (::modules::bapel_core::inherents::Ptr<int64_t>::get(y)) +
       (static_cast<int64_t>(1));
@@ -44,10 +43,12 @@ int64_t match_destructure(::modules::tuple_destructure::Pair p) {
     if (__v_0.index() == 0) {
       return static_cast<int64_t>(0);
     } else if (__v_0.index() == 1) {
-      [[maybe_unused]] auto __pat_4 = std::get<1>(__v_0);
+      [[maybe_unused]] auto __pat_3 = &std::get<1>(__v_0);
       {
-        int64_t a = std::get<0>(__pat_4);
-        int64_t b = std::get<1>(__pat_4);
+        int64_t a = std::get<0>(::modules::bapel_core::inherents::Ptr<
+                                std::tuple<int64_t, int64_t>>::get(__pat_3));
+        int64_t b = std::get<1>(::modules::bapel_core::inherents::Ptr<
+                                std::tuple<int64_t, int64_t>>::get(__pat_3));
         return (a) + (b);
       };
     } else {
@@ -84,10 +85,10 @@ int64_t for_destructure(::modules::bapel_core::Ptr<
           break;
           ;
         } else if (__v_1.index() == 1) {
-          [[maybe_unused]] auto& __pat_5 = std::get<1>(__v_1);
+          [[maybe_unused]] auto& __pat_4 = std::get<1>(__v_1);
           {
-            int64_t k = std::get<0>(__pat_5);
-            int64_t v = std::get<1>(__pat_5);
+            int64_t k = std::get<0>(__pat_4);
+            int64_t v = std::get<1>(__pat_4);
             {
               sum = ((sum) + (k)) + (v);
               std::monostate();

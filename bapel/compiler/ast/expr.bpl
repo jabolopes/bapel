@@ -8,9 +8,15 @@ imports {
   bapel.region
 }
 
+pub type AstStructPatField ['m: Region, 'p] = struct {
+  field: String 'm,
+  pat: 'p
+}
+
 pub type AstPattern ['m: Region] = variant {
   pat_var struct { name: String 'm, by_ref: bool },
-  pat_tuple Vec 'm (AstPattern 'm)
+  pat_tuple Vec 'm (AstPattern 'm),
+  pat_struct Vec 'm (AstStructPatField 'm (AstPattern 'm))
 }
 
 impl ['m: Region] AstPattern 'm {
@@ -20,6 +26,10 @@ impl ['m: Region] AstPattern 'm {
 
   fn new_tuple(elems: Vec 'm (AstPattern 'm)) -> AstPattern 'm {
     variant { (AstPattern 'm) pat_tuple = elems }
+  }
+
+  fn new_struct(fields: Vec 'm (AstStructPatField 'm (AstPattern 'm))) -> AstPattern 'm {
+    variant { (AstPattern 'm) pat_struct = fields }
   }
 
   fn write_bpl ['r: Region](self: &AstPattern 'm, sb: &StringBuilder 'r) -> () {
@@ -37,6 +47,19 @@ impl ['m: Region] AstPattern 'm {
           p.write_bpl sb;
         }
         sb.append ")";
+      },
+      pat_struct fields => {
+        sb.append "{";
+        let n = fields.size ();
+        for i in Range.mk (0, n) {
+          if i > 0 { sb.append ", "; }
+          let f = fields.get i;
+          sb.append f.field;
+          sb.append ": ";
+          let p: AstPattern 'm = f.pat;
+          p.write_bpl sb;
+        }
+        sb.append "}";
       }
     }
   }

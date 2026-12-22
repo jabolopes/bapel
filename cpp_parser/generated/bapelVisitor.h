@@ -155,6 +155,8 @@ public:
 
     virtual antlrcpp::Any visitPattern(bapelParser::PatternContext *context) = 0;
 
+    virtual antlrcpp::Any visitStructPatField(bapelParser::StructPatFieldContext *context) = 0;
+
     virtual antlrcpp::Any visitRegionTerm(bapelParser::RegionTermContext *context) = 0;
 
     virtual antlrcpp::Any visitBlockExpr(bapelParser::BlockExprContext *context) = 0;

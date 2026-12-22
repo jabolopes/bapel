@@ -275,11 +275,10 @@ functions {
   (let b: i64 = (__pat_0:(i64, i64).1):i64):i64
   (let __pat_1: (i64, (i64, i64)) = ((1:(forall ['a] 'a) [i64]):i64, ((2:(forall ['a] 'a) [i64]):i64, (3:(forall ['a] 'a) [i64]):i64):(i64, i64)):(i64, (i64, i64))):(i64, (i64, i64))
   (let c: i64 = (__pat_1:(i64, (i64, i64)).0):i64):i64
-  (let __pat_2: (i64, i64) = (__pat_1:(i64, (i64, i64)).1):(i64, i64)):(i64, i64)
-  (let d: i64 = (__pat_2:(i64, i64).0):i64):i64
-  (let __pat_3: (i64, i64) = ((100:(forall ['a] 'a) [i64]):i64, (200:(forall ['a] 'a) [i64]):i64):(i64, i64)):(i64, i64)
-  (let x: i64 = (__pat_3:(i64, i64).0):i64):i64
-  (let y: Ptr i64 = ((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [i64]):(i64 -> Ptr i64) (__pat_3:(i64, i64).1):i64):(Ptr i64)):(Ptr i64)
+  (let d: i64 = ((__pat_1:(i64, (i64, i64)).1):(i64, i64).0):i64):i64
+  (let __pat_2: (i64, i64) = ((100:(forall ['a] 'a) [i64]):i64, (200:(forall ['a] 'a) [i64]):i64):(i64, i64)):(i64, i64)
+  (let x: i64 = (__pat_2:(i64, i64).0):i64):i64
+  (let y: Ptr i64 = ((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [i64]):(i64 -> Ptr i64) (__pat_2:(i64, i64).1):i64):(Ptr i64)):(Ptr i64)
   (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [i64]):(Ptr i64 -> i64) y:(Ptr i64)):i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [i64]):(Ptr i64 -> i64) y:(Ptr i64)):i64, (1:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64):()
   (let v: i64 = (5:(forall ['a] 'a) [i64]):i64):i64
   (let z: Ptr i64 = ((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [i64]):(i64 -> Ptr i64) v:i64):(Ptr i64)):(Ptr i64)
@@ -289,9 +288,9 @@ functions {
   /* tests/testdata/in/tuple_destructure.bpl:25-30 */pub fn match_destructure(p: Pair) -> i64 {
   (case p:Pair {
       none _ -> (0:(forall ['a] 'a) [i64]):i64
-      pair __pat_4 -> {
-    (let a: i64 = (__pat_4:(i64, i64).0):i64):i64
-    (let b: i64 = (__pat_4:(i64, i64).1):i64):i64
+      pair &__pat_3 -> {
+    (let a: i64 = (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [(i64, i64)]):(Ptr (i64, i64) -> (i64, i64)) __pat_3:(Ptr (i64, i64))):(i64, i64).0):i64):i64
+    (let b: i64 = (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [(i64, i64)]):(Ptr (i64, i64) -> (i64, i64)) __pat_3:(Ptr (i64, i64))):(i64, i64).1):i64):i64
     ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (a:i64, b:i64):(i64, i64)):i64
   }:i64}):i64
 }:i64
@@ -302,9 +301,9 @@ functions {
     for {
       (case (((Iterator::next:(forall ['a, 'b] Ptr 'a -> Optional 'b) [MapIter 'r i64 i64]):(forall ['a] Ptr (MapIter 'r i64 i64) -> Optional 'a) [(i64, i64)]):(Ptr (MapIter 'r i64 i64) -> Optional (i64, i64)) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [MapIter 'r i64 i64]):(MapIter 'r i64 i64 -> Ptr (MapIter 'r i64 i64)) __it:(MapIter 'r i64 i64)):(Ptr (MapIter 'r i64 i64)))):(Optional (i64, i64)) {
           none _ -> break:()
-          some __pat_5 -> {
-        (let k: i64 = (__pat_5:(i64, i64).0):i64):i64
-        (let v: i64 = (__pat_5:(i64, i64).1):i64):i64
+          some __pat_4 -> {
+        (let k: i64 = (__pat_4:(i64, i64).0):i64):i64
+        (let v: i64 = (__pat_4:(i64, i64).1):i64):i64
         {
           (sum:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (sum:i64, k:i64):(i64, i64)):i64, v:i64):(i64, i64)):i64):()
           ():()

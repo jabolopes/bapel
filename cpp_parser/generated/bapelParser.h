@@ -45,14 +45,14 @@ public:
     RuleExpressionWithoutBlock = 50, RuleExpressionWithBlock = 51, RuleAssignLhs = 52, 
     RuleAssignTerm = 53, RuleReturnTerm = 54, RuleBreakTerm = 55, RuleContinueTerm = 56, 
     RuleIfTerm = 57, RuleForTerm = 58, RuleLambdaTerm = 59, RuleMatchTerm = 60, 
-    RuleMatchArms = 61, RuleMatchArm = 62, RulePattern = 63, RuleRegionTerm = 64, 
-    RuleBlockExpr = 65, RuleBlockStatements = 66, RuleStatements = 67, RuleStatement = 68, 
-    RuleLetStatement = 69, RuleExpressionStatement = 70, RuleOperatorExpr = 71, 
-    RuleApplicativeExpr = 72, RuleTypeApplicativeExpr = 73, RuleTypeApplicativeArgs = 74, 
-    RuleBasePrimaryExpr = 75, RulePrimaryExpr = 76, RuleProjectionExpr = 77, 
-    RuleDerefExpr = 78, RuleParenExpr = 79, RuleInjectionExpr = 80, RuleStructExpr = 81, 
-    RuleLabelValues = 82, RuleLabelValue = 83, RuleTupleExpr = 84, RuleTupleExprArgs = 85, 
-    RuleVarExpr = 86, RuleId = 87, RuleIdTokens = 88
+    RuleMatchArms = 61, RuleMatchArm = 62, RulePattern = 63, RuleStructPatField = 64, 
+    RuleRegionTerm = 65, RuleBlockExpr = 66, RuleBlockStatements = 67, RuleStatements = 68, 
+    RuleStatement = 69, RuleLetStatement = 70, RuleExpressionStatement = 71, 
+    RuleOperatorExpr = 72, RuleApplicativeExpr = 73, RuleTypeApplicativeExpr = 74, 
+    RuleTypeApplicativeArgs = 75, RuleBasePrimaryExpr = 76, RulePrimaryExpr = 77, 
+    RuleProjectionExpr = 78, RuleDerefExpr = 79, RuleParenExpr = 80, RuleInjectionExpr = 81, 
+    RuleStructExpr = 82, RuleLabelValues = 83, RuleLabelValue = 84, RuleTupleExpr = 85, 
+    RuleTupleExprArgs = 86, RuleVarExpr = 87, RuleId = 88, RuleIdTokens = 89
   };
 
   explicit bapelParser(antlr4::TokenStream *input);
@@ -129,6 +129,7 @@ public:
   class MatchArmsContext;
   class MatchArmContext;
   class PatternContext;
+  class StructPatFieldContext;
   class RegionTermContext;
   class BlockExprContext;
   class BlockStatementsContext;
@@ -1306,6 +1307,10 @@ public:
     antlr4::tree::TerminalNode *RPAREN();
     std::vector<antlr4::tree::TerminalNode *> COMMA();
     antlr4::tree::TerminalNode* COMMA(size_t i);
+    antlr4::tree::TerminalNode *LBRACE();
+    std::vector<StructPatFieldContext *> structPatField();
+    StructPatFieldContext* structPatField(size_t i);
+    antlr4::tree::TerminalNode *RBRACE();
 
 
     virtual antlrcpp::Any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
@@ -1313,6 +1318,22 @@ public:
   };
 
   PatternContext* pattern();
+
+  class  StructPatFieldContext : public antlr4::ParserRuleContext {
+  public:
+    StructPatFieldContext(antlr4::ParserRuleContext *parent, size_t invokingState);
+    virtual size_t getRuleIndex() const override;
+    antlr4::tree::TerminalNode *IDENTIFIER();
+    antlr4::tree::TerminalNode *COLON();
+    PatternContext *pattern();
+    antlr4::tree::TerminalNode *AMP();
+
+
+    virtual antlrcpp::Any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
+   
+  };
+
+  StructPatFieldContext* structPatField();
 
   class  RegionTermContext : public antlr4::ParserRuleContext {
   public:

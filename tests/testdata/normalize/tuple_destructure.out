@@ -275,11 +275,10 @@ functions {
   let b = __pat_0.1
   let __pat_1 = (1, (2, 3))
   let c = __pat_1.0
-  let __pat_2 = __pat_1.1
-  let d = __pat_2.0
-  let __pat_3 = (100, 200)
-  let x = __pat_3.0
-  let y = Ptr::mk __pat_3.1
+  let d = __pat_1.1.0
+  let __pat_2 = (100, 200)
+  let x = __pat_2.0
+  let y = Ptr::mk __pat_2.1
   Ptr::get y <- + (Ptr::get y, 1)
   let v = 5
   let z = Ptr::mk v
@@ -289,9 +288,9 @@ functions {
   /* tests/testdata/in/tuple_destructure.bpl:25-30 */pub fn match_destructure(p: Pair) -> i64 {
   case p {
       none _ -> 0
-      pair __pat_4 -> {
-    let a = __pat_4.0
-    let b = __pat_4.1
+      pair &__pat_3 -> {
+    let a = __pat_3.0
+    let b = __pat_3.1
     + (a, b)
   }}
 }
@@ -302,9 +301,9 @@ functions {
     for {
       case __it.next () {
           none _ -> break
-          some __pat_5 -> {
-        let k = __pat_5.0
-        let v = __pat_5.1
+          some __pat_4 -> {
+        let k = __pat_4.0
+        let v = __pat_4.1
         {
           sum <- + (+ (sum, k), v)
           ()
