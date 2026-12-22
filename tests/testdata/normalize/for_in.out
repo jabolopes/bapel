@@ -266,7 +266,8 @@ functions {
     {
       let __it = v.iter ()
       for {
-        case __it.next () {
+        let __next = __it.next ()
+        case __next {
             none _ -> break
             some x -> {
           ifelse (== (x, 2), {
@@ -282,7 +283,8 @@ functions {
     {
       let __it = v.iter_ptr ()
       for {
-        case __it.next () {
+        let __next = __it.next ()
+        case __next {
             none _ -> break
             some x -> {
           x.set (* (x.get (), 10))
@@ -294,7 +296,8 @@ functions {
     {
       let __it = v.iter ()
       for {
-        case __it.next () {
+        let __next = __it.next ()
+        case __next {
             none _ -> break
             some _ -> {
           count <- + (count, 1)
@@ -306,13 +309,15 @@ functions {
     {
       let __it = v.iter ()
       for {
-        case __it.next () {
+        let __next = __it.next ()
+        case __next {
             none _ -> break
             some a -> {
           {
             let __it = v.iter ()
             for {
-              case __it.next () {
+              let __next = __it.next ()
+              case __next {
                   none _ -> break
                   some b -> {
                 pairs <- + (+ (pairs, a), b)
@@ -329,7 +334,8 @@ functions {
     {
       let __it = pts.iter_ptr ()
       for {
-        case __it.next () {
+        let __next = __it.next ()
+        case __next {
             none _ -> break
             some p -> {
           px <- + (px, p.x)
@@ -341,7 +347,8 @@ functions {
     {
       let __it = Range::mk (0, 5).iter ()
       for {
-        case __it.next () {
+        let __next = __it.next ()
+        case __next {
             none _ -> break
             some i -> {
           rsum <- + (rsum, i)
@@ -354,7 +361,8 @@ functions {
     {
       let __it = sl.iter ()
       for {
-        case __it.next () {
+        let __next = __it.next ()
+        case __next {
             none _ -> break
             some x -> {
           ssum <- + (ssum, x)
@@ -365,7 +373,8 @@ functions {
     {
       let __it = sl.iter_ptr ()
       for {
-        case __it.next () {
+        let __next = __it.next ()
+        case __next {
             none _ -> break
             some x -> {
           ssum <- + (ssum, x.get ())
@@ -377,7 +386,8 @@ functions {
     {
       let __it = msl.iter_ptr ()
       for {
-        case __it.next () {
+        let __next = __it.next ()
+        case __next {
             none _ -> break
             some x -> {
           x.set (+ (x.get (), 1))
@@ -389,7 +399,8 @@ functions {
     {
       let __it = msl.iter ()
       for {
-        case __it.next () {
+        let __next = __it.next ()
+        case __next {
             none _ -> break
             some x -> {
           msum <- + (msum, x)
@@ -404,7 +415,8 @@ functions {
     {
       let __it = mp.iter ()
       for {
-        case __it.next () {
+        let __next = __it.next ()
+        case __next {
             none _ -> break
             some kv -> {
           map_sum <- + (+ (map_sum, kv.0), kv.1)
@@ -419,7 +431,8 @@ functions {
     {
       let __it = st.iter ()
       for {
-        case __it.next () {
+        let __next = __it.next ()
+        case __next {
             none _ -> break
             some k -> {
           set_sum <- + (set_sum, k)

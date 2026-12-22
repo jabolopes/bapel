@@ -74,18 +74,20 @@ int64_t for_destructure(::modules::bapel_core::Ptr<
                          ::modules::bapel_collections::Map<int64_t,
                                                            int64_t>>::get(m)));
     while (true) {
+      ::modules::bapel_core::Optional<std::tuple<int64_t, int64_t>> __next =
+          ::modules::bapel_core::traits::Iterator<
+              ::modules::bapel_collections::MapIter<int64_t, int64_t>,
+              std::tuple<int64_t, int64_t>>::
+              next(::modules::bapel_core::inherents::Ptr<
+                   ::modules::bapel_collections::MapIter<int64_t,
+                                                         int64_t>>::mk(__it));
       {
-        auto __v_1 = ::modules::bapel_core::traits::Iterator<
-            ::modules::bapel_collections::MapIter<int64_t, int64_t>,
-            std::tuple<int64_t, int64_t>>::
-            next(::modules::bapel_core::inherents::Ptr<
-                 ::modules::bapel_collections::MapIter<int64_t,
-                                                       int64_t>>::mk(__it));
+        auto& __v_1 = __next;
         if (__v_1.index() == 0) {
           break;
           ;
         } else if (__v_1.index() == 1) {
-          [[maybe_unused]] auto& __pat_4 = std::get<1>(__v_1);
+          [[maybe_unused]] auto __pat_4 = std::get<1>(__v_1);
           {
             int64_t k = std::get<0>(__pat_4);
             int64_t v = std::get<1>(__pat_4);

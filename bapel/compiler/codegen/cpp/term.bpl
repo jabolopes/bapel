@@ -394,42 +394,11 @@ fn print_let_term ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, term: &IrTerm '
   }
 }
 
-fn is_pure_lvalue_path ['m: Region](term: &IrTerm 'm) -> bool {
-  match term.data {
-    var_t _ => true,
-    projection pr => is_pure_lvalue_path ['m] (pr.term.as_raw ()),
-    app_term at => {
-      let cur = at.fun.get ();
-      for {
-        match cur.data {
-          app_type ta => { cur <- ta.fun.get (); },
-          _ => { break; }
-        }
-      }
-      match cur.data {
-        var_t vname => {
-          if vname.name == "Ptr::get" {
-            return is_pure_lvalue_path ['m] (at.arg.as_raw ());
-          }
-          false
-        },
-        _ => false
-      }
-    },
-    _ => false
-  }
-}
-
 fn print_match_term ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, term: &IrTerm 'm) -> () {
   match term.data {
     match_t c => {
-      let by_ref = is_pure_lvalue_path ['m] (c.term.as_raw ());
       let variant_id = p.gen_id ();
-      if by_ref {
-        format (p, "{{\nauto &{variant_id} = ");
-      } else {
-        format (p, "{{\nauto {variant_id} = ");
-      }
+      format (p, "{{\nauto &{variant_id} = ");
       let old_last = p.last_term;
       p.last_term <- false;
       p.print_term (c.term.as_raw ());
@@ -465,10 +434,8 @@ fn print_match_term ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, term: &IrTerm
           if arm.arg != "_" {
             if arm.by_ref {
               format (p, "[[maybe_unused]] auto {arm.arg} = &std::get<{idx}>({variant_id});\n");
-            } else if by_ref {
-              format (p, "[[maybe_unused]] auto {arm.arg} = std::get<{idx}>({variant_id});\n");
             } else {
-              format (p, "[[maybe_unused]] auto &{arm.arg} = std::get<{idx}>({variant_id});\n");
+              format (p, "[[maybe_unused]] auto {arm.arg} = std::get<{idx}>({variant_id});\n");
             }
           }
         }

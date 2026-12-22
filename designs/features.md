@@ -362,5 +362,19 @@ Introducing a backend-agnostic **LIR** (`AST → IR → LIR → C++` / C / LLVM)
 - **Monomorphization & traits (optional / future):** Specialize generic functions and resolve `Trait.method` calls to concrete functions so backends only see plain, non-template functions and structs.
 - **Control-flow & region lowering:** Lower `region`, `try ?`, and `match` into explicit lifecycle and tag-switch statements.
 
+---
+
+## 40. Hygienic Compiler-Generated Identifiers
+
+**Status:** Proposed
+
+### Motivation
+Desugaring, inference, and codegen currently synthesize ad-hoc temporary variable names (`__pat_N`, `__next`, `__it`, `__try_scrut`, `__try_v`, `__try_e`, `__hoist_N`, `__v_N`, `__w`, `__v`). These can collide with user-written identifiers in source programs, or even with each other in nested constructs (e.g., nested `for-in` loops or nested `try ?` expressions).
+
+### Planned Direction
+- Reserve a compiler-internal identifier namespace (e.g., a prefix disallowed in user source, or a dedicated `IrSymbol` flag / unique numeric ID for synthetic variables) so compiler-generated names can never collide with user variables.
+- Use a monotonic per-function / per-module counter (or unique symbol IDs) for all synthetic temporaries across `normalize`, `ts`, and `codegen`, eliminating fixed names like `__it`, `__next`, `__try_scrut`, `__w`, and `__v`.
+
+
 
 

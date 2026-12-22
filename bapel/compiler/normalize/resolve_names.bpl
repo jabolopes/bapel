@@ -472,9 +472,14 @@ fn lower_expr ['m: Region, 'r: Region](
         by_ref = false
       };
       arms.push some_arm;
-      let match_term = IrTerm.new_match (reg, next_call, arms, none_t, pos);
+      let next_name: String 'm = "__next";
+      let let_next = IrTerm.new_let (reg, next_name, none_t, next_call, none_t, pos);
+      let next_var = IrTerm.new_var next_name;
+      next_var.pos <- pos;
+      let match_term = IrTerm.new_match (reg, next_var, arms, none_t, pos);
 
       let loop_v = Vec.mk ['m, IrTerm 'm] reg;
+      loop_v.push let_next;
       loop_v.push match_term;
       let loop_block = IrTerm.new_block (loop_v, none_t, pos);
       let loop_term = IrTerm.new_loop (reg, loop_block, none_t, pos);
@@ -560,7 +565,19 @@ fn lower_expr ['m: Region, 'r: Region](
     ast_continue _ => IrTerm.new_continue (none_t, pos),
     ast_try t => {
       let inner = if t.is_set () { lower_expr (env, t.as_raw ()) } else { IrTerm.new_unit () };
-      IrTerm.new_try (reg, inner, none_t, pos)
+      if is_pure_lvalue_ir (&inner) {
+        IrTerm.new_try (reg, inner, none_t, pos)
+      } else {
+        let scrut_name = next_pat_tmp env;
+        let let_scrut = IrTerm.new_let (reg, scrut_name, none_t, inner, none_t, pos);
+        let scrut_var = IrTerm.new_var scrut_name;
+        scrut_var.pos <- pos;
+        let try_term = IrTerm.new_try (reg, scrut_var, none_t, pos);
+        let stmts = Vec.mk ['m, IrTerm 'm] reg;
+        stmts.push let_scrut;
+        stmts.push try_term;
+        IrTerm.new_block (stmts, none_t, pos)
+      }
     },
     ast_region r => {
       let saved_v = env.vscope.size ();
@@ -634,7 +651,19 @@ fn lower_expr ['m: Region, 'r: Region](
         };
         arms.push ma;
       }
-      IrTerm.new_match (reg, term, arms, none_t, pos)
+      if is_pure_lvalue_ir (&term) {
+        IrTerm.new_match (reg, term, arms, none_t, pos)
+      } else {
+        let scrut_name = next_pat_tmp env;
+        let let_scrut = IrTerm.new_let (reg, scrut_name, none_t, term, none_t, pos);
+        let scrut_var = IrTerm.new_var scrut_name;
+        scrut_var.pos <- pos;
+        let m_term = IrTerm.new_match (reg, scrut_var, arms, none_t, pos);
+        let stmts = Vec.mk ['m, IrTerm 'm] reg;
+        stmts.push let_scrut;
+        stmts.push m_term;
+        IrTerm.new_block (stmts, none_t, pos)
+      }
     },
     ast_projection p => {
       if p.expr.is_set () {

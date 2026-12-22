@@ -294,7 +294,8 @@ functions {
   {
     let __it = Ptr::get pts.iter ()
     for {
-      case __it.next () {
+      let __next = __it.next ()
+      case __next {
           none _ -> break
           some __pat_1 -> {
         let x = __pat_1.x

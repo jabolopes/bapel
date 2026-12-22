@@ -106,16 +106,20 @@ namespace modules::assignment::internal {
     ::modules::bapel_core::Ptr<::modules::assignment::Point> p, bool cond) {
   int64_t __hoist_0;
   {
-    auto __v_0 = ::modules::assignment::internal::getVal();
-    if (__v_0.index() == 0) {
-      [[maybe_unused]] auto& __try_v = std::get<0>(__v_0);
-      __hoist_0 = __try_v;
-    } else if (__v_0.index() == 1) {
-      [[maybe_unused]] auto& __try_e = std::get<1>(__v_0);
-      return ::modules::bapel_core::Result<std::monostate, int32_t>(
-          std::in_place_index<1>, __try_e);
-      ;
-    }
+    ::modules::bapel_core::Result<int64_t, int32_t> __pat_0 =
+        ::modules::assignment::internal::getVal();
+    {
+      auto& __v_0 = __pat_0;
+      if (__v_0.index() == 0) {
+        [[maybe_unused]] auto __try_v = std::get<0>(__v_0);
+        __hoist_0 = __try_v;
+      } else if (__v_0.index() == 1) {
+        [[maybe_unused]] auto __try_e = std::get<1>(__v_0);
+        return ::modules::bapel_core::Result<std::monostate, int32_t>(
+            std::in_place_index<1>, __try_e);
+        ;
+      }
+    };
   };
   ::modules::bapel_core::inherents::Ptr<::modules::assignment::Point>::get(p)
       .x = __hoist_0;

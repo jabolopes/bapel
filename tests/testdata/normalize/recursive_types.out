@@ -169,9 +169,12 @@ functions {
   struct{val = v, next = RegionPtr::unset [Global] [Node] ()}
 }
   /* tests/testdata/in/recursive_types.bpl:28-33 */pub fn sumList(l: RegionPtr Global IntList) -> i64 {
-  case l.get () {
-      nil u -> 0 [i64]
-      cons pair -> + (pair.0, sumList pair.1)}
+  {
+    let __pat_0 = l.get ()
+    case __pat_0 {
+        nil u -> 0 [i64]
+        cons pair -> + (pair.0, sumList pair.1)}
+  }
 }
   /* tests/testdata/in/recursive_types.bpl:41-43 */pub fn mkLeaf['a ∗](x: 'a) -> Tree 'a {
   variant{(Tree 'a) leaf = x}

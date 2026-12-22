@@ -34,16 +34,19 @@ int64_t test_for_in() {
                 iter(::modules::bapel_core::inherents::Ptr<
                      ::modules::bapel_collections::Vec<int64_t>>::mk(v));
         while (true) {
+          ::modules::bapel_core::Optional<int64_t> __next =
+              ::modules::bapel_core::traits::Iterator<
+                  ::modules::bapel_collections::VecIter<int64_t>,
+                  int64_t>::next(::modules::bapel_core::inherents::
+                                     Ptr<::modules::bapel_collections::VecIter<
+                                         int64_t>>::mk(__it));
           {
-            auto __v_0 = ::modules::bapel_core::traits::Iterator<
-                ::modules::bapel_collections::VecIter<int64_t>, int64_t>::
-                next(::modules::bapel_core::inherents::Ptr<
-                     ::modules::bapel_collections::VecIter<int64_t>>::mk(__it));
+            auto& __v_0 = __next;
             if (__v_0.index() == 0) {
               break;
               ;
             } else if (__v_0.index() == 1) {
-              [[maybe_unused]] auto& x = std::get<1>(__v_0);
+              [[maybe_unused]] auto x = std::get<1>(__v_0);
               {
                 if ((x) == (static_cast<int64_t>(2))) {
                   continue;
@@ -64,17 +67,19 @@ int64_t test_for_in() {
                 iter_ptr(::modules::bapel_core::inherents::Ptr<
                          ::modules::bapel_collections::Vec<int64_t>>::mk(v));
         while (true) {
+          ::modules::bapel_core::Optional<int64_t*> __next =
+              ::modules::bapel_core::traits::Iterator<
+                  ::modules::bapel_collections::VecPtrIter<int64_t>, int64_t*>::
+                  next(::modules::bapel_core::inherents::Ptr<
+                       ::modules::bapel_collections::VecPtrIter<int64_t>>::
+                           mk(__it));
           {
-            auto __v_1 = ::modules::bapel_core::traits::Iterator<
-                ::modules::bapel_collections::VecPtrIter<int64_t>, int64_t*>::
-                next(::modules::bapel_core::inherents::Ptr<
-                     ::modules::bapel_collections::VecPtrIter<int64_t>>::
-                         mk(__it));
+            auto& __v_1 = __next;
             if (__v_1.index() == 0) {
               break;
               ;
             } else if (__v_1.index() == 1) {
-              [[maybe_unused]] auto& x = std::get<1>(__v_1);
+              [[maybe_unused]] auto x = std::get<1>(__v_1);
               {
                 ::RegionMutPtr::set<int64_t>(x,
                                              (::RegionMutPtr::get<int64_t>(x)) *
@@ -94,11 +99,14 @@ int64_t test_for_in() {
                 iter(::modules::bapel_core::inherents::Ptr<
                      ::modules::bapel_collections::Vec<int64_t>>::mk(v));
         while (true) {
+          ::modules::bapel_core::Optional<int64_t> __next =
+              ::modules::bapel_core::traits::Iterator<
+                  ::modules::bapel_collections::VecIter<int64_t>,
+                  int64_t>::next(::modules::bapel_core::inherents::
+                                     Ptr<::modules::bapel_collections::VecIter<
+                                         int64_t>>::mk(__it));
           {
-            auto __v_2 = ::modules::bapel_core::traits::Iterator<
-                ::modules::bapel_collections::VecIter<int64_t>, int64_t>::
-                next(::modules::bapel_core::inherents::Ptr<
-                     ::modules::bapel_collections::VecIter<int64_t>>::mk(__it));
+            auto& __v_2 = __next;
             if (__v_2.index() == 0) {
               break;
               ;
@@ -120,16 +128,19 @@ int64_t test_for_in() {
                 iter(::modules::bapel_core::inherents::Ptr<
                      ::modules::bapel_collections::Vec<int64_t>>::mk(v));
         while (true) {
+          ::modules::bapel_core::Optional<int64_t> __next =
+              ::modules::bapel_core::traits::Iterator<
+                  ::modules::bapel_collections::VecIter<int64_t>,
+                  int64_t>::next(::modules::bapel_core::inherents::
+                                     Ptr<::modules::bapel_collections::VecIter<
+                                         int64_t>>::mk(__it));
           {
-            auto __v_3 = ::modules::bapel_core::traits::Iterator<
-                ::modules::bapel_collections::VecIter<int64_t>, int64_t>::
-                next(::modules::bapel_core::inherents::Ptr<
-                     ::modules::bapel_collections::VecIter<int64_t>>::mk(__it));
+            auto& __v_3 = __next;
             if (__v_3.index() == 0) {
               break;
               ;
             } else if (__v_3.index() == 1) {
-              [[maybe_unused]] auto& a = std::get<1>(__v_3);
+              [[maybe_unused]] auto a = std::get<1>(__v_3);
               {
                 {
                   ::modules::bapel_collections::VecIter<int64_t> __it =
@@ -140,18 +151,20 @@ int64_t test_for_in() {
                                ::modules::bapel_collections::Vec<int64_t>>::
                                    mk(v));
                   while (true) {
+                    ::modules::bapel_core::Optional<int64_t> __next =
+                        ::modules::bapel_core::traits::Iterator<
+                            ::modules::bapel_collections::VecIter<int64_t>,
+                            int64_t>::
+                            next(::modules::bapel_core::inherents::Ptr<
+                                 ::modules::bapel_collections::VecIter<
+                                     int64_t>>::mk(__it));
                     {
-                      auto __v_4 = ::modules::bapel_core::traits::Iterator<
-                          ::modules::bapel_collections::VecIter<int64_t>,
-                          int64_t>::
-                          next(::modules::bapel_core::inherents::Ptr<
-                               ::modules::bapel_collections::VecIter<int64_t>>::
-                                   mk(__it));
+                      auto& __v_4 = __next;
                       if (__v_4.index() == 0) {
                         break;
                         ;
                       } else if (__v_4.index() == 1) {
-                        [[maybe_unused]] auto& b = std::get<1>(__v_4);
+                        [[maybe_unused]] auto b = std::get<1>(__v_4);
                         {
                           pairs = ((pairs) + (a)) + (b);
                           std::monostate();
@@ -185,19 +198,21 @@ int64_t test_for_in() {
                          ::modules::bapel_collections::Vec<
                              ::modules::for_in::Point>>::mk(pts));
         while (true) {
+          ::modules::bapel_core::Optional<::modules::for_in::Point*> __next =
+              ::modules::bapel_core::traits::Iterator<
+                  ::modules::bapel_collections::VecPtrIter<
+                      ::modules::for_in::Point>,
+                  ::modules::for_in::Point*>::
+                  next(::modules::bapel_core::inherents::Ptr<
+                       ::modules::bapel_collections::VecPtrIter<
+                           ::modules::for_in::Point>>::mk(__it));
           {
-            auto __v_5 = ::modules::bapel_core::traits::Iterator<
-                ::modules::bapel_collections::VecPtrIter<
-                    ::modules::for_in::Point>,
-                ::modules::for_in::Point*>::
-                next(::modules::bapel_core::inherents::Ptr<
-                     ::modules::bapel_collections::VecPtrIter<
-                         ::modules::for_in::Point>>::mk(__it));
+            auto& __v_5 = __next;
             if (__v_5.index() == 0) {
               break;
               ;
             } else if (__v_5.index() == 1) {
-              [[maybe_unused]] auto& p = std::get<1>(__v_5);
+              [[maybe_unused]] auto p = std::get<1>(__v_5);
               {
                 px =
                     (px) + (::RegionMutPtr::get<::modules::for_in::Point>(p).x);
@@ -219,16 +234,18 @@ int64_t test_for_in() {
                                  static_cast<int64_t>(0),
                                  static_cast<int64_t>(5))));
         while (true) {
+          ::modules::bapel_core::Optional<int64_t> __next =
+              ::modules::bapel_core::traits::
+                  Iterator<::modules::bapel_collections::Range, int64_t>::next(
+                      ::modules::bapel_core::inherents::Ptr<
+                          ::modules::bapel_collections::Range>::mk(__it));
           {
-            auto __v_6 = ::modules::bapel_core::traits::
-                Iterator<::modules::bapel_collections::Range, int64_t>::next(
-                    ::modules::bapel_core::inherents::Ptr<
-                        ::modules::bapel_collections::Range>::mk(__it));
+            auto& __v_6 = __next;
             if (__v_6.index() == 0) {
               break;
               ;
             } else if (__v_6.index() == 1) {
-              [[maybe_unused]] auto& i = std::get<1>(__v_6);
+              [[maybe_unused]] auto i = std::get<1>(__v_6);
               {
                 rsum = (rsum) + (i);
                 std::monostate();
@@ -250,17 +267,19 @@ int64_t test_for_in() {
                 iter(::modules::bapel_core::inherents::Ptr<
                      ::modules::bapel_collections::Slice<int64_t>>::mk(sl));
         while (true) {
+          ::modules::bapel_core::Optional<int64_t> __next =
+              ::modules::bapel_core::traits::Iterator<
+                  ::modules::bapel_collections::SliceIter<int64_t>, int64_t>::
+                  next(::modules::bapel_core::inherents::Ptr<
+                       ::modules::bapel_collections::SliceIter<int64_t>>::
+                           mk(__it));
           {
-            auto __v_7 = ::modules::bapel_core::traits::Iterator<
-                ::modules::bapel_collections::SliceIter<int64_t>,
-                int64_t>::next(::modules::bapel_core::inherents::
-                                   Ptr<::modules::bapel_collections::SliceIter<
-                                       int64_t>>::mk(__it));
+            auto& __v_7 = __next;
             if (__v_7.index() == 0) {
               break;
               ;
             } else if (__v_7.index() == 1) {
-              [[maybe_unused]] auto& x = std::get<1>(__v_7);
+              [[maybe_unused]] auto x = std::get<1>(__v_7);
               {
                 ssum = (ssum) + (x);
                 std::monostate();
@@ -277,18 +296,20 @@ int64_t test_for_in() {
                 iter_ptr(::modules::bapel_core::inherents::Ptr<
                          ::modules::bapel_collections::Slice<int64_t>>::mk(sl));
         while (true) {
+          ::modules::bapel_core::Optional<const int64_t*> __next =
+              ::modules::bapel_core::traits::Iterator<
+                  ::modules::bapel_collections::SlicePtrIter<int64_t>,
+                  const int64_t*>::
+                  next(::modules::bapel_core::inherents::Ptr<
+                       ::modules::bapel_collections::SlicePtrIter<int64_t>>::
+                           mk(__it));
           {
-            auto __v_8 = ::modules::bapel_core::traits::Iterator<
-                ::modules::bapel_collections::SlicePtrIter<int64_t>,
-                const int64_t*>::
-                next(::modules::bapel_core::inherents::Ptr<
-                     ::modules::bapel_collections::SlicePtrIter<int64_t>>::
-                         mk(__it));
+            auto& __v_8 = __next;
             if (__v_8.index() == 0) {
               break;
               ;
             } else if (__v_8.index() == 1) {
-              [[maybe_unused]] auto& x = std::get<1>(__v_8);
+              [[maybe_unused]] auto x = std::get<1>(__v_8);
               {
                 ssum = (ssum) + (::RegionPtr::get<int64_t>(x));
                 std::monostate();
@@ -310,18 +331,20 @@ int64_t test_for_in() {
                          ::modules::bapel_collections::MutSlice<int64_t>>::
                              mk(msl));
         while (true) {
+          ::modules::bapel_core::Optional<int64_t*> __next =
+              ::modules::bapel_core::traits::Iterator<
+                  ::modules::bapel_collections::MutSlicePtrIter<int64_t>,
+                  int64_t*>::
+                  next(::modules::bapel_core::inherents::Ptr<
+                       ::modules::bapel_collections::MutSlicePtrIter<int64_t>>::
+                           mk(__it));
           {
-            auto __v_9 = ::modules::bapel_core::traits::Iterator<
-                ::modules::bapel_collections::MutSlicePtrIter<int64_t>,
-                int64_t*>::
-                next(::modules::bapel_core::inherents::Ptr<
-                     ::modules::bapel_collections::MutSlicePtrIter<int64_t>>::
-                         mk(__it));
+            auto& __v_9 = __next;
             if (__v_9.index() == 0) {
               break;
               ;
             } else if (__v_9.index() == 1) {
-              [[maybe_unused]] auto& x = std::get<1>(__v_9);
+              [[maybe_unused]] auto x = std::get<1>(__v_9);
               {
                 ::RegionMutPtr::set<int64_t>(x,
                                              (::RegionMutPtr::get<int64_t>(x)) +
@@ -341,17 +364,19 @@ int64_t test_for_in() {
                 iter(::modules::bapel_core::inherents::Ptr<
                      ::modules::bapel_collections::MutSlice<int64_t>>::mk(msl));
         while (true) {
+          ::modules::bapel_core::Optional<int64_t> __next =
+              ::modules::bapel_core::traits::Iterator<
+                  ::modules::bapel_collections::MutSliceIter<int64_t>,
+                  int64_t>::next(::modules::bapel_core::inherents::
+                                     Ptr<::modules::bapel_collections::
+                                             MutSliceIter<int64_t>>::mk(__it));
           {
-            auto __v_10 = ::modules::bapel_core::traits::Iterator<
-                ::modules::bapel_collections::MutSliceIter<int64_t>, int64_t>::
-                next(::modules::bapel_core::inherents::Ptr<
-                     ::modules::bapel_collections::MutSliceIter<int64_t>>::
-                         mk(__it));
+            auto& __v_10 = __next;
             if (__v_10.index() == 0) {
               break;
               ;
             } else if (__v_10.index() == 1) {
-              [[maybe_unused]] auto& x = std::get<1>(__v_10);
+              [[maybe_unused]] auto x = std::get<1>(__v_10);
               {
                 msum = (msum) + (x);
                 std::monostate();
@@ -380,18 +405,20 @@ int64_t test_for_in() {
                      ::modules::bapel_collections::Map<int64_t,
                                                        int64_t>>::mk(mp));
         while (true) {
+          ::modules::bapel_core::Optional<std::tuple<int64_t, int64_t>> __next =
+              ::modules::bapel_core::traits::Iterator<
+                  ::modules::bapel_collections::MapIter<int64_t, int64_t>,
+                  std::tuple<int64_t, int64_t>>::
+                  next(::modules::bapel_core::inherents::Ptr<
+                       ::modules::bapel_collections::MapIter<
+                           int64_t, int64_t>>::mk(__it));
           {
-            auto __v_11 = ::modules::bapel_core::traits::Iterator<
-                ::modules::bapel_collections::MapIter<int64_t, int64_t>,
-                std::tuple<int64_t, int64_t>>::
-                next(::modules::bapel_core::inherents::Ptr<
-                     ::modules::bapel_collections::MapIter<int64_t,
-                                                           int64_t>>::mk(__it));
+            auto& __v_11 = __next;
             if (__v_11.index() == 0) {
               break;
               ;
             } else if (__v_11.index() == 1) {
-              [[maybe_unused]] auto& kv = std::get<1>(__v_11);
+              [[maybe_unused]] auto kv = std::get<1>(__v_11);
               {
                 map_sum = ((map_sum) + (std::get<0>(kv))) + (std::get<1>(kv));
                 std::monostate();
@@ -419,16 +446,19 @@ int64_t test_for_in() {
                 iter(::modules::bapel_core::inherents::Ptr<
                      ::modules::bapel_collections::Set<int64_t>>::mk(st));
         while (true) {
+          ::modules::bapel_core::Optional<int64_t> __next =
+              ::modules::bapel_core::traits::Iterator<
+                  ::modules::bapel_collections::SetIter<int64_t>,
+                  int64_t>::next(::modules::bapel_core::inherents::
+                                     Ptr<::modules::bapel_collections::SetIter<
+                                         int64_t>>::mk(__it));
           {
-            auto __v_12 = ::modules::bapel_core::traits::Iterator<
-                ::modules::bapel_collections::SetIter<int64_t>, int64_t>::
-                next(::modules::bapel_core::inherents::Ptr<
-                     ::modules::bapel_collections::SetIter<int64_t>>::mk(__it));
+            auto& __v_12 = __next;
             if (__v_12.index() == 0) {
               break;
               ;
             } else if (__v_12.index() == 1) {
-              [[maybe_unused]] auto& k = std::get<1>(__v_12);
+              [[maybe_unused]] auto k = std::get<1>(__v_12);
               {
                 set_sum = (set_sum) + (k);
                 std::monostate();

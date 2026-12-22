@@ -6,7 +6,8 @@ type Range has no field or method named "iter_ptr"
   inferring {
   let __it = rng.iter_ptr ()
   loop {
-  case __it.next () {
+  let __next = __it.next ()
+  case __next {
   none _ -> break
   some i -> {
   s <- + (s, 1)
@@ -20,7 +21,8 @@ type Range has no field or method named "iter_ptr"
   {
   let __it = rng.iter_ptr ()
   loop {
-  case __it.next () {
+  let __next = __it.next ()
+  case __next {
   none _ -> break
   some i -> {
   s <- + (s, 1)

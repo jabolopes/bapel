@@ -169,7 +169,10 @@ functions {
   Result::ok 100
 }
   /* tests/testdata/in/assignment.bpl:76-80 */fn assignHoistedRhs(p: Ptr Point, cond: bool) -> Result () i32 {
-  p.x <- (getVal ())?
+  p.x <- {
+    let __pat_0 = getVal ()
+    (__pat_0)?
+  }
   p.y <- ifelse (cond, {
     1
   }, {

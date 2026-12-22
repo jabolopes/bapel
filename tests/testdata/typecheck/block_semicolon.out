@@ -285,7 +285,8 @@ functions {
     {
       (let __it: VecIter r i64 = (((Iterable::iter:(forall ['a, 'b] Ptr 'a -> 'b) [Vec r i64]):(forall ['a] Ptr (Vec r i64) -> 'a) [VecIter r i64]):(Ptr (Vec r i64) -> VecIter r i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Vec r i64]):(Vec r i64 -> Ptr (Vec r i64)) v:(Vec r i64)):(Ptr (Vec r i64)))):(VecIter r i64)):(VecIter r i64)
       for {
-        (case (((Iterator::next:(forall ['a, 'b] Ptr 'a -> Optional 'b) [VecIter r i64]):(forall ['a] Ptr (VecIter r i64) -> Optional 'a) [i64]):(Ptr (VecIter r i64) -> Optional i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [VecIter r i64]):(VecIter r i64 -> Ptr (VecIter r i64)) __it:(VecIter r i64)):(Ptr (VecIter r i64)))):(Optional i64) {
+        (let __next: Optional i64 = (((Iterator::next:(forall ['a, 'b] Ptr 'a -> Optional 'b) [VecIter r i64]):(forall ['a] Ptr (VecIter r i64) -> Optional 'a) [i64]):(Ptr (VecIter r i64) -> Optional i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [VecIter r i64]):(VecIter r i64 -> Ptr (VecIter r i64)) __it:(VecIter r i64)):(Ptr (VecIter r i64)))):(Optional i64)):(Optional i64)
+        (case __next:(Optional i64) {
             none _ -> break:()
             some x -> {
           (((Vec::push:(forall ['a, 'b] (Ptr (Vec 'a 'b), 'b) -> bool) [r]):(forall ['a] (Ptr (Vec r 'a), 'a) -> bool) [i64]):((Ptr (Vec r i64), i64) -> bool) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Vec r i64]):(Vec r i64 -> Ptr (Vec r i64)) copy:(Vec r i64)):(Ptr (Vec r i64)), x:i64):(Ptr (Vec r i64), i64)):bool
@@ -302,7 +303,8 @@ functions {
     {
       (let __it: VecIter r i64 = (((Iterable::iter:(forall ['a, 'b] Ptr 'a -> 'b) [Vec r i64]):(forall ['a] Ptr (Vec r i64) -> 'a) [VecIter r i64]):(Ptr (Vec r i64) -> VecIter r i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Vec r i64]):(Vec r i64 -> Ptr (Vec r i64)) copy:(Vec r i64)):(Ptr (Vec r i64)))):(VecIter r i64)):(VecIter r i64)
       for {
-        (case (((Iterator::next:(forall ['a, 'b] Ptr 'a -> Optional 'b) [VecIter r i64]):(forall ['a] Ptr (VecIter r i64) -> Optional 'a) [i64]):(Ptr (VecIter r i64) -> Optional i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [VecIter r i64]):(VecIter r i64 -> Ptr (VecIter r i64)) __it:(VecIter r i64)):(Ptr (VecIter r i64)))):(Optional i64) {
+        (let __next: Optional i64 = (((Iterator::next:(forall ['a, 'b] Ptr 'a -> Optional 'b) [VecIter r i64]):(forall ['a] Ptr (VecIter r i64) -> Optional 'a) [i64]):(Ptr (VecIter r i64) -> Optional i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [VecIter r i64]):(VecIter r i64 -> Ptr (VecIter r i64)) __it:(VecIter r i64)):(Ptr (VecIter r i64)))):(Optional i64)):(Optional i64)
+        (case __next:(Optional i64) {
             none _ -> break:()
             some x -> {
           ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [()]):((bool, (), ()) -> ()) (((==:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (x:i64, (10:(forall ['a] 'a) [i64]):i64):(i64, i64)):bool, {

@@ -229,9 +229,12 @@ functions {
   /* tests/testdata/in/loops.bpl:72-78 */fn testTryInForCondition() -> Result i64 i64 {
   (let i: i64 = (0:(forall ['a] 'a) [i64]):i64):i64
   for {
-    ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [()]):((bool, (), ()) -> ()) ((case (checkStep:(i64 -> Result bool i64) i:i64):(Result bool i64) {
-        ok __try_v -> __try_v:bool
-        err __try_e -> (return (variant{(Result i64 i64) err = __try_e:i64}):(Result i64 i64)):(Result i64 i64)}):bool, {
+    ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [()]):((bool, (), ()) -> ()) ({
+      (let __pat_0: Result bool i64 = (checkStep:(i64 -> Result bool i64) i:i64):(Result bool i64)):(Result bool i64)
+      (case __pat_0:(Result bool i64) {
+          ok __try_v -> __try_v:bool
+          err __try_e -> (return (variant{(Result i64 i64) err = __try_e:i64}):(Result i64 i64)):(Result i64 i64)}):bool
+    }:bool, {
       (i:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (i:i64, (1:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64):()
       ():()
     }:(), {

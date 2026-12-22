@@ -135,11 +135,20 @@ functions {
   Result::err [i64] [MyError] variant{MyError bad_input = ()}
 }
   /* tests/testdata/in/errors.bpl:34-37 */pub fn propagate_basic(x: i64) -> Result i64 MyError {
-  let v: i64 = (make_ok x)?
+  let v: i64 = {
+    let __pat_0 = make_ok x
+    (__pat_0)?
+  }
   Result::ok [i64] [MyError] (+ (v, 1))
 }
   /* tests/testdata/in/errors.bpl:39-45 */pub fn propagate_nested(x: i64) -> Result Pair MyError {
-  let p: Pair = struct{a = (make_ok x)?, b = (make_ok (+ (x, 1)))?}
+  let p: Pair = struct{a = {
+    let __pat_1 = make_ok x
+    (__pat_1)?
+  }, b = {
+    let __pat_2 = make_ok (+ (x, 1))
+    (__pat_2)?
+  }}
   Result::ok [Pair] [MyError] p
 }
   /* tests/testdata/in/errors.bpl:47-56 */pub fn propagate_in_loop(n: i64) -> Result i64 MyError {
@@ -147,7 +156,10 @@ functions {
   let i: i64 = 0
   for {
     ifelse (< (i, n), {
-      let v: i64 = (make_ok i)?
+      let v: i64 = {
+        let __pat_3 = make_ok i
+        (__pat_3)?
+      }
       sum <- + (sum, v)
       i <- + (i, 1)
       ()
@@ -159,7 +171,10 @@ functions {
 }
   /* tests/testdata/in/errors.bpl:58-62 */pub fn propagate_assign(x: i64) -> Result i64 MyError {
   let acc: i64 = 0
-  acc <- (make_ok x)?
+  acc <- {
+    let __pat_4 = make_ok x
+    (__pat_4)?
+  }
   Result::ok [i64] [MyError] acc
 }
   /* tests/testdata/in/errors.bpl:64-71 */pub fn check_helpers(x: i64) -> i32 {

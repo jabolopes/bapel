@@ -75,19 +75,21 @@ int64_t for_struct(
                          ::modules::bapel_collections::Vec<
                              ::modules::struct_destructure::Point>>::get(pts)));
     while (true) {
+      ::modules::bapel_core::Optional<::modules::struct_destructure::Point>
+          __next = ::modules::bapel_core::traits::Iterator<
+              ::modules::bapel_collections::VecIter<
+                  ::modules::struct_destructure::Point>,
+              ::modules::struct_destructure::Point>::
+              next(::modules::bapel_core::inherents::Ptr<
+                   ::modules::bapel_collections::VecIter<
+                       ::modules::struct_destructure::Point>>::mk(__it));
       {
-        auto __v_1 = ::modules::bapel_core::traits::Iterator<
-            ::modules::bapel_collections::VecIter<
-                ::modules::struct_destructure::Point>,
-            ::modules::struct_destructure::Point>::
-            next(::modules::bapel_core::inherents::Ptr<
-                 ::modules::bapel_collections::VecIter<
-                     ::modules::struct_destructure::Point>>::mk(__it));
+        auto& __v_1 = __next;
         if (__v_1.index() == 0) {
           break;
           ;
         } else if (__v_1.index() == 1) {
-          [[maybe_unused]] auto& __pat_1 = std::get<1>(__v_1);
+          [[maybe_unused]] auto __pat_1 = std::get<1>(__v_1);
           {
             int64_t x = __pat_1.x;
             int64_t y = __pat_1.y;

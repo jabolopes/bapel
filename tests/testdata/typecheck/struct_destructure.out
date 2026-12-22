@@ -294,7 +294,8 @@ functions {
   {
     (let __it: VecIter 'r Point = (((Iterable::iter:(forall ['a, 'b] Ptr 'a -> 'b) [Vec 'r Point]):(forall ['a] Ptr (Vec 'r Point) -> 'a) [VecIter 'r Point]):(Ptr (Vec 'r Point) -> VecIter 'r Point) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Vec 'r Point]):(Vec 'r Point -> Ptr (Vec 'r Point)) (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Vec 'r Point]):(Ptr (Vec 'r Point) -> Vec 'r Point) pts:(Ptr (Vec 'r Point))):(Vec 'r Point))):(Ptr (Vec 'r Point)))):(VecIter 'r Point)):(VecIter 'r Point)
     for {
-      (case (((Iterator::next:(forall ['a, 'b] Ptr 'a -> Optional 'b) [VecIter 'r Point]):(forall ['a] Ptr (VecIter 'r Point) -> Optional 'a) [Point]):(Ptr (VecIter 'r Point) -> Optional Point) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [VecIter 'r Point]):(VecIter 'r Point -> Ptr (VecIter 'r Point)) __it:(VecIter 'r Point)):(Ptr (VecIter 'r Point)))):(Optional Point) {
+      (let __next: Optional Point = (((Iterator::next:(forall ['a, 'b] Ptr 'a -> Optional 'b) [VecIter 'r Point]):(forall ['a] Ptr (VecIter 'r Point) -> Optional 'a) [Point]):(Ptr (VecIter 'r Point) -> Optional Point) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [VecIter 'r Point]):(VecIter 'r Point -> Ptr (VecIter 'r Point)) __it:(VecIter 'r Point)):(Ptr (VecIter 'r Point)))):(Optional Point)):(Optional Point)
+      (case __next:(Optional Point) {
           none _ -> break:()
           some __pat_1 -> {
         (let x: i64 = (__pat_1:Point.x):i64):i64

@@ -285,7 +285,8 @@ functions {
     {
       let __it = v.iter ()
       for {
-        case __it.next () {
+        let __next = __it.next ()
+        case __next {
             none _ -> break
             some x -> {
           copy.push x
@@ -302,7 +303,8 @@ functions {
     {
       let __it = copy.iter ()
       for {
-        case __it.next () {
+        let __next = __it.next ()
+        case __next {
             none _ -> break
             some x -> {
           ifelse (== (x, 10), {

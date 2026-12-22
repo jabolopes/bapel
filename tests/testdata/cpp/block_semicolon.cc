@@ -64,16 +64,19 @@ int64_t test_blocks(bool flag) {
                 iter(::modules::bapel_core::inherents::Ptr<
                      ::modules::bapel_collections::Vec<int64_t>>::mk(v));
         while (true) {
+          ::modules::bapel_core::Optional<int64_t> __next =
+              ::modules::bapel_core::traits::Iterator<
+                  ::modules::bapel_collections::VecIter<int64_t>,
+                  int64_t>::next(::modules::bapel_core::inherents::
+                                     Ptr<::modules::bapel_collections::VecIter<
+                                         int64_t>>::mk(__it));
           {
-            auto __v_1 = ::modules::bapel_core::traits::Iterator<
-                ::modules::bapel_collections::VecIter<int64_t>, int64_t>::
-                next(::modules::bapel_core::inherents::Ptr<
-                     ::modules::bapel_collections::VecIter<int64_t>>::mk(__it));
+            auto& __v_1 = __next;
             if (__v_1.index() == 0) {
               break;
               ;
             } else if (__v_1.index() == 1) {
-              [[maybe_unused]] auto& x = std::get<1>(__v_1);
+              [[maybe_unused]] auto x = std::get<1>(__v_1);
               {
                 ::modules::bapel_collections::inherents::Vec::push<int64_t>(
                     ::modules::bapel_core::inherents::Ptr<
@@ -101,16 +104,19 @@ int64_t test_blocks(bool flag) {
                 iter(::modules::bapel_core::inherents::Ptr<
                      ::modules::bapel_collections::Vec<int64_t>>::mk(copy));
         while (true) {
+          ::modules::bapel_core::Optional<int64_t> __next =
+              ::modules::bapel_core::traits::Iterator<
+                  ::modules::bapel_collections::VecIter<int64_t>,
+                  int64_t>::next(::modules::bapel_core::inherents::
+                                     Ptr<::modules::bapel_collections::VecIter<
+                                         int64_t>>::mk(__it));
           {
-            auto __v_2 = ::modules::bapel_core::traits::Iterator<
-                ::modules::bapel_collections::VecIter<int64_t>, int64_t>::
-                next(::modules::bapel_core::inherents::Ptr<
-                     ::modules::bapel_collections::VecIter<int64_t>>::mk(__it));
+            auto& __v_2 = __next;
             if (__v_2.index() == 0) {
               break;
               ;
             } else if (__v_2.index() == 1) {
-              [[maybe_unused]] auto& x = std::get<1>(__v_2);
+              [[maybe_unused]] auto x = std::get<1>(__v_2);
               {
                 if ((x) == (static_cast<int64_t>(10))) {
                   continue;

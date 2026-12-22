@@ -128,7 +128,8 @@ functions {
   {
     let __it = rng.iter_ptr ()
     for {
-      case __it.next () {
+      let __next = __it.next ()
+      case __next {
           none _ -> break
           some i -> {
         s <- + (s, 1)

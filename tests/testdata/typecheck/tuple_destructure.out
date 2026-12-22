@@ -299,7 +299,8 @@ functions {
   {
     (let __it: MapIter 'r i64 i64 = (((Iterable::iter:(forall ['a, 'b] Ptr 'a -> 'b) [Map 'r i64 i64]):(forall ['a] Ptr (Map 'r i64 i64) -> 'a) [MapIter 'r i64 i64]):(Ptr (Map 'r i64 i64) -> MapIter 'r i64 i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Map 'r i64 i64]):(Map 'r i64 i64 -> Ptr (Map 'r i64 i64)) (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Map 'r i64 i64]):(Ptr (Map 'r i64 i64) -> Map 'r i64 i64) m:(Ptr (Map 'r i64 i64))):(Map 'r i64 i64))):(Ptr (Map 'r i64 i64)))):(MapIter 'r i64 i64)):(MapIter 'r i64 i64)
     for {
-      (case (((Iterator::next:(forall ['a, 'b] Ptr 'a -> Optional 'b) [MapIter 'r i64 i64]):(forall ['a] Ptr (MapIter 'r i64 i64) -> Optional 'a) [(i64, i64)]):(Ptr (MapIter 'r i64 i64) -> Optional (i64, i64)) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [MapIter 'r i64 i64]):(MapIter 'r i64 i64 -> Ptr (MapIter 'r i64 i64)) __it:(MapIter 'r i64 i64)):(Ptr (MapIter 'r i64 i64)))):(Optional (i64, i64)) {
+      (let __next: Optional (i64, i64) = (((Iterator::next:(forall ['a, 'b] Ptr 'a -> Optional 'b) [MapIter 'r i64 i64]):(forall ['a] Ptr (MapIter 'r i64 i64) -> Optional 'a) [(i64, i64)]):(Ptr (MapIter 'r i64 i64) -> Optional (i64, i64)) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [MapIter 'r i64 i64]):(MapIter 'r i64 i64 -> Ptr (MapIter 'r i64 i64)) __it:(MapIter 'r i64 i64)):(Ptr (MapIter 'r i64 i64)))):(Optional (i64, i64))):(Optional (i64, i64))
+      (case __next:(Optional (i64, i64)) {
           none _ -> break:()
           some __pat_4 -> {
         (let k: i64 = (__pat_4:(i64, i64).0):i64):i64

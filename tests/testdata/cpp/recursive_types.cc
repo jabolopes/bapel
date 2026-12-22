@@ -15,17 +15,21 @@ namespace modules::recursive_types {
 namespace modules::recursive_types {
 int64_t sumList(const ::modules::recursive_types::IntList* l) {
   {
-    auto __v_0 = ::RegionPtr::get<::modules::recursive_types::IntList>(l);
-    if (__v_0.index() == 0) {
-      [[maybe_unused]] auto& u = std::get<0>(__v_0);
-      return static_cast<int64_t>(0);
-    } else if (__v_0.index() == 1) {
-      [[maybe_unused]] auto& pair = std::get<1>(__v_0);
-      return (std::get<0>(pair)) +
-             (::modules::recursive_types::sumList(std::get<1>(pair)));
-    } else {
-      __builtin_unreachable();
-    }
+    ::modules::recursive_types::IntList __pat_0 =
+        ::RegionPtr::get<::modules::recursive_types::IntList>(l);
+    {
+      auto& __v_0 = __pat_0;
+      if (__v_0.index() == 0) {
+        [[maybe_unused]] auto u = std::get<0>(__v_0);
+        return static_cast<int64_t>(0);
+      } else if (__v_0.index() == 1) {
+        [[maybe_unused]] auto pair = std::get<1>(__v_0);
+        return (std::get<0>(pair)) +
+               (::modules::recursive_types::sumList(std::get<1>(pair)));
+      } else {
+        __builtin_unreachable();
+      }
+    };
   };
 }
 
