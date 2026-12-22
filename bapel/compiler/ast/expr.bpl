@@ -12,7 +12,8 @@ pub type AstMatchArm ['m: Region, 'e] = struct {
   tag: String 'm,
   arg: String 'm,
   body: RegionMutPtr 'm 'e,
-  index: Optional i64
+  index: Optional i64,
+  by_ref: bool
 }
 
 pub type AstLabelValue ['m: Region, 'e] = struct {
@@ -358,6 +359,7 @@ impl ['m: Region] AstExpr 'm {
             } else {
               sb.append a.tag;
               sb.append " ";
+              if a.by_ref { sb.append "&"; }
               sb.append a.arg;
               sb.append " -> ";
             }

@@ -241,7 +241,8 @@ fn hoist_stmt(term: &IrTerm 'm, counter: &i64) -> IrTerm 'm {
           tag = arm.tag,
           arg = arm.arg,
           body = hoist_stmt_ptr (mod_reg, &arm.body, counter),
-          index = arm.index
+          index = arm.index,
+          by_ref = arm.by_ref
         });
       }
       let new_m = IrTerm.new_match (mod_reg, new_scrut, new_arms, term.typ, term.pos);

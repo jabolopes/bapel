@@ -90,7 +90,8 @@ fn solve_term(ctx: &Context 'm 'r, state: &UnificationState 'm, term: &IrTerm 'm
           tag = arm.tag,
           arg = arm.arg,
           body = ctx.mod_reg.alloc sb,
-          index = final_idx
+          index = final_idx,
+          by_ref = arm.by_ref
         });
       }
       IrTerm.new_match (ctx.mod_reg, st, new_arms, new_typ, pos)

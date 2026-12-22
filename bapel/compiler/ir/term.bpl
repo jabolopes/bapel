@@ -11,7 +11,8 @@ pub type MatchArm ['m: Region, 'e] = struct {
   tag: String 'm,
   arg: String 'm,
   body: 'm.MutPtr 'e,
-  index: Optional i64
+  index: Optional i64,
+  by_ref: bool
 }
 
 pub type LabelValue ['m: Region, 'e] = struct {
@@ -440,6 +441,7 @@ impl ['m: Region] IrTerm 'm {
           sb.append "\n  ";
           sb.append arm.tag;
           sb.append " ";
+          if arm.by_ref { sb.append "&"; }
           sb.append arm.arg;
           sb.append " -> ";
           IrTerm.write_compact ['m, 'r] (arm.body.as_raw (), sb);
@@ -689,6 +691,7 @@ impl ['m: Region] IrTerm 'm {
         } else {
           sb.append arm.tag;
           sb.append " ";
+          if arm.by_ref { sb.append "&"; }
           sb.append arm.arg;
           sb.append " -> ";
           ()
@@ -710,6 +713,7 @@ impl ['m: Region] IrTerm 'm {
           } else {
             sb.append arm.tag;
             sb.append " ";
+            if arm.by_ref { sb.append "&"; }
             sb.append arm.arg;
             sb.append " -> ";
             ()
@@ -923,7 +927,8 @@ fn ir_substitute_type_in_term ['m: Region](reg: RegionHandle 'm, term: &IrTerm '
           tag = arm.tag,
           arg = arm.arg,
           body = sub_term_ptr (reg, &arm.body, source, target),
-          index = arm.index
+          index = arm.index,
+          by_ref = arm.by_ref
         });
       }
       variant {

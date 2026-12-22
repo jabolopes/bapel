@@ -754,7 +754,12 @@ fn infer_match(
           seen.insert found_idx;
           remaining <- remaining - 1;
           arm_idx <- Optional.some found_idx;
-          arm_ctx <- arm_ctx.add_bind_unchecked (Binding.new_term_def (arm.arg, tag_type));
+          let bind_type = if arm.by_ref {
+            IrType.new_app (ctx.mod_reg, IrType.new_name "Ptr", tag_type)
+          } else {
+            tag_type
+          };
+          arm_ctx <- arm_ctx.add_bind_unchecked (Binding.new_term_def (arm.arg, bind_type));
         }
 
         let expect_arm = match match_type { some _ => match_type, none _ => *expect_type };
@@ -773,7 +778,8 @@ fn infer_match(
           tag = arm.tag,
           arg = arm.arg,
           body = ctx.mod_reg.alloc bterm,
-          index = arm_idx
+          index = arm_idx,
+          by_ref = arm.by_ref
         });
       }
 

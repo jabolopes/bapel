@@ -474,7 +474,12 @@ fn typecheck_match(
           }
           seen.insert idx;
           remaining <- remaining - 1;
-          arm_ctx <- arm_ctx.add_bind_unchecked (Binding.new_term_def (arm.arg, tag.typ.get ()));
+          let bind_type = if arm.by_ref {
+            IrType.new_app (ctx.mod_reg, IrType.new_name "Ptr", tag.typ.get ())
+          } else {
+            tag.typ.get ()
+          };
+          arm_ctx <- arm_ctx.add_bind_unchecked (Binding.new_term_def (arm.arg, bind_type));
         }
 
         let ab_ptr = arm.body.as_raw ();

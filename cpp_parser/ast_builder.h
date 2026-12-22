@@ -851,6 +851,7 @@ public:
         .arg = reg_->copy_string(arg_str),
         .body = ::RegionHandle::alloc<AstExpr>(reg_, std::move(body)),
         .index = ::modules::bapel_core::inherents::Optional<int64_t>::none(),
+        .by_ref = ctx->AMP() != nullptr,
     };
   }
 

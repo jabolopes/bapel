@@ -61,14 +61,16 @@ fn ast_desugar_expr ['m: Region](reg: RegionHandle 'm, expr: &AstExpr 'm) -> IrT
         tag = "none",
         arg = "_",
         body = reg.alloc none_body,
-        index = Optional.none ()
+        index = Optional.none (),
+        by_ref = false
       };
       arms.push none_arm;
       let some_arm: MatchArm 'm (IrTerm 'm) = struct {
         tag = "some",
         arg = f.var,
         body = reg.alloc body,
-        index = Optional.none ()
+        index = Optional.none (),
+        by_ref = false
       };
       arms.push some_arm;
       let match_term = IrTerm.new_match (reg, next_call, arms, none_t, pos);
@@ -186,7 +188,8 @@ fn ast_desugar_expr ['m: Region](reg: RegionHandle 'm, expr: &AstExpr 'm) -> IrT
           tag = a.tag,
           arg = a.arg,
           body = reg.alloc b,
-          index = a.index
+          index = a.index,
+          by_ref = a.by_ref
         };
         arms.push ma;
       }

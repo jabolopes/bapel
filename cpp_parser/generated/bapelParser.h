@@ -1285,6 +1285,7 @@ public:
     antlr4::tree::TerminalNode *IDENTIFIER();
     antlr4::tree::TerminalNode *FAT_ARROW();
     ExpressionContext *expression();
+    antlr4::tree::TerminalNode *AMP();
 
 
     virtual antlrcpp::Any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
