@@ -45,14 +45,14 @@ public:
     RuleExpressionWithoutBlock = 50, RuleExpressionWithBlock = 51, RuleAssignLhs = 52, 
     RuleAssignTerm = 53, RuleReturnTerm = 54, RuleBreakTerm = 55, RuleContinueTerm = 56, 
     RuleIfTerm = 57, RuleForTerm = 58, RuleLambdaTerm = 59, RuleMatchTerm = 60, 
-    RuleMatchArms = 61, RuleMatchArm = 62, RuleRegionTerm = 63, RuleBlockExpr = 64, 
-    RuleBlockStatements = 65, RuleStatements = 66, RuleStatement = 67, RuleLetStatement = 68, 
-    RuleExpressionStatement = 69, RuleOperatorExpr = 70, RuleApplicativeExpr = 71, 
-    RuleTypeApplicativeExpr = 72, RuleTypeApplicativeArgs = 73, RuleBasePrimaryExpr = 74, 
-    RulePrimaryExpr = 75, RuleProjectionExpr = 76, RuleDerefExpr = 77, RuleParenExpr = 78, 
-    RuleInjectionExpr = 79, RuleStructExpr = 80, RuleLabelValues = 81, RuleLabelValue = 82, 
-    RuleTupleExpr = 83, RuleTupleExprArgs = 84, RuleVarExpr = 85, RuleId = 86, 
-    RuleIdTokens = 87
+    RuleMatchArms = 61, RuleMatchArm = 62, RulePattern = 63, RuleRegionTerm = 64, 
+    RuleBlockExpr = 65, RuleBlockStatements = 66, RuleStatements = 67, RuleStatement = 68, 
+    RuleLetStatement = 69, RuleExpressionStatement = 70, RuleOperatorExpr = 71, 
+    RuleApplicativeExpr = 72, RuleTypeApplicativeExpr = 73, RuleTypeApplicativeArgs = 74, 
+    RuleBasePrimaryExpr = 75, RulePrimaryExpr = 76, RuleProjectionExpr = 77, 
+    RuleDerefExpr = 78, RuleParenExpr = 79, RuleInjectionExpr = 80, RuleStructExpr = 81, 
+    RuleLabelValues = 82, RuleLabelValue = 83, RuleTupleExpr = 84, RuleTupleExprArgs = 85, 
+    RuleVarExpr = 86, RuleId = 87, RuleIdTokens = 88
   };
 
   explicit bapelParser(antlr4::TokenStream *input);
@@ -128,6 +128,7 @@ public:
   class MatchTermContext;
   class MatchArmsContext;
   class MatchArmContext;
+  class PatternContext;
   class RegionTermContext;
   class BlockExprContext;
   class BlockStatementsContext;
@@ -1216,11 +1217,10 @@ public:
     ForInTermContext(ForTermContext *ctx);
 
     antlr4::tree::TerminalNode *FOR();
-    antlr4::tree::TerminalNode *IDENTIFIER();
+    PatternContext *pattern();
     antlr4::tree::TerminalNode *IN();
     ExpressionWithoutBlockContext *expressionWithoutBlock();
     BlockExprContext *blockExpr();
-    antlr4::tree::TerminalNode *AMP();
 
     virtual antlrcpp::Any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
   };
@@ -1282,10 +1282,10 @@ public:
     MatchArmContext(antlr4::ParserRuleContext *parent, size_t invokingState);
     virtual size_t getRuleIndex() const override;
     IdContext *id();
-    antlr4::tree::TerminalNode *IDENTIFIER();
+    PatternContext *pattern();
     antlr4::tree::TerminalNode *FAT_ARROW();
     ExpressionContext *expression();
-    antlr4::tree::TerminalNode *AMP();
+    antlr4::tree::TerminalNode *IDENTIFIER();
 
 
     virtual antlrcpp::Any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
@@ -1293,6 +1293,26 @@ public:
   };
 
   MatchArmContext* matchArm();
+
+  class  PatternContext : public antlr4::ParserRuleContext {
+  public:
+    PatternContext(antlr4::ParserRuleContext *parent, size_t invokingState);
+    virtual size_t getRuleIndex() const override;
+    antlr4::tree::TerminalNode *IDENTIFIER();
+    antlr4::tree::TerminalNode *AMP();
+    antlr4::tree::TerminalNode *LPAREN();
+    std::vector<PatternContext *> pattern();
+    PatternContext* pattern(size_t i);
+    antlr4::tree::TerminalNode *RPAREN();
+    std::vector<antlr4::tree::TerminalNode *> COMMA();
+    antlr4::tree::TerminalNode* COMMA(size_t i);
+
+
+    virtual antlrcpp::Any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
+   
+  };
+
+  PatternContext* pattern();
 
   class  RegionTermContext : public antlr4::ParserRuleContext {
   public:
@@ -1373,7 +1393,7 @@ public:
     LetStatementContext(antlr4::ParserRuleContext *parent, size_t invokingState);
     virtual size_t getRuleIndex() const override;
     antlr4::tree::TerminalNode *LET();
-    IdContext *id();
+    PatternContext *pattern();
     antlr4::tree::TerminalNode *ASSIGN();
     ExpressionContext *expression();
     antlr4::tree::TerminalNode *SEMI();

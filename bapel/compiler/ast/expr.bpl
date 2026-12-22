@@ -8,12 +8,45 @@ imports {
   bapel.region
 }
 
+pub type AstPattern ['m: Region] = variant {
+  pat_var struct { name: String 'm, by_ref: bool },
+  pat_tuple Vec 'm (AstPattern 'm)
+}
+
+impl ['m: Region] AstPattern 'm {
+  fn new_var(name: String 'm, by_ref: bool) -> AstPattern 'm {
+    variant { (AstPattern 'm) pat_var = struct { name = name, by_ref = by_ref } }
+  }
+
+  fn new_tuple(elems: Vec 'm (AstPattern 'm)) -> AstPattern 'm {
+    variant { (AstPattern 'm) pat_tuple = elems }
+  }
+
+  fn write_bpl ['r: Region](self: &AstPattern 'm, sb: &StringBuilder 'r) -> () {
+    match *self {
+      pat_var v => {
+        if v.by_ref { sb.append "&"; }
+        sb.append v.name;
+      },
+      pat_tuple elems => {
+        sb.append "(";
+        let n = elems.size ();
+        for i in Range.mk (0, n) {
+          if i > 0 { sb.append ", "; }
+          let p: AstPattern 'm = elems.get i;
+          p.write_bpl sb;
+        }
+        sb.append ")";
+      }
+    }
+  }
+}
+
 pub type AstMatchArm ['m: Region, 'e] = struct {
   tag: String 'm,
-  arg: String 'm,
+  pat: AstPattern 'm,
   body: RegionMutPtr 'm 'e,
-  index: Optional i64,
-  by_ref: bool
+  index: Optional i64
 }
 
 pub type AstLabelValue ['m: Region, 'e] = struct {
@@ -34,7 +67,7 @@ pub type AstExprData ['m: Region, 'e] = variant {
   ast_const (IrLiteral 'm),
   ast_injection struct { variant_type: IrType 'm, tag: String 'm, value: RegionMutPtr 'm 'e, tag_index: Optional i64 },
   ast_lambda struct { arg: FunctionArg 'm, body: RegionMutPtr 'm 'e },
-  ast_let struct { var: String 'm, var_type: Optional (IrType 'm), value: RegionMutPtr 'm 'e },
+  ast_let struct { pat: AstPattern 'm, var_type: Optional (IrType 'm), value: RegionMutPtr 'm 'e },
   ast_match struct { expr: RegionMutPtr 'm 'e, arms: Vec 'm (AstMatchArm 'm 'e) },
   ast_projection struct { expr: RegionMutPtr 'm 'e, label: String 'm },
   ast_return RegionMutPtr 'm 'e,
@@ -43,7 +76,7 @@ pub type AstExprData ['m: Region, 'e] = variant {
   ast_type_abs struct { param: TypeParam 'm (IrType 'm), body: RegionMutPtr 'm 'e },
   ast_var String 'm,
   ast_for struct { cond: RegionMutPtr 'm 'e, body: RegionMutPtr 'm 'e },
-  ast_for_in struct { var: String 'm, by_ref: bool, iter: RegionMutPtr 'm 'e, body: RegionMutPtr 'm 'e },
+  ast_for_in struct { pat: AstPattern 'm, iter: RegionMutPtr 'm 'e, body: RegionMutPtr 'm 'e },
   ast_break (),
   ast_continue (),
   ast_try RegionMutPtr 'm 'e,
@@ -121,10 +154,10 @@ impl ['m: Region] AstExpr 'm {
     }
   }
 
-  fn new_let(reg: RegionHandle 'm, var: String 'm, var_type: Optional (IrType 'm), val: AstExpr 'm, pos: Pos 'm) -> AstExpr 'm {
+  fn new_let(reg: RegionHandle 'm, pat: AstPattern 'm, var_type: Optional (IrType 'm), val: AstExpr 'm, pos: Pos 'm) -> AstExpr 'm {
     struct {
       data = variant { (AstExprData 'm (AstExpr 'm)) ast_let = struct {
-        var = var,
+        pat = pat,
         var_type = var_type,
         value = reg.alloc val
       } },
@@ -184,11 +217,10 @@ impl ['m: Region] AstExpr 'm {
     }
   }
 
-  fn new_for_in(reg: RegionHandle 'm, var: String 'm, by_ref: bool, iter: AstExpr 'm, body: AstExpr 'm, pos: Pos 'm) -> AstExpr 'm {
+  fn new_for_in(reg: RegionHandle 'm, pat: AstPattern 'm, iter: AstExpr 'm, body: AstExpr 'm, pos: Pos 'm) -> AstExpr 'm {
     struct {
       data = variant { (AstExprData 'm (AstExpr 'm)) ast_for_in = struct {
-        var = var,
-        by_ref = by_ref,
+        pat = pat,
         iter = reg.alloc iter,
         body = reg.alloc body
       } },
@@ -320,7 +352,7 @@ impl ['m: Region] AstExpr 'm {
       },
       ast_let lt => {
         sb.append "let ";
-        sb.append lt.var;
+        lt.pat.write_bpl sb;
         match lt.var_type {
           some vt => {
             format (sb, ": {vt}");
@@ -344,7 +376,7 @@ impl ['m: Region] AstExpr 'm {
           } else {
             sb.append a.tag;
             sb.append " ";
-            sb.append a.arg;
+            a.pat.write_bpl sb;
             sb.append " -> ";
           }
           if a.body.is_set () { AstExpr.write_bpl ['m, 'r] (a.body.as_raw (), reg, sb); }
@@ -359,8 +391,7 @@ impl ['m: Region] AstExpr 'm {
             } else {
               sb.append a.tag;
               sb.append " ";
-              if a.by_ref { sb.append "&"; }
-              sb.append a.arg;
+              a.pat.write_bpl sb;
               sb.append " -> ";
             }
             if a.body.is_set () { AstExpr.write_bpl ['m, 'r] (a.body.as_raw (), reg, sb); }
@@ -428,11 +459,7 @@ impl ['m: Region] AstExpr 'm {
       },
       ast_for_in f => {
         sb.append "for ";
-        if f.by_ref {
-          sb.append "&";
-          ()
-        }
-        sb.append f.var;
+        f.pat.write_bpl sb;
         sb.append " in ";
         if f.iter.is_set () {
           AstExpr.write_bpl ['m, 'r] (f.iter.as_raw (), reg, sb);

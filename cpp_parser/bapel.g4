@@ -165,17 +165,21 @@ continueTerm: CONTINUE;
 
 ifTerm: IF expressionWithoutBlock blockExpr (ELSE (blockExpr | ifTerm))?;
 
-forTerm: FOR AMP? IDENTIFIER IN expressionWithoutBlock blockExpr # forInTerm
-       | FOR expressionWithoutBlock? blockExpr                 # forCondTerm
+forTerm: FOR pattern IN expressionWithoutBlock blockExpr # forInTerm
+       | FOR expressionWithoutBlock? blockExpr           # forCondTerm
        ;
 
 lambdaTerm: FN typeAbstraction? functionArgs blockExpr;
 
 matchTerm: MATCH expression LBRACE matchArms (COMMA?) RBRACE;
 matchArms: matchArm (COMMA matchArm)*;
-matchArm: id AMP? IDENTIFIER FAT_ARROW expression
+matchArm: id pattern FAT_ARROW expression
         | IDENTIFIER FAT_ARROW expression
         ;
+
+pattern: AMP? IDENTIFIER
+       | LPAREN pattern (COMMA pattern)+ RPAREN
+       ;
 
 regionTerm: REGION IDENTIFIER COLON IDENTIFIER blockExpr;
 
@@ -188,7 +192,7 @@ statement: letStatement
          | expressionStatement
          ;
 
-letStatement: LET id (COLON type_)? ASSIGN expression SEMI;
+letStatement: LET pattern (COLON type_)? ASSIGN expression SEMI;
 
 expressionStatement: expressionWithoutBlock SEMI
                    | expressionWithBlock SEMI?

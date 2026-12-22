@@ -1,0 +1,317 @@
+module tuple_destructure
+
+imports {
+  bapel.collections "bapel/collections.bpl"
+  bapel.core "bapel/core.bpl"
+  bapel.region "bapel/region.bpl"
+}
+
+importDecls {
+  /* bapel.region:13 */ pub type GlobalMutPtr :: ∗ -> ∗
+  /* bapel.region:12 */ pub type GlobalPtr :: ∗ -> ∗
+  /* bapel.collections:48 */ pub type Map :: Region -> ∗ -> ∗ -> ∗
+  /* bapel.collections:43 */ pub type MapIter :: Region -> ∗ -> ∗ -> ∗
+  /* bapel.core:24 */ pub type Ptr :: ∗ -> ∗
+  /* bapel.collections:65 */ pub type Set :: Region -> ∗ -> ∗
+  /* bapel.collections:60 */ pub type SetIter :: Region -> ∗ -> ∗
+  /* bapel.core:43 */ pub type StringBuilder :: Region -> ∗
+  /* bapel.collections:28 */ pub type Vec :: Region -> ∗ -> ∗
+  /* bapel.collections:239-242 */ pub type Range = struct{cur: i64, end: i64}
+  /* bapel.collections:100-103 */ pub type VecPtrIter :: Region -> ∗ -> ∗ = fun (r) (fun (a) (struct{vec: Vec 'r 'a, idx: i64}))
+  /* bapel.collections:77-80 */ pub type VecIter :: Region -> ∗ -> ∗ = fun (r) (fun (a) (struct{vec: Vec 'r 'a, idx: i64}))
+  /* bapel.collections:20 */ pub type MutSlice :: Region -> ∗ -> ∗ = fun (r) (fun (a) (struct{data: RegionMutPtr 'r 'a, len: i64}))
+  /* bapel.collections:192-195 */ pub type MutSlicePtrIter :: Region -> ∗ -> ∗ = fun (r) (fun (a) (struct{slice: MutSlice 'r 'a, idx: i64}))
+  /* bapel.collections:169-172 */ pub type MutSliceIter :: Region -> ∗ -> ∗ = fun (r) (fun (a) (struct{slice: MutSlice 'r 'a, idx: i64}))
+  /* bapel.collections:13 */ pub type Slice :: Region -> ∗ -> ∗ = fun (r) (fun (a) (struct{data: RegionPtr 'r 'a, len: i64}))
+  /* bapel.collections:146-149 */ pub type SlicePtrIter :: Region -> ∗ -> ∗ = fun (r) (fun (a) (struct{slice: Slice 'r 'a, idx: i64}))
+  /* bapel.collections:123-126 */ pub type SliceIter :: Region -> ∗ -> ∗ = fun (r) (fun (a) (struct{slice: Slice 'r 'a, idx: i64}))
+  /* bapel.core:108-126 */ pub type ErrorCode = variant{ok (), cancelled (), unknown (), invalid_argument (), deadline_exceeded (), not_found (), already_exists (), permission_denied (), resource_exhausted (), failed_precondition (), aborted (), out_of_range (), unimplemented (), internal (), unavailable (), data_loss (), unauthenticated ()}
+  /* bapel.core:64-67 */ pub type Result :: ∗ -> ∗ -> ∗ = fun (t) (fun (e) (variant{ok 't, err 'e}))
+  /* bapel.core:54-57 */ pub type Optional :: ∗ -> ∗ = fun (a) (variant{none (), some 'a})
+  /* bapel.core:12 */ pub type String :: Region -> ∗ = fun (r) (struct{data: RegionPtr 'r i8, len: i64})
+  /* bapel.core:152-154 */ pub trait Error {
+  fn error_code(self: Ptr 'Self) -> ErrorCode
+}
+  /* bapel.core:169-171 */ pub trait Iterable ['iter] {
+  fn iter(self: Ptr 'Self) -> 'iter
+}
+  /* bapel.core:173-175 */ pub trait IterablePtr ['iter] {
+  fn iter_ptr(self: Ptr 'Self) -> 'iter
+}
+  /* bapel.core:165-167 */ pub trait Iterator ['item] {
+  fn next(self: Ptr 'Self) -> Optional 'item
+}
+  /* bapel.region:44 */ pub RegionHandle::alloc: forall ['r, 'a] (RegionHandle 'r, 'a) -> RegionMutPtr 'r 'a
+  /* bapel.region:46 */ pub RegionHandle::defer: forall ['r] (RegionHandle 'r, () -> ()) -> bool
+  /* bapel.region:45 */ pub RegionHandle::is_oom: forall ['r] RegionHandle 'r -> bool
+  /* bapel.region:41 */ pub RegionMutPtr::as_ptr: forall ['r, 'a] RegionMutPtr 'r 'a -> RegionPtr 'r 'a
+  /* bapel.region:42 */ pub RegionMutPtr::as_raw: forall ['r, 'a] RegionMutPtr 'r 'a -> Ptr 'a
+  /* bapel.region:39 */ pub RegionMutPtr::get: forall ['r, 'a] RegionMutPtr 'r 'a -> 'a
+  /* bapel.region:38 */ pub RegionMutPtr::is_set: forall ['r, 'a] RegionMutPtr 'r 'a -> bool
+  /* bapel.region:40 */ pub RegionMutPtr::set: forall ['r, 'a] (RegionMutPtr 'r 'a, 'a) -> ()
+  /* bapel.region:37 */ pub RegionMutPtr::unset: forall ['r, 'a] () -> RegionMutPtr 'r 'a
+  /* bapel.region:35 */ pub RegionPtr::get: forall ['r, 'a] RegionPtr 'r 'a -> 'a
+  /* bapel.region:34 */ pub RegionPtr::is_set: forall ['r, 'a] RegionPtr 'r 'a -> bool
+  /* bapel.region:33 */ pub RegionPtr::unset: forall ['r, 'a] () -> RegionPtr 'r 'a
+  /* bapel.core:13 */ pub abort: forall ['a] () -> 'a
+  /* bapel.core:22 */ pub eprint: forall ['a] 'a -> ()
+  /* bapel.region:15 */ pub global_alloc: forall ['a] 'a -> GlobalMutPtr 'a
+  /* bapel.region:16 */ pub global_is_oom: () -> bool
+  /* bapel.core:16 */ pub i16_to_i32: i16 -> i32
+  /* bapel.core:18 */ pub i16_to_i64: i16 -> i64
+  /* bapel.core:19 */ pub i32_to_i64: i32 -> i64
+  /* bapel.core:20 */ pub i64_to_i32: i64 -> i32
+  /* bapel.core:15 */ pub i8_to_i32: i8 -> i32
+  /* bapel.core:17 */ pub i8_to_i64: i8 -> i64
+  /* bapel.core:59-62 */ pub parse_i64: forall ['r] String 'r -> Optional i64
+  /* bapel.core:14 */ pub parse_i64_raw: forall ['r] String 'r -> (bool, i64)
+  /* bapel.core:21 */ pub print: forall ['a] 'a -> ()
+  /* bapel.region:49 */ pub region_stats_dump: () -> ()
+  /* bapel.region:48 */ pub region_stats_enable: () -> ()
+  /* bapel.core:156-163 */ pub impl ['t, 'e] Error for Result 't 'e {
+  fn error_code(self: Ptr (Result 't 'e)) -> ErrorCode
+}
+  /* bapel.core:108-126 */ pub impl ErrorCode {
+  fn to_i32(self: Ptr ErrorCode) -> i32
+  fn ok() -> ErrorCode
+  fn cancelled() -> ErrorCode
+  fn unknown() -> ErrorCode
+  fn invalid_argument() -> ErrorCode
+  fn deadline_exceeded() -> ErrorCode
+  fn not_found() -> ErrorCode
+  fn already_exists() -> ErrorCode
+  fn permission_denied() -> ErrorCode
+  fn resource_exhausted() -> ErrorCode
+  fn failed_precondition() -> ErrorCode
+  fn aborted() -> ErrorCode
+  fn out_of_range() -> ErrorCode
+  fn unimplemented() -> ErrorCode
+  fn internal() -> ErrorCode
+  fn unavailable() -> ErrorCode
+  fn data_loss() -> ErrorCode
+  fn unauthenticated() -> ErrorCode
+}
+  /* bapel.region:24-31 */ pub impl ['a] GlobalMutPtr 'a {
+  fn unset() -> GlobalMutPtr 'a
+  fn is_set(p: GlobalMutPtr 'a) -> bool
+  fn get(p: GlobalMutPtr 'a) -> 'a
+  fn set(p: GlobalMutPtr 'a, v: 'a) -> ()
+  fn as_ptr(p: GlobalMutPtr 'a) -> GlobalPtr 'a
+  fn as_raw(p: GlobalMutPtr 'a) -> Ptr 'a
+}
+  /* bapel.region:18-22 */ pub impl ['a] GlobalPtr 'a {
+  fn unset() -> GlobalPtr 'a
+  fn is_set(p: GlobalPtr 'a) -> bool
+  fn get(p: GlobalPtr 'a) -> 'a
+}
+  /* bapel.collections:221-225 */ pub impl ['r, 'k, 'v] Iterable (MapIter 'r 'k 'v) for Map 'r 'k 'v {
+  fn iter(self: Ptr (Map 'r 'k 'v)) -> MapIter 'r 'k 'v
+}
+  /* bapel.collections:186-190 */ pub impl ['r, 'a] Iterable (MutSliceIter 'r 'a) for MutSlice 'r 'a {
+  fn iter(self: Ptr (MutSlice 'r 'a)) -> MutSliceIter 'r 'a
+}
+  /* bapel.collections:233-237 */ pub impl ['r, 'k] Iterable (SetIter 'r 'k) for Set 'r 'k {
+  fn iter(self: Ptr (Set 'r 'k)) -> SetIter 'r 'k
+}
+  /* bapel.collections:140-144 */ pub impl ['r, 'a] Iterable (SliceIter 'r 'a) for Slice 'r 'a {
+  fn iter(self: Ptr (Slice 'r 'a)) -> SliceIter 'r 'a
+}
+  /* bapel.collections:94-98 */ pub impl ['r, 'a] Iterable (VecIter 'r 'a) for Vec 'r 'a {
+  fn iter(self: Ptr (Vec 'r 'a)) -> VecIter 'r 'a
+}
+  /* bapel.collections:262-266 */ pub impl Iterable Range for Range {
+  fn iter(self: Ptr Range) -> Range
+}
+  /* bapel.collections:209-213 */ pub impl ['r, 'a] IterablePtr (MutSlicePtrIter 'r 'a) for MutSlice 'r 'a {
+  fn iter_ptr(self: Ptr (MutSlice 'r 'a)) -> MutSlicePtrIter 'r 'a
+}
+  /* bapel.collections:163-167 */ pub impl ['r, 'a] IterablePtr (SlicePtrIter 'r 'a) for Slice 'r 'a {
+  fn iter_ptr(self: Ptr (Slice 'r 'a)) -> SlicePtrIter 'r 'a
+}
+  /* bapel.collections:117-121 */ pub impl ['r, 'a] IterablePtr (VecPtrIter 'r 'a) for Vec 'r 'a {
+  fn iter_ptr(self: Ptr (Vec 'r 'a)) -> VecPtrIter 'r 'a
+}
+  /* bapel.collections:174-184 */ pub impl ['r, 'a] Iterator 'a for MutSliceIter 'r 'a {
+  fn next(self: Ptr (MutSliceIter 'r 'a)) -> Optional 'a
+}
+  /* bapel.collections:128-138 */ pub impl ['r, 'a] Iterator 'a for SliceIter 'r 'a {
+  fn next(self: Ptr (SliceIter 'r 'a)) -> Optional 'a
+}
+  /* bapel.collections:82-92 */ pub impl ['r, 'a] Iterator 'a for VecIter 'r 'a {
+  fn next(self: Ptr (VecIter 'r 'a)) -> Optional 'a
+}
+  /* bapel.collections:227-231 */ pub impl ['r, 'k] Iterator 'k for SetIter 'r 'k {
+  fn next(self: Ptr (SetIter 'r 'k)) -> Optional 'k
+}
+  /* bapel.collections:215-219 */ pub impl ['r, 'k, 'v] Iterator ('k, 'v) for MapIter 'r 'k 'v {
+  fn next(self: Ptr (MapIter 'r 'k 'v)) -> Optional ('k, 'v)
+}
+  /* bapel.collections:197-207 */ pub impl ['r, 'a] Iterator (RegionMutPtr 'r 'a) for MutSlicePtrIter 'r 'a {
+  fn next(self: Ptr (MutSlicePtrIter 'r 'a)) -> Optional (RegionMutPtr 'r 'a)
+}
+  /* bapel.collections:105-115 */ pub impl ['r, 'a] Iterator (RegionMutPtr 'r 'a) for VecPtrIter 'r 'a {
+  fn next(self: Ptr (VecPtrIter 'r 'a)) -> Optional (RegionMutPtr 'r 'a)
+}
+  /* bapel.collections:151-161 */ pub impl ['r, 'a] Iterator (RegionPtr 'r 'a) for SlicePtrIter 'r 'a {
+  fn next(self: Ptr (SlicePtrIter 'r 'a)) -> Optional (RegionPtr 'r 'a)
+}
+  /* bapel.collections:250-260 */ pub impl Iterator i64 for Range {
+  fn next(self: Ptr Range) -> Optional i64
+}
+  /* bapel.collections:49-58 */ pub impl ['r, 'k, 'v] Map 'r 'k 'v {
+  fn mk(r: RegionHandle 'r) -> Map 'r 'k 'v
+  fn insert(m: Ptr (Map 'r 'k 'v), k: 'k, v: 'v) -> bool
+  fn contains(m: Ptr (Map 'r 'k 'v), k: Ptr 'k) -> bool
+  fn remove(m: Ptr (Map 'r 'k 'v), k: Ptr 'k) -> bool
+  fn get(m: Ptr (Map 'r 'k 'v), k: Ptr 'k) -> Optional 'v
+  fn size(m: Ptr (Map 'r 'k 'v)) -> i64
+  fn keys(m: Ptr (Map 'r 'k 'v)) -> Vec 'r 'k
+  fn make_iter(m: Ptr (Map 'r 'k 'v)) -> MapIter 'r 'k 'v
+}
+  /* bapel.collections:44-46 */ pub impl ['r, 'k, 'v] MapIter 'r 'k 'v {
+  fn next_entry(it: Ptr (MapIter 'r 'k 'v)) -> Optional ('k, 'v)
+}
+  /* bapel.collections:21-26 */ pub impl ['r, 'a] MutSlice 'r 'a {
+  fn size(s: MutSlice 'r 'a) -> i64
+  fn get(s: MutSlice 'r 'a, i: i64) -> 'a
+  fn get_ptr(s: MutSlice 'r 'a, i: i64) -> RegionMutPtr 'r 'a
+  fn set(s: MutSlice 'r 'a, i: i64, v: 'a) -> ()
+}
+  /* bapel.core:54-57 */ pub impl ['a] Optional 'a {
+  fn none() -> Optional 'a
+  fn some(val: 'a) -> Optional 'a
+}
+  /* bapel.core:25-29 */ pub impl ['a] Ptr 'a {
+  fn mk(a: 'a) -> Ptr 'a
+  fn get(p: Ptr 'a) -> 'a
+  fn set(p: Ptr 'a, a: 'a) -> ()
+}
+  /* bapel.collections:244-248 */ pub impl Range {
+  fn mk(start: i64, end: i64) -> Range
+}
+  /* bapel.core:64-67 */ pub impl ['t, 'e] Result 't 'e {
+  fn is_ok(self: Ptr (Result 't 'e)) -> bool
+  fn is_err(self: Ptr (Result 't 'e)) -> bool
+  fn unwrap_or(self: Ptr (Result 't 'e), default_val: 't) -> 't
+  fn map ['u](self: Ptr (Result 't 'e), func: 't -> 'u) -> Result 'u 'e
+  fn map_err ['f](self: Ptr (Result 't 'e), func: 'e -> 'f) -> Result 't 'f
+  fn and_then ['u](self: Ptr (Result 't 'e), func: 't -> Result 'u 'e) -> Result 'u 'e
+  fn ok(val: 't) -> Result 't 'e
+  fn err(val: 'e) -> Result 't 'e
+}
+  /* bapel.collections:66-74 */ pub impl ['r, 'k] Set 'r 'k {
+  fn mk(r: RegionHandle 'r) -> Set 'r 'k
+  fn insert(s: Ptr (Set 'r 'k), k: 'k) -> bool
+  fn contains(s: Ptr (Set 'r 'k), k: Ptr 'k) -> bool
+  fn remove(s: Ptr (Set 'r 'k), k: Ptr 'k) -> bool
+  fn size(s: Ptr (Set 'r 'k)) -> i64
+  fn values(s: Ptr (Set 'r 'k)) -> Vec 'r 'k
+  fn make_iter(s: Ptr (Set 'r 'k)) -> SetIter 'r 'k
+}
+  /* bapel.collections:61-63 */ pub impl ['r, 'k] SetIter 'r 'k {
+  fn next_elem(it: Ptr (SetIter 'r 'k)) -> Optional 'k
+}
+  /* bapel.collections:14-18 */ pub impl ['r, 'a] Slice 'r 'a {
+  fn size(s: Slice 'r 'a) -> i64
+  fn get(s: Slice 'r 'a, i: i64) -> 'a
+  fn get_ptr(s: Slice 'r 'a, i: i64) -> RegionPtr 'r 'a
+}
+  /* bapel.core:31-41 */ pub impl ['r] String 'r {
+  fn clone_into ['dst](s: String 'r, dst: RegionHandle 'dst) -> String 'dst
+  fn size(s: String 'r) -> i64
+  fn empty(s: String 'r) -> bool
+  fn at(s: String 'r, i: i64) -> i8
+  fn substr(s: String 'r, pos: i64, len: i64) -> String 'r
+  fn find ['s](s: String 'r, needle: String 's, pos: i64) -> i64
+  fn starts_with ['s](s: String 'r, pfx: String 's) -> bool
+  fn ends_with ['s](s: String 'r, suffix: String 's) -> bool
+  fn eq ['s](a: String 'r, b: String 's) -> bool
+}
+  /* bapel.core:44-51 */ pub impl ['r] StringBuilder 'r {
+  fn mk(r: RegionHandle 'r) -> StringBuilder 'r
+  fn append ['s](sb: Ptr (StringBuilder 'r), s: String 's) -> bool
+  fn append_char(sb: Ptr (StringBuilder 'r), c: i8) -> bool
+  fn append_i64(sb: Ptr (StringBuilder 'r), n: i64) -> bool
+  fn size(sb: Ptr (StringBuilder 'r)) -> i64
+  fn freeze(sb: Ptr (StringBuilder 'r)) -> String 'r
+}
+  /* bapel.collections:29-41 */ pub impl ['r, 'a] Vec 'r 'a {
+  fn empty() -> Vec 'r 'a
+  fn mk(r: RegionHandle 'r) -> Vec 'r 'a
+  fn push(v: Ptr (Vec 'r 'a), elem: 'a) -> bool
+  fn pop_back(v: Ptr (Vec 'r 'a)) -> ()
+  fn size(v: Ptr (Vec 'r 'a)) -> i64
+  fn get(v: Ptr (Vec 'r 'a), i: i64) -> 'a
+  fn get_ptr(v: Ptr (Vec 'r 'a), i: i64) -> RegionMutPtr 'r 'a
+  fn set(v: Ptr (Vec 'r 'a), i: i64, elem: 'a) -> ()
+  fn sort(v: Ptr (Vec 'r 'a)) -> ()
+  fn as_slice(v: Ptr (Vec 'r 'a)) -> Slice 'r 'a
+  fn as_mut_slice(v: Ptr (Vec 'r 'a)) -> MutSlice 'r 'a
+}
+}
+
+decls {
+  /* tests/testdata/in/tuple_destructure.bpl:9-12 */ pub type Pair = variant{none (), pair (i64, i64)}
+  /* tests/testdata/in/tuple_destructure.bpl:32-38 */ pub for_destructure: forall ['r] Ptr (Map 'r i64 i64) -> i64
+  /* tests/testdata/in/tuple_destructure.bpl:14-23 */ pub let_destructure: () -> i64
+  /* tests/testdata/in/tuple_destructure.bpl:25-30 */ pub match_destructure: Pair -> i64
+}
+
+traitImpls {
+  /* tests/testdata/in/tuple_destructure.bpl:9-12 */impl Pair {
+  pub fn none() -> Pair {
+  (variant{Pair none = ():()}):Pair
+}:Pair
+  pub fn pair(v0: i64, v1: i64) -> Pair {
+  (variant{Pair pair = (v0:i64, v1:i64):(i64, i64)}):Pair
+}:Pair
+}
+}
+
+functions {
+  /* tests/testdata/in/tuple_destructure.bpl:14-23 */pub fn let_destructure() -> i64 {
+  (let __pat_0: (i64, i64) = ((10:(forall ['a] 'a) [i64]):i64, (20:(forall ['a] 'a) [i64]):i64):(i64, i64)):(i64, i64)
+  (let a: i64 = (__pat_0:(i64, i64).0):i64):i64
+  (let b: i64 = (__pat_0:(i64, i64).1):i64):i64
+  (let __pat_1: (i64, (i64, i64)) = ((1:(forall ['a] 'a) [i64]):i64, ((2:(forall ['a] 'a) [i64]):i64, (3:(forall ['a] 'a) [i64]):i64):(i64, i64)):(i64, (i64, i64))):(i64, (i64, i64))
+  (let c: i64 = (__pat_1:(i64, (i64, i64)).0):i64):i64
+  (let __pat_2: (i64, i64) = (__pat_1:(i64, (i64, i64)).1):(i64, i64)):(i64, i64)
+  (let d: i64 = (__pat_2:(i64, i64).0):i64):i64
+  (let __pat_3: (i64, i64) = ((100:(forall ['a] 'a) [i64]):i64, (200:(forall ['a] 'a) [i64]):i64):(i64, i64)):(i64, i64)
+  (let x: i64 = (__pat_3:(i64, i64).0):i64):i64
+  (let y: Ptr i64 = ((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [i64]):(i64 -> Ptr i64) (__pat_3:(i64, i64).1):i64):(Ptr i64)):(Ptr i64)
+  (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [i64]):(Ptr i64 -> i64) y:(Ptr i64)):i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [i64]):(Ptr i64 -> i64) y:(Ptr i64)):i64, (1:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64):()
+  (let v: i64 = (5:(forall ['a] 'a) [i64]):i64):i64
+  (let z: Ptr i64 = ((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [i64]):(i64 -> Ptr i64) v:i64):(Ptr i64)):(Ptr i64)
+  (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [i64]):(Ptr i64 -> i64) z:(Ptr i64)):i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [i64]):(Ptr i64 -> i64) z:(Ptr i64)):i64, (1:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64):()
+  ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (a:i64, b:i64):(i64, i64)):i64, c:i64):(i64, i64)):i64, d:i64):(i64, i64)):i64, x:i64):(i64, i64)):i64, ((Ptr::get:(forall ['a] Ptr 'a -> 'a) [i64]):(Ptr i64 -> i64) y:(Ptr i64)):i64):(i64, i64)):i64, ((Ptr::get:(forall ['a] Ptr 'a -> 'a) [i64]):(Ptr i64 -> i64) z:(Ptr i64)):i64):(i64, i64)):i64
+}:i64
+  /* tests/testdata/in/tuple_destructure.bpl:25-30 */pub fn match_destructure(p: Pair) -> i64 {
+  (case p:Pair {
+      none _ -> (0:(forall ['a] 'a) [i64]):i64
+      pair __pat_4 -> {
+    (let a: i64 = (__pat_4:(i64, i64).0):i64):i64
+    (let b: i64 = (__pat_4:(i64, i64).1):i64):i64
+    ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (a:i64, b:i64):(i64, i64)):i64
+  }:i64}):i64
+}:i64
+  /* tests/testdata/in/tuple_destructure.bpl:32-38 */pub fn for_destructure['r Region](m: Ptr (Map 'r i64 i64)) -> i64 {
+  (let sum: i64 = (0:(forall ['a] 'a) [i64]):i64):i64
+  {
+    (let __it: MapIter 'r i64 i64 = (((Iterable::iter:(forall ['a, 'b] Ptr 'a -> 'b) [Map 'r i64 i64]):(forall ['a] Ptr (Map 'r i64 i64) -> 'a) [MapIter 'r i64 i64]):(Ptr (Map 'r i64 i64) -> MapIter 'r i64 i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Map 'r i64 i64]):(Map 'r i64 i64 -> Ptr (Map 'r i64 i64)) (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Map 'r i64 i64]):(Ptr (Map 'r i64 i64) -> Map 'r i64 i64) m:(Ptr (Map 'r i64 i64))):(Map 'r i64 i64))):(Ptr (Map 'r i64 i64)))):(MapIter 'r i64 i64)):(MapIter 'r i64 i64)
+    for {
+      (case (((Iterator::next:(forall ['a, 'b] Ptr 'a -> Optional 'b) [MapIter 'r i64 i64]):(forall ['a] Ptr (MapIter 'r i64 i64) -> Optional 'a) [(i64, i64)]):(Ptr (MapIter 'r i64 i64) -> Optional (i64, i64)) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [MapIter 'r i64 i64]):(MapIter 'r i64 i64 -> Ptr (MapIter 'r i64 i64)) __it:(MapIter 'r i64 i64)):(Ptr (MapIter 'r i64 i64)))):(Optional (i64, i64)) {
+          none _ -> break:()
+          some __pat_5 -> {
+        (let k: i64 = (__pat_5:(i64, i64).0):i64):i64
+        (let v: i64 = (__pat_5:(i64, i64).1):i64):i64
+        {
+          (sum:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (sum:i64, k:i64):(i64, i64)):i64, v:i64):(i64, i64)):i64):()
+          ():()
+        }:()
+      }:()}):()
+    }:():()
+  }:()
+  sum:i64
+}:i64
+}

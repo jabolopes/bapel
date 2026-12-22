@@ -283,6 +283,10 @@ public:
     return visitChildren(ctx);
   }
 
+  virtual antlrcpp::Any visitPattern(bapelParser::PatternContext *ctx) override {
+    return visitChildren(ctx);
+  }
+
   virtual antlrcpp::Any visitRegionTerm(bapelParser::RegionTermContext *ctx) override {
     return visitChildren(ctx);
   }

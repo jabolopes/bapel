@@ -33,7 +33,8 @@ type ResolveEnv ['m: Region, 'r: Region] = struct {
   imp_types: Map 'r (String 'r) (String 'm),
   imp_terms: Map 'r (String 'r) (String 'm),
   tscope: Vec 'r (String 'm),
-  vscope: Vec 'r (String 'm)
+  vscope: Vec 'r (String 'm),
+  pat_counter: i64
 }
 
 fn scope_contains ['m: Region, 'r: Region](scope_vec: &Vec 'r (String 'm), name: String 'm) -> bool {
@@ -397,15 +398,20 @@ fn lower_expr ['m: Region, 'r: Region](
       let saved_v = env.vscope.size ();
       let terms = Vec.mk ['m, IrTerm 'm] reg;
       for e in exprs {
-        let t = lower_expr (env, &e);
         match e.data {
           ast_let lt => {
-            env.vscope.push lt.var;
-            ()
+            let vt = match lt.var_type {
+              some t => Optional.some (resolve_type (env, t)),
+              none _ => Optional.none ()
+            };
+            let val = if lt.value.is_set () { lower_expr (env, lt.value.as_raw ()) } else { IrTerm.new_unit () };
+            emit_ir_pattern_bindings (env, &lt.pat, vt, val, e.pos, &terms);
+            push_pattern_vscope (env, &lt.pat);
           },
-          _ => ()
+          _ => {
+            terms.push (lower_expr (env, &e));
+          }
         }
-        terms.push t;
       }
       pop_scope_to (&env.vscope, saved_v);
       IrTerm.new_block (terms, none_t, pos)
@@ -418,11 +424,26 @@ fn lower_expr ['m: Region, 'r: Region](
     ast_for_in f => {
       let iter_expr = if f.iter.is_set () { lower_expr (env, f.iter.as_raw ()) } else { IrTerm.new_unit () };
       let saved_v = env.vscope.size ();
-      env.vscope.push f.var;
-      let body = if f.body.is_set () { lower_expr (env, f.body.as_raw ()) } else { IrTerm.new_unit () };
+      push_pattern_vscope (env, &f.pat);
+      let raw_body = if f.body.is_set () { lower_expr (env, f.body.as_raw ()) } else { IrTerm.new_unit () };
       pop_scope_to (&env.vscope, saved_v);
 
-      let iter_method: String 'm = if f.by_ref { "iter_ptr" } else { "iter" };
+      let loop_var: String 'm = "";
+      let is_by_ref = false;
+      let body = raw_body;
+      match f.pat {
+        pat_var v => {
+          loop_var <- v.name;
+          is_by_ref <- v.by_ref;
+        },
+        pat_tuple _ => {
+          let tmp_name = next_pat_tmp env;
+          loop_var <- tmp_name;
+          body <- prepend_ir_pattern_bindings (env, &f.pat, tmp_name, raw_body, pos);
+        }
+      }
+
+      let iter_method: String 'm = if is_by_ref { "iter_ptr" } else { "iter" };
       let iter_proj = IrTerm.new_projection (reg, iter_expr, iter_method, none_t, none_t, pos);
       let iter_call = IrTerm.new_app_term (reg, iter_proj, IrTerm.new_unit (), none_t, pos);
       let it_name: String 'm = "__it";
@@ -445,7 +466,7 @@ fn lower_expr ['m: Region, 'r: Region](
       arms.push none_arm;
       let some_arm: MatchArm 'm (IrTerm 'm) = struct {
         tag = "some",
-        arg = f.var,
+        arg = loop_var,
         body = reg.alloc body,
         index = Optional.none (),
         by_ref = false
@@ -573,25 +594,42 @@ fn lower_expr ['m: Region, 'r: Region](
         none _ => Optional.none ()
       };
       let val = if lt.value.is_set () { lower_expr (env, lt.value.as_raw ()) } else { IrTerm.new_unit () };
-      IrTerm.new_let (reg, lt.var, vt, val, none_t, pos)
+      let stmts = Vec.mk ['m, IrTerm 'm] reg;
+      emit_ir_pattern_bindings (env, &lt.pat, vt, val, pos, &stmts);
+      if stmts.size () == 1 {
+        stmts.get 0
+      } else {
+        IrTerm.new_block (stmts, none_t, pos)
+      }
     },
     ast_match m => {
       let term = if m.expr.is_set () { lower_expr (env, m.expr.as_raw ()) } else { IrTerm.new_unit () };
       let arms = Vec.mk ['m, MatchArm 'm (IrTerm 'm)] reg;
       for a in m.arms {
         let saved_v = env.vscope.size ();
-        if a.arg != "_" {
-          env.vscope.push a.arg;
-          ()
-        }
-        let b = if a.body.is_set () { lower_expr (env, a.body.as_raw ()) } else { IrTerm.new_unit () };
+        push_pattern_vscope (env, &a.pat);
+        let raw_b = if a.body.is_set () { lower_expr (env, a.body.as_raw ()) } else { IrTerm.new_unit () };
         pop_scope_to (&env.vscope, saved_v);
+        let arm_arg: String 'm = "";
+        let arm_by_ref = false;
+        let b = raw_b;
+        match a.pat {
+          pat_var v => {
+            arm_arg <- v.name;
+            arm_by_ref <- v.by_ref;
+          },
+          pat_tuple _ => {
+            let tmp_name = next_pat_tmp env;
+            arm_arg <- tmp_name;
+            b <- prepend_ir_pattern_bindings (env, &a.pat, tmp_name, raw_b, pos);
+          }
+        }
         let ma: MatchArm 'm (IrTerm 'm) = struct {
           tag = a.tag,
-          arg = a.arg,
+          arg = arm_arg,
           body = reg.alloc b,
           index = a.index,
-          by_ref = a.by_ref
+          by_ref = arm_by_ref
         };
         arms.push ma;
       }
@@ -825,7 +863,8 @@ fn comp_lower_and_resolve ['m: Region](
           imp_types = imp_types,
           imp_terms = imp_terms,
           tscope = Vec.mk tmp,
-          vscope = Vec.mk tmp
+          vscope = Vec.mk tmp,
+          pat_counter = 0
         };
 
         for d in f.decls {

@@ -40,9 +40,15 @@ fn ast_desugar_expr ['m: Region](reg: RegionHandle 'm, expr: &AstExpr 'm) -> IrT
     ast_for_in f => {
       let iter_expr = if f.iter.is_set () { ast_desugar_expr (reg, f.iter.as_raw ()) } else { IrTerm.new_unit () };
       let body = if f.body.is_set () { ast_desugar_expr (reg, f.body.as_raw ()) } else { IrTerm.new_unit () };
+      let loop_var: String 'm = "_";
+      let is_by_ref = false;
+      match f.pat {
+        pat_var v => { loop_var <- v.name; is_by_ref <- v.by_ref; },
+        _ => ()
+      }
 
       // let __it = iter_expr.iter () [or .iter_ptr ()]
-      let iter_method: String 'm = if f.by_ref { "iter_ptr" } else { "iter" };
+      let iter_method: String 'm = if is_by_ref { "iter_ptr" } else { "iter" };
       let iter_proj = IrTerm.new_projection (reg, iter_expr, iter_method, none_t, none_t, pos);
       let iter_call = IrTerm.new_app_term (reg, iter_proj, IrTerm.new_unit (), none_t, pos);
       let it_name: String 'm = "__it";
@@ -67,7 +73,7 @@ fn ast_desugar_expr ['m: Region](reg: RegionHandle 'm, expr: &AstExpr 'm) -> IrT
       arms.push none_arm;
       let some_arm: MatchArm 'm (IrTerm 'm) = struct {
         tag = "some",
-        arg = f.var,
+        arg = loop_var,
         body = reg.alloc body,
         index = Optional.none (),
         by_ref = false
@@ -177,19 +183,29 @@ fn ast_desugar_expr ['m: Region](reg: RegionHandle 'm, expr: &AstExpr 'm) -> IrT
     },
     ast_let lt => {
       let val = if lt.value.is_set () { ast_desugar_expr (reg, lt.value.as_raw ()) } else { IrTerm.new_unit () };
-      IrTerm.new_let (reg, lt.var, lt.var_type, val, none_t, pos)
+      let vname: String 'm = match lt.pat {
+        pat_var v => v.name,
+        _ => "_"
+      };
+      IrTerm.new_let (reg, vname, lt.var_type, val, none_t, pos)
     },
     ast_match m => {
       let term = if m.expr.is_set () { ast_desugar_expr (reg, m.expr.as_raw ()) } else { IrTerm.new_unit () };
       let arms = Vec.mk ['m, MatchArm 'm (IrTerm 'm)] reg;
       for a in m.arms {
         let b = if a.body.is_set () { ast_desugar_expr (reg, a.body.as_raw ()) } else { IrTerm.new_unit () };
+        let arm_arg: String 'm = "";
+        let arm_by_ref = false;
+        match a.pat {
+          pat_var v => { arm_arg <- v.name; arm_by_ref <- v.by_ref; },
+          _ => ()
+        }
         let ma: MatchArm 'm (IrTerm 'm) = struct {
           tag = a.tag,
-          arg = a.arg,
+          arg = arm_arg,
           body = reg.alloc b,
           index = a.index,
-          by_ref = a.by_ref
+          by_ref = arm_by_ref
         };
         arms.push ma;
       }

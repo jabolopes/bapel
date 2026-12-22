@@ -2,8 +2,10 @@ implements bapel.compiler.normalize
 
 imports {
   bapel.collections
+  bapel.compiler.ast
   bapel.compiler.ir
   bapel.core
+  bapel.format
   bapel.region
 }
 
@@ -345,4 +347,95 @@ pub fn comp_synthesize_query_variant_constructors ['m: Region](mod_reg: RegionHa
     }
   }
   out_decls
+}
+
+fn next_pat_tmp ['m: Region, 'r: Region](env: &ResolveEnv 'm 'r) -> String 'm {
+  let idx = env.pat_counter;
+  env.pat_counter <- idx + 1;
+  let sb = StringBuilder.mk env.mod_reg;
+  format (&sb, "__pat_{idx}");
+  sb.freeze ()
+}
+
+fn push_pattern_vscope ['m: Region, 'r: Region](env: &ResolveEnv 'm 'r, pat: &AstPattern 'm) -> () {
+  match *pat {
+    pat_var v => {
+      if v.name != "_" { env.vscope.push v.name; }
+    },
+    pat_tuple elems => {
+      for p in elems { push_pattern_vscope (env, &p); }
+    }
+  }
+}
+
+fn emit_tuple_elems ['m: Region, 'r: Region](
+  env: &ResolveEnv 'm 'r,
+  elems: &Vec 'm (AstPattern 'm),
+  tmp_name: String 'm,
+  pos: Pos 'm,
+  out: &Vec 'm (IrTerm 'm)
+) -> () {
+  let reg = env.mod_reg;
+  let none_t = Optional.none ();
+  let n = elems.size ();
+  for i in Range.mk (0, n) {
+    let sub = elems.get i;
+    let is_wild = match sub { pat_var sv => sv.name == "_", _ => false };
+    if !is_wild {
+      let tmp_var = IrTerm.new_var tmp_name;
+      tmp_var.pos <- pos;
+      let lbl_sb = StringBuilder.mk reg;
+      format (&lbl_sb, "{i}");
+      let proj = IrTerm.new_projection (reg, tmp_var, lbl_sb.freeze (), none_t, none_t, pos);
+      emit_ir_pattern_bindings (env, &sub, none_t, proj, pos, out);
+    }
+  }
+}
+
+fn emit_ir_pattern_bindings ['m: Region, 'r: Region](
+  env: &ResolveEnv 'm 'r,
+  pat: &AstPattern 'm,
+  var_type: Optional (IrType 'm),
+  base_term: IrTerm 'm,
+  pos: Pos 'm,
+  out: &Vec 'm (IrTerm 'm)
+) -> () {
+  let reg = env.mod_reg;
+  let none_t = Optional.none ();
+  match *pat {
+    pat_var v => {
+      let val = if v.by_ref {
+        let ptr_mk_name: String 'm = "Ptr::mk";
+        let ptr_mk = IrTerm.new_var ptr_mk_name;
+        ptr_mk.pos <- pos;
+        IrTerm.new_app_term (reg, ptr_mk, base_term, none_t, pos)
+      } else {
+        base_term
+      };
+      out.push (IrTerm.new_let (reg, v.name, var_type, val, none_t, pos));
+    },
+    pat_tuple elems => {
+      let tmp_name = next_pat_tmp env;
+      out.push (IrTerm.new_let (reg, tmp_name, var_type, base_term, none_t, pos));
+      emit_tuple_elems (env, &elems, tmp_name, pos, out);
+    }
+  }
+}
+
+fn prepend_ir_pattern_bindings ['m: Region, 'r: Region](
+  env: &ResolveEnv 'm 'r,
+  pat: &AstPattern 'm,
+  tmp_name: String 'm,
+  body: IrTerm 'm,
+  pos: Pos 'm
+) -> IrTerm 'm {
+  let reg = env.mod_reg;
+  let none_t = Optional.none ();
+  let stmts = Vec.mk ['m, IrTerm 'm] reg;
+  match *pat {
+    pat_tuple elems => emit_tuple_elems (env, &elems, tmp_name, pos, &stmts),
+    _ => ()
+  }
+  stmts.push body;
+  IrTerm.new_block (stmts, none_t, pos)
 }

@@ -795,13 +795,25 @@ public:
     return ::modules::bapel_compiler_ast::inherents::AstExpr::new_for_infinite(reg_, std::move(body), pos_from_context(filename_, ctx));
   }
 
+  AstPattern build_pattern(bapelParser::PatternContext* pat) {
+    if (pat->IDENTIFIER()) {
+      return ::modules::bapel_compiler_ast::inherents::AstPattern::new_var(
+          reg_->copy_string(pat->IDENTIFIER()->getText()), pat->AMP() != nullptr);
+    }
+    std::vector<AstPattern> elems;
+    for (auto* sub : pat->pattern()) {
+      elems.push_back(build_pattern(sub));
+    }
+    return ::modules::bapel_compiler_ast::inherents::AstPattern::new_tuple(
+        to_bpl_vec(reg_, elems));
+  }
+
   antlrcpp::Any visitForInTerm(bapelParser::ForInTermContext *ctx) override {
-    std::string var_text = ctx->IDENTIFIER()->getText();
-    bool by_ref = ctx->AMP() != nullptr;
+    AstPattern pat = build_pattern(ctx->pattern());
     AstExpr iter = ctx->expressionWithoutBlock()->accept(this).as<AstExpr>();
     AstExpr body = ctx->blockExpr()->accept(this).as<AstExpr>();
     return ::modules::bapel_compiler_ast::inherents::AstExpr::new_for_in(
-        reg_, reg_->copy_string(var_text), by_ref, std::move(iter), std::move(body), pos_from_context(filename_, ctx));
+        reg_, std::move(pat), std::move(iter), std::move(body), pos_from_context(filename_, ctx));
   }
 
   antlrcpp::Any visitLambdaTerm(bapelParser::LambdaTermContext *ctx) override {
@@ -829,29 +841,29 @@ public:
   }
 
   antlrcpp::Any visitMatchArm(bapelParser::MatchArmContext *ctx) override {
+    Pos pos = pos_from_context(filename_, ctx);
     AstExpr body = ctx->expression()->accept(this).as<AstExpr>();
-    std::string tag_str, arg_str;
+    std::string tag_str;
+    AstPattern pat = ::modules::bapel_compiler_ast::inherents::AstPattern::new_var(
+        reg_->copy_string(""), false);
     if (ctx->id()) {
       ID tag = ctx->id()->accept(this).as<ID>();
       tag_str = std::move(tag.value);
-      arg_str = ctx->IDENTIFIER()->getText();
+      pat = build_pattern(ctx->pattern());
     } else {
       std::string ident = ctx->IDENTIFIER()->getText();
       if (ident != "_") {
-        Pos err_pos = pos_from_context(filename_, ctx);
         throw std::runtime_error(
-            std::string(::modules::bapel_compiler_ir::inherents::Pos::to_string(&err_pos, reg_).view()) +
+            std::string(::modules::bapel_compiler_ir::inherents::Pos::to_string(&pos, reg_).view()) +
             ": invalid match arm pattern \"" + ident + "\" (expected \"_\" or \"<tag> <var>\")");
       }
       tag_str = "_";
-      arg_str = "";
     }
     return AstMatchArm<AstExpr>{
         .tag = reg_->copy_string(tag_str),
-        .arg = reg_->copy_string(arg_str),
+        .pat = std::move(pat),
         .body = ::RegionHandle::alloc<AstExpr>(reg_, std::move(body)),
         .index = ::modules::bapel_core::inherents::Optional<int64_t>::none(),
-        .by_ref = ctx->AMP() != nullptr,
     };
   }
 
@@ -1013,14 +1025,16 @@ public:
   }
 
   antlrcpp::Any visitLetStatement(bapelParser::LetStatementContext *ctx) override {
-    ID id = ctx->id()->accept(this).as<ID>();
+    AstPattern pat = build_pattern(ctx->pattern());
     AstExpr value = ctx->expression()->accept(this).as<AstExpr>();
     Optional<IrType> var_type = ::modules::bapel_core::inherents::Optional<IrType>::none();
     if (ctx->type_()) {
       var_type = Optional<IrType>::mk_some(ctx->type_()->accept(this).as<IrType>());
     }
-    Pos pos = make_pos(id.pos, value.pos);
-    return ::modules::bapel_compiler_ast::inherents::AstExpr::new_let(reg_, reg_->copy_string(id.value), std::move(var_type), std::move(value), pos);
+    Pos pat_pos = pos_from_context(filename_, ctx->pattern());
+    Pos pos = make_pos(pat_pos, value.pos);
+    return ::modules::bapel_compiler_ast::inherents::AstExpr::new_let(
+        reg_, std::move(pat), std::move(var_type), std::move(value), pos);
   }
 
   antlrcpp::Any visitExpressionStatement(bapelParser::ExpressionStatementContext *ctx) override {
