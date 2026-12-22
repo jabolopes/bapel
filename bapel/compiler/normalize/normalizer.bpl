@@ -57,7 +57,7 @@ pub type CompSourceFileQuery ['m: Region] = struct {
   decls: Vec 'm (IrDecl 'm)
 }
 
-fn ast_fn_to_decl ['m: Region](mod_reg: RegionHandle 'm, f: &AstFunction 'm) -> IrDecl 'm {
+pub fn ast_fn_to_decl ['m: Region](mod_reg: RegionHandle 'm, f: &AstFunction 'm) -> IrDecl 'm {
   let arg_t = if f.args.size () == 0 {
     IrType.new_unit ()
   } else if f.args.size () == 1 {

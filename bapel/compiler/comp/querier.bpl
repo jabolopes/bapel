@@ -86,39 +86,74 @@ pub fn comp_query_source_file ['m: Region, 's: Region](
     return Result.ok empty_q;
   }
 
-  let pf = (parser_ffi::parse_file (mod_reg, filename))?;
-  comp_query_parsed_file (mod_reg, &pf)
+  let sf = (parser_ffi::parse_ast_file (mod_reg, filename))?;
+  comp_query_ast_file (mod_reg, &sf)
 }
 
-fn comp_query_parsed_file ['m: Region](
+fn comp_query_ast_file ['m: Region](
   mod_reg: RegionHandle 'm,
-  pf: &ParsedFile 'm
+  sf: &AstSourceFile 'm
 ) -> Result (CompSourceFileQuery 'm) (String 'm) {
-  let decls = Vec.mk mod_reg;
-  for d in pf.decls {
-    let is_trait = match d.data { trait_decl _ => true, _ => false };
-    if is_trait {
-      decls.push (comp_desugar_trait_decl (mod_reg, &d));
-    } else {
-      decls.push d;
+  let decls = Vec.mk ['m, IrDecl 'm] mod_reg;
+  let fn_decls = Vec.mk ['m, IrDecl 'm] mod_reg;
+  let impl_decls = Vec.mk ['m, IrDecl 'm] mod_reg;
+  for s in sf.body {
+    match s {
+      ast_decl_source d => {
+        let is_trait = match d.data { trait_decl _ => true, _ => false };
+        if is_trait {
+          decls.push (comp_desugar_trait_decl (mod_reg, &d));
+        } else {
+          decls.push d;
+        }
+      },
+      ast_trait_source tr => {
+        let ir_methods = Vec.mk ['m, IrSignature 'm] mod_reg;
+        for m in tr.methods {
+          let sig: IrSignature 'm = struct {
+            id = m.id,
+            type_params = m.type_params,
+            args = m.args,
+            ret_type = m.ret_type
+          };
+          ir_methods.push sig;
+        }
+        let d = IrDecl.new_trait (tr.id, tr.type_params, ir_methods, tr.export_flag, tr.pos);
+        decls.push (comp_desugar_trait_decl (mod_reg, &d));
+      },
+      ast_fn_source f => {
+        fn_decls.push (ast_fn_to_decl (mod_reg, &f));
+      },
+      ast_impl_source im => {
+        let sigs = Vec.mk ['m, IrSignature 'm] mod_reg;
+        for m in im.methods {
+          let sig: IrSignature 'm = struct {
+            id = m.id,
+            type_params = m.type_params,
+            args = m.args,
+            ret_type = m.ret_type
+          };
+          sigs.push (comp_substitute_self_in_signature (mod_reg, &sig, &(im.type_name)));
+        }
+        let trait_t = match im.case_val {
+          trait_impl _ => im.trait_type,
+          inherent_impl _ => IrType.new_unit ()
+        };
+        impl_decls.push (IrDecl.new_impl (im.case_val, im.type_params, trait_t, im.type_name, sigs, im.pos));
+      }
     }
   }
-  for f in pf.functions {
-    decls.push (f.to_decl mod_reg);
+  for d in fn_decls {
+    decls.push d;
   }
-  for ti in pf.trait_impls {
-    let new_methods = Vec.mk mod_reg;
-    for m in ti.methods {
-      new_methods.push (comp_substitute_self_in_function (mod_reg, &m, &(ti.type_name)));
-    }
-    ti.methods <- new_methods;
-    decls.push (ti.to_decl mod_reg);
+  for d in impl_decls {
+    decls.push d;
   }
   let synth_decls = comp_synthesize_query_variant_constructors (mod_reg, &decls);
   let q: CompSourceFileQuery 'm = struct {
-    file_imports = pf.file_imports,
-    file_impls = pf.file_impls,
-    file_flags = pf.file_flags,
+    file_imports = sf.file_imports,
+    file_impls = sf.file_impls,
+    file_flags = sf.file_flags,
     decls = synth_decls
   };
   Result.ok q
@@ -128,7 +163,7 @@ pub type CompQuerier ['s: Region] = struct {
   reg: RegionHandle 's,
   finder: CompModuleFinder 's,
   cache: Map 's (String 's) (CompSourceFileQuery 's),
-  parsed_cache: Map 's (String 's) (ParsedFile 's)
+  parsed_cache: Map 's (String 's) (AstSourceFile 's)
 }
 
 impl ['s: Region] CompQuerier 's {
@@ -137,20 +172,20 @@ impl ['s: Region] CompQuerier 's {
       reg = reg,
       finder = finder,
       cache = Map.mk ['s, String 's, CompSourceFileQuery 's] reg,
-      parsed_cache = Map.mk ['s, String 's, ParsedFile 's] reg
+      parsed_cache = Map.mk ['s, String 's, AstSourceFile 's] reg
     };
     q
   }
 
-  fn parse_file ['r: Region](self: &Self, filename: String 'r) -> Result (ParsedFile 's) (String 's) {
+  fn parse_ast_file ['r: Region](self: &Self, filename: String 'r) -> Result (AstSourceFile 's) (String 's) {
     let key = filename.clone_into self.reg;
     match self.parsed_cache.get (&key) {
-      some pf => return Result.ok pf,
+      some sf => return Result.ok sf,
       none _ => ()
     }
-    let pf = (parser_ffi::parse_file (self.reg, filename))?;
-    self.parsed_cache.insert (key, pf);
-    Result.ok pf
+    let sf = (parser_ffi::parse_ast_file (self.reg, filename))?;
+    self.parsed_cache.insert (key, sf);
+    Result.ok sf
   }
 
   fn query_source_file ['r: Region](self: &Self, filename: String 'r) -> Result (CompSourceFileQuery 's) (String 's) {
@@ -163,8 +198,8 @@ impl ['s: Region] CompQuerier 's {
     if !(filename.ends_with ".bpl") {
       return Result.ok empty_q;
     }
-    let pf = (self.parse_file filename)?;
-    comp_query_parsed_file (self.reg, &pf)
+    let sf = (self.parse_ast_file filename)?;
+    comp_query_ast_file (self.reg, &sf)
   }
 
   fn register_module ['r: Region](self: &Self, name: String 'r, query: CompSourceFileQuery 's) -> () {

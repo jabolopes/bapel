@@ -44,6 +44,16 @@ fn sub_args ['m: Region](mod_reg: RegionHandle 'm,
   out
 }
 
+pub fn comp_substitute_self_in_signature ['m: Region](mod_reg: RegionHandle 'm, sig: &IrSignature 'm, self_type: &IrType 'm) -> IrSignature 'm {
+  let self_name: IrType 'm = IrType.new_name "Self";
+  struct {
+    id = sig.id,
+    type_params = sub_type_params (mod_reg, &sig.type_params, &self_name, self_type),
+    args = sub_args (mod_reg, &sig.args, &self_name, self_type),
+    ret_type = ir_substitute_type (mod_reg, &sig.ret_type, &self_name, self_type)
+  }
+}
+
 pub fn comp_substitute_self_in_function ['m: Region](mod_reg: RegionHandle 'm, fn_: &IrFunction 'm, self_type: &IrType 'm) -> IrFunction 'm {
   let self_name: IrType 'm = IrType.new_name "Self";
   let new_tps = sub_type_params (mod_reg, &fn_.type_params, &self_name, self_type);
