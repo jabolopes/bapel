@@ -93,18 +93,6 @@ In `ts::is_wellformed_decl` (`case ir::IrDeclCase::ImplDecl`):
 
 ---
 
-## 10. Revisit Trait Method Qualification Syntax (`Size::size` vs `Size.size`)
-
-**Status:** Deferred
-
-### Motivation
-Currently, trait methods are qualified with `::` (e.g., `Size::size`), and `Context::add_symbol` flattens each `TraitDecl` method into an individual `TermDeclBind` named `Trait::method`.
-
-### Open Design Question
-Evaluate whether `Size::size` is the right syntax, or whether a projection-based syntax like `Size.size` (where `Size` is a trait and `.size` is a projection on that trait) is cleaner and more consistent with the rest of the language — and how that interacts with `TraitBind` vs synthesized `TermDeclBind`s in `ts/context.h`.
-
----
-
 ## 11. Operator Overloading via Traits
 
 **Status:** Deferred
@@ -256,20 +244,6 @@ Copying region-parameterized values across regions currently requires hand-writt
 - Define a standard `Clone` / `CloneInto` trait in `bapel.core` (supporting both same-region `clone` and cross-region `clone_into(self: &Self, dst: RegionHandle 'dst)`).
 - Implement it for built-in primitives, `String`, `Vec`, `Map`, `Set`, `Optional`, and `Result`.
 - Eventually support compiler-derived `Clone` / `CloneInto` for `struct` and `variant` types to eliminate manual cloning boilerplate like `ir_clone.bpl`.
-
----
-
-## 31. Bapel-Native Test Framework (`bpl test`)
-
-**Status:** Proposed
-
-### Motivation
-All compiler unit and golden tests currently live in C++ (`tests/*.cc` with a custom C++ harness in `tests/test_util.h`), even though the compiler itself is self-hosted in Bapel. Writing tests in C++ requires maintaining C++ wrapper glue (`tests/comp_session.h`) and prevents dogfooding Bapel for testing.
-
-### Planned Direction
-- Provide a standard testing library (`bapel.test`) with assertion helpers (`assert_true`, `assert_eq`, `assert_err`, golden diffing, etc.).
-- Support test declarations (e.g., `test "name" { ... }` or `#[test]` / module-level test registration) and a `bpl test` subcommand that discovers, compiles, and runs tests with filtering (`--filter`), `--regen`, and summary reporting.
-- Incrementally migrate `tests/*.cc` (and `tests/perf/`) to Bapel-native tests.
 
 ---
 
