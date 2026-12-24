@@ -104,37 +104,27 @@ decls {
 
 functions {
   /* tests/testdata/in/match_cond.bpl:7-14 */pub fn classify(a: Optional i64, b: Optional i64, c: i64) -> i64 {
-  (case a:(Optional i64) {
-      some x -> (case b:(Optional i64) {
-      some y -> ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [i64]):((bool, i64, i64) -> i64) (((>:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (x:i64, y:i64):(i64, i64)):bool, {
-    ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (x:i64, y:i64):(i64, i64)):i64
-  }:i64, (case a:(Optional i64) {
-      some x -> ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [i64]):((bool, i64, i64) -> i64) (((>:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (x:i64, (0:(forall ['a] 'a) [i64]):i64):(i64, i64)):bool, {
-    x:i64
-  }:i64, ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [i64]):((bool, i64, i64) -> i64) (((==:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (c:i64, (42:(forall ['a] 'a) [i64]):i64):(i64, i64)):bool, {
-    (42:(forall ['a] 'a) [i64]):i64
-  }:i64, (0:(forall ['a] 'a) [i64]):i64):(bool, i64, i64)):i64):(bool, i64, i64)):i64
-      _ -> ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [i64]):((bool, i64, i64) -> i64) (((==:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (c:i64, (42:(forall ['a] 'a) [i64]):i64):(i64, i64)):bool, {
-    (42:(forall ['a] 'a) [i64]):i64
-  }:i64, (0:(forall ['a] 'a) [i64]):i64):(bool, i64, i64)):i64}):i64):(bool, i64, i64)):i64
-      _ -> (case a:(Optional i64) {
-      some x -> ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [i64]):((bool, i64, i64) -> i64) (((>:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (x:i64, (0:(forall ['a] 'a) [i64]):i64):(i64, i64)):bool, {
-    x:i64
-  }:i64, ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [i64]):((bool, i64, i64) -> i64) (((==:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (c:i64, (42:(forall ['a] 'a) [i64]):i64):(i64, i64)):bool, {
-    (42:(forall ['a] 'a) [i64]):i64
-  }:i64, (0:(forall ['a] 'a) [i64]):i64):(bool, i64, i64)):i64):(bool, i64, i64)):i64
-      _ -> ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [i64]):((bool, i64, i64) -> i64) (((==:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (c:i64, (42:(forall ['a] 'a) [i64]):i64):(i64, i64)):bool, {
-    (42:(forall ['a] 'a) [i64]):i64
-  }:i64, (0:(forall ['a] 'a) [i64]):i64):(bool, i64, i64)):i64}):i64}):i64
-      _ -> (case a:(Optional i64) {
-      some x -> ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [i64]):((bool, i64, i64) -> i64) (((>:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (x:i64, (0:(forall ['a] 'a) [i64]):i64):(i64, i64)):bool, {
-    x:i64
-  }:i64, ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [i64]):((bool, i64, i64) -> i64) (((==:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (c:i64, (42:(forall ['a] 'a) [i64]):i64):(i64, i64)):bool, {
-    (42:(forall ['a] 'a) [i64]):i64
-  }:i64, (0:(forall ['a] 'a) [i64]):i64):(bool, i64, i64)):i64):(bool, i64, i64)):i64
-      _ -> ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [i64]):((bool, i64, i64) -> i64) (((==:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (c:i64, (42:(forall ['a] 'a) [i64]):i64):(i64, i64)):bool, {
-    (42:(forall ['a] 'a) [i64]):i64
-  }:i64, (0:(forall ['a] 'a) [i64]):i64):(bool, i64, i64)):i64}):i64}):i64
+  {
+    (let __pat_1: i64 -> i64 = (\(_: i64) -> {
+      (let __pat_0: i64 -> i64 = (\(_: i64) -> {
+        ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [i64]):((bool, i64, i64) -> i64) (((==:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (c:i64, (42:(forall ['a] 'a) [i64]):i64):(i64, i64)):bool, {
+          (42:(forall ['a] 'a) [i64]):i64
+        }:i64, (0:(forall ['a] 'a) [i64]):i64):(bool, i64, i64)):i64
+      }:i64):(i64 -> i64)):(i64 -> i64)
+      (case a:(Optional i64) {
+          some x -> ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [i64]):((bool, i64, i64) -> i64) (((>:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (x:i64, (0:(forall ['a] 'a) [i64]):i64):(i64, i64)):bool, {
+        x:i64
+      }:i64, (__pat_0:(i64 -> i64) (0:(forall ['a] 'a) [i64]):i64):i64):(bool, i64, i64)):i64
+          _ -> (__pat_0:(i64 -> i64) (0:(forall ['a] 'a) [i64]):i64):i64}):i64
+    }:i64):(i64 -> i64)):(i64 -> i64)
+    (case a:(Optional i64) {
+        some x -> (case b:(Optional i64) {
+        some y -> ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [i64]):((bool, i64, i64) -> i64) (((>:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (x:i64, y:i64):(i64, i64)):bool, {
+      ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (x:i64, y:i64):(i64, i64)):i64
+    }:i64, (__pat_1:(i64 -> i64) (0:(forall ['a] 'a) [i64]):i64):i64):(bool, i64, i64)):i64
+        _ -> (__pat_1:(i64 -> i64) (0:(forall ['a] 'a) [i64]):i64):i64}):i64
+        _ -> (__pat_1:(i64 -> i64) (0:(forall ['a] 'a) [i64]):i64):i64}):i64
+  }:i64
 }:i64
   /* tests/testdata/in/match_cond.bpl:16-21 */pub fn update_first(a: Ptr (Optional i64), b: Ptr (Optional i64)) -> () {
   (case ((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Optional i64]):(Ptr (Optional i64) -> Optional i64) a:(Ptr (Optional i64))):(Optional i64) {

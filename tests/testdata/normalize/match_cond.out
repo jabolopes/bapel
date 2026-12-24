@@ -104,37 +104,27 @@ decls {
 
 functions {
   /* tests/testdata/in/match_cond.bpl:7-14 */pub fn classify(a: Optional i64, b: Optional i64, c: i64) -> i64 {
-  case a {
-      some x -> case b {
-      some y -> ifelse (> (x, y), {
-    + (x, y)
-  }, case a {
-      some x -> ifelse (> (x, 0), {
-    x
-  }, ifelse (== (c, 42), {
-    42
-  }, 0))
-      _ -> ifelse (== (c, 42), {
-    42
-  }, 0)})
-      _ -> case a {
-      some x -> ifelse (> (x, 0), {
-    x
-  }, ifelse (== (c, 42), {
-    42
-  }, 0))
-      _ -> ifelse (== (c, 42), {
-    42
-  }, 0)}}
-      _ -> case a {
-      some x -> ifelse (> (x, 0), {
-    x
-  }, ifelse (== (c, 42), {
-    42
-  }, 0))
-      _ -> ifelse (== (c, 42), {
-    42
-  }, 0)}}
+  {
+    let __pat_1 = \(_: i64) -> {
+      let __pat_0 = \(_: i64) -> {
+        ifelse (== (c, 42), {
+          42
+        }, 0)
+      }
+      case a {
+          some x -> ifelse (> (x, 0), {
+        x
+      }, __pat_0 0)
+          _ -> __pat_0 0}
+    }
+    case a {
+        some x -> case b {
+        some y -> ifelse (> (x, y), {
+      + (x, y)
+    }, __pat_1 0)
+        _ -> __pat_1 0}
+        _ -> __pat_1 0}
+  }
 }
   /* tests/testdata/in/match_cond.bpl:16-21 */pub fn update_first(a: Ptr (Optional i64), b: Ptr (Optional i64)) -> () {
   case Ptr::get a {
