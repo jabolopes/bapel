@@ -331,6 +331,10 @@ public:
     return visitChildren(ctx);
   }
 
+  virtual antlrcpp::Any visitOpIs(bapelParser::OpIsContext *ctx) override {
+    return visitChildren(ctx);
+  }
+
   virtual antlrcpp::Any visitApplicativeExpr(bapelParser::ApplicativeExprContext *ctx) override {
     return visitChildren(ctx);
   }

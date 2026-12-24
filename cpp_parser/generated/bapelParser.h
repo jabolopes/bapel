@@ -14,18 +14,18 @@ public:
   enum {
     WORKSPACE = 1, PACKAGES = 2, PREFIX = 3, MODULE = 4, IMPLEMENTS = 5, 
     IMPORTS = 6, IMPLS = 7, FLAGS = 8, IN = 9, PUB = 10, DECL = 11, FN = 12, 
-    TYPE = 13, FORALL = 14, STRUCT = 15, VARIANT = 16, MATCH = 17, REGION = 18, 
-    SCOPE = 19, LET = 20, RETURN = 21, IF = 22, ELSE = 23, FOR = 24, BREAK = 25, 
-    CONTINUE = 26, TRAIT = 27, IMPL = 28, EXTERN = 29, DOUBLE_COLON = 30, 
-    ARROW = 31, FAT_ARROW = 32, LARROW = 33, OR = 34, AND = 35, NE = 36, 
-    EQ = 37, GE = 38, LE = 39, GT = 40, LT = 41, PLUS = 42, MINUS = 43, 
-    MUL = 44, DIV = 45, NOT = 46, AMP = 47, DOT = 48, ASSIGN = 49, COMMA = 50, 
-    SEMI = 51, COLON = 52, LBRACE = 53, RBRACE = 54, LPAREN = 55, RPAREN = 56, 
-    LBRACKET = 57, RBRACKET = 58, SINGLE_QUOTE = 59, QUESTION = 60, IDENTIFIER = 61, 
-    INT_LITERAL = 62, FLOAT_LITERAL = 63, RUNE_LITERAL = 64, STRING_LITERAL = 65, 
-    RAW_STRING_LITERAL = 66, UNTERMINATED_RUNE_LITERAL = 67, UNTERMINATED_STRING_LITERAL = 68, 
-    UNTERMINATED_RAW_STRING_LITERAL = 69, UNTERMINATED_BLOCK_COMMENT = 70, 
-    WS = 71, LINE_COMMENT = 72, BLOCK_COMMENT = 73
+    TYPE = 13, FORALL = 14, STRUCT = 15, VARIANT = 16, MATCH = 17, IS = 18, 
+    REGION = 19, SCOPE = 20, LET = 21, RETURN = 22, IF = 23, ELSE = 24, 
+    FOR = 25, BREAK = 26, CONTINUE = 27, TRAIT = 28, IMPL = 29, EXTERN = 30, 
+    DOUBLE_COLON = 31, ARROW = 32, FAT_ARROW = 33, LARROW = 34, OR = 35, 
+    AND = 36, NE = 37, EQ = 38, GE = 39, LE = 40, GT = 41, LT = 42, PLUS = 43, 
+    MINUS = 44, MUL = 45, DIV = 46, NOT = 47, AMP = 48, DOT = 49, ASSIGN = 50, 
+    COMMA = 51, SEMI = 52, COLON = 53, LBRACE = 54, RBRACE = 55, LPAREN = 56, 
+    RPAREN = 57, LBRACKET = 58, RBRACKET = 59, SINGLE_QUOTE = 60, QUESTION = 61, 
+    IDENTIFIER = 62, INT_LITERAL = 63, FLOAT_LITERAL = 64, RUNE_LITERAL = 65, 
+    STRING_LITERAL = 66, RAW_STRING_LITERAL = 67, UNTERMINATED_RUNE_LITERAL = 68, 
+    UNTERMINATED_STRING_LITERAL = 69, UNTERMINATED_RAW_STRING_LITERAL = 70, 
+    UNTERMINATED_BLOCK_COMMENT = 71, WS = 72, LINE_COMMENT = 73, BLOCK_COMMENT = 74
   };
 
   enum {
@@ -1498,6 +1498,18 @@ public:
     antlr4::tree::TerminalNode *NOT();
     antlr4::tree::TerminalNode *MINUS();
     TypeApplicativeArgsContext *typeApplicativeArgs();
+
+    virtual antlrcpp::Any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
+  };
+
+  class  OpIsContext : public OperatorExprContext {
+  public:
+    OpIsContext(OperatorExprContext *ctx);
+
+    OperatorExprContext *operatorExpr();
+    antlr4::tree::TerminalNode *IS();
+    IdContext *id();
+    PatternContext *pattern();
 
     virtual antlrcpp::Any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
   };

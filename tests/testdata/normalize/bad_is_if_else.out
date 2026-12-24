@@ -1,0 +1,1 @@
+in "tests/testdata/in/bad_is_if_else.bpl" in lines 9-13: 'is' pattern bindings are not allowed in 'if ... else ...'; use 'match' instead

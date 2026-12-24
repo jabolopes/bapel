@@ -197,9 +197,77 @@ region checking, and C++ codegen.
   * Validating `is_place` on `&expr` and `lhs <- rhs` in Bapel instead of
     deferring to `clang++`.
 
-### 6.5 `if let` & `matches!`
-* **`if let tag x = expr { then_body }` (with optional `else { else_body }`):**
-  * Pure AST desugaring in `bapel/compiler/normalize/` into `match expr { tag x => { then_body }, _ => { else_body } }` (or `_ => ()` when `else` is omitted).
-  * Requires no new `IrTerm` variants, typechecker rules, or C++ codegen.
-* **`matches! (expr, tag)` (or `expr is tag`):**
-  * Desugars to `match expr { tag _ => true, _ => false }` to eliminate 4-line tag-checking `match` boilerplate.
+### 6.5 Unified Refutable Conditions: `expr is <tag> [pat]` & `match { ... }`
+
+Rather than introducing separate ad-hoc `if let` and `matches!` constructs,
+Bapel unifies tag testing, conditional binding, and multi-condition dispatch
+around a single composable `is` operator and scrutinee-less `match { ... }`:
+
+#### 1. `expr is <tag> [pat]`
+* **Single AST node:** `ast_is { expr, tag, pat }` where omitting `pat`
+  (`expr is tag`) builds `pat = _` (`pat_var { name = "_", by_ref = false }`).
+* **Precedence:** Tighter than `&&` / `||`, looser than function application
+  and projections.
+* **Without bindings** (`pat_has_bindings(&pat) == false`, e.g. `expr is tag`,
+  `expr is tag _`, `expr is tag (_, _)`):
+  * Valid in **any expression position** with type `bool`:
+    ```bapel
+    let is_trait = d.data is trait_decl;
+    if !(opt is none) { ... }
+    ```
+  * Desugars in `normalize` to `match expr { tag _ => true, _ => false }`.
+* **With bindings** (`pat_has_bindings(&pat) == true`, e.g. `expr is some x`,
+  `expr is some &x`, `expr is pair (a, b)`, `expr is node { x, &y }`):
+  * Valid only in **condition position** of `if`, `for`, and scrutinee-less
+    `match { ... }`, including left-to-right `&&` chains where later operands
+    may reference earlier bindings:
+    ```bapel
+    if e1 is some x && e2 is some y && x > y {
+      use (x, y)
+    }
+
+    for it.next () is some x {
+      process x
+    }
+    ```
+  * Using `expr is tag pat` with bindings in a general expression position
+    (e.g. `f (expr is some x)` or `let b = expr is some x;`) is a compile-time
+    error in `normalize`.
+  * Using `is` with bindings in `if ... else ...` is also rejected with a
+    compile-time error directing to `match` (for multi-branch dispatch, `match`
+    is more concise and avoids duplicating the `else` branch).
+
+#### 2. Scrutinee-Less `match { ... }`
+The most general form of `match` takes no scrutinee and dispatches on
+arbitrary boolean / `is`-chain conditions:
+
+```bapel
+match {
+  e1 is some x && e2 is some y => combine (x, y),
+  e1 is some x && x > 0 => x,
+  e3 == 42 => 42,
+  _ => 0
+}
+```
+
+* Each arm is `<cond_expr> => <body_expr>`, with an optional final `_ => <body_expr>`
+  wildcard arm.
+* All other conditional forms are special cases of this:
+  * `if cond { T }` $\equiv$ `match { cond => T, _ => () }`
+  * `for cond { body }` $\equiv$ `loop { match { cond => body, _ => break } }`
+  * `match expr { ... }` is the scrutinee-bound form (with variant
+    exhaustiveness checking).
+* Requires **no new Core IR variants**, typechecker rules, or C++ codegen —
+  everything lowers in `bapel/compiler/normalize/` to existing `match_t` and
+  `ifelse` terms.
+
+#### 3. Staged Rollout
+1. **Stage 1:** Document design in `designs/pattern-matching.md` (this section).
+2. **Stage 2:** Implement `expr is <tag> [pat]` + `&&`-chain lowering in `if`
+   and `for` (plus golden/runtime tests), commit & bootstrap.
+3. **Stage 3:** Implement scrutinee-less `match { ... }` reusing the same
+   condition-chain lowering (plus tests), commit & bootstrap.
+4. **Stage 4:** Cleanup pass across `bapel/compiler/`, `bin/`, and `tests/` to
+   dogfood `is` and `match { ... }` on existing conditionals.
+5. **Stage 5 (later):** Nested refutable patterns in `match expr { ... }`
+   (e.g. `match (e1, e2) { (some x, some y) => ..., _ => ... }`).

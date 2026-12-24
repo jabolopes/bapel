@@ -210,6 +210,7 @@ operatorExpr: applicativeExpr                                                   
             | operatorExpr op=(PLUS | MINUS) typeApplicativeArgs? operatorExpr      # opBinary
             | operatorExpr op=(GT | GE | LT | LE) typeApplicativeArgs? operatorExpr # opBinary
             | operatorExpr op=(NE | EQ) typeApplicativeArgs? operatorExpr           # opBinary
+            | operatorExpr IS id pattern?                                           # opIs
             | operatorExpr op=AND operatorExpr                                      # opBinary
             | operatorExpr op=OR operatorExpr                                       # opBinary
             ;
@@ -290,6 +291,7 @@ FORALL: 'forall';
 STRUCT: 'struct';
 VARIANT: 'variant';
 MATCH: 'match';
+IS: 'is';
 REGION: 'region';
 SCOPE: 'scope';
 LET: 'let';

@@ -363,7 +363,7 @@ pub fn comp_normalize_module_in ['m: Region, 'f: Region, 'Q: ModuleQuerier](
     files = files
   };
   let assembled = comp_assemble_ast_module ['m, 'Q] (q, mod_reg, &mod)?;
-  let named = comp_lower_and_resolve (mod_reg, &assembled);
+  let named = comp_lower_and_resolve (mod_reg, &assembled)?;
   let (rew_err, rew_mod) = rewrite_self_recursive_module (mod_reg, &named);
   match rew_err {
     some err => { return Result.err err; },

@@ -63,6 +63,26 @@ impl ['m: Region] AstPattern 'm {
       }
     }
   }
+
+  fn has_bindings(self: &Self) -> bool {
+    match *self {
+      pat_var v => v.name != "_",
+      pat_tuple elems => {
+        for e in elems {
+          let p: AstPattern 'm = e;
+          if p.has_bindings () { return true; }
+        }
+        false
+      },
+      pat_struct fields => {
+        for f in fields {
+          let p: AstPattern 'm = f.pat;
+          if p.has_bindings () { return true; }
+        }
+        false
+      }
+    }
+  }
 }
 
 pub type AstMatchArm ['m: Region, 'e] = struct {
@@ -104,7 +124,8 @@ pub type AstExprData ['m: Region, 'e] = variant {
   ast_continue (),
   ast_try RegionMutPtr 'm 'e,
   ast_region struct { name: String 'm, parent: String 'm, body: RegionMutPtr 'm 'e },
-  ast_fmt struct { writer: RegionMutPtr 'm 'e, parts: Vec 'm (AstFmtPart 'm 'e) }
+  ast_fmt struct { writer: RegionMutPtr 'm 'e, parts: Vec 'm (AstFmtPart 'm 'e) },
+  ast_is struct { expr: RegionMutPtr 'm 'e, tag: String 'm, pat: AstPattern 'm }
 }
 
 pub type AstExpr ['m: Region] = struct {
@@ -193,6 +214,17 @@ impl ['m: Region] AstExpr 'm {
       data = variant { (AstExprData 'm (AstExpr 'm)) ast_match = struct {
         expr = reg.alloc expr,
         arms = arms
+      } },
+      pos = pos
+    }
+  }
+
+  fn new_is(reg: RegionHandle 'm, expr: AstExpr 'm, tag: String 'm, pat: AstPattern 'm, pos: Pos 'm) -> AstExpr 'm {
+    struct {
+      data = variant { (AstExprData 'm (AstExpr 'm)) ast_is = struct {
+        expr = reg.alloc expr,
+        tag = tag,
+        pat = pat
       } },
       pos = pos
     }
@@ -421,6 +453,16 @@ impl ['m: Region] AstExpr 'm {
           sb.append "}";
           ()
         }
+      },
+      ast_is is_e => {
+        sb.append "(";
+        if is_e.expr.is_set () { AstExpr.write_bpl ['m, 'r] (is_e.expr.as_raw (), reg, sb); }
+        sb.append " is ";
+        sb.append is_e.tag;
+        sb.append " ";
+        is_e.pat.write_bpl sb;
+        sb.append ")";
+        ()
       },
       ast_projection p => {
         if p.expr.is_set () { AstExpr.write_bpl ['m, 'r] (p.expr.as_raw (), reg, sb); }

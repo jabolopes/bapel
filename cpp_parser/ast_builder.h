@@ -1073,6 +1073,18 @@ public:
     return new_unary_op_expr(reg_, std::move(op_expr), type_args, std::move(operand));
   }
 
+  antlrcpp::Any visitOpIs(bapelParser::OpIsContext *ctx) override {
+    AstExpr expr = ctx->operatorExpr()->accept(this).as<AstExpr>();
+    std::string tag = ctx->id()->getText();
+    AstPattern pat = ctx->pattern()
+        ? build_pattern(ctx->pattern())
+        : ::modules::bapel_compiler_ast::inherents::AstPattern::new_var(
+              reg_->copy_string("_"), false);
+    return ::modules::bapel_compiler_ast::inherents::AstExpr::new_is(
+        reg_, std::move(expr), reg_->copy_string(tag), std::move(pat),
+        pos_from_context(filename_, ctx));
+  }
+
   antlrcpp::Any visitOpBinary(bapelParser::OpBinaryContext *ctx) override {
     AstExpr left = ctx->operatorExpr(0)->accept(this).as<AstExpr>();
     AstExpr right = ctx->operatorExpr(1)->accept(this).as<AstExpr>();

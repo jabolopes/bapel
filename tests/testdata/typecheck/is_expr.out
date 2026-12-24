@@ -1,0 +1,215 @@
+module is_expr
+
+imports {
+  bapel.core "bapel/core.bpl"
+}
+
+importDecls {
+  /* bapel.core:24 */ pub type Ptr :: ∗ -> ∗
+  /* bapel.core:43 */ pub type StringBuilder :: Region -> ∗
+  /* bapel.core:108-126 */ pub type ErrorCode = variant{ok (), cancelled (), unknown (), invalid_argument (), deadline_exceeded (), not_found (), already_exists (), permission_denied (), resource_exhausted (), failed_precondition (), aborted (), out_of_range (), unimplemented (), internal (), unavailable (), data_loss (), unauthenticated ()}
+  /* bapel.core:64-67 */ pub type Result :: ∗ -> ∗ -> ∗ = fun (t) (fun (e) (variant{ok 't, err 'e}))
+  /* bapel.core:54-57 */ pub type Optional :: ∗ -> ∗ = fun (a) (variant{none (), some 'a})
+  /* bapel.core:12 */ pub type String :: Region -> ∗ = fun (r) (struct{data: RegionPtr 'r i8, len: i64})
+  /* bapel.core:152-154 */ pub trait Error {
+  fn error_code(self: Ptr 'Self) -> ErrorCode
+}
+  /* bapel.core:169-171 */ pub trait Iterable ['iter] {
+  fn iter(self: Ptr 'Self) -> 'iter
+}
+  /* bapel.core:173-175 */ pub trait IterablePtr ['iter] {
+  fn iter_ptr(self: Ptr 'Self) -> 'iter
+}
+  /* bapel.core:165-167 */ pub trait Iterator ['item] {
+  fn next(self: Ptr 'Self) -> Optional 'item
+}
+  /* bapel.core:13 */ pub abort: forall ['a] () -> 'a
+  /* bapel.core:22 */ pub eprint: forall ['a] 'a -> ()
+  /* bapel.core:16 */ pub i16_to_i32: i16 -> i32
+  /* bapel.core:18 */ pub i16_to_i64: i16 -> i64
+  /* bapel.core:19 */ pub i32_to_i64: i32 -> i64
+  /* bapel.core:20 */ pub i64_to_i32: i64 -> i32
+  /* bapel.core:15 */ pub i8_to_i32: i8 -> i32
+  /* bapel.core:17 */ pub i8_to_i64: i8 -> i64
+  /* bapel.core:59-62 */ pub parse_i64: forall ['r] String 'r -> Optional i64
+  /* bapel.core:14 */ pub parse_i64_raw: forall ['r] String 'r -> (bool, i64)
+  /* bapel.core:21 */ pub print: forall ['a] 'a -> ()
+  /* bapel.core:156-163 */ pub impl ['t, 'e] Error for Result 't 'e {
+  fn error_code(self: Ptr (Result 't 'e)) -> ErrorCode
+}
+  /* bapel.core:108-126 */ pub impl ErrorCode {
+  fn to_i32(self: Ptr ErrorCode) -> i32
+  fn ok() -> ErrorCode
+  fn cancelled() -> ErrorCode
+  fn unknown() -> ErrorCode
+  fn invalid_argument() -> ErrorCode
+  fn deadline_exceeded() -> ErrorCode
+  fn not_found() -> ErrorCode
+  fn already_exists() -> ErrorCode
+  fn permission_denied() -> ErrorCode
+  fn resource_exhausted() -> ErrorCode
+  fn failed_precondition() -> ErrorCode
+  fn aborted() -> ErrorCode
+  fn out_of_range() -> ErrorCode
+  fn unimplemented() -> ErrorCode
+  fn internal() -> ErrorCode
+  fn unavailable() -> ErrorCode
+  fn data_loss() -> ErrorCode
+  fn unauthenticated() -> ErrorCode
+}
+  /* bapel.core:54-57 */ pub impl ['a] Optional 'a {
+  fn none() -> Optional 'a
+  fn some(val: 'a) -> Optional 'a
+}
+  /* bapel.core:25-29 */ pub impl ['a] Ptr 'a {
+  fn mk(a: 'a) -> Ptr 'a
+  fn get(p: Ptr 'a) -> 'a
+  fn set(p: Ptr 'a, a: 'a) -> ()
+}
+  /* bapel.core:64-67 */ pub impl ['t, 'e] Result 't 'e {
+  fn is_ok(self: Ptr (Result 't 'e)) -> bool
+  fn is_err(self: Ptr (Result 't 'e)) -> bool
+  fn unwrap_or(self: Ptr (Result 't 'e), default_val: 't) -> 't
+  fn map ['u](self: Ptr (Result 't 'e), func: 't -> 'u) -> Result 'u 'e
+  fn map_err ['f](self: Ptr (Result 't 'e), func: 'e -> 'f) -> Result 't 'f
+  fn and_then ['u](self: Ptr (Result 't 'e), func: 't -> Result 'u 'e) -> Result 'u 'e
+  fn ok(val: 't) -> Result 't 'e
+  fn err(val: 'e) -> Result 't 'e
+}
+  /* bapel.core:31-41 */ pub impl ['r] String 'r {
+  fn clone_into ['dst](s: String 'r, dst: RegionHandle 'dst) -> String 'dst
+  fn size(s: String 'r) -> i64
+  fn empty(s: String 'r) -> bool
+  fn at(s: String 'r, i: i64) -> i8
+  fn substr(s: String 'r, pos: i64, len: i64) -> String 'r
+  fn find ['s](s: String 'r, needle: String 's, pos: i64) -> i64
+  fn starts_with ['s](s: String 'r, pfx: String 's) -> bool
+  fn ends_with ['s](s: String 'r, suffix: String 's) -> bool
+  fn eq ['s](a: String 'r, b: String 's) -> bool
+}
+  /* bapel.core:44-51 */ pub impl ['r] StringBuilder 'r {
+  fn mk(r: RegionHandle 'r) -> StringBuilder 'r
+  fn append ['s](sb: Ptr (StringBuilder 'r), s: String 's) -> bool
+  fn append_char(sb: Ptr (StringBuilder 'r), c: i8) -> bool
+  fn append_i64(sb: Ptr (StringBuilder 'r), n: i64) -> bool
+  fn size(sb: Ptr (StringBuilder 'r)) -> i64
+  fn freeze(sb: Ptr (StringBuilder 'r)) -> String 'r
+}
+}
+
+decls {
+  /* tests/testdata/in/is_expr.bpl:7-12 */ pub type Val = variant{none (), num i64, pair (i64, i64), node struct{x: i64, y: i64}}
+  /* tests/testdata/in/is_expr.bpl:14-19 */ pub check_bool: Val -> bool
+  /* tests/testdata/in/is_expr.bpl:56-63 */ pub for_is_loop: i64 -> i64
+  /* tests/testdata/in/is_expr.bpl:21-27 */ pub if_is_basic: (Optional i64, Optional i64) -> i64
+  /* tests/testdata/in/is_expr.bpl:29-45 */ pub if_is_by_ref: Ptr Val -> i64
+  /* tests/testdata/in/is_expr.bpl:47-54 */ next_val: Ptr i64 -> Optional i64
+}
+
+traitImpls {
+  /* tests/testdata/in/is_expr.bpl:7-12 */impl Val {
+  pub fn none() -> Val {
+  (variant{Val none = ():()}):Val
+}:Val
+  pub fn num(val: i64) -> Val {
+  (variant{Val num = val:i64}):Val
+}:Val
+  pub fn pair(v0: i64, v1: i64) -> Val {
+  (variant{Val pair = (v0:i64, v1:i64):(i64, i64)}):Val
+}:Val
+}
+}
+
+functions {
+  /* tests/testdata/in/is_expr.bpl:14-19 */pub fn check_bool(v: Val) -> bool {
+  (let a: bool = (case v:Val {
+      num _ -> true:bool
+      _ -> false:bool}):bool):bool
+  (let b: bool = (case v:Val {
+      num _ -> true:bool
+      _ -> false:bool}):bool):bool
+  (let c: bool = (!:(bool -> bool) (case v:Val {
+      none _ -> true:bool
+      _ -> false:bool}):bool):bool):bool
+  (&&:((bool, bool) -> bool) ((&&:((bool, bool) -> bool) (a:bool, b:bool):(bool, bool)):bool, c:bool):(bool, bool)):bool
+}:bool
+  /* tests/testdata/in/is_expr.bpl:21-27 */pub fn if_is_basic(a: Optional i64, b: Optional i64) -> i64 {
+  (let out: i64 = (0:(forall ['a] 'a) [i64]):i64):i64
+  (case a:(Optional i64) {
+      some x -> (case b:(Optional i64) {
+      some y -> ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [()]):((bool, (), ()) -> ()) (((>:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (x:i64, y:i64):(i64, i64)):bool, {
+    (out:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (x:i64, y:i64):(i64, i64)):i64):()
+    ():()
+  }:(), ():()):(bool, (), ())):()
+      _ -> ():()}):()
+      _ -> ():()}):()
+  out:i64
+}:i64
+  /* tests/testdata/in/is_expr.bpl:29-45 */pub fn if_is_by_ref(v: Ptr Val) -> i64 {
+  (case ((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Val]):(Ptr Val -> Val) v:(Ptr Val)):Val {
+      num &n -> {
+    (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [i64]):(Ptr i64 -> i64) n:(Ptr i64)):i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [i64]):(Ptr i64 -> i64) n:(Ptr i64)):i64, (10:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64):()
+    ():()
+  }:()
+      _ -> ():()}):()
+  (case ((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Val]):(Ptr Val -> Val) v:(Ptr Val)):Val {
+      pair &__pat_0 -> {
+    (let a: i64 = (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [(i64, i64)]):(Ptr (i64, i64) -> (i64, i64)) __pat_0:(Ptr (i64, i64))):(i64, i64).0):i64):i64
+    (let b: Ptr i64 = ((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [i64]):(i64 -> Ptr i64) (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [(i64, i64)]):(Ptr (i64, i64) -> (i64, i64)) __pat_0:(Ptr (i64, i64))):(i64, i64).1):i64):(Ptr i64)):(Ptr i64)
+    {
+      (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [i64]):(Ptr i64 -> i64) b:(Ptr i64)):i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (a:i64, ((Ptr::get:(forall ['a] Ptr 'a -> 'a) [i64]):(Ptr i64 -> i64) b:(Ptr i64)):i64):(i64, i64)):i64):()
+      ():()
+    }:()
+  }:()
+      _ -> ():()}):()
+  (case ((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Val]):(Ptr Val -> Val) v:(Ptr Val)):Val {
+      node &__pat_1 -> {
+    (let x: i64 = (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [struct{x: i64, y: i64}]):(Ptr struct{x: i64, y: i64} -> struct{x: i64, y: i64}) __pat_1:(Ptr struct{x: i64, y: i64})):struct{x: i64, y: i64}.x):i64):i64
+    (let y: Ptr i64 = ((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [i64]):(i64 -> Ptr i64) (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [struct{x: i64, y: i64}]):(Ptr struct{x: i64, y: i64} -> struct{x: i64, y: i64}) __pat_1:(Ptr struct{x: i64, y: i64})):struct{x: i64, y: i64}.y):i64):(Ptr i64)):(Ptr i64)
+    {
+      (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [i64]):(Ptr i64 -> i64) y:(Ptr i64)):i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (x:i64, ((Ptr::get:(forall ['a] Ptr 'a -> 'a) [i64]):(Ptr i64 -> i64) y:(Ptr i64)):i64):(i64, i64)):i64):()
+      ():()
+    }:()
+  }:()
+      _ -> ():()}):()
+  (case ((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Val]):(Ptr Val -> Val) v:(Ptr Val)):Val {
+      num n -> n:i64
+      pair &__pat_2 -> {
+    (let b: i64 = (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [(i64, i64)]):(Ptr (i64, i64) -> (i64, i64)) __pat_2:(Ptr (i64, i64))):(i64, i64).1):i64):i64
+    b:i64
+  }:i64
+      node &__pat_3 -> {
+    (let y: i64 = (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [struct{x: i64, y: i64}]):(Ptr struct{x: i64, y: i64} -> struct{x: i64, y: i64}) __pat_3:(Ptr struct{x: i64, y: i64})):struct{x: i64, y: i64}.y):i64):i64
+    y:i64
+  }:i64
+      none _ -> (0:(forall ['a] 'a) [i64]):i64}):i64
+}:i64
+  /* tests/testdata/in/is_expr.bpl:47-54 */fn next_val(cur: Ptr i64) -> Optional i64 {
+  ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [()]):((bool, (), ()) -> ()) (((<=:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [i64]):(Ptr i64 -> i64) cur:(Ptr i64)):i64, (0:(forall ['a] 'a) [i64]):i64):(i64, i64)):bool, {
+    (return ((Optional::none:(forall ['a] () -> Optional 'a) [i64]):(() -> Optional i64) ():()):(Optional i64)):()
+  }:(), {
+    ():()
+  }:()):(bool, (), ())):()
+  (let v: i64 = ((Ptr::get:(forall ['a] Ptr 'a -> 'a) [i64]):(Ptr i64 -> i64) cur:(Ptr i64)):i64):i64
+  (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [i64]):(Ptr i64 -> i64) cur:(Ptr i64)):i64 <- ((-:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (v:i64, (1:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64):()
+  ((Optional::some:(forall ['a] 'a -> Optional 'a) [i64]):(i64 -> Optional i64) v:i64):(Optional i64)
+}:(Optional i64)
+  /* tests/testdata/in/is_expr.bpl:56-63 */pub fn for_is_loop(n: i64) -> i64 {
+  (let cur: i64 = n:i64):i64
+  (let sum: i64 = (0:(forall ['a] 'a) [i64]):i64):i64
+  for {
+    {
+      (let __pat_4: Optional i64 = (next_val:(Ptr i64 -> Optional i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [i64]):(i64 -> Ptr i64) cur:i64):(Ptr i64))):(Optional i64)):(Optional i64)
+      (case __pat_4:(Optional i64) {
+          some x -> {
+        (sum:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (sum:i64, x:i64):(i64, i64)):i64):()
+        ():()
+      }:()
+          _ -> {
+        break:()
+      }:()}):()
+    }:()
+  }:():()
+  sum:i64
+}:i64
+}

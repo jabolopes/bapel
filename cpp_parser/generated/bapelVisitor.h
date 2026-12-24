@@ -177,6 +177,8 @@ public:
 
     virtual antlrcpp::Any visitOpUnary(bapelParser::OpUnaryContext *context) = 0;
 
+    virtual antlrcpp::Any visitOpIs(bapelParser::OpIsContext *context) = 0;
+
     virtual antlrcpp::Any visitApplicativeExpr(bapelParser::ApplicativeExprContext *context) = 0;
 
     virtual antlrcpp::Any visitTypeApplicativeExpr(bapelParser::TypeApplicativeExprContext *context) = 0;

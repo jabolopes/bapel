@@ -1,0 +1,1 @@
+in "tests/testdata/in/bad_is_expr_binding.bpl" in line 9: 'is' pattern bindings are only allowed in 'if' and 'for' conditions
