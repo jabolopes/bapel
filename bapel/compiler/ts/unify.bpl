@@ -64,6 +64,19 @@ impl ['m: Region] UnificationState 'm {
     }
   }
 
+  fn default_if_literal_evar(self: &Self, t: &IrType 'm) -> IrType 'm {
+    let solved = self.solve_type t;
+    if solved.data is exist_var_t eid {
+      let dm = self.defaults;
+      if dm.get &eid is some d {
+        let sm = self.solutions;
+        sm.insert (eid, d);
+        return d;
+      }
+    }
+    solved
+  }
+
   fn is_assigned(self: &Self, tvar: &IrType 'm) -> bool {
     match tvar.data {
       exist_var_t id => {

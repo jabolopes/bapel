@@ -180,7 +180,7 @@ fn infer_projection(
     return infer_ok (out, *ctx);
   }
 
-  let resolved_raw = state.solve_type &obj_raw;
+  let resolved_raw = state.default_if_literal_evar &obj_raw;
   let (found, method_name, method_type, targs) = ctx.lookup_method (&resolved_raw, &label);
   if found {
     let ft = method_type.forall_body ();
@@ -263,7 +263,7 @@ fn infer_app_term(
       ctx, state, expect_returns, proj.term.as_raw (), false, &none_t
     )?;
     if recv_term.typ is some rtt && lookup_field_type (ctx, &rtt, &(proj.label)) is none {
-      let resolved_rtt = state.solve_type &rtt;
+      let resolved_rtt = state.default_if_literal_evar &rtt;
       let (found, method_name, method_type, targs) = ctx.lookup_method (&resolved_rtt, &(proj.label));
       if found {
         let ft = method_type.forall_body ();

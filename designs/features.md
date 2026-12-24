@@ -299,18 +299,6 @@ Mangle or prefix C++ template type parameter names in `cpp_type.bpl` / `cpp_decl
 
 ---
 
-## 36. Bug: Method Lookup Fails on Unresolved Integer/Float Literals (`let idx = 0;`)
-
-**Status:** Open
-
-### Problem
-Integer literals are inferred as a fresh existential variable `^N` until unified or defaulted to `i64` at the end of inference. Calling a method on an unannotated literal variable before it is unified (e.g., `let idx = 0; format (&sb, "self{idx}");`) fails with `type ^N has no field or method named "format"` unless annotated `let idx: i64 = 0;`.
-
-### Planned Fix
-Either default numeric-literal existentials to `i64`/`f64` when method lookup encounters an unresolved numeric existential, or defer method resolution until after literal defaulting.
-
----
-
 ## 37. Trait `impl`s for Unit `()` and Tuple Types
 
 **Status:** Open
