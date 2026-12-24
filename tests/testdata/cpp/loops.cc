@@ -152,29 +152,31 @@ namespace modules::loops::internal {
 ::modules::bapel_core::Result<int64_t, int64_t> testTryInForCondition() {
   int64_t i = static_cast<int64_t>(0);
   while (true) {
-    bool __hoist_0;
     {
-      ::modules::bapel_core::Result<bool, int64_t> __pat_0 =
-          ::modules::loops::internal::checkStep(i);
+      bool __hoist_0;
       {
-        auto& __v_0 = __pat_0;
-        if (__v_0.index() == 0) {
-          [[maybe_unused]] auto __try_v = std::get<0>(__v_0);
-          __hoist_0 = __try_v;
-        } else if (__v_0.index() == 1) {
-          [[maybe_unused]] auto __try_e = std::get<1>(__v_0);
-          return ::modules::bapel_core::inherents::Result<
-              int64_t, int64_t>::err(__try_e);
-          ;
-        }
+        ::modules::bapel_core::Result<bool, int64_t> __pat_0 =
+            ::modules::loops::internal::checkStep(i);
+        {
+          auto& __v_0 = __pat_0;
+          if (__v_0.index() == 0) {
+            [[maybe_unused]] auto __try_v = std::get<0>(__v_0);
+            __hoist_0 = __try_v;
+          } else if (__v_0.index() == 1) {
+            [[maybe_unused]] auto __try_e = std::get<1>(__v_0);
+            return ::modules::bapel_core::inherents::Result<
+                int64_t, int64_t>::err(__try_e);
+            ;
+          }
+        };
       };
-    };
-    if (__hoist_0) {
-      i = (i) + (static_cast<int64_t>(1));
-      std::monostate();
-    } else {
-      break;
-      ;
+      if (__hoist_0) {
+        i = (i) + (static_cast<int64_t>(1));
+        std::monostate();
+      } else {
+        break;
+        ;
+      };
     };
   };
   return ::modules::bapel_core::inherents::Result<int64_t, int64_t>::ok(i);

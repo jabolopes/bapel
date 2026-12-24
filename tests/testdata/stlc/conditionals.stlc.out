@@ -1,83 +1,110 @@
 module conditionals
 
 decls {
-  /* tests/testdata/stlc/conditionals.stlc.in:5 */ type bool
-  /* tests/testdata/stlc/conditionals.stlc.in:11 */ !: bool -> bool
-  /* tests/testdata/stlc/conditionals.stlc.in:10 */ ==: forall ['a] ('a, 'a) -> bool
-  /* tests/testdata/stlc/conditionals.stlc.in:13-39 */ conditionals: () -> ()
-  /* tests/testdata/stlc/conditionals.stlc.in:53-83 */ conditionalsPolymorphic: () -> bool
+  /* tests/testdata/stlc/conditionals.stlc.in:5 */ type bool = variant{false_t (), true_t ()}
+  /* tests/testdata/stlc/conditionals.stlc.in:9 */ !: bool -> bool
+  /* tests/testdata/stlc/conditionals.stlc.in:8 */ ==: forall ['a] ('a, 'a) -> bool
+  /* tests/testdata/stlc/conditionals.stlc.in:11-37 */ conditionals: () -> ()
+  /* tests/testdata/stlc/conditionals.stlc.in:51-81 */ conditionalsPolymorphic: () -> bool
   /* tests/testdata/stlc/conditionals.stlc.in:7 */ false: bool
-  /* tests/testdata/stlc/conditionals.stlc.in:49-51 */ fconst: forall ['a, 'b] ('a, 'b) -> 'a
-  /* tests/testdata/stlc/conditionals.stlc.in:41-43 */ ftrue: () -> bool
-  /* tests/testdata/stlc/conditionals.stlc.in:45-47 */ id: forall ['a] 'a -> 'a
-  /* tests/testdata/stlc/conditionals.stlc.in:9 */ ifelse: forall ['a] (bool, 'a, 'a) -> 'a
-  /* tests/testdata/stlc/conditionals.stlc.in:8 */ ifthen: forall ['a] (bool, 'a) -> 'a
+  /* tests/testdata/stlc/conditionals.stlc.in:47-49 */ fconst: forall ['a, 'b] ('a, 'b) -> 'a
+  /* tests/testdata/stlc/conditionals.stlc.in:39-41 */ ftrue: () -> bool
+  /* tests/testdata/stlc/conditionals.stlc.in:43-45 */ id: forall ['a] 'a -> 'a
   /* tests/testdata/stlc/conditionals.stlc.in:6 */ true: bool
 }
 
+traitImpls {
+  /* tests/testdata/stlc/conditionals.stlc.in:5 */impl bool {
+  fn false_t() -> bool {
+  (variant{bool false_t = ():()}):bool
+}:bool
+  fn true_t() -> bool {
+  (variant{bool true_t = ():()}):bool
+}:bool
+}
+}
+
 functions {
-  /* tests/testdata/stlc/conditionals.stlc.in:13-39 */fn conditionals() -> () {
+  /* tests/testdata/stlc/conditionals.stlc.in:11-37 */fn conditionals() -> () {
   true:bool
   false:bool
-  ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [()]):((bool, (), ()) -> ()) (true:bool, {
+  (case true:bool {
+      true_t _ -> {
     true:bool
     ():()
-  }:(), {
+  }:()
+      false_t _ -> {
     ():()
-  }:()):(bool, (), ())):()
-  ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [()]):((bool, (), ()) -> ()) ((!:(bool -> bool) true:bool):bool, {
+  }:()}):()
+  (case (!:(bool -> bool) true:bool):bool {
+      true_t _ -> {
     false:bool
     ():()
-  }:(), {
+  }:()
+      false_t _ -> {
     ():()
-  }:()):(bool, (), ())):()
-  ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [()]):((bool, (), ()) -> ()) (((==:(forall ['a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (true:bool, false:bool):(bool, bool)):bool, {
+  }:()}):()
+  (case ((==:(forall ['a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (true:bool, false:bool):(bool, bool)):bool {
+      true_t _ -> {
     false:bool
     ():()
-  }:(), {
+  }:()
+      false_t _ -> {
     ():()
-  }:()):(bool, (), ())):()
-  ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [bool]):((bool, bool, bool) -> bool) (((==:(forall ['a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (true:bool, false:bool):(bool, bool)):bool, {
+  }:()}):()
+  (case ((==:(forall ['a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (true:bool, false:bool):(bool, bool)):bool {
+      true_t _ -> {
     false:bool
-  }:bool, {
+  }:bool
+      false_t _ -> {
     true:bool
-  }:bool):(bool, bool, bool)):bool
+  }:bool}):bool
   ():()
 }:()
-  /* tests/testdata/stlc/conditionals.stlc.in:41-43 */fn ftrue() -> bool {
+  /* tests/testdata/stlc/conditionals.stlc.in:39-41 */fn ftrue() -> bool {
   true:bool
 }:bool
-  /* tests/testdata/stlc/conditionals.stlc.in:45-47 */fn id['a ∗](x: 'a) -> 'a {
+  /* tests/testdata/stlc/conditionals.stlc.in:43-45 */fn id['a ∗](x: 'a) -> 'a {
   x:'a
 }:'a
-  /* tests/testdata/stlc/conditionals.stlc.in:49-51 */fn fconst['a ∗, 'b ∗](x: 'a, y: 'b) -> 'a {
+  /* tests/testdata/stlc/conditionals.stlc.in:47-49 */fn fconst['a ∗, 'b ∗](x: 'a, y: 'b) -> 'a {
   x:'a
 }:'a
-  /* tests/testdata/stlc/conditionals.stlc.in:53-83 */fn conditionalsPolymorphic() -> bool {
-  ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [bool]):((bool, bool, bool) -> bool) (((id:(forall ['a] 'a -> 'a) [bool]):(bool -> bool) true:bool):bool, {
+  /* tests/testdata/stlc/conditionals.stlc.in:51-81 */fn conditionalsPolymorphic() -> bool {
+  (case ((id:(forall ['a] 'a -> 'a) [bool]):(bool -> bool) true:bool):bool {
+      true_t _ -> {
     ((id:(forall ['a] 'a -> 'a) [bool]):(bool -> bool) true:bool):bool
-  }:bool, {
+  }:bool
+      false_t _ -> {
     ((id:(forall ['a] 'a -> 'a) [bool]):(bool -> bool) false:bool):bool
-  }:bool):(bool, bool, bool)):bool
-  ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [bool]):((bool, bool, bool) -> bool) (((id:(forall ['a] 'a -> 'a) [bool]):(bool -> bool) true:bool):bool, {
+  }:bool}):bool
+  (case ((id:(forall ['a] 'a -> 'a) [bool]):(bool -> bool) true:bool):bool {
+      true_t _ -> {
     ((id:(forall ['a] 'a -> 'a) [bool]):(bool -> bool) true:bool):bool
-  }:bool, {
+  }:bool
+      false_t _ -> {
     ((id:(forall ['a] 'a -> 'a) [bool]):(bool -> bool) false:bool):bool
-  }:bool):(bool, bool, bool)):bool
-  ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [bool]):((bool, bool, bool) -> bool) ((((fconst:(forall ['a, 'b] ('a, 'b) -> 'a) [bool]):(forall ['a] (bool, 'a) -> bool) [()]):((bool, ()) -> bool) (true:bool, ():()):(bool, ())):bool, {
+  }:bool}):bool
+  (case (((fconst:(forall ['a, 'b] ('a, 'b) -> 'a) [bool]):(forall ['a] (bool, 'a) -> bool) [()]):((bool, ()) -> bool) (true:bool, ():()):(bool, ())):bool {
+      true_t _ -> {
     true:bool
-  }:bool, {
+  }:bool
+      false_t _ -> {
     false:bool
-  }:bool):(bool, bool, bool)):bool
-  ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [bool]):((bool, bool, bool) -> bool) ((((fconst:(forall ['a, 'b] ('a, 'b) -> 'a) [bool]):(forall ['a] (bool, 'a) -> bool) [()]):((bool, ()) -> bool) (true:bool, ():()):(bool, ())):bool, {
+  }:bool}):bool
+  (case (((fconst:(forall ['a, 'b] ('a, 'b) -> 'a) [bool]):(forall ['a] (bool, 'a) -> bool) [()]):((bool, ()) -> bool) (true:bool, ():()):(bool, ())):bool {
+      true_t _ -> {
     true:bool
-  }:bool, {
+  }:bool
+      false_t _ -> {
     false:bool
-  }:bool):(bool, bool, bool)):bool
-  ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [bool]):((bool, bool, bool) -> bool) (((==:(forall ['a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (((id:(forall ['a] 'a -> 'a) [bool]):(bool -> bool) true:bool):bool, ((id:(forall ['a] 'a -> 'a) [bool]):(bool -> bool) false:bool):bool):(bool, bool)):bool, {
+  }:bool}):bool
+  (case ((==:(forall ['a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (((id:(forall ['a] 'a -> 'a) [bool]):(bool -> bool) true:bool):bool, ((id:(forall ['a] 'a -> 'a) [bool]):(bool -> bool) false:bool):bool):(bool, bool)):bool {
+      true_t _ -> {
     ((==:(forall ['a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (((id:(forall ['a] 'a -> 'a) [bool]):(bool -> bool) true:bool):bool, ((id:(forall ['a] 'a -> 'a) [bool]):(bool -> bool) false:bool):bool):(bool, bool)):bool
-  }:bool, {
+  }:bool
+      false_t _ -> {
     ((==:(forall ['a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (((id:(forall ['a] 'a -> 'a) [bool]):(bool -> bool) false:bool):bool, ((id:(forall ['a] 'a -> 'a) [bool]):(bool -> bool) true:bool):bool):(bool, bool)):bool
-  }:bool):(bool, bool, bool)):bool
+  }:bool}):bool
 }:bool
 }

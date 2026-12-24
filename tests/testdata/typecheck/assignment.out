@@ -154,11 +154,13 @@ functions {
   (let a: i64 = (0:(forall ['a] 'a) [i64]):i64):i64
   (let b: bool = false:bool):bool
   ((a:i64, b:bool):(i64, bool) <- ((80:(forall ['a] 'a) [i64]):i64, true:bool):(i64, bool)):()
-  ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [i64]):((bool, i64, i64) -> i64) (b:bool, {
+  (case b:bool {
+      true_t _ -> {
     a:i64
-  }:i64, {
+  }:i64
+      false_t _ -> {
     (0:(forall ['a] 'a) [i64]):i64
-  }:i64):(bool, i64, i64)):i64
+  }:i64}):i64
 }:i64
   /* tests/testdata/in/assignment.bpl:66-70 */fn assignVariant() -> Result i64 i32 {
   (let r: Result i64 i32 = (((Result::err:(forall ['a, 'b] 'b -> Result 'a 'b) [i64]):(forall ['a] 'a -> Result i64 'a) [i32]):(i32 -> Result i64 i32) (1:(forall ['a] 'a) [i32]):i32):(Result i64 i32)):(Result i64 i32)
@@ -175,11 +177,13 @@ functions {
         ok __try_v -> __try_v:i64
         err __try_e -> (return (((Result::err:(forall ['a, 'b] 'b -> Result 'a 'b) [()]):(forall ['a] 'a -> Result () 'a) [i32]):(i32 -> Result () i32) __try_e:i32):(Result () i32)):i64}):i64
   }:i64):()
-  ((((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Point]):(Ptr Point -> Point) p:(Ptr Point)):Point.y):i64 <- ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [i64]):((bool, i64, i64) -> i64) (cond:bool, {
+  ((((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Point]):(Ptr Point -> Point) p:(Ptr Point)):Point.y):i64 <- (case cond:bool {
+      true_t _ -> {
     (1:(forall ['a] 'a) [i64]):i64
-  }:i64, {
+  }:i64
+      false_t _ -> {
     (2:(forall ['a] 'a) [i64]):i64
-  }:i64):(bool, i64, i64)):i64):()
+  }:i64}):i64):()
   (((Result::ok:(forall ['a, 'b] 'a -> Result 'a 'b) [()]):(forall ['a] () -> Result () 'a) [i32]):(() -> Result () i32) ():()):(Result () i32)
 }:(Result () i32)
 }

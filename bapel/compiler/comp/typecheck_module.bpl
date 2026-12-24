@@ -60,7 +60,13 @@ fn new_default_context(mod_reg: RegionHandle 'm, reg: RegionHandle 'r) -> Contex
   let ctx = Context.empty ['m, 'r] (mod_reg, reg);
   let k = IrKind.new_type ();
 
-  ctx <- ctx.add_bind_unchecked (Binding.new_const ("bool", k));
+  let unit_t: IrType 'm = IrType.new_unit ();
+  let bool_tags = Vec.mk mod_reg;
+  let false_tag: NamedType 'm (IrType 'm) = struct { id = "false_t", typ = mod_reg.alloc unit_t };
+  let true_tag: NamedType 'm (IrType 'm) = struct { id = "true_t", typ = mod_reg.alloc unit_t };
+  bool_tags.push false_tag;
+  bool_tags.push true_tag;
+  ctx <- ctx.add_bind_unchecked (Binding.new_alias ("bool", IrType.new_variant bool_tags));
   ctx <- ctx.add_bind_unchecked (Binding.new_const ("i8", k));
   ctx <- ctx.add_bind_unchecked (Binding.new_const ("i16", k));
   ctx <- ctx.add_bind_unchecked (Binding.new_const ("i32", k));
@@ -86,23 +92,6 @@ fn new_default_context(mod_reg: RegionHandle 'm, reg: RegionHandle 'r) -> Contex
   ctx <- ctx.add_bind_unchecked (Binding.new_term_decl ("*", operator_type (mod_reg, "*")));
   ctx <- ctx.add_bind_unchecked (Binding.new_term_decl ("/", operator_type (mod_reg, "/")));
   ctx <- ctx.add_bind_unchecked (Binding.new_term_decl ("!", operator_type (mod_reg, "!")));
-
-  let tp_a: TypeParam 'm (IrType 'm) = struct {
-    var = "a",
-    kind = k,
-    bounds = Vec.mk ['m, IrType 'm] ctx.mod_reg
-  };
-  let a_var: IrType 'm = IrType.new_var "a";
-
-  // ifelse: forall ['a] (bool, 'a, 'a) -> 'a
-  let ifelse_args = Vec.mk mod_reg;
-  ifelse_args.push bool_t;
-  ifelse_args.push a_var;
-  ifelse_args.push a_var;
-  ctx <- ctx.add_bind_unchecked (Binding.new_term_decl (
-    "ifelse",
-    IrType.new_forall (mod_reg, tp_a, IrType.new_fun (mod_reg, IrType.new_tuple ifelse_args, a_var))
-  ));
 
   // Built-in region types: Static, Global :: Region; RegionHandle :: Region -> *; RegionPtr, RegionMutPtr :: Region -> * -> *
   let rk = IrKind.new_region ();

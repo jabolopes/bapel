@@ -6,12 +6,16 @@ decls {
 
 functions {
   /* tests/testdata/in/bad_if_else_if_missing_else.bpl:4-10 */pub fn f(a: bool, b: bool) -> bool {
-  ifelse (a, {
+  case a {
+      true_t _ -> {
     false
-  }, ifelse (b, {
+  }
+      false_t _ -> case b {
+      true_t _ -> {
     true
-  }, {
+  }
+      false_t _ -> {
     ()
-  }))
+  }}}
 }
 }

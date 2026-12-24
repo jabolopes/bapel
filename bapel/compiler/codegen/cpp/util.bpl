@@ -132,17 +132,6 @@ fn is_cpp_statement ['m: Region](term: &IrTerm 'm) -> bool {
     region_t _ => true,
     break_t _ => true,
     continue_t _ => true,
-    app_term at => {
-      let fun_term = at.fun.as_raw ();
-      let inner: &IrTerm 'm = match fun_term.data {
-        app_type ap => ap.fun.as_raw (),
-        _ => fun_term
-      };
-      if inner.data is var_t v {
-        return v.name == "ifelse";
-      }
-      false
-    },
     _ => false
   }
 }

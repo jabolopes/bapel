@@ -137,10 +137,12 @@ functions {
   let out = 0
   case a {
       some x -> case b {
-      some y -> ifelse (> (x, y), {
+      some y -> case > (x, y) {
+      true_t _ -> {
     out <- + (x, y)
     ()
-  }, ())
+  }
+      false_t _ -> ()}
       _ -> ()}
       _ -> ()}
   out
@@ -185,11 +187,13 @@ functions {
       none _ -> 0}
 }
   /* tests/testdata/in/is_expr.bpl:47-54 */fn next_val(cur: Ptr i64) -> Optional i64 {
-  ifelse (<= (Ptr::get cur, 0), {
+  case <= (Ptr::get cur, 0) {
+      true_t _ -> {
     return Optional::none ()
-  }, {
+  }
+      false_t _ -> {
     ()
-  })
+  }}
   let v = Ptr::get cur
   Ptr::get cur <- - (v, 1)
   Optional::some v

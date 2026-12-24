@@ -6,10 +6,12 @@ decls {
 
 functions {
   /* tests/testdata/in/returns_bad5.bpl:4-10 */fn return_if_else_mismatch(cond: bool) -> i64 {
-  ifelse (cond, {
+  case cond {
+      true_t _ -> {
     1
-  }, {
+  }
+      false_t _ -> {
     true
-  })
+  }}
 }
 }

@@ -13,65 +13,91 @@ functions {
   /* tests/testdata/in/conditionals.bpl:3-61 */fn conditionals() -> () {
   true:bool
   false:bool
-  ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [()]):((bool, (), ()) -> ()) (true:bool, {
+  (case true:bool {
+      true_t _ -> {
     true:bool
     ():()
-  }:(), {
+  }:()
+      false_t _ -> {
     ():()
-  }:()):(bool, (), ())):()
-  ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [()]):((bool, (), ()) -> ()) ((!:(bool -> bool) true:bool):bool, {
-    false:bool
-    ():()
-  }:(), {
-    ():()
-  }:()):(bool, (), ())):()
-  ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [()]):((bool, (), ()) -> ()) (((==:(forall ['a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (true:bool, false:bool):(bool, bool)):bool, {
+  }:()}):()
+  (case (!:(bool -> bool) true:bool):bool {
+      true_t _ -> {
     false:bool
     ():()
-  }:(), {
+  }:()
+      false_t _ -> {
     ():()
-  }:()):(bool, (), ())):()
-  (let v1: bool = ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [bool]):((bool, bool, bool) -> bool) (((==:(forall ['a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (true:bool, false:bool):(bool, bool)):bool, {
+  }:()}):()
+  (case ((==:(forall ['a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (true:bool, false:bool):(bool, bool)):bool {
+      true_t _ -> {
     false:bool
-  }:bool, {
+    ():()
+  }:()
+      false_t _ -> {
+    ():()
+  }:()}):()
+  (let v1: bool = (case ((==:(forall ['a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (true:bool, false:bool):(bool, bool)):bool {
+      true_t _ -> {
+    false:bool
+  }:bool
+      false_t _ -> {
     true:bool
-  }:bool):(bool, bool, bool)):bool):bool
-  ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [bool]):((bool, bool, bool) -> bool) (((==:(forall ['a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (true:bool, false:bool):(bool, bool)):bool, {
+  }:bool}):bool):bool
+  (case ((==:(forall ['a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (true:bool, false:bool):(bool, bool)):bool {
+      true_t _ -> {
     false:bool
-  }:bool, ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [bool]):((bool, bool, bool) -> bool) (((==:(forall ['a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (false:bool, true:bool):(bool, bool)):bool, {
+  }:bool
+      false_t _ -> (case ((==:(forall ['a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (false:bool, true:bool):(bool, bool)):bool {
+      true_t _ -> {
     true:bool
-  }:bool, {
+  }:bool
+      false_t _ -> {
     false:bool
-  }:bool):(bool, bool, bool)):bool):(bool, bool, bool)):bool
-  (let v2: bool = ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [bool]):((bool, bool, bool) -> bool) (((==:(forall ['a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (true:bool, false:bool):(bool, bool)):bool, {
+  }:bool}):bool}):bool
+  (let v2: bool = (case ((==:(forall ['a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (true:bool, false:bool):(bool, bool)):bool {
+      true_t _ -> {
     false:bool
-  }:bool, ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [bool]):((bool, bool, bool) -> bool) (((==:(forall ['a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (false:bool, true:bool):(bool, bool)):bool, {
+  }:bool
+      false_t _ -> (case ((==:(forall ['a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (false:bool, true:bool):(bool, bool)):bool {
+      true_t _ -> {
     true:bool
-  }:bool, {
+  }:bool
+      false_t _ -> {
     false:bool
-  }:bool):(bool, bool, bool)):bool):(bool, bool, bool)):bool):bool
-  ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [bool]):((bool, bool, bool) -> bool) (((==:(forall ['a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (true:bool, false:bool):(bool, bool)):bool, {
+  }:bool}):bool}):bool):bool
+  (case ((==:(forall ['a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (true:bool, false:bool):(bool, bool)):bool {
+      true_t _ -> {
     false:bool
-  }:bool, ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [bool]):((bool, bool, bool) -> bool) (((==:(forall ['a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (false:bool, true:bool):(bool, bool)):bool, {
+  }:bool
+      false_t _ -> (case ((==:(forall ['a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (false:bool, true:bool):(bool, bool)):bool {
+      true_t _ -> {
     true:bool
-  }:bool, {
+  }:bool
+      false_t _ -> {
     false:bool
-  }:bool):(bool, bool, bool)):bool):(bool, bool, bool)):bool
-  (let v3: bool = ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [bool]):((bool, bool, bool) -> bool) (((==:(forall ['a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (true:bool, false:bool):(bool, bool)):bool, {
+  }:bool}):bool}):bool
+  (let v3: bool = (case ((==:(forall ['a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (true:bool, false:bool):(bool, bool)):bool {
+      true_t _ -> {
     false:bool
-  }:bool, ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [bool]):((bool, bool, bool) -> bool) (((==:(forall ['a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (false:bool, true:bool):(bool, bool)):bool, {
+  }:bool
+      false_t _ -> (case ((==:(forall ['a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (false:bool, true:bool):(bool, bool)):bool {
+      true_t _ -> {
     true:bool
-  }:bool, {
+  }:bool
+      false_t _ -> {
     false:bool
-  }:bool):(bool, bool, bool)):bool):(bool, bool, bool)):bool):bool
+  }:bool}):bool}):bool):bool
   ():()
 }:()
   /* tests/testdata/in/conditionals.bpl:63-69 */fn ifLastTerm() -> bool {
-  ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [bool]):((bool, bool, bool) -> bool) (true:bool, {
+  (case true:bool {
+      true_t _ -> {
     false:bool
-  }:bool, {
+  }:bool
+      false_t _ -> {
     true:bool
-  }:bool):(bool, bool, bool)):bool
+  }:bool}):bool
 }:bool
   /* tests/testdata/in/conditionals.bpl:71-73 */fn ftrue() -> bool {
   true:bool
@@ -83,30 +109,40 @@ functions {
   x:'a
 }:'a
   /* tests/testdata/in/conditionals.bpl:83-113 */fn conditionalsPolymorphic() -> bool {
-  ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [bool]):((bool, bool, bool) -> bool) (((id:(forall ['a] 'a -> 'a) [bool]):(bool -> bool) true:bool):bool, {
+  (case ((id:(forall ['a] 'a -> 'a) [bool]):(bool -> bool) true:bool):bool {
+      true_t _ -> {
     ((id:(forall ['a] 'a -> 'a) [bool]):(bool -> bool) true:bool):bool
-  }:bool, {
+  }:bool
+      false_t _ -> {
     ((id:(forall ['a] 'a -> 'a) [bool]):(bool -> bool) false:bool):bool
-  }:bool):(bool, bool, bool)):bool
-  ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [bool]):((bool, bool, bool) -> bool) (((id:(forall ['a] 'a -> 'a) [bool]):(bool -> bool) true:bool):bool, {
+  }:bool}):bool
+  (case ((id:(forall ['a] 'a -> 'a) [bool]):(bool -> bool) true:bool):bool {
+      true_t _ -> {
     ((id:(forall ['a] 'a -> 'a) [bool]):(bool -> bool) true:bool):bool
-  }:bool, {
+  }:bool
+      false_t _ -> {
     ((id:(forall ['a] 'a -> 'a) [bool]):(bool -> bool) false:bool):bool
-  }:bool):(bool, bool, bool)):bool
-  ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [bool]):((bool, bool, bool) -> bool) ((((fconst:(forall ['a, 'b] ('a, 'b) -> 'a) [bool]):(forall ['a] (bool, 'a) -> bool) [()]):((bool, ()) -> bool) (true:bool, ():()):(bool, ())):bool, {
+  }:bool}):bool
+  (case (((fconst:(forall ['a, 'b] ('a, 'b) -> 'a) [bool]):(forall ['a] (bool, 'a) -> bool) [()]):((bool, ()) -> bool) (true:bool, ():()):(bool, ())):bool {
+      true_t _ -> {
     true:bool
-  }:bool, {
+  }:bool
+      false_t _ -> {
     false:bool
-  }:bool):(bool, bool, bool)):bool
-  ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [bool]):((bool, bool, bool) -> bool) ((((fconst:(forall ['a, 'b] ('a, 'b) -> 'a) [bool]):(forall ['a] (bool, 'a) -> bool) [()]):((bool, ()) -> bool) (true:bool, ():()):(bool, ())):bool, {
+  }:bool}):bool
+  (case (((fconst:(forall ['a, 'b] ('a, 'b) -> 'a) [bool]):(forall ['a] (bool, 'a) -> bool) [()]):((bool, ()) -> bool) (true:bool, ():()):(bool, ())):bool {
+      true_t _ -> {
     true:bool
-  }:bool, {
+  }:bool
+      false_t _ -> {
     false:bool
-  }:bool):(bool, bool, bool)):bool
-  ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [bool]):((bool, bool, bool) -> bool) (((==:(forall ['a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (((id:(forall ['a] 'a -> 'a) [bool]):(bool -> bool) true:bool):bool, ((id:(forall ['a] 'a -> 'a) [bool]):(bool -> bool) false:bool):bool):(bool, bool)):bool, {
+  }:bool}):bool
+  (case ((==:(forall ['a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (((id:(forall ['a] 'a -> 'a) [bool]):(bool -> bool) true:bool):bool, ((id:(forall ['a] 'a -> 'a) [bool]):(bool -> bool) false:bool):bool):(bool, bool)):bool {
+      true_t _ -> {
     ((==:(forall ['a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (((id:(forall ['a] 'a -> 'a) [bool]):(bool -> bool) true:bool):bool, ((id:(forall ['a] 'a -> 'a) [bool]):(bool -> bool) false:bool):bool):(bool, bool)):bool
-  }:bool, {
+  }:bool
+      false_t _ -> {
     ((==:(forall ['a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (((id:(forall ['a] 'a -> 'a) [bool]):(bool -> bool) false:bool):bool, ((id:(forall ['a] 'a -> 'a) [bool]):(bool -> bool) true:bool):bool):(bool, bool)):bool
-  }:bool):(bool, bool, bool)):bool
+  }:bool}):bool
 }:bool
 }

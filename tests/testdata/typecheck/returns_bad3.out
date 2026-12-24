@@ -1,4 +1,4 @@
 in "tests/testdata/in/returns_bad3.bpl" in lines 4-8:
 in "tests/testdata/in/returns_bad3.bpl" in lines 5-7:
 expected type (); got i64
-  subtyping (bool, i64, ()) and (bool, i64, i64)
+  subtyping () and i64

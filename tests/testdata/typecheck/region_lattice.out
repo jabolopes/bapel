@@ -295,37 +295,47 @@ functions {
   }:(RegionPtr Global Node):(RegionPtr Global Node)
 }:(RegionPtr Global Node)
   /* tests/testdata/in/region_lattice.bpl:47-55 */fn testRegionPtrOps['r Region](rp: RegionPtr 'r Node, rmp: RegionMutPtr 'r Node) -> i64 {
-  ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [()]):((bool, (), ()) -> ()) ((!:(bool -> bool) ((((RegionPtr::is_set:(forall ['a, 'b] RegionPtr 'a 'b -> bool) ['r]):(forall ['a] RegionPtr 'r 'a -> bool) [Node]):(RegionPtr 'r Node -> bool) rp:(RegionPtr 'r Node)):bool)):bool, {
+  (case (!:(bool -> bool) ((((RegionPtr::is_set:(forall ['a, 'b] RegionPtr 'a 'b -> bool) ['r]):(forall ['a] RegionPtr 'r 'a -> bool) [Node]):(RegionPtr 'r Node -> bool) rp:(RegionPtr 'r Node)):bool)):bool {
+      true_t _ -> {
     (return (0:(forall ['a] 'a) [i64]):i64):()
-  }:(), {
+  }:()
+      false_t _ -> {
     ():()
-  }:()):(bool, (), ())):()
-  ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [()]):((bool, (), ()) -> ()) ((((RegionMutPtr::is_set:(forall ['a, 'b] RegionMutPtr 'a 'b -> bool) ['r]):(forall ['a] RegionMutPtr 'r 'a -> bool) [Node]):(RegionMutPtr 'r Node -> bool) rmp:(RegionMutPtr 'r Node)):bool, {
+  }:()}):()
+  (case (((RegionMutPtr::is_set:(forall ['a, 'b] RegionMutPtr 'a 'b -> bool) ['r]):(forall ['a] RegionMutPtr 'r 'a -> bool) [Node]):(RegionMutPtr 'r Node -> bool) rmp:(RegionMutPtr 'r Node)):bool {
+      true_t _ -> {
     (((((RegionMutPtr::get:(forall ['r, 'a] RegionMutPtr 'r 'a -> 'a) ['r]):(forall ['a] RegionMutPtr 'r 'a -> 'a) [Node]):(RegionMutPtr 'r Node -> Node) rmp:(RegionMutPtr 'r Node)):Node.val):i64 <- (99:(forall ['a] 'a) [i64]):i64):()
     ():()
-  }:(), {
+  }:()
+      false_t _ -> {
     ():()
-  }:()):(bool, (), ())):()
+  }:()}):()
   ((((RegionPtr::get:(forall ['r, 'a] RegionPtr 'r 'a -> 'a) ['r]):(forall ['a] RegionPtr 'r 'a -> 'a) [Node]):(RegionPtr 'r Node -> Node) rp:(RegionPtr 'r Node)):Node.val):i64
 }:i64
   /* tests/testdata/in/region_lattice.bpl:57-68 */fn testRegionJoin(cond: bool, sp: RegionPtr Static Node, gp: RegionPtr Global Node, gmp: RegionMutPtr Global Node) -> () {
   region rpc : Global {
     (let p_rpc: RegionMutPtr rpc Node = (((RegionHandle::alloc:(forall ['a, 'b] (RegionHandle 'a, 'b) -> RegionMutPtr 'a 'b) [rpc]):(forall ['a] (RegionHandle rpc, 'a) -> RegionMutPtr rpc 'a) [Node]):((RegionHandle rpc, Node) -> RegionMutPtr rpc Node) (rpc:(RegionHandle rpc), struct{val = (7:(forall ['a] 'a) [i64]):i64}:Node):(RegionHandle rpc, Node)):(RegionMutPtr rpc Node)):(RegionMutPtr rpc Node)
-    (let j1: RegionPtr rpc Node = ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [RegionPtr rpc Node]):((bool, RegionPtr rpc Node, RegionPtr rpc Node) -> RegionPtr rpc Node) (cond:bool, {
+    (let j1: RegionPtr rpc Node = (case cond:bool {
+        true_t _ -> {
       gp:(RegionPtr Global Node)
-    }:(RegionPtr Global Node), {
+    }:(RegionPtr Global Node)
+        false_t _ -> {
       p_rpc:(RegionMutPtr rpc Node)
-    }:(RegionMutPtr rpc Node)):(bool, RegionPtr Global Node, RegionMutPtr rpc Node)):(RegionPtr rpc Node)):(RegionPtr rpc Node)
-    (let j2: RegionPtr rpc Node = ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [RegionPtr rpc Node]):((bool, RegionPtr rpc Node, RegionPtr rpc Node) -> RegionPtr rpc Node) (cond:bool, {
+    }:(RegionMutPtr rpc Node)}):(RegionPtr rpc Node)):(RegionPtr rpc Node)
+    (let j2: RegionPtr rpc Node = (case cond:bool {
+        true_t _ -> {
       gmp:(RegionMutPtr Global Node)
-    }:(RegionMutPtr Global Node), {
+    }:(RegionMutPtr Global Node)
+        false_t _ -> {
       p_rpc:(RegionMutPtr rpc Node)
-    }:(RegionMutPtr rpc Node)):(bool, RegionMutPtr Global Node, RegionMutPtr rpc Node)):(RegionPtr rpc Node)):(RegionPtr rpc Node)
-    (let j3: RegionPtr Global Node = ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [RegionPtr Global Node]):((bool, RegionPtr Global Node, RegionPtr Global Node) -> RegionPtr Global Node) (cond:bool, {
+    }:(RegionMutPtr rpc Node)}):(RegionPtr rpc Node)):(RegionPtr rpc Node)
+    (let j3: RegionPtr Global Node = (case cond:bool {
+        true_t _ -> {
       sp:(RegionPtr Static Node)
-    }:(RegionPtr Static Node), {
+    }:(RegionPtr Static Node)
+        false_t _ -> {
       gmp:(RegionMutPtr Global Node)
-    }:(RegionMutPtr Global Node)):(bool, RegionPtr Static Node, RegionMutPtr Global Node)):(RegionPtr Global Node)):(RegionPtr Global Node)
+    }:(RegionMutPtr Global Node)}):(RegionPtr Global Node)):(RegionPtr Global Node)
     ((acceptAny:(forall ['a] RegionPtr 'a Node -> ()) [rpc]):(RegionPtr rpc Node -> ()) j1:(RegionPtr rpc Node)):()
     ((acceptAny:(forall ['a] RegionPtr 'a Node -> ()) [rpc]):(RegionPtr rpc Node -> ()) j2:(RegionPtr rpc Node)):()
     (acceptGlobal:(RegionPtr Global Node -> ()) j3:(RegionPtr Global Node)):()
@@ -347,16 +357,20 @@ functions {
     (let s2: Slice rpc i64 = gs:(Slice Global i64)):(Slice rpc i64)
     (let rs1: String rpc = gstr:(String Global)):(String rpc)
     (let rs2: String rpc = (((String::clone_into:(forall ['a, 'b] (String 'a, RegionHandle 'b) -> String 'b) [Static]):(forall ['a] (String Static, RegionHandle 'a) -> String 'a) [rpc]):((String Static, RegionHandle rpc) -> String rpc) ("hi":(String Static), rpc:(RegionHandle rpc)):(String Static, RegionHandle rpc)):(String rpc)):(String rpc)
-    (let js: Slice rpc i64 = ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [Slice rpc i64]):((bool, Slice rpc i64, Slice rpc i64) -> Slice rpc i64) (cond:bool, {
+    (let js: Slice rpc i64 = (case cond:bool {
+        true_t _ -> {
       gs:(Slice Global i64)
-    }:(Slice Global i64), {
+    }:(Slice Global i64)
+        false_t _ -> {
       ms:(MutSlice rpc i64)
-    }:(MutSlice rpc i64)):(bool, Slice Global i64, MutSlice rpc i64)):(Slice rpc i64)):(Slice rpc i64)
-    (let jstr: String rpc = ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [String rpc]):((bool, String rpc, String rpc) -> String rpc) (cond:bool, {
+    }:(MutSlice rpc i64)}):(Slice rpc i64)):(Slice rpc i64)
+    (let jstr: String rpc = (case cond:bool {
+        true_t _ -> {
       gstr:(String Global)
-    }:(String Global), {
+    }:(String Global)
+        false_t _ -> {
       rs2:(String rpc)
-    }:(String rpc)):(bool, String Global, String rpc)):(String rpc)):(String rpc)
+    }:(String rpc)}):(String rpc)):(String rpc)
     ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((acceptSlice:(forall ['a] Slice 'a i64 -> i64) [rpc]):(Slice rpc i64 -> i64) s1:(Slice rpc i64)):i64, ((acceptSlice:(forall ['a] Slice 'a i64 -> i64) [rpc]):(Slice rpc i64 -> i64) s2:(Slice rpc i64)):i64):(i64, i64)):i64, ((acceptSlice:(forall ['a] Slice 'a i64 -> i64) [rpc]):(Slice rpc i64 -> i64) js:(Slice rpc i64)):i64):(i64, i64)):i64, ((acceptStr:(forall ['a] String 'a -> i64) [rpc]):(String rpc -> i64) rs1:(String rpc)):i64):(i64, i64)):i64, ((acceptStr:(forall ['a] String 'a -> i64) [rpc]):(String rpc -> i64) jstr:(String rpc)):i64):(i64, i64)):i64
   }:i64:i64
 }:i64

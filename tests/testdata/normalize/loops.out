@@ -114,12 +114,14 @@ functions {
   /* tests/testdata/in/loops.bpl:8-15 */fn testLoop() -> () {
   let i: i64 = 0
   for {
-    ifelse (< (i, 10), {
+    case < (i, 10) {
+        true_t _ -> {
       print [i8] 1
       i <- + (i, 1)
-    }, {
+    }
+        false_t _ -> {
       break
-    })
+    }}
   }
   ()
 }
@@ -127,119 +129,147 @@ functions {
   let i: i64 = 0
   let sum: i64 = 0
   for {
-    ifelse (< (i, n), {
+    case < (i, n) {
+        true_t _ -> {
       i <- + (i, 1)
-      ifelse (== (i, 2), {
+      case == (i, 2) {
+          true_t _ -> {
         continue
-      }, {
+      }
+          false_t _ -> {
         ()
-      })
-      ifelse (== (i, 5), {
+      }}
+      case == (i, 5) {
+          true_t _ -> {
         break
-      }, {
+      }
+          false_t _ -> {
         ()
-      })
-      ifelse (== (i, 9), {
+      }}
+      case == (i, 9) {
+          true_t _ -> {
         return 99
-      }, {
+      }
+          false_t _ -> {
         ()
-      })
+      }}
       sum <- + (sum, i)
       ()
-    }, {
+    }
+        false_t _ -> {
       break
-    })
+    }}
   }
   sum
 }
   /* tests/testdata/in/loops.bpl:30-39 */fn testTailForLoop(n: i64) -> () {
   let i: i64 = 0
   for {
-    ifelse (< (i, n), {
+    case < (i, n) {
+        true_t _ -> {
       i <- + (i, 1)
-      ifelse (== (i, 2), {
+      case == (i, 2) {
+          true_t _ -> {
         continue
-      }, {
+      }
+          false_t _ -> {
         ()
-      })
-      ifelse (== (i, 5), {
+      }}
+      case == (i, 5) {
+          true_t _ -> {
         break
-      }, {
+      }
+          false_t _ -> {
         ()
-      })
-      ifelse (== (i, 9), {
+      }}
+      case == (i, 9) {
+          true_t _ -> {
         return ()
-      }, {
+      }
+          false_t _ -> {
         ()
-      })
+      }}
       print [i8] 1
       ()
-    }, {
+    }
+        false_t _ -> {
       break
-    })
+    }}
   }
 }
   /* tests/testdata/in/loops.bpl:41-45 */fn testTailForEndingWithReturn(n: i64) -> () {
   for {
-    ifelse (> (n, 0), {
+    case > (n, 0) {
+        true_t _ -> {
       return ()
-    }, {
+    }
+        false_t _ -> {
       break
-    })
+    }}
   }
 }
   /* tests/testdata/in/loops.bpl:47-51 */fn testTailForEndingWithBreak(n: i64) -> () {
   for {
-    ifelse (> (n, 0), {
+    case > (n, 0) {
+        true_t _ -> {
       break
-    }, {
+    }
+        false_t _ -> {
       break
-    })
+    }}
   }
 }
   /* tests/testdata/in/loops.bpl:53-57 */fn testTailForEndingWithContinue(n: i64) -> () {
   for {
-    ifelse (> (n, 0), {
+    case > (n, 0) {
+        true_t _ -> {
       continue
-    }, {
+    }
+        false_t _ -> {
       break
-    })
+    }}
   }
 }
   /* tests/testdata/in/loops.bpl:59-66 */fn testInfiniteLoop(n: i64) -> i64 {
   let i: i64 = 0
   for {
-    ifelse (>= (i, n), {
+    case >= (i, n) {
+        true_t _ -> {
       break
-    }, {
+    }
+        false_t _ -> {
       ()
-    })
+    }}
     i <- + (i, 1)
     ()
   }
   i
 }
   /* tests/testdata/in/loops.bpl:68-70 */fn checkStep(i: i64) -> Result bool i64 {
-  ifelse (< (i, 5), {
+  case < (i, 5) {
+      true_t _ -> {
     Result::ok true
-  }, {
+  }
+      false_t _ -> {
     Result::ok false
-  })
+  }}
 }
   /* tests/testdata/in/loops.bpl:72-78 */fn testTryInForCondition() -> Result i64 i64 {
   let i: i64 = 0
   for {
-    ifelse ({
+    case {
       let __pat_0 = checkStep i
       case __pat_0 {
           ok __try_v -> __try_v
           err __try_e -> return Result::err __try_e}
-    }, {
+    } {
+        true_t _ -> {
       i <- + (i, 1)
       ()
-    }, {
+    }
+        false_t _ -> {
       break
-    })
+    }}
   }
   Result::ok i
 }

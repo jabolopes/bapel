@@ -270,11 +270,13 @@ functions {
         (case __next:(Optional i64) {
             none _ -> break:()
             some x -> {
-          ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [()]):((bool, (), ()) -> ()) (((==:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (x:i64, (2:(forall ['a] 'a) [i64]):i64):(i64, i64)):bool, {
+          (case ((==:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (x:i64, (2:(forall ['a] 'a) [i64]):i64):(i64, i64)):bool {
+              true_t _ -> {
             continue:()
-          }:(), {
+          }:()
+              false_t _ -> {
             ():()
-          }:()):(bool, (), ())):()
+          }:()}):()
           (sum:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (sum:i64, x:i64):(i64, i64)):i64):()
           ():()
         }:()}):()

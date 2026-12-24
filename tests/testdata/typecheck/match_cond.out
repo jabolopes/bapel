@@ -107,21 +107,27 @@ functions {
   {
     (let __pat_1: i64 -> i64 = (\(_: i64) -> {
       (let __pat_0: i64 -> i64 = (\(_: i64) -> {
-        ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [i64]):((bool, i64, i64) -> i64) (((==:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (c:i64, (42:(forall ['a] 'a) [i64]):i64):(i64, i64)):bool, {
+        (case ((==:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (c:i64, (42:(forall ['a] 'a) [i64]):i64):(i64, i64)):bool {
+            true_t _ -> {
           (42:(forall ['a] 'a) [i64]):i64
-        }:i64, (0:(forall ['a] 'a) [i64]):i64):(bool, i64, i64)):i64
+        }:i64
+            false_t _ -> (0:(forall ['a] 'a) [i64]):i64}):i64
       }:i64):(i64 -> i64)):(i64 -> i64)
       (case a:(Optional i64) {
-          some x -> ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [i64]):((bool, i64, i64) -> i64) (((>:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (x:i64, (0:(forall ['a] 'a) [i64]):i64):(i64, i64)):bool, {
+          some x -> (case ((>:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (x:i64, (0:(forall ['a] 'a) [i64]):i64):(i64, i64)):bool {
+          true_t _ -> {
         x:i64
-      }:i64, (__pat_0:(i64 -> i64) (0:(forall ['a] 'a) [i64]):i64):i64):(bool, i64, i64)):i64
+      }:i64
+          false_t _ -> (__pat_0:(i64 -> i64) (0:(forall ['a] 'a) [i64]):i64):i64}):i64
           _ -> (__pat_0:(i64 -> i64) (0:(forall ['a] 'a) [i64]):i64):i64}):i64
     }:i64):(i64 -> i64)):(i64 -> i64)
     (case a:(Optional i64) {
         some x -> (case b:(Optional i64) {
-        some y -> ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [i64]):((bool, i64, i64) -> i64) (((>:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (x:i64, y:i64):(i64, i64)):bool, {
+        some y -> (case ((>:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (x:i64, y:i64):(i64, i64)):bool {
+        true_t _ -> {
       ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (x:i64, y:i64):(i64, i64)):i64
-    }:i64, (__pat_1:(i64 -> i64) (0:(forall ['a] 'a) [i64]):i64):i64):(bool, i64, i64)):i64
+    }:i64
+        false_t _ -> (__pat_1:(i64 -> i64) (0:(forall ['a] 'a) [i64]):i64):i64}):i64
         _ -> (__pat_1:(i64 -> i64) (0:(forall ['a] 'a) [i64]):i64):i64}):i64
         _ -> (__pat_1:(i64 -> i64) (0:(forall ['a] 'a) [i64]):i64):i64}):i64
   }:i64

@@ -32,78 +32,96 @@ functions {
   0
 }
   /* tests/testdata/in/returns.bpl:7-12 */fn return2() -> i8 {
-  ifelse (true, {
+  case true {
+      true_t _ -> {
     return 0
-  }, {
+  }
+      false_t _ -> {
     ()
-  })
+  }}
   1
 }
   /* tests/testdata/in/returns.bpl:14-21 */fn return3() -> i8 {
-  ifelse (true, {
+  case true {
+      true_t _ -> {
     return 0
-  }, {
+  }
+      false_t _ -> {
     return 1
-  })
+  }}
   2
 }
   /* tests/testdata/in/returns.bpl:23-25 */fn noop() -> () {
   ()
 }
   /* tests/testdata/in/returns.bpl:27-31 */fn unit_if_no_else(cond: bool) -> () {
-  ifelse (cond, {
+  case cond {
+      true_t _ -> {
     noop ()
     ()
-  }, {
+  }
+      false_t _ -> {
     ()
-  })
+  }}
 }
   /* tests/testdata/in/returns.bpl:33-40 */fn unit_early_return_if(cond: bool) -> () {
-  ifelse (cond, {
+  case cond {
+      true_t _ -> {
     return ()
-  }, {
+  }
+      false_t _ -> {
     ()
-  })
-  ifelse (cond, {
+  }}
+  case cond {
+      true_t _ -> {
     noop ()
     ()
-  }, {
+  }
+      false_t _ -> {
     ()
-  })
+  }}
 }
   /* tests/testdata/in/returns.bpl:42-48 */fn unit_for_loop(n: i64) -> () {
   let i: i64 = 0
   for {
-    ifelse (< (i, n), {
+    case < (i, n) {
+        true_t _ -> {
       i <- + (i, 1)
       noop ()
       ()
-    }, {
+    }
+        false_t _ -> {
       break
-    })
+    }}
   }
 }
   /* tests/testdata/in/returns.bpl:50-56 */fn value_if_else_implicit(cond: bool) -> i64 {
-  ifelse (cond, {
+  case cond {
+      true_t _ -> {
     1
-  }, {
+  }
+      false_t _ -> {
     2
-  })
+  }}
 }
   /* tests/testdata/in/returns.bpl:58-67 */fn value_for_early_return(n: i64) -> i64 {
   let i: i64 = 0
   for {
-    ifelse (< (i, n), {
-      ifelse (== (i, 5), {
+    case < (i, n) {
+        true_t _ -> {
+      case == (i, 5) {
+          true_t _ -> {
         return i
-      }, {
+      }
+          false_t _ -> {
         ()
-      })
+      }}
       i <- + (i, 1)
       ()
-    }, {
+    }
+        false_t _ -> {
       break
-    })
+    }}
   }
   0
 }

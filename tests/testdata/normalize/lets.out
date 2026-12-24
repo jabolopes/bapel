@@ -43,16 +43,20 @@ functions {
     ()
   }
   let v4t: i64 = 0
-  let v5 = ifelse (true, {
+  let v5 = case true {
+      true_t _ -> {
     false
-  }, {
+  }
+      false_t _ -> {
     true
-  })
-  let v5t: bool = ifelse (true, {
+  }}
+  let v5t: bool = case true {
+      true_t _ -> {
     false
-  }, {
+  }
+      false_t _ -> {
     true
-  })
+  }}
   let v6 = variant{V x = 0}
   let v6t: V = variant{V x = 0}
   ()

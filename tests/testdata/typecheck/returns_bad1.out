@@ -5,27 +5,21 @@ expected type i8; got i32
   inferring {
   return x
 }
-  inferring (> (x, 0), {
+  inferring case > (x, 0) {
+  true_t _ -> {
   return x
-}, {
+}
+  false_t _ -> {
   ()
-})
-  inferring (ifelse:forall ['a] (bool, 'a, 'a) -> 'a) [^7] (> (x, 0), {
-  return x
-}, {
-  ()
-})
-  inferring ifelse (> (x, 0), {
-  return x
-}, {
-  ()
-})
+}}
   inferring {
   let x: i32 = 0
-  ifelse (> (x, 0), {
+  case > (x, 0) {
+  true_t _ -> {
   return x
-}, {
+}
+  false_t _ -> {
   ()
-})
+}}
   0
 }

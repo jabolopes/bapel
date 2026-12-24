@@ -21,19 +21,23 @@ functions {
 }
   /* tests/testdata/in/lambda.bpl:13-29 */pub fn lambda3() -> i8 {
   let add: i32 -> i32 = \(x: i32) -> {
-    ifelse (> (x, 0), {
+    case > (x, 0) {
+        true_t _ -> {
       return 0 [i32]
-    }, {
+    }
+        false_t _ -> {
       ()
-    })
+    }}
     1 [i32]
   }
   let add2 = \(x: i32) -> {
-    ifelse (> (x, 0), {
+    case > (x, 0) {
+        true_t _ -> {
       return 0 [i32]
-    }, {
+    }
+        false_t _ -> {
       ()
-    })
+    }}
     1 [i32]
   }
   0

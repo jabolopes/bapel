@@ -5,56 +5,56 @@ expected type i8; got i32
   inferring {
   return y
 }
-  inferring (> (x, 0), {
+  inferring case > (x, 0) {
+  true_t _ -> {
   return y
-}, {
+}
+  false_t _ -> {
   ()
-})
-  inferring (ifelse:forall ['a] (bool, 'a, 'a) -> 'a) [^11] (> (x, 0), {
-  return y
-}, {
-  ()
-})
-  inferring ifelse (> (x, 0), {
-  return y
-}, {
-  ()
-})
+}}
   inferring {
   let y: i32 = 0
-  ifelse (> (x, 0), {
+  case > (x, 0) {
+  true_t _ -> {
   return y
-}, {
+}
+  false_t _ -> {
   ()
-})
+}}
   0
 }
   inferring \(x: i8) -> {
   let y: i32 = 0
-  ifelse (> (x, 0), {
+  case > (x, 0) {
+  true_t _ -> {
   return y
-}, {
+}
+  false_t _ -> {
   ()
-})
+}}
   0
 }
   inferring let f: i8 -> i8 = \(x: i8) -> {
   let y: i32 = 0
-  ifelse (> (x, 0), {
+  case > (x, 0) {
+  true_t _ -> {
   return y
-}, {
+}
+  false_t _ -> {
   ()
-})
+}}
   0
 }
   inferring {
   let f: i8 -> i8 = \(x: i8) -> {
   let y: i32 = 0
-  ifelse (> (x, 0), {
+  case > (x, 0) {
+  true_t _ -> {
   return y
-}, {
+}
+  false_t _ -> {
   ()
-})
+}}
   0
 }
   ()

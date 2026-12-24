@@ -140,11 +140,13 @@ decls {
 
 functions {
   /* tests/testdata/in/region_scope.bpl:13-18 */fn readNode['r Region](p: RegionPtr 'r Node) -> i64 {
-  ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [()]):((bool, (), ()) -> ()) ((!:(bool -> bool) ((((RegionPtr::is_set:(forall ['a, 'b] RegionPtr 'a 'b -> bool) ['r]):(forall ['a] RegionPtr 'r 'a -> bool) [Node]):(RegionPtr 'r Node -> bool) p:(RegionPtr 'r Node)):bool)):bool, {
+  (case (!:(bool -> bool) ((((RegionPtr::is_set:(forall ['a, 'b] RegionPtr 'a 'b -> bool) ['r]):(forall ['a] RegionPtr 'r 'a -> bool) [Node]):(RegionPtr 'r Node -> bool) p:(RegionPtr 'r Node)):bool)):bool {
+      true_t _ -> {
     (return (0:(forall ['a] 'a) [i64]):i64):()
-  }:(), {
+  }:()
+      false_t _ -> {
     ():()
-  }:()):(bool, (), ())):()
+  }:()}):()
   ((((RegionPtr::get:(forall ['r, 'a] RegionPtr 'r 'a -> 'a) ['r]):(forall ['a] RegionPtr 'r 'a -> 'a) [Node]):(RegionPtr 'r Node -> Node) p:(RegionPtr 'r Node)):Node.val):i64
 }:i64
   /* tests/testdata/in/region_scope.bpl:20-22 */fn sumTwo['r Region](a: RegionPtr 'r Node, b: RegionPtr 'r Node) -> i64 {
@@ -154,11 +156,13 @@ functions {
   (((RegionHandle::alloc:(forall ['a, 'b] (RegionHandle 'a, 'b) -> RegionMutPtr 'a 'b) ['r]):(forall ['a] (RegionHandle 'r, 'a) -> RegionMutPtr 'r 'a) [Node]):((RegionHandle 'r, Node) -> RegionMutPtr 'r Node) (reg:(RegionHandle 'r), struct{val = v:i64}:Node):(RegionHandle 'r, Node)):(RegionMutPtr 'r Node)
 }:(RegionMutPtr 'r Node)
   /* tests/testdata/in/region_scope.bpl:32-37 */fn readWithOffset['r Region](offset: i64, p: RegionPtr 'r Node) -> i64 {
-  ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [()]):((bool, (), ()) -> ()) ((!:(bool -> bool) ((((RegionPtr::is_set:(forall ['a, 'b] RegionPtr 'a 'b -> bool) ['r]):(forall ['a] RegionPtr 'r 'a -> bool) [Node]):(RegionPtr 'r Node -> bool) p:(RegionPtr 'r Node)):bool)):bool, {
+  (case (!:(bool -> bool) ((((RegionPtr::is_set:(forall ['a, 'b] RegionPtr 'a 'b -> bool) ['r]):(forall ['a] RegionPtr 'r 'a -> bool) [Node]):(RegionPtr 'r Node -> bool) p:(RegionPtr 'r Node)):bool)):bool {
+      true_t _ -> {
     (return (0:(forall ['a] 'a) [i64]):i64):()
-  }:(), {
+  }:()
+      false_t _ -> {
     ():()
-  }:()):(bool, (), ())):()
+  }:()}):()
   ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((((RegionPtr::get:(forall ['r, 'a] RegionPtr 'r 'a -> 'a) ['r]):(forall ['a] RegionPtr 'r 'a -> 'a) [Node]):(RegionPtr 'r Node -> Node) p:(RegionPtr 'r Node)):Node.val):i64, offset:i64):(i64, i64)):i64
 }:i64
   /* tests/testdata/in/region_scope.bpl:40-48 */fn testRegionScope() -> i64 {

@@ -137,41 +137,49 @@ decls {
 
 functions {
   /* tests/testdata/in/region_ops.bpl:12-17 */fn readNode['r Region](p: RegionPtr 'r Node) -> i64 {
-  ifelse (! (p.is_set ()), {
+  case ! (p.is_set ()) {
+      true_t _ -> {
     return 0
-  }, {
+  }
+      false_t _ -> {
     ()
-  })
+  }}
   p.val
 }
   /* tests/testdata/in/region_ops.bpl:19-41 */fn testRegionAllocAndDefer() -> i64 {
   let result: i64 = 0
   region rpc : Global {
     let p: RegionMutPtr rpc Node = rpc.alloc struct{val = 10}
-    ifelse (p.is_set (), {
+    case p.is_set () {
+        true_t _ -> {
       p.val <- 42
       result <- readNode [rpc] p
       ()
-    }, {
+    }
+        false_t _ -> {
       ()
-    })
+    }}
     rpc.defer (\(_: ()) -> {
       ()
     })
-    ifelse (rpc.is_oom (), {
+    case rpc.is_oom () {
+        true_t _ -> {
       result <- - (0, 1)
       ()
-    }, {
+    }
+        false_t _ -> {
       ()
-    })
+    }}
     region child : rpc {
       let c: RegionMutPtr child Node = child.alloc struct{val = 7}
-      ifelse (c.is_set (), {
+      case c.is_set () {
+          true_t _ -> {
         result <- + (result, readNode [child] c)
         ()
-      }, {
+      }
+          false_t _ -> {
         ()
-      })
+      }}
     }
     ()
   }

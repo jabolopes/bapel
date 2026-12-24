@@ -198,13 +198,15 @@ decls {
 traitImpls {
   /* tests/testdata/in/formatting.bpl:14-26 */impl Formatter for Point {
   fn format['W ∗](self: Ptr Point, w: Ptr 'W, spec: String Static) -> () {
-  ifelse (== (spec, "pos"), {
+  case == (spec, "pos") {
+      true_t _ -> {
     w.write_str "Point("
     ()
-  }, {
+  }
+      false_t _ -> {
     w.write_str "("
     ()
-  })
+  }}
   self.x.format (w, "")
   w.write_str ", "
   self.y.format (w, "")

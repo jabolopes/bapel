@@ -6,10 +6,12 @@ decls {
 
 functions {
   /* tests/testdata/in/returns_bad3.bpl:4-8 */fn return_if_no_else(cond: bool) -> i64 {
-  ifelse (cond, {
+  case cond {
+      true_t _ -> {
     return 1
-  }, {
+  }
+      false_t _ -> {
     ()
-  })
+  }}
 }
 }

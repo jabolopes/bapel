@@ -26,11 +26,13 @@ functions {
     let x: bool = true
     x
   }
-  ifelse (b, {
+  case b {
+      true_t _ -> {
     + (x, 1)
-  }, {
+  }
+      false_t _ -> {
     x
-  })
+  }}
 }
   /* tests/testdata/in/scoping.bpl:17-27 */pub fn sibling_blocks() -> i64 {
   let a: i64 = {
@@ -41,32 +43,38 @@ functions {
     let y: bool = true
     y
   }
-  ifelse (b, {
+  case b {
+      true_t _ -> {
     a
-  }, {
+  }
+      false_t _ -> {
     0
-  })
+  }}
 }
   /* tests/testdata/in/scoping.bpl:29-33 */pub fn lambda_shadow() -> i64 {
   let x: i64 = 42
   let f: bool -> bool = \(x: bool) -> {
     x
   }
-  ifelse (f true, {
+  case f true {
+      true_t _ -> {
     x
-  }, {
+  }
+      false_t _ -> {
     0
-  })
+  }}
 }
   /* tests/testdata/in/scoping.bpl:35-42 */pub fn match_arm_shadow(o: Opt bool) -> i64 {
   let v: i64 = 7
   let b: bool = case o {
       none _ -> false
       some v -> v}
-  ifelse (b, {
+  case b {
+      true_t _ -> {
     v
-  }, {
+  }
+      false_t _ -> {
     0
-  })
+  }}
 }
 }

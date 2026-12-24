@@ -268,12 +268,14 @@ functions {
   /* tests/testdata/in/block_semicolon.bpl:21-67 */pub fn test_blocks(flag: bool) -> i64 {
   region r : Global {
     let v = Vec::mk [r] [i64] r
-    ifelse (flag, {
+    case flag {
+        true_t _ -> {
       v.push 10
       ()
-    }, {
+    }
+        false_t _ -> {
       ()
-    })
+    }}
     let opt = Optional::some 20
     case opt {
         some x -> {
@@ -294,11 +296,13 @@ functions {
         }}
       }
     }
-    let early = ifelse (! flag, {
+    let early = case ! flag {
+        true_t _ -> {
       return 0
-    }, {
+    }
+        false_t _ -> {
       1
-    })
+    }}
     let sum = 0
     {
       let __it = copy.iter ()
@@ -307,17 +311,21 @@ functions {
         case __next {
             none _ -> break
             some x -> {
-          ifelse (== (x, 10), {
+          case == (x, 10) {
+              true_t _ -> {
             continue
-          }, {
+          }
+              false_t _ -> {
             ()
-          })
+          }}
           sum <- + (sum, x)
-          ifelse (> (sum, 100), {
+          case > (sum, 100) {
+              true_t _ -> {
             break
-          }, {
+          }
+              false_t _ -> {
             ()
-          })
+          }}
         }}
       }
     }

@@ -295,37 +295,47 @@ functions {
   }
 }
   /* tests/testdata/in/region_lattice.bpl:47-55 */fn testRegionPtrOps['r Region](rp: RegionPtr 'r Node, rmp: RegionMutPtr 'r Node) -> i64 {
-  ifelse (! (rp.is_set ()), {
+  case ! (rp.is_set ()) {
+      true_t _ -> {
     return 0
-  }, {
+  }
+      false_t _ -> {
     ()
-  })
-  ifelse (rmp.is_set (), {
+  }}
+  case rmp.is_set () {
+      true_t _ -> {
     rmp.val <- 99
     ()
-  }, {
+  }
+      false_t _ -> {
     ()
-  })
+  }}
   rp.val
 }
   /* tests/testdata/in/region_lattice.bpl:57-68 */fn testRegionJoin(cond: bool, sp: RegionPtr Static Node, gp: RegionPtr Global Node, gmp: RegionMutPtr Global Node) -> () {
   region rpc : Global {
     let p_rpc: RegionMutPtr rpc Node = rpc.alloc struct{val = 7}
-    let j1: RegionPtr rpc Node = ifelse (cond, {
+    let j1: RegionPtr rpc Node = case cond {
+        true_t _ -> {
       gp
-    }, {
+    }
+        false_t _ -> {
       p_rpc
-    })
-    let j2: RegionPtr rpc Node = ifelse (cond, {
+    }}
+    let j2: RegionPtr rpc Node = case cond {
+        true_t _ -> {
       gmp
-    }, {
+    }
+        false_t _ -> {
       p_rpc
-    })
-    let j3: RegionPtr Global Node = ifelse (cond, {
+    }}
+    let j3: RegionPtr Global Node = case cond {
+        true_t _ -> {
       sp
-    }, {
+    }
+        false_t _ -> {
       gmp
-    })
+    }}
     acceptAny [rpc] j1
     acceptAny [rpc] j2
     acceptGlobal j3
@@ -347,16 +357,20 @@ functions {
     let s2: Slice rpc i64 = gs
     let rs1: String rpc = gstr
     let rs2: String rpc = "hi".clone_into rpc
-    let js: Slice rpc i64 = ifelse (cond, {
+    let js: Slice rpc i64 = case cond {
+        true_t _ -> {
       gs
-    }, {
+    }
+        false_t _ -> {
       ms
-    })
-    let jstr: String rpc = ifelse (cond, {
+    }}
+    let jstr: String rpc = case cond {
+        true_t _ -> {
       gstr
-    }, {
+    }
+        false_t _ -> {
       rs2
-    })
+    }}
     + (+ (+ (+ (acceptSlice [rpc] s1, acceptSlice [rpc] s2), acceptSlice [rpc] js), acceptStr [rpc] rs1), acceptStr [rpc] jstr)
   }
 }

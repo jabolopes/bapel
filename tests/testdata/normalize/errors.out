@@ -161,7 +161,8 @@ functions {
   let sum: i64 = 0
   let i: i64 = 0
   for {
-    ifelse (< (i, n), {
+    case < (i, n) {
+        true_t _ -> {
       let v: i64 = {
         let __pat_3 = make_ok i
         case __pat_3 {
@@ -171,9 +172,10 @@ functions {
       sum <- + (sum, v)
       i <- + (i, 1)
       ()
-    }, {
+    }
+        false_t _ -> {
       break
-    })
+    }}
   }
   Result::ok [i64] [MyError] sum
 }

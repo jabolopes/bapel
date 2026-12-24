@@ -43,16 +43,20 @@ functions {
     ():()
   }:()):()
   (let v4t: i64 = (0:(forall ['a] 'a) [i64]):i64):i64
-  (let v5: bool = ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [bool]):((bool, bool, bool) -> bool) (true:bool, {
+  (let v5: bool = (case true:bool {
+      true_t _ -> {
     false:bool
-  }:bool, {
+  }:bool
+      false_t _ -> {
     true:bool
-  }:bool):(bool, bool, bool)):bool):bool
-  (let v5t: bool = ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [bool]):((bool, bool, bool) -> bool) (true:bool, {
+  }:bool}):bool):bool
+  (let v5t: bool = (case true:bool {
+      true_t _ -> {
     false:bool
-  }:bool, {
+  }:bool
+      false_t _ -> {
     true:bool
-  }:bool):(bool, bool, bool)):bool):bool
+  }:bool}):bool):bool
   (let v6: V = (variant{V x = (0:(forall ['a] 'a) [i64]):i64}):V):V
   (let v6t: V = (variant{V x = (0:(forall ['a] 'a) [i64]):i64}):V):V
   ():()

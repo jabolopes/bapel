@@ -268,12 +268,14 @@ functions {
     let s = sb.freeze ()
     let j = 0
     for {
-      ifelse (< (j, n), {
+      case < (j, n) {
+          true_t _ -> {
         j <- + (j, 1)
         ()
-      }, {
+      }
+          false_t _ -> {
         break
-      })
+      }}
     }
     + (+ (i, j), s.size ())
   }

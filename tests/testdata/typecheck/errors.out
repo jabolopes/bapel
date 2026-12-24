@@ -161,7 +161,8 @@ functions {
   (let sum: i64 = (0:(forall ['a] 'a) [i64]):i64):i64
   (let i: i64 = (0:(forall ['a] 'a) [i64]):i64):i64
   for {
-    ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [()]):((bool, (), ()) -> ()) (((<:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (i:i64, n:i64):(i64, i64)):bool, {
+    (case ((<:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (i:i64, n:i64):(i64, i64)):bool {
+        true_t _ -> {
       (let v: i64 = {
         (let __pat_3: Result i64 MyError = (make_ok:(i64 -> Result i64 MyError) i:i64):(Result i64 MyError)):(Result i64 MyError)
         (case __pat_3:(Result i64 MyError) {
@@ -171,9 +172,10 @@ functions {
       (sum:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (sum:i64, v:i64):(i64, i64)):i64):()
       (i:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (i:i64, (1:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64):()
       ():()
-    }:(), {
+    }:()
+        false_t _ -> {
       break:()
-    }:()):(bool, (), ())):()
+    }:()}):()
   }:():()
   (((Result::ok:(forall ['a, 'b] 'a -> Result 'a 'b) [i64]):(forall ['a] i64 -> Result i64 'a) [MyError]):(i64 -> Result i64 MyError) sum:i64):(Result i64 MyError)
 }:(Result i64 MyError)

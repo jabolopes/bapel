@@ -140,11 +140,13 @@ decls {
 
 functions {
   /* tests/testdata/in/region_scope.bpl:13-18 */fn readNode['r Region](p: RegionPtr 'r Node) -> i64 {
-  ifelse (! (p.is_set ()), {
+  case ! (p.is_set ()) {
+      true_t _ -> {
     return 0
-  }, {
+  }
+      false_t _ -> {
     ()
-  })
+  }}
   p.val
 }
   /* tests/testdata/in/region_scope.bpl:20-22 */fn sumTwo['r Region](a: RegionPtr 'r Node, b: RegionPtr 'r Node) -> i64 {
@@ -154,11 +156,13 @@ functions {
   reg.alloc struct{val = v}
 }
   /* tests/testdata/in/region_scope.bpl:32-37 */fn readWithOffset['r Region](offset: i64, p: RegionPtr 'r Node) -> i64 {
-  ifelse (! (p.is_set ()), {
+  case ! (p.is_set ()) {
+      true_t _ -> {
     return 0
-  }, {
+  }
+      false_t _ -> {
     ()
-  })
+  }}
   + (p.val, offset)
 }
   /* tests/testdata/in/region_scope.bpl:40-48 */fn testRegionScope() -> i64 {

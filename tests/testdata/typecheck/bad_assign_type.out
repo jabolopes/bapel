@@ -1,4 +1,4 @@
 in "tests/testdata/in/bad_assign_type.bpl" in lines 9-12:
 in "tests/testdata/in/bad_assign_type.bpl" in line 11:
-expected type bool; got i64
+expected type variant{false_t (), true_t ()}; got i64
   subtyping bool and i64

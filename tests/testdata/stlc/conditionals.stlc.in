@@ -2,11 +2,9 @@
 // @skip-stage: cpp_codegen, cpp_compile
 module conditionals
 
-type bool
+type bool = variant { false_t (), true_t () }
 decl true: bool
 decl false: bool
-decl ifthen: forall ['a] (bool, 'a) -> 'a
-decl ifelse: forall ['a] (bool, 'a, 'a) -> 'a
 decl (==): forall ['a] ('a, 'a) -> bool
 decl (!): bool -> bool
 

@@ -13,65 +13,91 @@ functions {
   /* tests/testdata/in/conditionals.bpl:3-61 */fn conditionals() -> () {
   true
   false
-  ifelse (true, {
+  case true {
+      true_t _ -> {
     true
     ()
-  }, {
+  }
+      false_t _ -> {
     ()
-  })
-  ifelse (! true, {
-    false
-    ()
-  }, {
-    ()
-  })
-  ifelse (== (true, false), {
+  }}
+  case ! true {
+      true_t _ -> {
     false
     ()
-  }, {
+  }
+      false_t _ -> {
     ()
-  })
-  let v1: bool = ifelse (== (true, false), {
+  }}
+  case == (true, false) {
+      true_t _ -> {
     false
-  }, {
+    ()
+  }
+      false_t _ -> {
+    ()
+  }}
+  let v1: bool = case == (true, false) {
+      true_t _ -> {
+    false
+  }
+      false_t _ -> {
     true
-  })
-  ifelse (== (true, false), {
+  }}
+  case == (true, false) {
+      true_t _ -> {
     false
-  }, ifelse (== (false, true), {
+  }
+      false_t _ -> case == (false, true) {
+      true_t _ -> {
     true
-  }, {
+  }
+      false_t _ -> {
     false
-  }))
-  let v2: bool = ifelse (== (true, false), {
+  }}}
+  let v2: bool = case == (true, false) {
+      true_t _ -> {
     false
-  }, ifelse (== (false, true), {
+  }
+      false_t _ -> case == (false, true) {
+      true_t _ -> {
     true
-  }, {
+  }
+      false_t _ -> {
     false
-  }))
-  ifelse (== (true, false), {
+  }}}
+  case == (true, false) {
+      true_t _ -> {
     false
-  }, ifelse (== (false, true), {
+  }
+      false_t _ -> case == (false, true) {
+      true_t _ -> {
     true
-  }, {
+  }
+      false_t _ -> {
     false
-  }))
-  let v3: bool = ifelse (== (true, false), {
+  }}}
+  let v3: bool = case == (true, false) {
+      true_t _ -> {
     false
-  }, ifelse (== (false, true), {
+  }
+      false_t _ -> case == (false, true) {
+      true_t _ -> {
     true
-  }, {
+  }
+      false_t _ -> {
     false
-  }))
+  }}}
   ()
 }
   /* tests/testdata/in/conditionals.bpl:63-69 */fn ifLastTerm() -> bool {
-  ifelse (true, {
+  case true {
+      true_t _ -> {
     false
-  }, {
+  }
+      false_t _ -> {
     true
-  })
+  }}
 }
   /* tests/testdata/in/conditionals.bpl:71-73 */fn ftrue() -> bool {
   true
@@ -83,30 +109,40 @@ functions {
   x
 }
   /* tests/testdata/in/conditionals.bpl:83-113 */fn conditionalsPolymorphic() -> bool {
-  ifelse (id [bool] true, {
+  case id [bool] true {
+      true_t _ -> {
     id [bool] true
-  }, {
+  }
+      false_t _ -> {
     id [bool] false
-  })
-  ifelse (id true, {
+  }}
+  case id true {
+      true_t _ -> {
     id true
-  }, {
+  }
+      false_t _ -> {
     id false
-  })
-  ifelse (fconst [bool] [()] (true, ()), {
+  }}
+  case fconst [bool] [()] (true, ()) {
+      true_t _ -> {
     true
-  }, {
+  }
+      false_t _ -> {
     false
-  })
-  ifelse (fconst (true, ()), {
+  }}
+  case fconst (true, ()) {
+      true_t _ -> {
     true
-  }, {
+  }
+      false_t _ -> {
     false
-  })
-  ifelse (== (id true, id false), {
+  }}
+  case == (id true, id false) {
+      true_t _ -> {
     == (id true, id false)
-  }, {
+  }
+      false_t _ -> {
     == (id false, id true)
-  })
+  }}
 }
 }

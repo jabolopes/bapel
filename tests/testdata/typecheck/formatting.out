@@ -198,13 +198,15 @@ decls {
 traitImpls {
   /* tests/testdata/in/formatting.bpl:14-26 */impl Formatter for Point {
   fn format['W ∗](self: Ptr Point, w: Ptr 'W, spec: String Static) -> () {
-  ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [()]):((bool, (), ()) -> ()) (((==:(forall ['a] ('a, 'a) -> bool) [String Static]):((String Static, String Static) -> bool) (spec:(String Static), "pos":(String Static)):(String Static, String Static)):bool, {
+  (case ((==:(forall ['a] ('a, 'a) -> bool) [String Static]):((String Static, String Static) -> bool) (spec:(String Static), "pos":(String Static)):(String Static, String Static)):bool {
+      true_t _ -> {
     (((Writer::write_str:(forall ['a, 'b] (Ptr 'a, String 'b) -> ()) ['W]):(forall ['a] (Ptr 'W, String 'a) -> ()) [Static]):((Ptr 'W, String Static) -> ()) (w:(Ptr 'W), "Point(":(String Static)):(Ptr 'W, String Static)):()
     ():()
-  }:(), {
+  }:()
+      false_t _ -> {
     (((Writer::write_str:(forall ['a, 'b] (Ptr 'a, String 'b) -> ()) ['W]):(forall ['a] (Ptr 'W, String 'a) -> ()) [Static]):((Ptr 'W, String Static) -> ()) (w:(Ptr 'W), "(":(String Static)):(Ptr 'W, String Static)):()
     ():()
-  }:()):(bool, (), ())):()
+  }:()}):()
   (((Formatter::format:(forall ['a, 'b: Writer] (Ptr 'a, Ptr 'b, String Static) -> ()) [i64]):(forall ['a: Writer] (Ptr i64, Ptr 'a, String Static) -> ()) ['W]):((Ptr i64, Ptr 'W, String Static) -> ()) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [i64]):(i64 -> Ptr i64) (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Point]):(Ptr Point -> Point) self:(Ptr Point)):Point.x):i64):(Ptr i64), w:(Ptr 'W), "":(String Static)):(Ptr i64, Ptr 'W, String Static)):()
   (((Writer::write_str:(forall ['a, 'b] (Ptr 'a, String 'b) -> ()) ['W]):(forall ['a] (Ptr 'W, String 'a) -> ()) [Static]):((Ptr 'W, String Static) -> ()) (w:(Ptr 'W), ", ":(String Static)):(Ptr 'W, String Static)):()
   (((Formatter::format:(forall ['a, 'b: Writer] (Ptr 'a, Ptr 'b, String Static) -> ()) [i64]):(forall ['a: Writer] (Ptr i64, Ptr 'a, String Static) -> ()) ['W]):((Ptr i64, Ptr 'W, String Static) -> ()) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [i64]):(i64 -> Ptr i64) (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Point]):(Ptr Point -> Point) self:(Ptr Point)):Point.y):i64):(Ptr i64), w:(Ptr 'W), "":(String Static)):(Ptr i64, Ptr 'W, String Static)):()

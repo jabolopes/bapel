@@ -270,11 +270,13 @@ functions {
         case __next {
             none _ -> break
             some x -> {
-          ifelse (== (x, 2), {
+          case == (x, 2) {
+              true_t _ -> {
             continue
-          }, {
+          }
+              false_t _ -> {
             ()
-          })
+          }}
           sum <- + (sum, x)
           ()
         }}

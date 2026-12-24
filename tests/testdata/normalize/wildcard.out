@@ -111,11 +111,13 @@ functions {
   let _: i64 = + (x, 1)
   let _ = + (x, 2)
   let _: bool = > (x, 0)
-  let _: i64 = ifelse (> (x, 0), {
+  let _: i64 = case > (x, 0) {
+      true_t _ -> {
     x
-  }, {
+  }
+      false_t _ -> {
     0
-  })
+  }}
   x
 }
   /* tests/testdata/in/wildcard.bpl:19-24 */pub fn wildcard_with_try(x: i64) -> Result i64 i32 {

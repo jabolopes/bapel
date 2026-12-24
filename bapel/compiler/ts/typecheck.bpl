@@ -355,7 +355,7 @@ fn typecheck_match(
       let seen = Set.mk ctx.reg;
       let remaining = tn;
       let has_wildcard = false;
-      let match_type = Optional.none ();
+      let match_type = term.typ;
 
       for arm in arms {
         if has_wildcard {

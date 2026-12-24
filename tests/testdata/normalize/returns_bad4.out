@@ -8,11 +8,13 @@ functions {
   /* tests/testdata/in/returns_bad4.bpl:4-9 */fn return_for_only(n: i64) -> i64 {
   let i: i64 = 0
   for {
-    ifelse (< (i, n), {
+    case < (i, n) {
+        true_t _ -> {
       return i
-    }, {
+    }
+        false_t _ -> {
       break
-    })
+    }}
   }
 }
 }

@@ -122,11 +122,13 @@ functions {
   pp.x
 }
   /* tests/testdata/in/autoderef.bpl:30-32 */fn readTupleElem(t: Ptr (i64, bool)) -> i64 {
-  ifelse (t.1, {
+  case t.1 {
+      true_t _ -> {
     t.0
-  }, {
+  }
+      false_t _ -> {
     0
-  })
+  }}
 }
   /* tests/testdata/in/autoderef.bpl:34-36 */fn readChained(o: Ptr Outer) -> i64 {
   + (o.inner.x, o.inner.sum ())

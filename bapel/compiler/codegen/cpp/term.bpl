@@ -137,34 +137,6 @@ fn print_app_term_term ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, term: &IrT
 
   if id.data is var_t vname {
     let vv = vname.name;
-    if vv == "ifelse" {
-      if arg.data is tuple_t elems && elems.size () >= 3 {
-        let cond = elems.get 0;
-        let then_term = elems.get 1;
-        p.write "if (";
-        let old_last = p.last_term;
-        p.last_term <- false;
-        p.print_term &cond;
-        p.last_term <- old_last;
-        p.write ") ";
-        p.print_term &then_term;
-        let else_term = elems.get 2;
-        let is_empty_else = false;
-        if else_term.data is block bterms && bterms.size () == 1 {
-          let only = bterms.get 0;
-          if only.data is tuple_t telems && telems.size () == 0 {
-            is_empty_else <- true;
-          }
-        }
-        let dest_s = p.var_destination;
-        let is_value_if = p.last_term || !(dest_s.empty ());
-        if !is_empty_else || is_value_if {
-          p.write " else ";
-          p.print_term &else_term;
-        }
-        return ();
-      }
-    }
     if is_operator vv {
       if arg.data is tuple_t elems {
         let en = elems.size ();
@@ -335,6 +307,75 @@ fn print_let_term ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, term: &IrTerm '
 
 fn print_match_term ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, term: &IrTerm 'm) -> () {
   if term.data is match_t c {
+    let scrut = c.term.as_raw ();
+    if scrut.typ is some st && st.data is name_t sn && sn.name == "bool" {
+      let arms = c.arms;
+      let n = arms.size ();
+      if n == 2 {
+        let a0 = arms.get 0;
+        let a1 = arms.get 1;
+        if a0.tag == "true_t" && (a1.tag == "false_t" || a1.tag == "_") {
+          let then_term: &IrTerm 'm = a0.body.as_raw ();
+          let else_term: &IrTerm 'm = a1.body.as_raw ();
+          p.write "if (";
+          let old_last = p.last_term;
+          p.last_term <- false;
+          p.print_term scrut;
+          p.last_term <- old_last;
+          p.write ") ";
+          p.print_term then_term;
+          let is_empty_else = false;
+          if else_term.data is block bterms && bterms.size () == 1 {
+            let only = bterms.get 0;
+            if only.data is tuple_t telems && telems.size () == 0 {
+              is_empty_else <- true;
+            }
+          }
+          if else_term.data is tuple_t telems && telems.size () == 0 {
+            is_empty_else <- true;
+          }
+          let dest_s = p.var_destination;
+          let is_value_if = p.last_term || !(dest_s.empty ());
+          if !is_empty_else || is_value_if {
+            p.write " else ";
+            p.print_term else_term;
+          }
+          return ();
+        }
+      }
+      // General bool match (e.g. false_t first, or single _ arm)
+      let dest_s = p.var_destination;
+      let is_returning = p.last_term && dest_s.empty ();
+      let non_returning = !is_returning;
+      let has_default = false;
+      for i in Range.mk (0, n) {
+        let arm = arms.get i;
+        let arm_body: &IrTerm 'm = arm.body.as_raw ();
+        if arm.tag == "_" {
+          has_default <- true;
+          if i == 0 { p.write "{\n"; } else { p.write "else {\n"; }
+        } else {
+          if i == 0 { p.write "if ("; } else { p.write "else if ("; }
+          if arm.tag == "false_t" { p.write "!("; }
+          let old_last = p.last_term;
+          p.last_term <- false;
+          p.print_term scrut;
+          p.last_term <- old_last;
+          if arm.tag == "false_t" { p.write ")"; }
+          p.write ") {\n";
+        }
+        if non_returning && dest_s.empty () && arm_body.data is var_t {
+          p.write "(void)";
+        }
+        p.print_term arm_body;
+        p.write ";\n}\n";
+      }
+      if !has_default && !non_returning {
+        if n > 0 { p.write "else { __builtin_unreachable(); }\n"; }
+        else { p.write "__builtin_unreachable();\n"; }
+      }
+      return ();
+    }
     let variant_id = p.gen_id ();
     format (p, "{{\nauto &{variant_id} = ");
     let old_last = p.last_term;

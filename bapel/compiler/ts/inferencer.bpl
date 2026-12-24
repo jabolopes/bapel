@@ -631,7 +631,7 @@ fn infer_match(
       let seen = Set.mk ctx.reg;
       let remaining = tn;
       let has_wildcard = false;
-      let match_type = Optional.none ();
+      let match_type = *expect_type;
       let new_arms = Vec.mk ctx.mod_reg;
 
       for arm in arms {

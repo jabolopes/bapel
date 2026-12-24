@@ -127,10 +127,12 @@ functions {
   (let s3: i64 = (IntList::sum:(Ptr IntList -> i64) l:(Ptr IntList)):i64):i64
   (let s4: i64 = (IntList::sum:(Ptr IntList -> i64) l:(Ptr IntList)):i64):i64
   (let s5: i64 = (IntList::sum:(Ptr IntList -> i64) l:(Ptr IntList)):i64):i64
-  ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [i64]):((bool, i64, i64) -> i64) ((&&:((bool, bool) -> bool) ((&&:((bool, bool) -> bool) ((&&:((bool, bool) -> bool) (a:bool, b:bool):(bool, bool)):bool, c:bool):(bool, bool)):bool, d:bool):(bool, bool)):bool, {
+  (case (&&:((bool, bool) -> bool) ((&&:((bool, bool) -> bool) ((&&:((bool, bool) -> bool) (a:bool, b:bool):(bool, bool)):bool, c:bool):(bool, bool)):bool, d:bool):(bool, bool)):bool {
+      true_t _ -> {
     ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (s1:i64, s2:i64):(i64, i64)):i64
-  }:i64, {
+  }:i64
+      false_t _ -> {
     ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (s3:i64, s4:i64):(i64, i64)):i64, s5:i64):(i64, i64)):i64
-  }:i64):(bool, i64, i64)):i64
+  }:i64}):i64
 }:i64
 }

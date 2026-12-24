@@ -268,12 +268,14 @@ functions {
     (let s: String r = ((StringBuilder::freeze:(forall ['a] Ptr (StringBuilder 'a) -> String 'a) [r]):(Ptr (StringBuilder r) -> String r) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [StringBuilder r]):(StringBuilder r -> Ptr (StringBuilder r)) sb:(StringBuilder r)):(Ptr (StringBuilder r)))):(String r)):(String r)
     (let j: i64 = (0:(forall ['a] 'a) [i64]):i64):i64
     for {
-      ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [()]):((bool, (), ()) -> ()) (((<:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (j:i64, n:i64):(i64, i64)):bool, {
+      (case ((<:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (j:i64, n:i64):(i64, i64)):bool {
+          true_t _ -> {
         (j:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (j:i64, (1:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64):()
         ():()
-      }:(), {
+      }:()
+          false_t _ -> {
         break:()
-      }:()):(bool, (), ())):()
+      }:()}):()
     }:():()
     ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (i:i64, j:i64):(i64, i64)):i64, ((String::size:(forall ['a] String 'a -> i64) [r]):(String r -> i64) s:(String r)):i64):(i64, i64)):i64
   }:i64:i64

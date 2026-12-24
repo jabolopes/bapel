@@ -111,11 +111,13 @@ functions {
   (let _: i64 = ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (x:i64, (1:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64):i64
   (let _: i64 = ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (x:i64, (2:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64):i64
   (let _: bool = ((>:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (x:i64, (0:(forall ['a] 'a) [i64]):i64):(i64, i64)):bool):bool
-  (let _: i64 = ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [i64]):((bool, i64, i64) -> i64) (((>:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (x:i64, (0:(forall ['a] 'a) [i64]):i64):(i64, i64)):bool, {
+  (let _: i64 = (case ((>:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (x:i64, (0:(forall ['a] 'a) [i64]):i64):(i64, i64)):bool {
+      true_t _ -> {
     x:i64
-  }:i64, {
+  }:i64
+      false_t _ -> {
     (0:(forall ['a] 'a) [i64]):i64
-  }:i64):(bool, i64, i64)):i64):i64
+  }:i64}):i64):i64
   x:i64
 }:i64
   /* tests/testdata/in/wildcard.bpl:19-24 */pub fn wildcard_with_try(x: i64) -> Result i64 i32 {

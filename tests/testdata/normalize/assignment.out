@@ -154,11 +154,13 @@ functions {
   let a: i64 = 0
   let b: bool = false
   (a, b) <- (80, true)
-  ifelse (b, {
+  case b {
+      true_t _ -> {
     a
-  }, {
+  }
+      false_t _ -> {
     0
-  })
+  }}
 }
   /* tests/testdata/in/assignment.bpl:66-70 */fn assignVariant() -> Result i64 i32 {
   let r: Result i64 i32 = Result::err 1
@@ -175,11 +177,13 @@ functions {
         ok __try_v -> __try_v
         err __try_e -> return Result::err __try_e}
   }
-  p.y <- ifelse (cond, {
+  p.y <- case cond {
+      true_t _ -> {
     1
-  }, {
+  }
+      false_t _ -> {
     2
-  })
+  }}
   Result::ok ()
 }
 }

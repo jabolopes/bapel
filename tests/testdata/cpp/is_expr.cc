@@ -52,8 +52,7 @@ int64_t if_is_basic(::modules::bapel_core::Optional<int64_t> a,
           if ((x) > (y)) {
             out = (x) + (y);
             std::monostate();
-          } else
-            std::monostate();
+          };
         } else {
           std::monostate();
         }

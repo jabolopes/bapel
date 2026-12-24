@@ -268,12 +268,14 @@ functions {
   /* tests/testdata/in/block_semicolon.bpl:21-67 */pub fn test_blocks(flag: bool) -> i64 {
   region r : Global {
     (let v: Vec r i64 = (((Vec::mk:(forall ['a, 'b] RegionHandle 'a -> Vec 'a 'b) [r]):(forall ['a] RegionHandle r -> Vec r 'a) [i64]):(RegionHandle r -> Vec r i64) r:(RegionHandle r)):(Vec r i64)):(Vec r i64)
-    ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [()]):((bool, (), ()) -> ()) (flag:bool, {
+    (case flag:bool {
+        true_t _ -> {
       (((Vec::push:(forall ['a, 'b] (Ptr (Vec 'a 'b), 'b) -> bool) [r]):(forall ['a] (Ptr (Vec r 'a), 'a) -> bool) [i64]):((Ptr (Vec r i64), i64) -> bool) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Vec r i64]):(Vec r i64 -> Ptr (Vec r i64)) v:(Vec r i64)):(Ptr (Vec r i64)), (10:(forall ['a] 'a) [i64]):i64):(Ptr (Vec r i64), i64)):bool
       ():()
-    }:(), {
+    }:()
+        false_t _ -> {
       ():()
-    }:()):(bool, (), ())):()
+    }:()}):()
     (let opt: Optional i64 = ((Optional::some:(forall ['a] 'a -> Optional 'a) [i64]):(i64 -> Optional i64) (20:(forall ['a] 'a) [i64]):i64):(Optional i64)):(Optional i64)
     (case opt:(Optional i64) {
         some x -> {
@@ -294,11 +296,13 @@ functions {
         }:()}):()
       }:():()
     }:()
-    (let early: i64 = ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [i64]):((bool, i64, i64) -> i64) ((!:(bool -> bool) flag:bool):bool, {
+    (let early: i64 = (case (!:(bool -> bool) flag:bool):bool {
+        true_t _ -> {
       (return (0:(forall ['a] 'a) [i64]):i64):i64
-    }:i64, {
+    }:i64
+        false_t _ -> {
       (1:(forall ['a] 'a) [i64]):i64
-    }:i64):(bool, i64, i64)):i64):i64
+    }:i64}):i64):i64
     (let sum: i64 = (0:(forall ['a] 'a) [i64]):i64):i64
     {
       (let __it: VecIter r i64 = (((Iterable::iter:(forall ['a, 'b] Ptr 'a -> 'b) [Vec r i64]):(forall ['a] Ptr (Vec r i64) -> 'a) [VecIter r i64]):(Ptr (Vec r i64) -> VecIter r i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Vec r i64]):(Vec r i64 -> Ptr (Vec r i64)) copy:(Vec r i64)):(Ptr (Vec r i64)))):(VecIter r i64)):(VecIter r i64)
@@ -307,17 +311,21 @@ functions {
         (case __next:(Optional i64) {
             none _ -> break:()
             some x -> {
-          ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [()]):((bool, (), ()) -> ()) (((==:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (x:i64, (10:(forall ['a] 'a) [i64]):i64):(i64, i64)):bool, {
+          (case ((==:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (x:i64, (10:(forall ['a] 'a) [i64]):i64):(i64, i64)):bool {
+              true_t _ -> {
             continue:()
-          }:(), {
+          }:()
+              false_t _ -> {
             ():()
-          }:()):(bool, (), ())):()
+          }:()}):()
           (sum:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (sum:i64, x:i64):(i64, i64)):i64):()
-          ((ifelse:(forall ['a] (bool, 'a, 'a) -> 'a) [()]):((bool, (), ()) -> ()) (((>:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (sum:i64, (100:(forall ['a] 'a) [i64]):i64):(i64, i64)):bool, {
+          (case ((>:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (sum:i64, (100:(forall ['a] 'a) [i64]):i64):(i64, i64)):bool {
+              true_t _ -> {
             break:()
-          }:(), {
+          }:()
+              false_t _ -> {
             ():()
-          }:()):(bool, (), ())):()
+          }:()}):()
         }:()}):()
       }:():()
     }:()

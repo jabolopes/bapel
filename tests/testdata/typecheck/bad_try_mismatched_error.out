@@ -3,5 +3,5 @@ in "tests/testdata/in/bad_try_mismatched_error.bpl" in line 9:
 in "tests/testdata/in/bad_try_mismatched_error.bpl" in line 9:
 in "tests/testdata/in/bad_try_mismatched_error.bpl" in line 9:
 in "tests/testdata/in/bad_try_mismatched_error.bpl" in line 9:
-expected type i32; got bool
+expected type i32; got variant{false_t (), true_t ()}
   subtyping i32 and bool

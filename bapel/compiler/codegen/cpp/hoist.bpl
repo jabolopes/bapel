@@ -9,17 +9,6 @@ imports {
 
 
 scope ['m: Region](mod_reg: RegionHandle 'm) {
-fn is_if_app_term(term: &IrTerm 'm) -> bool {
-  if term.data is app_term {
-    let (id, _, _) = term.app_args mod_reg;
-    if id.data is var_t vname {
-      let vv = vname.name;
-      return vv == "ifelse";
-    }
-  }
-  false
-}
-
 fn hoist_expr_ptr(p: &'m.MutPtr (IrTerm 'm),
   stmts: &Vec 'm (IrTerm 'm),
   counter: &i64
@@ -154,33 +143,6 @@ fn hoist_expr(term: &IrTerm 'm,
   }
 }
 
-fn hoist_if_stmt(
-  term: &IrTerm 'm,
-  stmts: &Vec 'm (IrTerm 'm),
-  counter: &i64
-) -> IrTerm 'm {
-  if term.data is app_term at {
-    let arg_t = at.arg.get ();
-    if arg_t.data is tuple_t elems && elems.size () >= 2 {
-      let n = elems.size ();
-      let new_elems = Vec.mk mod_reg;
-      let cond = elems.get 0;
-      new_elems.push (hoist_expr (mod_reg, &cond, stmts, counter));
-      for i in Range.mk (1, n) {
-        let br = elems.get i;
-        new_elems.push (hoist_stmt (mod_reg, &br, counter));
-      }
-      let new_arg = IrTerm.mk (
-        variant { (IrTermData 'm (IrTerm 'm)) tuple_t = new_elems },
-        arg_t.typ,
-        arg_t.pos
-      );
-      return IrTerm.new_app_term (mod_reg, at.fun.get (), new_arg, term.typ, term.pos);
-    }
-  }
-  *term
-}
-
 fn hoist_stmt(term: &IrTerm 'm, counter: &i64) -> IrTerm 'm {
   match term.data {
     block terms => {
@@ -203,9 +165,7 @@ fn hoist_stmt(term: &IrTerm 'm, counter: &i64) -> IrTerm 'm {
             let ret_t = hoist_expr_opt (mod_reg, &a.ret, &stmts, counter);
             IrTerm.new_assign (mod_reg, arg_t, ret_t, e.typ, e.pos)
           },
-          _ => if is_if_app_term (mod_reg, &e) {
-            hoist_if_stmt (mod_reg, &e, &stmts, counter)
-          } else if is_cpp_statement &e {
+          _ => if is_cpp_statement &e {
             hoist_stmt (mod_reg, &e, counter)
           } else {
             hoist_expr (mod_reg, &e, &stmts, counter)
@@ -272,9 +232,7 @@ fn hoist_stmt(term: &IrTerm 'm, counter: &i64) -> IrTerm 'm {
     continue_t _ => *term,
     _ => {
       let stmts = Vec.mk mod_reg;
-      let rewritten = if is_if_app_term (mod_reg, term) {
-        hoist_if_stmt (mod_reg, term, &stmts, counter)
-      } else if is_cpp_statement term {
+      let rewritten = if is_cpp_statement term {
         *term
       } else {
         hoist_expr (mod_reg, term, &stmts, counter)

@@ -7,11 +7,13 @@ decls {
 functions {
   /* tests/testdata/in/returns_bad1.bpl:4-12 */fn return1() -> i8 {
   let x: i32 = 0
-  ifelse (> (x, 0), {
+  case > (x, 0) {
+      true_t _ -> {
     return x
-  }, {
+  }
+      false_t _ -> {
     ()
-  })
+  }}
   0
 }
 }

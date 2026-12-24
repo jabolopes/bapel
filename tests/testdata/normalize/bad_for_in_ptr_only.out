@@ -105,13 +105,15 @@ decls {
 traitImpls {
   /* tests/testdata/in/bad_for_in_ptr_only.bpl:13-23 */impl Iterator i64 for Range {
   fn next(self: Ptr Range) -> Optional i64 {
-  ifelse (< (self.cur, self.end), {
+  case < (self.cur, self.end) {
+      true_t _ -> {
     let v = self.cur
     self.cur <- + (v, 1)
     Optional::some v
-  }, {
+  }
+      false_t _ -> {
     Optional::none ()
-  })
+  }}
 }
 }
   /* tests/testdata/in/bad_for_in_ptr_only.bpl:25-29 */impl Iterable Range for Range {

@@ -107,21 +107,27 @@ functions {
   {
     let __pat_1 = \(_: i64) -> {
       let __pat_0 = \(_: i64) -> {
-        ifelse (== (c, 42), {
+        case == (c, 42) {
+            true_t _ -> {
           42
-        }, 0)
+        }
+            false_t _ -> 0}
       }
       case a {
-          some x -> ifelse (> (x, 0), {
+          some x -> case > (x, 0) {
+          true_t _ -> {
         x
-      }, __pat_0 0)
+      }
+          false_t _ -> __pat_0 0}
           _ -> __pat_0 0}
     }
     case a {
         some x -> case b {
-        some y -> ifelse (> (x, y), {
+        some y -> case > (x, y) {
+        true_t _ -> {
       + (x, y)
-    }, __pat_1 0)
+    }
+        false_t _ -> __pat_1 0}
         _ -> __pat_1 0}
         _ -> __pat_1 0}
   }

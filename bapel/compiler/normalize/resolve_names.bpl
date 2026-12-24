@@ -20,8 +20,7 @@ fn is_builtin_term ['r: Region](name: String 'r) -> bool {
   name == "true" || name == "false" ||
   name == "||" || name == "&&" || name == "!=" || name == "==" ||
   name == ">" || name == ">=" || name == "<" || name == "<=" ||
-  name == "+" || name == "-" || name == "*" || name == "/" || name == "!" ||
-  name == "ifelse"
+  name == "+" || name == "-" || name == "*" || name == "/" || name == "!"
 }
 
 type ResolveEnv ['m: Region, 'r: Region] = struct {
@@ -87,6 +86,34 @@ fn collect_and_conjuncts ['m: Region, 'r: Region](e: &AstExpr 'm, out: &Vec 'r (
     }
   }
   out.push (*e);
+}
+
+fn make_bool_match ['m: Region](
+  reg: RegionHandle 'm,
+  cond_ir: IrTerm 'm,
+  then_ir: IrTerm 'm,
+  else_ir: IrTerm 'm,
+  pos: Pos 'm
+) -> IrTerm 'm {
+  let none_t = Optional.none [IrType 'm] ();
+  let arms = Vec.mk ['m, MatchArm 'm (IrTerm 'm)] reg;
+  let true_arm: MatchArm 'm (IrTerm 'm) = struct {
+    tag = "true_t",
+    arg = "_",
+    body = reg.alloc then_ir,
+    index = Optional.none (),
+    by_ref = false
+  };
+  arms.push true_arm;
+  let false_arm: MatchArm 'm (IrTerm 'm) = struct {
+    tag = "false_t",
+    arg = "_",
+    body = reg.alloc else_ir,
+    index = Optional.none (),
+    by_ref = false
+  };
+  arms.push false_arm;
+  IrTerm.new_match (reg, cond_ir, arms, none_t, pos)
 }
 
 fn lower_cond_list ['m: Region, 'r: Region](
@@ -169,15 +196,7 @@ fn lower_cond_list ['m: Region, 'r: Region](
         bv.push rest_ir;
         IrTerm.new_block (bv, none_t, pos)
       };
-      let ifelse_var: IrTerm 'm = IrTerm.new_var "ifelse";
-      ifelse_var.pos <- pos;
-      let arg_v = Vec.mk ['m, IrTerm 'm] reg;
-      arg_v.push cond_ir;
-      arg_v.push then_ir;
-      arg_v.push fallback;
-      let args = IrTerm.new_tuple arg_v;
-      args.pos <- pos;
-      IrTerm.new_app_term (reg, ifelse_var, args, none_t, pos)
+      make_bool_match (reg, cond_ir, then_ir, fallback, pos)
     }
   }
 }
@@ -515,15 +534,19 @@ fn lower_expr ['m: Region, 'r: Region](
         let arg_e: AstExpr 'm = *(at.arg.as_raw ());
         if fun_e.data is ast_var v && v == "ifelse" && arg_e.data is ast_tuple elems && elems.size () == 3 {
           let cond_ast = elems.get 0;
+          let then_ast = elems.get 1;
+          let else_ast = elems.get 2;
           if expr_has_is_bindings &cond_ast {
-            let then_ast = elems.get 1;
-            let else_ast = elems.get 2;
             if !(is_unit_else_block &else_ast) {
               set_resolve_err (env, pos, "'is' pattern bindings are not allowed in 'if ... else ...'; use 'match' instead");
               return IrTerm.new_unit ();
             }
             return lower_cond_chain (env, &cond_ast, &then_ast, IrTerm.new_unit (), pos);
           }
+          let cond_ir = lower_expr (env, &cond_ast);
+          let then_ir = lower_expr (env, &then_ast);
+          let else_ir = lower_expr (env, &else_ast);
+          return make_bool_match (reg, cond_ir, then_ir, else_ir, pos);
         }
       }
       let fun = if at.fun.is_set () { lower_expr (env, at.fun.as_raw ()) } else { IrTerm.new_unit () };
@@ -698,17 +721,9 @@ fn lower_expr ['m: Region, 'r: Region](
         }
         let body = if f.body.is_set () { lower_expr (env, f.body.as_raw ()) } else { IrTerm.new_unit () };
         let cond = lower_expr (env, f.cond.as_raw ());
-        let ifelse_var: IrTerm 'm = IrTerm.new_var "ifelse";
-        ifelse_var.pos <- pos;
-        let arg_v = Vec.mk ['m, IrTerm 'm] reg;
-        arg_v.push cond;
-        arg_v.push body;
-        arg_v.push break_block;
-        let args = IrTerm.new_tuple arg_v;
-        args.pos <- pos;
-        let ifelse_term = IrTerm.new_app_term (reg, ifelse_var, args, none_t, pos);
+        let match_term = make_bool_match (reg, cond, body, break_block, pos);
         let loop_v = Vec.mk ['m, IrTerm 'm] reg;
-        loop_v.push ifelse_term;
+        loop_v.push match_term;
         let loop_body = IrTerm.new_block (loop_v, none_t, pos);
         IrTerm.new_loop (reg, loop_body, none_t, pos)
       } else {
