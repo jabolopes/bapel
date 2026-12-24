@@ -58,10 +58,15 @@ in "tests/testdata/in/region_lattice.bpl" in lines 47-55 fn testRegionPtrOps ['r
   rp.val
 }
 
-in "tests/testdata/in/region_lattice.bpl" in lines 57-68 fn testRegionJoin(cond: bool, sp: RegionPtr Static Node, gp: RegionPtr Global Node, gmp: RegionMutPtr Global Node) -> () {
+in "tests/testdata/in/region_lattice.bpl" in lines 57-70 fn testRegionJoin(cond: bool, sp: RegionPtr Static Node, gp: RegionPtr Global Node, gmp: RegionMutPtr Global Node) -> () {
   region rpc : Global {
   let p_rpc: RegionMutPtr rpc Node = rpc.alloc struct{val = 7}
   let j1: RegionPtr rpc Node = ifelse (cond, {
+  gp
+}, {
+  p_rpc
+})
+  let j1_inferred = ifelse (cond, {
   gp
 }, {
   p_rpc
@@ -77,21 +82,22 @@ in "tests/testdata/in/region_lattice.bpl" in lines 57-68 fn testRegionJoin(cond:
   gmp
 })
   acceptAny [rpc] j1
+  acceptAny [rpc] j1_inferred
   acceptAny [rpc] j2
   acceptGlobal j3
   ()
 }
 }
 
-in "tests/testdata/in/region_lattice.bpl" in lines 70-72 fn acceptSlice ['r](s: Slice 'r i64) -> i64 {
+in "tests/testdata/in/region_lattice.bpl" in lines 72-74 fn acceptSlice ['r](s: Slice 'r i64) -> i64 {
   s.size ()
 }
 
-in "tests/testdata/in/region_lattice.bpl" in lines 74-76 fn acceptStr ['r](s: String 'r) -> i64 {
+in "tests/testdata/in/region_lattice.bpl" in lines 76-78 fn acceptStr ['r](s: String 'r) -> i64 {
   s.size ()
 }
 
-in "tests/testdata/in/region_lattice.bpl" in lines 78-95 fn testCovariantSliceAndString(cond: bool, gs: Slice Global i64, gstr: String Global) -> i64 {
+in "tests/testdata/in/region_lattice.bpl" in lines 80-97 fn testCovariantSliceAndString(cond: bool, gs: Slice Global i64, gstr: String Global) -> i64 {
   region rpc : Global {
   let v: Vec rpc i64 = Vec.mk [rpc, i64] rpc
   v.push 42

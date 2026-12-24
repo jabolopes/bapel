@@ -96,6 +96,12 @@ std::monostate testRegionJoin(bool cond,
       } else {
         j1 = p_rpc;
       };
+      const ::modules::region_lattice::Node* j1_inferred;
+      if (cond) {
+        j1_inferred = gp;
+      } else {
+        j1_inferred = p_rpc;
+      };
       const ::modules::region_lattice::Node* j2;
       if (cond) {
         j2 = gmp;
@@ -109,6 +115,7 @@ std::monostate testRegionJoin(bool cond,
         j3 = gmp;
       };
       ::modules::region_lattice::internal::acceptAny(j1);
+      ::modules::region_lattice::internal::acceptAny(j1_inferred);
       ::modules::region_lattice::internal::acceptAny(j2);
       ::modules::region_lattice::internal::acceptGlobal(j3);
       return std::monostate();

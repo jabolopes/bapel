@@ -58,9 +58,11 @@ fn testRegionJoin(cond: bool, sp: Static.Ptr Node, gp: Global.Ptr Node, gmp: Glo
   region rpc : Global {
     let p_rpc: rpc.MutPtr Node = rpc.alloc (struct { val = 7 });
     let j1: rpc.Ptr Node = if cond { gp } else { p_rpc };
+    let j1_inferred = if cond { gp } else { p_rpc };
     let j2: rpc.Ptr Node = if cond { gmp } else { p_rpc };
     let j3: Global.Ptr Node = if cond { sp } else { gmp };
     acceptAny [rpc] j1;
+    acceptAny [rpc] j1_inferred;
     acceptAny [rpc] j2;
     acceptGlobal j3;
     ()

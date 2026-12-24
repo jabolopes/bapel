@@ -9,6 +9,20 @@ imports {
 }
 
 
+type Expect ['m: Region] = variant {
+  expect_none,
+  expect_eq (IrType 'm),
+  expect_sub (IrType 'm)
+}
+
+fn expect_target ['m: Region](e: &Expect 'm) -> Optional (IrType 'm) {
+  match *e {
+    expect_none => Optional.none (),
+    expect_eq t => Optional.some t,
+    expect_sub t => Optional.some t
+  }
+}
+
 fn wrap_ptr_get ['m: Region](mod_reg: RegionHandle 'm, cur_term: IrTerm 'm, inner: IrType 'm, pos: Pos 'm) -> IrTerm 'm {
   let a_var: IrType 'm = IrType.new_var "a";
   let ptr_a = IrType.new_app (mod_reg, IrType.new_name "Ptr", a_var);
@@ -158,11 +172,12 @@ fn infer_projection(
   reduced_type: Optional (IrType 'm),
   term: &IrTerm 'm,
   parent_is_app_type: bool,
-  expect_type: &Optional (IrType 'm),
+  expect_type: &Expect 'm,
   pos: Pos 'm
 ) -> Result (IrTerm 'm, Context 'm 'r) (String 'r) {
+  let none_e: Expect 'm = Expect.expect_none ();
   let none_t = Optional.none ();
-  let (obj_term, _) = infer_term_res (ctx, state, expect_returns, proj_term, false, &none_t)?;
+  let (obj_term, _) = infer_term_res (ctx, state, expect_returns, proj_term, false, &none_e)?;
   let obj_raw = match obj_term.typ {
     some v => v,
     none _ => {
@@ -214,16 +229,21 @@ fn infer_term_res(
   expect_returns: &Vec 'r (IrType 'm),
   term: &IrTerm 'm,
   parent_is_app_type: bool,
-  expect_type: &Optional (IrType 'm)
+  expect_type: &Expect 'm
 ) -> Result (IrTerm 'm, Context 'm 'r) (String 'r) {
   let evar = state.new_evar ();
   let solved_expect = match *expect_type {
-    some et => {
+    expect_eq et => {
       let s_et = state.solve_type &et;
       unify (ctx, state, &evar, &s_et);
-      Optional.some s_et
+      Expect.expect_eq s_et
     },
-    none _ => *expect_type
+    expect_sub et => {
+      let s_et = state.solve_type &et;
+      unify (ctx, state, &evar, &s_et);
+      Expect.expect_sub s_et
+    },
+    expect_none => Expect.expect_none ()
   };
 
   match infer_term_impl (ctx, state, expect_returns, &evar, term, parent_is_app_type, &solved_expect) {
@@ -254,13 +274,14 @@ fn infer_app_term(
   arg_ptr: &IrTerm 'm,
   term: &IrTerm 'm,
   parent_is_app_type: bool,
-  expect_type: &Optional (IrType 'm),
+  expect_type: &Expect 'm,
   pos: Pos 'm
 ) -> Result (IrTerm 'm, Context 'm 'r) (String 'r) {
+  let none_e: Expect 'm = Expect.expect_none ();
   let none_t = Optional.none ();
   if fun_ptr.data is projection proj {
     let (recv_term, _) = infer_term_res (
-      ctx, state, expect_returns, proj.term.as_raw (), false, &none_t
+      ctx, state, expect_returns, proj.term.as_raw (), false, &none_e
     )?;
     if recv_term.typ is some rtt && lookup_field_type (ctx, &rtt, &(proj.label)) is none {
       let resolved_rtt = state.default_if_literal_evar &rtt;
@@ -316,12 +337,12 @@ fn infer_app_term(
     }
   }
 
-  let (fun_term, _) = infer_term_res (ctx, state, expect_returns, fun_ptr, false, &none_t)?;
+  let (fun_term, _) = infer_term_res (ctx, state, expect_returns, fun_ptr, false, &none_e)?;
 
   let ftyp = match fun_term.typ {
     some v => v,
     none _ => {
-      let (arg_term, _) = infer_term_res (ctx, state, expect_returns, arg_ptr, false, &none_t)?;
+      let (arg_term, _) = infer_term_res (ctx, state, expect_returns, arg_ptr, false, &none_e)?;
       let out = IrTerm.new_app_term (ctx.mod_reg, fun_term, arg_term, term.typ, pos);
       return infer_ok (out, *ctx);
     }
@@ -331,7 +352,7 @@ fn infer_app_term(
       let arg_type = f.arg.get ();
       let ret_type = f.ret.get ();
       unify (ctx, state, evar, &ret_type);
-      let opt_arg_t = Optional.some (state.solve_type &arg_type);
+      let opt_arg_t: Expect 'm = Expect.expect_sub (state.solve_type &arg_type);
       let (arg_term, _) = infer_term_res (ctx, state, expect_returns, arg_ptr, false, &opt_arg_t)?;
       let expected_ft = IrType.new_fun (ctx.mod_reg, arg_type, *evar);
       unify (ctx, state, &ftyp, &expected_ft);
@@ -344,7 +365,7 @@ fn infer_app_term(
         let next_term = IrTerm.new_app_term (ctx.mod_reg, app_t, *arg_ptr, term.typ, pos);
         return infer_term_res (ctx, state, expect_returns, &next_term, parent_is_app_type, expect_type);
       }
-      let (arg_term, _) = infer_term_res (ctx, state, expect_returns, arg_ptr, false, &none_t)?;
+      let (arg_term, _) = infer_term_res (ctx, state, expect_returns, arg_ptr, false, &none_e)?;
       let out = IrTerm.new_app_term (ctx.mod_reg, fun_term, arg_term, term.typ, pos);
       return infer_ok (out, *ctx);
     },
@@ -364,8 +385,8 @@ fn infer_app_type(
   term: &IrTerm 'm,
   pos: Pos 'm
 ) -> Result (IrTerm 'm, Context 'm 'r) (String 'r) {
-  let none_t = Optional.none ();
-  let (fun_term, _) = infer_term_res (ctx, state, expect_returns, fun_ptr, true, &none_t)?;
+  let none_e: Expect 'm = Expect.expect_none ();
+  let (fun_term, _) = infer_term_res (ctx, state, expect_returns, fun_ptr, true, &none_e)?;
   let ftyp = match fun_term.typ {
     some v => v,
     none _ => {
@@ -390,16 +411,16 @@ fn infer_block(
   evar: &IrType 'm,
   terms: &Vec 'm (IrTerm 'm),
   term: &IrTerm 'm,
-  expect_type: &Optional (IrType 'm),
+  expect_type: &Expect 'm,
   pos: Pos 'm
 ) -> Result (IrTerm 'm, Context 'm 'r) (String 'r) {
-  let none_t = Optional.none ();
+  let none_e: Expect 'm = Expect.expect_none ();
   let cur_ctx = ctx.enter_scope ();
   let new_terms = Vec.mk ctx.mod_reg;
   let n = terms.size ();
   for i in Range.mk (0, n) {
     let t = terms.get i;
-    let item_expect = if i + 1 == n { *expect_type } else { none_t };
+    let item_expect = if i + 1 == n { *expect_type } else { none_e };
     let (rt, next_ctx) = infer_term_res (&cur_ctx, state, expect_returns, &t, false, &item_expect)?;
     new_terms.push rt;
     cur_ctx <- next_ctx;
@@ -424,7 +445,7 @@ fn infer_const(
   lit: &IrLiteral 'm,
   term: &IrTerm 'm,
   parent_is_app_type: bool,
-  expect_type: &Optional (IrType 'm),
+  expect_type: &Expect 'm,
   pos: Pos 'm
 ) -> Result (IrTerm 'm, Context 'm 'r) (String 'r) {
   let none_t = Optional.none ();
@@ -445,10 +466,11 @@ fn infer_const(
   if !parent_is_app_type {
     let def_name = if lit.is_int () { "i64" } else { "f64" };
     let def_s = def_name.clone_into ctx.mod_reg;
-    let has_expect_or_def = (*expect_type is some) || ctx.contains_const &def_s;
+    let exp_opt = expect_target expect_type;
+    let has_expect_or_def = (exp_opt is some) || ctx.contains_const &def_s;
     if has_expect_or_def {
       let def_t = IrType.new_name def_s;
-      let target_t = match *expect_type {
+      let target_t = match exp_opt {
         some et => {
           if ctx.contains_const &def_s && et.data is exist_var_t eid {
             let dm = state.defaults;
@@ -459,7 +481,7 @@ fn infer_const(
         none _ => state.new_evar_with_default def_t
       };
       let wrapped = IrTerm.new_app_type (ctx.mod_reg, *term, target_t, none_t, pos);
-      let opt_t = Optional.some target_t;
+      let opt_t: Expect 'm = Expect.expect_eq target_t;
       return infer_term_res (ctx, state, expect_returns, &wrapped, parent_is_app_type, &opt_t);
     }
   }
@@ -496,7 +518,7 @@ fn infer_injection(
     format (&err, "tag {tag_name} is not a valid tag in variant type {variant_type}");
     return infer_err (err.freeze ());
   }
-  let opt_tt = Optional.some tag_type;
+  let opt_tt: Expect 'm = Expect.expect_sub tag_type;
   let (val_term, _) = infer_term_res (ctx, state, expect_returns, val_ptr, false, &opt_tt)?;
   unify (ctx, state, evar, &variant_type);
   let out = IrTerm.new_injection (ctx.mod_reg,
@@ -517,7 +539,7 @@ fn infer_lambda(
   evar: &IrType 'm,
   arg: FunctionArg 'm,
   body_ptr: &IrTerm 'm,
-  expect_type: &Optional (IrType 'm),
+  expect_type: &Expect 'm,
   pos: Pos 'm
 ) -> Result (IrTerm 'm, Context 'm 'r) (String 'r) {
   let empty_tps = Vec.empty ();
@@ -527,13 +549,13 @@ fn infer_lambda(
 
   let has_fun_expect = false;
   let expect_body = state.new_evar ();
-  if *expect_type is some et && et.data is fun_t ft {
+  if expect_target expect_type is some et && et.data is fun_t ft {
     expect_body <- ft.ret.get ();
     has_fun_expect <- true;
   }
 
   expect_returns.push expect_body;
-  let opt_eb = Optional.some expect_body;
+  let opt_eb: Expect 'm = Expect.expect_sub expect_body;
   let rb = infer_term_res (&fn_ctx, state, expect_returns, body_ptr, false, &opt_eb);
   expect_returns.pop_back ();
   let (body_term, _) = rb?;
@@ -556,11 +578,11 @@ fn infer_let(
   val_ptr: &IrTerm 'm,
   pos: Pos 'm
 ) -> Result (IrTerm 'm, Context 'm 'r) (String 'r) {
-  let none_t = Optional.none ();
+  let none_e: Expect 'm = Expect.expect_none ();
   let var_type = match var_type_opt {
     some v => v,
     none _ => {
-      let (val_term, _) = infer_term_res (ctx, state, expect_returns, val_ptr, false, &none_t)?;
+      let (val_term, _) = infer_term_res (ctx, state, expect_returns, val_ptr, false, &none_e)?;
       let raw_vt = match val_term.typ {
         some v => v,
         none _ => {
@@ -591,7 +613,7 @@ fn infer_let(
   } else {
     ctx.add_bind_unchecked (Binding.new_term_def (var_name, var_type))
   };
-  let opt_vt = Optional.some var_type;
+  let opt_vt: Expect 'm = Expect.expect_sub var_type;
   let (val_term, _) = infer_term_res (&next_ctx, state, expect_returns, val_ptr, false, &opt_vt)?;
   unify (&next_ctx, state, evar, &var_type);
   let out = IrTerm.new_let (ctx.mod_reg, 
@@ -612,11 +634,11 @@ fn infer_match(
   scr_ptr: &IrTerm 'm,
   arms: Vec 'm (MatchArm 'm (IrTerm 'm)),
   term: &IrTerm 'm,
-  expect_type: &Optional (IrType 'm),
+  expect_type: &Expect 'm,
   pos: Pos 'm
 ) -> Result (IrTerm 'm, Context 'm 'r) (String 'r) {
-  let none_t = Optional.none ();
-  let (scr_term, _) = infer_term_res (ctx, state, expect_returns, scr_ptr, false, &none_t)?;
+  let none_e: Expect 'm = Expect.expect_none ();
+  let (scr_term, _) = infer_term_res (ctx, state, expect_returns, scr_ptr, false, &none_e)?;
   let scr_t = match scr_term.typ {
     some v => v,
     none _ => {
@@ -631,7 +653,7 @@ fn infer_match(
       let seen = Set.mk ctx.reg;
       let remaining = tn;
       let has_wildcard = false;
-      let match_type = *expect_type;
+      let match_type = expect_target expect_type;
       let new_arms = Vec.mk ctx.mod_reg;
 
       for arm in arms {
@@ -674,10 +696,20 @@ fn infer_match(
           arm_ctx <- arm_ctx.add_bind_unchecked (Binding.new_term_def (arm.arg, bind_type));
         }
 
-        let expect_arm = if match_type is some { match_type } else { *expect_type };
+        let expect_arm = match match_type {
+          some mt => Expect.expect_sub mt,
+          none => *expect_type
+        };
         let (bterm, _) = infer_term_res (&arm_ctx, state, expect_returns, arm.body.as_raw (), false, &expect_arm)?;
-        if match_type is none && bterm.typ is some {
-          match_type <- bterm.typ;
+        if bterm.typ is some bt {
+          if match_type is none {
+            match_type <- Optional.some bt;
+          } else if *expect_type is expect_none && match_type is some mt {
+            let empty_assumed = Vec.mk ctx.reg;
+            if try_join_region_types (ctx, state, &mt, &bt, &empty_assumed) is some jty {
+              match_type <- Optional.some jty;
+            }
+          }
         }
         new_arms.push (struct {
           tag = arm.tag,
@@ -727,7 +759,7 @@ fn infer_return(
     return infer_err "return statement must be inside a function or lambda";
   }
   let ret_type = expect_returns.get (en - 1);
-  let opt_rt = Optional.some ret_type;
+  let opt_rt: Expect 'm = Expect.expect_sub ret_type;
   let (expr_term, _) = infer_term_res (ctx, state, expect_returns, expr_ptr, false, &opt_rt)?;
   if expr_term.typ is some et && subtype (ctx, &et, &ret_type) is err {
     unify (ctx, state, &ret_type, &et)?;
@@ -744,7 +776,7 @@ fn infer_region(
   name: String 'm,
   parent: String 'm,
   body_ptr: &IrTerm 'm,
-  expect_type: &Optional (IrType 'm),
+  expect_type: &Expect 'm,
   pos: Pos 'm
 ) -> Result (IrTerm 'm, Context 'm 'r) (String 'r) {
   if !(ctx.is_region_in_scope &parent) {
@@ -773,13 +805,13 @@ fn infer_struct(
   expect_returns: &Vec 'r (IrType 'm),
   evar: &IrType 'm,
   values: &Vec 'm (LabelValue 'm (IrTerm 'm)),
-  expect_type: &Optional (IrType 'm),
+  expect_type: &Expect 'm,
   pos: Pos 'm
 ) -> Result (IrTerm 'm, Context 'm 'r) (String 'r) {
   let none_t = Optional.none ();
   let struct_type = none_t;
   let struct_alias = none_t;
-  if *expect_type is some et {
+  if expect_target expect_type is some et {
     let red = resolve_head_unfolded (ctx, &et);
     if red.data is struct_t {
       struct_type <- Optional.some red;
@@ -789,9 +821,9 @@ fn infer_struct(
   let new_vals = Vec.mk ctx.mod_reg;
   let result_fields = Vec.mk ctx.mod_reg;
   for lv in values {
-    let field_expect = none_t;
-    if struct_type is some st && st.data is struct_t sfields {
-      field_expect <- ir_find_named_type_by_label (&sfields, &(lv.label));
+    let field_expect: Expect 'm = Expect.expect_none ();
+    if struct_type is some st && st.data is struct_t sfields && ir_find_named_type_by_label (&sfields, &(lv.label)) is some ft {
+      field_expect <- Expect.expect_sub ft;
     }
     let (vt, _) = infer_term_res (ctx, state, expect_returns, lv.value.as_raw (), false, &field_expect)?;
     new_vals.push (struct { label = lv.label, value = ctx.mod_reg.alloc vt });
@@ -813,13 +845,13 @@ fn infer_tuple(
   expect_returns: &Vec 'r (IrType 'm),
   evar: &IrType 'm,
   elems: &Vec 'm (IrTerm 'm),
-  expect_type: &Optional (IrType 'm),
+  expect_type: &Expect 'm,
   pos: Pos 'm
 ) -> Result (IrTerm 'm, Context 'm 'r) (String 'r) {
   let none_t = Optional.none ();
   let tuple_type = none_t;
   let tuple_elems = Vec.empty ();
-  if *expect_type is some et {
+  if expect_target expect_type is some et {
     let red = resolve_head_unfolded (ctx, &et);
     if red.data is tuple_t te {
       tuple_type <- Optional.some et;
@@ -832,10 +864,10 @@ fn infer_tuple(
   let tn = tuple_elems.size ();
   for i in Range.mk (0, n) {
     let e = elems.get i;
-    let elem_expect = if tuple_type is some && i < tn {
-      Optional.some (tuple_elems.get i)
+    let elem_expect: Expect 'm = if tuple_type is some && i < tn {
+      Expect.expect_sub (tuple_elems.get i)
     } else {
-      none_t
+      Expect.expect_none ()
     };
     let (et, _) = infer_term_res (ctx, state, expect_returns, &e, false, &elem_expect)?;
     new_elems.push et;
@@ -860,12 +892,12 @@ fn infer_type_abs(
   term: &IrTerm 'm,
   pos: Pos 'm
 ) -> Result (IrTerm 'm, Context 'm 'r) (String 'r) {
-  let none_t = Optional.none ();
+  let none_e: Expect 'm = Expect.expect_none ();
   let tps = Vec.mk ctx.mod_reg;
   tps.push param;
   let empty_args = Vec.empty ();
   let abs_ctx = ctx.enter_function (&tps, &empty_args);
-  let (bterm, _) = infer_term_res (&abs_ctx, state, expect_returns, body_ptr, false, &none_t)?;
+  let (bterm, _) = infer_term_res (&abs_ctx, state, expect_returns, body_ptr, false, &none_e)?;
   let out_typ = term.typ;
   if bterm.typ is some bt {
     let ft = IrType.new_forall (ctx.mod_reg, param, bt);
@@ -902,17 +934,21 @@ fn infer_term_impl(
   evar: &IrType 'm,
   term: &IrTerm 'm,
   parent_is_app_type: bool,
-  expect_type: &Optional (IrType 'm)
+  expect_type: &Expect 'm
 ) -> Result (IrTerm 'm, Context 'm 'r) (String 'r) {
   let pos = term.pos;
-  let none_t = Optional.none ();
+  let none_e: Expect 'm = Expect.expect_none ();
 
   match term.data {
     app_term c => infer_app_term (ctx, state, expect_returns, evar, c.fun.as_raw (), c.arg.as_raw (), term, parent_is_app_type, expect_type, pos),
     app_type c => infer_app_type (ctx, state, expect_returns, evar, c.fun.as_raw (), c.arg, term, pos),
     assign c => {
-      let (ret_term, _) = infer_term_res (ctx, state, expect_returns, c.ret.as_raw (), false, &none_t)?;
-      let (arg_term, _) = infer_term_res (ctx, state, expect_returns, c.arg.as_raw (), false, &(ret_term.typ))?;
+      let (ret_term, _) = infer_term_res (ctx, state, expect_returns, c.ret.as_raw (), false, &none_e)?;
+      let arg_expect: Expect 'm = match ret_term.typ {
+        some rt => Expect.expect_sub rt,
+        none _ => Expect.expect_none ()
+      };
+      let (arg_term, _) = infer_term_res (ctx, state, expect_returns, c.arg.as_raw (), false, &arg_expect)?;
       let unit_t = IrType.new_unit ();
       unify (ctx, state, evar, &unit_t);
       infer_ok (IrTerm.new_assign (ctx.mod_reg, arg_term, ret_term, Optional.some unit_t, pos), *ctx)
@@ -926,7 +962,7 @@ fn infer_term_impl(
     projection c => infer_projection (ctx, state, expect_returns, evar, c.term.as_raw (), c.label, c.reduced_type, term, parent_is_app_type, expect_type, pos),
     return_t expr => infer_return (ctx, state, expect_returns, evar, expr.as_raw (), pos),
     loop_t body => {
-      let (body_term, _) = infer_term_res (ctx, state, expect_returns, body.as_raw (), false, &none_t)?;
+      let (body_term, _) = infer_term_res (ctx, state, expect_returns, body.as_raw (), false, &none_e)?;
       let unit_t = IrType.new_unit ();
       unify (ctx, state, evar, &unit_t);
       infer_ok (IrTerm.new_loop (ctx.mod_reg, body_term, Optional.some unit_t, pos), *ctx)
@@ -976,7 +1012,7 @@ pub fn infer_function(ctx: &Context 'm 'r, f: &IrFunction 'm) -> (Optional (Stri
   let expect_returns = Vec.mk ctx.reg;
   expect_returns.push f.ret_type;
 
-  let opt_ret = Optional.some f.ret_type;
+  let opt_ret: Expect 'm = Expect.expect_sub f.ret_type;
   match infer_term_res (&fn_ctx, &state, &expect_returns, &(f.body), false, &opt_ret) {
     ok pair => {
       let (body_term, _) = pair;
