@@ -39,13 +39,10 @@ type ResolveEnv ['m: Region, 'r: Region] = struct {
 }
 
 fn set_resolve_err ['m: Region, 'r: Region, 's: Region](env: &ResolveEnv 'm 'r, pos: Pos 'm, msg: String 's) -> () {
-  match env.err {
-    some _ => (),
-    none _ => {
-      let sb = StringBuilder.mk env.mod_reg;
-      format (&sb, "{pos}: {msg}");
-      env.err <- Optional.some (sb.freeze ());
-    }
+  if env.err is none {
+    let sb = StringBuilder.mk env.mod_reg;
+    format (&sb, "{pos}: {msg}");
+    env.err <- Optional.some (sb.freeze ());
   }
 }
 
@@ -55,74 +52,41 @@ fn expr_has_is_bindings ['m: Region](e: &AstExpr 'm) -> bool {
     ast_app_term at => {
       if !(at.fun.is_set ()) || !(at.arg.is_set ()) { return false; }
       let fun_e: AstExpr 'm = *(at.fun.as_raw ());
-      let is_and: bool = match fun_e.data {
-        ast_var v => v == "&&",
-        _ => false
-      };
-      if !is_and { return false; }
       let arg_e: AstExpr 'm = *(at.arg.as_raw ());
-      match arg_e.data {
-        ast_tuple elems => {
-          if elems.size () == 2 {
-            let lhs = elems.get 0;
-            let rhs = elems.get 1;
-            expr_has_is_bindings &lhs || expr_has_is_bindings &rhs
-          } else {
-            false
-          }
-        },
-        _ => false
+      if fun_e.data is ast_var v && v == "&&" && arg_e.data is ast_tuple elems && elems.size () == 2 {
+        let lhs = elems.get 0;
+        let rhs = elems.get 1;
+        return expr_has_is_bindings &lhs || expr_has_is_bindings &rhs;
       }
+      false
     },
     _ => false
   }
 }
 
 fn is_unit_else_block ['m: Region](e: &AstExpr 'm) -> bool {
-  match e.data {
-    ast_block exprs => {
-      if exprs.size () != 1 { return false; }
-      let e0 = exprs.get 0;
-      match e0.data {
-        ast_tuple elems => elems.size () == 0,
-        _ => false
-      }
-    },
-    _ => false
+  if e.data is ast_block exprs && exprs.size () == 1 {
+    let e0 = exprs.get 0;
+    if e0.data is ast_tuple elems && elems.size () == 0 {
+      return true;
+    }
   }
+  false
 }
 
 fn collect_and_conjuncts ['m: Region, 'r: Region](e: &AstExpr 'm, out: &Vec 'r (AstExpr 'm)) -> () {
-  match e.data {
-    ast_app_term at => {
-      if at.fun.is_set () && at.arg.is_set () {
-        let fun_e: AstExpr 'm = *(at.fun.as_raw ());
-        let is_and: bool = match fun_e.data {
-          ast_var v => v == "&&",
-          _ => false
-        };
-        if is_and {
-          let arg_e: AstExpr 'm = *(at.arg.as_raw ());
-          match arg_e.data {
-            ast_tuple elems => {
-              if elems.size () == 2 {
-                let lhs = elems.get 0;
-                let rhs = elems.get 1;
-                collect_and_conjuncts (&lhs, out);
-                collect_and_conjuncts (&rhs, out);
-                return ();
-              }
-            },
-            _ => ()
-          }
-        }
-      }
-      out.push (*e);
-    },
-    _ => {
-      out.push (*e);
+  if e.data is ast_app_term at && at.fun.is_set () && at.arg.is_set () {
+    let fun_e: AstExpr 'm = *(at.fun.as_raw ());
+    let arg_e: AstExpr 'm = *(at.arg.as_raw ());
+    if fun_e.data is ast_var v && v == "&&" && arg_e.data is ast_tuple elems && elems.size () == 2 {
+      let lhs = elems.get 0;
+      let rhs = elems.get 1;
+      collect_and_conjuncts (&lhs, out);
+      collect_and_conjuncts (&rhs, out);
+      return ();
     }
   }
+  out.push (*e);
 }
 
 fn lower_cond_list ['m: Region, 'r: Region](
@@ -198,11 +162,7 @@ fn lower_cond_list ['m: Region, 'r: Region](
     _ => {
       let cond_ir = lower_expr (env, &c);
       let rest_ir = lower_cond_list (env, conjuncts, idx + 1, then_ast, fallback, pos);
-      let is_rest_block: bool = match rest_ir.data {
-        block _ => true,
-        _ => false
-      };
-      let then_ir = if is_rest_block {
+      let then_ir = if rest_ir.data is block {
         rest_ir
       } else {
         let bv = Vec.mk ['m, IrTerm 'm] reg;
@@ -257,17 +217,11 @@ fn resolve_type_symbol ['m: Region, 'r: Region](env: &ResolveEnv 'm 'r, sym: IrS
     return sym;
   }
   let key = sym.name.clone_into env.reg;
-  match env.local_types.get &key {
-    some is_int => {
-      return IrSymbol.resolved (env.cur_mod_id, sym.name, is_int);
-    },
-    none _ => ()
+  if env.local_types.get &key is some is_int {
+    return IrSymbol.resolved (env.cur_mod_id, sym.name, is_int);
   }
-  match env.imp_types.get &key {
-    some imp_mod => {
-      return IrSymbol.resolved (imp_mod, sym.name, false);
-    },
-    none _ => ()
+  if env.imp_types.get &key is some imp_mod {
+    return IrSymbol.resolved (imp_mod, sym.name, false);
   }
   IrSymbol.resolved ("__unresolved", sym.name, false)
 }
@@ -288,17 +242,11 @@ fn resolve_term_symbol ['m: Region, 'r: Region](env: &ResolveEnv 'm 'r, sym: IrS
     return sym;
   }
   let key = sym.name.clone_into env.reg;
-  match env.local_terms.get &key {
-    some is_int => {
-      return IrSymbol.resolved (env.cur_mod_id, sym.name, is_int);
-    },
-    none _ => ()
+  if env.local_terms.get &key is some is_int {
+    return IrSymbol.resolved (env.cur_mod_id, sym.name, is_int);
   }
-  match env.imp_terms.get &key {
-    some imp_mod => {
-      return IrSymbol.resolved (imp_mod, sym.name, false);
-    },
-    none _ => ()
+  if env.imp_terms.get &key is some imp_mod {
+    return IrSymbol.resolved (imp_mod, sym.name, false);
   }
   IrSymbol.resolved ("__unresolved", sym.name, false)
 }
@@ -483,15 +431,12 @@ fn index_local_decl ['m: Region, 'r: Region](
   match d.data {
     alias_decl ad => {
       local_types.insert (ad.id.clone_into reg, is_int);
-      ()
     },
     name_decl nd => {
       local_types.insert (nd.id.clone_into reg, is_int);
-      ()
     },
     term_decl td => {
       local_terms.insert (td.id.clone_into reg, is_int);
-      ()
     },
     trait_decl td => {
       local_types.insert (td.id.clone_into reg, is_int);
@@ -502,18 +447,15 @@ fn index_local_decl ['m: Region, 'r: Region](
       }
     },
     impl_decl id => {
-      match id.case_val {
-        inherent_impl _ => {
-          let base = id.type_name.base_name ();
-          if !(base.empty ()) {
-            for m in id.methods {
-              let sb = StringBuilder.mk reg;
-              format (&sb, "{base}::{m.id}");
-              local_terms.insert (sb.freeze (), false);
-            }
+      if id.case_val is inherent_impl {
+        let base = id.type_name.base_name ();
+        if !(base.empty ()) {
+          for m in id.methods {
+            let sb = StringBuilder.mk reg;
+            format (&sb, "{base}::{m.id}");
+            local_terms.insert (sb.freeze (), false);
           }
-        },
-        _ => ()
+        }
       }
     }
   }
@@ -529,15 +471,12 @@ fn index_import_decl ['m: Region, 'r: Region](
   match d.data {
     alias_decl ad => {
       imp_types.insert (ad.id.clone_into reg, mid);
-      ()
     },
     name_decl nd => {
       imp_types.insert (nd.id.clone_into reg, mid);
-      ()
     },
     term_decl td => {
       imp_terms.insert (td.id.clone_into reg, mid);
-      ()
     },
     trait_decl td => {
       imp_types.insert (td.id.clone_into reg, mid);
@@ -548,18 +487,15 @@ fn index_import_decl ['m: Region, 'r: Region](
       }
     },
     impl_decl id => {
-      match id.case_val {
-        inherent_impl _ => {
-          let base = id.type_name.base_name ();
-          if !(base.empty ()) {
-            for m in id.methods {
-              let sb = StringBuilder.mk reg;
-              format (&sb, "{base}::{m.id}");
-              imp_terms.insert (sb.freeze (), mid);
-            }
+      if id.case_val is inherent_impl {
+        let base = id.type_name.base_name ();
+        if !(base.empty ()) {
+          for m in id.methods {
+            let sb = StringBuilder.mk reg;
+            format (&sb, "{base}::{m.id}");
+            imp_terms.insert (sb.freeze (), mid);
           }
-        },
-        _ => ()
+        }
       }
     }
   }
@@ -576,28 +512,17 @@ fn lower_expr ['m: Region, 'r: Region](
     ast_app_term at => {
       if at.fun.is_set () && at.arg.is_set () {
         let fun_e: AstExpr 'm = *(at.fun.as_raw ());
-        let is_ifelse: bool = match fun_e.data {
-          ast_var v => v == "ifelse",
-          _ => false
-        };
-        if is_ifelse {
-          let arg_e: AstExpr 'm = *(at.arg.as_raw ());
-          match arg_e.data {
-            ast_tuple elems => {
-              if elems.size () == 3 {
-                let cond_ast = elems.get 0;
-                if expr_has_is_bindings &cond_ast {
-                  let then_ast = elems.get 1;
-                  let else_ast = elems.get 2;
-                  if !(is_unit_else_block &else_ast) {
-                    set_resolve_err (env, pos, "'is' pattern bindings are not allowed in 'if ... else ...'; use 'match' instead");
-                    return IrTerm.new_unit ();
-                  }
-                  return lower_cond_chain (env, &cond_ast, &then_ast, IrTerm.new_unit (), pos);
-                }
-              }
-            },
-            _ => ()
+        let arg_e: AstExpr 'm = *(at.arg.as_raw ());
+        if fun_e.data is ast_var v && v == "ifelse" && arg_e.data is ast_tuple elems && elems.size () == 3 {
+          let cond_ast = elems.get 0;
+          if expr_has_is_bindings &cond_ast {
+            let then_ast = elems.get 1;
+            let else_ast = elems.get 2;
+            if !(is_unit_else_block &else_ast) {
+              set_resolve_err (env, pos, "'is' pattern bindings are not allowed in 'if ... else ...'; use 'match' instead");
+              return IrTerm.new_unit ();
+            }
+            return lower_cond_chain (env, &cond_ast, &then_ast, IrTerm.new_unit (), pos);
           }
         }
       }
@@ -929,11 +854,7 @@ fn lower_expr ['m: Region, 'r: Region](
         let a = arms.get i;
         if a.cond.is_set () {
           let ce: AstExpr 'm = *(a.cond.as_raw ());
-          let is_wild: bool = match ce.data {
-            ast_var v => v == "_",
-            _ => false
-          };
-          if is_wild {
+          if ce.data is ast_var v && v == "_" {
             set_resolve_err (env, ce.pos, "unreachable match arm after wildcard '_'");
             return IrTerm.new_unit ();
           }
@@ -1013,23 +934,18 @@ fn lower_expr ['m: Region, 'r: Region](
     ast_projection p => {
       if p.expr.is_set () {
         let base_expr = p.expr.as_raw ();
-        match base_expr.data {
-          ast_var base_name => {
-            if !(is_term_in_scope (env, base_name)) {
-              let sb = StringBuilder.mk reg;
-              format (&sb, "{base_name}::{p.label}");
-              let qual = sb.freeze ();
-              let sym = resolve_term_symbol (env, IrSymbol.mk qual);
-              if sym.module_id != "__unresolved" {
-                return struct {
-                  data = variant { (IrTermData 'm (IrTerm 'm)) var_t = sym },
-                  typ = none_t,
-                  pos = pos
-                };
-              }
-            }
-          },
-          _ => ()
+        if base_expr.data is ast_var base_name && !(is_term_in_scope (env, base_name)) {
+          let sb = StringBuilder.mk reg;
+          format (&sb, "{base_name}::{p.label}");
+          let qual = sb.freeze ();
+          let sym = resolve_term_symbol (env, IrSymbol.mk qual);
+          if sym.module_id != "__unresolved" {
+            return struct {
+              data = variant { (IrTermData 'm (IrTerm 'm)) var_t = sym },
+              typ = none_t,
+              pos = pos
+            };
+          }
         }
       }
       let term = if p.expr.is_set () { lower_expr (env, p.expr.as_raw ()) } else { IrTerm.new_unit () };
@@ -1161,33 +1077,27 @@ fn comp_lower_and_resolve ['m: Region](
         local_terms.insert (fn_val.id.clone_into tmp, !(fn_val.export_flag));
       }
       for ti in f.trait_impls {
-        match ti.case_val {
-          inherent_impl _ => {
-            let base = ti.type_name.base_name ();
-            if !(base.empty ()) {
-              for m in ti.methods {
-                let sb = StringBuilder.mk tmp;
-                format (&sb, "{base}::{m.id}");
-                local_terms.insert (sb.freeze (), false);
-              }
+        if ti.case_val is inherent_impl {
+          let base = ti.type_name.base_name ();
+          if !(base.empty ()) {
+            for m in ti.methods {
+              let sb = StringBuilder.mk tmp;
+              format (&sb, "{base}::{m.id}");
+              local_terms.insert (sb.freeze (), false);
             }
-          },
-          _ => ()
+          }
         }
       }
       for ti in f.synth_trait_impls {
-        match ti.case_val {
-          inherent_impl _ => {
-            let base = ti.type_name.base_name ();
-            if !(base.empty ()) {
-              for m in ti.methods {
-                let sb = StringBuilder.mk tmp;
-                format (&sb, "{base}::{m.id}");
-                local_terms.insert (sb.freeze (), false);
-              }
+        if ti.case_val is inherent_impl {
+          let base = ti.type_name.base_name ();
+          if !(base.empty ()) {
+            for m in ti.methods {
+              let sb = StringBuilder.mk tmp;
+              format (&sb, "{base}::{m.id}");
+              local_terms.insert (sb.freeze (), false);
             }
-          },
-          _ => ()
+          }
         }
       }
     }
@@ -1199,13 +1109,11 @@ fn comp_lower_and_resolve ['m: Region](
         some v => {
           v.push d;
           decls_by_mod.insert (k, v);
-          ()
         },
         none _ => {
           let v = Vec.mk tmp;
           v.push d;
           decls_by_mod.insert (k, v);
-          ()
         }
       }
     }
@@ -1218,13 +1126,10 @@ fn comp_lower_and_resolve ['m: Region](
       let imp_terms = Map.mk [tmp, String tmp, String 'm] tmp;
       for imp in f.file_imports {
         let mname = imp.module_id.name.clone_into tmp;
-        match decls_by_mod.get &mname {
-          some md => {
-            for d in md {
-              index_import_decl (tmp, &d, &imp_types, &imp_terms);
-            }
-          },
-          none _ => ()
+        if decls_by_mod.get &mname is some md {
+          for d in md {
+            index_import_decl (tmp, &d, &imp_types, &imp_terms);
+          }
         }
       }
 
@@ -1261,9 +1166,8 @@ fn comp_lower_and_resolve ['m: Region](
       for fn_val in f.functions {
         out_functions.push (lower_function (&env, &fn_val));
       }
-      match env.err {
-        some e => { return Result.err e; },
-        none _ => ()
+      if env.err is some e {
+        return Result.err e;
       }
     }
 

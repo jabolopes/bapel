@@ -36,46 +36,29 @@ impl ['m: Region] IrKind 'm {
   }
 
   fn is_type_kind(k: &Self) -> bool {
-    match *k {
-      type_kind _ => true,
-      _ => false
-    }
+    *k is type_kind
   }
 
   fn is_region_kind(k: &Self) -> bool {
-    match *k {
-      region_kind _ => true,
-      _ => false
-    }
+    *k is region_kind
   }
 
   fn is_arrow_kind(k: &Self) -> bool {
-    match *k {
-      arrow_kind _ => true,
-      _ => false
-    }
+    *k is arrow_kind
   }
 
   fn equals(a: &Self, b: &IrKind 'm) -> bool {
-    match *a {
-      type_kind _ => match *b {
-        type_kind _ => true,
-        _ => false
+    match {
+      *a is type_kind && *b is type_kind => true,
+      *a is region_kind && *b is region_kind => true,
+      *a is arrow_kind ka && *b is arrow_kind kb => {
+        let kal: IrKind 'm = ka.left.get ();
+        let kbl: IrKind 'm = kb.left.get ();
+        let kar: IrKind 'm = ka.right.get ();
+        let kbr: IrKind 'm = kb.right.get ();
+        kal.equals &kbl && kar.equals &kbr
       },
-      region_kind _ => match *b {
-        region_kind _ => true,
-        _ => false
-      },
-      arrow_kind ka => match *b {
-        arrow_kind kb => {
-          let kal: IrKind 'm = ka.left.get ();
-          let kbl: IrKind 'm = kb.left.get ();
-          let kar: IrKind 'm = ka.right.get ();
-          let kbr: IrKind 'm = kb.right.get ();
-          kal.equals &kbl && kar.equals &kbr
-        },
-        _ => false
-      }
+      _ => false
     }
   }
 
@@ -90,7 +73,6 @@ impl ['m: Region] IrKind 'm {
           sb.append "(";
           lk.write_str sb;
           sb.append ")";
-          ()
         } else {
           lk.write_str sb;
         }
@@ -111,7 +93,6 @@ impl ['m: Region] IrKind 'm {
           sb.append "(";
           lk.write_bpl sb;
           sb.append ")";
-          ()
         } else {
           lk.write_bpl sb;
         }

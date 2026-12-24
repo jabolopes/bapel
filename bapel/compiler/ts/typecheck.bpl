@@ -37,18 +37,15 @@ fn resolve_trait_method_app(ctx: &Context 'm 'r, term: &IrTerm 'm) -> (bool, Str
     type_args.push (rev_args.get i);
     i <- i - 1;
   }
-  match curr.data {
-    var_t sym => {
-      let vid = sym.name;
-      let pos = vid.find ("::", 0);
-      if pos >= 0 {
-        let trait_name = vid.substr (0, pos);
-        if ctx.contains_trait &trait_name {
-          return (true, trait_name, type_args);
-        }
+  if curr.data is var_t sym {
+    let vid = sym.name;
+    let pos = vid.find ("::", 0);
+    if pos >= 0 {
+      let trait_name = vid.substr (0, pos);
+      if ctx.contains_trait &trait_name {
+        return (true, trait_name, type_args);
       }
-    },
-    _ => ()
+    }
   }
   let empty_s: String 'm = "";
   (false, empty_s, type_args)
@@ -80,13 +77,11 @@ fn typecheck_app_term(
   };
   match ft.data {
     fun_t fun_type => {
-      match arg_ptr.typ {
-        some at => { subtype (ctx, &at, fun_type.arg.as_raw ())?; },
-        none _ => ()
+      if arg_ptr.typ is some at {
+        subtype (ctx, &at, fun_type.arg.as_raw ())?;
       }
-      match term.typ {
-        some tt => { subtype (ctx, fun_type.ret.as_raw (), &tt)?; },
-        none _ => ()
+      if term.typ is some tt {
+        subtype (ctx, fun_type.ret.as_raw (), &tt)?;
       }
       Result.ok (*ctx)
     },
@@ -113,38 +108,28 @@ fn typecheck_app_type(
       if !forall_type.param.kind.equals &arg_kind {
         return Result.err "expected argument in type application to match forall type's kind";
       }
-      let be = satisfies_bounds (ctx, arg_type, &(forall_type.param.bounds));
-      match be {
-        some msg => { return Result.err msg; },
-        none _ => ()
+      if satisfies_bounds (ctx, arg_type, &(forall_type.param.bounds)) is some msg {
+        return Result.err msg;
       }
 
       let (is_tm, trait_name, targs) = resolve_trait_method_app (ctx, term);
-      if is_tm {
-        match ctx.lookup_trait &trait_name {
-          some tb => {
-            let expected_args = tb.type_params.size () + 1;
-            if targs.size () == expected_args {
-              let self_type = targs.get 0;
-              let trait_type = IrType.new_name trait_name;
-              for i in Range.mk (1, expected_args) {
-                trait_type <- IrType.new_app (ctx.mod_reg, trait_type, targs.get i);
-              }
-              let tbe = satisfies_bound (ctx, &self_type, &trait_type);
-              match tbe {
-                some msg => { return Result.err msg; },
-                none _ => ()
-              }
-            }
-          },
-          none _ => ()
+      if is_tm && ctx.lookup_trait &trait_name is some tb {
+        let expected_args = tb.type_params.size () + 1;
+        if targs.size () == expected_args {
+          let self_type = targs.get 0;
+          let trait_type = IrType.new_name trait_name;
+          for i in Range.mk (1, expected_args) {
+            trait_type <- IrType.new_app (ctx.mod_reg, trait_type, targs.get i);
+          }
+          if satisfies_bound (ctx, &self_type, &trait_type) is some msg {
+            return Result.err msg;
+          }
         }
       }
 
       let typ = IrType.substitute_var (forall_type.body.as_raw (), ctx.mod_reg, forall_type.param.var, arg_type);
-      match term.typ {
-        some tt => { subtype (ctx, &typ, &tt)?; },
-        none _ => ()
+      if term.typ is some tt {
+        subtype (ctx, &typ, &tt)?;
       }
       Result.ok (*ctx)
     },
@@ -163,16 +148,10 @@ fn typecheck_block(
   for t in terms {
     cur_ctx <- typecheck_term_res (&cur_ctx, expect_returns, &t)?;
   }
-  if n > 0 {
-    match term.typ {
-      some tt => {
-        let last_t = terms.get (n - 1);
-        match last_t.typ {
-          some lt => { subtype (&cur_ctx, &lt, &tt)?; },
-          none _ => ()
-        }
-      },
-      none _ => ()
+  if n > 0 && term.typ is some tt {
+    let last_t = terms.get (n - 1);
+    if last_t.typ is some lt {
+      subtype (&cur_ctx, &lt, &tt)?;
     }
   }
   Result.ok (*ctx)
@@ -184,30 +163,21 @@ fn typecheck_const(
   term: &IrTerm 'm
 ) -> Result (Context 'm 'r) (String 'r) {
   if lit.is_rune () {
-    match term.typ {
-      some tt => {
-        let typ: IrType 'm = IrType.new_name "i8";
-        subtype (ctx, &typ, &tt)?;
-      },
-      none _ => ()
+    if term.typ is some tt {
+      let typ: IrType 'm = IrType.new_name "i8";
+      subtype (ctx, &typ, &tt)?;
     }
   } else if lit.is_str () {
-    match term.typ {
-      some tt => {
-        let typ = IrType.new_app (ctx.mod_reg, IrType.new_name "String", IrType.new_name "Static");
-        subtype (ctx, &typ, &tt)?;
-      },
-      none _ => ()
+    if term.typ is some tt {
+      let typ = IrType.new_app (ctx.mod_reg, IrType.new_name "String", IrType.new_name "Static");
+      subtype (ctx, &typ, &tt)?;
     }
   } else {
-    match term.typ {
-      some tt => {
-        let k = infer_kind_res (ctx, &tt)?;
-        if !k.is_type_kind () {
-          return Result.err "expected type to have kind *";
-        }
-      },
-      none _ => ()
+    if term.typ is some tt {
+      let k = infer_kind_res (ctx, &tt)?;
+      if !k.is_type_kind () {
+        return Result.err "expected type to have kind *";
+      }
     }
   }
   Result.ok (*ctx)
@@ -244,13 +214,11 @@ fn typecheck_injection(
         return Result.err (err.freeze ());
       }
       typecheck_term_res (ctx, expect_returns, val_ptr)?;
-      match val_ptr.typ {
-        some val_t => { subtype (ctx, &val_t, &tag_type)?; },
-        none _ => ()
+      if val_ptr.typ is some val_t {
+        subtype (ctx, &val_t, &tag_type)?;
       }
-      match term.typ {
-        some tt => { subtype (ctx, &vt, &tt)?; },
-        none _ => ()
+      if term.typ is some tt {
+        subtype (ctx, &vt, &tt)?;
       }
       Result.ok (*ctx)
     },
@@ -303,34 +271,17 @@ fn typecheck_lambda(
   let last = Vec.mk ctx.reg;
   body_ptr.collect_last_terms &last;
   for lt in last {
-    match lt.data {
-      return_t _ => {
-        return Result.err "redundant 'return' statement as the last term of a function";
-      },
-      _ => ()
+    if lt.data is return_t {
+      return Result.err "redundant 'return' statement as the last term of a function";
     }
-    match lt.typ {
-      some ltt => {
-        match body_ptr.typ {
-          some bt => { subtype (&fn_ctx, &bt, &ltt)?; },
-          none _ => ()
-        }
-      },
-      none _ => ()
+    if lt.typ is some ltt && body_ptr.typ is some bt {
+      subtype (&fn_ctx, &bt, &ltt)?;
     }
   }
 
-  match body_ptr.typ {
-    some bt => {
-      match term.typ {
-        some tt => {
-          let ft = IrType.new_fun (ctx.mod_reg, arg.typ, bt);
-          subtype (&fn_ctx, &ft, &tt)?;
-        },
-        none _ => ()
-      }
-    },
-    none _ => ()
+  if body_ptr.typ is some bt && term.typ is some tt {
+    let ft = IrType.new_fun (ctx.mod_reg, arg.typ, bt);
+    subtype (&fn_ctx, &ft, &tt)?;
   }
   Result.ok (*ctx)
 }
@@ -351,15 +302,12 @@ fn typecheck_let(
     }
   };
 
-  match var_type_opt {
-    some vt => {
-      is_wellformed_type_res (ctx, &vt)?;
-      let k = infer_kind_res (ctx, &vt)?;
-      if !k.is_type_kind () {
-        return Result.err "expected let variable to have kind *";
-      }
-    },
-    none _ => ()
+  if var_type_opt is some vt {
+    is_wellformed_type_res (ctx, &vt)?;
+    let k = infer_kind_res (ctx, &vt)?;
+    if !k.is_type_kind () {
+      return Result.err "expected let variable to have kind *";
+    }
   }
 
   let is_wildcard = var_name == "_";
@@ -376,18 +324,13 @@ fn typecheck_let(
   };
   typecheck_term_res (&next_ctx, expect_returns, val_ptr)?;
 
-  match val_ptr.typ {
-    some val_t => {
-      match var_type_opt {
-        some vt => { subtype (&next_ctx, &val_t, &vt)?; },
-        none _ => ()
-      }
-      match term.typ {
-        some tt => { subtype (&next_ctx, &val_t, &tt)?; },
-        none _ => ()
-      }
-    },
-    none _ => ()
+  if val_ptr.typ is some val_t {
+    if var_type_opt is some vt {
+      subtype (&next_ctx, &val_t, &vt)?;
+    }
+    if term.typ is some tt {
+      subtype (&next_ctx, &val_t, &tt)?;
+    }
   }
   Result.ok next_ctx
 }
@@ -420,9 +363,8 @@ fn typecheck_match(
         }
         let arm_ctx = *ctx;
         if arm.tag == "_" {
-          match arm.index {
-            some _ => { return Result.err "wildcard match arm must not have a tag index"; },
-            none _ => ()
+          if arm.index is some {
+            return Result.err "wildcard match arm must not have a tag index";
           }
           has_wildcard <- true;
         } else {
@@ -462,19 +404,10 @@ fn typecheck_match(
 
         let ab_ptr = arm.body.as_raw ();
         typecheck_term_res (&arm_ctx, expect_returns, ab_ptr)?;
-        let is_ret = match ab_ptr.data {
-          return_t _ => true,
-          _ => false
-        };
-        if !is_ret {
-          match ab_ptr.typ {
-            some abt => {
-              match match_type {
-                none _ => { match_type <- Optional.some abt; },
-                some mt => { subtype (&arm_ctx, &abt, &mt)?; }
-              }
-            },
-            none _ => ()
+        if !(ab_ptr.data is return_t) && ab_ptr.typ is some abt {
+          match match_type {
+            none _ => { match_type <- Optional.some abt; },
+            some mt => { subtype (&arm_ctx, &abt, &mt)?; }
           }
         }
       }
@@ -490,14 +423,8 @@ fn typecheck_match(
         }
       }
 
-      match match_type {
-        some mt => {
-          match term.typ {
-            some tt => { subtype (ctx, &mt, &tt)?; },
-            none _ => ()
-          }
-        },
-        none _ => ()
+      if match_type is some mt && term.typ is some tt {
+        subtype (ctx, &mt, &tt)?;
       }
       Result.ok (*ctx)
     },
@@ -525,9 +452,8 @@ fn typecheck_region(
   reg_ctx <- reg_ctx.add_bind_unchecked (Binding.new_term_def (name, handle_ty));
   typecheck_term_res (&reg_ctx, expect_returns, body_ptr)?;
   // Escape check: body's result type must be well-formed in the OUTER ctx (cannot mention name).
-  match body_ptr.typ {
-    some bt => { is_wellformed_type_res (ctx, &bt)?; },
-    none _ => ()
+  if body_ptr.typ is some bt {
+    is_wellformed_type_res (ctx, &bt)?;
   }
   Result.ok (*ctx)
 }
@@ -545,14 +471,8 @@ fn typecheck_term_impl(
       let arg_ptr = a.arg.as_raw ();
       typecheck_term_res (ctx, expect_returns, ret_ptr)?;
       typecheck_term_res (ctx, expect_returns, arg_ptr)?;
-      match ret_ptr.typ {
-        some rt => {
-          match arg_ptr.typ {
-            some at => { subtype (ctx, &at, &rt)?; },
-            none _ => ()
-          }
-        },
-        none _ => ()
+      if ret_ptr.typ is some rt && arg_ptr.typ is some at {
+        subtype (ctx, &at, &rt)?;
       }
       Result.ok (*ctx)
     },
@@ -570,12 +490,9 @@ fn typecheck_term_impl(
       }
       let expr_ptr = expr.as_raw ();
       typecheck_term_res (ctx, expect_returns, expr_ptr)?;
-      match expr_ptr.typ {
-        some et => {
-          let expected = expect_returns.get (en - 1);
-          subtype (ctx, &et, &expected)?;
-        },
-        none _ => ()
+      if expr_ptr.typ is some et {
+        let expected = expect_returns.get (en - 1);
+        subtype (ctx, &et, &expected)?;
       }
       Result.ok (*ctx)
     },
@@ -605,30 +522,18 @@ fn typecheck_term_impl(
       let abs_ctx = ctx.enter_function (&tps, &empty_args);
       let body_ptr = c.body.as_raw ();
       typecheck_term_res (&abs_ctx, expect_returns, body_ptr)?;
-      match body_ptr.typ {
-        some bt => {
-          match term.typ {
-            some tt => {
-              let ft = IrType.new_forall (ctx.mod_reg, c.param, bt);
-              subtype (&abs_ctx, &ft, &tt)?;
-            },
-            none _ => ()
-          }
-        },
-        none _ => ()
+      if body_ptr.typ is some bt && term.typ is some tt {
+        let ft = IrType.new_forall (ctx.mod_reg, c.param, bt);
+        subtype (&abs_ctx, &ft, &tt)?;
       }
       Result.ok (*ctx)
     },
     var_t sym => {
-      match ctx.lookup_term_sym &sym {
-        some vt => {
-          match term.typ {
-            some tt => { subtype (ctx, &vt, &tt)?; },
-            none _ => ()
-          }
-          return Result.ok (*ctx);
-        },
-        none _ => ()
+      if ctx.lookup_term_sym &sym is some vt {
+        if term.typ is some tt {
+          subtype (ctx, &vt, &tt)?;
+        }
+        return Result.ok (*ctx);
       }
       let err = StringBuilder.mk ctx.reg;
       format (&err, "variable \"{sym.name}\" is undefined");
@@ -669,34 +574,20 @@ fn typecheck_function_res(ctx: &Context 'm 'r, f: &IrFunction 'm) -> Result (Con
   f.body.collect_last_terms &last;
   let ln = last.size ();
   for lt in last {
-    match lt.data {
-      return_t _ => {
-        let msg = prepend_pos (ctx.reg, &(lt.pos), " redundant 'return' statement as the last term of a function");
-        return Result.err msg;
-      },
-      _ => ()
+    if lt.data is return_t {
+      let msg = prepend_pos (ctx.reg, &(lt.pos), " redundant 'return' statement as the last term of a function");
+      return Result.err msg;
     }
-    match lt.typ {
-      some ltt => {
-        match subtype (&fn_ctx, &(f.ret_type), &ltt) {
-          ok _ => (),
-          err e => {
-            return Result.err (prepend_pos (ctx.reg, &(lt.pos), e));
-          }
-        }
-      },
-      none _ => ()
+    if lt.typ is some ltt {
+      if subtype (&fn_ctx, &(f.ret_type), &ltt) is err e {
+        return Result.err (prepend_pos (ctx.reg, &(lt.pos), e));
+      }
     }
   }
 
-  match f.body.data {
-    block _ => {
-      if ln == 0 {
-        let err = prepend_pos (ctx.reg, &(f.body.pos), "expected non-empty function block");
-        return Result.err err;
-      }
-    },
-    _ => ()
+  if f.body.data is block && ln == 0 {
+    let err = prepend_pos (ctx.reg, &(f.body.pos), "expected non-empty function block");
+    return Result.err err;
   }
 
   Result.ok out_ctx

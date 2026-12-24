@@ -68,13 +68,11 @@ fn infer_kind_res(ctx: &Context 'm 'r, typ: &IrType 'm) -> Result (IrKind 'm) (S
       Result.ok bk
     },
     name_t sym => {
-      match ctx.lookup_alias_sym &sym {
-        some ad => return infer_kind_res (ctx, &(ad.typ)),
-        none _ => ()
+      if ctx.lookup_alias_sym &sym is some ad {
+        return infer_kind_res (ctx, &(ad.typ));
       }
-      match ctx.lookup_const_sym &sym {
-        some cd => return Result.ok cd.kind,
-        none _ => ()
+      if ctx.lookup_const_sym &sym is some cd {
+        return Result.ok cd.kind;
       }
       let err = StringBuilder.mk ctx.reg;
       err.append "type \"";
@@ -86,9 +84,8 @@ fn infer_kind_res(ctx: &Context 'm 'r, typ: &IrType 'm) -> Result (IrKind 'm) (S
     tuple_t _ => Result.ok (IrKind.new_type ()),
     variant_t _ => Result.ok (IrKind.new_type ()),
     var_t v => {
-      match ctx.lookup_type_param &v {
-        some tp => return Result.ok tp.kind,
-        none _ => ()
+      if ctx.lookup_type_param &v is some tp {
+        return Result.ok tp.kind;
       }
       let err = StringBuilder.mk ctx.reg;
       err.append "type parameter \"";

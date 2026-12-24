@@ -159,9 +159,8 @@ fn peel_to_head(
       name_t sym => {
         match ctx.lookup_alias_sym &sym {
           some ad => {
-            match alias_self {
-              none _ => { alias_self <- Optional.some (*typ); },
-              some _ => ()
+            if alias_self is none {
+              alias_self <- Optional.some (*typ);
             }
             cur <- ad.typ;
           },

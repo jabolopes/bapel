@@ -145,67 +145,60 @@ impl ['r: Region] (TestDirectives 'r) {
       skip_undefined_term_checks = false
     };
     let expect_err = "".clone_into reg;
-    match read_file (reg, filepath) {
-      none _ => struct {
-        skipped_stages = skipped,
-        typecheck_options = opts,
-        expect_error_stage = expect_err
-      },
-      some content => {
-        let n = content.size ();
-        let pos: i64 = 0;
-        for pos < n {
-          let nl = content.find ("\n", pos);
-          let line_end = if nl < 0 { n } else { nl };
-          let raw_line = content.substr (pos, line_end - pos);
-          pos <- if nl < 0 { n } else { nl + 1 };
+    if read_file (reg, filepath) is some content {
+      let n = content.size ();
+      let pos: i64 = 0;
+      for pos < n {
+        let nl = content.find ("\n", pos);
+        let line_end = if nl < 0 { n } else { nl };
+        let raw_line = content.substr (pos, line_end - pos);
+        pos <- if nl < 0 { n } else { nl + 1 };
 
-          let line = trim_ws raw_line;
-          if line.size () == 0 {
-            continue;
-          };
-          if !(line.starts_with "//") {
-            break;
-          };
-          let at_pos = line.find ("@", 0);
-          if at_pos < 0 {
-            continue;
-          };
-          let colon_pos = line.find (":", at_pos);
-          if colon_pos < 0 {
-            continue;
-          };
-          let directive = line.substr (at_pos + 1, colon_pos - (at_pos + 1));
-          let args = trim_ws (line.substr (colon_pos + 1, line.size () - (colon_pos + 1)));
+        let line = trim_ws raw_line;
+        if line.size () == 0 {
+          continue;
+        };
+        if !(line.starts_with "//") {
+          break;
+        };
+        let at_pos = line.find ("@", 0);
+        if at_pos < 0 {
+          continue;
+        };
+        let colon_pos = line.find (":", at_pos);
+        if colon_pos < 0 {
+          continue;
+        };
+        let directive = line.substr (at_pos + 1, colon_pos - (at_pos + 1));
+        let args = trim_ws (line.substr (colon_pos + 1, line.size () - (colon_pos + 1)));
 
-          if directive == "expect-error" {
-            expect_err <- args;
-          } else if directive == "skip-stage" {
-            let apos: i64 = 0;
-            let an = args.size ();
-            for apos < an {
-              let comma = args.find (",", apos);
-              let end_p = if comma < 0 { an } else { comma };
-              let st = trim_ws (args.substr (apos, end_p - apos));
-              if st.size () > 0 {
-                skipped.insert st;
-              };
-              apos <- if comma < 0 { an } else { comma + 1 };
+        if directive == "expect-error" {
+          expect_err <- args;
+        } else if directive == "skip-stage" {
+          let apos: i64 = 0;
+          let an = args.size ();
+          for apos < an {
+            let comma = args.find (",", apos);
+            let end_p = if comma < 0 { an } else { comma };
+            let st = trim_ws (args.substr (apos, end_p - apos));
+            if st.size () > 0 {
+              skipped.insert st;
             };
-          } else if directive == "typecheck-option" {
-            if args.find ("skip_undefined_term_checks=true", 0) >= 0 {
-              opts.skip_undefined_term_checks <- true;
-            } else if args.find ("skip_default_context=true", 0) >= 0 {
-              opts.skip_default_context <- true;
-            };
+            apos <- if comma < 0 { an } else { comma + 1 };
+          };
+        } else if directive == "typecheck-option" {
+          if args.find ("skip_undefined_term_checks=true", 0) >= 0 {
+            opts.skip_undefined_term_checks <- true;
+          } else if args.find ("skip_default_context=true", 0) >= 0 {
+            opts.skip_default_context <- true;
           };
         };
-        struct {
-          skipped_stages = skipped,
-          typecheck_options = opts,
-          expect_error_stage = expect_err
-        }
-      }
+      };
+    };
+    struct {
+      skipped_stages = skipped,
+      typecheck_options = opts,
+      expect_error_stage = expect_err
     }
   }
 

@@ -36,12 +36,10 @@ impl ['s: Region] CompModuleFinder 's {
 
   fn add_module ['a: Region, 'b: Region](self: &Self, name: String 'a, pkg: String 'b) -> () {
     self.modules_by_name.insert (name.clone_into self.reg, pkg.clone_into self.reg);
-    ()
   }
 
   fn add_prefix ['a: Region, 'b: Region](self: &Self, pref: String 'a, pkg: String 'b) -> () {
     self.modules_by_prefix.insert (pref.clone_into self.reg, pkg.clone_into self.reg);
-    ()
   }
 
   fn lookup_module_by_name ['m: Region](self: &Self, module_id: &ModuleID 'm) -> Optional (String 's) {
@@ -59,25 +57,21 @@ impl ['s: Region] CompModuleFinder 's {
       } else {
         name <- name.substr (0, idx);
       }
-      match self.modules_by_prefix.get &name {
-        some v => { return Optional.some v; },
-        none _ => {
-          if name.empty () {
-            return Optional.none ();
-          }
-        }
+      if self.modules_by_prefix.get &name is some v {
+        return Optional.some v;
+      }
+      if name.empty () {
+        return Optional.none ();
       }
     }
     Optional.none ()
   }
 
   fn base_source_filename ['r: Region, 'm: Region](self: &Self, reg: RegionHandle 'r, module_id: &ModuleID 'm) -> Filename 'r {
-    let pkg: String 's = match self.lookup_module_by_name module_id {
-      some v => v,
-      none _ => match self.lookup_module_by_prefix module_id {
-        some v => v,
-        none _ => ""
-      }
+    let pkg: String 's = match {
+      self.lookup_module_by_name module_id is some v => v,
+      self.lookup_module_by_prefix module_id is some v => v,
+      _ => ""
     };
     let norm = region tmp : Global {
       let to_file = module_id.to_filename tmp;
@@ -85,7 +79,6 @@ impl ['s: Region] CompModuleFinder 's {
       if !(pkg.empty ()) && pkg != "." {
         sb.append pkg;
         sb.append "/";
-        ()
       }
       sb.append to_file;
       sb.append ".bpl";
@@ -106,7 +99,6 @@ impl ['s: Region] CompModuleFinder 's {
       if idx >= 0 {
         sb.append (base_filename.value.substr (0, idx));
         sb.append "/";
-        ()
       }
       sb.append relative_impl_filename.value;
       lexically_normal (reg, sb.freeze ())

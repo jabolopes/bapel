@@ -43,7 +43,6 @@ fn filter_exported_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (
       if keep {
         d.export_flag <- true;
         out.push d;
-        ()
       }
     }
     ()
@@ -100,8 +99,7 @@ fn comp_query_ast_file ['m: Region](
   for s in sf.body {
     match s {
       ast_decl_source d => {
-        let is_trait = match d.data { trait_decl _ => true, _ => false };
-        if is_trait {
+        if d.data is trait_decl {
           decls.push (comp_desugar_trait_decl (mod_reg, &d));
         } else {
           decls.push d;
@@ -179,9 +177,8 @@ impl ['s: Region] CompQuerier 's {
 
   fn parse_ast_file ['r: Region](self: &Self, filename: String 'r) -> Result (AstSourceFile 's) (String 's) {
     let key = filename.clone_into self.reg;
-    match self.parsed_cache.get &key {
-      some sf => return Result.ok sf,
-      none _ => ()
+    if self.parsed_cache.get &key is some sf {
+      return Result.ok sf;
     }
     let sf = (parser_ffi::parse_ast_file (self.reg, filename))?;
     self.parsed_cache.insert (key, sf);
@@ -205,14 +202,12 @@ impl ['s: Region] CompQuerier 's {
   fn register_module ['r: Region](self: &Self, name: String 'r, query: CompSourceFileQuery 's) -> () {
     let k = name.clone_into self.reg;
     self.cache.insert (k, query);
-    ()
   }
 
   fn query_module ['m: Region](self: &Self, module_id: &ModuleID 'm) -> Result (CompSourceFileQuery 's) (String 's) {
     let key = module_id.name.clone_into self.reg;
-    match self.cache.get &key {
-      some v => { return Result.ok v; },
-      none _ => ()
+    if self.cache.get &key is some v {
+      return Result.ok v;
     }
 
     let base_fn = self.finder.base_source_filename (self.reg, module_id);
@@ -231,14 +226,11 @@ impl ['s: Region] CompQuerier 's {
 
     for rel in base_q.file_impls {
       let impl_fn = self.finder.impl_source_filename (self.reg, &base_fn, &rel);
-      match self.query_source_file impl_fn.value {
-        ok iq => {
-          for d in iq.decls {
-            d.pos.filename <- module_id.name.clone_into self.reg;
-            all_decls.push d;
-          }
-        },
-        err _ => ()
+      if self.query_source_file impl_fn.value is ok iq {
+        for d in iq.decls {
+          d.pos.filename <- module_id.name.clone_into self.reg;
+          all_decls.push d;
+        }
       }
     }
 

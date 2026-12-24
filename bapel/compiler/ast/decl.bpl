@@ -103,7 +103,6 @@ impl ['m: Region] AstFunction 'm {
       let ps = self.pos.to_string reg;
       sb.append ps;
       sb.append " ";
-      ()
     }
     if self.export_flag { sb.append "pub "; () }
     sb.append "fn ";
@@ -127,7 +126,6 @@ impl ['m: Region] AstFunction 'm {
         }
       }
       sb.append "]";
-      ()
     }
     sb.append "(";
     let an = self.args.size ();
@@ -159,7 +157,6 @@ impl ['m: Region] AstSourceFile 'm {
           let ps = self.imports_pos.to_string tmp;
           sb.append ps;
           sb.append "\n";
-          ()
         }
         sb.append "imports {\n";
         for id in self.file_imports {
@@ -169,7 +166,6 @@ impl ['m: Region] AstSourceFile 'm {
           sb.append "\n";
         }
         sb.append "}\n";
-        ()
       }
 
       let inn = self.file_impls.size ();
@@ -179,7 +175,6 @@ impl ['m: Region] AstSourceFile 'm {
           let ps = self.impls_pos.to_string tmp;
           sb.append ps;
           sb.append "\n";
-          ()
         }
         sb.append "impls {\n";
         for fn_v in self.file_impls {
@@ -189,7 +184,6 @@ impl ['m: Region] AstSourceFile 'm {
           sb.append "\n";
         }
         sb.append "}\n";
-        ()
       }
 
       let fln = self.file_flags.size ();
@@ -199,7 +193,6 @@ impl ['m: Region] AstSourceFile 'm {
           let ps = self.flags_pos.to_string tmp;
           sb.append ps;
           sb.append "\n";
-          ()
         }
         sb.append "flags {\n";
         for fl_v in self.file_flags {
@@ -209,7 +202,6 @@ impl ['m: Region] AstSourceFile 'm {
           sb.append "\n";
         }
         sb.append "}\n";
-        ()
       }
 
       for s in self.body {
@@ -218,7 +210,6 @@ impl ['m: Region] AstSourceFile 'm {
           ast_decl_source d => {
             let ds = d.to_bpl_string (tmp, with_pos);
             sb.append ds;
-            ()
           },
           ast_fn_source f => {
             f.write_bpl (tmp, &sb, with_pos);
@@ -228,7 +219,6 @@ impl ['m: Region] AstSourceFile 'm {
               let ps = tr.pos.to_string tmp;
               sb.append ps;
               sb.append " ";
-              ()
             }
             if tr.export_flag { sb.append "pub "; () }
             sb.append "trait ";
@@ -243,7 +233,6 @@ impl ['m: Region] AstSourceFile 'm {
                 sb.append tp.var;
               }
               sb.append "]";
-              ()
             }
             sb.append " {\n";
             for m in tr.methods {
@@ -252,7 +241,6 @@ impl ['m: Region] AstSourceFile 'm {
                 let ps = m.pos.to_string tmp;
                 sb.append ps;
                 sb.append " ";
-                ()
               }
               sb.append "fn ";
               sb.append m.id;
@@ -266,7 +254,6 @@ impl ['m: Region] AstSourceFile 'm {
                   sb.append tp.var;
                 }
                 sb.append "]";
-                ()
               }
               sb.append "(";
               let an = m.args.size ();
@@ -278,14 +265,12 @@ impl ['m: Region] AstSourceFile 'm {
               format (&sb, ") -> {m.ret_type}\n");
             }
             sb.append "}";
-            ()
           },
           ast_impl_source im => {
             if with_pos {
               let ps = im.pos.to_string tmp;
               sb.append ps;
               sb.append " ";
-              ()
             }
             sb.append "impl";
             let tpn = im.type_params.size ();
@@ -298,15 +283,10 @@ impl ['m: Region] AstSourceFile 'm {
                 sb.append tp.var;
               }
               sb.append "]";
-              ()
             }
             sb.append " ";
-            match im.case_val {
-              trait_impl _ => {
-                format (&sb, "{im.trait_type} for ");
-                ()
-              },
-              inherent_impl _ => ()
+            if im.case_val is trait_impl {
+              format (&sb, "{im.trait_type} for ");
             }
             im.type_name.format (&sb, "");
             sb.append " {\n";
@@ -316,7 +296,6 @@ impl ['m: Region] AstSourceFile 'm {
               sb.append "\n";
             }
             sb.append "}";
-            ()
           }
         }
         sb.append "\n";
@@ -325,8 +304,7 @@ impl ['m: Region] AstSourceFile 'm {
   }
 
   fn validate(self: &Self, reg: RegionHandle 'm) -> Optional (String 'm) {
-    let is_impl = match self.case_val { ast_impl_file _ => true, _ => false };
-    if is_impl && self.file_impls.size () > 0 {
+    if self.case_val is ast_impl_file && self.file_impls.size () > 0 {
       let sb = StringBuilder.mk reg;
       sb.append "implementation file \"";
       sb.append self.module_id.name;

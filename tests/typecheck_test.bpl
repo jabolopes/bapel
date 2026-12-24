@@ -121,10 +121,11 @@ fn test_multi_file_module (fails: &i32) -> () {
     f5.add_module ("mod_b", tmp_dir);
     f5.add_prefix ("", ".");
     let q5 = CompQuerier.mk (reg, f5);
-    match comp_typecheck_module_from_file (&q5, opts, mod_c) {
-      ok _ => expect_true (false, "MultiFileModule #5 expected transitive import error", fails),
-      err _ => ()
-    };
+    expect_true (
+      comp_typecheck_module_from_file (&q5, opts, mod_c) is err,
+      "MultiFileModule #5 expected transitive import error",
+      fails
+    );
 
     // 6. Shadowing: local > current module > imported module.
     let shad_imp = "/tmp/bapel_multi_file_test/shad_imp.bpl";
@@ -139,13 +140,10 @@ fn test_multi_file_module (fails: &i32) -> () {
     f6.add_module ("shad_imp", tmp_dir);
     f6.add_prefix ("", ".");
     let q6 = CompQuerier.mk (reg, f6);
-    match comp_typecheck_module_from_file (&q6, opts, shad_cur) {
-      err e => {
-        let err_out = Stderr.mk ();
-        format (&err_out, "FAIL: MultiFileModule #6 failed: {e}\n");
-        *fails <- *fails + 1;
-      },
-      ok _ => ()
+    if comp_typecheck_module_from_file (&q6, opts, shad_cur) is err e {
+      let err_out = Stderr.mk ();
+      format (&err_out, "FAIL: MultiFileModule #6 failed: {e}\n");
+      *fails <- *fails + 1;
     };
 
     // 7. Same-name imports across sibling files in a multi-file module.
@@ -165,13 +163,10 @@ fn test_multi_file_module (fails: &i32) -> () {
     f7.add_module ("sib_b", tmp_dir);
     f7.add_prefix ("", ".");
     let q7 = CompQuerier.mk (reg, f7);
-    match comp_typecheck_module_from_file (&q7, opts, sib_f1) {
-      err e => {
-        let err_out = Stderr.mk ();
-        format (&err_out, "FAIL: MultiFileModule #7 failed: {e}\n");
-        *fails <- *fails + 1;
-      },
-      ok _ => ()
+    if comp_typecheck_module_from_file (&q7, opts, sib_f1) is err e {
+      let err_out = Stderr.mk ();
+      format (&err_out, "FAIL: MultiFileModule #7 failed: {e}\n");
+      *fails <- *fails + 1;
     };
   };
 }

@@ -66,15 +66,10 @@ fn is_wellformed_type_res(ctx: &Context 'm 'r, t: &IrType 'm) -> Result () (Stri
         return Result.err "recursive mu type must have kind *";
       }
       let body_ptr = m.body.as_raw ();
-      match body_ptr.data {
-        var_t v => {
-          if v == m.var {
-            let err = StringBuilder.mk ctx.reg;
-            format (&err, "non-contractive recursive type: {*t}");
-            return Result.err (err.freeze ());
-          }
-        },
-        _ => ()
+      if body_ptr.data is var_t v && v == m.var {
+        let err = StringBuilder.mk ctx.reg;
+        format (&err, "non-contractive recursive type: {*t}");
+        return Result.err (err.freeze ());
       }
       let empty_bounds = Vec.mk ['m, IrType 'm] ctx.mod_reg;
       let new_ctx = ctx.add_bind_unchecked (Binding.new_type_param (m.var, m.kind, empty_bounds));

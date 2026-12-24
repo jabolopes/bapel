@@ -30,17 +30,11 @@ fn close_namespace(p: &Self, opened: bool) -> () {
 }
 
 fn is_mode_public(mode: &PrinterMode) -> bool {
-  match *mode {
-    mode_public_header _ => true,
-    _ => false
-  }
+  *mode is mode_public_header
 }
 
 fn is_mode_source(mode: &PrinterMode) -> bool {
-  match *mode {
-    mode_source _ => true,
-    _ => false
-  }
+  *mode is mode_source
 }
 
 fn should_emit_in_header(m: &PrinterMode, _export_flag: bool) -> bool {
@@ -68,17 +62,11 @@ fn print_typename_template_header(p: &Self, tvars: &Vec 'm (String 'm)) -> () {
 fn non_region_lambda_vars ['m: Region](reg: RegionHandle 'm, typ: &IrType 'm) -> Vec 'm (String 'm) {
   let out = Vec.mk reg;
   let cur = *typ;
-  for {
-    match cur.data {
-      lambda_t l => {
-        if !(l.kind.is_region_kind ()) {
-          out.push l.var;
-          ()
-        }
-        cur <- l.body.get ();
-      },
-      _ => { break; }
+  for cur.data is lambda_t l {
+    if !(l.kind.is_region_kind ()) {
+      out.push l.var;
     }
+    cur <- l.body.get ();
   }
   out
 }
@@ -117,7 +105,6 @@ fn print_alias_decl ['s: Region](p: &Self, id: String 's, typ: &IrType 'm, tvars
           self_name.append tv;
         }
         self_name.append ">";
-        ()
       }
       let cur_map = p.mu_self_names;
       let prev = cur_map.get (&(m.var));
@@ -126,11 +113,9 @@ fn print_alias_decl ['s: Region](p: &Self, id: String 's, typ: &IrType 'm, tvars
       match prev {
         some v => {
           cur_map.insert (m.var, v);
-          ()
         },
         none _ => {
           cur_map.remove (&(m.var));
-          ()
         }
       }
     },
@@ -177,21 +162,18 @@ fn print_alias_decl ['s: Region](p: &Self, id: String 's, typ: &IrType 'm, tvars
 }
 
 fn print_trait_decl(p: &Self, d: &IrDecl 'm) -> () {
-  match d.data {
-    trait_decl td => {
-      let mod_ref = p.mod;
-      let tname_r = trait_cpp_name (p.mod_reg, mod_ref.module_id.name, td.id);
-      let (opened, base_id) = p.open_namespace tname_r;
-      p.write "template <typename Self";
-      let tps = td.type_params;
-      for tp in tps {
-        p.write ", typename ";
-        p.write tp.var;
-      }
-      format (p, ">\nstruct {base_id};\n");
-      p.close_namespace opened;
-    },
-    _ => ()
+  if d.data is trait_decl td {
+    let mod_ref = p.mod;
+    let tname_r = trait_cpp_name (p.mod_reg, mod_ref.module_id.name, td.id);
+    let (opened, base_id) = p.open_namespace tname_r;
+    p.write "template <typename Self";
+    let tps = td.type_params;
+    for tp in tps {
+      p.write ", typename ";
+      p.write tp.var;
+    }
+    format (p, ">\nstruct {base_id};\n");
+    p.close_namespace opened;
   }
 }
 
@@ -232,18 +214,12 @@ fn print_decl(p: &Self, d: &IrDecl 'm) -> () {
       let is_anonym = is_anonymous_type_id ad.id;
       if !is_anonym { p.open_module_ns (!(d.export_flag)); }
       let (opened, base_id) = p.open_namespace ad.id;
-      match ad.typ.data {
-        lambda_t _ => {
-          let tvars = non_region_lambda_vars (p.mod_reg, &(ad.typ));
-          p.print_typename_template_header &tvars;
-          p.write "struct ";
-          p.write base_id;
-        },
-        _ => {
-          p.write "struct ";
-          p.write base_id;
-        }
+      if ad.typ.data is lambda_t {
+        let tvars = non_region_lambda_vars (p.mod_reg, &(ad.typ));
+        p.print_typename_template_header &tvars;
       }
+      p.write "struct ";
+      p.write base_id;
       p.write ";\n";
       p.close_namespace opened;
       if !is_anonym { p.close_module_ns (); }
@@ -293,28 +269,24 @@ fn print_type_def(p: &Self, d: &IrDecl 'm) -> () {
   let m = p.mode;
   if !should_emit_in_header (&m, d.export_flag) { return (); }
 
-  match d.data {
-    alias_decl ad => {
-      let is_anonym = is_anonymous_type_id ad.id;
-      if is_anonym {
-        let hash_suffix = anonymous_hash_suffix ad.id;
-        format (p, "#ifndef BAPEL_ANONYMOUS_{hash_suffix}\n#define BAPEL_ANONYMOUS_{hash_suffix}\n");
-      } else {
-        p.open_module_ns (!(d.export_flag));
-      }
-      let (opened, base_id) = p.open_namespace ad.id;
-      let empty_tvars = Vec.mk p.mod_reg;
-      p.print_alias_decl (base_id, &(ad.typ), &empty_tvars, !(d.export_flag));
-      p.write ";\n";
-      p.close_namespace opened;
-      if is_anonym {
-        p.write "\n#endif\n";
-      } else {
-        p.close_module_ns ();
-      }
-      ()
-    },
-    _ => ()
+  if d.data is alias_decl ad {
+    let is_anonym = is_anonymous_type_id ad.id;
+    if is_anonym {
+      let hash_suffix = anonymous_hash_suffix ad.id;
+      format (p, "#ifndef BAPEL_ANONYMOUS_{hash_suffix}\n#define BAPEL_ANONYMOUS_{hash_suffix}\n");
+    } else {
+      p.open_module_ns (!(d.export_flag));
+    }
+    let (opened, base_id) = p.open_namespace ad.id;
+    let empty_tvars = Vec.mk p.mod_reg;
+    p.print_alias_decl (base_id, &(ad.typ), &empty_tvars, !(d.export_flag));
+    p.write ";\n";
+    p.close_namespace opened;
+    if is_anonym {
+      p.write "\n#endif\n";
+    } else {
+      p.close_module_ns ();
+    }
   }
 }
 
@@ -346,50 +318,44 @@ fn print_function_signature(p: &Self, f: &IrFunction 'm) -> () {
 }
 
 fn is_unit_type ['m: Region](t: &IrType 'm) -> bool {
-  match t.data {
-    tuple_t elems => elems.size () == 0,
-    _ => false
+  if t.data is tuple_t elems {
+    return elems.size () == 0;
   }
+  false
 }
 
 fn print_function_body ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, body: &IrTerm 'm, ret_type: &IrType 'm) -> () {
   let hoisted = hoist_function_body (p.mod_reg, body);
   let old_last = p.last_term;
   p.last_term <- true;
-  if is_unit_type ret_type {
-    match hoisted.data {
-      block terms => {
-        p.write "{\n";
-        let n = terms.size ();
-        let needs_unit_ret = n == 0;
-        for i in Range.mk (0, n) {
-          let t: IrTerm 'm = terms.get i;
-          if i + 1 == n {
-            p.print_term &t;
-            p.write ";\n";
-            if is_cpp_statement &t {
-              needs_unit_ret <- true;
-            }
-          } else {
-            p.last_term <- false;
-            p.print_term &t;
-            p.write ";\n";
-            p.last_term <- true;
-          }
+  if is_unit_type ret_type && hoisted.data is block terms {
+    p.write "{\n";
+    let n = terms.size ();
+    let needs_unit_ret = n == 0;
+    for i in Range.mk (0, n) {
+      let t: IrTerm 'm = terms.get i;
+      if i + 1 == n {
+        p.print_term &t;
+        p.write ";\n";
+        if is_cpp_statement &t {
+          needs_unit_ret <- true;
         }
-        if needs_unit_ret {
-          p.write "return std::monostate();\n";
-        }
-        p.write "}\n";
-        p.last_term <- old_last;
-        return ();
-      },
-      _ => ()
+      } else {
+        p.last_term <- false;
+        p.print_term &t;
+        p.write ";\n";
+        p.last_term <- true;
+      }
     }
+    if needs_unit_ret {
+      p.write "return std::monostate();\n";
+    }
+    p.write "}\n";
+    p.last_term <- old_last;
+    return ();
   }
   p.print_term &hoisted;
   p.last_term <- old_last;
-  ()
 }
 
 fn print_function_full ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, f: &IrFunction 'm) -> () {
@@ -424,7 +390,6 @@ fn non_region_type_vars ['m: Region](reg: RegionHandle 'm, tps_raw: &Vec 'm (Typ
   for tp in tps_raw {
     if !(tp.kind.is_region_kind ()) {
       tvars.push tp.var;
-      ()
     }
   }
   tvars
@@ -432,18 +397,12 @@ fn non_region_type_vars ['m: Region](reg: RegionHandle 'm, tps_raw: &Vec 'm (Typ
 
 fn impl_is_exported ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, ti: &IrTraitImpl 'm) -> bool {
   let base_name = ti.type_name.base_name ();
-  if base_name != "" {
-    match p.find_decl base_name {
-      some d => return d.export_flag,
-      none _ => ()
-    }
+  if base_name != "" && p.find_decl base_name is some d {
+    return d.export_flag;
   }
   let trait_name = ti.trait_type.base_name ();
-  if trait_name != "" {
-    match p.find_trait_decl trait_name {
-      some d => return d.export_flag,
-      none _ => ()
-    }
+  if trait_name != "" && p.find_trait_decl trait_name is some d {
+    return d.export_flag;
   }
   false
 }
@@ -474,19 +433,16 @@ fn group_inherent_impls ['m: Region](reg: RegionHandle 'm, tis: &Vec 'm (IrTrait
               is_extern = existing.is_extern,
               pos = existing.pos
             });
-            ()
           },
           none _ => {
             let idx = out.size ();
             inh_idx.insert (bn, idx);
             out.push ti;
-            ()
           }
         }
       },
       trait_impl _ => {
         out.push ti;
-        ()
       }
     }
   }
@@ -678,7 +634,6 @@ fn print_impl_method_defs(p: &Self, ti: &IrTraitImpl 'm, want_generic: bool) -> 
     p.write "\n";
   }
   p.close_namespace opened;
-  ()
 }
 
 fn print_module_top(p: &Self) -> () {
@@ -727,19 +682,15 @@ fn print_impls(p: &Self) -> () {
 
 fn print_decls(p: &Self, decls: &Vec 'm (IrDecl 'm)) -> () {
   for d in decls {
-    match d.data {
-      alias_decl ad => {
-        if ad.typ.is_mu_alias () {
-          p.print_decl &d;
-        }
-      },
-      _ => ()
+    if d.data is alias_decl ad && ad.typ.is_mu_alias () {
+      p.print_decl &d;
     }
   }
   for d in decls {
-    match d.data {
-      alias_decl _ => p.print_type_def &d,
-      _ => p.print_decl &d
+    if d.data is alias_decl {
+      p.print_type_def &d;
+    } else {
+      p.print_decl &d;
     }
   }
   ()

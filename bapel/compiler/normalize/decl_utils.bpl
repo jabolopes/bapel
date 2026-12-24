@@ -17,7 +17,6 @@ fn clean_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)
       if !(seen.contains &id) {
         seen.insert (id, true);
         out.push d;
-        ()
       }
     }
     ()
@@ -34,7 +33,6 @@ pub fn clean_trait_impls ['m: Region](mod_reg: RegionHandle 'm, tis: &Vec 'm (Ir
       if !(seen.contains &key) {
         seen.insert key;
         out.push ti;
-        ()
       }
     }
     ()
@@ -73,9 +71,8 @@ fn comp_topo_sort_alias_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec
   let name_to_id = Map.mk tmp;
   for i in Range.mk (0, n) {
     let d = decls.get i;
-    match d.data {
-      alias_decl a => { name_to_id.insert (a.id, i); () },
-      _ => ()
+    if d.data is alias_decl a {
+      name_to_id.insert (a.id, i);
     }
   }
 
@@ -88,25 +85,17 @@ fn comp_topo_sort_alias_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec
 
   for i2 in Range.mk (0, n) {
     let d = decls.get i2;
-    match d.data {
-      alias_decl a => {
-        let names = Set.mk tmp;
-        a.typ.get_free_names &names;
-        let keys = names.values ();
-        for nm in keys {
-          match name_to_id.get &nm {
-            some dep_idx => {
-              if dep_idx != i2 {
-                let row = adj.get dep_idx;
-                row.push i2;
-                in_deg.set (i2, in_deg.get i2 + 1);
-              }
-            },
-            none _ => ()
-          }
+    if d.data is alias_decl a {
+      let names = Set.mk tmp;
+      a.typ.get_free_names &names;
+      let keys = names.values ();
+      for nm in keys {
+        if name_to_id.get &nm is some dep_idx && dep_idx != i2 {
+          let row = adj.get dep_idx;
+          row.push i2;
+          in_deg.set (i2, in_deg.get i2 + 1);
         }
-      },
-      _ => ()
+      }
     }
   }
 
@@ -114,7 +103,6 @@ fn comp_topo_sort_alias_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec
   for qi in Range.mk (0, n) {
     if in_deg.get qi == 0 {
       queue.push qi;
-      ()
     }
   }
 
@@ -129,7 +117,6 @@ fn comp_topo_sort_alias_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec
       in_deg.set (v, nd);
       if nd == 0 {
         queue.push v;
-        ()
       }
     }
   }

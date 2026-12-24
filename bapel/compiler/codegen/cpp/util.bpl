@@ -24,10 +24,8 @@ fn replace_dots ['m: Region, 'r: Region](reg: RegionHandle 'm, s: String 'm, rep
   for i in Range.mk (0, s.size ()) {
     if s.at i == '.' {
       sb.append repl;
-      ()
     } else {
       sb.append (s.substr (i, 1));
-      ()
     }
   }
   sb.freeze ()
@@ -47,7 +45,6 @@ fn subns_cpp_name ['m: Region, 's: Region, 'k: Region](reg: RegionHandle 'm, mod
     res.append "modules::";
     res.append (mod_cpp_ns (reg, mod_id));
     res.append "::";
-    ()
   }
   if pos < 0 {
     res.append subns;
@@ -141,10 +138,10 @@ fn is_cpp_statement ['m: Region](term: &IrTerm 'm) -> bool {
         app_type ap => ap.fun.as_raw (),
         _ => fun_term
       };
-      match inner.data {
-        var_t v => v.name == "ifthen" || v.name == "ifelse",
-        _ => false
+      if inner.data is var_t v {
+        return v.name == "ifthen" || v.name == "ifelse";
       }
+      false
     },
     _ => false
   }

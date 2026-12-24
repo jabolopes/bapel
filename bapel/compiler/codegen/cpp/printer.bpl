@@ -38,11 +38,7 @@ impl ['m: Region, 'o: Region] Writer for (CppPrinter 'm 'o) {
 }
 
 fn is_type_decl ['m: Region](d: &IrDecl 'm) -> bool {
-  match d.data {
-    name_decl _ => true,
-    alias_decl _ => true,
-    _ => false
-  }
+  d.data is name_decl || d.data is alias_decl
 }
 
 fn hash_type ['m: Region](mod_reg: RegionHandle 'm, typ: &IrType 'm) -> String 'm {
@@ -75,20 +71,11 @@ fn find_decl_in_list ['m: Region, 's: Region](mod_reg: RegionHandle 'm, list: &V
 
 fn find_mu_name_in_list ['m: Region](mod_reg: RegionHandle 'm, list: &Vec 'm (IrDecl 'm), h: String 'm) -> String 'm {
   for &d in list {
-    match d.data {
-      alias_decl ad => {
-        let lbody = ad.typ.lambda_body ();
-        match lbody.data {
-          mu_t _ => {
-            if canonical_mu_hash (mod_reg, &lbody) == h {
-              return ad.id;
-            }
-            ()
-          },
-          _ => ()
-        }
-      },
-      _ => ()
+    if d.data is alias_decl ad {
+      let lbody = ad.typ.lambda_body ();
+      if lbody.data is mu_t && canonical_mu_hash (mod_reg, &lbody) == h {
+        return ad.id;
+      }
     }
   }
   let empty: String 'm = "";
@@ -127,20 +114,11 @@ fn named_types_match_shape ['m: Region](tbody: &IrType 'm, dbody: &IrType 'm) ->
 
 fn match_mu_shape_in_list ['m: Region](list: &Vec 'm (IrDecl 'm), tbody: &IrType 'm) -> Optional (IrDecl 'm) {
   for d in list {
-    match d.data {
-      alias_decl ad => {
-        let lbody = ad.typ.lambda_body ();
-        match lbody.data {
-          mu_t dm => {
-            if named_types_match_shape (tbody, dm.body.as_raw ()) {
-              return Optional.some d;
-            }
-            ()
-          },
-          _ => ()
-        }
-      },
-      _ => ()
+    if d.data is alias_decl ad {
+      let lbody = ad.typ.lambda_body ();
+      if lbody.data is mu_t dm && named_types_match_shape (tbody, dm.body.as_raw ()) {
+        return Optional.some d;
+      }
     }
   }
   Optional.none ()
@@ -148,14 +126,8 @@ fn match_mu_shape_in_list ['m: Region](list: &Vec 'm (IrDecl 'm), tbody: &IrType
 
 fn find_trait_decl_in_list ['m: Region, 's: Region](list: &Vec 'm (IrDecl 'm), id: String 's) -> Optional (IrDecl 'm) {
   for d in list {
-    match d.data {
-      trait_decl td => {
-        if String.eq (td.id, id) {
-          return Optional.some d;
-        }
-        ()
-      },
-      _ => ()
+    if d.data is trait_decl td && String.eq (td.id, id) {
+      return Optional.some d;
     }
   }
   Optional.none ()
@@ -167,13 +139,11 @@ impl ['m: Region, 'o: Region] CppPrinter 'm 'o {
       let id = d.id self.mod_reg;
       if !(id.empty ()) && !(self.decl_by_id.contains &id) {
         self.decl_by_id.insert (id, d);
-        ()
       }
       match d.data {
         trait_decl td => {
           if !(self.trait_by_id.contains &td.id) {
             self.trait_by_id.insert (td.id, d);
-            ()
           }
         },
         alias_decl ad => {
@@ -181,7 +151,6 @@ impl ['m: Region, 'o: Region] CppPrinter 'm 'o {
             let h = canonical_mu_hash (self.mod_reg, &ad.typ);
             if !(self.mu_name_by_hash.contains &h) {
               self.mu_name_by_hash.insert (h, ad.id);
-              ()
             }
           }
         },
@@ -193,18 +162,11 @@ impl ['m: Region, 'o: Region] CppPrinter 'm 'o {
 
   fn index_decls_hashes(self: &Self, list: &Vec 'm (IrDecl 'm)) -> () {
     for d in list {
-      match d.data {
-        alias_decl ad => {
-          let h = self.canonical_hash_type &ad.typ;
-          if is_anonymous_type_id ad.id {
-            self.decl_by_hash.insert (h, d);
-            ()
-          } else if !(self.decl_by_hash.contains &h) {
-            self.decl_by_hash.insert (h, d);
-            ()
-          }
-        },
-        _ => ()
+      if d.data is alias_decl ad {
+        let h = self.canonical_hash_type &ad.typ;
+        if is_anonymous_type_id ad.id || !(self.decl_by_hash.contains &h) {
+          self.decl_by_hash.insert (h, d);
+        }
       }
     }
     ()
@@ -242,7 +204,6 @@ impl ['m: Region, 'o: Region] CppPrinter 'm 'o {
 
   fn write ['s: Region](self: &Self, s: String 's) -> () {
     self.out.append s;
-    ()
   }
 
   fn gen_id(self: &Self) -> String 'm {
@@ -263,9 +224,8 @@ impl ['m: Region, 'o: Region] CppPrinter 'm 'o {
     match typ.data {
       mu_t _ => {
         let h = canonical_mu_hash (self.mod_reg, typ);
-        match self.mu_name_by_hash.get &h {
-          some name => return IrType.new_name name,
-          none _ => ()
+        if self.mu_name_by_hash.get &h is some name {
+          return IrType.new_name name;
         }
         *typ
       },
@@ -326,20 +286,14 @@ impl ['m: Region, 'o: Region] CppPrinter 'm 'o {
     let fallback: Optional (IrDecl 'm) = Optional.none ();
     let has_fallback = false;
     for &d in list {
-      match d.data {
-        alias_decl ad => {
-          if self.canonical_hash_type &ad.typ == target_hash {
-            if is_anonymous_type_id ad.id {
-              return Optional.some (d.get ());
-            }
-            if !has_fallback {
-              fallback <- Optional.some (d.get ());
-              has_fallback <- true;
-            }
-          }
-          ()
-        },
-        _ => ()
+      if d.data is alias_decl ad && self.canonical_hash_type &ad.typ == target_hash {
+        if is_anonymous_type_id ad.id {
+          return Optional.some (d.get ());
+        }
+        if !has_fallback {
+          fallback <- Optional.some (d.get ());
+          has_fallback <- true;
+        }
       }
     }
     fallback
@@ -347,23 +301,19 @@ impl ['m: Region, 'o: Region] CppPrinter 'm 'o {
 
   fn find_decl_for_type(self: &Self, typ: &IrType 'm) -> Optional (IrDecl 'm) {
     let target_hash = self.canonical_hash_type typ;
-    match self.decl_by_hash.get &target_hash {
-      some d => return Optional.some d,
-      none _ => ()
+    if self.decl_by_hash.get &target_hash is some d {
+      return Optional.some d;
     }
 
     let m = self.mod;
-    match typ.data {
-      mu_t tm => {
-        let tbody = tm.body.as_raw ();
-        match match_mu_shape_in_list (&(m.decls), tbody) {
-          some d => return Optional.some d,
-          none _ => ()
-        }
-        match_mu_shape_in_list (&(m.import_decls), tbody)
-      },
-      _ => Optional.none ()
+    if typ.data is mu_t tm {
+      let tbody = tm.body.as_raw ();
+      if match_mu_shape_in_list (&(m.decls), tbody) is some d {
+        return Optional.some d;
+      }
+      return match_mu_shape_in_list (&(m.import_decls), tbody);
     }
+    Optional.none ()
   }
 
   fn find_trait_decl ['s: Region](self: &Self, id: String 's) -> Optional (IrDecl 'm) {
@@ -381,20 +331,14 @@ impl ['m: Region, 'o: Region] CppPrinter 'm 'o {
     if last_pos >= 0 {
       let type_pfx = id.substr (0, last_pos);
       let method_name = id.substr (last_pos + 2, id.size () - (last_pos + 2));
-      let opt_d = self.find_decl type_pfx;
-      match opt_d {
-        some d => {
-          if is_type_decl &d {
-            let res = StringBuilder.mk self.mod_reg;
-            res.append "::";
-            let inh = inherent_cpp_name (self.mod_reg, d.module_id, type_pfx);
-            res.append inh;
-            res.append "::";
-            res.append method_name;
-            return res.freeze ();
-          }
-        },
-        none _ => ()
+      if self.find_decl type_pfx is some d && is_type_decl &d {
+        let res = StringBuilder.mk self.mod_reg;
+        res.append "::";
+        let inh = inherent_cpp_name (self.mod_reg, d.module_id, type_pfx);
+        res.append inh;
+        res.append "::";
+        res.append method_name;
+        return res.freeze ();
       }
       let res = StringBuilder.mk self.mod_reg;
       res.append "::";

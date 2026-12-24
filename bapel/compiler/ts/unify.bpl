@@ -58,17 +58,8 @@ impl ['m: Region] UnificationState 'm {
     for k in keys {
       let ev = IrType.new_exist_var k;
       let sol = self.get_solution &ev;
-      match sol.data {
-        exist_var_t uid => {
-          match dm.get &k {
-            some d => {
-              sm.insert (uid, d);
-              ()
-            },
-            none _ => ()
-          }
-        },
-        _ => ()
+      if sol.data is exist_var_t uid && dm.get &k is some d {
+        sm.insert (uid, d);
       }
     }
   }
@@ -124,13 +115,9 @@ impl ['m: Region] UnificationState 'm {
   }
 
   fn solve_evar(self: &Self, evar: &IrType 'm, typ: IrType 'm) -> () {
-    match evar.data {
-      exist_var_t id => {
-        let m = self.solutions;
-        m.insert (id, typ);
-        ()
-      },
-      _ => ()
+    if evar.data is exist_var_t id {
+      let m = self.solutions;
+      m.insert (id, typ);
     }
   }
 
@@ -324,36 +311,24 @@ fn unify_impl(
   if state.is_assigned left {
     let sol = state.get_solution left;
     let rsol = state.solve_type right;
-    match try_join_region_types (ctx, state, &sol, &rsol, assumed) {
-      some jty => {
-        state.solve_evar (left, jty);
-        return Result.ok ();
-      },
-      none _ => ()
+    if try_join_region_types (ctx, state, &sol, &rsol, assumed) is some jty {
+      state.solve_evar (left, jty);
+      return Result.ok ();
     }
     return unify_impl (ctx, state, &sol, right, assumed);
   }
   if state.is_assigned right {
     let sol = state.get_solution right;
     let lsol = state.solve_type left;
-    match try_join_region_types (ctx, state, &lsol, &sol, assumed) {
-      some jty => {
-        state.solve_evar (right, jty);
-        return Result.ok ();
-      },
-      none _ => ()
+    if try_join_region_types (ctx, state, &lsol, &sol, assumed) is some jty {
+      state.solve_evar (right, jty);
+      return Result.ok ();
     }
     return unify_impl (ctx, state, left, &sol, assumed);
   }
 
-  match left.data {
-    exist_var_t lid => match right.data {
-      exist_var_t rid => {
-        if lid == rid { return Result.ok (); }
-      },
-      _ => ()
-    },
-    _ => ()
+  if left.data is exist_var_t lid && right.data is exist_var_t rid && lid == rid {
+    return Result.ok ();
   }
 
   if state.is_unassigned left && UnificationState.can_assign (left, right) {
@@ -373,21 +348,15 @@ fn unify_impl(
     return Result.ok ();
   }
 
-  match right.data {
-    forall_t _ => {
-      let (new_ctx, _, body) = ctx.add_fresh_type right;
-      return unify_impl (&new_ctx, state, left, &body, assumed);
-    },
-    _ => ()
+  if right.data is forall_t {
+    let (new_ctx, _, body) = ctx.add_fresh_type right;
+    return unify_impl (&new_ctx, state, left, &body, assumed);
   }
 
-  match left.data {
-    forall_t lf => {
-      let evar = state.new_evar ();
-      let new_body = IrType.substitute_var (lf.body.as_raw (), ctx.mod_reg, lf.param.var, &evar);
-      return unify_impl (ctx, state, &new_body, right, assumed);
-    },
-    _ => ()
+  if left.data is forall_t lf {
+    let evar = state.new_evar ();
+    let new_body = IrType.substitute_var (lf.body.as_raw (), ctx.mod_reg, lf.param.var, &evar);
+    return unify_impl (ctx, state, &new_body, right, assumed);
   }
 
   match left.data {
@@ -425,55 +394,34 @@ fn unify_impl(
     _ => ()
   }
 
-  match right.data {
-    mu_t _ => {
-      assumed.push (struct { left = *left, right = *right });
-      let unfolded = right.unfold_mu ctx.mod_reg;
-      let r = unify_impl (ctx, state, left, &unfolded, assumed);
-      assumed.pop_back ();
-      return r;
-    },
-    _ => ()
+  if right.data is mu_t {
+    assumed.push (struct { left = *left, right = *right });
+    let unfolded = right.unfold_mu ctx.mod_reg;
+    let r = unify_impl (ctx, state, left, &unfolded, assumed);
+    assumed.pop_back ();
+    return r;
   }
 
-  match left.data {
-    name_t ln => {
-      match ctx.lookup_alias_sym &ln {
-        some ad => return unify_impl (ctx, state, &ad.typ, right, assumed),
-        none _ => ()
-      }
-    },
-    _ => ()
+  if left.data is name_t ln && ctx.lookup_alias_sym &ln is some ad {
+    return unify_impl (ctx, state, &ad.typ, right, assumed);
   }
 
-  match right.data {
-    name_t rn => {
-      match ctx.lookup_alias_sym &rn {
-        some ad => return unify_impl (ctx, state, left, &ad.typ, assumed),
-        none _ => ()
-      }
-    },
-    _ => ()
+  if right.data is name_t rn && ctx.lookup_alias_sym &rn is some ad {
+    return unify_impl (ctx, state, left, &ad.typ, assumed);
   }
 
   match left.data {
     app_t la => match right.data {
       app_t ra => {
-        match unify_impl (ctx, state, la.fun.as_raw (), ra.fun.as_raw (), assumed) {
-          ok _ => (),
-          err e1s => {
-            let err = StringBuilder.mk ctx.reg;
-            format (&err, "mismatch in function types: {e1s}");
-            return Result.err (err.freeze ());
-          }
+        if unify_impl (ctx, state, la.fun.as_raw (), ra.fun.as_raw (), assumed) is err e1s {
+          let err = StringBuilder.mk ctx.reg;
+          format (&err, "mismatch in function types: {e1s}");
+          return Result.err (err.freeze ());
         }
-        match unify_impl (ctx, state, la.arg.as_raw (), ra.arg.as_raw (), assumed) {
-          ok _ => (),
-          err e2s => {
-            let err = StringBuilder.mk ctx.reg;
-            format (&err, "mismatch in argument types: {e2s}");
-            return Result.err (err.freeze ());
-          }
+        if unify_impl (ctx, state, la.arg.as_raw (), ra.arg.as_raw (), assumed) is err e2s {
+          let err = StringBuilder.mk ctx.reg;
+          format (&err, "mismatch in argument types: {e2s}");
+          return Result.err (err.freeze ());
         }
         return Result.ok ();
       },
@@ -481,13 +429,10 @@ fn unify_impl(
     },
     array_t la => match right.data {
       array_t ra => {
-        match unify_impl (ctx, state, la.elem.as_raw (), ra.elem.as_raw (), assumed) {
-          ok _ => (),
-          err e1s => {
-            let err = StringBuilder.mk ctx.reg;
-            format (&err, "mismatch in array element types: {e1s}");
-            return Result.err (err.freeze ());
-          }
+        if unify_impl (ctx, state, la.elem.as_raw (), ra.elem.as_raw (), assumed) is err e1s {
+          let err = StringBuilder.mk ctx.reg;
+          format (&err, "mismatch in array element types: {e1s}");
+          return Result.err (err.freeze ());
         }
         if la.size != ra.size {
           let err = StringBuilder.mk ctx.reg;

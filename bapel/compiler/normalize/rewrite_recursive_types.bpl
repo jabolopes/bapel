@@ -42,11 +42,7 @@ fn rewrite_type_self_rec(
     },
     app_t a => {
       let head = typ.app_fun ();
-      let is_self_app = match head.data {
-        name_t n => n.name == *alias_id,
-        _ => false
-      };
-      if is_self_app {
+      if head.data is name_t n && n.name == *alias_id {
         let args = typ.app_args mod_reg;
         let pn = params.size ();
         let an = args.size ();
@@ -55,14 +51,11 @@ fn rewrite_type_self_rec(
           for i in Range.mk (0, an) {
             let arg = args.get i;
             let p = params.get i;
-            let ok = match arg.data {
-              var_t v => v == p.name,
-              _ => false
-            };
-            if !ok {
-              matches <- false;
-              break;
+            if arg.data is var_t v && v == p.name {
+              continue;
             }
+            matches <- false;
+            break;
           }
         }
         if matches {
@@ -156,16 +149,9 @@ fn rewrite_single_decl(d: &IrDecl 'm) -> Result (IrDecl 'm) (String 'm) {
     alias_decl ad => {
       let params = Vec.mk mod_reg;
       let cur = ad.typ;
-      for {
-        match cur.data {
-          lambda_t l => {
-            params.push (struct { name = l.var, kind = l.kind });
-            cur <- l.body.get ();
-          },
-          _ => {
-            break;
-          }
-        }
+      for cur.data is lambda_t l {
+        params.push (struct { name = l.var, kind = l.kind });
+        cur <- l.body.get ();
       }
 
       let names = Set.mk mod_reg;

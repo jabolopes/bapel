@@ -19,7 +19,6 @@ fn clean_imports ['m: Region](mod_reg: RegionHandle 'm, imps: &Vec 'm (IrImport 
       if !(seen.contains &norm) {
         seen.insert (norm, true);
         out.push imp;
-        ()
       }
     }
     ()
@@ -91,9 +90,8 @@ fn prepare_ast_file_decls ['m: Region](mod_reg: RegionHandle 'm, f: &AstFile 'm)
   let empty_tis = Vec.mk ['m, IrTraitImpl 'm] mod_reg;
   let synth_tis = comp_synthesize_variant_constructors (mod_reg, &decls, &empty_tis);
   let (fin_err, fin_decls) = comp_finalize_decls (mod_reg, &decls);
-  match fin_err {
-    some err => { return (Optional.some err, *f); },
-    none _ => ()
+  if fin_err is some err {
+    return (Optional.some err, *f);
   }
   let out_f = *f;
   out_f.file_imports <- cleaned_imps;
@@ -132,8 +130,7 @@ fn comp_parse_ast_file ['m: Region, 'f: Region](
   for s in sf.body {
     match s {
       ast_decl_source d => {
-        let is_trait = match d.data { trait_decl _ => true, _ => false };
-        if is_trait {
+        if d.data is trait_decl {
           decls.push (comp_desugar_trait_decl (mod_reg, &d));
         } else {
           decls.push d;
@@ -156,7 +153,6 @@ fn comp_parse_ast_file ['m: Region, 'f: Region](
       },
       ast_impl_source im => {
         trait_impls.push im;
-        ()
       }
     }
   }
@@ -261,7 +257,6 @@ fn comp_assemble_ast_module ['m: Region, 'Q: ModuleQuerier](
     if !(mod.module_id.name.empty ()) {
       let self_norm = mod.module_id.to_filename tmp;
       visiting.insert (self_norm, true);
-      ()
     }
 
     // 1. Resolve all impls declared in the base file.
@@ -308,7 +303,6 @@ fn comp_assemble_ast_module ['m: Region, 'Q: ModuleQuerier](
         let f = impl_desugared.file;
         f.filename <- impl_fn;
         mod.files.push f;
-        ()
       }
     }
     mod.mod_impls <- new_impls;
@@ -318,9 +312,8 @@ fn comp_assemble_ast_module ['m: Region, 'Q: ModuleQuerier](
     for fi in Range.mk (0, fn_n) {
       let f = mod.files.get fi;
       let (prep_err, prep_file) = prepare_ast_file_decls (reg, &f);
-      match prep_err {
-        some err => { return Result.err err; },
-        none _ => ()
+      if prep_err is some err {
+        return Result.err err;
       }
       let ldn = prep_file.decls.size ();
       for ldi in Range.mk (0, ldn) {
@@ -337,9 +330,8 @@ fn comp_assemble_ast_module ['m: Region, 'Q: ModuleQuerier](
 
     mod.mod_imports <- sort_resolved_imports (reg, &mod.mod_imports);
     let (fin_err, fin_decls) = comp_finalize_decls (reg, &mod.import_decls);
-    match fin_err {
-      some err => { return Result.err err; },
-      none _ => ()
+    if fin_err is some err {
+      return Result.err err;
     }
     mod.import_decls <- fin_decls;
     Result.ok mod
@@ -365,9 +357,8 @@ pub fn comp_normalize_module_in ['m: Region, 'f: Region, 'Q: ModuleQuerier](
   let assembled = comp_assemble_ast_module ['m, 'Q] (q, mod_reg, &mod)?;
   let named = comp_lower_and_resolve (mod_reg, &assembled)?;
   let (rew_err, rew_mod) = rewrite_self_recursive_module (mod_reg, &named);
-  match rew_err {
-    some err => { return Result.err err; },
-    none _ => ()
+  if rew_err is some err {
+    return Result.err err;
   }
   Result.ok rew_mod
 }

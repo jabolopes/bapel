@@ -48,16 +48,11 @@ fn callee_expects_single_param ['m: Region](id: &IrTerm 'm) -> bool {
     none _ => return false
   };
   let body = t.forall_body ();
-  match body.data {
-    fun_t fn_t => {
-      let arg_t = fn_t.arg.as_raw ();
-      match arg_t.data {
-        tuple_t _ => false,
-        _ => true
-      }
-    },
-    _ => false
+  if body.data is fun_t fn_t {
+    let arg_t = fn_t.arg.as_raw ();
+    return !(arg_t.data is tuple_t);
   }
+  false
 }
 
 fn print_arg_terms_for_callee ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, id: &IrTerm 'm, arg: &IrTerm 'm) -> () {
@@ -92,10 +87,7 @@ fn decl_arity ['m: Region](d: &IrDecl 'm) -> i64 {
 }
 
 fn is_type_abs_term ['m: Region](t: &IrTerm 'm) -> bool {
-  match t.data {
-    type_abs _ => true,
-    _ => false
-  }
+  t.data is type_abs
 }
 
 fn filter_non_region_type_args ['m: Region](mod_reg: RegionHandle 'm, fun_term: &IrTerm 'm, types: &Vec 'm (IrType 'm)) -> Vec 'm (IrType 'm) {
@@ -115,7 +107,6 @@ fn filter_non_region_type_args ['m: Region](mod_reg: RegionHandle 'm, fun_term: 
     };
     if !is_reg {
       out.push t;
-      ()
     }
   }
   out
@@ -123,16 +114,13 @@ fn filter_non_region_type_args ['m: Region](mod_reg: RegionHandle 'm, fun_term: 
 
 fn print_app_type_term ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, term: &IrTerm 'm) -> () {
   let (arg, types) = term.app_types p.mod_reg;
-  match arg.data {
-    const_t _ => {
-      p.write "static_cast<";
-      print_types_bind (p, &types);
-      p.write ">(";
-      p.print_term &arg;
-      p.write ")";
-      return ();
-    },
-    _ => ()
+  if arg.data is const_t {
+    p.write "static_cast<";
+    print_types_bind (p, &types);
+    p.write ">(";
+    p.print_term &arg;
+    p.write ")";
+    return ();
   }
   p.print_term &arg;
   let filtered = filter_non_region_type_args (p.mod_reg, &arg, &types);
@@ -147,188 +135,153 @@ fn print_app_term_term ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, term: &IrT
   let (id, raw_types, arg) = term.app_args p.mod_reg;
   let types = filter_non_region_type_args (p.mod_reg, &id, &raw_types);
 
-  match id.data {
-    var_t vname => {
-      let vv = vname.name;
-      if vv == "ifthen" || vv == "ifelse" {
-        let is_ifelse = vv == "ifelse";
-        let min_args = if is_ifelse { 3 } else { 2 };
-        match arg.data {
-          tuple_t elems => {
-            if elems.size () >= min_args {
-              let cond = elems.get 0;
-              let then_term = elems.get 1;
-              p.write "if (";
-              let old_last = p.last_term;
-              p.last_term <- false;
-              p.print_term &cond;
-              p.last_term <- old_last;
-              p.write ") ";
-              p.print_term &then_term;
-              if is_ifelse {
-                let else_term = elems.get 2;
-                let is_empty_else = match else_term.data {
-                  block bterms => {
-                    if bterms.size () == 1 {
-                      let only = bterms.get 0;
-                      match only.data {
-                        tuple_t telems => telems.size () == 0,
-                        _ => false
-                      }
-                    } else {
-                      false
-                    }
-                  },
-                  _ => false
-                };
-                let dest_s = p.var_destination;
-                let is_value_if = p.last_term || !(dest_s.empty ());
-                if !is_empty_else || is_value_if {
-                  p.write " else ";
-                  p.print_term &else_term;
-                }
-              }
-              return ();
+  if id.data is var_t vname {
+    let vv = vname.name;
+    if vv == "ifthen" || vv == "ifelse" {
+      let is_ifelse = vv == "ifelse";
+      let min_args = if is_ifelse { 3 } else { 2 };
+      if arg.data is tuple_t elems && elems.size () >= min_args {
+        let cond = elems.get 0;
+        let then_term = elems.get 1;
+        p.write "if (";
+        let old_last = p.last_term;
+        p.last_term <- false;
+        p.print_term &cond;
+        p.last_term <- old_last;
+        p.write ") ";
+        p.print_term &then_term;
+        if is_ifelse {
+          let else_term = elems.get 2;
+          let is_empty_else = false;
+          if else_term.data is block bterms && bterms.size () == 1 {
+            let only = bterms.get 0;
+            if only.data is tuple_t telems && telems.size () == 0 {
+              is_empty_else <- true;
             }
-          },
-          _ => ()
+          }
+          let dest_s = p.var_destination;
+          let is_value_if = p.last_term || !(dest_s.empty ());
+          if !is_empty_else || is_value_if {
+            p.write " else ";
+            p.print_term &else_term;
+          }
+        }
+        return ();
+      }
+    }
+    if is_operator vv {
+      if arg.data is tuple_t elems {
+        let en = elems.size ();
+        if en > 0 {
+          p.write "(";
+          let e0 = elems.get 0;
+          p.print_term &e0;
+          p.write ")";
+          p.print_term &id;
+          p.write "(";
+          if en == 2 {
+            let e1 = elems.get 1;
+            p.print_term &e1;
+          } else {
+            let rest = Vec.mk p.mod_reg;
+            for i in Range.mk (1, en) {
+              rest.push (elems.get i);
+            }
+            let rest_tuple = IrTerm.new_tuple rest;
+            p.print_term &rest_tuple;
+          }
+          p.write ")";
+          return ();
         }
       }
-      if is_operator vv {
-        match arg.data {
-          tuple_t elems => {
-            let en = elems.size ();
-            if en > 0 {
-              p.write "(";
-              let e0 = elems.get 0;
-              p.print_term &e0;
-              p.write ")";
-              p.print_term &id;
-              p.write "(";
-              if en == 2 {
-                let e1 = elems.get 1;
-                p.print_term &e1;
-              } else {
-                let rest = Vec.mk p.mod_reg;
-                for i in Range.mk (1, en) {
-                  rest.push (elems.get i);
-                }
-                let rest_tuple = IrTerm.new_tuple rest;
-                p.print_term &rest_tuple;
-              }
-              p.write ")";
-              return ();
+      p.print_term &id;
+      p.write "(";
+      p.print_term &arg;
+      p.write ")";
+      return ();
+    }
+
+    let sep_pos = rfind_colon_colon vv;
+    if sep_pos >= 0 {
+      let trait_name = vv.substr (0, sep_pos);
+      let method_name = vv.substr (sep_pos + 2, vv.size () - (sep_pos + 2));
+      if p.find_trait_decl trait_name is some td_ {
+        let trait_arity = 1;
+        if td_.data is trait_decl tr {
+          for tp in tr.type_params {
+            if !(tp.kind is region_kind) {
+              trait_arity <- trait_arity + 1;
             }
-          },
-          _ => ()
+          }
         }
-        p.print_term &id;
+        let tn = types.size ();
+        let trait_args = Vec.mk p.mod_reg;
+        let method_args = Vec.mk p.mod_reg;
+        for ti in Range.mk (0, tn) {
+          if ti < trait_arity {
+            trait_args.push (types.get ti);
+          } else {
+            method_args.push (types.get ti);
+          }
+        }
+        let tc = trait_cpp_name (p.mod_reg, td_.module_id, trait_name);
+        format (p, "::{tc}<");
+        print_types_bind (p, &trait_args);
+        p.write ">::";
+        if method_args.size () > 0 {
+          format (p, "template {method_name}<");
+          print_types_bind (p, &method_args);
+          p.write ">";
+        } else {
+          p.write method_name;
+        }
         p.write "(";
-        p.print_term &arg;
+        print_arg_terms_for_callee (p, &id, &arg);
         p.write ")";
         return ();
       }
 
-      let sep_pos = rfind_colon_colon vv;
-      if sep_pos >= 0 {
-        let trait_name = vv.substr (0, sep_pos);
-        let method_name = vv.substr (sep_pos + 2, vv.size () - (sep_pos + 2));
-        match p.find_trait_decl trait_name {
-          some td_ => {
-            let trait_arity = 1;
-            match td_.data {
-              trait_decl tr => {
-                for tp in tr.type_params {
-                  match tp.kind {
-                    region_kind _ => (),
-                    _ => { trait_arity <- trait_arity + 1; }
-                  }
-                }
-              },
-              _ => ()
-            }
-            let tn = types.size ();
-            let trait_args = Vec.mk p.mod_reg;
-            let method_args = Vec.mk p.mod_reg;
-            for ti in Range.mk (0, tn) {
-              if ti < trait_arity {
-                trait_args.push (types.get ti);
-              } else {
-                method_args.push (types.get ti);
-              }
-            }
-            let tc = trait_cpp_name (p.mod_reg, td_.module_id, trait_name);
-            format (p, "::{tc}<");
-            print_types_bind (p, &trait_args);
-            p.write ">::";
-            if method_args.size () > 0 {
-              format (p, "template {method_name}<");
-              print_types_bind (p, &method_args);
-              p.write ">";
-            } else {
-              p.write method_name;
-            }
-            p.write "(";
-            print_arg_terms_for_callee (p, &id, &arg);
-            p.write ")";
-            return ();
-          },
-          none _ => ()
-        }
-
-        match p.find_decl trait_name {
-          some d => {
-            if is_type_decl &d {
-              let arity = decl_arity &d;
-              let tn = types.size ();
-              if tn >= arity {
-                let type_args = Vec.mk p.mod_reg;
-                let method_args = Vec.mk p.mod_reg;
-                for ti in Range.mk (0, arity) {
-                  type_args.push (types.get ti);
-                }
-                for ti in Range.mk (arity, tn) {
-                  method_args.push (types.get ti);
-                }
-                let mapped_type = inherent_cpp_name (p.mod_reg, d.module_id, trait_name);
-                p.write "::";
-                p.write mapped_type;
-                if arity > 0 {
-                  p.write "<";
-                  print_types_bind (p, &type_args);
-                  p.write ">";
-                }
-                p.write "::";
-                p.write method_name;
-                if method_args.size () > 0 {
-                  p.write "<";
-                  print_types_bind (p, &method_args);
-                  p.write ">";
-                }
-                p.write "(";
-                print_arg_terms_for_callee (p, &id, &arg);
-                p.write ")";
-                return ();
-              }
-            }
-          },
-          none _ => ()
+      if p.find_decl trait_name is some d && is_type_decl &d {
+        let arity = decl_arity &d;
+        let tn = types.size ();
+        if tn >= arity {
+          let type_args = Vec.mk p.mod_reg;
+          let method_args = Vec.mk p.mod_reg;
+          for ti in Range.mk (0, arity) {
+            type_args.push (types.get ti);
+          }
+          for ti in Range.mk (arity, tn) {
+            method_args.push (types.get ti);
+          }
+          let mapped_type = inherent_cpp_name (p.mod_reg, d.module_id, trait_name);
+          p.write "::";
+          p.write mapped_type;
+          if arity > 0 {
+            p.write "<";
+            print_types_bind (p, &type_args);
+            p.write ">";
+          }
+          p.write "::";
+          p.write method_name;
+          if method_args.size () > 0 {
+            p.write "<";
+            print_types_bind (p, &method_args);
+            p.write ">";
+          }
+          p.write "(";
+          print_arg_terms_for_callee (p, &id, &arg);
+          p.write ")";
+          return ();
         }
       }
-    },
-    _ => ()
+    }
   }
 
   p.print_term &id;
-  match id.data {
-    var_t vname => {
-      if !is_operator vname.name && types.size () > 0 {
-        p.write "<";
-        print_types_bind (p, &types);
-        p.write ">";
-      }
-    },
-    _ => ()
+  if id.data is var_t vname && !is_operator vname.name && types.size () > 0 {
+    p.write "<";
+    print_types_bind (p, &types);
+    p.write ">";
   }
   p.write "(";
   print_arg_terms_for_callee (p, &id, &arg);
@@ -336,125 +289,113 @@ fn print_app_term_term ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, term: &IrT
 }
 
 fn print_let_term ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, term: &IrTerm 'm) -> () {
-  match term.data {
-    let_t c => {
-      let val_term: &IrTerm 'm = c.value.as_raw ();
-      if c.var == "_" {
-        if is_cpp_statement val_term {
-          let old_dest = p.var_destination;
-          let old_last = p.last_term;
-          let empty_dest: String 'm = "";
-          p.var_destination <- empty_dest;
-          p.last_term <- false;
-          p.print_term val_term;
-          p.var_destination <- old_dest;
-          p.last_term <- old_last;
-        } else {
-          p.write "(void)(";
-          p.print_term val_term;
-          p.write ")";
-        }
-        return ();
-      }
-      let auto_flag = is_type_abs_term val_term;
-      let old_auto = p.auto_type;
-      let old_pos = p.position;
-      p.auto_type <- auto_flag;
-      p.position <- variant { Position bind_position = () };
-      match c.var_type {
-        some vt => {
-          p.print_type &vt;
-          p.write " ";
-        },
-        none _ => ()
-      }
-      p.write c.var;
-      p.auto_type <- old_auto;
-      p.position <- old_pos;
-
+  if term.data is let_t c {
+    let val_term: &IrTerm 'm = c.value.as_raw ();
+    if c.var == "_" {
       if is_cpp_statement val_term {
         let old_dest = p.var_destination;
         let old_last = p.last_term;
-        p.var_destination <- c.var;
-        p.last_term <- true;
-        p.write ";\n";
+        let empty_dest: String 'm = "";
+        p.var_destination <- empty_dest;
+        p.last_term <- false;
         p.print_term val_term;
         p.var_destination <- old_dest;
         p.last_term <- old_last;
       } else {
-        p.write " = ";
+        p.write "(void)(";
         p.print_term val_term;
+        p.write ")";
       }
-    },
-    _ => ()
+      return ();
+    }
+    let auto_flag = is_type_abs_term val_term;
+    let old_auto = p.auto_type;
+    let old_pos = p.position;
+    p.auto_type <- auto_flag;
+    p.position <- variant { Position bind_position = () };
+    if c.var_type is some vt {
+      p.print_type &vt;
+      p.write " ";
+    }
+    p.write c.var;
+    p.auto_type <- old_auto;
+    p.position <- old_pos;
+
+    if is_cpp_statement val_term {
+      let old_dest = p.var_destination;
+      let old_last = p.last_term;
+      p.var_destination <- c.var;
+      p.last_term <- true;
+      p.write ";\n";
+      p.print_term val_term;
+      p.var_destination <- old_dest;
+      p.last_term <- old_last;
+    } else {
+      p.write " = ";
+      p.print_term val_term;
+    }
   }
 }
 
 fn print_match_term ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, term: &IrTerm 'm) -> () {
-  match term.data {
-    match_t c => {
-      let variant_id = p.gen_id ();
-      format (p, "{{\nauto &{variant_id} = ");
-      let old_last = p.last_term;
-      p.last_term <- false;
-      p.print_term (c.term.as_raw ());
-      p.last_term <- old_last;
-      p.write ";\n";
+  if term.data is match_t c {
+    let variant_id = p.gen_id ();
+    format (p, "{{\nauto &{variant_id} = ");
+    let old_last = p.last_term;
+    p.last_term <- false;
+    p.print_term (c.term.as_raw ());
+    p.last_term <- old_last;
+    p.write ";\n";
 
-      let dest_s = p.var_destination;
-      let is_returning = p.last_term && dest_s.empty ();
-      let non_returning = !is_returning;
-      let arms = c.arms;
-      let n = arms.size ();
-      let has_default = false;
-      for i in Range.mk (0, n) {
-        let arm = arms.get i;
-        let arm_body: &IrTerm 'm = arm.body.as_raw ();
-        if arm.tag == "_" {
-          has_default <- true;
-          if i == 0 {
-            p.write "{\n";
-          } else {
-            p.write "else {\n";
-          }
+    let dest_s = p.var_destination;
+    let is_returning = p.last_term && dest_s.empty ();
+    let non_returning = !is_returning;
+    let arms = c.arms;
+    let n = arms.size ();
+    let has_default = false;
+    for i in Range.mk (0, n) {
+      let arm = arms.get i;
+      let arm_body: &IrTerm 'm = arm.body.as_raw ();
+      if arm.tag == "_" {
+        has_default <- true;
+        if i == 0 {
+          p.write "{\n";
         } else {
-          let idx = match arm.index {
-            some i => i,
-            none _ => 0
-          };
-          if i == 0 {
-            format (p, "if ({variant_id}.index() == {idx}) {{\n");
-          } else {
-            format (p, "else if ({variant_id}.index() == {idx}) {{\n");
-          }
-          if arm.arg != "_" {
-            if arm.by_ref {
-              format (p, "[[maybe_unused]] auto {arm.arg} = &std::get<{idx}>({variant_id});\n");
-            } else {
-              format (p, "[[maybe_unused]] auto {arm.arg} = std::get<{idx}>({variant_id});\n");
-            }
-          }
+          p.write "else {\n";
         }
-        let arm_is_var = match arm_body.data {
-          var_t _ => true,
-          _ => false
+      } else {
+        let idx = match arm.index {
+          some i => i,
+          none _ => 0
         };
-        if non_returning && dest_s.empty () && arm_is_var {
-          p.write "(void)";
-        }
-        p.print_term arm_body;
-        p.write ";\n}\n";
-      }
-      if !has_default && !non_returning {
-        if n > 0 {
-          p.write "else { __builtin_unreachable(); }\n";
+        if i == 0 {
+          format (p, "if ({variant_id}.index() == {idx}) {{\n");
         } else {
-          p.write "__builtin_unreachable();\n";
+          format (p, "else if ({variant_id}.index() == {idx}) {{\n");
+        }
+        if arm.arg != "_" {
+          if arm.by_ref {
+            format (p, "[[maybe_unused]] auto {arm.arg} = &std::get<{idx}>({variant_id});\n");
+          } else {
+            format (p, "[[maybe_unused]] auto {arm.arg} = std::get<{idx}>({variant_id});\n");
+          }
         }
       }
-      p.write "}";
-    },
-    _ => ()
+      let arm_is_var = arm_body.data is var_t;
+      if non_returning && dest_s.empty () && arm_is_var {
+        p.write "(void)";
+      }
+      p.print_term arm_body;
+      p.write ";\n}\n";
+    }
+    if !has_default && !non_returning {
+      if n > 0 {
+        p.write "else { __builtin_unreachable(); }\n";
+      } else {
+        p.write "__builtin_unreachable();\n";
+      }
+    }
+    p.write "}";
   }
 }
 
@@ -464,14 +405,9 @@ fn find_field_name ['m: Region](fields: &Vec 'm (NamedType 'm (IrType 'm)), labe
       return f.id;
     }
   }
-  match parse_i64 (*label) {
-    some idx => {
-      if idx >= 0 && idx < fields.size () {
-        let f = fields.get idx;
-        return f.id;
-      }
-    },
-    none _ => ()
+  if parse_i64 (*label) is some idx && idx >= 0 && idx < fields.size () {
+    let f = fields.get idx;
+    return f.id;
   }
   let empty: String 'm = "";
   empty
@@ -490,62 +426,51 @@ fn find_tag_index ['m: Region](tags: &Vec 'm (NamedType 'm (IrType 'm)), label: 
 
 impl ['m: Region, 'o: Region] CppPrinter 'm 'o {
 fn print_projection_term(p: &Self, term: &IrTerm 'm) -> () {
-  match term.data {
-    projection c => {
-      let obj_type = match c.reduced_type {
-        some rt => rt,
-        none _ => match term.typ {
-          some tt => tt,
-          none _ => IrType.new_name ""
+  if term.data is projection c {
+    let obj_type = match c.reduced_type {
+      some rt => rt,
+      none _ => match term.typ {
+        some tt => tt,
+        none _ => IrType.new_name ""
+      }
+    };
+    if obj_type.data is mu_t m {
+      obj_type <- m.body.get ();
+    }
+
+    match obj_type.data {
+      struct_t fields => {
+        let fname = find_field_name (&fields, &(c.label));
+        if !(fname.empty ()) {
+          p.print_term (c.term.as_raw ());
+          p.write ".";
+          p.write fname;
+          return ();
         }
-      };
-      match obj_type.data {
-        mu_t m => {
-          obj_type <- m.body.get ();
-        },
-        _ => ()
-      }
+      },
+      tuple_t elems => {
+        if parse_i64 c.label is some idx && idx >= 0 && idx < elems.size () {
+          format (p, "std::get<{idx}>(");
+          p.print_term (c.term.as_raw ());
+          p.write ")";
+          return ();
+        }
+      },
+      variant_t tags => {
+        let idx = find_tag_index (&tags, &(c.label));
+        if idx >= 0 {
+          format (p, "std::get<{idx}>(");
+          p.print_term (c.term.as_raw ());
+          p.write ")";
+          return ();
+        }
+      },
+      _ => ()
+    }
 
-      match obj_type.data {
-        struct_t fields => {
-          let fname = find_field_name (&fields, &(c.label));
-          if !(fname.empty ()) {
-            p.print_term (c.term.as_raw ());
-            p.write ".";
-            p.write fname;
-            return ();
-          }
-        },
-        tuple_t elems => {
-          match parse_i64 c.label {
-            some idx => {
-              if idx >= 0 && idx < elems.size () {
-                format (p, "std::get<{idx}>(");
-                p.print_term (c.term.as_raw ());
-                p.write ")";
-                return ();
-              }
-            },
-            none _ => ()
-          }
-        },
-        variant_t tags => {
-          let idx = find_tag_index (&tags, &(c.label));
-          if idx >= 0 {
-            format (p, "std::get<{idx}>(");
-            p.print_term (c.term.as_raw ());
-            p.write ")";
-            return ();
-          }
-        },
-        _ => ()
-      }
-
-      format (p, "std::get<{c.label}>(");
-      p.print_term (c.term.as_raw ());
-      p.write ")";
-    },
-    _ => ()
+    format (p, "std::get<{c.label}>(");
+    p.print_term (c.term.as_raw ());
+    p.write ")";
   }
 }
 
@@ -569,14 +494,8 @@ fn print_lambda_term(p: &Self, term: &IrTerm 'm) -> () {
   let argless = false;
   if an == 1 {
     let a0 = args.get 0;
-    match a0.typ.data {
-      tuple_t elems => {
-        if elems.size () == 0 {
-          argless <- true;
-        }
-        ()
-      },
-      _ => ()
+    if a0.typ.data is tuple_t elems && elems.size () == 0 {
+      argless <- true;
     }
   }
 
@@ -616,38 +535,26 @@ fn resolve_injection_tag_type(
     some d => d,
     none _ => return Optional.none ()
   };
-  match vd.data {
-    alias_decl ad => {
-      let vparams = ad.typ.lambda_vars p.mod_reg;
-      let vbody = ad.typ.lambda_body ();
-      match vbody.data {
-        mu_t m => {
-          vbody <- m.body.get ();
-        },
-        _ => ()
+  if vd.data is alias_decl ad {
+    let vparams = ad.typ.lambda_vars p.mod_reg;
+    let vbody = ad.typ.lambda_body ();
+    if vbody.data is mu_t m {
+      vbody <- m.body.get ();
+    }
+    if vbody.data is variant_t tags && idx >= 0 && idx < tags.size () {
+      let tag = tags.get idx;
+      let tag_type: IrType 'm = tag.typ.get ();
+      let vargs = variant_type.app_args p.mod_reg;
+      let pn = vparams.size ();
+      let an = vargs.size ();
+      let limit = if pn < an { pn } else { an };
+      for pi in Range.mk (0, limit) {
+        let vp = vparams.get pi;
+        let va = vargs.get pi;
+        tag_type <- tag_type.substitute_var (p.mod_reg, vp, &va);
       }
-      match vbody.data {
-        variant_t tags => {
-          if idx >= 0 && idx < tags.size () {
-            let tag = tags.get idx;
-            let tag_type: IrType 'm = tag.typ.get ();
-            let vargs = variant_type.app_args p.mod_reg;
-            let pn = vparams.size ();
-            let an = vargs.size ();
-            let limit = if pn < an { pn } else { an };
-            for pi in Range.mk (0, limit) {
-              let vp = vparams.get pi;
-              let va = vargs.get pi;
-              tag_type <- tag_type.substitute_var (p.mod_reg, vp, &va);
-            }
-            return Optional.some tag_type;
-          }
-          ()
-        },
-        _ => ()
-      }
-    },
-    _ => ()
+      return Optional.some tag_type;
+    }
   }
   Optional.none ()
 }
@@ -711,7 +618,6 @@ fn print_term(p: &Self, term: &IrTerm 'm) -> () {
       match lit {
         int_lit v => {
           p.out.append_i64 v;
-          ()
         },
         float_lit fl => {
           format (p, "{fl.integer}.{fl.decimal}");
@@ -729,27 +635,19 @@ fn print_term(p: &Self, term: &IrTerm 'm) -> () {
       let was_last = emit_last_term_prefix p;
       p.print_type (&(inj.variant_type));
       p.write "(";
-      match inj.tag_index {
-        some idx => {
-          format (p, "std::in_place_index<{idx}>, ");
-        },
-        none _ => ()
+      if inj.tag_index is some idx {
+        format (p, "std::in_place_index<{idx}>, ");
       }
       let val_term = inj.value.as_raw ();
-      match val_term.data {
-        struct_t _ => {
-          let old_pos = p.position;
-          p.position <- variant { Position bind_position = () };
-          match p.resolve_injection_tag_type (&(inj.variant_type), inj.tag_index) {
-            some tag_type => p.print_type &tag_type,
-            none _ => match val_term.typ {
-              some vt => p.print_type &vt,
-              none _ => ()
-            }
-          }
-          p.position <- old_pos;
-        },
-        _ => ()
+      if val_term.data is struct_t {
+        let old_pos = p.position;
+        p.position <- variant { Position bind_position = () };
+        match {
+          p.resolve_injection_tag_type (&(inj.variant_type), inj.tag_index) is some tag_type => p.print_type &tag_type,
+          val_term.typ is some vt => p.print_type &vt,
+          _ => ()
+        }
+        p.position <- old_pos;
       }
       p.print_term val_term;
       p.write ")";

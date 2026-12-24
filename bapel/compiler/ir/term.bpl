@@ -303,33 +303,19 @@ impl ['m: Region] IrTerm 'm {
     let tvars = Vec.mk reg;
     let args = Vec.mk reg;
     let cur = *self;
-    for {
-      match cur.data {
-        type_abs ta => {
-          tvars.push ta.param;
-          cur <- ta.body.get ();
-        },
-        _ => {
-          break;
-        }
-      }
+    for cur.data is type_abs ta {
+      tvars.push ta.param;
+      cur <- ta.body.get ();
     }
-    for {
-      match cur.data {
-        lambda l => {
-          args.push l.arg;
-          cur <- l.body.get ();
-        },
-        _ => {
-          break;
-        }
-      }
+    for cur.data is lambda l {
+      args.push l.arg;
+      cur <- l.body.get ();
     }
     (tvars, args, cur)
   }
 
   fn write_compact ['r: Region](self: &Self, sb: &StringBuilder 'r) -> () {
-    let has_t = match self.typ { some _ => true, none _ => false };
+    let has_t = self.typ is some;
     if has_t { sb.append "("; () }
     match self.data {
       app_term c => {
@@ -342,7 +328,6 @@ impl ['m: Region] IrTerm 'm {
         sb.append " [";
         c.arg.format (sb, "");
         sb.append "]";
-        ()
       },
       assign c => {
         IrTerm.write_compact ['m, 'r] (c.ret.as_raw (), sb);
@@ -357,12 +342,10 @@ impl ['m: Region] IrTerm 'm {
           sb.append "\n";
         }
         sb.append "}";
-        ()
       },
       const_t lit => match lit {
         int_lit v => {
           sb.append_i64 v;
-          ()
         },
         float_lit _ => { sb.append "<float>"; () },
         rune_lit v => { sb.append v; () },
@@ -376,7 +359,6 @@ impl ['m: Region] IrTerm 'm {
         sb.append " = ";
         IrTerm.write_compact ['m, 'r] (c.value.as_raw (), sb);
         sb.append "}";
-        ()
       },
       lambda c => {
         sb.append "\\(";
@@ -389,12 +371,9 @@ impl ['m: Region] IrTerm 'm {
       let_t c => {
         sb.append "let ";
         sb.append c.var;
-        match c.var_type {
-          some vt => {
-            sb.append ": ";
-            vt.format (sb, "");
-          },
-          none _ => ()
+        if c.var_type is some vt {
+          sb.append ": ";
+          vt.format (sb, "");
         }
         sb.append " = ";
         IrTerm.write_compact ['m, 'r] (c.value.as_raw (), sb);
@@ -413,13 +392,11 @@ impl ['m: Region] IrTerm 'm {
           IrTerm.write_compact ['m, 'r] (arm.body.as_raw (), sb);
         }
         sb.append "}";
-        ()
       },
       projection c => {
         IrTerm.write_compact ['m, 'r] (c.term.as_raw (), sb);
         sb.append ".";
         sb.append c.label;
-        ()
       },
       return_t expr => {
         sb.append "return ";
@@ -436,7 +413,6 @@ impl ['m: Region] IrTerm 'm {
           IrTerm.write_compact ['m, 'r] (lv.value.as_raw (), sb);
         }
         sb.append "}";
-        ()
       },
       tuple_t elems => {
         sb.append "(";
@@ -447,7 +423,6 @@ impl ['m: Region] IrTerm 'm {
           e.write_compact sb;
         }
         sb.append ")";
-        ()
       },
       type_abs c => {
         sb.append "/\\'";
@@ -471,19 +446,15 @@ impl ['m: Region] IrTerm 'm {
         IrTerm.write_compact ['m, 'r] (r.body.as_raw (), sb);
       }
     }
-    match self.typ {
-      some t => {
-        sb.append ":";
-        t.format (sb, "");
-        sb.append ")";
-        ()
-      },
-      none _ => ()
+    if self.typ is some t {
+      sb.append ":";
+      t.format (sb, "");
+      sb.append ")";
     }
   }
 
   fn write_bpl ['r: Region](self: &Self, reg: RegionHandle 'r, sb: &StringBuilder 'r) -> () {
-    let has_typ = match self.typ { some _ => true, none _ => false };
+    let has_typ = self.typ is some;
     let term_needs_p = if !has_typ {
       false
     } else {
@@ -503,19 +474,11 @@ impl ['m: Region] IrTerm 'm {
   };
   if term_needs_p {
     sb.append "(";
-    ()
   }
 
   match self.data {
     app_term at => {
-      let fun_is_lam = if !(at.fun.is_set ()) {
-        false
-      } else {
-        match (at.fun.get ()).data {
-          lambda _ => true,
-          _ => false
-        }
-      };
+      let fun_is_lam = at.fun.is_set () && (at.fun.get ()).data is lambda;
       let arg_needs_p = if !(at.arg.is_set ()) {
         false
       } else {
@@ -545,7 +508,6 @@ impl ['m: Region] IrTerm 'm {
       sb.append " [";
       at.arg.format (sb, "");
       sb.append "]";
-      ()
     },
     assign a => {
       if a.ret.is_set () {
@@ -581,11 +543,9 @@ impl ['m: Region] IrTerm 'm {
         }
       }
       sb.append "}";
-      ()
     },
     const_t lit => {
       lit.format (sb, "");
-      ()
     },
     injection inj => {
       let type_needs_p = match inj.variant_type.data {
@@ -606,7 +566,6 @@ impl ['m: Region] IrTerm 'm {
         IrTerm.write_bpl ['m, 'r] (inj.value.as_raw (), reg, sb);
       }
       sb.append "}";
-      ()
     },
     lambda l => {
       sb.append "\\(";
@@ -622,12 +581,9 @@ impl ['m: Region] IrTerm 'm {
     let_t lt => {
       sb.append "let ";
       sb.append lt.var;
-      match lt.var_type {
-        some vt => {
-          sb.append ": ";
-          vt.format (sb, "");
-        },
-        none _ => ()
+      if lt.var_type is some vt {
+        sb.append ": ";
+        vt.format (sb, "");
       }
       sb.append " = ";
       if lt.value.is_set () {
@@ -647,20 +603,17 @@ impl ['m: Region] IrTerm 'm {
         sb.append " ";
         if arm.tag == "_" {
           sb.append "_ -> ";
-          ()
         } else {
           sb.append arm.tag;
           sb.append " ";
           if arm.by_ref { sb.append "&"; }
           sb.append arm.arg;
           sb.append " -> ";
-          ()
         }
         if arm.body.is_set () {
           IrTerm.write_bpl ['m, 'r] (arm.body.as_raw (), reg, sb);
         }
         sb.append " }";
-        ()
       } else if n > 1 {
         sb.append "\n";
         for i in Range.mk (0, n) {
@@ -669,24 +622,20 @@ impl ['m: Region] IrTerm 'm {
           let arm = m.arms.get i;
           if arm.tag == "_" {
             sb.append "_ -> ";
-            ()
           } else {
             sb.append arm.tag;
             sb.append " ";
             if arm.by_ref { sb.append "&"; }
             sb.append arm.arg;
             sb.append " -> ";
-            ()
           }
           if arm.body.is_set () {
             IrTerm.write_bpl ['m, 'r] (arm.body.as_raw (), reg, sb);
           }
         }
         sb.append "}";
-        ()
       } else {
         sb.append "}";
-        ()
       }
       ()
     },
@@ -696,7 +645,6 @@ impl ['m: Region] IrTerm 'm {
       }
       sb.append ".";
       sb.append p.label;
-      ()
     },
     return_t r => {
       sb.append "return ";
@@ -738,7 +686,6 @@ impl ['m: Region] IrTerm 'm {
         }
       }
       sb.append "}";
-      ()
     },
     tuple_t elems => {
       sb.append "(";
@@ -749,7 +696,6 @@ impl ['m: Region] IrTerm 'm {
         e.write_bpl (reg, sb);
       }
       sb.append ")";
-      ()
     },
     type_abs ta => {
       sb.append "Λ";
@@ -763,22 +709,19 @@ impl ['m: Region] IrTerm 'm {
     var_t v => { sb.append v.name; () }
   }
 
-  match self.typ {
-    some t => {
-      if term_needs_p { sb.append ")"; () }
-      sb.append ":";
-      let type_needs_p = match t.data {
-        app_t _ => true,
-        forall_t _ => true,
-        fun_t _ => true,
-        lambda_t _ => true,
-        _ => false
-      };
-      if type_needs_p { sb.append "("; () }
-      t.format (sb, "");
-      if type_needs_p { sb.append ")"; () }
-    },
-    none _ => ()
+  if self.typ is some t {
+    if term_needs_p { sb.append ")"; () }
+    sb.append ":";
+    let type_needs_p = match t.data {
+      app_t _ => true,
+      forall_t _ => true,
+      fun_t _ => true,
+      lambda_t _ => true,
+      _ => false
+    };
+    if type_needs_p { sb.append "("; () }
+    t.format (sb, "");
+    if type_needs_p { sb.append ")"; () }
   }
   ()
 }

@@ -202,16 +202,9 @@ impl ['m: Region] IrType 'm {
   fn forall_vars(self: &Self, reg: RegionHandle 'm) -> Vec 'm (String 'm) {
     let out = Vec.mk reg;
     let cur = *self;
-    for {
-      match cur.data {
-        forall_t fa => {
-          out.push fa.param.var;
-          cur <- fa.body.get ();
-        },
-        _ => {
-          break;
-        }
-      }
+    for cur.data is forall_t fa {
+      out.push fa.param.var;
+      cur <- fa.body.get ();
     }
     out
   }
@@ -219,16 +212,9 @@ impl ['m: Region] IrType 'm {
   fn forall_type_params(self: &Self, reg: RegionHandle 'm) -> Vec 'm (TypeParam 'm (IrType 'm)) {
     let out = Vec.mk reg;
     let cur = *self;
-    for {
-      match cur.data {
-        forall_t fa => {
-          out.push fa.param;
-          cur <- fa.body.get ();
-        },
-        _ => {
-          break;
-        }
-      }
+    for cur.data is forall_t fa {
+      out.push fa.param;
+      cur <- fa.body.get ();
     }
     out
   }
@@ -243,16 +229,9 @@ impl ['m: Region] IrType 'm {
   fn lambda_vars(self: &Self, reg: RegionHandle 'm) -> Vec 'm (String 'm) {
     let out = Vec.mk reg;
     let cur = *self;
-    for {
-      match cur.data {
-        lambda_t l => {
-          out.push l.var;
-          cur <- l.body.get ();
-        },
-        _ => {
-          break;
-        }
-      }
+    for cur.data is lambda_t l {
+      out.push l.var;
+      cur <- l.body.get ();
     }
     out
   }
@@ -284,7 +263,6 @@ impl ['m: Region] IrType 'm {
       var_t v => {
         if !vec_contains_str (bound, &v) {
           out.insert v;
-          ()
         }
         ()
       },
@@ -377,11 +355,7 @@ impl ['m: Region] IrType 'm {
         if fa.param.var == var_name {
           return (false, *self);
         }
-        let target_captures = match target.data {
-          var_t tv => tv == fa.param.var,
-          _ => false
-        };
-        if target_captures {
+        if target.data is var_t tv && tv == fa.param.var {
           let p_var = fa.param.var;
           let sb = StringBuilder.mk reg;
           format (&sb, "{p_var}_");
@@ -435,11 +409,7 @@ impl ['m: Region] IrType 'm {
         if l.var == var_name {
           return (false, *self);
         }
-        let target_captures = match target.data {
-          var_t tv => tv == l.var,
-          _ => false
-        };
-        if target_captures {
+        if target.data is var_t tv && tv == l.var {
           let sb = StringBuilder.mk reg;
           format (&sb, "{l.var}_");
           let renamed = sb.freeze ();
@@ -458,11 +428,7 @@ impl ['m: Region] IrType 'm {
         if m.var == var_name {
           return (false, *self);
         }
-        let target_captures = match target.data {
-          var_t tv => tv == m.var,
-          _ => false
-        };
-        if target_captures {
+        if target.data is var_t tv && tv == m.var {
           let sb = StringBuilder.mk reg;
           format (&sb, "{m.var}_");
           let renamed = sb.freeze ();
@@ -566,7 +532,6 @@ impl ['m: Region] IrType 'm {
     match self.data {
       name_t n => {
         out.insert n.name;
-        ()
       },
       app_t a => {
         IrType.get_free_names ['m, 'r] (a.fun.as_raw (), out);
@@ -698,58 +663,35 @@ impl ['m: Region] IrType 'm {
   }
 
   fn is_ptr(self: &Self) -> bool {
-    match self.data {
-      app_t _ => self.base_name () == "Ptr",
-      _ => false
-    }
+    self.data is app_t && self.base_name () == "Ptr"
   }
 
   fn unwrap_ptr(self: &Self) -> Optional (IrType 'm) {
-    match self.data {
-      app_t a => {
-        if self.base_name () == "Ptr" {
-          return Optional.some (a.arg.get ());
-        }
-        Optional.none ()
-      },
-      _ => Optional.none ()
+    if self.data is app_t a && self.base_name () == "Ptr" {
+      return Optional.some (a.arg.get ());
     }
+    Optional.none ()
   }
 
   fn unwrap_region_ptr(self: &Self) -> (i64, IrType 'm, IrType 'm) {
     let unit_t = IrType.new_unit ();
-    match self.data {
-      app_t outer => {
-        let inner_fun = outer.fun.as_raw ();
-        let elem: IrType 'm = outer.arg.get ();
-        match inner_fun.data {
-          app_t inner_app => {
-            let ctor: &IrType 'm = inner_app.fun.as_raw ();
-            let reg: IrType 'm = inner_app.arg.get ();
-            let bn = ctor.base_name ();
-            if bn == "RegionPtr" { return (1, reg, elem); }
-            if bn == "RegionMutPtr" { return (2, reg, elem); }
-            (0, unit_t, unit_t)
-          },
-          _ => (0, unit_t, unit_t)
-        }
-      },
-      _ => (0, unit_t, unit_t)
+    if self.data is app_t outer && (outer.fun.as_raw ()).data is app_t inner_app {
+      let elem: IrType 'm = outer.arg.get ();
+      let ctor: &IrType 'm = inner_app.fun.as_raw ();
+      let reg: IrType 'm = inner_app.arg.get ();
+      let bn = ctor.base_name ();
+      if bn == "RegionPtr" { return (1, reg, elem); }
+      if bn == "RegionMutPtr" { return (2, reg, elem); }
     }
+    (0, unit_t, unit_t)
   }
 
   fn lookup_projection_field(self: &Self, label: &String 'm) -> Optional (IrType 'm) {
     match self.data {
       struct_t fields => ir_find_named_type_by_label (&fields, label),
       tuple_t elems => {
-        let opt_idx = parse_i64 (*label);
-        match opt_idx {
-          some idx => {
-            if idx >= 0 && idx < elems.size () {
-              return Optional.some (elems.get idx);
-            }
-          },
-          none _ => ()
+        if parse_i64 (*label) is some idx && idx >= 0 && idx < elems.size () {
+          return Optional.some (elems.get idx);
         }
         Optional.none ()
       },
@@ -766,85 +708,44 @@ pub fn ir_find_named_type_by_label ['m: Region](items: &Vec 'm (NamedType 'm (Ir
       return Optional.some (f.typ.get ());
     }
   }
-  let opt_idx = parse_i64 (*label);
-  match opt_idx {
-    some idx => {
-      if idx >= 0 && idx < n {
-        let f = items.get idx;
-        return Optional.some (f.typ.get ());
-      }
-    },
-    none _ => ()
+  if parse_i64 (*label) is some idx && idx >= 0 && idx < n {
+    let f = items.get idx;
+    return Optional.some (f.typ.get ());
   }
   Optional.none ()
 }
 
 pub fn ir_type_equals ['m: Region](a: &IrType 'm, b: &IrType 'm) -> bool {
-  match a.data {
-    app_t aa => match b.data {
-      app_t bb =>
-        ir_type_equals ['m] (aa.fun.as_raw (), bb.fun.as_raw ()) &&
-        ir_type_equals ['m] (aa.arg.as_raw (), bb.arg.as_raw ()),
-      _ => false
-    },
-    array_t aa => match b.data {
-      array_t bb =>
-        aa.size == bb.size &&
-        ir_type_equals ['m] (aa.elem.as_raw (), bb.elem.as_raw ()),
-      _ => false
-    },
-    exist_var_t ea => match b.data {
-      exist_var_t eb => ea == eb,
-      _ => false
-    },
-    forall_t fa => match b.data {
-      forall_t fb =>
-        fa.param.var == fb.param.var &&
-        fa.param.kind.equals &fb.param.kind &&
-        equals_type_vec ['m] (&fa.param.bounds, &fb.param.bounds) &&
-        ir_type_equals ['m] (fa.body.as_raw (), fb.body.as_raw ()),
-      _ => false
-    },
-    fun_t fa => match b.data {
-      fun_t fb =>
-        ir_type_equals ['m] (fa.arg.as_raw (), fb.arg.as_raw ()) &&
-        ir_type_equals ['m] (fa.ret.as_raw (), fb.ret.as_raw ()),
-      _ => false
-    },
-    lambda_t la => match b.data {
-      lambda_t lb =>
-        la.var == lb.var &&
-        la.kind.equals &lb.kind &&
-        ir_type_equals ['m] (la.body.as_raw (), lb.body.as_raw ()),
-      _ => false
-    },
-    mu_t ma => match b.data {
-      mu_t mb =>
-        ma.var == mb.var &&
-        ma.kind.equals &mb.kind &&
-        ir_type_equals ['m] (ma.body.as_raw (), mb.body.as_raw ()),
-      _ => false
-    },
-    name_t na => match b.data {
-      name_t nb => na.equals &nb,
-      _ => false
-    },
-    struct_t sa => match b.data {
-      struct_t sb => equals_named_type_vec (&sa, &sb),
-      _ => false
-    },
-    tuple_t ta => match b.data {
-      tuple_t tb => equals_type_vec ['m] (&ta, &tb),
-      _ => false
-    },
-    variant_t va => match b.data {
-      variant_t vb => equals_named_type_vec (&va, &vb),
-      _ => false
-    },
-    var_t va => match b.data {
-      var_t vb => va == vb,
-      _ => false
-    }
+  match {
+    a.data is app_t aa && b.data is app_t bb =>
+      ir_type_equals ['m] (aa.fun.as_raw (), bb.fun.as_raw ()) &&
+      ir_type_equals ['m] (aa.arg.as_raw (), bb.arg.as_raw ()),
+    a.data is array_t aa && b.data is array_t bb =>
+      aa.size == bb.size &&
+      ir_type_equals ['m] (aa.elem.as_raw (), bb.elem.as_raw ()),
+    a.data is exist_var_t ea && b.data is exist_var_t eb => ea == eb,
+    a.data is forall_t fa && b.data is forall_t fb =>
+      fa.param.var == fb.param.var &&
+      fa.param.kind.equals &fb.param.kind &&
+      equals_type_vec ['m] (&fa.param.bounds, &fb.param.bounds) &&
+      ir_type_equals ['m] (fa.body.as_raw (), fb.body.as_raw ()),
+    a.data is fun_t fa && b.data is fun_t fb =>
+      ir_type_equals ['m] (fa.arg.as_raw (), fb.arg.as_raw ()) &&
+      ir_type_equals ['m] (fa.ret.as_raw (), fb.ret.as_raw ()),
+    a.data is lambda_t la && b.data is lambda_t lb =>
+      la.var == lb.var &&
+      la.kind.equals &lb.kind &&
+      ir_type_equals ['m] (la.body.as_raw (), lb.body.as_raw ()),
+    a.data is mu_t ma && b.data is mu_t mb =>
+      ma.var == mb.var &&
+      ma.kind.equals &mb.kind &&
+      ir_type_equals ['m] (ma.body.as_raw (), mb.body.as_raw ()),
+    a.data is name_t na && b.data is name_t nb => na.equals &nb,
+    a.data is struct_t sa && b.data is struct_t sb => equals_named_type_vec (&sa, &sb),
+    a.data is tuple_t ta && b.data is tuple_t tb => equals_type_vec ['m] (&ta, &tb),
+    a.data is variant_t va && b.data is variant_t vb => equals_named_type_vec (&va, &vb),
+    a.data is var_t va && b.data is var_t vb => va == vb,
+    _ => false
   }
 }
 
@@ -953,20 +854,13 @@ fn ir_type_write_to ['m: Region, 'W: Writer](w: &'W, t: &IrType 'm) -> () {
       w.write_str "forall [";
       let cur = *t;
       let first = true;
-      for {
-        match cur.data {
-          forall_t fa => {
-            if !first {
-              w.write_str ", ";
-            }
-            first <- false;
-            ir_type_param_write_to ['m, 'W] (w, &fa.param);
-            cur <- fa.body.get ();
-          },
-          _ => {
-            break;
-          }
+      for cur.data is forall_t fa {
+        if !first {
+          w.write_str ", ";
         }
+        first <- false;
+        ir_type_param_write_to ['m, 'W] (w, &fa.param);
+        cur <- fa.body.get ();
       }
       w.write_str "] ";
       ir_type_write_to ['m, 'W] (w, &cur);
@@ -1096,7 +990,6 @@ fn collect_free_type_vars ['m: Region](t: &IrType 'm, bound: &Set 'm (String 'm)
     var_t v => {
       if !(bound.contains &v) {
         out.insert v;
-        ()
       }
     },
     app_t a => {
@@ -1153,12 +1046,8 @@ fn pick_fresh_binder ['m: Region](reg: RegionHandle 'm, t: &IrType 'm, binder_va
   let empty_b = Set.mk reg;
   collect_free_type_vars ['m] (t, &empty_b, &used);
   used.insert (*binder_var);
-  match source.data {
-    var_t v => {
-      used.insert v;
-      ()
-    },
-    _ => ()
+  if source.data is var_t v {
+    used.insert v;
   }
   let c = 'a';
   for c <= 'z' {
@@ -1192,11 +1081,7 @@ pub fn ir_substitute_type ['m: Region](reg: RegionHandle 'm, t: &IrType 'm, sour
   match t.data {
     forall_t fa => {
       let v = fa.param.var;
-      let is_same = match source.data {
-        var_t sv => sv == v,
-        _ => false
-      };
-      if is_same {
+      if source.data is var_t sv && sv == v {
         let new_bounds = Vec.mk reg;
         for b in fa.param.bounds {
           new_bounds.push (ir_substitute_type ['m] (reg, &b, source, target));
@@ -1229,11 +1114,7 @@ pub fn ir_substitute_type ['m: Region](reg: RegionHandle 'm, t: &IrType 'm, sour
     },
     lambda_t l => {
       let v = l.var;
-      let is_same = match source.data {
-        var_t sv => sv == v,
-        _ => false
-      };
-      if is_same { return *t; }
+      if source.data is var_t sv && sv == v { return *t; }
       let target_free = Set.mk reg;
       let empty_b = Set.mk reg;
       collect_free_type_vars ['m] (target, &empty_b, &target_free);
@@ -1248,11 +1129,7 @@ pub fn ir_substitute_type ['m: Region](reg: RegionHandle 'm, t: &IrType 'm, sour
     },
     mu_t m => {
       let v = m.var;
-      let is_same = match source.data {
-        var_t sv => sv == v,
-        _ => false
-      };
-      if is_same { return *t; }
+      if source.data is var_t sv && sv == v { return *t; }
       let target_free = Set.mk reg;
       let empty_b = Set.mk reg;
       collect_free_type_vars ['m] (target, &empty_b, &target_free);

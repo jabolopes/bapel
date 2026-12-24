@@ -34,13 +34,10 @@ fn check_golden ['r: Region, 'f: Region, 'w: Region](
   regen: bool,
   fails: &i32
 ) -> () {
-  match diff_out_regen (reg, got, want_file, regen) {
-    none _ => (),
-    some diff_str => {
-      let err_out = Stderr.mk ();
-      format (&err_out, "FAIL in test {in_file}:\n{diff_str}\n");
-      *fails <- *fails + 1;
-    }
+  if diff_out_regen (reg, got, want_file, regen) is some diff_str {
+    let err_out = Stderr.mk ();
+    format (&err_out, "FAIL in test {in_file}:\n{diff_str}\n");
+    *fails <- *fails + 1;
   };
 }
 
@@ -321,19 +318,17 @@ fn test_stlc_goldens (regen: bool, fails: &i32) -> () {
           opts.skip_term_typechecker <- false;
           opts.skip_undefined_term_checks <- true;
           let expect_err = directives.expects_error "typecheck";
-          match comp_typecheck_module_from_file (&querier, opts, in_file) {
-            ok _ => {
-              if expect_err {
-                format (&err_out, "FAIL: expected stlc typecheck error for {in_file} but typechecking succeeded\n");
-                *fails <- *fails + 1;
-              };
+          let res = comp_typecheck_module_from_file (&querier, opts, in_file);
+          match {
+            res is ok _ && expect_err => {
+              format (&err_out, "FAIL: expected stlc typecheck error for {in_file} but typechecking succeeded\n");
+              *fails <- *fails + 1;
             },
-            err e => {
-              if !expect_err {
-                format (&err_out, "FAIL: stlc typecheck failed on {in_file}: {e}\n");
-                *fails <- *fails + 1;
-              };
-            }
+            res is err e && !expect_err => {
+              format (&err_out, "FAIL: stlc typecheck failed on {in_file}: {e}\n");
+              *fails <- *fails + 1;
+            },
+            _ => ()
           };
         };
       };

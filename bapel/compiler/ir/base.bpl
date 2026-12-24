@@ -178,31 +178,19 @@ pub type IrLiteral ['m: Region] = variant {
 
 impl ['m: Region] IrLiteral 'm {
   fn is_int(l: &Self) -> bool {
-    match *l {
-      int_lit _ => true,
-      _ => false
-    }
+    *l is int_lit
   }
 
   fn is_float(l: &Self) -> bool {
-    match *l {
-      float_lit _ => true,
-      _ => false
-    }
+    *l is float_lit
   }
 
   fn is_rune(l: &Self) -> bool {
-    match *l {
-      rune_lit _ => true,
-      _ => false
-    }
+    *l is rune_lit
   }
 
   fn is_str(l: &Self) -> bool {
-    match *l {
-      str_lit _ => true,
-      _ => false
-    }
+    *l is str_lit
   }
 }
 

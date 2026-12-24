@@ -36,9 +36,8 @@ fn match_type ['m: Region](
   match pat.data {
     var_t v => {
       if vars.contains &v {
-        match subs.get &v {
-          some ex => return ir_type_equals (&ex, target),
-          none _ => ()
+        if subs.get &v is some ex {
+          return ir_type_equals (&ex, target);
         }
         subs.insert (v, *target);
         return true;
@@ -126,55 +125,39 @@ fn try_print_generic_struct_in_list(
   typ: &IrType 'm
 ) -> bool {
   for d in list {
-    match d.data {
-      alias_decl ad => {
-        match ad.typ.data {
-          lambda_t _ => {
-            let body = ad.typ.lambda_body ();
-            match body.data {
-              struct_t _ => {
-                let lvars = ad.typ.lambda_vars p.mod_reg;
-                let var_set = Set.mk p.mod_reg;
-                let vn = lvars.size ();
-                for v in lvars {
-                  var_set.insert v;
-                }
-                let subs = Map.mk p.mod_reg;
-                if match_type (&body, typ, &var_set, &subs) && subs.size () == vn {
-                  let did = d.id p.mod_reg;
-                  p.write_decl_name &d;
-                  let raw_args = Vec.mk p.mod_reg;
-                  for v in lvars {
-                    match subs.get &v {
-                      some sub => {
-                        raw_args.push sub;
-                        ()
-                      },
-                      none _ => ()
-                    }
-                  }
-                  let filtered = p.filter_non_region_type_app_args (did, &raw_args);
-                  let fn_n = filtered.size ();
-                  if fn_n > 0 {
-                    p.write "<";
-                    for k in Range.mk (0, fn_n) {
-                      if k > 0 { p.write ", "; }
-                      let st = filtered.get k;
-                      p.print_type &st;
-                    }
-                    p.write ">";
-                  }
-                  return true;
-                }
-                ()
-              },
-              _ => ()
-            }
-          },
-          _ => ()
+    if d.data is alias_decl ad && ad.typ.data is lambda_t {
+      let body = ad.typ.lambda_body ();
+      if body.data is struct_t {
+        let lvars = ad.typ.lambda_vars p.mod_reg;
+        let var_set = Set.mk p.mod_reg;
+        let vn = lvars.size ();
+        for v in lvars {
+          var_set.insert v;
         }
-      },
-      _ => ()
+        let subs = Map.mk p.mod_reg;
+        if match_type (&body, typ, &var_set, &subs) && subs.size () == vn {
+          let did = d.id p.mod_reg;
+          p.write_decl_name &d;
+          let raw_args = Vec.mk p.mod_reg;
+          for v in lvars {
+            if subs.get &v is some sub {
+              raw_args.push sub;
+            }
+          }
+          let filtered = p.filter_non_region_type_app_args (did, &raw_args);
+          let fn_n = filtered.size ();
+          if fn_n > 0 {
+            p.write "<";
+            for k in Range.mk (0, fn_n) {
+              if k > 0 { p.write ", "; }
+              let st = filtered.get k;
+              p.print_type &st;
+            }
+            p.write ">";
+          }
+          return true;
+        }
+      }
     }
   }
   false
@@ -201,12 +184,7 @@ fn filter_non_region_type_app_args ['s: Region](
     name_decl nd => Optional.some nd.kind,
     _ => Optional.none ()
   };
-  let valid = match d.data {
-    alias_decl _ => true,
-    name_decl _ => true,
-    _ => false
-  };
-  if !valid {
+  if !(d.data is alias_decl || d.data is name_decl) {
     return *args;
   }
   let out = Vec.mk p.mod_reg;
@@ -235,7 +213,6 @@ fn filter_non_region_type_app_args ['s: Region](
     };
     if !is_reg {
       out.push a;
-      ()
     }
   }
   out
@@ -299,17 +276,11 @@ fn print_type(p: &Self, typ: &IrType 'm) -> () {
     forall_t _ => {
       let non_reg_vars = Vec.mk p.mod_reg;
       let cur = *typ;
-      for {
-        match cur.data {
-          forall_t fa => {
-            if !(fa.param.kind.is_region_kind ()) {
-              non_reg_vars.push fa.param.var;
-              ()
-            }
-            cur <- fa.body.get ();
-          },
-          _ => { break; }
+      for cur.data is forall_t fa {
+        if !(fa.param.kind.is_region_kind ()) {
+          non_reg_vars.push fa.param.var;
         }
+        cur <- fa.body.get ();
       }
       let n = non_reg_vars.size ();
       if n > 0 {
@@ -358,29 +329,21 @@ fn print_type(p: &Self, typ: &IrType 'm) -> () {
         write_module_qualified (p, n.module_id, n.is_internal, cid);
       } else {
         let cid = p.to_id nv;
-        if nv.find ("::", 0) < 0 {
-          match p.find_decl nv {
-            some fd => {
-              if !(fd.module_id.empty ()) {
-                write_module_qualified (p, fd.module_id, !(fd.export_flag), cid);
-                return ();
-              } else {
-                p.write "::";
-              }
-            },
-            none _ => ()
+        if nv.find ("::", 0) < 0 && p.find_decl nv is some fd {
+          if !(fd.module_id.empty ()) {
+            write_module_qualified (p, fd.module_id, !(fd.export_flag), cid);
+            return ();
+          } else {
+            p.write "::";
           }
         }
         p.write cid;
       }
     },
     struct_t fields => {
-      match p.find_decl_for_type typ {
-        some d => {
-          p.write_decl_name &d;
-          return ();
-        },
-        none _ => ()
+      if p.find_decl_for_type typ is some d {
+        p.write_decl_name &d;
+        return ();
       }
       let m = p.mod;
       let decls = m.decls;
@@ -427,14 +390,9 @@ fn print_type(p: &Self, typ: &IrType 'm) -> () {
       }
     },
     variant_t tags => {
-      if !(p.in_variant_base) {
-        match p.find_decl_for_type typ {
-          some d => {
-            p.write_decl_name &d;
-            return ();
-          },
-          none _ => ()
-        }
+      if !(p.in_variant_base) && p.find_decl_for_type typ is some d {
+        p.write_decl_name &d;
+        return ();
       }
       let saved = p.in_variant_base;
       p.in_variant_base <- false;
@@ -454,12 +412,9 @@ fn print_type(p: &Self, typ: &IrType 'm) -> () {
       p.in_variant_base <- saved;
     },
     mu_t m => {
-      match p.find_decl_for_type typ {
-        some d => {
-          p.write_decl_name &d;
-          return ();
-        },
-        none _ => ()
+      if p.find_decl_for_type typ is some d {
+        p.write_decl_name &d;
+        return ();
       }
       p.print_type (m.body.as_raw ());
     },
@@ -507,7 +462,6 @@ fn print_template_params(
   for tp in tvars {
     if !(tp.kind.is_region_kind ()) {
       non_reg.push tp;
-      ()
     }
   }
   let n = non_reg.size ();

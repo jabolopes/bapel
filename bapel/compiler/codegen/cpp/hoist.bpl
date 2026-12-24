@@ -10,19 +10,14 @@ imports {
 
 scope ['m: Region](mod_reg: RegionHandle 'm) {
 fn is_if_app_term(term: &IrTerm 'm) -> bool {
-  match term.data {
-    app_term _ => {
-      let (id, _, _) = term.app_args mod_reg;
-      match id.data {
-        var_t vname => {
-          let vv = vname.name;
-          vv == "ifthen" || vv == "ifelse"
-        },
-        _ => false
-      }
-    },
-    _ => false
+  if term.data is app_term {
+    let (id, _, _) = term.app_args mod_reg;
+    if id.data is var_t vname {
+      let vv = vname.name;
+      return vv == "ifthen" || vv == "ifelse";
+    }
   }
+  false
 }
 
 fn hoist_expr_ptr(p: &'m.MutPtr (IrTerm 'm),
@@ -164,34 +159,26 @@ fn hoist_if_stmt(
   stmts: &Vec 'm (IrTerm 'm),
   counter: &i64
 ) -> IrTerm 'm {
-  match term.data {
-    app_term at => {
-      let arg_t = at.arg.get ();
-      match arg_t.data {
-        tuple_t elems => {
-          let n = elems.size ();
-          if n >= 2 {
-            let new_elems = Vec.mk mod_reg;
-            let cond = elems.get 0;
-            new_elems.push (hoist_expr (mod_reg, &cond, stmts, counter));
-            for i in Range.mk (1, n) {
-              let br = elems.get i;
-              new_elems.push (hoist_stmt (mod_reg, &br, counter));
-            }
-            let new_arg = IrTerm.mk (
-              variant { (IrTermData 'm (IrTerm 'm)) tuple_t = new_elems },
-              arg_t.typ,
-              arg_t.pos
-            );
-            return IrTerm.new_app_term (mod_reg, at.fun.get (), new_arg, term.typ, term.pos)
-          }
-          *term
-        },
-        _ => *term
+  if term.data is app_term at {
+    let arg_t = at.arg.get ();
+    if arg_t.data is tuple_t elems && elems.size () >= 2 {
+      let n = elems.size ();
+      let new_elems = Vec.mk mod_reg;
+      let cond = elems.get 0;
+      new_elems.push (hoist_expr (mod_reg, &cond, stmts, counter));
+      for i in Range.mk (1, n) {
+        let br = elems.get i;
+        new_elems.push (hoist_stmt (mod_reg, &br, counter));
       }
-    },
-    _ => *term
+      let new_arg = IrTerm.mk (
+        variant { (IrTermData 'm (IrTerm 'm)) tuple_t = new_elems },
+        arg_t.typ,
+        arg_t.pos
+      );
+      return IrTerm.new_app_term (mod_reg, at.fun.get (), new_arg, term.typ, term.pos);
+    }
   }
+  *term
 }
 
 fn hoist_stmt(term: &IrTerm 'm, counter: &i64) -> IrTerm 'm {

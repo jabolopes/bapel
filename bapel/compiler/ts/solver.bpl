@@ -175,37 +175,29 @@ fn find_unsolved_let_evar ['m: Region](term: &IrTerm 'm) -> Optional (String 'm)
   let none_s = Optional.none ();
   match term.data {
     let_t c => {
-      match c.var_type {
-        some vt => {
-          if type_has_evar ['m] &vt {
-            return Optional.some c.var;
-          }
-        },
-        none _ => ()
+      if c.var_type is some vt && type_has_evar ['m] &vt {
+        return Optional.some c.var;
       }
       find_unsolved_let_evar ['m] (c.value.as_raw ())
     },
     block terms => {
       for t in terms {
-        match find_unsolved_let_evar ['m] &t {
-          some v => return Optional.some v,
-          none _ => ()
+        if find_unsolved_let_evar ['m] &t is some v {
+          return Optional.some v;
         }
       }
       none_s
     },
     app_term c => {
-      match find_unsolved_let_evar ['m] (c.fun.as_raw ()) {
-        some v => return Optional.some v,
-        none _ => ()
+      if find_unsolved_let_evar ['m] (c.fun.as_raw ()) is some v {
+        return Optional.some v;
       }
       find_unsolved_let_evar ['m] (c.arg.as_raw ())
     },
     app_type c => find_unsolved_let_evar ['m] (c.fun.as_raw ()),
     assign c => {
-      match find_unsolved_let_evar ['m] (c.arg.as_raw ()) {
-        some v => return Optional.some v,
-        none _ => ()
+      if find_unsolved_let_evar ['m] (c.arg.as_raw ()) is some v {
+        return Optional.some v;
       }
       find_unsolved_let_evar ['m] (c.ret.as_raw ())
     },
@@ -214,14 +206,12 @@ fn find_unsolved_let_evar ['m: Region](term: &IrTerm 'm) -> Optional (String 'm)
     region_t r => find_unsolved_let_evar ['m] (r.body.as_raw ()),
     return_t e => find_unsolved_let_evar ['m] (e.as_raw ()),
     match_t c => {
-      match find_unsolved_let_evar ['m] (c.term.as_raw ()) {
-        some v => return Optional.some v,
-        none _ => ()
+      if find_unsolved_let_evar ['m] (c.term.as_raw ()) is some v {
+        return Optional.some v;
       }
       for arm in c.arms {
-        match find_unsolved_let_evar ['m] (arm.body.as_raw ()) {
-          some v => return Optional.some v,
-          none _ => ()
+        if find_unsolved_let_evar ['m] (arm.body.as_raw ()) is some v {
+          return Optional.some v;
         }
       }
       none_s

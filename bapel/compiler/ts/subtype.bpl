@@ -11,36 +11,23 @@ imports {
 
 scope ['m: Region, 'r: Region] {
 fn satisfies_bound(ctx: &Context 'm 'r, self_type: &IrType 'm, bound: &IrType 'm) -> Optional (String 'r) {
-  match self_type.data {
-    var_t v => {
-      match ctx.lookup_type_param &v {
-        some tp => {
-          for b in tp.bounds {
-            if b.equals bound {
-              return Optional.none ();
-            }
-          }
-        },
-        none _ => ()
+  if self_type.data is var_t v && ctx.lookup_type_param &v is some tp {
+    for b in tp.bounds {
+      if b.equals bound {
+        return Optional.none ();
       }
-    },
-    _ => ()
+    }
   }
 
-  match ctx.lookup_trait_impl (bound, self_type) {
-    some _ => return Optional.none (),
-    none _ => ()
+  if ctx.lookup_trait_impl (bound, self_type) is some {
+    return Optional.none ();
   }
 
-  match ctx.lookup_mu_alias_name self_type {
-    some alias_name => {
-      let alias_type = IrType.new_name alias_name;
-      match ctx.lookup_trait_impl (bound, &alias_type) {
-        some _ => return Optional.none (),
-        none _ => ()
-      }
-    },
-    none _ => ()
+  if ctx.lookup_mu_alias_name self_type is some alias_name {
+    let alias_type = IrType.new_name alias_name;
+    if ctx.lookup_trait_impl (bound, &alias_type) is some {
+      return Optional.none ();
+    }
   }
 
   let err = StringBuilder.mk ctx.reg;
@@ -50,9 +37,8 @@ fn satisfies_bound(ctx: &Context 'm 'r, self_type: &IrType 'm, bound: &IrType 'm
 
 fn satisfies_bounds(ctx: &Context 'm 'r, self_type: &IrType 'm, bounds: &Vec 'm (IrType 'm)) -> Optional (String 'r) {
   for b in bounds {
-    match satisfies_bound (ctx, self_type, &b) {
-      some e => return Optional.some e,
-      none _ => ()
+    if satisfies_bound (ctx, self_type, &b) is some e {
+      return Optional.some e;
     }
   }
   Optional.none ()
@@ -290,15 +276,12 @@ impl ['m: Region, 'r: Region] Subtype 'm 'r {
       _ => ()
     }
 
-    match right.data {
-      mu_t _ => {
-        self.assumed.push (struct { left = left, right = right });
-        let unfolded = right.unfold_mu self.ctx.mod_reg;
-        let r = self.check (&left, &unfolded);
-        self.assumed.pop_back ();
-        return r;
-      },
-      _ => ()
+    if right.data is mu_t {
+      self.assumed.push (struct { left = left, right = right });
+      let unfolded = right.unfold_mu self.ctx.mod_reg;
+      let r = self.check (&left, &unfolded);
+      self.assumed.pop_back ();
+      return r;
     }
 
     // Region-indexed subtyping (left <: right, i.e., left is actual/subtype, right is expected/supertype):
@@ -347,21 +330,15 @@ impl ['m: Region, 'r: Region] Subtype 'm 'r {
     match left.data {
       app_t la => match right.data {
         app_t ra => {
-          match self.check (la.fun.as_raw (), ra.fun.as_raw ()) {
-            ok _ => (),
-            err e1s => {
-              let err = StringBuilder.mk self.ctx.reg;
-              format (&err, "mismatch in function types: {e1s}");
-              return Result.err (err.freeze ());
-            }
+          if self.check (la.fun.as_raw (), ra.fun.as_raw ()) is err e1s {
+            let err = StringBuilder.mk self.ctx.reg;
+            format (&err, "mismatch in function types: {e1s}");
+            return Result.err (err.freeze ());
           }
-          match self.check (la.arg.as_raw (), ra.arg.as_raw ()) {
-            ok _ => (),
-            err e2s => {
-              let err = StringBuilder.mk self.ctx.reg;
-              format (&err, "mismatch in argument types: {e2s}");
-              return Result.err (err.freeze ());
-            }
+          if self.check (la.arg.as_raw (), ra.arg.as_raw ()) is err e2s {
+            let err = StringBuilder.mk self.ctx.reg;
+            format (&err, "mismatch in argument types: {e2s}");
+            return Result.err (err.freeze ());
           }
           return Result.ok ();
         },
@@ -369,13 +346,10 @@ impl ['m: Region, 'r: Region] Subtype 'm 'r {
       },
       array_t la => match right.data {
         array_t ra => {
-          match self.check (la.elem.as_raw (), ra.elem.as_raw ()) {
-            ok _ => (),
-            err e1s => {
-              let err = StringBuilder.mk self.ctx.reg;
-              format (&err, "mismatch in array element types: {e1s}");
-              return Result.err (err.freeze ());
-            }
+          if self.check (la.elem.as_raw (), ra.elem.as_raw ()) is err e1s {
+            let err = StringBuilder.mk self.ctx.reg;
+            format (&err, "mismatch in array element types: {e1s}");
+            return Result.err (err.freeze ());
           }
           if la.size != ra.size {
             let err = StringBuilder.mk self.ctx.reg;

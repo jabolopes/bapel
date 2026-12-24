@@ -21,9 +21,8 @@ fn collect_region_vars ['m: Region](mod_reg: RegionHandle 'm, typ: &IrType 'm, o
       let bn = fun.base_name ();
       if (bn == "RegionPtr" || bn == "RegionMutPtr" || bn == "RegionHandle") && args.size () >= 1 {
         let r0 = args.get 0;
-        match r0.data {
-          var_t rv => { out.insert rv; () },
-          _ => ()
+        if r0.data is var_t rv {
+          out.insert rv;
         }
       }
       collect_region_vars ['m] (mod_reg,a.fun.as_raw (), out);
@@ -62,15 +61,12 @@ fn write_type_for_hash ['m: Region](sb: &StringBuilder 'm, typ: &IrType 'm) -> (
       if !(sym.module_id.empty ()) {
         sb.append sym.module_id;
         sb.append "@";
-        ()
       }
       sb.append sym.name;
-      ()
     },
     var_t v => {
       sb.append "'";
       sb.append v;
-      ()
     },
     app_t a => {
       sb.append "(";
@@ -78,7 +74,6 @@ fn write_type_for_hash ['m: Region](sb: &StringBuilder 'm, typ: &IrType 'm) -> (
       sb.append " ";
       write_type_for_hash (sb, a.arg.as_raw ());
       sb.append ")";
-      ()
     },
     array_t a => {
       sb.append "[";
@@ -86,7 +81,6 @@ fn write_type_for_hash ['m: Region](sb: &StringBuilder 'm, typ: &IrType 'm) -> (
       sb.append ", ";
       sb.append_i64 a.size;
       sb.append "]";
-      ()
     },
     fun_t f => {
       sb.append "(";
@@ -94,25 +88,21 @@ fn write_type_for_hash ['m: Region](sb: &StringBuilder 'm, typ: &IrType 'm) -> (
       sb.append " -> ";
       write_type_for_hash (sb, f.ret.as_raw ());
       sb.append ")";
-      ()
     },
     forall_t f => {
       format (sb, "(forall ['{f.param.var}] ");
       write_type_for_hash (sb, f.body.as_raw ());
       sb.append ")";
-      ()
     },
     lambda_t l => {
       format (sb, "(lambda '{l.var}. ");
       write_type_for_hash (sb, l.body.as_raw ());
       sb.append ")";
-      ()
     },
     mu_t m => {
       format (sb, "(mu '{m.var}. ");
       write_type_for_hash (sb, m.body.as_raw ());
       sb.append ")";
-      ()
     },
     struct_t fields => {
       sb.append "struct{";
@@ -125,7 +115,6 @@ fn write_type_for_hash ['m: Region](sb: &StringBuilder 'm, typ: &IrType 'm) -> (
         write_type_for_hash (sb, f.typ.as_raw ());
       }
       sb.append "}";
-      ()
     },
     tuple_t elems => {
       sb.append "(";
@@ -136,7 +125,6 @@ fn write_type_for_hash ['m: Region](sb: &StringBuilder 'm, typ: &IrType 'm) -> (
         write_type_for_hash (sb, &e);
       }
       sb.append ")";
-      ()
     },
     variant_t tags => {
       sb.append "variant{";
@@ -149,12 +137,10 @@ fn write_type_for_hash ['m: Region](sb: &StringBuilder 'm, typ: &IrType 'm) -> (
         write_type_for_hash (sb, t.typ.as_raw ());
       }
       sb.append "}";
-      ()
     },
     exist_var_t id => {
       sb.append "^";
       sb.append_i64 id;
-      ()
     }
   }
 }
@@ -213,7 +199,6 @@ fn gen_name_type(
           name_type = cur.name_type,
           alias_decl = updated_decl
         });
-        ()
       }
     },
     none _ => {
@@ -223,7 +208,6 @@ fn gen_name_type(
         alias_decl = new_decl
       });
       anonymous_types.order.push hash;
-      ()
     }
   }
 
@@ -315,20 +299,16 @@ fn record_anonymous_types(typ: &IrType 'm,
 ) -> IrType 'm {
   let mapped = map_type_for_anonym (mod_reg, typ, export_flag, anonymous_types, mu_subst, reg_vars);
 
-  match mapped.data {
-    struct_t _ => {
-      let keys = mu_subst.keys ();
-      for k in keys {
-        match mu_subst.get &k {
-          some target => {
-            mapped <- mapped.substitute_var (mod_reg, k, &target);
-          },
-          none _ => ()
-        }
+  if mapped.data is struct_t {
+    let keys = mu_subst.keys ();
+    for k in keys {
+      if mu_subst.get &k is some target {
+        mapped <- mapped.substitute_var (mod_reg, k, &target);
       }
-      gen_name_type (mod_reg, mapped, export_flag, anonymous_types, reg_vars)
-    },
-    _ => mapped
+    }
+    gen_name_type (mod_reg, mapped, export_flag, anonymous_types, reg_vars)
+  } else {
+    mapped
   }
 }
 
@@ -341,15 +321,10 @@ fn record_anonymous_types_in_alias(
       let lambda_vars = Vec.mk mod_reg;
       let lambda_kinds = Vec.mk mod_reg;
       let cur = ad.typ;
-      for {
-        match cur.data {
-          lambda_t l => {
-            lambda_vars.push l.var;
-            lambda_kinds.push l.kind;
-            cur <- l.body.get ();
-          },
-          _ => { break; }
-        }
+      for cur.data is lambda_t l {
+        lambda_vars.push l.var;
+        lambda_kinds.push l.kind;
+        cur <- l.body.get ();
       }
 
       let self_type = IrType.new_name ad.id;
@@ -363,22 +338,18 @@ fn record_anonymous_types_in_alias(
         let lk = lambda_kinds.get rli;
         if lk.is_region_kind () {
           reg_vars.insert (lambda_vars.get rli);
-          ()
         }
       }
       let mu_subst = Map.mk mod_reg;
       let has_mu = false;
       let mu_var: String 'm = "";
       let mu_kind = IrKind.new_type ();
-      match cur.data {
-        mu_t m => {
-          has_mu <- true;
-          mu_var <- m.var;
-          mu_kind <- m.kind;
-          mu_subst.insert (m.var, self_type);
-          cur <- m.body.get ();
-        },
-        _ => ()
+      if cur.data is mu_t m {
+        has_mu <- true;
+        mu_var <- m.var;
+        mu_kind <- m.kind;
+        mu_subst.insert (m.var, self_type);
+        cur <- m.body.get ();
       }
 
       match cur.data {
@@ -493,12 +464,8 @@ pub fn record_anonymous_types_from_module(mod_in: &IrTypedModule 'm) -> IrTypedM
     new_import_decls.push (rewrite_decl_for_anonym (mod_reg, &d, &import_anons, &empty_mu, &empty_reg_vars));
   }
   for h in import_anons.order {
-    match import_anons.types.get &h {
-      some a => {
-        new_import_decls.push a.alias_decl;
-        ()
-      },
-      none _ => ()
+    if import_anons.types.get &h is some a {
+      new_import_decls.push a.alias_decl;
     }
   }
 
@@ -574,12 +541,8 @@ pub fn record_anonymous_types_from_module(mod_in: &IrTypedModule 'm) -> IrTypedM
     let e = decl_anon_ends.get ri;
     for k in Range.mk (s, e) {
       let h = anonymous_types.order.get k;
-      match anonymous_types.types.get &h {
-        some a => {
-          final_decls.push a.alias_decl;
-          ()
-        },
-        none _ => ()
+      if anonymous_types.types.get &h is some a {
+        final_decls.push a.alias_decl;
       }
     }
     final_decls.push (rewritten_decls.get ri);
@@ -587,12 +550,8 @@ pub fn record_anonymous_types_from_module(mod_in: &IrTypedModule 'm) -> IrTypedM
   let total_anons = anonymous_types.order.size ();
   for ak in Range.mk (after_decls_anon_count, total_anons) {
     let h = anonymous_types.order.get ak;
-    match anonymous_types.types.get (&h) {
-      some a => {
-        final_decls.push a.alias_decl;
-        ()
-      },
-      none _ => ()
+    if anonymous_types.types.get (&h) is some a {
+      final_decls.push a.alias_decl;
     }
   }
 

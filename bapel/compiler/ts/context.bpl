@@ -18,9 +18,8 @@ fn ts_match_type ['m: Region, 'r: Region](
   match pattern.data {
     var_t pv => {
       if vars.contains &pv {
-        match subs.get &pv {
-          some existing => return existing.equals target,
-          none _ => ()
+        if subs.get &pv is some existing {
+          return existing.equals target;
         }
         subs.insert (pv, *target);
         return true;
@@ -156,13 +155,9 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
       alias_bind ad => {
         let m = self.aliases;
         m.insert (ad.name, ad);
-        match ad.typ.data {
-          mu_t _ => {
-            let mu_v = self.mu_aliases;
-            mu_v.push ad;
-            ()
-          },
-          _ => ()
+        if ad.typ.data is mu_t {
+          let mu_v = self.mu_aliases;
+          mu_v.push ad;
         }
         let out = *self;
         out.size_val <- self.size_val + 1;
@@ -215,23 +210,20 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
   }
 
   fn lookup_mu_alias_name(self: &Self, mu_type: &IrType 'm) -> Optional (String 'm) {
-    match mu_type.data {
-      mu_t _ => {
-        let mu_v = self.mu_aliases;
-        let empty_vars = Set.mk self.reg;
-        let idx = mu_v.size () - 1;
-        for idx >= 0 {
-          let ad = mu_v.get idx;
-          let empty_subs = Map.mk self.reg;
-          if ts_match_type ['m, 'r] (self.mod_reg, &(ad.typ), mu_type, &empty_vars, &empty_subs) {
-            return Optional.some ad.name;
-          }
-          idx <- idx - 1;
+    if mu_type.data is mu_t {
+      let mu_v = self.mu_aliases;
+      let empty_vars = Set.mk self.reg;
+      let idx = mu_v.size () - 1;
+      for idx >= 0 {
+        let ad = mu_v.get idx;
+        let empty_subs = Map.mk self.reg;
+        if ts_match_type ['m, 'r] (self.mod_reg, &(ad.typ), mu_type, &empty_vars, &empty_subs) {
+          return Optional.some ad.name;
         }
-        Optional.none ()
-      },
-      _ => Optional.none ()
+        idx <- idx - 1;
+      }
     }
+    Optional.none ()
   }
 
   fn contains_alias(self: &Self, name: &String 'm) -> bool {
@@ -242,13 +234,8 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
   fn lookup_region_parent(self: &Self, name: &String 'm) -> Optional (String 'm) {
     let cur = self.head;
     for cur.is_set () {
-      match cur.bind {
-        region_bind rb => {
-          if rb.name == *name {
-            return Optional.some rb.parent;
-          }
-        },
-        _ => ()
+      if cur.bind is region_bind rb && rb.name == *name {
+        return Optional.some rb.parent;
       }
       cur <- cur.next;
     }
@@ -262,9 +249,8 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
     if *name == "Static" || *name == "Global" {
       return true;
     }
-    match self.lookup_region_parent name {
-      some _ => return true,
-      none _ => ()
+    if self.lookup_region_parent name is some {
+      return true;
     }
     match self.lookup_type_param name {
       some tp => tp.kind.is_region_kind (),
@@ -304,12 +290,8 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
   fn lookup_alias_sym(self: &Self, sym: &IrSymbol 'm) -> Optional (AliasBindData 'm) {
     if !(sym.module_id.empty ()) {
       let mm = self.mod_aliases;
-      match mm.get &(sym.module_id) {
-        some sub => match sub.get &(sym.name) {
-          some v => return Optional.some v,
-          none _ => ()
-        },
-        none _ => ()
+      if mm.get &(sym.module_id) is some sub && sub.get &(sym.name) is some v {
+        return Optional.some v;
       }
       return Optional.none ();
     }
@@ -317,28 +299,21 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
   }
 
   fn contains_alias_sym(self: &Self, sym: &IrSymbol 'm) -> bool {
-    match self.lookup_alias_sym sym {
-      some _ => true,
-      none _ => false
-    }
+    self.lookup_alias_sym sym is some
   }
 
   fn lookup_const(self: &Self, name: &String 'm) -> Optional (ConstBindData 'm) {
-    match self.lookup_region_parent name {
-      some _ => {
-        let cbd = struct { name = *name, kind = IrKind.new_region ['m] () };
-        return Optional.some cbd;
-      },
-      none _ => ()
+    if self.lookup_region_parent name is some {
+      let cbd = struct { name = *name, kind = IrKind.new_region ['m] () };
+      return Optional.some cbd;
     }
     let m = self.consts;
     m.get name
   }
 
   fn contains_const(self: &Self, name: &String 'm) -> bool {
-    match self.lookup_region_parent name {
-      some _ => return true,
-      none _ => ()
+    if self.lookup_region_parent name is some {
+      return true;
     }
     let m = self.consts;
     m.contains name
@@ -357,12 +332,8 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
   fn lookup_const_sym(self: &Self, sym: &IrSymbol 'm) -> Optional (ConstBindData 'm) {
     if !(sym.module_id.empty ()) {
       let mm = self.mod_consts;
-      match mm.get &(sym.module_id) {
-        some sub => match sub.get &(sym.name) {
-          some v => return Optional.some v,
-          none _ => ()
-        },
-        none _ => ()
+      if mm.get &(sym.module_id) is some sub && sub.get &(sym.name) is some v {
+        return Optional.some v;
       }
       return Optional.none ();
     }
@@ -370,10 +341,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
   }
 
   fn contains_const_sym(self: &Self, sym: &IrSymbol 'm) -> bool {
-    match self.lookup_const_sym sym {
-      some _ => true,
-      none _ => false
-    }
+    self.lookup_const_sym sym is some
   }
 
   fn contains_trait_sym(self: &Self, sym: &IrSymbol 'm) -> bool {
@@ -386,13 +354,8 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
   fn lookup_type_param(self: &Self, tvar: &String 'm) -> Optional (TypeParamBindData 'm) {
     let cur = self.head;
     for cur.is_set () {
-      match cur.bind {
-        type_param_bind tp => {
-          if tp.name == *tvar {
-            return Optional.some tp;
-          }
-        },
-        _ => ()
+      if cur.bind is type_param_bind tp && tp.name == *tvar {
+        return Optional.some tp;
       }
       cur <- cur.next;
     }
@@ -400,10 +363,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
   }
 
   fn contains_type_param(self: &Self, tvar: &String 'm) -> bool {
-    match self.lookup_type_param tvar {
-      some _ => true,
-      none _ => false
-    }
+    self.lookup_type_param tvar is some
   }
 
   fn contains_type_param_in_scope(self: &Self, tvar: &String 'm) -> bool {
@@ -426,11 +386,8 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
   fn lookup_term(self: &Self, name: &String 'm) -> Optional (IrType 'm) {
     let cur = self.head;
     for cur.is_set () {
-      match cur.bind {
-        term_def_bind td => {
-          if td.name == *name { return Optional.some td.typ; }
-        },
-        _ => ()
+      if cur.bind is term_def_bind td && td.name == *name {
+        return Optional.some td.typ;
       }
       cur <- cur.next;
     }
@@ -482,11 +439,8 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
   fn lookup_scope_level(self: &Self) -> i64 {
     let cur = self.head;
     for cur.is_set () {
-      match cur.bind {
-        scope_bind s => {
-          return s.level;
-        },
-        _ => ()
+      if cur.bind is scope_bind s {
+        return s.level;
       }
       cur <- cur.next;
     }
@@ -656,11 +610,8 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
       if !is_ptr { break; }
     }
 
-    match self.lookup_mu_alias_name &value_type {
-      some mu_name => {
-        value_type <- IrType.new_name mu_name;
-      },
-      none _ => ()
+    if self.lookup_mu_alias_name &value_type is some mu_name {
+      value_type <- IrType.new_name mu_name;
     }
 
     let base_name = value_type.base_name ();
@@ -668,9 +619,8 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
       let sb = StringBuilder.mk self.mod_reg;
       format (&sb, "{base_name}::{*method_name}");
       let inh_name = sb.freeze ();
-      match self.lookup_term &inh_name {
-        some t => return (true, inh_name, t, empty_args),
-        none _ => ()
+      if self.lookup_term &inh_name is some t {
+        return (true, inh_name, t, empty_args);
       }
     }
 
@@ -681,35 +631,24 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
       return self.lookup_method (&r_inner, method_name);
     }
 
-    match value_type.data {
-      var_t v => {
-        match self.lookup_type_param &v {
-          some tp => {
-            for b in tp.bounds {
-              let tname = b.base_name ();
-              if tname != "" {
-                let sb = StringBuilder.mk self.mod_reg;
-                format (&sb, "{tname}::{*method_name}");
-                let tm_name = sb.freeze ();
-                match self.lookup_term &tm_name {
-                  some t => {
-                    let targs = Vec.mk ['m, IrType 'm] self.mod_reg;
-                    targs.push value_type;
-                    let bargs = b.app_args self.mod_reg;
-                    for ba in bargs {
-                      targs.push ba;
-                    }
-                    return (true, tm_name, t, targs);
-                  },
-                  none _ => ()
-                }
-              }
+    if value_type.data is var_t v && self.lookup_type_param &v is some tp {
+      for b in tp.bounds {
+        let tname = b.base_name ();
+        if tname != "" {
+          let sb = StringBuilder.mk self.mod_reg;
+          format (&sb, "{tname}::{*method_name}");
+          let tm_name = sb.freeze ();
+          if self.lookup_term &tm_name is some t {
+            let targs = Vec.mk ['m, IrType 'm] self.mod_reg;
+            targs.push value_type;
+            let bargs = b.app_args self.mod_reg;
+            for ba in bargs {
+              targs.push ba;
             }
-          },
-          none _ => ()
+            return (true, tm_name, t, targs);
+          }
         }
-      },
-      _ => ()
+      }
     }
 
     let v = self.trait_impls;
@@ -729,25 +668,21 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
             let sb = StringBuilder.mk self.mod_reg;
             format (&sb, "{tname}::{*method_name}");
             let tm_name = sb.freeze ();
-            match self.lookup_term &tm_name {
-              some t => {
-                let targs = Vec.mk ['m, IrType 'm] self.mod_reg;
-                targs.push value_type;
-                let raw_args = ti.trait_type.app_args self.mod_reg;
-                for ra in raw_args {
-                  let sub_ra = ra;
-                  let skeys = subs.keys ();
-                  for sk in skeys {
-                    match subs.get &sk {
-                      some sv => { sub_ra <- IrType.substitute_var (&sub_ra, self.mod_reg, sk, &sv); },
-                      none _ => ()
-                    }
+            if self.lookup_term &tm_name is some t {
+              let targs = Vec.mk ['m, IrType 'm] self.mod_reg;
+              targs.push value_type;
+              let raw_args = ti.trait_type.app_args self.mod_reg;
+              for ra in raw_args {
+                let sub_ra = ra;
+                let skeys = subs.keys ();
+                for sk in skeys {
+                  if subs.get &sk is some sv {
+                    sub_ra <- IrType.substitute_var (&sub_ra, self.mod_reg, sk, &sv);
                   }
-                  targs.push sub_ra;
                 }
-                return (true, tm_name, t, targs);
-              },
-              none _ => ()
+                targs.push sub_ra;
+              }
+              return (true, tm_name, t, targs);
             }
           }
         }
@@ -843,11 +778,7 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
         (Optional.none (), c)
       },
       impl_decl im => {
-        let is_inherent = match im.case_val {
-          inherent_impl _ => true,
-          trait_impl _ => false
-        };
-        if is_inherent {
+        if im.case_val is inherent_impl {
           let bn = im.type_name.base_name ();
           if bn == "" {
             let err = StringBuilder.mk self.reg;
