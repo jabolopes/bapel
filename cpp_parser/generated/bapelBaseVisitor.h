@@ -271,7 +271,11 @@ public:
     return visitChildren(ctx);
   }
 
-  virtual antlrcpp::Any visitMatchTerm(bapelParser::MatchTermContext *ctx) override {
+  virtual antlrcpp::Any visitMatchExprTerm(bapelParser::MatchExprTermContext *ctx) override {
+    return visitChildren(ctx);
+  }
+
+  virtual antlrcpp::Any visitMatchCondTerm(bapelParser::MatchCondTermContext *ctx) override {
     return visitChildren(ctx);
   }
 
@@ -280,6 +284,14 @@ public:
   }
 
   virtual antlrcpp::Any visitMatchArm(bapelParser::MatchArmContext *ctx) override {
+    return visitChildren(ctx);
+  }
+
+  virtual antlrcpp::Any visitCondMatchArms(bapelParser::CondMatchArmsContext *ctx) override {
+    return visitChildren(ctx);
+  }
+
+  virtual antlrcpp::Any visitCondMatchArm(bapelParser::CondMatchArmContext *ctx) override {
     return visitChildren(ctx);
   }
 

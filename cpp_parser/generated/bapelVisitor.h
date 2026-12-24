@@ -147,11 +147,17 @@ public:
 
     virtual antlrcpp::Any visitLambdaTerm(bapelParser::LambdaTermContext *context) = 0;
 
-    virtual antlrcpp::Any visitMatchTerm(bapelParser::MatchTermContext *context) = 0;
+    virtual antlrcpp::Any visitMatchExprTerm(bapelParser::MatchExprTermContext *context) = 0;
+
+    virtual antlrcpp::Any visitMatchCondTerm(bapelParser::MatchCondTermContext *context) = 0;
 
     virtual antlrcpp::Any visitMatchArms(bapelParser::MatchArmsContext *context) = 0;
 
     virtual antlrcpp::Any visitMatchArm(bapelParser::MatchArmContext *context) = 0;
+
+    virtual antlrcpp::Any visitCondMatchArms(bapelParser::CondMatchArmsContext *context) = 0;
+
+    virtual antlrcpp::Any visitCondMatchArm(bapelParser::CondMatchArmContext *context) = 0;
 
     virtual antlrcpp::Any visitPattern(bapelParser::PatternContext *context) = 0;
 

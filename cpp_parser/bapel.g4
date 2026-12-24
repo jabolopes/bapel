@@ -171,11 +171,15 @@ forTerm: FOR pattern IN expressionWithoutBlock blockExpr # forInTerm
 
 lambdaTerm: FN typeAbstraction? functionArgs blockExpr;
 
-matchTerm: MATCH expression LBRACE matchArms (COMMA?) RBRACE;
+matchTerm: MATCH expression LBRACE matchArms (COMMA?) RBRACE     # matchExprTerm
+         | MATCH LBRACE condMatchArms (COMMA?) RBRACE            # matchCondTerm
+         ;
 matchArms: matchArm (COMMA matchArm)*;
 matchArm: id pattern FAT_ARROW expression
         | IDENTIFIER FAT_ARROW expression
         ;
+condMatchArms: condMatchArm (COMMA condMatchArm)*;
+condMatchArm: expression FAT_ARROW expression;
 
 pattern: AMP? IDENTIFIER
        | LPAREN pattern (COMMA pattern)+ RPAREN

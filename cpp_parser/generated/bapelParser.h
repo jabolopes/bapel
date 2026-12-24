@@ -45,14 +45,15 @@ public:
     RuleExpressionWithoutBlock = 50, RuleExpressionWithBlock = 51, RuleAssignLhs = 52, 
     RuleAssignTerm = 53, RuleReturnTerm = 54, RuleBreakTerm = 55, RuleContinueTerm = 56, 
     RuleIfTerm = 57, RuleForTerm = 58, RuleLambdaTerm = 59, RuleMatchTerm = 60, 
-    RuleMatchArms = 61, RuleMatchArm = 62, RulePattern = 63, RuleStructPatField = 64, 
-    RuleRegionTerm = 65, RuleBlockExpr = 66, RuleBlockStatements = 67, RuleStatements = 68, 
-    RuleStatement = 69, RuleLetStatement = 70, RuleExpressionStatement = 71, 
-    RuleOperatorExpr = 72, RuleApplicativeExpr = 73, RuleTypeApplicativeExpr = 74, 
-    RuleTypeApplicativeArgs = 75, RuleBasePrimaryExpr = 76, RulePrimaryExpr = 77, 
-    RuleProjectionExpr = 78, RuleDerefExpr = 79, RuleParenExpr = 80, RuleInjectionExpr = 81, 
-    RuleStructExpr = 82, RuleLabelValues = 83, RuleLabelValue = 84, RuleTupleExpr = 85, 
-    RuleTupleExprArgs = 86, RuleVarExpr = 87, RuleId = 88, RuleIdTokens = 89
+    RuleMatchArms = 61, RuleMatchArm = 62, RuleCondMatchArms = 63, RuleCondMatchArm = 64, 
+    RulePattern = 65, RuleStructPatField = 66, RuleRegionTerm = 67, RuleBlockExpr = 68, 
+    RuleBlockStatements = 69, RuleStatements = 70, RuleStatement = 71, RuleLetStatement = 72, 
+    RuleExpressionStatement = 73, RuleOperatorExpr = 74, RuleApplicativeExpr = 75, 
+    RuleTypeApplicativeExpr = 76, RuleTypeApplicativeArgs = 77, RuleBasePrimaryExpr = 78, 
+    RulePrimaryExpr = 79, RuleProjectionExpr = 80, RuleDerefExpr = 81, RuleParenExpr = 82, 
+    RuleInjectionExpr = 83, RuleStructExpr = 84, RuleLabelValues = 85, RuleLabelValue = 86, 
+    RuleTupleExpr = 87, RuleTupleExprArgs = 88, RuleVarExpr = 89, RuleId = 90, 
+    RuleIdTokens = 91
   };
 
   explicit bapelParser(antlr4::TokenStream *input);
@@ -128,6 +129,8 @@ public:
   class MatchTermContext;
   class MatchArmsContext;
   class MatchArmContext;
+  class CondMatchArmsContext;
+  class CondMatchArmContext;
   class PatternContext;
   class StructPatFieldContext;
   class RegionTermContext;
@@ -1247,7 +1250,33 @@ public:
   class  MatchTermContext : public antlr4::ParserRuleContext {
   public:
     MatchTermContext(antlr4::ParserRuleContext *parent, size_t invokingState);
+   
+    MatchTermContext() = default;
+    void copyFrom(MatchTermContext *context);
+    using antlr4::ParserRuleContext::copyFrom;
+
     virtual size_t getRuleIndex() const override;
+
+   
+  };
+
+  class  MatchCondTermContext : public MatchTermContext {
+  public:
+    MatchCondTermContext(MatchTermContext *ctx);
+
+    antlr4::tree::TerminalNode *MATCH();
+    antlr4::tree::TerminalNode *LBRACE();
+    CondMatchArmsContext *condMatchArms();
+    antlr4::tree::TerminalNode *RBRACE();
+    antlr4::tree::TerminalNode *COMMA();
+
+    virtual antlrcpp::Any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
+  };
+
+  class  MatchExprTermContext : public MatchTermContext {
+  public:
+    MatchExprTermContext(MatchTermContext *ctx);
+
     antlr4::tree::TerminalNode *MATCH();
     ExpressionContext *expression();
     antlr4::tree::TerminalNode *LBRACE();
@@ -1255,9 +1284,7 @@ public:
     antlr4::tree::TerminalNode *RBRACE();
     antlr4::tree::TerminalNode *COMMA();
 
-
     virtual antlrcpp::Any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
-   
   };
 
   MatchTermContext* matchTerm();
@@ -1294,6 +1321,37 @@ public:
   };
 
   MatchArmContext* matchArm();
+
+  class  CondMatchArmsContext : public antlr4::ParserRuleContext {
+  public:
+    CondMatchArmsContext(antlr4::ParserRuleContext *parent, size_t invokingState);
+    virtual size_t getRuleIndex() const override;
+    std::vector<CondMatchArmContext *> condMatchArm();
+    CondMatchArmContext* condMatchArm(size_t i);
+    std::vector<antlr4::tree::TerminalNode *> COMMA();
+    antlr4::tree::TerminalNode* COMMA(size_t i);
+
+
+    virtual antlrcpp::Any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
+   
+  };
+
+  CondMatchArmsContext* condMatchArms();
+
+  class  CondMatchArmContext : public antlr4::ParserRuleContext {
+  public:
+    CondMatchArmContext(antlr4::ParserRuleContext *parent, size_t invokingState);
+    virtual size_t getRuleIndex() const override;
+    std::vector<ExpressionContext *> expression();
+    ExpressionContext* expression(size_t i);
+    antlr4::tree::TerminalNode *FAT_ARROW();
+
+
+    virtual antlrcpp::Any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
+   
+  };
+
+  CondMatchArmContext* condMatchArm();
 
   class  PatternContext : public antlr4::ParserRuleContext {
   public:

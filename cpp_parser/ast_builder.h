@@ -842,10 +842,24 @@ public:
     return lambda_dsl(reg_, pos_from_context(filename_, ctx), tvars, fun_args, std::move(body));
   }
 
-  antlrcpp::Any visitMatchTerm(bapelParser::MatchTermContext *ctx) override {
+  antlrcpp::Any visitMatchExprTerm(bapelParser::MatchExprTermContext *ctx) override {
     AstExpr expr = ctx->expression()->accept(this).as<AstExpr>();
     std::vector<AstMatchArm<AstExpr>> arms = ctx->matchArms()->accept(this).as<std::vector<AstMatchArm<AstExpr>>>();
     return ::modules::bapel_compiler_ast::inherents::AstExpr::new_match(reg_, std::move(expr), to_bpl_vec(reg_, arms), pos_from_context(filename_, ctx));
+  }
+
+  antlrcpp::Any visitMatchCondTerm(bapelParser::MatchCondTermContext *ctx) override {
+    std::vector<AstCondMatchArm<AstExpr>> arms;
+    for (auto* arm : ctx->condMatchArms()->condMatchArm()) {
+      AstExpr cond = arm->expression(0)->accept(this).as<AstExpr>();
+      AstExpr body = arm->expression(1)->accept(this).as<AstExpr>();
+      arms.push_back(AstCondMatchArm<AstExpr>{
+          .cond = ::RegionHandle::alloc<AstExpr>(reg_, std::move(cond)),
+          .body = ::RegionHandle::alloc<AstExpr>(reg_, std::move(body)),
+      });
+    }
+    return ::modules::bapel_compiler_ast::inherents::AstExpr::new_cond_match(
+        to_bpl_vec(reg_, arms), pos_from_context(filename_, ctx));
   }
 
   antlrcpp::Any visitMatchArms(bapelParser::MatchArmsContext *ctx) override {

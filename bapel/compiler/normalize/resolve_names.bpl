@@ -198,11 +198,22 @@ fn lower_cond_list ['m: Region, 'r: Region](
     _ => {
       let cond_ir = lower_expr (env, &c);
       let rest_ir = lower_cond_list (env, conjuncts, idx + 1, then_ast, fallback, pos);
+      let is_rest_block: bool = match rest_ir.data {
+        block _ => true,
+        _ => false
+      };
+      let then_ir = if is_rest_block {
+        rest_ir
+      } else {
+        let bv = Vec.mk ['m, IrTerm 'm] reg;
+        bv.push rest_ir;
+        IrTerm.new_block (bv, none_t, pos)
+      };
       let ifelse_var: IrTerm 'm = IrTerm.new_var "ifelse";
       ifelse_var.pos <- pos;
       let arg_v = Vec.mk ['m, IrTerm 'm] reg;
       arg_v.push cond_ir;
-      arg_v.push rest_ir;
+      arg_v.push then_ir;
       arg_v.push fallback;
       let args = IrTerm.new_tuple arg_v;
       args.pos <- pos;
@@ -907,6 +918,51 @@ fn lower_expr ['m: Region, 'r: Region](
         stmts.push m_term;
         IrTerm.new_block (stmts, none_t, pos)
       }
+    },
+    ast_cond_match arms => {
+      let n = arms.size ();
+      if n == 0 {
+        set_resolve_err (env, pos, "empty match expression");
+        return IrTerm.new_unit ();
+      }
+      for i in Range.mk (0, n - 1) {
+        let a = arms.get i;
+        if a.cond.is_set () {
+          let ce: AstExpr 'm = *(a.cond.as_raw ());
+          let is_wild: bool = match ce.data {
+            ast_var v => v == "_",
+            _ => false
+          };
+          if is_wild {
+            set_resolve_err (env, ce.pos, "unreachable match arm after wildcard '_'");
+            return IrTerm.new_unit ();
+          }
+        }
+      }
+      let last_arm = arms.get (n - 1);
+      let last_is_wild: bool = if last_arm.cond.is_set () {
+        let ce: AstExpr 'm = *(last_arm.cond.as_raw ());
+        match ce.data {
+          ast_var v => v == "_",
+          _ => false
+        }
+      } else {
+        false
+      };
+      let acc = if last_is_wild {
+        if last_arm.body.is_set () { lower_expr (env, last_arm.body.as_raw ()) } else { IrTerm.new_unit () }
+      } else {
+        IrTerm.new_unit ()
+      };
+      let i = if last_is_wild { n - 2 } else { n - 1 };
+      for i >= 0 {
+        let a = arms.get i;
+        let cond_ast = if a.cond.is_set () { *(a.cond.as_raw ()) } else { AstExpr.new_tuple (Vec.mk reg, pos) };
+        let body_ast = if a.body.is_set () { *(a.body.as_raw ()) } else { AstExpr.new_tuple (Vec.mk reg, pos) };
+        acc <- lower_cond_chain (env, &cond_ast, &body_ast, acc, cond_ast.pos);
+        i <- i - 1;
+      }
+      acc
     },
     ast_match m => {
       let term = if m.expr.is_set () { lower_expr (env, m.expr.as_raw ()) } else { IrTerm.new_unit () };

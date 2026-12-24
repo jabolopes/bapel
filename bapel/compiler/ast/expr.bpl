@@ -92,6 +92,11 @@ pub type AstMatchArm ['m: Region, 'e] = struct {
   index: Optional i64
 }
 
+pub type AstCondMatchArm ['m: Region, 'e] = struct {
+  cond: RegionMutPtr 'm 'e,
+  body: RegionMutPtr 'm 'e
+}
+
 pub type AstLabelValue ['m: Region, 'e] = struct {
   label: String 'm,
   value: RegionMutPtr 'm 'e
@@ -125,7 +130,8 @@ pub type AstExprData ['m: Region, 'e] = variant {
   ast_try RegionMutPtr 'm 'e,
   ast_region struct { name: String 'm, parent: String 'm, body: RegionMutPtr 'm 'e },
   ast_fmt struct { writer: RegionMutPtr 'm 'e, parts: Vec 'm (AstFmtPart 'm 'e) },
-  ast_is struct { expr: RegionMutPtr 'm 'e, tag: String 'm, pat: AstPattern 'm }
+  ast_is struct { expr: RegionMutPtr 'm 'e, tag: String 'm, pat: AstPattern 'm },
+  ast_cond_match Vec 'm (AstCondMatchArm 'm 'e)
 }
 
 pub type AstExpr ['m: Region] = struct {
@@ -226,6 +232,13 @@ impl ['m: Region] AstExpr 'm {
         tag = tag,
         pat = pat
       } },
+      pos = pos
+    }
+  }
+
+  fn new_cond_match(arms: Vec 'm (AstCondMatchArm 'm (AstExpr 'm)), pos: Pos 'm) -> AstExpr 'm {
+    struct {
+      data = variant { (AstExprData 'm (AstExpr 'm)) ast_cond_match = arms },
       pos = pos
     }
   }
@@ -462,6 +475,18 @@ impl ['m: Region] AstExpr 'm {
         sb.append " ";
         is_e.pat.write_bpl sb;
         sb.append ")";
+        ()
+      },
+      ast_cond_match arms => {
+        sb.append "match {\n";
+        for a in arms {
+          sb.append "    ";
+          if a.cond.is_set () { AstExpr.write_bpl ['m, 'r] (a.cond.as_raw (), reg, sb); }
+          sb.append " => ";
+          if a.body.is_set () { AstExpr.write_bpl ['m, 'r] (a.body.as_raw (), reg, sb); }
+          sb.append "\n";
+        }
+        sb.append "}";
         ()
       },
       ast_projection p => {
