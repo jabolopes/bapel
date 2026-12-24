@@ -1310,10 +1310,9 @@ public:
     MatchArmContext(antlr4::ParserRuleContext *parent, size_t invokingState);
     virtual size_t getRuleIndex() const override;
     IdContext *id();
-    PatternContext *pattern();
     antlr4::tree::TerminalNode *FAT_ARROW();
     ExpressionContext *expression();
-    antlr4::tree::TerminalNode *IDENTIFIER();
+    PatternContext *pattern();
 
 
     virtual antlrcpp::Any accept(antlr4::tree::ParseTreeVisitor *visitor) override;

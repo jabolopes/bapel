@@ -127,7 +127,7 @@ tupleType: LPAREN (type_ (COMMA type_)*)? RPAREN;
 
 variantType: VARIANT LBRACE (tags (COMMA?) )? RBRACE;
 tags: tag (COMMA tag)*;
-tag: id type_;
+tag: id type_?;
 
 // Expressions
 expression: expressionWithoutBlock
@@ -175,9 +175,7 @@ matchTerm: MATCH expression LBRACE matchArms (COMMA?) RBRACE     # matchExprTerm
          | MATCH LBRACE condMatchArms (COMMA?) RBRACE            # matchCondTerm
          ;
 matchArms: matchArm (COMMA matchArm)*;
-matchArm: id pattern FAT_ARROW expression
-        | IDENTIFIER FAT_ARROW expression
-        ;
+matchArm: id pattern? FAT_ARROW expression;
 condMatchArms: condMatchArm (COMMA condMatchArm)*;
 condMatchArm: expression FAT_ARROW expression;
 

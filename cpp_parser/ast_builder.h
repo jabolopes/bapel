@@ -693,7 +693,9 @@ public:
 
   antlrcpp::Any visitTag(bapelParser::TagContext *ctx) override {
     ID id = ctx->id()->accept(this).as<ID>();
-    IrType typ = ctx->type_()->accept(this).as<IrType>();
+    IrType typ = ctx->type_()
+        ? ctx->type_()->accept(this).as<IrType>()
+        : ::modules::bapel_compiler_ir::inherents::IrType::new_unit();
     return NamedType<IrType>{reg_->copy_string(id.value), ::RegionHandle::alloc<IrType>(reg_, std::move(typ))};
   }
 
@@ -871,24 +873,13 @@ public:
   }
 
   antlrcpp::Any visitMatchArm(bapelParser::MatchArmContext *ctx) override {
-    Pos pos = pos_from_context(filename_, ctx);
     AstExpr body = ctx->expression()->accept(this).as<AstExpr>();
-    std::string tag_str;
-    AstPattern pat = ::modules::bapel_compiler_ast::inherents::AstPattern::new_var(
-        reg_->copy_string(""), false);
-    if (ctx->id()) {
-      ID tag = ctx->id()->accept(this).as<ID>();
-      tag_str = std::move(tag.value);
-      pat = build_pattern(ctx->pattern());
-    } else {
-      std::string ident = ctx->IDENTIFIER()->getText();
-      if (ident != "_") {
-        throw std::runtime_error(
-            std::string(::modules::bapel_compiler_ir::inherents::Pos::to_string(&pos, reg_).view()) +
-            ": invalid match arm pattern \"" + ident + "\" (expected \"_\" or \"<tag> <var>\")");
-      }
-      tag_str = "_";
-    }
+    ID tag = ctx->id()->accept(this).as<ID>();
+    std::string tag_str = std::move(tag.value);
+    AstPattern pat = ctx->pattern()
+        ? build_pattern(ctx->pattern())
+        : ::modules::bapel_compiler_ast::inherents::AstPattern::new_var(
+              reg_->copy_string(tag_str == "_" ? "" : "_"), false);
     return AstMatchArm<AstExpr>{
         .tag = reg_->copy_string(tag_str),
         .pat = std::move(pat),
