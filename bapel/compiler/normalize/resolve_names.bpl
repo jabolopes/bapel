@@ -21,7 +21,7 @@ fn is_builtin_term ['r: Region](name: String 'r) -> bool {
   name == "||" || name == "&&" || name == "!=" || name == "==" ||
   name == ">" || name == ">=" || name == "<" || name == "<=" ||
   name == "+" || name == "-" || name == "*" || name == "/" || name == "!" ||
-  name == "ifthen" || name == "ifelse"
+  name == "ifelse"
 }
 
 type ResolveEnv ['m: Region, 'r: Region] = struct {

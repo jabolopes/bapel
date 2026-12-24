@@ -137,10 +137,8 @@ fn print_app_term_term ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, term: &IrT
 
   if id.data is var_t vname {
     let vv = vname.name;
-    if vv == "ifthen" || vv == "ifelse" {
-      let is_ifelse = vv == "ifelse";
-      let min_args = if is_ifelse { 3 } else { 2 };
-      if arg.data is tuple_t elems && elems.size () >= min_args {
+    if vv == "ifelse" {
+      if arg.data is tuple_t elems && elems.size () >= 3 {
         let cond = elems.get 0;
         let then_term = elems.get 1;
         p.write "if (";
@@ -150,21 +148,19 @@ fn print_app_term_term ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, term: &IrT
         p.last_term <- old_last;
         p.write ") ";
         p.print_term &then_term;
-        if is_ifelse {
-          let else_term = elems.get 2;
-          let is_empty_else = false;
-          if else_term.data is block bterms && bterms.size () == 1 {
-            let only = bterms.get 0;
-            if only.data is tuple_t telems && telems.size () == 0 {
-              is_empty_else <- true;
-            }
+        let else_term = elems.get 2;
+        let is_empty_else = false;
+        if else_term.data is block bterms && bterms.size () == 1 {
+          let only = bterms.get 0;
+          if only.data is tuple_t telems && telems.size () == 0 {
+            is_empty_else <- true;
           }
-          let dest_s = p.var_destination;
-          let is_value_if = p.last_term || !(dest_s.empty ());
-          if !is_empty_else || is_value_if {
-            p.write " else ";
-            p.print_term &else_term;
-          }
+        }
+        let dest_s = p.var_destination;
+        let is_value_if = p.last_term || !(dest_s.empty ());
+        if !is_empty_else || is_value_if {
+          p.write " else ";
+          p.print_term &else_term;
         }
         return ();
       }

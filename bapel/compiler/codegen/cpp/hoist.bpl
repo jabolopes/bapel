@@ -14,7 +14,7 @@ fn is_if_app_term(term: &IrTerm 'm) -> bool {
     let (id, _, _) = term.app_args mod_reg;
     if id.data is var_t vname {
       let vv = vname.name;
-      return vv == "ifthen" || vv == "ifelse";
+      return vv == "ifelse";
     }
   }
   false

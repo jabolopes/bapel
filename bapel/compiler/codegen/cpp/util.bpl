@@ -139,7 +139,7 @@ fn is_cpp_statement ['m: Region](term: &IrTerm 'm) -> bool {
         _ => fun_term
       };
       if inner.data is var_t v {
-        return v.name == "ifthen" || v.name == "ifelse";
+        return v.name == "ifelse";
       }
       false
     },

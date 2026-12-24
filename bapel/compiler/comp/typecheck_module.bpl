@@ -93,16 +93,6 @@ fn new_default_context(mod_reg: RegionHandle 'm, reg: RegionHandle 'r) -> Contex
     bounds = Vec.mk ['m, IrType 'm] ctx.mod_reg
   };
   let a_var: IrType 'm = IrType.new_var "a";
-  let unit_t = IrType.new_unit ();
-
-  // ifthen: forall ['a] (bool, 'a) -> ()
-  let ifthen_args = Vec.mk mod_reg;
-  ifthen_args.push bool_t;
-  ifthen_args.push a_var;
-  ctx <- ctx.add_bind_unchecked (Binding.new_term_decl (
-    "ifthen",
-    IrType.new_forall (mod_reg, tp_a, IrType.new_fun (mod_reg, IrType.new_tuple ifthen_args, unit_t))
-  ));
 
   // ifelse: forall ['a] (bool, 'a, 'a) -> 'a
   let ifelse_args = Vec.mk mod_reg;
