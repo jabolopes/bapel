@@ -206,12 +206,11 @@ impl ['m: Region, 'o: Region] CppPrinter 'm 'o {
     self.out.append s;
   }
 
-  fn gen_id(self: &Self) -> String 'm {
+  fn gen_id ['s: Region](self: &Self, pfx: String 's) -> String 'm {
     let id = self.idgen;
     self.idgen <- id + 1;
     let res = StringBuilder.mk self.mod_reg;
-    res.append "__v_";
-    res.append_i64 id;
+    format (&res, "__bpl_{pfx}{id}");
     res.freeze ()
   }
 
@@ -333,16 +332,18 @@ impl ['m: Region, 'o: Region] CppPrinter 'm 'o {
       let method_name = id.substr (last_pos + 2, id.size () - (last_pos + 2));
       if self.find_decl type_pfx is some d && is_type_decl &d {
         let res = StringBuilder.mk self.mod_reg;
-        res.append "::";
         let inh = inherent_cpp_name (self.mod_reg, d.module_id, type_pfx);
-        res.append inh;
-        res.append "::";
-        res.append method_name;
+        format (&res, "::{inh}::{method_name}");
         return res.freeze ();
       }
       let res = StringBuilder.mk self.mod_reg;
-      res.append "::";
-      res.append id;
+      format (&res, "::{id}");
+      return res.freeze ();
+    }
+    if id.size () > 0 && id.at 0 == '$' {
+      let res = StringBuilder.mk self.mod_reg;
+      let rest = id.substr (1, id.size () - 1);
+      format (&res, "__bpl_{rest}");
       return res.freeze ();
     }
     id.clone_into self.mod_reg

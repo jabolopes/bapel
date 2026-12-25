@@ -54,11 +54,11 @@ int64_t match_arm_shadow(::modules::scoping::Opt<bool> o) {
   int64_t v = static_cast<int64_t>(7);
   bool b;
   {
-    auto& __v_0 = o;
-    if (__v_0.index() == 0) {
+    auto& __bpl_v0 = o;
+    if (__bpl_v0.index() == 0) {
       b = false;
-    } else if (__v_0.index() == 1) {
-      [[maybe_unused]] auto v = std::get<1>(__v_0);
+    } else if (__bpl_v0.index() == 1) {
+      [[maybe_unused]] auto v = std::get<1>(__bpl_v0);
       b = v;
     }
   };

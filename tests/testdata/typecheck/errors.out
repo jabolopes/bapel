@@ -136,24 +136,24 @@ functions {
 }:(Result i64 MyError)
   /* tests/testdata/in/errors.bpl:34-37 */pub fn propagate_basic(x: i64) -> Result i64 MyError {
   (let v: i64 = {
-    (let __pat_0: Result i64 MyError = (make_ok:(i64 -> Result i64 MyError) x:i64):(Result i64 MyError)):(Result i64 MyError)
-    (case __pat_0:(Result i64 MyError) {
-        ok __try_v -> __try_v:i64
-        err __try_e -> (return (((Result::err:(forall ['a, 'b] 'b -> Result 'a 'b) [i64]):(forall ['a] 'a -> Result i64 'a) [MyError]):(MyError -> Result i64 MyError) __try_e:MyError):(Result i64 MyError)):i64}):i64
+    (let $pat2: Result i64 MyError = (make_ok:(i64 -> Result i64 MyError) x:i64):(Result i64 MyError)):(Result i64 MyError)
+    (case $pat2:(Result i64 MyError) {
+        ok $tryv0 -> $tryv0:i64
+        err $trye1 -> (return (((Result::err:(forall ['a, 'b] 'b -> Result 'a 'b) [i64]):(forall ['a] 'a -> Result i64 'a) [MyError]):(MyError -> Result i64 MyError) $trye1:MyError):(Result i64 MyError)):i64}):i64
   }:i64):i64
   (((Result::ok:(forall ['a, 'b] 'a -> Result 'a 'b) [i64]):(forall ['a] i64 -> Result i64 'a) [MyError]):(i64 -> Result i64 MyError) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (v:i64, (1:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64)):(Result i64 MyError)
 }:(Result i64 MyError)
   /* tests/testdata/in/errors.bpl:39-45 */pub fn propagate_nested(x: i64) -> Result Pair MyError {
   (let p: Pair = struct{a = {
-    (let __pat_1: Result i64 MyError = (make_ok:(i64 -> Result i64 MyError) x:i64):(Result i64 MyError)):(Result i64 MyError)
-    (case __pat_1:(Result i64 MyError) {
-        ok __try_v -> __try_v:i64
-        err __try_e -> (return (((Result::err:(forall ['a, 'b] 'b -> Result 'a 'b) [Pair]):(forall ['a] 'a -> Result Pair 'a) [MyError]):(MyError -> Result Pair MyError) __try_e:MyError):(Result Pair MyError)):i64}):i64
+    (let $pat2: Result i64 MyError = (make_ok:(i64 -> Result i64 MyError) x:i64):(Result i64 MyError)):(Result i64 MyError)
+    (case $pat2:(Result i64 MyError) {
+        ok $tryv0 -> $tryv0:i64
+        err $trye1 -> (return (((Result::err:(forall ['a, 'b] 'b -> Result 'a 'b) [Pair]):(forall ['a] 'a -> Result Pair 'a) [MyError]):(MyError -> Result Pair MyError) $trye1:MyError):(Result Pair MyError)):i64}):i64
   }:i64, b = {
-    (let __pat_2: Result i64 MyError = (make_ok:(i64 -> Result i64 MyError) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (x:i64, (1:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64)):(Result i64 MyError)):(Result i64 MyError)
-    (case __pat_2:(Result i64 MyError) {
-        ok __try_v -> __try_v:i64
-        err __try_e -> (return (((Result::err:(forall ['a, 'b] 'b -> Result 'a 'b) [Pair]):(forall ['a] 'a -> Result Pair 'a) [MyError]):(MyError -> Result Pair MyError) __try_e:MyError):(Result Pair MyError)):i64}):i64
+    (let $pat5: Result i64 MyError = (make_ok:(i64 -> Result i64 MyError) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (x:i64, (1:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64)):(Result i64 MyError)):(Result i64 MyError)
+    (case $pat5:(Result i64 MyError) {
+        ok $tryv3 -> $tryv3:i64
+        err $trye4 -> (return (((Result::err:(forall ['a, 'b] 'b -> Result 'a 'b) [Pair]):(forall ['a] 'a -> Result Pair 'a) [MyError]):(MyError -> Result Pair MyError) $trye4:MyError):(Result Pair MyError)):i64}):i64
   }:i64}:Pair):Pair
   (((Result::ok:(forall ['a, 'b] 'a -> Result 'a 'b) [Pair]):(forall ['a] Pair -> Result Pair 'a) [MyError]):(Pair -> Result Pair MyError) p:Pair):(Result Pair MyError)
 }:(Result Pair MyError)
@@ -164,10 +164,10 @@ functions {
     (case ((<:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (i:i64, n:i64):(i64, i64)):bool {
         true_t _ -> {
       (let v: i64 = {
-        (let __pat_3: Result i64 MyError = (make_ok:(i64 -> Result i64 MyError) i:i64):(Result i64 MyError)):(Result i64 MyError)
-        (case __pat_3:(Result i64 MyError) {
-            ok __try_v -> __try_v:i64
-            err __try_e -> (return (((Result::err:(forall ['a, 'b] 'b -> Result 'a 'b) [i64]):(forall ['a] 'a -> Result i64 'a) [MyError]):(MyError -> Result i64 MyError) __try_e:MyError):(Result i64 MyError)):i64}):i64
+        (let $pat2: Result i64 MyError = (make_ok:(i64 -> Result i64 MyError) i:i64):(Result i64 MyError)):(Result i64 MyError)
+        (case $pat2:(Result i64 MyError) {
+            ok $tryv0 -> $tryv0:i64
+            err $trye1 -> (return (((Result::err:(forall ['a, 'b] 'b -> Result 'a 'b) [i64]):(forall ['a] 'a -> Result i64 'a) [MyError]):(MyError -> Result i64 MyError) $trye1:MyError):(Result i64 MyError)):i64}):i64
       }:i64):i64
       (sum:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (sum:i64, v:i64):(i64, i64)):i64):()
       (i:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (i:i64, (1:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64):()
@@ -182,10 +182,10 @@ functions {
   /* tests/testdata/in/errors.bpl:58-62 */pub fn propagate_assign(x: i64) -> Result i64 MyError {
   (let acc: i64 = (0:(forall ['a] 'a) [i64]):i64):i64
   (acc:i64 <- {
-    (let __pat_4: Result i64 MyError = (make_ok:(i64 -> Result i64 MyError) x:i64):(Result i64 MyError)):(Result i64 MyError)
-    (case __pat_4:(Result i64 MyError) {
-        ok __try_v -> __try_v:i64
-        err __try_e -> (return (((Result::err:(forall ['a, 'b] 'b -> Result 'a 'b) [i64]):(forall ['a] 'a -> Result i64 'a) [MyError]):(MyError -> Result i64 MyError) __try_e:MyError):(Result i64 MyError)):i64}):i64
+    (let $pat2: Result i64 MyError = (make_ok:(i64 -> Result i64 MyError) x:i64):(Result i64 MyError)):(Result i64 MyError)
+    (case $pat2:(Result i64 MyError) {
+        ok $tryv0 -> $tryv0:i64
+        err $trye1 -> (return (((Result::err:(forall ['a, 'b] 'b -> Result 'a 'b) [i64]):(forall ['a] 'a -> Result i64 'a) [MyError]):(MyError -> Result i64 MyError) $trye1:MyError):(Result i64 MyError)):i64}):i64
   }:i64):()
   (((Result::ok:(forall ['a, 'b] 'a -> Result 'a 'b) [i64]):(forall ['a] i64 -> Result i64 'a) [MyError]):(i64 -> Result i64 MyError) acc:i64):(Result i64 MyError)
 }:(Result i64 MyError)

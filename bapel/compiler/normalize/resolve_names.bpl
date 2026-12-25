@@ -37,6 +37,16 @@ type ResolveEnv ['m: Region, 'r: Region] = struct {
   err: Optional (String 'm)
 }
 
+impl ['m: Region, 'r: Region] ResolveEnv 'm 'r {
+  fn gen_id ['s: Region](self: &Self, pfx: String 's) -> String 'm {
+    let idx = self.pat_counter;
+    self.pat_counter <- idx + 1;
+    let sb = StringBuilder.mk self.mod_reg;
+    format (&sb, "${pfx}{idx}");
+    sb.freeze ()
+  }
+}
+
 fn set_resolve_err ['m: Region, 'r: Region, 's: Region](env: &ResolveEnv 'm 'r, pos: Pos 'm, msg: String 's) -> () {
   if env.err is none {
     let sb = StringBuilder.mk env.mod_reg;
@@ -615,7 +625,7 @@ fn lower_expr ['m: Region, 'r: Region](
       let iter_method: String 'm = if is_by_ref { "iter_ptr" } else { "iter" };
       let iter_proj = IrTerm.new_projection (reg, iter_expr, iter_method, none_t, none_t, pos);
       let iter_call = IrTerm.new_app_term (reg, iter_proj, IrTerm.new_unit (), none_t, pos);
-      let it_name: String 'm = "__it";
+      let it_name = env.gen_id "it";
       let let_it = IrTerm.new_let (reg, it_name, none_t, iter_call, none_t, pos);
 
       let it_var = IrTerm.new_var it_name;
@@ -641,7 +651,7 @@ fn lower_expr ['m: Region, 'r: Region](
         by_ref = false
       };
       arms.push some_arm;
-      let next_name: String 'm = "__next";
+      let next_name = env.gen_id "next";
       let let_next = IrTerm.new_let (reg, next_name, none_t, next_call, none_t, pos);
       let next_var = IrTerm.new_var next_name;
       next_var.pos <- pos;
@@ -660,7 +670,7 @@ fn lower_expr ['m: Region, 'r: Region](
     },
     ast_fmt f => {
       let writer_ir = if f.writer.is_set () { lower_expr (env, f.writer.as_raw ()) } else { IrTerm.new_unit () };
-      let w_name: String 'm = "__w";
+      let w_name = env.gen_id "w";
       let let_w = IrTerm.new_let (reg, w_name, none_t, writer_ir, none_t, pos);
 
       let stmts = Vec.mk ['m, IrTerm 'm] reg;
@@ -679,7 +689,7 @@ fn lower_expr ['m: Region, 'r: Region](
           },
           fmt_expr fe => {
             let val_ir = if fe.expr.is_set () { lower_expr (env, fe.expr.as_raw ()) } else { IrTerm.new_unit () };
-            let v_name: String 'm = "__v";
+            let v_name = env.gen_id "v";
             let let_v = IrTerm.new_let (reg, v_name, none_t, val_ir, none_t, pos);
             let v_var = IrTerm.new_var v_name;
             v_var.pos <- pos;
@@ -735,8 +745,8 @@ fn lower_expr ['m: Region, 'r: Region](
     ast_continue _ => IrTerm.new_continue (none_t, pos),
     ast_try t => {
       let inner = if t.is_set () { lower_expr (env, t.as_raw ()) } else { IrTerm.new_unit () };
-      let ok_name: String 'm = "__try_v";
-      let err_name: String 'm = "__try_e";
+      let ok_name = env.gen_id "tryv";
+      let err_name = env.gen_id "trye";
       let ok_body = IrTerm.new_var ok_name;
       ok_body.pos <- pos;
       let err_var = IrTerm.new_var err_name;
@@ -898,7 +908,7 @@ fn lower_expr ['m: Region, 'r: Region](
         let conjuncts = Vec.mk ['r, AstExpr 'm] env.reg;
         collect_and_conjuncts (&cond_ast, &conjuncts);
         if conjuncts.size () > 1 {
-          let fb_name = next_pat_tmp env;
+          let fb_name = env.gen_id "fb";
           let dummy_arg: FunctionArg 'm = struct { id = "_", typ = IrType.new_name "i64" };
           let fb_body = if acc.data is block {
             acc
@@ -1045,6 +1055,7 @@ fn lower_function ['m: Region, 'r: Region](
   env: &ResolveEnv 'm 'r,
   f: &AstFunction 'm
 ) -> IrFunction 'm {
+  env.pat_counter <- 0;
   let saved_t = env.tscope.size ();
   let saved_v = env.vscope.size ();
   for tp in f.type_params {

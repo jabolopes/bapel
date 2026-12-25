@@ -153,24 +153,24 @@ namespace modules::loops::internal {
   int64_t i = static_cast<int64_t>(0);
   while (true) {
     {
-      bool __hoist_0;
+      bool __bpl_hoist0;
       {
-        ::modules::bapel_core::Result<bool, int64_t> __pat_0 =
+        ::modules::bapel_core::Result<bool, int64_t> __bpl_pat2 =
             ::modules::loops::internal::checkStep(i);
         {
-          auto& __v_0 = __pat_0;
-          if (__v_0.index() == 0) {
-            [[maybe_unused]] auto __try_v = std::get<0>(__v_0);
-            __hoist_0 = __try_v;
-          } else if (__v_0.index() == 1) {
-            [[maybe_unused]] auto __try_e = std::get<1>(__v_0);
+          auto& __bpl_v0 = __bpl_pat2;
+          if (__bpl_v0.index() == 0) {
+            [[maybe_unused]] auto __bpl_tryv0 = std::get<0>(__bpl_v0);
+            __bpl_hoist0 = __bpl_tryv0;
+          } else if (__bpl_v0.index() == 1) {
+            [[maybe_unused]] auto __bpl_trye1 = std::get<1>(__bpl_v0);
             return ::modules::bapel_core::inherents::Result<
-                int64_t, int64_t>::err(__try_e);
+                int64_t, int64_t>::err(__bpl_trye1);
             ;
           }
         };
       };
-      if (__hoist_0) {
+      if (__bpl_hoist0) {
         i = (i) + (static_cast<int64_t>(1));
         std::monostate();
       } else {
@@ -188,15 +188,15 @@ int64_t testBreakInMatch(::modules::bapel_core::Optional<int64_t> opt) {
   int64_t sum = static_cast<int64_t>(0);
   while (true) {
     {
-      auto& __v_1 = opt;
-      if (__v_1.index() == 1) {
-        [[maybe_unused]] auto v = std::get<1>(__v_1);
+      auto& __bpl_v1 = opt;
+      if (__bpl_v1.index() == 1) {
+        [[maybe_unused]] auto v = std::get<1>(__bpl_v1);
         {
           sum = (sum) + (v);
           break;
           ;
         };
-      } else if (__v_1.index() == 0) {
+      } else if (__bpl_v1.index() == 0) {
         {
           break;
           ;

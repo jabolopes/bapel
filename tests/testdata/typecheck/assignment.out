@@ -172,10 +172,10 @@ functions {
 }:(Result i64 i32)
   /* tests/testdata/in/assignment.bpl:76-80 */fn assignHoistedRhs(p: Ptr Point, cond: bool) -> Result () i32 {
   ((((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Point]):(Ptr Point -> Point) p:(Ptr Point)):Point.x):i64 <- {
-    (let __pat_0: Result i64 i32 = (getVal:(() -> Result i64 i32) ():()):(Result i64 i32)):(Result i64 i32)
-    (case __pat_0:(Result i64 i32) {
-        ok __try_v -> __try_v:i64
-        err __try_e -> (return (((Result::err:(forall ['a, 'b] 'b -> Result 'a 'b) [()]):(forall ['a] 'a -> Result () 'a) [i32]):(i32 -> Result () i32) __try_e:i32):(Result () i32)):i64}):i64
+    (let $pat2: Result i64 i32 = (getVal:(() -> Result i64 i32) ():()):(Result i64 i32)):(Result i64 i32)
+    (case $pat2:(Result i64 i32) {
+        ok $tryv0 -> $tryv0:i64
+        err $trye1 -> (return (((Result::err:(forall ['a, 'b] 'b -> Result 'a 'b) [()]):(forall ['a] 'a -> Result () 'a) [i32]):(i32 -> Result () i32) $trye1:i32):(Result () i32)):i64}):i64
   }:i64):()
   ((((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Point]):(Ptr Point -> Point) p:(Ptr Point)):Point.y):i64 <- (case cond:bool {
       true_t _ -> {

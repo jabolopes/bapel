@@ -128,10 +128,10 @@ functions {
   let rng: Range = struct{cur = 0, end = 5}
   let s = 0
   {
-    let __it = rng.iter_ptr ()
+    let $it0 = rng.iter_ptr ()
     for {
-      let __next = __it.next ()
-      case __next {
+      let $next1 = $it0.next ()
+      case $next1 {
           none _ -> break
           some i -> {
         s <- + (s, 1)

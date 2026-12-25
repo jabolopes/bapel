@@ -4,6 +4,7 @@ imports {
   bapel.collections
   bapel.compiler.ir
   bapel.core
+  bapel.format
   bapel.region
 }
 
@@ -69,8 +70,7 @@ fn hoist_expr(term: &IrTerm 'm,
     let idx = *counter;
     Ptr.set (counter, idx + 1);
     let sb = StringBuilder.mk mod_reg;
-    sb.append "__hoist_";
-    sb.append_i64 idx;
+    format (&sb, "$hoist{idx}");
     let name = sb.freeze ();
     let let_term = IrTerm.new_let (mod_reg, 
       name,

@@ -7,44 +7,44 @@ namespace modules::match_cond {
 int64_t classify(::modules::bapel_core::Optional<int64_t> a,
                  ::modules::bapel_core::Optional<int64_t> b, int64_t c) {
   {
-    std::function<int64_t(int64_t)> __pat_1 = [&](int64_t _) {
-      std::function<int64_t(int64_t)> __pat_0 = [&](int64_t _) {
+    std::function<int64_t(int64_t)> __bpl_fb1 = [&](int64_t _) {
+      std::function<int64_t(int64_t)> __bpl_fb0 = [&](int64_t _) {
         if ((c) == (static_cast<int64_t>(42))) {
           return static_cast<int64_t>(42);
         } else
           return static_cast<int64_t>(0);
       };
       {
-        auto& __v_0 = a;
-        if (__v_0.index() == 1) {
-          [[maybe_unused]] auto x = std::get<1>(__v_0);
+        auto& __bpl_v0 = a;
+        if (__bpl_v0.index() == 1) {
+          [[maybe_unused]] auto x = std::get<1>(__bpl_v0);
           if ((x) > (static_cast<int64_t>(0))) {
             return x;
           } else
-            return __pat_0(static_cast<int64_t>(0));
+            return __bpl_fb0(static_cast<int64_t>(0));
         } else {
-          return __pat_0(static_cast<int64_t>(0));
+          return __bpl_fb0(static_cast<int64_t>(0));
         }
       };
     };
     {
-      auto& __v_1 = a;
-      if (__v_1.index() == 1) {
-        [[maybe_unused]] auto x = std::get<1>(__v_1);
+      auto& __bpl_v1 = a;
+      if (__bpl_v1.index() == 1) {
+        [[maybe_unused]] auto x = std::get<1>(__bpl_v1);
         {
-          auto& __v_2 = b;
-          if (__v_2.index() == 1) {
-            [[maybe_unused]] auto y = std::get<1>(__v_2);
+          auto& __bpl_v2 = b;
+          if (__bpl_v2.index() == 1) {
+            [[maybe_unused]] auto y = std::get<1>(__bpl_v2);
             if ((x) > (y)) {
               return (x) + (y);
             } else
-              return __pat_1(static_cast<int64_t>(0));
+              return __bpl_fb1(static_cast<int64_t>(0));
           } else {
-            return __pat_1(static_cast<int64_t>(0));
+            return __bpl_fb1(static_cast<int64_t>(0));
           }
         };
       } else {
-        return __pat_1(static_cast<int64_t>(0));
+        return __bpl_fb1(static_cast<int64_t>(0));
       }
     };
   };
@@ -56,10 +56,10 @@ std::monostate update_first(
     ::modules::bapel_core::Ptr<::modules::bapel_core::Optional<int64_t>> a,
     ::modules::bapel_core::Ptr<::modules::bapel_core::Optional<int64_t>> b) {
   {
-    auto& __v_3 = ::modules::bapel_core::inherents::Ptr<
+    auto& __bpl_v3 = ::modules::bapel_core::inherents::Ptr<
         ::modules::bapel_core::Optional<int64_t>>::get(a);
-    if (__v_3.index() == 1) {
-      [[maybe_unused]] auto x = &std::get<1>(__v_3);
+    if (__bpl_v3.index() == 1) {
+      [[maybe_unused]] auto x = &std::get<1>(__bpl_v3);
       {
         ::modules::bapel_core::inherents::Ptr<int64_t>::get(x) =
             (::modules::bapel_core::inherents::Ptr<int64_t>::get(x)) +
@@ -68,10 +68,10 @@ std::monostate update_first(
       };
     } else {
       {
-        auto& __v_4 = ::modules::bapel_core::inherents::Ptr<
+        auto& __bpl_v4 = ::modules::bapel_core::inherents::Ptr<
             ::modules::bapel_core::Optional<int64_t>>::get(b);
-        if (__v_4.index() == 1) {
-          [[maybe_unused]] auto y = &std::get<1>(__v_4);
+        if (__bpl_v4.index() == 1) {
+          [[maybe_unused]] auto y = &std::get<1>(__bpl_v4);
           {
             ::modules::bapel_core::inherents::Ptr<int64_t>::get(y) =
                 (::modules::bapel_core::inherents::Ptr<int64_t>::get(y)) +

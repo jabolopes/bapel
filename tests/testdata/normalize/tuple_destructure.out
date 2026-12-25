@@ -270,15 +270,15 @@ traitImpls {
 
 functions {
   /* tests/testdata/in/tuple_destructure.bpl:14-23 */pub fn let_destructure() -> i64 {
-  let __pat_0 = (10, 20)
-  let a = __pat_0.0
-  let b = __pat_0.1
-  let __pat_1 = (1, (2, 3))
-  let c = __pat_1.0
-  let d = __pat_1.1.0
-  let __pat_2 = (100, 200)
-  let x = __pat_2.0
-  let y = Ptr::mk __pat_2.1
+  let $pat0 = (10, 20)
+  let a = $pat0.0
+  let b = $pat0.1
+  let $pat1 = (1, (2, 3))
+  let c = $pat1.0
+  let d = $pat1.1.0
+  let $pat2 = (100, 200)
+  let x = $pat2.0
+  let y = Ptr::mk $pat2.1
   Ptr::get y <- + (Ptr::get y, 1)
   let v = 5
   let z = Ptr::mk v
@@ -288,23 +288,23 @@ functions {
   /* tests/testdata/in/tuple_destructure.bpl:25-30 */pub fn match_destructure(p: Pair) -> i64 {
   case p {
       none _ -> 0
-      pair &__pat_3 -> {
-    let a = __pat_3.0
-    let b = __pat_3.1
+      pair &$pat0 -> {
+    let a = $pat0.0
+    let b = $pat0.1
     + (a, b)
   }}
 }
   /* tests/testdata/in/tuple_destructure.bpl:32-38 */pub fn for_destructure['r Region](m: Ptr (Map 'r i64 i64)) -> i64 {
   let sum = 0
   {
-    let __it = Ptr::get m.iter ()
+    let $it1 = Ptr::get m.iter ()
     for {
-      let __next = __it.next ()
-      case __next {
+      let $next2 = $it1.next ()
+      case $next2 {
           none _ -> break
-          some __pat_4 -> {
-        let k = __pat_4.0
-        let v = __pat_4.1
+          some $pat0 -> {
+        let k = $pat0.0
+        let v = $pat0.1
         {
           sum <- + (+ (sum, k), v)
           ()

@@ -285,10 +285,10 @@ functions {
         none _ -> ()}
     let copy = Vec::mk [r] [i64] r
     {
-      let __it = v.iter ()
+      let $it0 = v.iter ()
       for {
-        let __next = __it.next ()
-        case __next {
+        let $next1 = $it0.next ()
+        case $next1 {
             none _ -> break
             some x -> {
           copy.push x
@@ -305,10 +305,10 @@ functions {
     }}
     let sum = 0
     {
-      let __it = copy.iter ()
+      let $it2 = copy.iter ()
       for {
-        let __next = __it.next ()
-        case __next {
+        let $next3 = $it2.next ()
+        case $next3 {
             none _ -> break
             some x -> {
           case == (x, 10) {

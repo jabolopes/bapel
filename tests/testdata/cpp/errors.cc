@@ -24,17 +24,17 @@ namespace modules::errors {
 propagate_basic(int64_t x) {
   int64_t v;
   {
-    ::modules::bapel_core::Result<int64_t, ::modules::errors::MyError> __pat_0 =
-        ::modules::errors::make_ok(x);
+    ::modules::bapel_core::Result<int64_t, ::modules::errors::MyError>
+        __bpl_pat2 = ::modules::errors::make_ok(x);
     {
-      auto& __v_0 = __pat_0;
-      if (__v_0.index() == 0) {
-        [[maybe_unused]] auto __try_v = std::get<0>(__v_0);
-        v = __try_v;
-      } else if (__v_0.index() == 1) {
-        [[maybe_unused]] auto __try_e = std::get<1>(__v_0);
+      auto& __bpl_v0 = __bpl_pat2;
+      if (__bpl_v0.index() == 0) {
+        [[maybe_unused]] auto __bpl_tryv0 = std::get<0>(__bpl_v0);
+        v = __bpl_tryv0;
+      } else if (__bpl_v0.index() == 1) {
+        [[maybe_unused]] auto __bpl_trye1 = std::get<1>(__bpl_v0);
         return ::modules::bapel_core::inherents::Result<
-            int64_t, ::modules::errors::MyError>::err(__try_e);
+            int64_t, ::modules::errors::MyError>::err(__bpl_trye1);
         ;
       }
     };
@@ -48,41 +48,44 @@ namespace modules::errors {
 ::modules::bapel_core::Result<::modules::errors::Pair,
                               ::modules::errors::MyError>
 propagate_nested(int64_t x) {
-  int64_t __hoist_0;
+  int64_t __bpl_hoist0;
   {
-    ::modules::bapel_core::Result<int64_t, ::modules::errors::MyError> __pat_1 =
-        ::modules::errors::make_ok(x);
+    ::modules::bapel_core::Result<int64_t, ::modules::errors::MyError>
+        __bpl_pat2 = ::modules::errors::make_ok(x);
     {
-      auto& __v_1 = __pat_1;
-      if (__v_1.index() == 0) {
-        [[maybe_unused]] auto __try_v = std::get<0>(__v_1);
-        __hoist_0 = __try_v;
-      } else if (__v_1.index() == 1) {
-        [[maybe_unused]] auto __try_e = std::get<1>(__v_1);
-        return ::modules::bapel_core::inherents::Result<
-            ::modules::errors::Pair, ::modules::errors::MyError>::err(__try_e);
+      auto& __bpl_v1 = __bpl_pat2;
+      if (__bpl_v1.index() == 0) {
+        [[maybe_unused]] auto __bpl_tryv0 = std::get<0>(__bpl_v1);
+        __bpl_hoist0 = __bpl_tryv0;
+      } else if (__bpl_v1.index() == 1) {
+        [[maybe_unused]] auto __bpl_trye1 = std::get<1>(__bpl_v1);
+        return ::modules::bapel_core::inherents::
+            Result<::modules::errors::Pair, ::modules::errors::MyError>::err(
+                __bpl_trye1);
         ;
       }
     };
   };
-  int64_t __hoist_1;
+  int64_t __bpl_hoist1;
   {
-    ::modules::bapel_core::Result<int64_t, ::modules::errors::MyError> __pat_2 =
-        ::modules::errors::make_ok((x) + (static_cast<int64_t>(1)));
+    ::modules::bapel_core::Result<int64_t, ::modules::errors::MyError>
+        __bpl_pat5 =
+            ::modules::errors::make_ok((x) + (static_cast<int64_t>(1)));
     {
-      auto& __v_2 = __pat_2;
-      if (__v_2.index() == 0) {
-        [[maybe_unused]] auto __try_v = std::get<0>(__v_2);
-        __hoist_1 = __try_v;
-      } else if (__v_2.index() == 1) {
-        [[maybe_unused]] auto __try_e = std::get<1>(__v_2);
-        return ::modules::bapel_core::inherents::Result<
-            ::modules::errors::Pair, ::modules::errors::MyError>::err(__try_e);
+      auto& __bpl_v2 = __bpl_pat5;
+      if (__bpl_v2.index() == 0) {
+        [[maybe_unused]] auto __bpl_tryv3 = std::get<0>(__bpl_v2);
+        __bpl_hoist1 = __bpl_tryv3;
+      } else if (__bpl_v2.index() == 1) {
+        [[maybe_unused]] auto __bpl_trye4 = std::get<1>(__bpl_v2);
+        return ::modules::bapel_core::inherents::
+            Result<::modules::errors::Pair, ::modules::errors::MyError>::err(
+                __bpl_trye4);
         ;
       }
     };
   };
-  ::modules::errors::Pair p = {.a = __hoist_0, .b = __hoist_1};
+  ::modules::errors::Pair p = {.a = __bpl_hoist0, .b = __bpl_hoist1};
   return ::modules::bapel_core::inherents::Result<
       ::modules::errors::Pair, ::modules::errors::MyError>::ok(p);
 }
@@ -98,16 +101,16 @@ propagate_in_loop(int64_t n) {
       int64_t v;
       {
         ::modules::bapel_core::Result<int64_t, ::modules::errors::MyError>
-            __pat_3 = ::modules::errors::make_ok(i);
+            __bpl_pat2 = ::modules::errors::make_ok(i);
         {
-          auto& __v_3 = __pat_3;
-          if (__v_3.index() == 0) {
-            [[maybe_unused]] auto __try_v = std::get<0>(__v_3);
-            v = __try_v;
-          } else if (__v_3.index() == 1) {
-            [[maybe_unused]] auto __try_e = std::get<1>(__v_3);
+          auto& __bpl_v3 = __bpl_pat2;
+          if (__bpl_v3.index() == 0) {
+            [[maybe_unused]] auto __bpl_tryv0 = std::get<0>(__bpl_v3);
+            v = __bpl_tryv0;
+          } else if (__bpl_v3.index() == 1) {
+            [[maybe_unused]] auto __bpl_trye1 = std::get<1>(__bpl_v3);
             return ::modules::bapel_core::inherents::Result<
-                int64_t, ::modules::errors::MyError>::err(__try_e);
+                int64_t, ::modules::errors::MyError>::err(__bpl_trye1);
             ;
           }
         };
@@ -129,24 +132,24 @@ namespace modules::errors {
 ::modules::bapel_core::Result<int64_t, ::modules::errors::MyError>
 propagate_assign(int64_t x) {
   int64_t acc = static_cast<int64_t>(0);
-  int64_t __hoist_0;
+  int64_t __bpl_hoist0;
   {
-    ::modules::bapel_core::Result<int64_t, ::modules::errors::MyError> __pat_4 =
-        ::modules::errors::make_ok(x);
+    ::modules::bapel_core::Result<int64_t, ::modules::errors::MyError>
+        __bpl_pat2 = ::modules::errors::make_ok(x);
     {
-      auto& __v_4 = __pat_4;
-      if (__v_4.index() == 0) {
-        [[maybe_unused]] auto __try_v = std::get<0>(__v_4);
-        __hoist_0 = __try_v;
-      } else if (__v_4.index() == 1) {
-        [[maybe_unused]] auto __try_e = std::get<1>(__v_4);
+      auto& __bpl_v4 = __bpl_pat2;
+      if (__bpl_v4.index() == 0) {
+        [[maybe_unused]] auto __bpl_tryv0 = std::get<0>(__bpl_v4);
+        __bpl_hoist0 = __bpl_tryv0;
+      } else if (__bpl_v4.index() == 1) {
+        [[maybe_unused]] auto __bpl_trye1 = std::get<1>(__bpl_v4);
         return ::modules::bapel_core::inherents::Result<
-            int64_t, ::modules::errors::MyError>::err(__try_e);
+            int64_t, ::modules::errors::MyError>::err(__bpl_trye1);
         ;
       }
     };
   };
-  acc = __hoist_0;
+  acc = __bpl_hoist0;
   return ::modules::bapel_core::inherents::Result<
       int64_t, ::modules::errors::MyError>::ok(acc);
 }
@@ -184,13 +187,13 @@ namespace modules::bapel_core::traits {
 ::modules::bapel_core::ErrorCode Error<::modules::errors::MyError>::error_code(
     ::modules::bapel_core::Ptr<::modules::errors::MyError> self) {
   {
-    auto& __v_5 =
+    auto& __bpl_v5 =
         ::modules::bapel_core::inherents::Ptr<::modules::errors::MyError>::get(
             self);
-    if (__v_5.index() == 0) {
+    if (__bpl_v5.index() == 0) {
       return ::modules::bapel_core::ErrorCode(std::in_place_index<3>,
                                               std::monostate());
-    } else if (__v_5.index() == 1) {
+    } else if (__bpl_v5.index() == 1) {
       return ::modules::bapel_core::ErrorCode(std::in_place_index<5>,
                                               std::monostate());
     } else {

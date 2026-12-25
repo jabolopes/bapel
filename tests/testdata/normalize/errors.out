@@ -136,24 +136,24 @@ functions {
 }
   /* tests/testdata/in/errors.bpl:34-37 */pub fn propagate_basic(x: i64) -> Result i64 MyError {
   let v: i64 = {
-    let __pat_0 = make_ok x
-    case __pat_0 {
-        ok __try_v -> __try_v
-        err __try_e -> return Result::err __try_e}
+    let $pat2 = make_ok x
+    case $pat2 {
+        ok $tryv0 -> $tryv0
+        err $trye1 -> return Result::err $trye1}
   }
   Result::ok [i64] [MyError] (+ (v, 1))
 }
   /* tests/testdata/in/errors.bpl:39-45 */pub fn propagate_nested(x: i64) -> Result Pair MyError {
   let p: Pair = struct{a = {
-    let __pat_1 = make_ok x
-    case __pat_1 {
-        ok __try_v -> __try_v
-        err __try_e -> return Result::err __try_e}
+    let $pat2 = make_ok x
+    case $pat2 {
+        ok $tryv0 -> $tryv0
+        err $trye1 -> return Result::err $trye1}
   }, b = {
-    let __pat_2 = make_ok (+ (x, 1))
-    case __pat_2 {
-        ok __try_v -> __try_v
-        err __try_e -> return Result::err __try_e}
+    let $pat5 = make_ok (+ (x, 1))
+    case $pat5 {
+        ok $tryv3 -> $tryv3
+        err $trye4 -> return Result::err $trye4}
   }}
   Result::ok [Pair] [MyError] p
 }
@@ -164,10 +164,10 @@ functions {
     case < (i, n) {
         true_t _ -> {
       let v: i64 = {
-        let __pat_3 = make_ok i
-        case __pat_3 {
-            ok __try_v -> __try_v
-            err __try_e -> return Result::err __try_e}
+        let $pat2 = make_ok i
+        case $pat2 {
+            ok $tryv0 -> $tryv0
+            err $trye1 -> return Result::err $trye1}
       }
       sum <- + (sum, v)
       i <- + (i, 1)
@@ -182,10 +182,10 @@ functions {
   /* tests/testdata/in/errors.bpl:58-62 */pub fn propagate_assign(x: i64) -> Result i64 MyError {
   let acc: i64 = 0
   acc <- {
-    let __pat_4 = make_ok x
-    case __pat_4 {
-        ok __try_v -> __try_v
-        err __try_e -> return Result::err __try_e}
+    let $pat2 = make_ok x
+    case $pat2 {
+        ok $tryv0 -> $tryv0
+        err $trye1 -> return Result::err $trye1}
   }
   Result::ok [i64] [MyError] acc
 }

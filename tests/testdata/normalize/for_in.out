@@ -264,10 +264,10 @@ functions {
     v.push 3
     let sum = 0
     {
-      let __it = v.iter ()
+      let $it0 = v.iter ()
       for {
-        let __next = __it.next ()
-        case __next {
+        let $next1 = $it0.next ()
+        case $next1 {
             none _ -> break
             some x -> {
           case == (x, 2) {
@@ -283,10 +283,10 @@ functions {
       }
     }
     {
-      let __it = v.iter_ptr ()
+      let $it2 = v.iter_ptr ()
       for {
-        let __next = __it.next ()
-        case __next {
+        let $next3 = $it2.next ()
+        case $next3 {
             none _ -> break
             some x -> {
           x.set (* (x.get (), 10))
@@ -296,10 +296,10 @@ functions {
     }
     let count = 0
     {
-      let __it = v.iter ()
+      let $it4 = v.iter ()
       for {
-        let __next = __it.next ()
-        case __next {
+        let $next5 = $it4.next ()
+        case $next5 {
             none _ -> break
             some _ -> {
           count <- + (count, 1)
@@ -309,17 +309,17 @@ functions {
     }
     let pairs = 0
     {
-      let __it = v.iter ()
+      let $it8 = v.iter ()
       for {
-        let __next = __it.next ()
-        case __next {
+        let $next9 = $it8.next ()
+        case $next9 {
             none _ -> break
             some a -> {
           {
-            let __it = v.iter ()
+            let $it6 = v.iter ()
             for {
-              let __next = __it.next ()
-              case __next {
+              let $next7 = $it6.next ()
+              case $next7 {
                   none _ -> break
                   some b -> {
                 pairs <- + (+ (pairs, a), b)
@@ -334,10 +334,10 @@ functions {
     pts.push struct{x = 3, y = 4}
     let px = 0
     {
-      let __it = pts.iter_ptr ()
+      let $it10 = pts.iter_ptr ()
       for {
-        let __next = __it.next ()
-        case __next {
+        let $next11 = $it10.next ()
+        case $next11 {
             none _ -> break
             some p -> {
           px <- + (px, p.x)
@@ -347,10 +347,10 @@ functions {
     }
     let rsum = 0
     {
-      let __it = Range::mk (0, 5).iter ()
+      let $it12 = Range::mk (0, 5).iter ()
       for {
-        let __next = __it.next ()
-        case __next {
+        let $next13 = $it12.next ()
+        case $next13 {
             none _ -> break
             some i -> {
           rsum <- + (rsum, i)
@@ -361,10 +361,10 @@ functions {
     let sl = v.as_slice ()
     let ssum = 0
     {
-      let __it = sl.iter ()
+      let $it14 = sl.iter ()
       for {
-        let __next = __it.next ()
-        case __next {
+        let $next15 = $it14.next ()
+        case $next15 {
             none _ -> break
             some x -> {
           ssum <- + (ssum, x)
@@ -373,10 +373,10 @@ functions {
       }
     }
     {
-      let __it = sl.iter_ptr ()
+      let $it16 = sl.iter_ptr ()
       for {
-        let __next = __it.next ()
-        case __next {
+        let $next17 = $it16.next ()
+        case $next17 {
             none _ -> break
             some x -> {
           ssum <- + (ssum, x.get ())
@@ -386,10 +386,10 @@ functions {
     }
     let msl = v.as_mut_slice ()
     {
-      let __it = msl.iter_ptr ()
+      let $it18 = msl.iter_ptr ()
       for {
-        let __next = __it.next ()
-        case __next {
+        let $next19 = $it18.next ()
+        case $next19 {
             none _ -> break
             some x -> {
           x.set (+ (x.get (), 1))
@@ -399,10 +399,10 @@ functions {
     }
     let msum = 0
     {
-      let __it = msl.iter ()
+      let $it20 = msl.iter ()
       for {
-        let __next = __it.next ()
-        case __next {
+        let $next21 = $it20.next ()
+        case $next21 {
             none _ -> break
             some x -> {
           msum <- + (msum, x)
@@ -415,10 +415,10 @@ functions {
     mp.insert (2, 20)
     let map_sum = 0
     {
-      let __it = mp.iter ()
+      let $it22 = mp.iter ()
       for {
-        let __next = __it.next ()
-        case __next {
+        let $next23 = $it22.next ()
+        case $next23 {
             none _ -> break
             some kv -> {
           map_sum <- + (+ (map_sum, kv.0), kv.1)
@@ -431,10 +431,10 @@ functions {
     st.insert 7
     let set_sum = 0
     {
-      let __it = st.iter ()
+      let $it24 = st.iter ()
       for {
-        let __next = __it.next ()
-        case __next {
+        let $next25 = $it24.next ()
+        case $next25 {
             none _ -> break
             some k -> {
           set_sum <- + (set_sum, k)

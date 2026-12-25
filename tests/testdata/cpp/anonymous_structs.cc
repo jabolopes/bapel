@@ -4,12 +4,12 @@
 namespace modules::anonymous_structs {
 int64_t eval(::modules::anonymous_structs::Expr e) {
   {
-    auto& __v_0 = e;
-    if (__v_0.index() == 0) {
-      [[maybe_unused]] auto x = std::get<0>(__v_0);
+    auto& __bpl_v0 = e;
+    if (__bpl_v0.index() == 0) {
+      [[maybe_unused]] auto x = std::get<0>(__bpl_v0);
       return x;
-    } else if (__v_0.index() == 1) {
-      [[maybe_unused]] auto p = std::get<1>(__v_0);
+    } else if (__bpl_v0.index() == 1) {
+      [[maybe_unused]] auto p = std::get<1>(__bpl_v0);
       return (p.lhs) + (p.rhs);
     } else {
       __builtin_unreachable();

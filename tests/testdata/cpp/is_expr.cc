@@ -7,8 +7,8 @@ namespace modules::is_expr {
 bool check_bool(::modules::is_expr::Val v) {
   bool a;
   {
-    auto& __v_0 = v;
-    if (__v_0.index() == 1) {
+    auto& __bpl_v0 = v;
+    if (__bpl_v0.index() == 1) {
       a = true;
     } else {
       a = false;
@@ -16,23 +16,23 @@ bool check_bool(::modules::is_expr::Val v) {
   };
   bool b;
   {
-    auto& __v_1 = v;
-    if (__v_1.index() == 1) {
+    auto& __bpl_v1 = v;
+    if (__bpl_v1.index() == 1) {
       b = true;
     } else {
       b = false;
     }
   };
-  bool __hoist_0;
+  bool __bpl_hoist0;
   {
-    auto& __v_2 = v;
-    if (__v_2.index() == 0) {
-      __hoist_0 = true;
+    auto& __bpl_v2 = v;
+    if (__bpl_v2.index() == 0) {
+      __bpl_hoist0 = true;
     } else {
-      __hoist_0 = false;
+      __bpl_hoist0 = false;
     }
   };
-  bool c = !(__hoist_0);
+  bool c = !(__bpl_hoist0);
   return ((a) && (b)) && (c);
 }
 
@@ -42,13 +42,13 @@ int64_t if_is_basic(::modules::bapel_core::Optional<int64_t> a,
                     ::modules::bapel_core::Optional<int64_t> b) {
   int64_t out = static_cast<int64_t>(0);
   {
-    auto& __v_3 = a;
-    if (__v_3.index() == 1) {
-      [[maybe_unused]] auto x = std::get<1>(__v_3);
+    auto& __bpl_v3 = a;
+    if (__bpl_v3.index() == 1) {
+      [[maybe_unused]] auto x = std::get<1>(__bpl_v3);
       {
-        auto& __v_4 = b;
-        if (__v_4.index() == 1) {
-          [[maybe_unused]] auto y = std::get<1>(__v_4);
+        auto& __bpl_v4 = b;
+        if (__bpl_v4.index() == 1) {
+          [[maybe_unused]] auto y = std::get<1>(__bpl_v4);
           if ((x) > (y)) {
             out = (x) + (y);
             std::monostate();
@@ -68,10 +68,10 @@ int64_t if_is_basic(::modules::bapel_core::Optional<int64_t> a,
 namespace modules::is_expr {
 int64_t if_is_by_ref(::modules::bapel_core::Ptr<::modules::is_expr::Val> v) {
   {
-    auto& __v_5 =
+    auto& __bpl_v5 =
         ::modules::bapel_core::inherents::Ptr<::modules::is_expr::Val>::get(v);
-    if (__v_5.index() == 1) {
-      [[maybe_unused]] auto n = &std::get<1>(__v_5);
+    if (__bpl_v5.index() == 1) {
+      [[maybe_unused]] auto n = &std::get<1>(__bpl_v5);
       {
         ::modules::bapel_core::inherents::Ptr<int64_t>::get(n) =
             (::modules::bapel_core::inherents::Ptr<int64_t>::get(n)) +
@@ -83,17 +83,17 @@ int64_t if_is_by_ref(::modules::bapel_core::Ptr<::modules::is_expr::Val> v) {
     }
   };
   {
-    auto& __v_6 =
+    auto& __bpl_v6 =
         ::modules::bapel_core::inherents::Ptr<::modules::is_expr::Val>::get(v);
-    if (__v_6.index() == 2) {
-      [[maybe_unused]] auto __pat_0 = &std::get<2>(__v_6);
+    if (__bpl_v6.index() == 2) {
+      [[maybe_unused]] auto __bpl_pat0 = &std::get<2>(__bpl_v6);
       {
         int64_t a = std::get<0>(::modules::bapel_core::inherents::Ptr<
-                                std::tuple<int64_t, int64_t>>::get(__pat_0));
+                                std::tuple<int64_t, int64_t>>::get(__bpl_pat0));
         ::modules::bapel_core::Ptr<int64_t> b =
             ::modules::bapel_core::inherents::Ptr<int64_t>::mk(
                 std::get<1>(::modules::bapel_core::inherents::Ptr<
-                            std::tuple<int64_t, int64_t>>::get(__pat_0)));
+                            std::tuple<int64_t, int64_t>>::get(__bpl_pat0)));
         {
           ::modules::bapel_core::inherents::Ptr<int64_t>::get(b) =
               (a) + (::modules::bapel_core::inherents::Ptr<int64_t>::get(b));
@@ -105,19 +105,19 @@ int64_t if_is_by_ref(::modules::bapel_core::Ptr<::modules::is_expr::Val> v) {
     }
   };
   {
-    auto& __v_7 =
+    auto& __bpl_v7 =
         ::modules::bapel_core::inherents::Ptr<::modules::is_expr::Val>::get(v);
-    if (__v_7.index() == 3) {
-      [[maybe_unused]] auto __pat_1 = &std::get<3>(__v_7);
+    if (__bpl_v7.index() == 3) {
+      [[maybe_unused]] auto __bpl_pat1 = &std::get<3>(__bpl_v7);
       {
         int64_t x =
             ::modules::bapel_core::inherents::Ptr<
-                ::anonymous::__anonym_11548725740611542807>::get(__pat_1)
+                ::anonymous::__anonym_11548725740611542807>::get(__bpl_pat1)
                 .x;
         ::modules::bapel_core::Ptr<int64_t> y =
             ::modules::bapel_core::inherents::Ptr<int64_t>::mk(
                 ::modules::bapel_core::inherents::Ptr<
-                    ::anonymous::__anonym_11548725740611542807>::get(__pat_1)
+                    ::anonymous::__anonym_11548725740611542807>::get(__bpl_pat1)
                     .y);
         {
           ::modules::bapel_core::inherents::Ptr<int64_t>::get(y) =
@@ -130,28 +130,28 @@ int64_t if_is_by_ref(::modules::bapel_core::Ptr<::modules::is_expr::Val> v) {
     }
   };
   {
-    auto& __v_8 =
+    auto& __bpl_v8 =
         ::modules::bapel_core::inherents::Ptr<::modules::is_expr::Val>::get(v);
-    if (__v_8.index() == 1) {
-      [[maybe_unused]] auto n = std::get<1>(__v_8);
+    if (__bpl_v8.index() == 1) {
+      [[maybe_unused]] auto n = std::get<1>(__bpl_v8);
       return n;
-    } else if (__v_8.index() == 2) {
-      [[maybe_unused]] auto __pat_2 = &std::get<2>(__v_8);
+    } else if (__bpl_v8.index() == 2) {
+      [[maybe_unused]] auto __bpl_pat2 = &std::get<2>(__bpl_v8);
       {
         int64_t b = std::get<1>(::modules::bapel_core::inherents::Ptr<
-                                std::tuple<int64_t, int64_t>>::get(__pat_2));
+                                std::tuple<int64_t, int64_t>>::get(__bpl_pat2));
         return b;
       };
-    } else if (__v_8.index() == 3) {
-      [[maybe_unused]] auto __pat_3 = &std::get<3>(__v_8);
+    } else if (__bpl_v8.index() == 3) {
+      [[maybe_unused]] auto __bpl_pat3 = &std::get<3>(__bpl_v8);
       {
         int64_t y =
             ::modules::bapel_core::inherents::Ptr<
-                ::anonymous::__anonym_11548725740611542807>::get(__pat_3)
+                ::anonymous::__anonym_11548725740611542807>::get(__bpl_pat3)
                 .y;
         return y;
       };
-    } else if (__v_8.index() == 0) {
+    } else if (__bpl_v8.index() == 0) {
       return static_cast<int64_t>(0);
     } else {
       __builtin_unreachable();
@@ -181,13 +181,13 @@ int64_t for_is_loop(int64_t n) {
   int64_t sum = static_cast<int64_t>(0);
   while (true) {
     {
-      ::modules::bapel_core::Optional<int64_t> __pat_4 =
+      ::modules::bapel_core::Optional<int64_t> __bpl_pat0 =
           ::modules::is_expr::internal::next_val(
               ::modules::bapel_core::inherents::Ptr<int64_t>::mk(cur));
       {
-        auto& __v_9 = __pat_4;
-        if (__v_9.index() == 1) {
-          [[maybe_unused]] auto x = std::get<1>(__v_9);
+        auto& __bpl_v9 = __bpl_pat0;
+        if (__bpl_v9.index() == 1) {
+          [[maybe_unused]] auto x = std::get<1>(__bpl_v9);
           {
             sum = (sum) + (x);
             std::monostate();

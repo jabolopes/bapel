@@ -155,9 +155,9 @@ functions {
   }:()
       _ -> ():()}):()
   (case ((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Val]):(Ptr Val -> Val) v:(Ptr Val)):Val {
-      pair &__pat_0 -> {
-    (let a: i64 = (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [(i64, i64)]):(Ptr (i64, i64) -> (i64, i64)) __pat_0:(Ptr (i64, i64))):(i64, i64).0):i64):i64
-    (let b: Ptr i64 = ((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [i64]):(i64 -> Ptr i64) (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [(i64, i64)]):(Ptr (i64, i64) -> (i64, i64)) __pat_0:(Ptr (i64, i64))):(i64, i64).1):i64):(Ptr i64)):(Ptr i64)
+      pair &$pat0 -> {
+    (let a: i64 = (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [(i64, i64)]):(Ptr (i64, i64) -> (i64, i64)) $pat0:(Ptr (i64, i64))):(i64, i64).0):i64):i64
+    (let b: Ptr i64 = ((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [i64]):(i64 -> Ptr i64) (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [(i64, i64)]):(Ptr (i64, i64) -> (i64, i64)) $pat0:(Ptr (i64, i64))):(i64, i64).1):i64):(Ptr i64)):(Ptr i64)
     {
       (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [i64]):(Ptr i64 -> i64) b:(Ptr i64)):i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (a:i64, ((Ptr::get:(forall ['a] Ptr 'a -> 'a) [i64]):(Ptr i64 -> i64) b:(Ptr i64)):i64):(i64, i64)):i64):()
       ():()
@@ -165,9 +165,9 @@ functions {
   }:()
       _ -> ():()}):()
   (case ((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Val]):(Ptr Val -> Val) v:(Ptr Val)):Val {
-      node &__pat_1 -> {
-    (let x: i64 = (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [struct{x: i64, y: i64}]):(Ptr struct{x: i64, y: i64} -> struct{x: i64, y: i64}) __pat_1:(Ptr struct{x: i64, y: i64})):struct{x: i64, y: i64}.x):i64):i64
-    (let y: Ptr i64 = ((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [i64]):(i64 -> Ptr i64) (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [struct{x: i64, y: i64}]):(Ptr struct{x: i64, y: i64} -> struct{x: i64, y: i64}) __pat_1:(Ptr struct{x: i64, y: i64})):struct{x: i64, y: i64}.y):i64):(Ptr i64)):(Ptr i64)
+      node &$pat1 -> {
+    (let x: i64 = (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [struct{x: i64, y: i64}]):(Ptr struct{x: i64, y: i64} -> struct{x: i64, y: i64}) $pat1:(Ptr struct{x: i64, y: i64})):struct{x: i64, y: i64}.x):i64):i64
+    (let y: Ptr i64 = ((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [i64]):(i64 -> Ptr i64) (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [struct{x: i64, y: i64}]):(Ptr struct{x: i64, y: i64} -> struct{x: i64, y: i64}) $pat1:(Ptr struct{x: i64, y: i64})):struct{x: i64, y: i64}.y):i64):(Ptr i64)):(Ptr i64)
     {
       (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [i64]):(Ptr i64 -> i64) y:(Ptr i64)):i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (x:i64, ((Ptr::get:(forall ['a] Ptr 'a -> 'a) [i64]):(Ptr i64 -> i64) y:(Ptr i64)):i64):(i64, i64)):i64):()
       ():()
@@ -176,12 +176,12 @@ functions {
       _ -> ():()}):()
   (case ((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Val]):(Ptr Val -> Val) v:(Ptr Val)):Val {
       num n -> n:i64
-      pair &__pat_2 -> {
-    (let b: i64 = (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [(i64, i64)]):(Ptr (i64, i64) -> (i64, i64)) __pat_2:(Ptr (i64, i64))):(i64, i64).1):i64):i64
+      pair &$pat2 -> {
+    (let b: i64 = (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [(i64, i64)]):(Ptr (i64, i64) -> (i64, i64)) $pat2:(Ptr (i64, i64))):(i64, i64).1):i64):i64
     b:i64
   }:i64
-      node &__pat_3 -> {
-    (let y: i64 = (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [struct{x: i64, y: i64}]):(Ptr struct{x: i64, y: i64} -> struct{x: i64, y: i64}) __pat_3:(Ptr struct{x: i64, y: i64})):struct{x: i64, y: i64}.y):i64):i64
+      node &$pat3 -> {
+    (let y: i64 = (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [struct{x: i64, y: i64}]):(Ptr struct{x: i64, y: i64} -> struct{x: i64, y: i64}) $pat3:(Ptr struct{x: i64, y: i64})):struct{x: i64, y: i64}.y):i64):i64
     y:i64
   }:i64
       none _ -> (0:(forall ['a] 'a) [i64]):i64}):i64
@@ -203,8 +203,8 @@ functions {
   (let sum: i64 = (0:(forall ['a] 'a) [i64]):i64):i64
   for {
     {
-      (let __pat_4: Optional i64 = (next_val:(Ptr i64 -> Optional i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [i64]):(i64 -> Ptr i64) cur:i64):(Ptr i64))):(Optional i64)):(Optional i64)
-      (case __pat_4:(Optional i64) {
+      (let $pat0: Optional i64 = (next_val:(Ptr i64 -> Optional i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [i64]):(i64 -> Ptr i64) cur:i64):(Ptr i64))):(Optional i64)):(Optional i64)
+      (case $pat0:(Optional i64) {
           some x -> {
         (sum:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (sum:i64, x:i64):(i64, i64)):i64):()
         ():()

@@ -42,22 +42,22 @@ int64_t test_associated() {
           static_cast<int64_t>(10));
   int64_t a;
   {
-    auto& __v_0 = opt;
-    if (__v_0.index() == 1) {
-      [[maybe_unused]] auto v = std::get<1>(__v_0);
+    auto& __bpl_v0 = opt;
+    if (__bpl_v0.index() == 1) {
+      [[maybe_unused]] auto v = std::get<1>(__bpl_v0);
       a = v;
-    } else if (__v_0.index() == 0) {
+    } else if (__bpl_v0.index() == 0) {
       a = static_cast<int64_t>(0);
     }
   };
   int64_t b;
   {
-    auto& __v_1 = res;
-    if (__v_1.index() == 0) {
-      [[maybe_unused]] auto v = std::get<0>(__v_1);
+    auto& __bpl_v1 = res;
+    if (__bpl_v1.index() == 0) {
+      [[maybe_unused]] auto v = std::get<0>(__bpl_v1);
       b = v;
-    } else if (__v_1.index() == 1) {
-      [[maybe_unused]] auto e = std::get<1>(__v_1);
+    } else if (__bpl_v1.index() == 1) {
+      [[maybe_unused]] auto e = std::get<1>(__bpl_v1);
       b = e;
     }
   };

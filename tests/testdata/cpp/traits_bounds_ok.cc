@@ -79,10 +79,10 @@ namespace modules::traits_bounds_ok::traits {
 int64_t Size<::modules::traits_bounds_ok::Color>::size(
     ::modules::traits_bounds_ok::Ptr<::modules::traits_bounds_ok::Color> c) {
   {
-    auto& __v_0 = ::modules::traits_bounds_ok::inherents::Ptr<
+    auto& __bpl_v0 = ::modules::traits_bounds_ok::inherents::Ptr<
         ::modules::traits_bounds_ok::Color>::get(c);
-    if (__v_0.index() == 0) {
-      [[maybe_unused]] auto u = std::get<0>(__v_0);
+    if (__bpl_v0.index() == 0) {
+      [[maybe_unused]] auto u = std::get<0>(__bpl_v0);
       return static_cast<int64_t>(1);
     } else {
       return static_cast<int64_t>(2);
@@ -95,13 +95,13 @@ namespace modules::traits_bounds_ok::traits {
 int64_t Size<::modules::traits_bounds_ok::IntList>::size(
     ::modules::traits_bounds_ok::Ptr<::modules::traits_bounds_ok::IntList> l) {
   {
-    auto& __v_1 = ::modules::traits_bounds_ok::inherents::Ptr<
+    auto& __bpl_v1 = ::modules::traits_bounds_ok::inherents::Ptr<
         ::modules::traits_bounds_ok::IntList>::get(l);
-    if (__v_1.index() == 0) {
-      [[maybe_unused]] auto u = std::get<0>(__v_1);
+    if (__bpl_v1.index() == 0) {
+      [[maybe_unused]] auto u = std::get<0>(__bpl_v1);
       return static_cast<int64_t>(0);
-    } else if (__v_1.index() == 1) {
-      [[maybe_unused]] auto pair = std::get<1>(__v_1);
+    } else if (__bpl_v1.index() == 1) {
+      [[maybe_unused]] auto pair = std::get<1>(__bpl_v1);
       return std::get<0>(pair);
     } else {
       __builtin_unreachable();

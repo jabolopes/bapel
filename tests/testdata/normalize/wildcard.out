@@ -122,22 +122,22 @@ functions {
 }
   /* tests/testdata/in/wildcard.bpl:19-24 */pub fn wildcard_with_try(x: i64) -> Result i64 i32 {
   let _: i64 = {
-    let __pat_0 = make_ok x
-    case __pat_0 {
-        ok __try_v -> __try_v
-        err __try_e -> return Result::err __try_e}
+    let $pat2 = make_ok x
+    case $pat2 {
+        ok $tryv0 -> $tryv0
+        err $trye1 -> return Result::err $trye1}
   }
   let _: i64 = {
-    let __pat_1 = make_ok (+ (x, 1))
-    case __pat_1 {
-        ok __try_v -> __try_v
-        err __try_e -> return Result::err __try_e}
+    let $pat5 = make_ok (+ (x, 1))
+    case $pat5 {
+        ok $tryv3 -> $tryv3
+        err $trye4 -> return Result::err $trye4}
   }
   {
-    let __pat_2 = make_ok (+ (x, 2))
-    case __pat_2 {
-        ok __try_v -> __try_v
-        err __try_e -> return Result::err __try_e}
+    let $pat8 = make_ok (+ (x, 2))
+    case $pat8 {
+        ok $tryv6 -> $tryv6
+        err $trye7 -> return Result::err $trye7}
   }
   Result::ok [i64] [i32] x
 }

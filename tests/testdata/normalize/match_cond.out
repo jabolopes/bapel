@@ -105,8 +105,8 @@ decls {
 functions {
   /* tests/testdata/in/match_cond.bpl:7-14 */pub fn classify(a: Optional i64, b: Optional i64, c: i64) -> i64 {
   {
-    let __pat_1 = \(_: i64) -> {
-      let __pat_0 = \(_: i64) -> {
+    let $fb1 = \(_: i64) -> {
+      let $fb0 = \(_: i64) -> {
         case == (c, 42) {
             true_t _ -> {
           42
@@ -118,8 +118,8 @@ functions {
           true_t _ -> {
         x
       }
-          false_t _ -> __pat_0 0}
-          _ -> __pat_0 0}
+          false_t _ -> $fb0 0}
+          _ -> $fb0 0}
     }
     case a {
         some x -> case b {
@@ -127,9 +127,9 @@ functions {
         true_t _ -> {
       + (x, y)
     }
-        false_t _ -> __pat_1 0}
-        _ -> __pat_1 0}
-        _ -> __pat_1 0}
+        false_t _ -> $fb1 0}
+        _ -> $fb1 0}
+        _ -> $fb1 0}
   }
 }
   /* tests/testdata/in/match_cond.bpl:16-21 */pub fn update_first(a: Ptr (Optional i64), b: Ptr (Optional i64)) -> () {

@@ -172,10 +172,10 @@ functions {
 }
   /* tests/testdata/in/assignment.bpl:76-80 */fn assignHoistedRhs(p: Ptr Point, cond: bool) -> Result () i32 {
   p.x <- {
-    let __pat_0 = getVal ()
-    case __pat_0 {
-        ok __try_v -> __try_v
-        err __try_e -> return Result::err __try_e}
+    let $pat2 = getVal ()
+    case $pat2 {
+        ok $tryv0 -> $tryv0
+        err $trye1 -> return Result::err $trye1}
   }
   p.y <- case cond {
       true_t _ -> {

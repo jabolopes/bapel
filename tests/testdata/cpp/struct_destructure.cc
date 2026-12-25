@@ -31,20 +31,20 @@ int64_t let_struct() {
 namespace modules::struct_destructure {
 int64_t match_struct(::modules::struct_destructure::Expr e) {
   {
-    auto& __v_0 = e;
-    if (__v_0.index() == 0) {
-      [[maybe_unused]] auto n = std::get<0>(__v_0);
+    auto& __bpl_v0 = e;
+    if (__bpl_v0.index() == 0) {
+      [[maybe_unused]] auto n = std::get<0>(__bpl_v0);
       return n;
-    } else if (__v_0.index() == 1) {
-      [[maybe_unused]] auto __pat_0 = &std::get<1>(__v_0);
+    } else if (__bpl_v0.index() == 1) {
+      [[maybe_unused]] auto __bpl_pat0 = &std::get<1>(__bpl_v0);
       {
         int64_t lhs =
             ::modules::bapel_core::inherents::Ptr<
-                ::anonymous::__anonym_4591088945429812398>::get(__pat_0)
+                ::anonymous::__anonym_4591088945429812398>::get(__bpl_pat0)
                 .lhs;
         int64_t rhs =
             ::modules::bapel_core::inherents::Ptr<
-                ::anonymous::__anonym_4591088945429812398>::get(__pat_0)
+                ::anonymous::__anonym_4591088945429812398>::get(__bpl_pat0)
                 .rhs;
         return (lhs) + (rhs);
       };
@@ -63,7 +63,7 @@ int64_t for_struct(
   int64_t sum = static_cast<int64_t>(0);
   {
     ::modules::bapel_collections::VecIter<::modules::struct_destructure::Point>
-        __it = ::modules::bapel_core::traits::Iterable<
+        __bpl_it1 = ::modules::bapel_core::traits::Iterable<
             ::modules::bapel_collections::Vec<
                 ::modules::struct_destructure::Point>,
             ::modules::bapel_collections::VecIter<
@@ -76,23 +76,23 @@ int64_t for_struct(
                              ::modules::struct_destructure::Point>>::get(pts)));
     while (true) {
       ::modules::bapel_core::Optional<::modules::struct_destructure::Point>
-          __next = ::modules::bapel_core::traits::Iterator<
+          __bpl_next2 = ::modules::bapel_core::traits::Iterator<
               ::modules::bapel_collections::VecIter<
                   ::modules::struct_destructure::Point>,
               ::modules::struct_destructure::Point>::
               next(::modules::bapel_core::inherents::Ptr<
                    ::modules::bapel_collections::VecIter<
-                       ::modules::struct_destructure::Point>>::mk(__it));
+                       ::modules::struct_destructure::Point>>::mk(__bpl_it1));
       {
-        auto& __v_1 = __next;
-        if (__v_1.index() == 0) {
+        auto& __bpl_v1 = __bpl_next2;
+        if (__bpl_v1.index() == 0) {
           break;
           ;
-        } else if (__v_1.index() == 1) {
-          [[maybe_unused]] auto __pat_1 = std::get<1>(__v_1);
+        } else if (__bpl_v1.index() == 1) {
+          [[maybe_unused]] auto __bpl_pat0 = std::get<1>(__bpl_v1);
           {
-            int64_t x = __pat_1.x;
-            int64_t y = __pat_1.y;
+            int64_t x = __bpl_pat0.x;
+            int64_t y = __bpl_pat0.y;
             {
               sum = ((sum) + (x)) + (y);
               std::monostate();

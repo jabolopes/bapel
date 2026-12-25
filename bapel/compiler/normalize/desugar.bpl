@@ -318,11 +318,7 @@ pub fn comp_synthesize_query_variant_constructors ['m: Region](mod_reg: RegionHa
 }
 
 fn next_pat_tmp ['m: Region, 'r: Region](env: &ResolveEnv 'm 'r) -> String 'm {
-  let idx = env.pat_counter;
-  env.pat_counter <- idx + 1;
-  let sb = StringBuilder.mk env.mod_reg;
-  format (&sb, "__pat_{idx}");
-  sb.freeze ()
+  env.gen_id "pat"
 }
 
 fn push_pattern_vscope ['m: Region, 'r: Region](env: &ResolveEnv 'm 'r, pat: &AstPattern 'm) -> () {

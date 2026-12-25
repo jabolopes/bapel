@@ -104,33 +104,33 @@ namespace modules::assignment::internal {
 namespace modules::assignment::internal {
 ::modules::bapel_core::Result<std::monostate, int32_t> assignHoistedRhs(
     ::modules::bapel_core::Ptr<::modules::assignment::Point> p, bool cond) {
-  int64_t __hoist_0;
+  int64_t __bpl_hoist0;
   {
-    ::modules::bapel_core::Result<int64_t, int32_t> __pat_0 =
+    ::modules::bapel_core::Result<int64_t, int32_t> __bpl_pat2 =
         ::modules::assignment::internal::getVal();
     {
-      auto& __v_0 = __pat_0;
-      if (__v_0.index() == 0) {
-        [[maybe_unused]] auto __try_v = std::get<0>(__v_0);
-        __hoist_0 = __try_v;
-      } else if (__v_0.index() == 1) {
-        [[maybe_unused]] auto __try_e = std::get<1>(__v_0);
-        return ::modules::bapel_core::inherents::Result<std::monostate,
-                                                        int32_t>::err(__try_e);
+      auto& __bpl_v0 = __bpl_pat2;
+      if (__bpl_v0.index() == 0) {
+        [[maybe_unused]] auto __bpl_tryv0 = std::get<0>(__bpl_v0);
+        __bpl_hoist0 = __bpl_tryv0;
+      } else if (__bpl_v0.index() == 1) {
+        [[maybe_unused]] auto __bpl_trye1 = std::get<1>(__bpl_v0);
+        return ::modules::bapel_core::inherents::Result<
+            std::monostate, int32_t>::err(__bpl_trye1);
         ;
       }
     };
   };
   ::modules::bapel_core::inherents::Ptr<::modules::assignment::Point>::get(p)
-      .x = __hoist_0;
-  int64_t __hoist_1;
+      .x = __bpl_hoist0;
+  int64_t __bpl_hoist1;
   if (cond) {
-    __hoist_1 = static_cast<int64_t>(1);
+    __bpl_hoist1 = static_cast<int64_t>(1);
   } else {
-    __hoist_1 = static_cast<int64_t>(2);
+    __bpl_hoist1 = static_cast<int64_t>(2);
   };
   ::modules::bapel_core::inherents::Ptr<::modules::assignment::Point>::get(p)
-      .y = __hoist_1;
+      .y = __bpl_hoist1;
   return ::modules::bapel_core::inherents::Result<std::monostate, int32_t>::ok(
       std::monostate());
 }

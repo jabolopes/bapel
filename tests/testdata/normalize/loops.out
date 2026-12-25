@@ -258,10 +258,10 @@ functions {
   let i: i64 = 0
   for {
     case {
-      let __pat_0 = checkStep i
-      case __pat_0 {
-          ok __try_v -> __try_v
-          err __try_e -> return Result::err __try_e}
+      let $pat2 = checkStep i
+      case $pat2 {
+          ok $tryv0 -> $tryv0
+          err $trye1 -> return Result::err $trye1}
     } {
         true_t _ -> {
       i <- + (i, 1)

@@ -108,113 +108,116 @@ int64_t test_formatting() {
                          ::modules::bapel_format::Stdout>::mk(out),
                      '\n');
       {
-        ::modules::bapel_core::Ptr<::modules::bapel_core::StringBuilder> __w =
-            ::modules::bapel_core::inherents::Ptr<
+        ::modules::bapel_core::Ptr<::modules::bapel_core::StringBuilder>
+            __bpl_w0 = ::modules::bapel_core::inherents::Ptr<
                 ::modules::bapel_core::StringBuilder>::mk(sb);
         ::modules::bapel_format::traits::Writer<
-            ::modules::bapel_core::StringBuilder>::write_str(__w, " | ");
+            ::modules::bapel_core::StringBuilder>::write_str(__bpl_w0, " | ");
         {
-          ::modules::bapel_core::String __v = s;
+          ::modules::bapel_core::String __bpl_v1 = s;
           ::modules::bapel_format::traits::
               Formatter<::modules::bapel_core::String>::template format<
                   ::modules::bapel_core::StringBuilder>(
                   ::modules::bapel_core::inherents::Ptr<
-                      ::modules::bapel_core::String>::mk(__v),
-                  __w, "");
+                      ::modules::bapel_core::String>::mk(__bpl_v1),
+                  __bpl_w0, "");
           std::monostate();
         };
         ::modules::bapel_format::traits::Writer<
-            ::modules::bapel_core::StringBuilder>::write_str(__w, " ");
+            ::modules::bapel_core::StringBuilder>::write_str(__bpl_w0, " ");
         {
-          int64_t __v = n;
+          int64_t __bpl_v2 = n;
           ::modules::bapel_format::traits::Formatter<int64_t>::template format<
               ::modules::bapel_core::StringBuilder>(
-              ::modules::bapel_core::inherents::Ptr<int64_t>::mk(__v), __w, "");
+              ::modules::bapel_core::inherents::Ptr<int64_t>::mk(__bpl_v2),
+              __bpl_w0, "");
           std::monostate();
         };
         ::modules::bapel_format::traits::Writer<
-            ::modules::bapel_core::StringBuilder>::write_str(__w, " 0x");
+            ::modules::bapel_core::StringBuilder>::write_str(__bpl_w0, " 0x");
         {
-          int64_t __v = n;
+          int64_t __bpl_v3 = n;
           ::modules::bapel_format::traits::Formatter<int64_t>::template format<
               ::modules::bapel_core::StringBuilder>(
-              ::modules::bapel_core::inherents::Ptr<int64_t>::mk(__v), __w,
-              "x");
+              ::modules::bapel_core::inherents::Ptr<int64_t>::mk(__bpl_v3),
+              __bpl_w0, "x");
           std::monostate();
         };
         ::modules::bapel_format::traits::Writer<
-            ::modules::bapel_core::StringBuilder>::write_str(__w, " 0X");
+            ::modules::bapel_core::StringBuilder>::write_str(__bpl_w0, " 0X");
         {
-          int64_t __v = n;
+          int64_t __bpl_v4 = n;
           ::modules::bapel_format::traits::Formatter<int64_t>::template format<
               ::modules::bapel_core::StringBuilder>(
-              ::modules::bapel_core::inherents::Ptr<int64_t>::mk(__v), __w,
-              "X");
+              ::modules::bapel_core::inherents::Ptr<int64_t>::mk(__bpl_v4),
+              __bpl_w0, "X");
           std::monostate();
         };
         ::modules::bapel_format::traits::Writer<
-            ::modules::bapel_core::StringBuilder>::write_str(__w, " ");
+            ::modules::bapel_core::StringBuilder>::write_str(__bpl_w0, " ");
         {
-          bool __v = b;
+          bool __bpl_v5 = b;
           ::modules::bapel_format::traits::Formatter<bool>::template format<
               ::modules::bapel_core::StringBuilder>(
-              ::modules::bapel_core::inherents::Ptr<bool>::mk(__v), __w,
-              "unknown");
+              ::modules::bapel_core::inherents::Ptr<bool>::mk(__bpl_v5),
+              __bpl_w0, "unknown");
           std::monostate();
         };
         ::modules::bapel_format::traits::Writer<
-            ::modules::bapel_core::StringBuilder>::write_str(__w, " ");
+            ::modules::bapel_core::StringBuilder>::write_str(__bpl_w0, " ");
         {
-          ::modules::formatting::Point __v = p;
+          ::modules::formatting::Point __bpl_v6 = p;
           ::modules::bapel_format::traits::
               Formatter<::modules::formatting::Point>::template format<
                   ::modules::bapel_core::StringBuilder>(
                   ::modules::bapel_core::inherents::Ptr<
-                      ::modules::formatting::Point>::mk(__v),
-                  __w, "");
+                      ::modules::formatting::Point>::mk(__bpl_v6),
+                  __bpl_w0, "");
           std::monostate();
         };
         ::modules::bapel_format::traits::Writer<
-            ::modules::bapel_core::StringBuilder>::write_str(__w, " ");
+            ::modules::bapel_core::StringBuilder>::write_str(__bpl_w0, " ");
         {
-          ::modules::formatting::Point __v = p;
+          ::modules::formatting::Point __bpl_v7 = p;
           ::modules::bapel_format::traits::
               Formatter<::modules::formatting::Point>::template format<
                   ::modules::bapel_core::StringBuilder>(
                   ::modules::bapel_core::inherents::Ptr<
-                      ::modules::formatting::Point>::mk(__v),
-                  __w, "pos");
+                      ::modules::formatting::Point>::mk(__bpl_v7),
+                  __bpl_w0, "pos");
           std::monostate();
         };
         ::modules::bapel_format::traits::Writer<
-            ::modules::bapel_core::StringBuilder>::write_str(__w, " {ok} sum=");
+            ::modules::bapel_core::StringBuilder>::write_str(__bpl_w0,
+                                                             " {ok} sum=");
         {
-          int64_t __v = (p.x) + (p.y);
+          int64_t __bpl_v8 = (p.x) + (p.y);
           ::modules::bapel_format::traits::Formatter<int64_t>::template format<
               ::modules::bapel_core::StringBuilder>(
-              ::modules::bapel_core::inherents::Ptr<int64_t>::mk(__v), __w, "");
+              ::modules::bapel_core::inherents::Ptr<int64_t>::mk(__bpl_v8),
+              __bpl_w0, "");
           std::monostate();
         };
         std::monostate();
       };
       {
-        ::modules::bapel_core::Ptr<::modules::bapel_format::Stdout> __w =
+        ::modules::bapel_core::Ptr<::modules::bapel_format::Stdout> __bpl_w9 =
             ::modules::bapel_core::inherents::Ptr<
                 ::modules::bapel_format::Stdout>::mk(out);
         ::modules::bapel_format::traits::Writer<
-            ::modules::bapel_format::Stdout>::write_str(__w, "Point=");
+            ::modules::bapel_format::Stdout>::write_str(__bpl_w9, "Point=");
         {
-          ::modules::formatting::Point __v = p;
+          ::modules::formatting::Point __bpl_v10 = p;
           ::modules::bapel_format::traits::
               Formatter<::modules::formatting::Point>::template format<
                   ::modules::bapel_format::Stdout>(
                   ::modules::bapel_core::inherents::Ptr<
-                      ::modules::formatting::Point>::mk(__v),
-                  __w, "pos");
+                      ::modules::formatting::Point>::mk(__bpl_v10),
+                  __bpl_w9, "pos");
           std::monostate();
         };
         ::modules::bapel_format::traits::Writer<
-            ::modules::bapel_format::Stdout>::write_str(__w, "\n");
+            ::modules::bapel_format::Stdout>::write_str(__bpl_w9, "\n");
         std::monostate();
       };
       ::modules::bapel_core::String frozen =

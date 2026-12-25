@@ -283,23 +283,23 @@ functions {
   /* tests/testdata/in/struct_destructure.bpl:34-39 */pub fn match_struct(e: Expr) -> i64 {
   (case e:Expr {
       lit n -> n:i64
-      add &__pat_0 -> {
-    (let lhs: i64 = (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [struct{lhs: i64, rhs: i64}]):(Ptr struct{lhs: i64, rhs: i64} -> struct{lhs: i64, rhs: i64}) __pat_0:(Ptr struct{lhs: i64, rhs: i64})):struct{lhs: i64, rhs: i64}.lhs):i64):i64
-    (let rhs: i64 = (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [struct{lhs: i64, rhs: i64}]):(Ptr struct{lhs: i64, rhs: i64} -> struct{lhs: i64, rhs: i64}) __pat_0:(Ptr struct{lhs: i64, rhs: i64})):struct{lhs: i64, rhs: i64}.rhs):i64):i64
+      add &$pat0 -> {
+    (let lhs: i64 = (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [struct{lhs: i64, rhs: i64}]):(Ptr struct{lhs: i64, rhs: i64} -> struct{lhs: i64, rhs: i64}) $pat0:(Ptr struct{lhs: i64, rhs: i64})):struct{lhs: i64, rhs: i64}.lhs):i64):i64
+    (let rhs: i64 = (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [struct{lhs: i64, rhs: i64}]):(Ptr struct{lhs: i64, rhs: i64} -> struct{lhs: i64, rhs: i64}) $pat0:(Ptr struct{lhs: i64, rhs: i64})):struct{lhs: i64, rhs: i64}.rhs):i64):i64
     ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (lhs:i64, rhs:i64):(i64, i64)):i64
   }:i64}):i64
 }:i64
   /* tests/testdata/in/struct_destructure.bpl:41-47 */pub fn for_struct['r Region](pts: Ptr (Vec 'r Point)) -> i64 {
   (let sum: i64 = (0:(forall ['a] 'a) [i64]):i64):i64
   {
-    (let __it: VecIter 'r Point = (((Iterable::iter:(forall ['a, 'b] Ptr 'a -> 'b) [Vec 'r Point]):(forall ['a] Ptr (Vec 'r Point) -> 'a) [VecIter 'r Point]):(Ptr (Vec 'r Point) -> VecIter 'r Point) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Vec 'r Point]):(Vec 'r Point -> Ptr (Vec 'r Point)) (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Vec 'r Point]):(Ptr (Vec 'r Point) -> Vec 'r Point) pts:(Ptr (Vec 'r Point))):(Vec 'r Point))):(Ptr (Vec 'r Point)))):(VecIter 'r Point)):(VecIter 'r Point)
+    (let $it1: VecIter 'r Point = (((Iterable::iter:(forall ['a, 'b] Ptr 'a -> 'b) [Vec 'r Point]):(forall ['a] Ptr (Vec 'r Point) -> 'a) [VecIter 'r Point]):(Ptr (Vec 'r Point) -> VecIter 'r Point) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Vec 'r Point]):(Vec 'r Point -> Ptr (Vec 'r Point)) (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Vec 'r Point]):(Ptr (Vec 'r Point) -> Vec 'r Point) pts:(Ptr (Vec 'r Point))):(Vec 'r Point))):(Ptr (Vec 'r Point)))):(VecIter 'r Point)):(VecIter 'r Point)
     for {
-      (let __next: Optional Point = (((Iterator::next:(forall ['a, 'b] Ptr 'a -> Optional 'b) [VecIter 'r Point]):(forall ['a] Ptr (VecIter 'r Point) -> Optional 'a) [Point]):(Ptr (VecIter 'r Point) -> Optional Point) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [VecIter 'r Point]):(VecIter 'r Point -> Ptr (VecIter 'r Point)) __it:(VecIter 'r Point)):(Ptr (VecIter 'r Point)))):(Optional Point)):(Optional Point)
-      (case __next:(Optional Point) {
+      (let $next2: Optional Point = (((Iterator::next:(forall ['a, 'b] Ptr 'a -> Optional 'b) [VecIter 'r Point]):(forall ['a] Ptr (VecIter 'r Point) -> Optional 'a) [Point]):(Ptr (VecIter 'r Point) -> Optional Point) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [VecIter 'r Point]):(VecIter 'r Point -> Ptr (VecIter 'r Point)) $it1:(VecIter 'r Point)):(Ptr (VecIter 'r Point)))):(Optional Point)):(Optional Point)
+      (case $next2:(Optional Point) {
           none _ -> break:()
-          some __pat_1 -> {
-        (let x: i64 = (__pat_1:Point.x):i64):i64
-        (let y: i64 = (__pat_1:Point.y):i64):i64
+          some $pat0 -> {
+        (let x: i64 = ($pat0:Point.x):i64):i64
+        (let y: i64 = ($pat0:Point.y):i64):i64
         {
           (sum:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (sum:i64, x:i64):(i64, i64)):i64, y:i64):(i64, i64)):i64):()
           ():()

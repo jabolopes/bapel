@@ -26,49 +26,49 @@ int64_t multiple_wildcards(int64_t x) {
 namespace modules::wildcard {
 ::modules::bapel_core::Result<int64_t, int32_t> wildcard_with_try(int64_t x) {
   {
-    ::modules::bapel_core::Result<int64_t, int32_t> __pat_0 =
+    ::modules::bapel_core::Result<int64_t, int32_t> __bpl_pat2 =
         ::modules::wildcard::make_ok(x);
     {
-      auto& __v_0 = __pat_0;
-      if (__v_0.index() == 0) {
-        [[maybe_unused]] auto __try_v = std::get<0>(__v_0);
-        (void)__try_v;
-      } else if (__v_0.index() == 1) {
-        [[maybe_unused]] auto __try_e = std::get<1>(__v_0);
+      auto& __bpl_v0 = __bpl_pat2;
+      if (__bpl_v0.index() == 0) {
+        [[maybe_unused]] auto __bpl_tryv0 = std::get<0>(__bpl_v0);
+        (void)__bpl_tryv0;
+      } else if (__bpl_v0.index() == 1) {
+        [[maybe_unused]] auto __bpl_trye1 = std::get<1>(__bpl_v0);
         return ::modules::bapel_core::inherents::Result<int64_t, int32_t>::err(
-            __try_e);
+            __bpl_trye1);
         ;
       }
     };
   };
   {
-    ::modules::bapel_core::Result<int64_t, int32_t> __pat_1 =
+    ::modules::bapel_core::Result<int64_t, int32_t> __bpl_pat5 =
         ::modules::wildcard::make_ok((x) + (static_cast<int64_t>(1)));
     {
-      auto& __v_1 = __pat_1;
-      if (__v_1.index() == 0) {
-        [[maybe_unused]] auto __try_v = std::get<0>(__v_1);
-        (void)__try_v;
-      } else if (__v_1.index() == 1) {
-        [[maybe_unused]] auto __try_e = std::get<1>(__v_1);
+      auto& __bpl_v1 = __bpl_pat5;
+      if (__bpl_v1.index() == 0) {
+        [[maybe_unused]] auto __bpl_tryv3 = std::get<0>(__bpl_v1);
+        (void)__bpl_tryv3;
+      } else if (__bpl_v1.index() == 1) {
+        [[maybe_unused]] auto __bpl_trye4 = std::get<1>(__bpl_v1);
         return ::modules::bapel_core::inherents::Result<int64_t, int32_t>::err(
-            __try_e);
+            __bpl_trye4);
         ;
       }
     };
   };
   {
-    ::modules::bapel_core::Result<int64_t, int32_t> __pat_2 =
+    ::modules::bapel_core::Result<int64_t, int32_t> __bpl_pat8 =
         ::modules::wildcard::make_ok((x) + (static_cast<int64_t>(2)));
     {
-      auto& __v_2 = __pat_2;
-      if (__v_2.index() == 0) {
-        [[maybe_unused]] auto __try_v = std::get<0>(__v_2);
-        (void)__try_v;
-      } else if (__v_2.index() == 1) {
-        [[maybe_unused]] auto __try_e = std::get<1>(__v_2);
+      auto& __bpl_v2 = __bpl_pat8;
+      if (__bpl_v2.index() == 0) {
+        [[maybe_unused]] auto __bpl_tryv6 = std::get<0>(__bpl_v2);
+        (void)__bpl_tryv6;
+      } else if (__bpl_v2.index() == 1) {
+        [[maybe_unused]] auto __bpl_trye7 = std::get<1>(__bpl_v2);
         return ::modules::bapel_core::inherents::Result<int64_t, int32_t>::err(
-            __try_e);
+            __bpl_trye7);
         ;
       }
     };

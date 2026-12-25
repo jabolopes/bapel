@@ -126,10 +126,10 @@ functions {
       red _ -> 1
       green _ -> 2
       blue _ -> 3
-      rgb &__pat_0 -> {
-    let r = __pat_0.0
-    let g = __pat_0.1
-    let b = __pat_0.2
+      rgb &$pat0 -> {
+    let r = $pat0.0
+    let g = $pat0.1
+    let b = $pat0.2
     + (+ (r, g), b)
   }}
 }

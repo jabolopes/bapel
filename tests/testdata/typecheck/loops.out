@@ -258,10 +258,10 @@ functions {
   (let i: i64 = (0:(forall ['a] 'a) [i64]):i64):i64
   for {
     (case {
-      (let __pat_0: Result bool i64 = (checkStep:(i64 -> Result bool i64) i:i64):(Result bool i64)):(Result bool i64)
-      (case __pat_0:(Result bool i64) {
-          ok __try_v -> __try_v:bool
-          err __try_e -> (return (((Result::err:(forall ['a, 'b] 'b -> Result 'a 'b) [i64]):(forall ['a] 'a -> Result i64 'a) [i64]):(i64 -> Result i64 i64) __try_e:i64):(Result i64 i64)):bool}):bool
+      (let $pat2: Result bool i64 = (checkStep:(i64 -> Result bool i64) i:i64):(Result bool i64)):(Result bool i64)
+      (case $pat2:(Result bool i64) {
+          ok $tryv0 -> $tryv0:bool
+          err $trye1 -> (return (((Result::err:(forall ['a, 'b] 'b -> Result 'a 'b) [i64]):(forall ['a] 'a -> Result i64 'a) [i64]):(i64 -> Result i64 i64) $trye1:i64):(Result i64 i64)):bool}):bool
     }:bool {
         true_t _ -> {
       (i:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (i:i64, (1:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64):()

@@ -241,66 +241,66 @@ functions {
     p.format (Ptr::mk out, "pos")
     out.write_char '\n'
     {
-      let __w = Ptr::mk sb
-      __w.write_str " | "
+      let $w0 = Ptr::mk sb
+      $w0.write_str " | "
       {
-        let __v = s
-        __v.format (__w, "")
+        let $v1 = s
+        $v1.format ($w0, "")
         ()
       }
-      __w.write_str " "
+      $w0.write_str " "
       {
-        let __v = n
-        __v.format (__w, "")
+        let $v2 = n
+        $v2.format ($w0, "")
         ()
       }
-      __w.write_str " 0x"
+      $w0.write_str " 0x"
       {
-        let __v = n
-        __v.format (__w, "x")
+        let $v3 = n
+        $v3.format ($w0, "x")
         ()
       }
-      __w.write_str " 0X"
+      $w0.write_str " 0X"
       {
-        let __v = n
-        __v.format (__w, "X")
+        let $v4 = n
+        $v4.format ($w0, "X")
         ()
       }
-      __w.write_str " "
+      $w0.write_str " "
       {
-        let __v = b
-        __v.format (__w, "unknown")
+        let $v5 = b
+        $v5.format ($w0, "unknown")
         ()
       }
-      __w.write_str " "
+      $w0.write_str " "
       {
-        let __v = p
-        __v.format (__w, "")
+        let $v6 = p
+        $v6.format ($w0, "")
         ()
       }
-      __w.write_str " "
+      $w0.write_str " "
       {
-        let __v = p
-        __v.format (__w, "pos")
+        let $v7 = p
+        $v7.format ($w0, "pos")
         ()
       }
-      __w.write_str " {ok} sum="
+      $w0.write_str " {ok} sum="
       {
-        let __v = + (p.x, p.y)
-        __v.format (__w, "")
+        let $v8 = + (p.x, p.y)
+        $v8.format ($w0, "")
         ()
       }
       ()
     }
     {
-      let __w = Ptr::mk out
-      __w.write_str "Point="
+      let $w9 = Ptr::mk out
+      $w9.write_str "Point="
       {
-        let __v = p
-        __v.format (__w, "pos")
+        let $v10 = p
+        $v10.format ($w9, "pos")
         ()
       }
-      __w.write_str "\n"
+      $w9.write_str "\n"
       ()
     }
     let frozen = sb.freeze ()

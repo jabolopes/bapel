@@ -122,22 +122,22 @@ functions {
 }:i64
   /* tests/testdata/in/wildcard.bpl:19-24 */pub fn wildcard_with_try(x: i64) -> Result i64 i32 {
   (let _: i64 = {
-    (let __pat_0: Result i64 i32 = (make_ok:(i64 -> Result i64 i32) x:i64):(Result i64 i32)):(Result i64 i32)
-    (case __pat_0:(Result i64 i32) {
-        ok __try_v -> __try_v:i64
-        err __try_e -> (return (((Result::err:(forall ['a, 'b] 'b -> Result 'a 'b) [i64]):(forall ['a] 'a -> Result i64 'a) [i32]):(i32 -> Result i64 i32) __try_e:i32):(Result i64 i32)):i64}):i64
+    (let $pat2: Result i64 i32 = (make_ok:(i64 -> Result i64 i32) x:i64):(Result i64 i32)):(Result i64 i32)
+    (case $pat2:(Result i64 i32) {
+        ok $tryv0 -> $tryv0:i64
+        err $trye1 -> (return (((Result::err:(forall ['a, 'b] 'b -> Result 'a 'b) [i64]):(forall ['a] 'a -> Result i64 'a) [i32]):(i32 -> Result i64 i32) $trye1:i32):(Result i64 i32)):i64}):i64
   }:i64):i64
   (let _: i64 = {
-    (let __pat_1: Result i64 i32 = (make_ok:(i64 -> Result i64 i32) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (x:i64, (1:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64)):(Result i64 i32)):(Result i64 i32)
-    (case __pat_1:(Result i64 i32) {
-        ok __try_v -> __try_v:i64
-        err __try_e -> (return (((Result::err:(forall ['a, 'b] 'b -> Result 'a 'b) [i64]):(forall ['a] 'a -> Result i64 'a) [i32]):(i32 -> Result i64 i32) __try_e:i32):(Result i64 i32)):i64}):i64
+    (let $pat5: Result i64 i32 = (make_ok:(i64 -> Result i64 i32) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (x:i64, (1:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64)):(Result i64 i32)):(Result i64 i32)
+    (case $pat5:(Result i64 i32) {
+        ok $tryv3 -> $tryv3:i64
+        err $trye4 -> (return (((Result::err:(forall ['a, 'b] 'b -> Result 'a 'b) [i64]):(forall ['a] 'a -> Result i64 'a) [i32]):(i32 -> Result i64 i32) $trye4:i32):(Result i64 i32)):i64}):i64
   }:i64):i64
   {
-    (let __pat_2: Result i64 i32 = (make_ok:(i64 -> Result i64 i32) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (x:i64, (2:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64)):(Result i64 i32)):(Result i64 i32)
-    (case __pat_2:(Result i64 i32) {
-        ok __try_v -> __try_v:i64
-        err __try_e -> (return (((Result::err:(forall ['a, 'b] 'b -> Result 'a 'b) [i64]):(forall ['a] 'a -> Result i64 'a) [i32]):(i32 -> Result i64 i32) __try_e:i32):(Result i64 i32)):i64}):i64
+    (let $pat8: Result i64 i32 = (make_ok:(i64 -> Result i64 i32) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (x:i64, (2:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64)):(Result i64 i32)):(Result i64 i32)
+    (case $pat8:(Result i64 i32) {
+        ok $tryv6 -> $tryv6:i64
+        err $trye7 -> (return (((Result::err:(forall ['a, 'b] 'b -> Result 'a 'b) [i64]):(forall ['a] 'a -> Result i64 'a) [i32]):(i32 -> Result i64 i32) $trye7:i32):(Result i64 i32)):i64}):i64
   }:i64
   (((Result::ok:(forall ['a, 'b] 'a -> Result 'a 'b) [i64]):(forall ['a] i64 -> Result i64 'a) [i32]):(i64 -> Result i64 i32) x:i64):(Result i64 i32)
 }:(Result i64 i32)

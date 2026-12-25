@@ -285,14 +285,15 @@ fn print_let_term ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, term: &IrTerm '
       p.print_type &vt;
       p.write " ";
     }
-    p.write c.var;
+    let cname = p.to_id c.var;
+    p.write cname;
     p.auto_type <- old_auto;
     p.position <- old_pos;
 
     if is_cpp_statement val_term {
       let old_dest = p.var_destination;
       let old_last = p.last_term;
-      p.var_destination <- c.var;
+      p.var_destination <- cname;
       p.last_term <- true;
       p.write ";\n";
       p.print_term val_term;
@@ -376,7 +377,7 @@ fn print_match_term ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, term: &IrTerm
       }
       return ();
     }
-    let variant_id = p.gen_id ();
+    let variant_id = p.gen_id "v";
     format (p, "{{\nauto &{variant_id} = ");
     let old_last = p.last_term;
     p.last_term <- false;
@@ -411,10 +412,11 @@ fn print_match_term ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, term: &IrTerm
           format (p, "else if ({variant_id}.index() == {idx}) {{\n");
         }
         if arm.arg != "_" {
+          let carg = p.to_id arm.arg;
           if arm.by_ref {
-            format (p, "[[maybe_unused]] auto {arm.arg} = &std::get<{idx}>({variant_id});\n");
+            format (p, "[[maybe_unused]] auto {carg} = &std::get<{idx}>({variant_id});\n");
           } else {
-            format (p, "[[maybe_unused]] auto {arm.arg} = std::get<{idx}>({variant_id});\n");
+            format (p, "[[maybe_unused]] auto {carg} = std::get<{idx}>({variant_id});\n");
           }
         }
       }

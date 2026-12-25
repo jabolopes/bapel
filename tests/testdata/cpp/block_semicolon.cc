@@ -40,9 +40,9 @@ int64_t test_blocks(bool flag) {
           ::modules::bapel_core::inherents::Optional<int64_t>::some(
               static_cast<int64_t>(20));
       {
-        auto& __v_0 = opt;
-        if (__v_0.index() == 1) {
-          [[maybe_unused]] auto x = std::get<1>(__v_0);
+        auto& __bpl_v0 = opt;
+        if (__bpl_v0.index() == 1) {
+          [[maybe_unused]] auto x = std::get<1>(__bpl_v0);
           {
             ::modules::bapel_collections::inherents::Vec::push<int64_t>(
                 ::modules::bapel_core::inherents::Ptr<
@@ -50,33 +50,33 @@ int64_t test_blocks(bool flag) {
                 x);
             std::monostate();
           };
-        } else if (__v_0.index() == 0) {
+        } else if (__bpl_v0.index() == 0) {
           std::monostate();
         }
       };
       ::modules::bapel_collections::Vec<int64_t> copy =
           ::modules::bapel_collections::inherents::Vec::mk<int64_t>(r);
       {
-        ::modules::bapel_collections::VecIter<int64_t> __it =
+        ::modules::bapel_collections::VecIter<int64_t> __bpl_it0 =
             ::modules::bapel_core::traits::Iterable<
                 ::modules::bapel_collections::Vec<int64_t>,
                 ::modules::bapel_collections::VecIter<int64_t>>::
                 iter(::modules::bapel_core::inherents::Ptr<
                      ::modules::bapel_collections::Vec<int64_t>>::mk(v));
         while (true) {
-          ::modules::bapel_core::Optional<int64_t> __next =
+          ::modules::bapel_core::Optional<int64_t> __bpl_next1 =
               ::modules::bapel_core::traits::Iterator<
                   ::modules::bapel_collections::VecIter<int64_t>,
                   int64_t>::next(::modules::bapel_core::inherents::
                                      Ptr<::modules::bapel_collections::VecIter<
-                                         int64_t>>::mk(__it));
+                                         int64_t>>::mk(__bpl_it0));
           {
-            auto& __v_1 = __next;
-            if (__v_1.index() == 0) {
+            auto& __bpl_v1 = __bpl_next1;
+            if (__bpl_v1.index() == 0) {
               break;
               ;
-            } else if (__v_1.index() == 1) {
-              [[maybe_unused]] auto x = std::get<1>(__v_1);
+            } else if (__bpl_v1.index() == 1) {
+              [[maybe_unused]] auto x = std::get<1>(__bpl_v1);
               {
                 ::modules::bapel_collections::inherents::Vec::push<int64_t>(
                     ::modules::bapel_core::inherents::Ptr<
@@ -97,26 +97,26 @@ int64_t test_blocks(bool flag) {
       };
       int64_t sum = static_cast<int64_t>(0);
       {
-        ::modules::bapel_collections::VecIter<int64_t> __it =
+        ::modules::bapel_collections::VecIter<int64_t> __bpl_it2 =
             ::modules::bapel_core::traits::Iterable<
                 ::modules::bapel_collections::Vec<int64_t>,
                 ::modules::bapel_collections::VecIter<int64_t>>::
                 iter(::modules::bapel_core::inherents::Ptr<
                      ::modules::bapel_collections::Vec<int64_t>>::mk(copy));
         while (true) {
-          ::modules::bapel_core::Optional<int64_t> __next =
+          ::modules::bapel_core::Optional<int64_t> __bpl_next3 =
               ::modules::bapel_core::traits::Iterator<
                   ::modules::bapel_collections::VecIter<int64_t>,
                   int64_t>::next(::modules::bapel_core::inherents::
                                      Ptr<::modules::bapel_collections::VecIter<
-                                         int64_t>>::mk(__it));
+                                         int64_t>>::mk(__bpl_it2));
           {
-            auto& __v_2 = __next;
-            if (__v_2.index() == 0) {
+            auto& __bpl_v2 = __bpl_next3;
+            if (__bpl_v2.index() == 0) {
               break;
               ;
-            } else if (__v_2.index() == 1) {
-              [[maybe_unused]] auto x = std::get<1>(__v_2);
+            } else if (__bpl_v2.index() == 1) {
+              [[maybe_unused]] auto x = std::get<1>(__bpl_v2);
               {
                 if ((x) == (static_cast<int64_t>(10))) {
                   continue;

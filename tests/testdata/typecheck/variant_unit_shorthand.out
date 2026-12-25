@@ -126,10 +126,10 @@ functions {
       red _ -> (1:(forall ['a] 'a) [i64]):i64
       green _ -> (2:(forall ['a] 'a) [i64]):i64
       blue _ -> (3:(forall ['a] 'a) [i64]):i64
-      rgb &__pat_0 -> {
-    (let r: i64 = (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [(i64, i64, i64)]):(Ptr (i64, i64, i64) -> (i64, i64, i64)) __pat_0:(Ptr (i64, i64, i64))):(i64, i64, i64).0):i64):i64
-    (let g: i64 = (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [(i64, i64, i64)]):(Ptr (i64, i64, i64) -> (i64, i64, i64)) __pat_0:(Ptr (i64, i64, i64))):(i64, i64, i64).1):i64):i64
-    (let b: i64 = (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [(i64, i64, i64)]):(Ptr (i64, i64, i64) -> (i64, i64, i64)) __pat_0:(Ptr (i64, i64, i64))):(i64, i64, i64).2):i64):i64
+      rgb &$pat0 -> {
+    (let r: i64 = (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [(i64, i64, i64)]):(Ptr (i64, i64, i64) -> (i64, i64, i64)) $pat0:(Ptr (i64, i64, i64))):(i64, i64, i64).0):i64):i64
+    (let g: i64 = (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [(i64, i64, i64)]):(Ptr (i64, i64, i64) -> (i64, i64, i64)) $pat0:(Ptr (i64, i64, i64))):(i64, i64, i64).1):i64):i64
+    (let b: i64 = (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [(i64, i64, i64)]):(Ptr (i64, i64, i64) -> (i64, i64, i64)) $pat0:(Ptr (i64, i64, i64))):(i64, i64, i64).2):i64):i64
     ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (r:i64, g:i64):(i64, i64)):i64, b:i64):(i64, i64)):i64
   }:i64}):i64
 }:i64

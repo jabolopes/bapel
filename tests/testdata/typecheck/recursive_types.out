@@ -170,8 +170,8 @@ functions {
 }:Node
   /* tests/testdata/in/recursive_types.bpl:28-33 */pub fn sumList(l: RegionPtr Global IntList) -> i64 {
   {
-    (let __pat_0: IntList = (((RegionPtr::get:(forall ['a, 'b] RegionPtr 'a 'b -> 'b) [Global]):(forall ['a] RegionPtr Global 'a -> 'a) [IntList]):(RegionPtr Global IntList -> IntList) l:(RegionPtr Global IntList)):IntList):IntList
-    (case __pat_0:IntList {
+    (let $pat0: IntList = (((RegionPtr::get:(forall ['a, 'b] RegionPtr 'a 'b -> 'b) [Global]):(forall ['a] RegionPtr Global 'a -> 'a) [IntList]):(RegionPtr Global IntList -> IntList) l:(RegionPtr Global IntList)):IntList):IntList
+    (case $pat0:IntList {
         nil u -> (0:(forall ['a] 'a) [i64]):i64
         cons pair -> ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) ((pair:(i64, RegionPtr Global mu 'a. variant{nil (), cons (i64, RegionPtr Global 'a)}).0):i64, (sumList:(RegionPtr Global IntList -> i64) (pair:(i64, RegionPtr Global mu 'a. variant{nil (), cons (i64, RegionPtr Global 'a)}).1):(RegionPtr Global mu 'a. variant{nil (), cons (i64, RegionPtr Global 'a)})):i64):(i64, i64)):i64}):i64
   }:i64

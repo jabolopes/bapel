@@ -155,9 +155,9 @@ functions {
   }
       _ -> ()}
   case Ptr::get v {
-      pair &__pat_0 -> {
-    let a = __pat_0.0
-    let b = Ptr::mk __pat_0.1
+      pair &$pat0 -> {
+    let a = $pat0.0
+    let b = Ptr::mk $pat0.1
     {
       Ptr::get b <- + (a, Ptr::get b)
       ()
@@ -165,9 +165,9 @@ functions {
   }
       _ -> ()}
   case Ptr::get v {
-      node &__pat_1 -> {
-    let x = __pat_1.x
-    let y = Ptr::mk __pat_1.y
+      node &$pat1 -> {
+    let x = $pat1.x
+    let y = Ptr::mk $pat1.y
     {
       Ptr::get y <- + (x, Ptr::get y)
       ()
@@ -176,12 +176,12 @@ functions {
       _ -> ()}
   case Ptr::get v {
       num n -> n
-      pair &__pat_2 -> {
-    let b = __pat_2.1
+      pair &$pat2 -> {
+    let b = $pat2.1
     b
   }
-      node &__pat_3 -> {
-    let y = __pat_3.y
+      node &$pat3 -> {
+    let y = $pat3.y
     y
   }
       none _ -> 0}
@@ -203,8 +203,8 @@ functions {
   let sum = 0
   for {
     {
-      let __pat_4 = next_val (Ptr::mk cur)
-      case __pat_4 {
+      let $pat0 = next_val (Ptr::mk cur)
+      case $pat0 {
           some x -> {
         sum <- + (sum, x)
         ()

@@ -9,16 +9,16 @@ namespace modules::variants {
   int64_t v2 = std::get<0>(v);
   int64_t v3;
   {
-    auto& __v_0 = v;
-    if (__v_0.index() == 0) {
-      [[maybe_unused]] auto l = std::get<0>(__v_0);
+    auto& __bpl_v0 = v;
+    if (__bpl_v0.index() == 0) {
+      [[maybe_unused]] auto l = std::get<0>(__bpl_v0);
       v3 = l;
     }
   };
   {
-    auto& __v_1 = v;
-    if (__v_1.index() == 0) {
-      [[maybe_unused]] auto l = std::get<0>(__v_1);
+    auto& __bpl_v1 = v;
+    if (__bpl_v1.index() == 0) {
+      [[maybe_unused]] auto l = std::get<0>(__bpl_v1);
       (void)l;
     }
   };

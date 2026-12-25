@@ -283,23 +283,23 @@ functions {
   /* tests/testdata/in/struct_destructure.bpl:34-39 */pub fn match_struct(e: Expr) -> i64 {
   case e {
       lit n -> n
-      add &__pat_0 -> {
-    let lhs = __pat_0.lhs
-    let rhs = __pat_0.rhs
+      add &$pat0 -> {
+    let lhs = $pat0.lhs
+    let rhs = $pat0.rhs
     + (lhs, rhs)
   }}
 }
   /* tests/testdata/in/struct_destructure.bpl:41-47 */pub fn for_struct['r Region](pts: Ptr (Vec 'r Point)) -> i64 {
   let sum = 0
   {
-    let __it = Ptr::get pts.iter ()
+    let $it1 = Ptr::get pts.iter ()
     for {
-      let __next = __it.next ()
-      case __next {
+      let $next2 = $it1.next ()
+      case $next2 {
           none _ -> break
-          some __pat_1 -> {
-        let x = __pat_1.x
-        let y = __pat_1.y
+          some $pat0 -> {
+        let x = $pat0.x
+        let y = $pat0.y
         {
           sum <- + (+ (sum, x), y)
           ()

@@ -170,8 +170,8 @@ functions {
 }
   /* tests/testdata/in/recursive_types.bpl:28-33 */pub fn sumList(l: RegionPtr Global IntList) -> i64 {
   {
-    let __pat_0 = l.get ()
-    case __pat_0 {
+    let $pat0 = l.get ()
+    case $pat0 {
         nil u -> 0 [i64]
         cons pair -> + (pair.0, sumList pair.1)}
   }

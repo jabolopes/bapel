@@ -140,10 +140,10 @@ namespace modules::traits::traits {
 int64_t Size<::modules::traits::Color>::size(
     ::modules::traits::Ptr<::modules::traits::Color> c) {
   {
-    auto& __v_0 =
+    auto& __bpl_v0 =
         ::modules::traits::inherents::Ptr<::modules::traits::Color>::get(c);
-    if (__v_0.index() == 0) {
-      [[maybe_unused]] auto u = std::get<0>(__v_0);
+    if (__bpl_v0.index() == 0) {
+      [[maybe_unused]] auto u = std::get<0>(__bpl_v0);
       return static_cast<int64_t>(1);
     } else {
       return static_cast<int64_t>(2);
@@ -156,13 +156,13 @@ namespace modules::traits::traits {
 int64_t Size<::modules::traits::IntList>::size(
     ::modules::traits::Ptr<::modules::traits::IntList> l) {
   {
-    auto& __v_1 =
+    auto& __bpl_v1 =
         ::modules::traits::inherents::Ptr<::modules::traits::IntList>::get(l);
-    if (__v_1.index() == 0) {
-      [[maybe_unused]] auto u = std::get<0>(__v_1);
+    if (__bpl_v1.index() == 0) {
+      [[maybe_unused]] auto u = std::get<0>(__bpl_v1);
       return static_cast<int64_t>(0);
-    } else if (__v_1.index() == 1) {
-      [[maybe_unused]] auto pair = std::get<1>(__v_1);
+    } else if (__bpl_v1.index() == 1) {
+      [[maybe_unused]] auto pair = std::get<1>(__bpl_v1);
       return (std::get<0>(pair)) +
              (::modules::traits::traits::Size<::modules::traits::IntList>::size(
                  std::get<1>(pair)));
