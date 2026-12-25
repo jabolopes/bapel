@@ -2,6 +2,18 @@
 
 This document collects potential language and compiler features deferred for the long term.
 
+## Roadmap
+
+**Goal:** Mature Bapel to the point where it can be used to build **high-performance servers** and **games** (at minimum).
+
+### Milestones
+- **Example gRPC Server:** Build a working, high-performance gRPC server in Bapel to stress-test networking/FFI, region-based request lifetimes, error handling, and concurrency/performance.
+- **Example Game:** Build a working game in Bapel to stress-test real-time frame/arena allocation, graphics/audio FFI, low-latency loops, and ergonomics.
+
+### Ecosystem & Tooling Questions to Solve
+- **Compiler Packaging & Distribution:** How `bpl` and its standard library / runtime headers are packaged, installed, and invoked outside this repository.
+- **Modular Software Composition & Versioning:** How external packages/modules are declared, composed, and versioned across projects.
+
 ---
 
 ## 1. Extended Pattern Matching
