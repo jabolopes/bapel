@@ -89,7 +89,22 @@ Anonymous functions / lambdas (`fun (x: T) -> ...`) currently lower to C++ `[&]`
 
 ---
 
-## 6. Extended Pattern Matching
+## 6. Compiler Packaging, Distribution & GitHub Package Versioning
+
+**Priority:** High  
+**Status:** Open (needs design)
+
+### Motivation
+To use Bapel outside this repository (e.g., for an external gRPC server or game), we need a clear story for how `bpl` + its standard library are packaged and installed, and how modular Bapel packages hosted on GitHub are composed and versioned.
+
+### Open Questions to Discuss
+- Distributing `bpl` + `stdlib/bapel/` (e.g., GitHub Releases tarballs, `$BAPEL_HOME` / binary-relative stdlib lookup).
+- Declaring and fetching versioned GitHub package dependencies in `workspace.bpl` (and reproducible lockfiles).
+- Composing Bapel packages that wrap external C++ libraries (Bazel BCR deps vs. `pkg-config` / system libraries).
+
+---
+
+## 7. Extended Pattern Matching
 
 **Priority:** Medium  
 **Status:** Deferred (beyond Phase 1 of [`designs/pattern-matching.md`](pattern-matching.md))
@@ -101,7 +116,7 @@ Anonymous functions / lambdas (`fun (x: T) -> ...`) currently lower to C++ `[&]`
 
 ---
 
-## 7. `ImplDecl` Well-Formedness Checking in `ts/wellformed.h`
+## 8. `ImplDecl` Well-Formedness Checking in `ts/wellformed.h`
 
 **Priority:** Medium  
 **Status:** Deferred
@@ -117,7 +132,7 @@ In `ts::is_wellformed_decl` (`case ir::IrDeclCase::ImplDecl`):
 
 ---
 
-## 8. Implicit `bapel.core` Import & Runtime Headers
+## 9. Implicit `bapel.core` Import & Runtime Headers
 
 **Priority:** Medium  
 **Status:** Deferred
@@ -130,7 +145,7 @@ Have the compiler implicitly import `bapel.core` (or attach a core runtime `cc_l
 
 ---
 
-## 9. `Clone` / `CloneInto` Trait (Region-Aware Cloning)
+## 10. `Clone` / `CloneInto` Trait (Region-Aware Cloning)
 
 **Priority:** Medium  
 **Status:** Proposed
@@ -145,7 +160,7 @@ Copying region-parameterized values across regions currently requires hand-writt
 
 ---
 
-## 10. Mutually Recursive Types (SCC & Bekić's Theorem)
+## 11. Mutually Recursive Types (SCC & Bekić's Theorem)
 
 **Priority:** Low  
 **Status:** Deferred (Phase 2 of [`designs/recursive-types.md`](recursive-types.md))
@@ -176,7 +191,7 @@ pub type Expr = variant {
 
 ---
 
-## 11. Abstract Type Definitions (`pub type T` + Private `type T = ...`)
+## 12. Abstract Type Definitions (`pub type T` + Private `type T = ...`)
 
 **Priority:** Low  
 **Status:** Deferred (documented in [`designs/modules.md`](modules.md))
@@ -186,7 +201,7 @@ Allow a module to export an opaque type (`pub type T`) while providing a private
 
 ---
 
-## 12. Platform-Specific File Selection in `impls`
+## 13. Platform-Specific File Selection in `impls`
 
 **Priority:** Low  
 **Status:** Deferred (mentioned in [`designs/modules.md`](modules.md))
@@ -196,7 +211,7 @@ Allow conditional selection of implementation files (e.g., `*_linux.bpl`, `*_mac
 
 ---
 
-## 13. Module-Qualified Imports and C++ Namespaces
+## 14. Module-Qualified Imports and C++ Namespaces
 
 **Priority:** Low  
 **Status:** Deferred (`export` $\to$ `pub` in normalized IR is done; module-qualified access & C++ namespaces deferred)
@@ -212,7 +227,7 @@ Allow conditional selection of implementation files (e.g., `*_linux.bpl`, `*_mac
 
 ---
 
-## 14. Operator Overloading via Traits
+## 15. Operator Overloading via Traits
 
 **Priority:** Low  
 **Status:** Deferred
@@ -225,7 +240,7 @@ Support type-directed operator overloading in `ts/inferencer.h` (e.g., rewriting
 
 ---
 
-## 15. ANTLR Bapel Backend (Self-Hosted Grammar Generation)
+## 16. ANTLR Bapel Backend (Self-Hosted Grammar Generation)
 
 **Priority:** Low  
 **Status:** Planned (currently using the C++ ANTLR4 target in `cpp_parser/` + `ast/`).
@@ -241,7 +256,7 @@ The language grammar is maintained declaratively in `cpp_parser/bapel.g4` and co
 
 ---
 
-## 16. Operator & Expression Precedence Golden Tests
+## 17. Operator & Expression Precedence Golden Tests
 
 **Priority:** Low  
 **Status:** Proposed.
@@ -256,7 +271,7 @@ As new expression forms (such as postfix `?`) are added to `cpp_parser/bapel.g4`
 
 ---
 
-## 17. Unify Core IR Control Flow with Direct Style + Join Points
+## 18. Unify Core IR Control Flow with Direct Style + Join Points
 
 **Priority:** Low  
 **Status:** Proposed.
@@ -275,7 +290,7 @@ Core IR (`IrTermData`) currently has separate term variants for each control-flo
 
 ---
 
-## 18. Expand `?` Operator (`Optional`, Error Conversion, and `trait Try`)
+## 19. Expand `?` Operator (`Optional`, Error Conversion, and `trait Try`)
 
 **Priority:** Low  
 **Status:** Proposed (follow-up to `designs/errors.md` Phase 1).
@@ -296,7 +311,7 @@ Core IR (`IrTermData`) currently has separate term variants for each control-flo
 
 ---
 
-## 19. Move Semantics, Explicit `Clone`, and Zero-Copy Borrowing
+## 20. Move Semantics, Explicit `Clone`, and Zero-Copy Borrowing
 
 **Priority:** Low  
 **Status:** Proposed (closely related to `designs/regions.md`).
@@ -320,7 +335,7 @@ Silent implicit deep copies of heap-owning values are one of the largest sources
 
 ---
 
-## 20. Value-Based Fixed-Size Arrays (`[T, N]`)
+## 21. Value-Based Fixed-Size Arrays (`[T, N]`)
 
 **Priority:** Low  
 **Status:** Proposed
@@ -333,7 +348,7 @@ Design native value-based fixed-size arrays (`[T, N]`) with array literal constr
 
 ---
 
-## 21. Trait `impl`s for Unit `()` and Tuple Types
+## 22. Trait `impl`s for Unit `()` and Tuple Types
 
 **Priority:** Low  
 **Status:** Open
@@ -346,7 +361,7 @@ Allow `tuple_t` (including unit `()`) as trait `impl` targets in `typecheck_modu
 
 ---
 
-## 22. Compiler Performance & Throughput
+## 23. Compiler Performance & Throughput
 
 **Priority:** Low  
 **Status:** Proposed
@@ -370,7 +385,7 @@ Allow `tuple_t` (including unit `()`) as trait `impl` targets in `typecheck_modu
 
 ---
 
-## 23. Low-Level IR (LIR) Between Typecheck and Codegen
+## 24. Low-Level IR (LIR) Between Typecheck and Codegen
 
 **Priority:** Low  
 **Status:** Proposed
