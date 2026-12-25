@@ -4,7 +4,93 @@ This document collects potential language and compiler features deferred for the
 
 ---
 
-## 1. Mutually Recursive Types (SCC & Bekić's Theorem)
+## 1. Extended Pattern Matching
+
+**Priority:** High  
+**Status:** Deferred (beyond Phase 1 of [`designs/pattern-matching.md`](pattern-matching.md))
+
+### Potential Extensions
+* **Literal & primitive matching:** Support `match` on `i8`, `i64`, `bool`, and `StringView` (e.g., `match ch { 'a' => ..., '0' => ..., _ => ... }`).
+* **Nested & destructuring patterns:** Tuple/struct destructuring inside arms (e.g., `cons (x, xs) => ...`, `app { fun, arg } => ...`), or-patterns (`a | b => ...`), and match guards (`lit x if x > 0 => ...`).
+* **`if let` & `matches!`:** Desugared single-tag matching (see Section 6.5 of [`designs/pattern-matching.md`](pattern-matching.md)).
+
+---
+
+## 2. `ImplDecl` Well-Formedness Checking in `ts/wellformed.h`
+
+**Priority:** High  
+**Status:** Deferred
+
+### Motivation
+Currently `IrDeclCase::ImplDecl` only appears in `import_decls` (already typechecked in its defining module), so `ts::is_wellformed_decl` in `ts/wellformed.h` returns `true` for `ImplDecl`. If `ImplDecl` is ever used for local declarations or validated standalone, `is_wellformed_decl` should check all types inside it.
+
+### Planned Fix
+In `ts::is_wellformed_decl` (`case ir::IrDeclCase::ImplDecl`):
+- Verify `decl.impl_decl` is non-null, with no duplicate `type_params` or duplicate method names.
+- Enter scope with `impl_decl->type_params`, and validate `is_wellformed_type` on `type_name` (and `trait_type` for `TraitImpl`).
+- For each method signature, bind its `type_params` and validate `is_wellformed_type` on all `args` and `ret_type`.
+
+---
+
+## 3. Implicit `bapel.core` Import & Runtime Headers
+
+**Priority:** High  
+**Status:** Deferred
+
+### Motivation
+Certain core runtime types and helpers (e.g., `bapel/core_variant.h` for `bapel::Variant`, `Ptr`, `core::for`) are needed by generated C++ even in modules that do not explicitly `import bapel.core`. Currently `core_variant.h` is listed in `bapel/core.bpl`'s `impls`, which only exposes it to Bazel targets that import `bapel.core`.
+
+### Planned Direction
+Have the compiler implicitly import `bapel.core` (or attach a core runtime `cc_library` dependency automatically) for any module that does not explicitly import it.
+
+---
+
+## 4. Support Building Library Modules with `bpl build`
+
+**Priority:** High  
+**Status:** Deferred
+
+### Motivation
+Currently, `bpl build <module>` (`bin/main.bpl`) always generates a Bazel `cc_binary` rule for the requested top-level module. Building a library module that does not define `main` (e.g., `./bpl build bapel.compiler.codegen.cpp`) compiles all C++ sources cleanly but fails at the final link step with `undefined reference to 'main'`.
+
+### Planned Direction
+Detect whether the top-level module defines a `main` function (e.g. via the queried/typechecked declarations):
+- If `main` is present, emit a `cc_binary` rule and copy the resulting executable to `out/<module>`.
+- If `main` is absent, emit a `cc_library` rule and build it with Bazel so library modules can be typechecked and compiled standalone without link errors.
+
+---
+
+## 5. `Clone` / `CloneInto` Trait (Region-Aware Cloning)
+
+**Priority:** High  
+**Status:** Proposed
+
+### Motivation
+Copying region-parameterized values across regions currently requires hand-written boilerplate (e.g., `bapel/compiler/ir_clone.bpl` for `Pos`, `IrKind`, `IrType`, `IrDecl`, alongside ad-hoc `Vec::clone_into` and `String::from_view`).
+
+### Planned Direction
+- Define a standard `Clone` / `CloneInto` trait in `bapel.core` (supporting both same-region `clone` and cross-region `clone_into(self: &Self, dst: RegionHandle 'dst)`).
+- Implement it for built-in primitives, `String`, `Vec`, `Map`, `Set`, `Optional`, and `Result`.
+- Eventually support compiler-derived `Clone` / `CloneInto` for `struct` and `variant` types to eliminate manual cloning boilerplate like `ir_clone.bpl`.
+
+---
+
+## 6. Region-Scoped Closures & Anonymous Function Lifetimes
+
+**Priority:** High  
+**Status:** Proposed
+
+### Motivation
+Anonymous functions / lambdas (`fun (x: T) -> ...`) currently lower to C++ `[&]` lambdas without tracking the region lifetimes of captured variables in the type system. As a result, the typechecker cannot prevent a closure that captures a value or handle from region `'r` from escaping `'r`, nor represent heap/region-allocated closures safely.
+
+### Planned Direction
+- Integrate captured region lifetimes into closure/function types (e.g., `fn['r](A) -> B` or region-bounded closure types) so a closure capturing variables from `'r` cannot outlive `'r`.
+- Distinguish non-capturing function pointers (valid in `Static`) from capturing closures (bounded by the intersection / shortest lifetime of captured regions).
+- Support region-allocated closure environments (using `RegionHandle 'r`) when closures need to be stored in data structures or returned into an outer region.
+
+---
+
+## 7. Mutually Recursive Types (SCC & Bekić's Theorem)
 
 **Priority:** Low  
 **Status:** Deferred (Phase 2 of [`designs/recursive-types.md`](recursive-types.md))
@@ -35,19 +121,7 @@ pub type Expr = variant {
 
 ---
 
-## 2. Extended Pattern Matching
-
-**Priority:** High  
-**Status:** Deferred (beyond Phase 1 of [`designs/pattern-matching.md`](pattern-matching.md))
-
-### Potential Extensions
-* **Literal & primitive matching:** Support `match` on `i8`, `i64`, `bool`, and `StringView` (e.g., `match ch { 'a' => ..., '0' => ..., _ => ... }`).
-* **Nested & destructuring patterns:** Tuple/struct destructuring inside arms (e.g., `cons (x, xs) => ...`, `app { fun, arg } => ...`), or-patterns (`a | b => ...`), and match guards (`lit x if x > 0 => ...`).
-* **`if let` & `matches!`:** Desugared single-tag matching (see Section 6.5 of [`designs/pattern-matching.md`](pattern-matching.md)).
-
----
-
-## 3. Abstract Type Definitions (`pub type T` + Private `type T = ...`)
+## 8. Abstract Type Definitions (`pub type T` + Private `type T = ...`)
 
 **Priority:** Low  
 **Status:** Deferred (documented in [`designs/modules.md`](modules.md))
@@ -57,7 +131,7 @@ Allow a module to export an opaque type (`pub type T`) while providing a private
 
 ---
 
-## 4. Platform-Specific File Selection in `impls`
+## 9. Platform-Specific File Selection in `impls`
 
 **Priority:** Low  
 **Status:** Deferred (mentioned in [`designs/modules.md`](modules.md))
@@ -67,7 +141,7 @@ Allow conditional selection of implementation files (e.g., `*_linux.bpl`, `*_mac
 
 ---
 
-## 5. Module-Qualified Imports and C++ Namespaces
+## 10. Module-Qualified Imports and C++ Namespaces
 
 **Priority:** Low  
 **Status:** Deferred (`export` $\to$ `pub` in normalized IR is done; module-qualified access & C++ namespaces deferred)
@@ -80,22 +154,6 @@ Allow conditional selection of implementation files (e.g., `*_linux.bpl`, `*_mac
 1. **Preserve defining `ModuleID`** on imported symbols.
 2. **Suffix-qualified module access:** Importing `bapel.compiler.ir` makes `IrType` accessible as `IrType` (when unambiguous), `ir.IrType`, `compiler.ir.IrType`, or `bapel.compiler.ir.IrType`—no explicit import-aliasing syntax required by default.
 3. **Coexistence with C++ namespaces (`module.ns::sym`):** Use `.` for Bapel module paths and `::` for C++ / inherent / trait namespaces (e.g., `stl.fs::read_file`). Pure Bapel modules can emit into `namespace a::b::c { ... }`, while `@bpl` C++ FFI declarations keep their existing C++ namespaces (e.g. `::fs::read_file`).
-
----
-
-## 7. `ImplDecl` Well-Formedness Checking in `ts/wellformed.h`
-
-**Priority:** High  
-**Status:** Deferred
-
-### Motivation
-Currently `IrDeclCase::ImplDecl` only appears in `import_decls` (already typechecked in its defining module), so `ts::is_wellformed_decl` in `ts/wellformed.h` returns `true` for `ImplDecl`. If `ImplDecl` is ever used for local declarations or validated standalone, `is_wellformed_decl` should check all types inside it.
-
-### Planned Fix
-In `ts::is_wellformed_decl` (`case ir::IrDeclCase::ImplDecl`):
-- Verify `decl.impl_decl` is non-null, with no duplicate `type_params` or duplicate method names.
-- Enter scope with `impl_decl->type_params`, and validate `is_wellformed_type` on `type_name` (and `trait_type` for `TraitImpl`).
-- For each method signature, bind its `type_params` and validate `is_wellformed_type` on all `args` and `ret_type`.
 
 ---
 
@@ -112,35 +170,7 @@ Support type-directed operator overloading in `ts/inferencer.h` (e.g., rewriting
 
 ---
 
-## 12. Implicit `bapel.core` Import & Runtime Headers
-
-**Priority:** High  
-**Status:** Deferred
-
-### Motivation
-Certain core runtime types and helpers (e.g., `bapel/core_variant.h` for `bapel::Variant`, `Ptr`, `core::for`) are needed by generated C++ even in modules that do not explicitly `import bapel.core`. Currently `core_variant.h` is listed in `bapel/core.bpl`'s `impls`, which only exposes it to Bazel targets that import `bapel.core`.
-
-### Planned Direction
-Have the compiler implicitly import `bapel.core` (or attach a core runtime `cc_library` dependency automatically) for any module that does not explicitly import it.
-
----
-
-## 13. Support Building Library Modules with `bpl build`
-
-**Priority:** High  
-**Status:** Deferred
-
-### Motivation
-Currently, `bpl build <module>` (`bin/main.bpl`) always generates a Bazel `cc_binary` rule for the requested top-level module. Building a library module that does not define `main` (e.g., `./bpl build bapel.compiler.codegen.cpp`) compiles all C++ sources cleanly but fails at the final link step with `undefined reference to 'main'`.
-
-### Planned Direction
-Detect whether the top-level module defines a `main` function (e.g. via the queried/typechecked declarations):
-- If `main` is present, emit a `cc_binary` rule and copy the resulting executable to `out/<module>`.
-- If `main` is absent, emit a `cc_library` rule and build it with Bazel so library modules can be typechecked and compiled standalone without link errors.
-
----
-
-## 17. ANTLR Bapel Backend (Self-Hosted Grammar Generation)
+## 12. ANTLR Bapel Backend (Self-Hosted Grammar Generation)
 
 **Priority:** Low  
 **Status:** Planned (currently using the C++ ANTLR4 target in `cpp_parser/` + `ast/`).
@@ -156,7 +186,7 @@ The language grammar is maintained declaratively in `cpp_parser/bapel.g4` and co
 
 ---
 
-## 23. Operator & Expression Precedence Golden Tests
+## 13. Operator & Expression Precedence Golden Tests
 
 **Priority:** Low  
 **Status:** Proposed.
@@ -171,7 +201,7 @@ As new expression forms (such as postfix `?`) are added to `cpp_parser/bapel.g4`
 
 ---
 
-## 25. Unify Core IR Control Flow with Direct Style + Join Points
+## 14. Unify Core IR Control Flow with Direct Style + Join Points
 
 **Priority:** Low  
 **Status:** Proposed.
@@ -190,7 +220,7 @@ Core IR (`IrTermData`) currently has separate term variants for each control-flo
 
 ---
 
-## 26. Expand `?` Operator (`Optional`, Error Conversion, and `trait Try`)
+## 15. Expand `?` Operator (`Optional`, Error Conversion, and `trait Try`)
 
 **Priority:** Low  
 **Status:** Proposed (follow-up to `designs/errors.md` Phase 1).
@@ -211,7 +241,7 @@ Core IR (`IrTermData`) currently has separate term variants for each control-flo
 
 ---
 
-## 27. Move Semantics, Explicit `Clone`, and Zero-Copy Borrowing
+## 16. Move Semantics, Explicit `Clone`, and Zero-Copy Borrowing
 
 **Priority:** Low  
 **Status:** Proposed (closely related to `designs/regions.md`).
@@ -235,7 +265,7 @@ Silent implicit deep copies of heap-owning values are one of the largest sources
 
 ---
 
-## 29. Value-Based Fixed-Size Arrays (`[T, N]`)
+## 17. Value-Based Fixed-Size Arrays (`[T, N]`)
 
 **Priority:** Low  
 **Status:** Proposed
@@ -248,37 +278,7 @@ Design native value-based fixed-size arrays (`[T, N]`) with array literal constr
 
 ---
 
-## 30. `Clone` / `CloneInto` Trait (Region-Aware Cloning)
-
-**Priority:** High  
-**Status:** Proposed
-
-### Motivation
-Copying region-parameterized values across regions currently requires hand-written boilerplate (e.g., `bapel/compiler/ir_clone.bpl` for `Pos`, `IrKind`, `IrType`, `IrDecl`, alongside ad-hoc `Vec::clone_into` and `String::from_view`).
-
-### Planned Direction
-- Define a standard `Clone` / `CloneInto` trait in `bapel.core` (supporting both same-region `clone` and cross-region `clone_into(self: &Self, dst: RegionHandle 'dst)`).
-- Implement it for built-in primitives, `String`, `Vec`, `Map`, `Set`, `Optional`, and `Result`.
-- Eventually support compiler-derived `Clone` / `CloneInto` for `struct` and `variant` types to eliminate manual cloning boilerplate like `ir_clone.bpl`.
-
----
-
-## 32. Region-Scoped Closures & Anonymous Function Lifetimes
-
-**Priority:** High  
-**Status:** Proposed
-
-### Motivation
-Anonymous functions / lambdas (`fun (x: T) -> ...`) currently lower to C++ `[&]` lambdas without tracking the region lifetimes of captured variables in the type system. As a result, the typechecker cannot prevent a closure that captures a value or handle from region `'r` from escaping `'r`, nor represent heap/region-allocated closures safely.
-
-### Planned Direction
-- Integrate captured region lifetimes into closure/function types (e.g., `fn['r](A) -> B` or region-bounded closure types) so a closure capturing variables from `'r` cannot outlive `'r`.
-- Distinguish non-capturing function pointers (valid in `Static`) from capturing closures (bounded by the intersection / shortest lifetime of captured regions).
-- Support region-allocated closure environments (using `RegionHandle 'r`) when closures need to be stored in data structures or returned into an outer region.
-
----
-
-## 37. Trait `impl`s for Unit `()` and Tuple Types
+## 18. Trait `impl`s for Unit `()` and Tuple Types
 
 **Priority:** Low  
 **Status:** Open
@@ -291,7 +291,7 @@ Allow `tuple_t` (including unit `()`) as trait `impl` targets in `typecheck_modu
 
 ---
 
-## 38. Compiler Performance & Throughput
+## 19. Compiler Performance & Throughput
 
 **Priority:** Low  
 **Status:** Proposed
@@ -315,7 +315,7 @@ Allow `tuple_t` (including unit `()`) as trait `impl` targets in `typecheck_modu
 
 ---
 
-## 39. Low-Level IR (LIR) Between Typecheck and Codegen
+## 20. Low-Level IR (LIR) Between Typecheck and Codegen
 
 **Priority:** Low  
 **Status:** Proposed
@@ -331,7 +331,3 @@ Introducing a backend-agnostic **LIR** (`AST → IR → LIR → C++` / C / LLVM)
 - **Inherent `impl`s → plain functions:** Lower inherent methods to plain top-level functions (removing `struct inherents::...`).
 - **Monomorphization & traits (optional / future):** Specialize generic functions and resolve `Trait.method` calls to concrete functions so backends only see plain, non-template functions and structs (also eliminating C++ template-parameter vs. value-parameter shadowing, currently worked around via `__bpl_T_` prefixing in C++ codegen).
 - **Control-flow & region lowering:** Lower `region`, `try ?`, and `match` into explicit lifecycle and tag-switch statements.
-
-
-
-
