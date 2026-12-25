@@ -3,6 +3,7 @@
 #include "bapel/core_impl.h"
 
 #include <algorithm>
+#include <atomic>
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
@@ -10,6 +11,7 @@
 #include <cstring>
 #include <map>
 #include <memory_resource>
+#include <mutex>
 #include <new>
 #include <optional>
 #include <ostream>
@@ -37,23 +39,23 @@ inline Slice<uint8_t> RegionString::as_bytes() const {
   return Slice<uint8_t>(reinterpret_cast<const uint8_t*>(sv.data()), sv.size());
 }
 
-inline bool& region_stats_enabled() {
-  static bool enabled = false;
+inline std::atomic<bool>& region_stats_enabled() {
+  static std::atomic<bool> enabled{false};
   return enabled;
 }
 
-inline uint64_t& mem_chunk_alloc_ns() {
-  static uint64_t ns = 0;
+inline std::atomic<uint64_t>& mem_chunk_alloc_ns() {
+  static std::atomic<uint64_t> ns{0};
   return ns;
 }
 
-inline uint64_t& mem_chunk_free_ns() {
-  static uint64_t ns = 0;
+inline std::atomic<uint64_t>& mem_chunk_free_ns() {
+  static std::atomic<uint64_t> ns{0};
   return ns;
 }
 
-inline uint64_t& mem_defer_ns() {
-  static uint64_t ns = 0;
+inline std::atomic<uint64_t>& mem_defer_ns() {
+  static std::atomic<uint64_t> ns{0};
   return ns;
 }
 
@@ -119,6 +121,11 @@ struct RegionStatsEntry {
   uint64_t chunk_bytes = 0;
 };
 
+inline std::mutex& region_stats_mutex() {
+  static auto* mu = new std::mutex();
+  return *mu;
+}
+
 inline std::map<std::string, RegionStatsEntry>& region_stats_table() {
   static auto* table = new std::map<std::string, RegionStatsEntry>();
   return *table;
@@ -126,6 +133,7 @@ inline std::map<std::string, RegionStatsEntry>& region_stats_table() {
 
 inline void record_region_stats(const std::string& path, uint64_t bytes, uint64_t allocs,
                                 uint64_t c_allocs, uint64_t c_frees, uint64_t c_bytes) {
+  std::lock_guard<std::mutex> lock(region_stats_mutex());
   auto& entry = region_stats_table()[path];
   ++entry.instances;
   entry.total_bytes += bytes;
@@ -146,13 +154,14 @@ struct Region {
   Region* parent_ = nullptr;
   CountingResource* upstream_ = nullptr;
   bool stats_flushed_ = false;
+  std::mutex* mu_ = nullptr;
 
   Region() = default;
   explicit Region(std::pmr::memory_resource* a, bool is_oom = false,
                   const char* name = nullptr, Region* parent = nullptr,
-                  CountingResource* upstream = nullptr)
+                  CountingResource* upstream = nullptr, std::mutex* mu = nullptr)
       : alloc(a), oom(is_oom), defer_head(nullptr),
-        name_(name), parent_(parent), upstream_(upstream) {}
+        name_(name), parent_(parent), upstream_(upstream), mu_(mu) {}
 
   Region(const Region&) = delete;
   Region& operator=(const Region&) = delete;
@@ -197,6 +206,22 @@ struct Region {
   bool is_oom() const { return oom; }
 
   void* try_alloc_raw(size_t bytes, size_t alignment) {
+    if (mu_) {
+      std::lock_guard<std::mutex> lock(*mu_);
+      if (oom || !alloc) {
+        oom = true;
+        return nullptr;
+      }
+      try {
+        void* p = alloc->allocate(bytes, alignment);
+        bytes_allocated_ += bytes;
+        ++alloc_count_;
+        return p;
+      } catch (const std::bad_alloc&) {
+        oom = true;
+        return nullptr;
+      }
+    }
     if (oom || !alloc) {
       oom = true;
       return nullptr;
@@ -239,8 +264,14 @@ struct Region {
       f->~DecayF();
     };
     node->state = state;
-    node->next = defer_head;
-    defer_head = node;
+    if (mu_) {
+      std::lock_guard<std::mutex> lock(*mu_);
+      node->next = defer_head;
+      defer_head = node;
+    } else {
+      node->next = defer_head;
+      defer_head = node;
+    }
     return true;
   }
 
@@ -580,37 +611,54 @@ inline std::pmr::unsynchronized_pool_resource& global_pool() {
   return pool;
 }
 
+inline std::mutex& global_region_mutex() {
+  static auto* mu = new std::mutex();
+  return *mu;
+}
+
 inline Region& global_region() {
-  static Region r{&global_pool(), false, "Global", nullptr, nullptr};
+  static Region r{&global_pool(), false, "Global", nullptr, nullptr, &global_region_mutex()};
   return r;
 }
 
 inline void dump_region_stats() {
   const auto& g = global_region();
+  uint64_t g_bytes = 0;
+  uint64_t g_allocs = 0;
+  {
+    std::lock_guard<std::mutex> lock(global_region_mutex());
+    g_bytes = g.bytes_allocated();
+    g_allocs = g.alloc_count();
+  }
   std::fprintf(stderr,
                "REGION Global instances=1 peak=%llu total=%llu allocs=%llu chunk_allocs=%llu chunk_frees=%llu chunk_bytes=%llu\n",
-               static_cast<unsigned long long>(g.bytes_allocated()),
-               static_cast<unsigned long long>(g.bytes_allocated()),
-               static_cast<unsigned long long>(g.alloc_count()),
+               static_cast<unsigned long long>(g_bytes),
+               static_cast<unsigned long long>(g_bytes),
+               static_cast<unsigned long long>(g_allocs),
                static_cast<unsigned long long>(g.chunk_allocs()),
                static_cast<unsigned long long>(g.chunk_frees()),
                static_cast<unsigned long long>(g.chunk_bytes()));
-  for (const auto& [path, e] : region_stats_table()) {
-    std::fprintf(stderr,
-                 "REGION %s instances=%llu peak=%llu total=%llu allocs=%llu chunk_allocs=%llu chunk_frees=%llu chunk_bytes=%llu\n",
-                 path.c_str(),
-                 static_cast<unsigned long long>(e.instances),
-                 static_cast<unsigned long long>(e.peak_bytes),
-                 static_cast<unsigned long long>(e.total_bytes),
-                 static_cast<unsigned long long>(e.alloc_count),
-                 static_cast<unsigned long long>(e.chunk_allocs),
-                 static_cast<unsigned long long>(e.chunk_frees),
-                 static_cast<unsigned long long>(e.chunk_bytes));
+  {
+    std::lock_guard<std::mutex> lock(region_stats_mutex());
+    for (const auto& [path, e] : region_stats_table()) {
+      std::fprintf(stderr,
+                   "REGION %s instances=%llu peak=%llu total=%llu allocs=%llu chunk_allocs=%llu chunk_frees=%llu chunk_bytes=%llu\n",
+                   path.c_str(),
+                   static_cast<unsigned long long>(e.instances),
+                   static_cast<unsigned long long>(e.peak_bytes),
+                   static_cast<unsigned long long>(e.total_bytes),
+                   static_cast<unsigned long long>(e.alloc_count),
+                   static_cast<unsigned long long>(e.chunk_allocs),
+                   static_cast<unsigned long long>(e.chunk_frees),
+                   static_cast<unsigned long long>(e.chunk_bytes));
+    }
   }
-  uint64_t ca_ms = mem_chunk_alloc_ns() / 1000000;
-  uint64_t cf_ms = mem_chunk_free_ns() / 1000000;
-  uint64_t df_ms = mem_defer_ns() / 1000000;
-  uint64_t tot_ms = (mem_chunk_alloc_ns() + mem_chunk_free_ns() + mem_defer_ns()) / 1000000;
+  uint64_t ca_ms = mem_chunk_alloc_ns().load(std::memory_order_relaxed) / 1000000;
+  uint64_t cf_ms = mem_chunk_free_ns().load(std::memory_order_relaxed) / 1000000;
+  uint64_t df_ms = mem_defer_ns().load(std::memory_order_relaxed) / 1000000;
+  uint64_t tot_ms = (mem_chunk_alloc_ns().load(std::memory_order_relaxed) +
+                     mem_chunk_free_ns().load(std::memory_order_relaxed) +
+                     mem_defer_ns().load(std::memory_order_relaxed)) / 1000000;
   std::fprintf(stderr,
                "MEM chunk_alloc_ms=%llu chunk_free_ms=%llu defer_ms=%llu total_ms=%llu\n",
                static_cast<unsigned long long>(ca_ms),
@@ -620,7 +668,7 @@ inline void dump_region_stats() {
 }
 
 inline Context& global_ctx() {
-  static Context c{&global_region()};
+  thread_local Context c{&global_region()};
   return c;
 }
 

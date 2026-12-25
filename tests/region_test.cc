@@ -1,10 +1,12 @@
 #include "bapel/core_region.h"
 #include "bapel/core_string.h"
 
+#include <atomic>
 #include <cstdint>
 #include <functional>
 #include <iostream>
 #include <string>
+#include <thread>
 #include <vector>
 
 namespace {
@@ -281,6 +283,43 @@ TEST(RegionTest, StringMethodsAndHashKey) {
   vals.sort();
   EXPECT_EQ(vals.at(0).view(), "alpha");
   EXPECT_EQ(vals.at(1).view(), "beta");
+}
+
+TEST(RegionTest, MultiThreadedConcurrentRegionsAndGlobal) {
+  constexpr int kThreads = 8;
+  constexpr int kIters = 100;
+  std::atomic<int64_t> defer_runs{0};
+  std::atomic<int64_t> total_sum{0};
+
+  bapel::region_stats_enabled() = true;
+  std::vector<std::thread> threads;
+  threads.reserve(kThreads);
+  for (int t = 0; t < kThreads; ++t) {
+    threads.emplace_back([t, &defer_runs, &total_sum]() {
+      int64_t local_sum = 0;
+      for (int i = 0; i < kIters; ++i) {
+        bapel::ArenaRegion req("rpc_req", &bapel::global_region());
+        bapel::RegionScope scope(&req.region);
+        bapel::Vec<int64_t> v(&req.region);
+        for (int j = 0; j < 16; ++j) {
+          v.push(t * 100 + j);
+        }
+        auto s = req.region.copy_string("hello_rpc");
+        local_sum += v.at(15) + static_cast<int64_t>(s.view().size());
+        req.region.defer([&defer_runs]() { defer_runs.fetch_add(1, std::memory_order_relaxed); });
+
+        // Also exercise shared Global region allocation & defer
+        int64_t* gp = bapel::global_region().try_alloc<int64_t>(t + i);
+        if (gp) local_sum += *gp;
+      }
+      total_sum.fetch_add(local_sum, std::memory_order_relaxed);
+    });
+  }
+  for (auto& th : threads) th.join();
+  bapel::region_stats_enabled() = false;
+
+  EXPECT_EQ(defer_runs.load(), kThreads * kIters);
+  EXPECT_TRUE(total_sum.load() > 0);
 }
 
 int main() {
