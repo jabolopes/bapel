@@ -16,44 +16,46 @@ This document collects potential language and compiler features deferred for the
 
 ---
 
-## 1. Extended Pattern Matching
+## 1. Thread-Safe Region Runtime (`bapel/region_runtime.h`)
 
 **Priority:** High  
-**Status:** Deferred (beyond Phase 1 of [`designs/pattern-matching.md`](pattern-matching.md))
-
-### Potential Extensions
-* **Literal & primitive matching:** Support `match` on `i8`, `i64`, `bool`, and `StringView` (e.g., `match ch { 'a' => ..., '0' => ..., _ => ... }`).
-* **Nested & destructuring patterns:** Tuple/struct destructuring inside arms (e.g., `cons (x, xs) => ...`, `app { fun, arg } => ...`), or-patterns (`a | b => ...`), and match guards (`lit x if x > 0 => ...`).
-* **`if let` & `matches!`:** Desugared single-tag matching (see Section 6.5 of [`designs/pattern-matching.md`](pattern-matching.md)).
-
----
-
-## 2. `ImplDecl` Well-Formedness Checking in `ts/wellformed.h`
-
-**Priority:** High  
-**Status:** Deferred
+**Status:** Open (unblocks gRPC server)
 
 ### Motivation
-Currently `IrDeclCase::ImplDecl` only appears in `import_decls` (already typechecked in its defining module), so `ts::is_wellformed_decl` in `ts/wellformed.h` returns `true` for `ImplDecl`. If `ImplDecl` is ever used for local declarations or validated standalone, `is_wellformed_decl` should check all types inside it.
-
-### Planned Fix
-In `ts::is_wellformed_decl` (`case ir::IrDeclCase::ImplDecl`):
-- Verify `decl.impl_decl` is non-null, with no duplicate `type_params` or duplicate method names.
-- Enter scope with `impl_decl->type_params`, and validate `is_wellformed_type` on `type_name` (and `trait_type` for `TraitImpl`).
-- For each method signature, bind its `type_params` and validate `is_wellformed_type` on all `args` and `ret_type`.
-
----
-
-## 3. Implicit `bapel.core` Import & Runtime Headers
-
-**Priority:** High  
-**Status:** Deferred
-
-### Motivation
-Certain core runtime types and helpers (e.g., `bapel/core_variant.h` for `bapel::Variant`, `Ptr`, `core::for`) are needed by generated C++ even in modules that do not explicitly `import bapel.core`. Currently `core_variant.h` is listed in `bapel/core.bpl`'s `impls`, which only exposes it to Bazel targets that import `bapel.core`.
+A high-performance gRPC server handles concurrent RPCs across threads, with each handler opening request-scoped regions (`region req : Global { ... }`). Shared state in `bapel/region_runtime.h` (`global_region()`, `region_stats_table()`, chunk alloc/free) must be thread-safe without data races while keeping per-request region allocation lock-free.
 
 ### Planned Direction
-Have the compiler implicitly import `bapel.core` (or attach a core runtime `cc_library` dependency automatically) for any module that does not explicitly import it.
+- Audit `bapel/region_runtime.h` for shared mutable state across threads.
+- Guard shared structures (`global_region()`, `region_stats_table()`) with `std::mutex` or `std::atomic` while keeping per-thread/per-request child regions lock-free.
+- Add a multi-threaded stress test to `tests/region_test.cc` (verified under TSan/ASan).
+
+---
+
+## 2. External C++ Library & Linker Support in `bpl build`
+
+**Priority:** High  
+**Status:** Open (unblocks gRPC server)
+
+### Motivation
+Building a Bapel gRPC server requires linking external C++ libraries (`grpc++`, `protobuf`, `absl`, etc.) and including generated C++ headers (`*.pb.h`, `*.grpc.pb.h`). Currently `bpl build` generates `out/BUILD` with hardcoded rules for Bapel modules and `antlr4`.
+
+### Planned Direction
+- Support declaring external C++ libraries, include paths, and linker flags (or Bazel dependencies) cleanly in `workspace.bpl` / module `flags`.
+- Ensure `bpl build` propagates external `copts`/`linkopts`/deps into generated `out/BUILD` targets.
+
+---
+
+## 3. C++ Callback & Function Pointer FFI
+
+**Priority:** High  
+**Status:** Open (unblocks gRPC server)
+
+### Motivation
+Integrating with C++ frameworks like gRPC (`grpc::Service` / `CallbackService`) or game loops requires registering Bapel handler functions (e.g., `fn(RegionHandle 'req, &Req, &Resp) -> Status`) as callbacks invoked from C++.
+
+### Planned Direction
+- Establish and test a clean FFI pattern for passing non-capturing Bapel function pointers and `std::function` callbacks across `extern` boundaries.
+- Verify region-handle passing into C++-invoked Bapel callbacks (each RPC invocation creating a fresh request region).
 
 ---
 
@@ -72,22 +74,7 @@ Detect whether the top-level module defines a `main` function (e.g. via the quer
 
 ---
 
-## 5. `Clone` / `CloneInto` Trait (Region-Aware Cloning)
-
-**Priority:** High  
-**Status:** Proposed
-
-### Motivation
-Copying region-parameterized values across regions currently requires hand-written boilerplate (e.g., `bapel/compiler/ir_clone.bpl` for `Pos`, `IrKind`, `IrType`, `IrDecl`, alongside ad-hoc `Vec::clone_into` and `String::from_view`).
-
-### Planned Direction
-- Define a standard `Clone` / `CloneInto` trait in `bapel.core` (supporting both same-region `clone` and cross-region `clone_into(self: &Self, dst: RegionHandle 'dst)`).
-- Implement it for built-in primitives, `String`, `Vec`, `Map`, `Set`, `Optional`, and `Result`.
-- Eventually support compiler-derived `Clone` / `CloneInto` for `struct` and `variant` types to eliminate manual cloning boilerplate like `ir_clone.bpl`.
-
----
-
-## 6. Region-Scoped Closures & Anonymous Function Lifetimes
+## 5. Region-Scoped Closures & Anonymous Function Lifetimes
 
 **Priority:** High  
 **Status:** Proposed
@@ -102,7 +89,63 @@ Anonymous functions / lambdas (`fun (x: T) -> ...`) currently lower to C++ `[&]`
 
 ---
 
-## 7. Mutually Recursive Types (SCC & Bekić's Theorem)
+## 6. Extended Pattern Matching
+
+**Priority:** Medium  
+**Status:** Deferred (beyond Phase 1 of [`designs/pattern-matching.md`](pattern-matching.md))
+
+### Potential Extensions
+* **Literal & primitive matching:** Support `match` on `i8`, `i64`, `bool`, and `StringView` (e.g., `match ch { 'a' => ..., '0' => ..., _ => ... }`).
+* **Nested & destructuring patterns:** Tuple/struct destructuring inside arms (e.g., `cons (x, xs) => ...`, `app { fun, arg } => ...`), or-patterns (`a | b => ...`), and match guards (`lit x if x > 0 => ...`).
+* **`if let` & `matches!`:** Desugared single-tag matching (see Section 6.5 of [`designs/pattern-matching.md`](pattern-matching.md)).
+
+---
+
+## 7. `ImplDecl` Well-Formedness Checking in `ts/wellformed.h`
+
+**Priority:** Medium  
+**Status:** Deferred
+
+### Motivation
+Currently `IrDeclCase::ImplDecl` only appears in `import_decls` (already typechecked in its defining module), so `ts::is_wellformed_decl` in `ts/wellformed.h` returns `true` for `ImplDecl`. If `ImplDecl` is ever used for local declarations or validated standalone, `is_wellformed_decl` should check all types inside it.
+
+### Planned Fix
+In `ts::is_wellformed_decl` (`case ir::IrDeclCase::ImplDecl`):
+- Verify `decl.impl_decl` is non-null, with no duplicate `type_params` or duplicate method names.
+- Enter scope with `impl_decl->type_params`, and validate `is_wellformed_type` on `type_name` (and `trait_type` for `TraitImpl`).
+- For each method signature, bind its `type_params` and validate `is_wellformed_type` on all `args` and `ret_type`.
+
+---
+
+## 8. Implicit `bapel.core` Import & Runtime Headers
+
+**Priority:** Medium  
+**Status:** Deferred
+
+### Motivation
+Certain core runtime types and helpers (e.g., `bapel/core_variant.h` for `bapel::Variant`, `Ptr`, `core::for`) are needed by generated C++ even in modules that do not explicitly `import bapel.core`. Currently `core_variant.h` is listed in `bapel/core.bpl`'s `impls`, which only exposes it to Bazel targets that import `bapel.core`.
+
+### Planned Direction
+Have the compiler implicitly import `bapel.core` (or attach a core runtime `cc_library` dependency automatically) for any module that does not explicitly import it.
+
+---
+
+## 9. `Clone` / `CloneInto` Trait (Region-Aware Cloning)
+
+**Priority:** Medium  
+**Status:** Proposed
+
+### Motivation
+Copying region-parameterized values across regions currently requires hand-written boilerplate (e.g., `bapel/compiler/ir_clone.bpl` for `Pos`, `IrKind`, `IrType`, `IrDecl`, alongside ad-hoc `Vec::clone_into` and `String::from_view`).
+
+### Planned Direction
+- Define a standard `Clone` / `CloneInto` trait in `bapel.core` (supporting both same-region `clone` and cross-region `clone_into(self: &Self, dst: RegionHandle 'dst)`).
+- Implement it for built-in primitives, `String`, `Vec`, `Map`, `Set`, `Optional`, and `Result`.
+- Eventually support compiler-derived `Clone` / `CloneInto` for `struct` and `variant` types to eliminate manual cloning boilerplate like `ir_clone.bpl`.
+
+---
+
+## 10. Mutually Recursive Types (SCC & Bekić's Theorem)
 
 **Priority:** Low  
 **Status:** Deferred (Phase 2 of [`designs/recursive-types.md`](recursive-types.md))
@@ -133,7 +176,7 @@ pub type Expr = variant {
 
 ---
 
-## 8. Abstract Type Definitions (`pub type T` + Private `type T = ...`)
+## 11. Abstract Type Definitions (`pub type T` + Private `type T = ...`)
 
 **Priority:** Low  
 **Status:** Deferred (documented in [`designs/modules.md`](modules.md))
@@ -143,7 +186,7 @@ Allow a module to export an opaque type (`pub type T`) while providing a private
 
 ---
 
-## 9. Platform-Specific File Selection in `impls`
+## 12. Platform-Specific File Selection in `impls`
 
 **Priority:** Low  
 **Status:** Deferred (mentioned in [`designs/modules.md`](modules.md))
@@ -153,7 +196,7 @@ Allow conditional selection of implementation files (e.g., `*_linux.bpl`, `*_mac
 
 ---
 
-## 10. Module-Qualified Imports and C++ Namespaces
+## 13. Module-Qualified Imports and C++ Namespaces
 
 **Priority:** Low  
 **Status:** Deferred (`export` $\to$ `pub` in normalized IR is done; module-qualified access & C++ namespaces deferred)
@@ -169,7 +212,7 @@ Allow conditional selection of implementation files (e.g., `*_linux.bpl`, `*_mac
 
 ---
 
-## 11. Operator Overloading via Traits
+## 14. Operator Overloading via Traits
 
 **Priority:** Low  
 **Status:** Deferred
@@ -182,7 +225,7 @@ Support type-directed operator overloading in `ts/inferencer.h` (e.g., rewriting
 
 ---
 
-## 12. ANTLR Bapel Backend (Self-Hosted Grammar Generation)
+## 15. ANTLR Bapel Backend (Self-Hosted Grammar Generation)
 
 **Priority:** Low  
 **Status:** Planned (currently using the C++ ANTLR4 target in `cpp_parser/` + `ast/`).
@@ -198,7 +241,7 @@ The language grammar is maintained declaratively in `cpp_parser/bapel.g4` and co
 
 ---
 
-## 13. Operator & Expression Precedence Golden Tests
+## 16. Operator & Expression Precedence Golden Tests
 
 **Priority:** Low  
 **Status:** Proposed.
@@ -213,7 +256,7 @@ As new expression forms (such as postfix `?`) are added to `cpp_parser/bapel.g4`
 
 ---
 
-## 14. Unify Core IR Control Flow with Direct Style + Join Points
+## 17. Unify Core IR Control Flow with Direct Style + Join Points
 
 **Priority:** Low  
 **Status:** Proposed.
@@ -232,7 +275,7 @@ Core IR (`IrTermData`) currently has separate term variants for each control-flo
 
 ---
 
-## 15. Expand `?` Operator (`Optional`, Error Conversion, and `trait Try`)
+## 18. Expand `?` Operator (`Optional`, Error Conversion, and `trait Try`)
 
 **Priority:** Low  
 **Status:** Proposed (follow-up to `designs/errors.md` Phase 1).
@@ -253,7 +296,7 @@ Core IR (`IrTermData`) currently has separate term variants for each control-flo
 
 ---
 
-## 16. Move Semantics, Explicit `Clone`, and Zero-Copy Borrowing
+## 19. Move Semantics, Explicit `Clone`, and Zero-Copy Borrowing
 
 **Priority:** Low  
 **Status:** Proposed (closely related to `designs/regions.md`).
@@ -277,7 +320,7 @@ Silent implicit deep copies of heap-owning values are one of the largest sources
 
 ---
 
-## 17. Value-Based Fixed-Size Arrays (`[T, N]`)
+## 20. Value-Based Fixed-Size Arrays (`[T, N]`)
 
 **Priority:** Low  
 **Status:** Proposed
@@ -290,7 +333,7 @@ Design native value-based fixed-size arrays (`[T, N]`) with array literal constr
 
 ---
 
-## 18. Trait `impl`s for Unit `()` and Tuple Types
+## 21. Trait `impl`s for Unit `()` and Tuple Types
 
 **Priority:** Low  
 **Status:** Open
@@ -303,7 +346,7 @@ Allow `tuple_t` (including unit `()`) as trait `impl` targets in `typecheck_modu
 
 ---
 
-## 19. Compiler Performance & Throughput
+## 22. Compiler Performance & Throughput
 
 **Priority:** Low  
 **Status:** Proposed
@@ -327,7 +370,7 @@ Allow `tuple_t` (including unit `()`) as trait `impl` targets in `typecheck_modu
 
 ---
 
-## 20. Low-Level IR (LIR) Between Typecheck and Codegen
+## 23. Low-Level IR (LIR) Between Typecheck and Codegen
 
 **Priority:** Low  
 **Status:** Proposed
