@@ -6,6 +6,7 @@ This document collects potential language and compiler features deferred for the
 
 ## 1. Mutually Recursive Types (SCC & Bekić's Theorem)
 
+**Priority:** Low  
 **Status:** Deferred (Phase 2 of [`designs/recursive-types.md`](recursive-types.md))
 
 ### Motivation
@@ -36,6 +37,7 @@ pub type Expr = variant {
 
 ## 2. Extended Pattern Matching
 
+**Priority:** High  
 **Status:** Deferred (beyond Phase 1 of [`designs/pattern-matching.md`](pattern-matching.md))
 
 ### Potential Extensions
@@ -47,6 +49,7 @@ pub type Expr = variant {
 
 ## 3. Abstract Type Definitions (`pub type T` + Private `type T = ...`)
 
+**Priority:** Low  
 **Status:** Deferred (documented in [`designs/modules.md`](modules.md))
 
 ### Motivation
@@ -56,6 +59,7 @@ Allow a module to export an opaque type (`pub type T`) while providing a private
 
 ## 4. Platform-Specific File Selection in `impls`
 
+**Priority:** Low  
 **Status:** Deferred (mentioned in [`designs/modules.md`](modules.md))
 
 ### Motivation
@@ -65,6 +69,7 @@ Allow conditional selection of implementation files (e.g., `*_linux.bpl`, `*_mac
 
 ## 5. Module-Qualified Imports and C++ Namespaces
 
+**Priority:** Low  
 **Status:** Deferred (`export` $\to$ `pub` in normalized IR is done; module-qualified access & C++ namespaces deferred)
 
 ### Motivation
@@ -80,6 +85,7 @@ Allow conditional selection of implementation files (e.g., `*_linux.bpl`, `*_mac
 
 ## 7. `ImplDecl` Well-Formedness Checking in `ts/wellformed.h`
 
+**Priority:** High  
 **Status:** Deferred
 
 ### Motivation
@@ -95,6 +101,7 @@ In `ts::is_wellformed_decl` (`case ir::IrDeclCase::ImplDecl`):
 
 ## 11. Operator Overloading via Traits
 
+**Priority:** Low  
 **Status:** Deferred
 
 ### Motivation
@@ -107,6 +114,7 @@ Support type-directed operator overloading in `ts/inferencer.h` (e.g., rewriting
 
 ## 12. Implicit `bapel.core` Import & Runtime Headers
 
+**Priority:** High  
 **Status:** Deferred
 
 ### Motivation
@@ -119,6 +127,7 @@ Have the compiler implicitly import `bapel.core` (or attach a core runtime `cc_l
 
 ## 13. Support Building Library Modules with `bpl build`
 
+**Priority:** High  
 **Status:** Deferred
 
 ### Motivation
@@ -133,6 +142,7 @@ Detect whether the top-level module defines a `main` function (e.g. via the quer
 
 ## 17. ANTLR Bapel Backend (Self-Hosted Grammar Generation)
 
+**Priority:** Low  
 **Status:** Planned (currently using the C++ ANTLR4 target in `cpp_parser/` + `ast/`).
 
 ### Problem
@@ -148,6 +158,7 @@ The language grammar is maintained declaratively in `cpp_parser/bapel.g4` and co
 
 ## 23. Operator & Expression Precedence Golden Tests
 
+**Priority:** Low  
 **Status:** Proposed.
 
 ### Problem
@@ -162,6 +173,7 @@ As new expression forms (such as postfix `?`) are added to `cpp_parser/bapel.g4`
 
 ## 25. Unify Core IR Control Flow with Direct Style + Join Points
 
+**Priority:** Low  
 **Status:** Proposed.
 
 ### Problem
@@ -180,6 +192,7 @@ Core IR (`IrTermData`) currently has separate term variants for each control-flo
 
 ## 26. Expand `?` Operator (`Optional`, Error Conversion, and `trait Try`)
 
+**Priority:** Low  
 **Status:** Proposed (follow-up to `designs/errors.md` Phase 1).
 
 ### Phase 2: Additional Built-in Types & Error Conversion
@@ -200,6 +213,7 @@ Core IR (`IrTermData`) currently has separate term variants for each control-flo
 
 ## 27. Move Semantics, Explicit `Clone`, and Zero-Copy Borrowing
 
+**Priority:** Low  
 **Status:** Proposed (closely related to `designs/regions.md`).
 
 ### Problem
@@ -223,6 +237,7 @@ Silent implicit deep copies of heap-owning values are one of the largest sources
 
 ## 29. Value-Based Fixed-Size Arrays (`[T, N]`)
 
+**Priority:** Low  
 **Status:** Proposed
 
 ### Motivation
@@ -235,6 +250,7 @@ Design native value-based fixed-size arrays (`[T, N]`) with array literal constr
 
 ## 30. `Clone` / `CloneInto` Trait (Region-Aware Cloning)
 
+**Priority:** High  
 **Status:** Proposed
 
 ### Motivation
@@ -249,6 +265,7 @@ Copying region-parameterized values across regions currently requires hand-writt
 
 ## 32. Region-Scoped Closures & Anonymous Function Lifetimes
 
+**Priority:** High  
 **Status:** Proposed
 
 ### Motivation
@@ -263,6 +280,7 @@ Anonymous functions / lambdas (`fun (x: T) -> ...`) currently lower to C++ `[&]`
 
 ## 37. Trait `impl`s for Unit `()` and Tuple Types
 
+**Priority:** Low  
 **Status:** Open
 
 ### Problem
@@ -275,6 +293,7 @@ Allow `tuple_t` (including unit `()`) as trait `impl` targets in `typecheck_modu
 
 ## 38. Compiler Performance & Throughput
 
+**Priority:** Low  
 **Status:** Proposed
 
 ### Current Baseline (`make bench`, ~18k LOC `bin.main`)
@@ -298,6 +317,7 @@ Allow `tuple_t` (including unit `()`) as trait `impl` targets in `typecheck_modu
 
 ## 39. Low-Level IR (LIR) Between Typecheck and Codegen
 
+**Priority:** Low  
 **Status:** Proposed
 
 ### Motivation
