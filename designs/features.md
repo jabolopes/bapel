@@ -145,6 +145,20 @@ Copying region-parameterized values across regions currently requires hand-writt
 
 ---
 
+## 10. Second-Class (Non-Escaping) `&T` Borrows
+
+**Priority:** Medium  
+**Status:** Open
+
+### Motivation
+Naked `Ptr T` (`&T`) currently carries no region parameter, so the typechecker cannot prevent returning `&local_var` or storing `&local_var` into a `Global` struct.
+
+### Planned Direction
+- Enforce that `&T` is a second-class (non-escaping) borrow: valid only in function parameters and local bindings, never in return types or struct/variant/collection fields.
+- Migrate existing `-> &T` helpers (e.g., `Vec.get_ptr`, `RegionMutPtr.as_raw`) to return `'r.MutPtr T` / `'r.Ptr T`.
+
+---
+
 ## 10. Mutually Recursive Types (SCC & Bekić's Theorem)
 
 **Priority:** Low  
