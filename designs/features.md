@@ -30,21 +30,7 @@ Building a Bapel gRPC server requires linking external C++ libraries (`grpc++`, 
 
 ---
 
-## 2. C++ Callback & Function Pointer FFI
-
-**Priority:** High  
-**Status:** Open (unblocks gRPC server)
-
-### Motivation
-Integrating with C++ frameworks like gRPC (`grpc::Service` / `CallbackService`) or game loops requires registering Bapel handler functions (e.g., `fn(RegionHandle 'req, &Req, &Resp) -> Status`) as callbacks invoked from C++.
-
-### Planned Direction
-- Establish and test a clean FFI pattern for passing non-capturing Bapel function pointers and `std::function` callbacks across `extern` boundaries.
-- Verify region-handle passing into C++-invoked Bapel callbacks (each RPC invocation creating a fresh request region).
-
----
-
-## 3. Support Building Library Modules with `bpl build`
+## 2. Support Building Library Modules with `bpl build`
 
 **Priority:** High  
 **Status:** Deferred
@@ -59,7 +45,7 @@ Detect whether the top-level module defines a `main` function (e.g. via the quer
 
 ---
 
-## 4. Region-Scoped Closures & Anonymous Function Lifetimes
+## 3. Region-Scoped Closures & Anonymous Function Lifetimes
 
 **Priority:** High  
 **Status:** Proposed
@@ -74,7 +60,7 @@ Anonymous functions / lambdas (`fun (x: T) -> ...`) currently lower to C++ `[&]`
 
 ---
 
-## 5. Compiler Packaging, Distribution & GitHub Package Versioning
+## 4. Compiler Packaging, Distribution & GitHub Package Versioning
 
 **Priority:** High  
 **Status:** Open (needs design)
@@ -89,7 +75,7 @@ To use Bapel outside this repository (e.g., for an external gRPC server or game)
 
 ---
 
-## 6. Extended Pattern Matching
+## 5. Extended Pattern Matching
 
 **Priority:** Medium  
 **Status:** Deferred (beyond Phase 1 of [`designs/pattern-matching.md`](pattern-matching.md))
@@ -101,7 +87,7 @@ To use Bapel outside this repository (e.g., for an external gRPC server or game)
 
 ---
 
-## 7. `ImplDecl` Well-Formedness Checking in `ts/wellformed.h`
+## 6. `ImplDecl` Well-Formedness Checking in `ts/wellformed.h`
 
 **Priority:** Medium  
 **Status:** Deferred
@@ -117,7 +103,7 @@ In `ts::is_wellformed_decl` (`case ir::IrDeclCase::ImplDecl`):
 
 ---
 
-## 8. Implicit `bapel.core` Import & Runtime Headers
+## 7. Implicit `bapel.core` Import & Runtime Headers
 
 **Priority:** Medium  
 **Status:** Deferred
@@ -130,7 +116,7 @@ Have the compiler implicitly import `bapel.core` (or attach a core runtime `cc_l
 
 ---
 
-## 9. `Clone` / `CloneInto` Trait (Region-Aware Cloning)
+## 8. `Clone` / `CloneInto` Trait (Region-Aware Cloning)
 
 **Priority:** Medium  
 **Status:** Proposed
@@ -145,7 +131,7 @@ Copying region-parameterized values across regions currently requires hand-writt
 
 ---
 
-## 10. Second-Class (Non-Escaping) `&T` Borrows
+## 9. Second-Class (Non-Escaping) `&T` Borrows
 
 **Priority:** Medium  
 **Status:** Open

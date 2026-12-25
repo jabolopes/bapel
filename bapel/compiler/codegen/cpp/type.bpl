@@ -299,9 +299,20 @@ fn print_type(p: &Self, typ: &IrType 'm) -> () {
       let old_pos = p.position;
       p.position <- variant { Position bind_position = () };
       p.print_type (fn_t.ret.as_raw ());
-      p.position <- old_pos;
       p.write "(";
-      p.print_type (fn_t.arg.as_raw ());
+      let arg_t = fn_t.arg.as_raw ();
+      match arg_t.data {
+        tuple_t elems => {
+          let n = elems.size ();
+          for i in Range.mk (0, n) {
+            if i > 0 { p.write ", "; }
+            let e = elems.get i;
+            p.print_type &e;
+          }
+        },
+        _ => p.print_type arg_t
+      }
+      p.position <- old_pos;
       p.write ")>";
     },
     name_t n => {
