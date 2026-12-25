@@ -26,7 +26,13 @@ type BazelTarget ['r: Region] = struct {
   name: String 'r,
   srcs: Vec 'r (String 'r),
   hdrs: Vec 'r (String 'r),
+  copts: Vec 'r (String 'r),
+  linkopts: Vec 'r (String 'r),
   deps: Vec 'r (String 'r)
+}
+
+fn isLinkFlag ['r: Region](flag: String 'r) -> bool {
+  flag.starts_with "-l" || flag.starts_with "-L" || flag.starts_with "-Wl," || flag == "-pthread"
 }
 
 fn concat2 ['r: Region, 'a: Region, 'b: Region](reg: RegionHandle 'r, a: String 'a, b: String 'b) -> String 'r {
@@ -204,6 +210,8 @@ fn buildModule ['r: Region, 's: Region](
 
   let importsList = Vec.mk ['r, String 'r] reg;
   let implsList = Vec.mk ['r, String 'r] reg;
+  let coptsList = Vec.mk ['r, String 'r] reg;
+  let linkoptsList = Vec.mk ['r, String 'r] reg;
   let opts: TypecheckOptions = struct {
     skip_default_context = false,
     skip_term_typechecker = false,
@@ -230,6 +238,14 @@ fn buildModule ['r: Region, 's: Region](
             }
             for im in typed.mod_impls {
               implsList.push (im.relative_filename.value.clone_into reg);
+            }
+            for fl in typed.mod_flags {
+              let f = fl.clone_into reg;
+              if isLinkFlag f {
+                linkoptsList.push f;
+              } else {
+                coptsList.push f;
+              }
             }
             let tc0 = monotonic_now_ns ();
             let res = compile_typed_module (mod_reg, &typed, outPath);
@@ -278,6 +294,8 @@ fn buildModule ['r: Region, 's: Region](
       name = targetName,
       srcs = srcs,
       hdrs = emptyHdrs,
+      copts = coptsList,
+      linkopts = linkoptsList,
       deps = deps
     };
     targets.push target;
@@ -288,6 +306,8 @@ fn buildModule ['r: Region, 's: Region](
       name = targetName,
       srcs = srcs,
       hdrs = hdrs,
+      copts = coptsList,
+      linkopts = linkoptsList,
       deps = deps
     };
     targets.push target;
@@ -314,20 +334,31 @@ fn writeVector ['r: Region, 'l: Region](sb: &StringBuilder 'r, label: String 'l,
 fn writeBuildFile ['r: Region](reg: RegionHandle 'r, targets: &Vec 'r (BazelTarget 'r)) -> bool {
   let sb = StringBuilder.mk reg;
   sb.append "load(\"@rules_cc//cc:defs.bzl\", \"cc_binary\", \"cc_library\")\n\n";
+  let rc = StringBuilder.mk reg;
+  rc.append "build --repo_env=CC=clang --repo_env=CXX=clang++";
+  let seen_inc = Vec.mk ['r, String 'r] reg;
   for target in targets {
     format (&sb, "{target.kind}(\n    name = \"{target.name}\",\n");
-    writeVector (&sb, "    srcs", &(target.srcs));
-    writeVector (&sb, "    hdrs", &(target.hdrs));
+    writeVector (&sb, "    srcs", &target.srcs);
+    writeVector (&sb, "    hdrs", &target.hdrs);
     sb.append "    copts = [\n";
     sb.append "        \"-std=c++20\",\n";
     sb.append "        \"-O3\",\n";
-    sb.append "        \"-I/usr/include/antlr4-runtime\",\n";
+    for opt in target.copts {
+      format (&sb, "        \"{opt}\",\n");
+      if opt.starts_with "-I" && !vecContains (&seen_inc, opt) {
+        seen_inc.push opt;
+        format (&rc, " --cxxopt={opt}");
+      }
+    }
     sb.append "    ],\n";
-    sb.append "    linkopts = [\n";
-    sb.append "        \"-lantlr4-runtime\",\n";
-    sb.append "    ],\n";
-    writeVector (&sb, "    deps", &(target.deps));
+    writeVector (&sb, "    linkopts", &target.linkopts);
+    writeVector (&sb, "    deps", &target.deps);
     sb.append ")\n\n";
+  }
+  rc.append "\n";
+  if !write_file ("out/.bazelrc", rc.freeze ()) {
+    return false;
   }
   write_file ("out/BUILD", sb.freeze ())
 }
@@ -340,9 +371,6 @@ fn ensureWorkspaceSetup() -> bool {
     return false;
   }
   if !write_file ("out/MODULE.bazel", "module(name = \"bapel_out\")\nbazel_dep(name = \"rules_cc\", version = \"0.2.17\")\n") {
-    return false;
-  }
-  if !write_file ("out/.bazelrc", "build --repo_env=CC=clang --repo_env=CXX=clang++ --cxxopt=-I/usr/include/antlr4-runtime --linkopt=-lantlr4-runtime\n") {
     return false;
   }
   true
