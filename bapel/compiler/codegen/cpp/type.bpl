@@ -287,9 +287,8 @@ fn print_type(p: &Self, typ: &IrType 'm) -> () {
         p.write "template <";
         for i in Range.mk (0, n) {
           if i > 0 { p.write ", "; }
-          p.write "typename ";
           let tv = non_reg_vars.get i;
-          p.write tv;
+          format (p, "typename __bpl_T_{tv}");
         }
         p.write "> ";
       }
@@ -422,7 +421,11 @@ fn print_type(p: &Self, typ: &IrType 'm) -> () {
       let self_names = p.mu_self_names;
       match self_names.get &v {
         some s => p.write s,
-        none _ => p.write v
+        none _ => if v == "Self" {
+          p.write v;
+        } else {
+          format (p, "__bpl_T_{v}");
+        }
       }
     },
     _ => ()
@@ -440,7 +443,7 @@ fn sfinae_constraint(p: &Self, vk_var: String 'm, bound: &IrType 'm) -> String '
   let tname = trait_cpp_name (p.mod_reg, tmod, trait_name);
 
   let out = StringBuilder.mk p.mod_reg;
-  format (&out, "(sizeof(::{tname}<{vk_var}");
+  format (&out, "(sizeof(::{tname}<__bpl_T_{vk_var}");
   for a in args {
     out.append ", ";
     let temp = CppPrinter.mk (p.mod_reg, p.out_reg, p.mode, p.mod);
@@ -470,8 +473,7 @@ fn print_template_params(
   for i in Range.mk (0, n) {
     if i > 0 { p.write ", "; }
     let tp = non_reg.get i;
-    p.write "typename ";
-    p.write tp.var;
+    format (p, "typename __bpl_T_{tp.var}");
   }
 
   let constraints = Vec.mk p.mod_reg;

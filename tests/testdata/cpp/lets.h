@@ -16,8 +16,8 @@ namespace modules::lets::internal {
 BAPEL_VARIANT(V, (x, (int64_t)));
 }
 namespace modules::lets::internal {
-template <typename a>
-a id(a x);
+template <typename __bpl_T_a>
+__bpl_T_a id(__bpl_T_a x);
 }
 namespace modules::lets::internal {
 std::monostate lets();
@@ -29,8 +29,8 @@ struct V {
 };
 }  // namespace modules::lets::inherents
 namespace modules::lets::internal {
-template <typename a>
-a id(a x) {
+template <typename __bpl_T_a>
+__bpl_T_a id(__bpl_T_a x) {
   return x;
 }
 

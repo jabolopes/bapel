@@ -523,8 +523,7 @@ fn print_lambda_term(p: &Self, term: &IrTerm 'm) -> () {
     for ti in Range.mk (0, tn) {
       if ti > 0 { p.write ", "; }
       let tp = tvars.get ti;
-      p.write "typename ";
-      p.write tp.var;
+      format (p, "typename __bpl_T_{tp.var}");
     }
     p.write ">";
   }

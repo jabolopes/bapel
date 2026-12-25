@@ -20,8 +20,8 @@ BAPEL_VARIANT(Color, (red, (std::monostate)),
               (rgb, (std::tuple<int32_t, int32_t, int32_t>)));
 }
 namespace modules::dot_projection {
-template <typename a>
-BAPEL_VARIANT(MyOption, (none, (std::monostate)), (some, (a)));
+template <typename __bpl_T_a>
+BAPEL_VARIANT(MyOption, (none, (std::monostate)), (some, (__bpl_T_a)));
 }
 namespace modules::dot_projection {
 struct Point {
@@ -55,23 +55,26 @@ struct Color {
 };
 }  // namespace modules::dot_projection::inherents
 namespace modules::dot_projection::inherents {
-template <typename a>
+template <typename __bpl_T_a>
 struct MyOption {
   MyOption() = delete;
-  static ::modules::dot_projection::MyOption<a> none();
-  static ::modules::dot_projection::MyOption<a> some(a val);
+  static ::modules::dot_projection::MyOption<__bpl_T_a> none();
+  static ::modules::dot_projection::MyOption<__bpl_T_a> some(__bpl_T_a val);
 };
 }  // namespace modules::dot_projection::inherents
 namespace modules::dot_projection::inherents {
-template <typename a>
-inline ::modules::dot_projection::MyOption<a> MyOption<a>::none() {
-  return ::modules::dot_projection::MyOption<a>(std::in_place_index<0>,
-                                                std::monostate());
+template <typename __bpl_T_a>
+inline ::modules::dot_projection::MyOption<__bpl_T_a>
+MyOption<__bpl_T_a>::none() {
+  return ::modules::dot_projection::MyOption<__bpl_T_a>(std::in_place_index<0>,
+                                                        std::monostate());
 }
 
-template <typename a>
-inline ::modules::dot_projection::MyOption<a> MyOption<a>::some(a val) {
-  return ::modules::dot_projection::MyOption<a>(std::in_place_index<1>, val);
+template <typename __bpl_T_a>
+inline ::modules::dot_projection::MyOption<__bpl_T_a> MyOption<__bpl_T_a>::some(
+    __bpl_T_a val) {
+  return ::modules::dot_projection::MyOption<__bpl_T_a>(std::in_place_index<1>,
+                                                        val);
 }
 
 }  // namespace modules::dot_projection::inherents

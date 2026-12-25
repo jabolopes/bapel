@@ -261,18 +261,6 @@ Anonymous functions / lambdas (`fun (x: T) -> ...`) currently lower to C++ `[&]`
 
 ---
 
-## 35. Bug: C++ Shadowing Between Type Parameter `'w` and Value Parameter `w`
-
-**Status:** Open
-
-### Problem
-Bapel keeps type parameters (`'w`) and value parameters (`w`) in separate namespaces, so `fn format ['w: Writer](self: &Self, w: &'w)` is valid Bapel. However, C++ codegen strips the leading `'` and emits `template <typename w> ... (Ptr<w> w)`, which fails C++ compilation with `error: declaration of 'w' shadows template parameter`.
-
-### Planned Fix
-Mangle or prefix C++ template type parameter names in `cpp_type.bpl` / `cpp_decl.bpl` (e.g., `T_w` or `_t_w`) when emitting templates and type-variable references so type parameters can never collide with C++ value parameters or local variables.
-
----
-
 ## 37. Trait `impl`s for Unit `()` and Tuple Types
 
 **Status:** Open
@@ -321,7 +309,7 @@ Introducing a backend-agnostic **LIR** (`AST → IR → LIR → C++` / C / LLVM)
 - **Statement vs. expression flattening:** Separate statements from simple expressions, lowering expression-position blocks, `if`, and `match` into temp locals + assignments (eliminating `[&]() { ... }()` IIFE lambdas in C++).
 - **Anonymous type hoisting:** Hoist anonymous `struct` / `variant` types to named top-level `LirTypeDecl`s (moving `cpp_anonymous_types.bpl` out of C++ codegen).
 - **Inherent `impl`s → plain functions:** Lower inherent methods to plain top-level functions (removing `struct inherents::...`).
-- **Monomorphization & traits (optional / future):** Specialize generic functions and resolve `Trait.method` calls to concrete functions so backends only see plain, non-template functions and structs.
+- **Monomorphization & traits (optional / future):** Specialize generic functions and resolve `Trait.method` calls to concrete functions so backends only see plain, non-template functions and structs (also eliminating C++ template-parameter vs. value-parameter shadowing, currently worked around via `__bpl_T_` prefixing in C++ codegen).
 - **Control-flow & region lowering:** Lower `region`, `try ?`, and `match` into explicit lifecycle and tag-switch statements.
 
 

@@ -48,9 +48,8 @@ fn print_typename_template_header(p: &Self, tvars: &Vec 'm (String 'm)) -> () {
     p.write "template <";
     for i in Range.mk (0, n) {
       if i > 0 { p.write ", "; }
-      p.write "typename ";
       let tv = tvars.get i;
-      p.write tv;
+      format (p, "typename __bpl_T_{tv}");
     }
     p.write "> ";
   }
@@ -169,8 +168,7 @@ fn print_trait_decl(p: &Self, d: &IrDecl 'm) -> () {
     p.write "template <typename Self";
     let tps = td.type_params;
     for tp in tps {
-      p.write ", typename ";
-      p.write tp.var;
+      format (p, ", typename __bpl_T_{tp.var}");
     }
     format (p, ">\nstruct {base_id};\n");
     p.close_namespace opened;
@@ -600,7 +598,8 @@ fn print_impl_method_defs(p: &Self, ti: &IrTraitImpl 'm, want_generic: bool) -> 
           p.write "<";
           for tvi in Range.mk (0, tn) {
             if tvi > 0 { p.write ", "; }
-            p.write (tvars.get tvi);
+            let tv = tvars.get tvi;
+            format (p, "__bpl_T_{tv}");
           }
           p.write ">";
         }

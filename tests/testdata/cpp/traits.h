@@ -52,7 +52,7 @@ template <typename Self>
 struct Add;
 }
 namespace modules::traits::traits {
-template <typename Self, typename elem>
+template <typename Self, typename __bpl_T_elem>
 struct Indexable;
 }
 namespace modules::traits::traits {
@@ -79,10 +79,11 @@ namespace modules::traits {
 int64_t test_int_list(::modules::traits::Ptr<::modules::traits::IntList> l);
 }
 namespace modules::traits::traits {
-template <typename a>
-struct Indexable<::modules::traits::Vector<a>, a> {
-  static a get(::modules::traits::Ptr<::modules::traits::Vector<a>> v,
-               int64_t index);
+template <typename __bpl_T_a>
+struct Indexable<::modules::traits::Vector<__bpl_T_a>, __bpl_T_a> {
+  static __bpl_T_a get(
+      ::modules::traits::Ptr<::modules::traits::Vector<__bpl_T_a>> v,
+      int64_t index);
 };
 }  // namespace modules::traits::traits
 namespace modules::traits::traits {
@@ -132,10 +133,12 @@ struct IntList {
 };
 }  // namespace modules::traits::inherents
 namespace modules::traits::traits {
-template <typename a>
-inline a Indexable<::modules::traits::Vector<a>, a>::get(
-    ::modules::traits::Ptr<::modules::traits::Vector<a>> v, int64_t index) {
-  return ::modules::traits::vector_get<a>(v, index);
+template <typename __bpl_T_a>
+inline __bpl_T_a
+Indexable<::modules::traits::Vector<__bpl_T_a>, __bpl_T_a>::get(
+    ::modules::traits::Ptr<::modules::traits::Vector<__bpl_T_a>> v,
+    int64_t index) {
+  return ::modules::traits::vector_get<__bpl_T_a>(v, index);
 }
 
 }  // namespace modules::traits::traits

@@ -14,8 +14,8 @@
 #include "bapel/core_variant.h"
 
 namespace modules::polymorphism::internal {
-template <typename a>
-a id(a x);
+template <typename __bpl_T_a>
+__bpl_T_a id(__bpl_T_a x);
 }
 namespace modules::polymorphism::internal {
 std::monostate callPolymorphic();
@@ -24,8 +24,8 @@ namespace modules::polymorphism::internal {
 std::monostate functionSubtyping();
 }
 namespace modules::polymorphism::internal {
-template <typename a>
-a id(a x) {
+template <typename __bpl_T_a>
+__bpl_T_a id(__bpl_T_a x) {
   return x;
 }
 

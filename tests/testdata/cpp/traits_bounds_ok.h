@@ -52,16 +52,18 @@ template <typename Self>
 struct Size;
 }
 namespace modules::traits_bounds_ok {
-template <typename t,
-          typename = std::enable_if_t<
-              (sizeof(::modules::traits_bounds_ok::traits::Size<t>) > 0)>>
-int64_t print_size(::modules::traits_bounds_ok::Ptr<t> x);
+template <
+    typename __bpl_T_t,
+    typename = std::enable_if_t<
+        (sizeof(::modules::traits_bounds_ok::traits::Size<__bpl_T_t>) > 0)>>
+int64_t print_size(::modules::traits_bounds_ok::Ptr<__bpl_T_t> x);
 }
 namespace modules::traits_bounds_ok {
-template <typename t,
-          typename = std::enable_if_t<
-              (sizeof(::modules::traits_bounds_ok::traits::Size<t>) > 0)>>
-int64_t print_size_dot(::modules::traits_bounds_ok::Ptr<t> x);
+template <
+    typename __bpl_T_t,
+    typename = std::enable_if_t<
+        (sizeof(::modules::traits_bounds_ok::traits::Size<__bpl_T_t>) > 0)>>
+int64_t print_size_dot(::modules::traits_bounds_ok::Ptr<__bpl_T_t> x);
 }
 namespace modules::traits_bounds_ok {
 int64_t test_vector(::modules::traits_bounds_ok::Ptr<
@@ -83,11 +85,11 @@ int64_t test_int_list(
     ::modules::traits_bounds_ok::Ptr<::modules::traits_bounds_ok::IntList> l);
 }
 namespace modules::traits_bounds_ok::traits {
-template <typename a>
-struct Size<::modules::traits_bounds_ok::Vector<a>> {
-  static int64_t size(
-      ::modules::traits_bounds_ok::Ptr<::modules::traits_bounds_ok::Vector<a>>
-          v);
+template <typename __bpl_T_a>
+struct Size<::modules::traits_bounds_ok::Vector<__bpl_T_a>> {
+  static int64_t size(::modules::traits_bounds_ok::Ptr<
+                      ::modules::traits_bounds_ok::Vector<__bpl_T_a>>
+                          v);
 };
 }  // namespace modules::traits_bounds_ok::traits
 namespace modules::traits_bounds_ok::traits {
@@ -136,23 +138,24 @@ struct IntList {
 };
 }  // namespace modules::traits_bounds_ok::inherents
 namespace modules::traits_bounds_ok {
-template <typename t, typename>
-int64_t print_size(::modules::traits_bounds_ok::Ptr<t> x) {
-  return ::modules::traits_bounds_ok::traits::Size<t>::size(x);
+template <typename __bpl_T_t, typename>
+int64_t print_size(::modules::traits_bounds_ok::Ptr<__bpl_T_t> x) {
+  return ::modules::traits_bounds_ok::traits::Size<__bpl_T_t>::size(x);
 }
 
 }  // namespace modules::traits_bounds_ok
 namespace modules::traits_bounds_ok {
-template <typename t, typename>
-int64_t print_size_dot(::modules::traits_bounds_ok::Ptr<t> x) {
-  return ::modules::traits_bounds_ok::traits::Size<t>::size(x);
+template <typename __bpl_T_t, typename>
+int64_t print_size_dot(::modules::traits_bounds_ok::Ptr<__bpl_T_t> x) {
+  return ::modules::traits_bounds_ok::traits::Size<__bpl_T_t>::size(x);
 }
 
 }  // namespace modules::traits_bounds_ok
 namespace modules::traits_bounds_ok::traits {
-template <typename a>
-inline int64_t Size<::modules::traits_bounds_ok::Vector<a>>::size(
-    ::modules::traits_bounds_ok::Ptr<::modules::traits_bounds_ok::Vector<a>>
+template <typename __bpl_T_a>
+inline int64_t Size<::modules::traits_bounds_ok::Vector<__bpl_T_a>>::size(
+    ::modules::traits_bounds_ok::Ptr<
+        ::modules::traits_bounds_ok::Vector<__bpl_T_a>>
         v) {
   return static_cast<int64_t>(0);
 }

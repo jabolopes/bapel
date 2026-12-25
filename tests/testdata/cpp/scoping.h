@@ -13,8 +13,8 @@
 #include "bapel/core_variant.h"
 
 namespace modules::scoping {
-template <typename a>
-BAPEL_VARIANT(Opt, (none, (std::monostate)), (some, (a)));
+template <typename __bpl_T_a>
+BAPEL_VARIANT(Opt, (none, (std::monostate)), (some, (__bpl_T_a)));
 }
 namespace modules::scoping {
 int64_t nested_block_shadow();
@@ -29,22 +29,23 @@ namespace modules::scoping {
 int64_t match_arm_shadow(::modules::scoping::Opt<bool> o);
 }
 namespace modules::scoping::inherents {
-template <typename a>
+template <typename __bpl_T_a>
 struct Opt {
   Opt() = delete;
-  static ::modules::scoping::Opt<a> none();
-  static ::modules::scoping::Opt<a> some(a val);
+  static ::modules::scoping::Opt<__bpl_T_a> none();
+  static ::modules::scoping::Opt<__bpl_T_a> some(__bpl_T_a val);
 };
 }  // namespace modules::scoping::inherents
 namespace modules::scoping::inherents {
-template <typename a>
-inline ::modules::scoping::Opt<a> Opt<a>::none() {
-  return ::modules::scoping::Opt<a>(std::in_place_index<0>, std::monostate());
+template <typename __bpl_T_a>
+inline ::modules::scoping::Opt<__bpl_T_a> Opt<__bpl_T_a>::none() {
+  return ::modules::scoping::Opt<__bpl_T_a>(std::in_place_index<0>,
+                                            std::monostate());
 }
 
-template <typename a>
-inline ::modules::scoping::Opt<a> Opt<a>::some(a val) {
-  return ::modules::scoping::Opt<a>(std::in_place_index<1>, val);
+template <typename __bpl_T_a>
+inline ::modules::scoping::Opt<__bpl_T_a> Opt<__bpl_T_a>::some(__bpl_T_a val) {
+  return ::modules::scoping::Opt<__bpl_T_a>(std::in_place_index<1>, val);
 }
 
 }  // namespace modules::scoping::inherents

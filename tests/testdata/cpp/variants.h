@@ -13,49 +13,49 @@
 #include "bapel/core_variant.h"
 
 namespace modules::variants::internal {
-template <typename a>
-BAPEL_VARIANT(Choice, (left, (a)), (right, (int8_t)));
+template <typename __bpl_T_a>
+BAPEL_VARIANT(Choice, (left, (__bpl_T_a)), (right, (int8_t)));
 }
 namespace modules::variants {
-template <typename a>
-BAPEL_VARIANT(Maybe, (none, (std::monostate)), (some, (a)));
+template <typename __bpl_T_a>
+BAPEL_VARIANT(Maybe, (none, (std::monostate)), (some, (__bpl_T_a)));
 }
 namespace modules::variants {
 BAPEL_VARIANT(One, (one, (int64_t)));
 }
 namespace modules::variants::internal {
-template <typename a>
-::modules::variants::internal::Choice<a> mkLeft(a value);
+template <typename __bpl_T_a>
+::modules::variants::internal::Choice<__bpl_T_a> mkLeft(__bpl_T_a value);
 }
 namespace modules::variants::internal {
-template <typename a>
-::modules::variants::internal::Choice<a> mkRight(int8_t value);
+template <typename __bpl_T_a>
+::modules::variants::internal::Choice<__bpl_T_a> mkRight(int8_t value);
 }
 namespace modules::variants {
-template <typename a>
-::modules::variants::Maybe<a> mkNone();
+template <typename __bpl_T_a>
+::modules::variants::Maybe<__bpl_T_a> mkNone();
 }
 namespace modules::variants {
-template <typename a>
-::modules::variants::Maybe<a> mkSome(a value);
+template <typename __bpl_T_a>
+::modules::variants::Maybe<__bpl_T_a> mkSome(__bpl_T_a value);
 }
 namespace modules::variants {
 ::modules::variants::One mkOne();
 }
 namespace modules::variants::inherents {
-template <typename a>
+template <typename __bpl_T_a>
 struct Choice {
   Choice() = delete;
-  static ::modules::variants::internal::Choice<a> left(a val);
-  static ::modules::variants::internal::Choice<a> right(int8_t val);
+  static ::modules::variants::internal::Choice<__bpl_T_a> left(__bpl_T_a val);
+  static ::modules::variants::internal::Choice<__bpl_T_a> right(int8_t val);
 };
 }  // namespace modules::variants::inherents
 namespace modules::variants::inherents {
-template <typename a>
+template <typename __bpl_T_a>
 struct Maybe {
   Maybe() = delete;
-  static ::modules::variants::Maybe<a> none();
-  static ::modules::variants::Maybe<a> some(a val);
+  static ::modules::variants::Maybe<__bpl_T_a> none();
+  static ::modules::variants::Maybe<__bpl_T_a> some(__bpl_T_a val);
 };
 }  // namespace modules::variants::inherents
 namespace modules::variants::inherents {
@@ -65,13 +65,14 @@ struct One {
 };
 }  // namespace modules::variants::inherents
 namespace modules::variants::internal {
-template <typename a>
-::modules::variants::internal::Choice<a> mkLeft(a value) {
-  ::modules::variants::internal::Choice<a> v =
-      ::modules::variants::internal::Choice<a>(std::in_place_index<0>, value);
-  a v1 = std::get<0>(v);
-  a v2 = std::get<0>(v);
-  a v3;
+template <typename __bpl_T_a>
+::modules::variants::internal::Choice<__bpl_T_a> mkLeft(__bpl_T_a value) {
+  ::modules::variants::internal::Choice<__bpl_T_a> v =
+      ::modules::variants::internal::Choice<__bpl_T_a>(std::in_place_index<0>,
+                                                       value);
+  __bpl_T_a v1 = std::get<0>(v);
+  __bpl_T_a v2 = std::get<0>(v);
+  __bpl_T_a v3;
   {
     auto& __bpl_v0 = v;
     if (__bpl_v0.index() == 0) {
@@ -92,17 +93,19 @@ template <typename a>
       (void)v1;
     }
   };
-  v = ::modules::variants::internal::Choice<a>(std::in_place_index<0>, value);
-  ::modules::variants::internal::Choice<a> r = v;
+  v = ::modules::variants::internal::Choice<__bpl_T_a>(std::in_place_index<0>,
+                                                       value);
+  ::modules::variants::internal::Choice<__bpl_T_a> r = v;
   return r;
 }
 
 }  // namespace modules::variants::internal
 namespace modules::variants::internal {
-template <typename a>
-::modules::variants::internal::Choice<a> mkRight(int8_t value) {
-  ::modules::variants::internal::Choice<a> v =
-      ::modules::variants::internal::Choice<a>(std::in_place_index<1>, value);
+template <typename __bpl_T_a>
+::modules::variants::internal::Choice<__bpl_T_a> mkRight(int8_t value) {
+  ::modules::variants::internal::Choice<__bpl_T_a> v =
+      ::modules::variants::internal::Choice<__bpl_T_a>(std::in_place_index<1>,
+                                                       value);
   int8_t v1 = std::get<1>(v);
   int8_t v2 = std::get<1>(v);
   int8_t v3;
@@ -126,17 +129,19 @@ template <typename a>
       (void)r;
     }
   };
-  v = ::modules::variants::internal::Choice<a>(std::in_place_index<1>, value);
-  ::modules::variants::internal::Choice<a> r = v;
+  v = ::modules::variants::internal::Choice<__bpl_T_a>(std::in_place_index<1>,
+                                                       value);
+  ::modules::variants::internal::Choice<__bpl_T_a> r = v;
   return r;
 }
 
 }  // namespace modules::variants::internal
 namespace modules::variants {
-template <typename a>
-::modules::variants::Maybe<a> mkNone() {
-  ::modules::variants::Maybe<a> v =
-      ::modules::variants::Maybe<a>(std::in_place_index<0>, std::monostate());
+template <typename __bpl_T_a>
+::modules::variants::Maybe<__bpl_T_a> mkNone() {
+  ::modules::variants::Maybe<__bpl_T_a> v =
+      ::modules::variants::Maybe<__bpl_T_a>(std::in_place_index<0>,
+                                            std::monostate());
   std::monostate v1 = std::get<0>(v);
   std::monostate v2 = std::get<0>(v);
   std::monostate v3;
@@ -160,20 +165,21 @@ template <typename a>
       (void)v1;
     }
   };
-  v = ::modules::variants::Maybe<a>(std::in_place_index<0>, std::monostate());
-  ::modules::variants::Maybe<a> r = v;
+  v = ::modules::variants::Maybe<__bpl_T_a>(std::in_place_index<0>,
+                                            std::monostate());
+  ::modules::variants::Maybe<__bpl_T_a> r = v;
   return r;
 }
 
 }  // namespace modules::variants
 namespace modules::variants {
-template <typename a>
-::modules::variants::Maybe<a> mkSome(a value) {
-  ::modules::variants::Maybe<a> v =
-      ::modules::variants::Maybe<a>(std::in_place_index<1>, value);
-  a v1 = std::get<1>(v);
-  a v2 = std::get<1>(v);
-  a v3;
+template <typename __bpl_T_a>
+::modules::variants::Maybe<__bpl_T_a> mkSome(__bpl_T_a value) {
+  ::modules::variants::Maybe<__bpl_T_a> v =
+      ::modules::variants::Maybe<__bpl_T_a>(std::in_place_index<1>, value);
+  __bpl_T_a v1 = std::get<1>(v);
+  __bpl_T_a v2 = std::get<1>(v);
+  __bpl_T_a v3;
   {
     auto& __bpl_v6 = v;
     if (__bpl_v6.index() == 0) {
@@ -194,34 +200,39 @@ template <typename a>
       (void)r;
     }
   };
-  v = ::modules::variants::Maybe<a>(std::in_place_index<1>, value);
-  ::modules::variants::Maybe<a> r = v;
+  v = ::modules::variants::Maybe<__bpl_T_a>(std::in_place_index<1>, value);
+  ::modules::variants::Maybe<__bpl_T_a> r = v;
   return r;
 }
 
 }  // namespace modules::variants
 namespace modules::variants::inherents {
-template <typename a>
-inline ::modules::variants::internal::Choice<a> Choice<a>::left(a val) {
-  return ::modules::variants::internal::Choice<a>(std::in_place_index<0>, val);
+template <typename __bpl_T_a>
+inline ::modules::variants::internal::Choice<__bpl_T_a> Choice<__bpl_T_a>::left(
+    __bpl_T_a val) {
+  return ::modules::variants::internal::Choice<__bpl_T_a>(
+      std::in_place_index<0>, val);
 }
 
-template <typename a>
-inline ::modules::variants::internal::Choice<a> Choice<a>::right(int8_t val) {
-  return ::modules::variants::internal::Choice<a>(std::in_place_index<1>, val);
+template <typename __bpl_T_a>
+inline ::modules::variants::internal::Choice<__bpl_T_a>
+Choice<__bpl_T_a>::right(int8_t val) {
+  return ::modules::variants::internal::Choice<__bpl_T_a>(
+      std::in_place_index<1>, val);
 }
 
 }  // namespace modules::variants::inherents
 namespace modules::variants::inherents {
-template <typename a>
-inline ::modules::variants::Maybe<a> Maybe<a>::none() {
-  return ::modules::variants::Maybe<a>(std::in_place_index<0>,
-                                       std::monostate());
+template <typename __bpl_T_a>
+inline ::modules::variants::Maybe<__bpl_T_a> Maybe<__bpl_T_a>::none() {
+  return ::modules::variants::Maybe<__bpl_T_a>(std::in_place_index<0>,
+                                               std::monostate());
 }
 
-template <typename a>
-inline ::modules::variants::Maybe<a> Maybe<a>::some(a val) {
-  return ::modules::variants::Maybe<a>(std::in_place_index<1>, val);
+template <typename __bpl_T_a>
+inline ::modules::variants::Maybe<__bpl_T_a> Maybe<__bpl_T_a>::some(
+    __bpl_T_a val) {
+  return ::modules::variants::Maybe<__bpl_T_a>(std::in_place_index<1>, val);
 }
 
 }  // namespace modules::variants::inherents

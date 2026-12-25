@@ -71,13 +71,13 @@ int64_t test_int_list(::modules::traits_inherent_impl::Ptr<
                           l);
 }
 namespace modules::traits_inherent_impl::inherents {
-template <typename a>
+template <typename __bpl_T_a>
 struct Vector {
   Vector() = delete;
-  static a get(::modules::traits_inherent_impl::Ptr<
-                   ::modules::traits_inherent_impl::Vector<a>>
-                   v,
-               int64_t i);
+  static __bpl_T_a get(::modules::traits_inherent_impl::Ptr<
+                           ::modules::traits_inherent_impl::Vector<__bpl_T_a>>
+                           v,
+                       int64_t i);
 };
 }  // namespace modules::traits_inherent_impl::inherents
 namespace modules::traits_inherent_impl::inherents {
@@ -134,12 +134,13 @@ struct IntList {
 };
 }  // namespace modules::traits_inherent_impl::inherents
 namespace modules::traits_inherent_impl::inherents {
-template <typename a>
-inline a Vector<a>::get(::modules::traits_inherent_impl::Ptr<
-                            ::modules::traits_inherent_impl::Vector<a>>
-                            v,
-                        int64_t i) {
-  return ::modules::traits_inherent_impl::vector_get<a>(v, i);
+template <typename __bpl_T_a>
+inline __bpl_T_a Vector<__bpl_T_a>::get(
+    ::modules::traits_inherent_impl::Ptr<
+        ::modules::traits_inherent_impl::Vector<__bpl_T_a>>
+        v,
+    int64_t i) {
+  return ::modules::traits_inherent_impl::vector_get<__bpl_T_a>(v, i);
 }
 
 }  // namespace modules::traits_inherent_impl::inherents

@@ -29,10 +29,11 @@ namespace modules::traits_temporaries::internal {
 ::modules::traits_temporaries::internal::S make_s(int64_t val);
 }
 namespace modules::traits_temporaries::internal {
-template <typename t,
-          typename = std::enable_if_t<
-              (sizeof(::modules::traits_temporaries::traits::Size<t>) > 0)>>
-int64_t printSize(::modules::traits_temporaries::internal::Ptr<t> x);
+template <
+    typename __bpl_T_t,
+    typename = std::enable_if_t<
+        (sizeof(::modules::traits_temporaries::traits::Size<__bpl_T_t>) > 0)>>
+int64_t printSize(::modules::traits_temporaries::internal::Ptr<__bpl_T_t> x);
 }
 namespace modules::traits_temporaries::internal {
 int64_t run();
@@ -46,9 +47,9 @@ struct Size<::modules::traits_temporaries::internal::S> {
 };
 }  // namespace modules::traits_temporaries::traits
 namespace modules::traits_temporaries::internal {
-template <typename t, typename>
-int64_t printSize(::modules::traits_temporaries::internal::Ptr<t> x) {
-  return ::modules::traits_temporaries::traits::Size<t>::size(x);
+template <typename __bpl_T_t, typename>
+int64_t printSize(::modules::traits_temporaries::internal::Ptr<__bpl_T_t> x) {
+  return ::modules::traits_temporaries::traits::Size<__bpl_T_t>::size(x);
 }
 
 }  // namespace modules::traits_temporaries::internal
