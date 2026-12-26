@@ -301,6 +301,33 @@ TEST(RegionTest, MultiThreadedConcurrentRegionsAndGlobal) {
   EXPECT_TRUE(total_sum.load() > 0);
 }
 
+TEST(RegionTest, MergeChildArenasRecursive) {
+  std::vector<int> log;
+  int64_t* child_val = nullptr;
+  int64_t* grandchild_val = nullptr;
+  {
+    bapel::ArenaRegion parent("parent", &bapel::global_region());
+    {
+      auto child = std::make_unique<bapel::ArenaRegion>("child", nullptr);
+      child_val = child->region.try_alloc<int64_t>(42);
+      child->region.defer([&log]() { log.push_back(1); });
+
+      auto grandchild = std::make_unique<bapel::ArenaRegion>("grandchild", nullptr);
+      grandchild_val = grandchild->region.try_alloc<int64_t>(99);
+      grandchild->region.defer([&log]() { log.push_back(2); });
+
+      child->region.merge(std::move(grandchild));
+      parent.region.merge(std::move(child));
+    }
+    // Both child and grandchild memory must still be alive inside parent!
+    EXPECT_EQ(*child_val, 42);
+    EXPECT_EQ(*grandchild_val, 99);
+    EXPECT_EQ(log.size(), 0u);
+  }
+  // Once parent exits, both child and grandchild defers must have run.
+  EXPECT_EQ(log.size(), 2u);
+}
+
 int main() {
   int total_fails = 0;
   for (const auto& t : test_registry()) {

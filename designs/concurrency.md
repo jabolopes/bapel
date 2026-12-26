@@ -181,34 +181,33 @@ Based on `make bench` (~18k LOC `bin.main`: `parse ~1.0s`, `infer+typecheck ~540
 
 ---
 
-## 6. Open Questions, Blockers & Risks
+## 6. Resolved Design Decisions
 
 1. **Higher-rank polymorphic callbacks & lambdas (`fun ['c: Region] ...`):**
-   - `pool.parallel_map` and `RwLock::read` require higher-rank `forall ['c: Region]`
-     in function parameters and polymorphic lambdas, which Bapel does not yet
-     support (and C++ `std::function` cannot directly represent without
-     monomorphization or erasing `'c` to `bapel::Region*`).
-2. **Read-only vs. mutable `&T` (`RwLock::read` soundness):**
-   - Bapel currently has only `&T` (`Ptr T`) with no immutable-vs-mutable
-     distinction, so `cache.read` cannot statically stop a reader from mutating
-     `Cache`. Either start with `Mutex` only, or pass `'c.Ptr (Cache 'c)` /
-     add immutable borrows.
+   - Restrict higher-rank `forall` to `Region`-kinded binders. Because `Region`
+     parameters are completely erased at runtime in C++, `forall ['c: Region]`
+     callbacks lower directly to plain `std::function` with zero template
+     complexity.
+2. **Read-only vs. mutable `&T` (`Mutex` vs. `RwLock`):**
+   - Start with `Mutex` only (always sound under exclusive access). If `RwLock`
+     is added before immutable borrows exist, read-only discipline is left to
+     the developer.
 3. **Preventing concurrent capture of `RegionHandle`:**
-   - Nothing yet prevents a `ThreadPool` closure from capturing the parent's
-     `RegionHandle 'm` by value and allocating into it from multiple workers.
-     `RegionHandle` needs to be non-shareable across threads.
-4. **Implementing $O(1)$ `region.merge(other)` in `bapel/region_runtime.h`:**
-   - `std::pmr::monotonic_buffer_resource` cannot splice internal slabs.
-     Options: store `std::vector<std::unique_ptr<ArenaRegion>>` on `Region`
-     (`O(1)` move) or replace `monotonic_buffer_resource` with a small custom
-     slab-list arena. Either way, `defer_head` must also be spliced so
-     destructors run when the parent region exits.
+   - Developer discipline in Phases 2–4; statically enforced in Phase 5 by
+     making `RegionHandle` non-capturable across thread boundaries.
+4. **$O(1)$ `region.merge(other)` in `bapel/region_runtime.h`:**
+   - Store `std::vector<std::unique_ptr<ArenaRegion>> owned_children_` on
+     `Region`. `parent.merge(std::move(child))` is an $O(1)$ pointer move and
+     is automatically recursive (child subtrees and `defer_head` destructors
+     cascade on parent exit).
 5. **C++ `[=]` lambda capture migration:**
-   - Verify whether any existing closures in `bapel/` or `tests/` mutate a
-     captured local variable (which would need `&x` under `[=]`).
+   - **Done** (`cc1995df`): user lambdas emit `[=]`, while `ast_cond_match`'s
+     internal `$fb` fallback closures keep `[&]` via `capture_by_ref` (tracked
+     for removal under Join Points in `designs/features.md` #17).
 6. **ANTLR4 C++ runtime thread-safety:**
-   - Verify under TSan that concurrent `parser_ffi::parse_ast_file` calls are
-     thread-safe against ANTLR4's shared static ATN/DFA caches.
+   - ANTLR4 C++ runtime is thread-safe across separate parser/lexer instances
+     per thread (immutable ATN, synchronized DFA cache). Verify `ast_builder.h`
+     under TSan once parallel parsing is wired up.
 7. **Deterministic diagnostics:**
-   - Ensure parallel parsing/typechecking collects errors per-index so output
-     order stays deterministic.
+   - Collecting results/errors per-index in `parallel_map` keeps diagnostic
+     ordering deterministic.

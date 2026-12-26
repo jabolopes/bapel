@@ -144,6 +144,8 @@ inline void record_region_stats(const std::string& path, uint64_t bytes, uint64_
   entry.chunk_bytes += c_bytes;
 }
 
+struct ArenaRegion;
+
 struct Region {
   std::pmr::memory_resource* alloc = nullptr;
   bool oom = false;
@@ -154,6 +156,7 @@ struct Region {
   Region* parent_ = nullptr;
   CountingResource* upstream_ = nullptr;
   bool stats_flushed_ = false;
+  std::vector<std::unique_ptr<ArenaRegion>> owned_children_;
 
   Region() = default;
   explicit Region(std::pmr::memory_resource* a, bool is_oom = false,
@@ -165,10 +168,8 @@ struct Region {
   Region(const Region&) = delete;
   Region& operator=(const Region&) = delete;
 
-  ~Region() {
-    run_defers();
-    flush_stats();
-  }
+  inline ~Region();
+  inline void merge(std::unique_ptr<ArenaRegion> child);
 
   std::string stats_path() const {
     if (!name_) return "Global";
@@ -666,6 +667,18 @@ struct ArenaRegion {
   ArenaRegion(const ArenaRegion&) = delete;
   ArenaRegion& operator=(const ArenaRegion&) = delete;
 };
+
+inline Region::~Region() {
+  run_defers();
+  owned_children_.clear();
+  flush_stats();
+}
+
+inline void Region::merge(std::unique_ptr<ArenaRegion> child) {
+  if (child) {
+    owned_children_.push_back(std::move(child));
+  }
+}
 
 struct RegionScope {
   Region* prev;
