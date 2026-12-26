@@ -60,18 +60,30 @@ Anonymous functions / lambdas (`fun (x: T) -> ...`) currently lower to C++ `[&]`
 
 ---
 
-## 4. Compiler Packaging, Distribution & GitHub Package Versioning
+## 4. Compiler Packaging, Distribution & External Dependencies (`deps/`)
 
 **Priority:** High  
-**Status:** Open (needs design)
+**Status:** Open (deferred until needed in practice)
 
 ### Motivation
-To use Bapel outside this repository (e.g., for an external gRPC server or game), we need a clear story for how `bpl` + its standard library are packaged and installed, and how modular Bapel packages hosted on GitHub are composed and versioned.
+To use Bapel outside this repository and compose external C++/Bapel libraries (e.g., `grpc++`, `minicoro`, or third-party Bapel packages), we need a unified story for distributing `bpl` + its standard library and wiring external dependencies.
 
-### Open Questions to Discuss
+### Planned Direction (Filesystem-Driven)
+- **`bpl` stays strictly offline and filesystem-driven:** no `deps { ... }` syntax, no internet fetching, and no building external Bazel BCR / CMake packages inside `bpl build`.
+- **`deps/` layout:** External packages live under `deps/<pkg>@<ver>/{upstream,source,lib}/`:
+  - `upstream/`: optional raw checkout/tarball.
+  - `source/`: Bapel-ready source tree (`<mod>.bpl` + `.bpl`/`.h`/`.cc`).
+  - `lib/`: precompiled artifacts (`<mod>.bpl`, `<mod>.h`, `<os>-<arch>/lib<mod>.a` or `.lib`).
+- **File symlinks at standard module paths:** Expose modules via `.bpl -> .bpl` file symlinks (e.g., `mydep.bpl -> deps/mydep@v1.0.0/lib/mydep.bpl`); switching `source` ↔ `lib` only repoints the symlink without editing importing `.bpl` files.
+- **Compiler changes needed:**
+  1. Resolve `canonical(baseFile)` before computing `baseFileDir` so relative `impls` and `-I` paths inside symlinked `.bpl` files resolve inside `deps/<pkg>@<ver>/{source,lib}/`.
+  2. Support `"<name>.bpl.lib"` in `impls` (OS-portable archive lookup) and `bpl build --lib <mod>`.
+
+### Open Questions to Revisit
 - Distributing `bpl` + `stdlib/bapel/` (e.g., GitHub Releases tarballs, `$BAPEL_HOME` / binary-relative stdlib lookup).
-- Declaring and fetching versioned GitHub package dependencies in `workspace.bpl` (and reproducible lockfiles).
-- Composing Bapel packages that wrap external C++ libraries (Bazel BCR deps vs. `pkg-config` / system libraries).
+- Transitive / diamond dependencies when `upstream/` has its own `deps/` (flat workspace-root hoisting vs. tooling).
+- Relative `-Iinclude` staging in Bazel's sandbox (symlink into `out/` as `hdrs` + `includes`).
+- Generic functions in precompiled Bapel libraries (`lib<mod>.a` vs. `<mod>.h`).
 
 ---
 
