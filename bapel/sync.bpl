@@ -2,6 +2,7 @@ module bapel.sync
 
 imports {
   bapel.core
+  bapel.region
 }
 
 impls {
@@ -9,10 +10,11 @@ impls {
 }
 
 extern {
-  pub type Mutex ['a]
+  pub type Mutex ['r: Region, 'a]
 
-  impl ['a] (Mutex 'a) {
-    fn mk(val: 'a) -> Mutex 'a
-    fn lock ['r](self: Self, f: Ptr 'a -> 'r) -> 'r
+  pub mutex_mk: forall ['r: Region, 'a] (RegionHandle 'r, 'a) -> Mutex 'r 'a
+
+  impl ['r: Region, 'a] (Mutex 'r 'a) {
+    fn lock ['ret](self: Self, f: Ptr 'a -> 'ret) -> 'ret
   }
 }

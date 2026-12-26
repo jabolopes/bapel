@@ -12,16 +12,18 @@ imports {
 
 fn test_mutex(fails: &i32) -> () {
   let pool = ThreadPool.mk 4;
-  let counter = Mutex.mk [i64] 0;
+  region reg : Global {
+    let counter = mutex_mk [reg, i64] (reg, 0);
 
-  pool.parallel_for (100, fn (i: i64) {
-    counter.lock (fn (c: &i64) {
-      *c <- *c + 1;
+    pool.parallel_for (100, fn (i: i64) {
+      counter.lock (fn (c: &i64) {
+        *c <- *c + 1;
+      });
     });
-  });
 
-  let total = counter.lock (fn (c: &i64) { *c });
-  expect_true (total == 100, "Mutex parallel_for counter", fails);
+    let total = counter.lock (fn (c: &i64) { *c });
+    expect_true (total == 100, "Mutex parallel_for counter", fails);
+  };
 }
 
 fn test_parallel_map(fails: &i32) -> () {
@@ -50,20 +52,22 @@ fn test_parallel_map(fails: &i32) -> () {
 
 fn test_scope(fails: &i32) -> () {
   let pool = ThreadPool.mk 4;
-  let sum = Mutex.mk [i64] 0;
+  region reg : Global {
+    let sum = mutex_mk [reg, i64] (reg, 0);
 
-  pool.run_scope (fn (s: &Scope) {
-    for i in Range.mk (1, 11) {
-      s.spawn (fn (_: ()) {
-        sum.lock (fn (v: &i64) {
-          *v <- *v + i;
+    pool.run_scope (fn (s: &Scope) {
+      for i in Range.mk (1, 11) {
+        s.spawn (fn (_: ()) {
+          sum.lock (fn (v: &i64) {
+            *v <- *v + i;
+          });
         });
-      });
-    }
-  });
+      }
+    });
 
-  let total = sum.lock (fn (v: &i64) { *v });
-  expect_true (total == 55, "Scope spawn sum 1..10", fails);
+    let total = sum.lock (fn (v: &i64) { *v });
+    expect_true (total == 55, "Scope spawn sum 1..10", fails);
+  };
 }
 
 pub fn main() -> i32 {

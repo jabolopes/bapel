@@ -1,9 +1,10 @@
 #pragma once
 
 #include <functional>
-#include <memory>
 #include <mutex>
 #include <utility>
+
+#include "bapel/region.h"
 
 namespace modules::bapel_sync {
 
@@ -17,20 +18,21 @@ struct MutexState {
 
 template <typename A>
 struct Mutex {
-  std::shared_ptr<MutexState<A>> state;
+  MutexState<A>* state = nullptr;
 };
 
-namespace inherents {
 template <typename A>
+inline Mutex<A> mutex_mk(bapel::Region* reg, A val) {
+  auto* st = reg->try_alloc<MutexState<A>>(std::move(val));
+  if (st) reg->own(st);
+  return Mutex<A>{st};
+}
+
+namespace inherents {
+template <typename A, typename R>
 struct Mutex {
   Mutex() = delete;
 
-  static inline ::modules::bapel_sync::Mutex<A> mk(A val) {
-    return ::modules::bapel_sync::Mutex<A>{
-        std::make_shared<::modules::bapel_sync::MutexState<A>>(std::move(val))};
-  }
-
-  template <typename R>
   static inline R lock(::modules::bapel_sync::Mutex<A> self,
                        std::function<R(A*)> f) {
     std::lock_guard<std::mutex> guard(self.state->mu);
