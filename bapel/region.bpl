@@ -9,27 +9,6 @@ impls {
 }
 
 extern {
-  pub type GlobalPtr ['a]
-  pub type GlobalMutPtr ['a]
-
-  pub global_alloc: forall ['a] 'a -> GlobalMutPtr 'a
-  pub global_is_oom: () -> bool
-
-  impl ['a] (GlobalPtr 'a) {
-    fn unset() -> GlobalPtr 'a
-    fn is_set(p: GlobalPtr 'a) -> bool
-    fn get(p: GlobalPtr 'a) -> 'a
-  }
-
-  impl ['a] (GlobalMutPtr 'a) {
-    fn unset() -> GlobalMutPtr 'a
-    fn is_set(p: GlobalMutPtr 'a) -> bool
-    fn get(p: GlobalMutPtr 'a) -> 'a
-    fn set(p: GlobalMutPtr 'a, v: 'a) -> ()
-    fn as_ptr(p: GlobalMutPtr 'a) -> GlobalPtr 'a
-    fn as_raw(p: GlobalMutPtr 'a) -> Ptr 'a
-  }
-
   pub RegionPtr::unset: forall ['r: Region, 'a] () -> 'r.Ptr 'a
   pub RegionPtr::is_set: forall ['r: Region, 'a] 'r.Ptr 'a -> bool
   pub RegionPtr::get: forall ['r: Region, 'a] 'r.Ptr 'a -> 'a

@@ -154,14 +154,13 @@ struct Region {
   Region* parent_ = nullptr;
   CountingResource* upstream_ = nullptr;
   bool stats_flushed_ = false;
-  std::mutex* mu_ = nullptr;
 
   Region() = default;
   explicit Region(std::pmr::memory_resource* a, bool is_oom = false,
                   const char* name = nullptr, Region* parent = nullptr,
-                  CountingResource* upstream = nullptr, std::mutex* mu = nullptr)
+                  CountingResource* upstream = nullptr)
       : alloc(a), oom(is_oom), defer_head(nullptr),
-        name_(name), parent_(parent), upstream_(upstream), mu_(mu) {}
+        name_(name), parent_(parent), upstream_(upstream) {}
 
   Region(const Region&) = delete;
   Region& operator=(const Region&) = delete;
@@ -206,22 +205,6 @@ struct Region {
   bool is_oom() const { return oom; }
 
   void* try_alloc_raw(size_t bytes, size_t alignment) {
-    if (mu_) {
-      std::lock_guard<std::mutex> lock(*mu_);
-      if (oom || !alloc) {
-        oom = true;
-        return nullptr;
-      }
-      try {
-        void* p = alloc->allocate(bytes, alignment);
-        bytes_allocated_ += bytes;
-        ++alloc_count_;
-        return p;
-      } catch (const std::bad_alloc&) {
-        oom = true;
-        return nullptr;
-      }
-    }
     if (oom || !alloc) {
       oom = true;
       return nullptr;
@@ -264,14 +247,8 @@ struct Region {
       f->~DecayF();
     };
     node->state = state;
-    if (mu_) {
-      std::lock_guard<std::mutex> lock(*mu_);
-      node->next = defer_head;
-      defer_head = node;
-    } else {
-      node->next = defer_head;
-      defer_head = node;
-    }
+    node->next = defer_head;
+    defer_head = node;
     return true;
   }
 
@@ -611,30 +588,18 @@ inline std::pmr::unsynchronized_pool_resource& global_pool() {
   return pool;
 }
 
-inline std::mutex& global_region_mutex() {
-  static auto* mu = new std::mutex();
-  return *mu;
-}
-
 inline Region& global_region() {
-  static Region r{&global_pool(), false, "Global", nullptr, nullptr, &global_region_mutex()};
+  static Region r{&global_pool(), false, "Global", nullptr, nullptr};
   return r;
 }
 
 inline void dump_region_stats() {
   const auto& g = global_region();
-  uint64_t g_bytes = 0;
-  uint64_t g_allocs = 0;
-  {
-    std::lock_guard<std::mutex> lock(global_region_mutex());
-    g_bytes = g.bytes_allocated();
-    g_allocs = g.alloc_count();
-  }
   std::fprintf(stderr,
                "REGION Global instances=1 peak=%llu total=%llu allocs=%llu chunk_allocs=%llu chunk_frees=%llu chunk_bytes=%llu\n",
-               static_cast<unsigned long long>(g_bytes),
-               static_cast<unsigned long long>(g_bytes),
-               static_cast<unsigned long long>(g_allocs),
+               static_cast<unsigned long long>(g.bytes_allocated()),
+               static_cast<unsigned long long>(g.bytes_allocated()),
+               static_cast<unsigned long long>(g.alloc_count()),
                static_cast<unsigned long long>(g.chunk_allocs()),
                static_cast<unsigned long long>(g.chunk_frees()),
                static_cast<unsigned long long>(g.chunk_bytes()));

@@ -4,54 +4,6 @@
 
 namespace modules::bapel_region {
 
-template <typename A>
-using GlobalPtr = const A*;
-
-template <typename A>
-using GlobalMutPtr = A*;
-
-template <typename A>
-inline GlobalMutPtr<A> global_alloc(A val) {
-  bapel::Region* r = bapel::global_ctx().region;
-  A* p = r->try_alloc<A>(std::move(val));
-  if constexpr (!std::is_trivially_destructible_v<A>) {
-    if (p) r->own(p);
-  }
-  return p;
-}
-
-inline bool global_is_oom() {
-  return bapel::global_ctx().region->is_oom();
-}
-
-namespace inherents {
-template <typename A>
-struct GlobalPtr {
-  GlobalPtr() = delete;
-
-  static inline ::modules::bapel_region::GlobalPtr<A> unset() { return nullptr; }
-  static inline bool is_set(::modules::bapel_region::GlobalPtr<A> p) { return p != nullptr; }
-  static inline const A& get(::modules::bapel_region::GlobalPtr<A> p) { return *p; }
-};
-}  // namespace inherents
-
-namespace inherents {
-template <typename A>
-struct GlobalMutPtr {
-  GlobalMutPtr() = delete;
-
-  static inline ::modules::bapel_region::GlobalMutPtr<A> unset() { return nullptr; }
-  static inline bool is_set(::modules::bapel_region::GlobalMutPtr<A> p) { return p != nullptr; }
-  static inline A& get(::modules::bapel_region::GlobalMutPtr<A> p) { return *p; }
-  static inline std::monostate set(::modules::bapel_region::GlobalMutPtr<A> p, A val) {
-    *p = std::move(val);
-    return std::monostate();
-  }
-  static inline ::modules::bapel_region::GlobalPtr<A> as_ptr(::modules::bapel_region::GlobalMutPtr<A> p) { return p; }
-  static inline A* as_raw(::modules::bapel_region::GlobalMutPtr<A> p) { return p; }
-};
-}  // namespace inherents
-
 namespace RegionPtr {
 template <typename A>
 inline const A* unset() { return nullptr; }

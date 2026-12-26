@@ -6,8 +6,6 @@ imports {
 }
 
 importDecls {
-  /* bapel.region:13 */ pub type GlobalMutPtr :: ∗ -> ∗
-  /* bapel.region:12 */ pub type GlobalPtr :: ∗ -> ∗
   /* bapel.core:24 */ pub type Ptr :: ∗ -> ∗
   /* bapel.core:43 */ pub type StringBuilder :: Region -> ∗
   /* bapel.core:108-126 */ pub type ErrorCode = variant{ok (), cancelled (), unknown (), invalid_argument (), deadline_exceeded (), not_found (), already_exists (), permission_denied (), resource_exhausted (), failed_precondition (), aborted (), out_of_range (), unimplemented (), internal (), unavailable (), data_loss (), unauthenticated ()}
@@ -26,22 +24,20 @@ importDecls {
   /* bapel.core:165-167 */ pub trait Iterator ['item] {
   fn next(self: Ptr 'Self) -> Optional 'item
 }
-  /* bapel.region:44 */ pub RegionHandle::alloc: forall ['r, 'a] (RegionHandle 'r, 'a) -> RegionMutPtr 'r 'a
-  /* bapel.region:46 */ pub RegionHandle::defer: forall ['r] (RegionHandle 'r, () -> ()) -> bool
-  /* bapel.region:45 */ pub RegionHandle::is_oom: forall ['r] RegionHandle 'r -> bool
-  /* bapel.region:41 */ pub RegionMutPtr::as_ptr: forall ['r, 'a] RegionMutPtr 'r 'a -> RegionPtr 'r 'a
-  /* bapel.region:42 */ pub RegionMutPtr::as_raw: forall ['r, 'a] RegionMutPtr 'r 'a -> Ptr 'a
-  /* bapel.region:39 */ pub RegionMutPtr::get: forall ['r, 'a] RegionMutPtr 'r 'a -> 'a
-  /* bapel.region:38 */ pub RegionMutPtr::is_set: forall ['r, 'a] RegionMutPtr 'r 'a -> bool
-  /* bapel.region:40 */ pub RegionMutPtr::set: forall ['r, 'a] (RegionMutPtr 'r 'a, 'a) -> ()
-  /* bapel.region:37 */ pub RegionMutPtr::unset: forall ['r, 'a] () -> RegionMutPtr 'r 'a
-  /* bapel.region:35 */ pub RegionPtr::get: forall ['r, 'a] RegionPtr 'r 'a -> 'a
-  /* bapel.region:34 */ pub RegionPtr::is_set: forall ['r, 'a] RegionPtr 'r 'a -> bool
-  /* bapel.region:33 */ pub RegionPtr::unset: forall ['r, 'a] () -> RegionPtr 'r 'a
+  /* bapel.region:23 */ pub RegionHandle::alloc: forall ['r, 'a] (RegionHandle 'r, 'a) -> RegionMutPtr 'r 'a
+  /* bapel.region:25 */ pub RegionHandle::defer: forall ['r] (RegionHandle 'r, () -> ()) -> bool
+  /* bapel.region:24 */ pub RegionHandle::is_oom: forall ['r] RegionHandle 'r -> bool
+  /* bapel.region:20 */ pub RegionMutPtr::as_ptr: forall ['r, 'a] RegionMutPtr 'r 'a -> RegionPtr 'r 'a
+  /* bapel.region:21 */ pub RegionMutPtr::as_raw: forall ['r, 'a] RegionMutPtr 'r 'a -> Ptr 'a
+  /* bapel.region:18 */ pub RegionMutPtr::get: forall ['r, 'a] RegionMutPtr 'r 'a -> 'a
+  /* bapel.region:17 */ pub RegionMutPtr::is_set: forall ['r, 'a] RegionMutPtr 'r 'a -> bool
+  /* bapel.region:19 */ pub RegionMutPtr::set: forall ['r, 'a] (RegionMutPtr 'r 'a, 'a) -> ()
+  /* bapel.region:16 */ pub RegionMutPtr::unset: forall ['r, 'a] () -> RegionMutPtr 'r 'a
+  /* bapel.region:14 */ pub RegionPtr::get: forall ['r, 'a] RegionPtr 'r 'a -> 'a
+  /* bapel.region:13 */ pub RegionPtr::is_set: forall ['r, 'a] RegionPtr 'r 'a -> bool
+  /* bapel.region:12 */ pub RegionPtr::unset: forall ['r, 'a] () -> RegionPtr 'r 'a
   /* bapel.core:13 */ pub abort: forall ['a] () -> 'a
   /* bapel.core:22 */ pub eprint: forall ['a] 'a -> ()
-  /* bapel.region:15 */ pub global_alloc: forall ['a] 'a -> GlobalMutPtr 'a
-  /* bapel.region:16 */ pub global_is_oom: () -> bool
   /* bapel.core:16 */ pub i16_to_i32: i16 -> i32
   /* bapel.core:18 */ pub i16_to_i64: i16 -> i64
   /* bapel.core:19 */ pub i32_to_i64: i32 -> i64
@@ -51,8 +47,8 @@ importDecls {
   /* bapel.core:59-62 */ pub parse_i64: forall ['r] String 'r -> Optional i64
   /* bapel.core:14 */ pub parse_i64_raw: forall ['r] String 'r -> (bool, i64)
   /* bapel.core:21 */ pub print: forall ['a] 'a -> ()
-  /* bapel.region:49 */ pub region_stats_dump: () -> ()
-  /* bapel.region:48 */ pub region_stats_enable: () -> ()
+  /* bapel.region:28 */ pub region_stats_dump: () -> ()
+  /* bapel.region:27 */ pub region_stats_enable: () -> ()
   /* bapel.core:156-163 */ pub impl ['t, 'e] Error for Result 't 'e {
   fn error_code(self: Ptr (Result 't 'e)) -> ErrorCode
 }
@@ -75,19 +71,6 @@ importDecls {
   fn unavailable() -> ErrorCode
   fn data_loss() -> ErrorCode
   fn unauthenticated() -> ErrorCode
-}
-  /* bapel.region:24-31 */ pub impl ['a] GlobalMutPtr 'a {
-  fn unset() -> GlobalMutPtr 'a
-  fn is_set(p: GlobalMutPtr 'a) -> bool
-  fn get(p: GlobalMutPtr 'a) -> 'a
-  fn set(p: GlobalMutPtr 'a, v: 'a) -> ()
-  fn as_ptr(p: GlobalMutPtr 'a) -> GlobalPtr 'a
-  fn as_raw(p: GlobalMutPtr 'a) -> Ptr 'a
-}
-  /* bapel.region:18-22 */ pub impl ['a] GlobalPtr 'a {
-  fn unset() -> GlobalPtr 'a
-  fn is_set(p: GlobalPtr 'a) -> bool
-  fn get(p: GlobalPtr 'a) -> 'a
 }
   /* bapel.core:54-57 */ pub impl ['a] Optional 'a {
   fn none() -> Optional 'a

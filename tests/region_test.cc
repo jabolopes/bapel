@@ -64,23 +64,6 @@ struct TrackedResource {
 
 }  // namespace
 
-TEST(RegionTest, GlobalAllocAndAccess) {
-  auto p = ::modules::bapel_region::global_alloc<TestPoint>(TestPoint{10, 20});
-  EXPECT_TRUE(::modules::bapel_region::inherents::GlobalMutPtr<TestPoint>::is_set(p));
-  EXPECT_FALSE(::modules::bapel_region::global_is_oom());
-  EXPECT_EQ(::modules::bapel_region::inherents::GlobalMutPtr<TestPoint>::get(p).x, 10);
-  EXPECT_EQ(::modules::bapel_region::inherents::GlobalMutPtr<TestPoint>::get(p).y, 20);
-
-  ::modules::bapel_region::inherents::GlobalMutPtr<TestPoint>::set(p, TestPoint{30, 40});
-  auto rp = ::modules::bapel_region::inherents::GlobalMutPtr<TestPoint>::as_ptr(p);
-  EXPECT_TRUE(::modules::bapel_region::inherents::GlobalPtr<TestPoint>::is_set(rp));
-  EXPECT_EQ(::modules::bapel_region::inherents::GlobalPtr<TestPoint>::get(rp).x, 30);
-  EXPECT_EQ(::modules::bapel_region::inherents::GlobalPtr<TestPoint>::get(rp).y, 40);
-
-  auto unset_p = ::modules::bapel_region::inherents::GlobalPtr<int64_t>::unset();
-  EXPECT_FALSE(::modules::bapel_region::inherents::GlobalPtr<int64_t>::is_set(unset_p));
-}
-
 TEST(RegionTest, BoundedArenaStickyOom) {
   alignas(TestPoint) unsigned char buf[sizeof(TestPoint)];
   std::pmr::monotonic_buffer_resource arena(buf, sizeof(buf), std::pmr::null_memory_resource());
@@ -307,10 +290,6 @@ TEST(RegionTest, MultiThreadedConcurrentRegionsAndGlobal) {
         auto s = req.region.copy_string("hello_rpc");
         local_sum += v.at(15) + static_cast<int64_t>(s.view().size());
         req.region.defer([&defer_runs]() { defer_runs.fetch_add(1, std::memory_order_relaxed); });
-
-        // Also exercise shared Global region allocation & defer
-        int64_t* gp = bapel::global_region().try_alloc<int64_t>(t + i);
-        if (gp) local_sum += *gp;
       }
       total_sum.fetch_add(local_sum, std::memory_order_relaxed);
     });
