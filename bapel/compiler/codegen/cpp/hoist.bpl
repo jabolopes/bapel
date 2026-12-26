@@ -108,7 +108,7 @@ fn hoist_expr(term: &IrTerm 'm,
     },
     lambda l => {
       let b = hoist_stmt_opt (mod_reg, &l.body, counter);
-      IrTerm.new_lambda (mod_reg, l.arg, b, term.typ, term.pos)
+      IrTerm.new_lambda_ex (mod_reg, l.arg, b, l.capture_by_ref, term.typ, term.pos)
     },
     type_abs ta => {
       let b = hoist_stmt_opt (mod_reg, &ta.body, counter);
@@ -204,7 +204,7 @@ fn hoist_stmt(term: &IrTerm 'm, counter: &i64) -> IrTerm 'm {
     },
     lambda l => {
       let b = hoist_stmt_opt (mod_reg, &l.body, counter);
-      IrTerm.new_lambda (mod_reg, l.arg, b, term.typ, term.pos)
+      IrTerm.new_lambda_ex (mod_reg, l.arg, b, l.capture_by_ref, term.typ, term.pos)
     },
     type_abs ta => {
       let b = hoist_stmt_opt (mod_reg, &ta.body, counter);

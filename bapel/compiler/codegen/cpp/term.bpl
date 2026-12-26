@@ -514,9 +514,21 @@ fn print_projection_term(p: &Self, term: &IrTerm 'm) -> () {
 }
 
 fn print_lambda_term(p: &Self, term: &IrTerm 'm) -> () {
+  let by_ref = false;
+  let cur = term;
+  for cur.data is type_abs ta {
+    cur <- ta.body.as_raw ();
+  }
+  if cur.data is lambda l {
+    by_ref <- l.capture_by_ref;
+  }
   let (tvars, args, body) = term.to_function p.mod_reg;
 
-  p.write "[&]";
+  if by_ref {
+    p.write "[&]";
+  } else {
+    p.write "[=]";
+  }
   let tn = tvars.size ();
   if tn > 0 {
     p.write "<";

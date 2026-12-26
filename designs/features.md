@@ -282,7 +282,7 @@ Core IR (`IrTermData`) currently has separate term variants for each control-flo
 - Adopt **Direct Style + Join Points** (as in GHC Core — Maurer et al., *"Compiling without Continuations"*, PLDI 2017):
   - `join j(x: T) = body in expr` (and recursive `join rec`) defines a local tail-only join point.
   - `jump j(val)` transfers control to an enclosing join point `j` with `val` (never returning to the jump site).
-- Desugar `return`, `for`, `break`, `continue`, `?`, labeled loops, and `break value` into `join`/`jump`.
+- Desugar `return`, `for`, `break`, `continue`, `?`, labeled loops, `break value`, and `ast_cond_match` fallback branches into `join`/`jump` (removing the `capture_by_ref` workaround on `IrTermData::lambda`).
 - Lower `join`/`jump` directly to C++ local variables + `goto` labels (or `while (true)` for recursive joins) with zero closure allocation and full C++ RAII/destructor safety (since jumps only exit inner scopes).
 
 ---

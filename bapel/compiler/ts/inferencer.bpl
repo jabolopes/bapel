@@ -545,6 +545,7 @@ fn infer_lambda(
   evar: &IrType 'm,
   arg: FunctionArg 'm,
   body_ptr: &IrTerm 'm,
+  capture_by_ref: bool,
   expect_type: &Expect 'm,
   pos: Pos 'm
 ) -> Result (IrTerm 'm, Context 'm 'r) (String 'r) {
@@ -570,7 +571,7 @@ fn infer_lambda(
   }
   let typ = IrType.new_fun (ctx.mod_reg, arg.typ, expect_body);
   unify (ctx, &self.state, evar, &typ);
-  let out = IrTerm.new_lambda (ctx.mod_reg, arg, body_term, Optional.some typ, pos);
+  let out = IrTerm.new_lambda_ex (ctx.mod_reg, arg, body_term, capture_by_ref, Optional.some typ, pos);
   infer_ok (out, *ctx)
 }
 
@@ -954,7 +955,7 @@ fn infer_term_impl(
     block terms => self.infer_block (ctx, evar, &terms, term, expect_type, pos),
     const_t lit => self.infer_const (ctx, evar, &lit, term, parent_is_app_type, expect_type, pos),
     injection c => self.infer_injection (ctx, evar, c.variant_type, c.tag, c.value.as_raw (), pos),
-    lambda c => self.infer_lambda (ctx, evar, c.arg, c.body.as_raw (), expect_type, pos),
+    lambda c => self.infer_lambda (ctx, evar, c.arg, c.body.as_raw (), c.capture_by_ref, expect_type, pos),
     let_t c => self.infer_let (ctx, evar, c.var, c.var_type, c.value.as_raw (), pos),
     match_t c => self.infer_match (ctx, evar, c.term.as_raw (), c.arms, term, expect_type, pos),
     projection c => self.infer_projection (ctx, evar, c.term.as_raw (), c.label, c.reduced_type, term, parent_is_app_type, expect_type, pos),

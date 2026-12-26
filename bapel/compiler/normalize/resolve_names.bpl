@@ -917,7 +917,7 @@ fn lower_expr ['m: Region, 'r: Region](
             bv.push acc;
             IrTerm.new_block (bv, none_t, pos)
           };
-          let fb_lam = IrTerm.new_lambda (reg, dummy_arg, fb_body, none_t, pos);
+          let fb_lam = IrTerm.new_lambda_ex (reg, dummy_arg, fb_body, true, none_t, pos);
           let let_fb = IrTerm.new_let (reg, fb_name, none_t, fb_lam, none_t, pos);
           let fb_var: IrTerm 'm = IrTerm.new_var fb_name;
           fb_var.pos <- pos;

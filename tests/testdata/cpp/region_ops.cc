@@ -30,7 +30,7 @@ int64_t testRegionAllocAndDefer() {
         result = ::modules::region_ops::internal::readNode(p);
         std::monostate();
       };
-      ::RegionHandle::defer(rpc, [&]() { return std::monostate(); });
+      ::RegionHandle::defer(rpc, [=]() { return std::monostate(); });
       if (::RegionHandle::is_oom(rpc)) {
         result = (static_cast<int64_t>(0)) - (static_cast<int64_t>(1));
         std::monostate();
