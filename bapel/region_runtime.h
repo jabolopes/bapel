@@ -144,6 +144,14 @@ inline void record_region_stats(const std::string& path, uint64_t bytes, uint64_
   entry.chunk_bytes += c_bytes;
 }
 
+#if defined(__SANITIZE_ADDRESS__)
+#define BAPEL_REGION_SAN 1
+#elif defined(__has_feature)
+#if __has_feature(address_sanitizer)
+#define BAPEL_REGION_SAN 1
+#endif
+#endif
+
 struct ArenaRegion;
 
 struct Region {
@@ -157,6 +165,27 @@ struct Region {
   CountingResource* upstream_ = nullptr;
   bool stats_flushed_ = false;
   std::vector<std::unique_ptr<ArenaRegion>> owned_children_;
+#ifdef BAPEL_REGION_SAN
+  std::atomic<bool> destroyed_{false};
+  std::atomic<int> active_ops_{0};
+
+  struct SanOpGuard {
+    Region* r;
+    explicit SanOpGuard(Region* reg) : r(reg) {
+      if (r->destroyed_.load(std::memory_order_acquire)) {
+        std::fprintf(stderr, "BAPEL SAN ERROR: access after destroy on region '%s'\n",
+                     r->name_ ? r->name_ : "<unnamed>");
+        std::abort();
+      }
+      if (r->active_ops_.fetch_add(1, std::memory_order_acq_rel) != 0) {
+        std::fprintf(stderr, "BAPEL SAN ERROR: concurrent access to region '%s'\n",
+                     r->name_ ? r->name_ : "<unnamed>");
+        std::abort();
+      }
+    }
+    ~SanOpGuard() { r->active_ops_.fetch_sub(1, std::memory_order_acq_rel); }
+  };
+#endif
 
   Region() = default;
   explicit Region(std::pmr::memory_resource* a, bool is_oom = false,
@@ -206,6 +235,9 @@ struct Region {
   bool is_oom() const { return oom; }
 
   void* try_alloc_raw(size_t bytes, size_t alignment) {
+#ifdef BAPEL_REGION_SAN
+    SanOpGuard san_guard(this);
+#endif
     if (oom || !alloc) {
       oom = true;
       return nullptr;
@@ -661,6 +693,15 @@ struct ArenaRegion {
       region.run_defers();
     }
     arena.release();
+#ifdef BAPEL_REGION_SAN
+    if (counting.chunk_allocs() != counting.chunk_frees()) {
+      std::fprintf(stderr, "BAPEL SAN ERROR: chunk leak in region '%s' (%llu allocs != %llu frees)\n",
+                   region.name_ ? region.name_ : "<unnamed>",
+                   static_cast<unsigned long long>(counting.chunk_allocs()),
+                   static_cast<unsigned long long>(counting.chunk_frees()));
+      std::abort();
+    }
+#endif
     region.flush_stats();
   }
 
@@ -669,12 +710,22 @@ struct ArenaRegion {
 };
 
 inline Region::~Region() {
+#ifdef BAPEL_REGION_SAN
+  if (destroyed_.exchange(true, std::memory_order_acq_rel)) {
+    std::fprintf(stderr, "BAPEL SAN ERROR: double-destroy of region '%s'\n",
+                 name_ ? name_ : "<unnamed>");
+    std::abort();
+  }
+#endif
   run_defers();
   owned_children_.clear();
   flush_stats();
 }
 
 inline void Region::merge(std::unique_ptr<ArenaRegion> child) {
+#ifdef BAPEL_REGION_SAN
+  SanOpGuard san_guard(this);
+#endif
   if (child) {
     owned_children_.push_back(std::move(child));
   }
