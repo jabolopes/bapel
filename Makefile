@@ -12,7 +12,7 @@ tests/region_test: tests/region_test.cc bapel/region_runtime.h bapel/core_region
 .PHONY: test
 test: bpl tests/region_test
 	./tests/region_test
-	./bpl test tests.query_test tests.ir_type_test tests.golden_tests tests.typecheck_test tests.cpp_printer_test
+	./bpl test tests.query_test tests.ir_type_test tests.golden_tests tests.typecheck_test tests.cpp_printer_test tests.thread_test
 
 .PHONY: bench
 bench: bpl
@@ -24,7 +24,7 @@ tests/region_test_san: tests/region_test.cc bapel/region_runtime.h bapel/core_re
 .PHONY: san
 san: bpl tests/region_test_san
 	./tests/region_test_san
-	./bpl test --san tests.query_test tests.ir_type_test tests.golden_tests tests.typecheck_test
+	./bpl test --san tests.query_test tests.ir_type_test tests.golden_tests tests.typecheck_test tests.thread_test
 
 .PHONY: regen
 regen: bpl
