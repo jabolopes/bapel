@@ -4,10 +4,10 @@
 namespace modules::lets::internal {
 std::monostate lets() {
   int64_t x = static_cast<int64_t>(0);
-  std::function<int64_t(int64_t)> f1 = [=](int64_t z) { return z; };
-  std::function<int64_t(int64_t)> f1t = [=](int64_t z) { return z; };
-  auto f2 = [=]<typename __bpl_T_a>(__bpl_T_a z) { return z; };
-  auto f2t = [=]<typename __bpl_T_a>(__bpl_T_a x) { return x; };
+  std::function<int64_t(int64_t)> f1 = [=](int64_t z) mutable { return z; };
+  std::function<int64_t(int64_t)> f1t = [=](int64_t z) mutable { return z; };
+  auto f2 = [=]<typename __bpl_T_a>(__bpl_T_a z) mutable { return z; };
+  auto f2t = [=]<typename __bpl_T_a>(__bpl_T_a x) mutable { return x; };
   int64_t v1 = f1(static_cast<int64_t>(0));
   int64_t v1t = f1(static_cast<int64_t>(0));
   int64_t v2 = ::modules::lets::internal::id<int64_t>(static_cast<int64_t>(0));

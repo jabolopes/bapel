@@ -561,6 +561,9 @@ fn print_lambda_term(p: &Self, term: &IrTerm 'm) -> () {
     }
   }
   p.write ")";
+  if !by_ref {
+    p.write " mutable";
+  }
 
   let old_last = p.last_term;
   let old_dest = p.var_destination;

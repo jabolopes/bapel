@@ -31,12 +31,12 @@ int64_t test_callbacks() {
   int64_t r0 = ::modules::callback_ffi::internal::invoke0(
       ::modules::callback_ffi::internal::zero_fn);
   int64_t r1 = ::modules::callback_ffi::internal::invoke0(
-      [=]() { return static_cast<int64_t>(10); });
+      [=]() mutable { return static_cast<int64_t>(10); });
   int64_t r2 = ::modules::callback_ffi::internal::invoke2(
       ::modules::callback_ffi::internal::add_pair, static_cast<int64_t>(3),
       static_cast<int64_t>(4));
   int64_t r3 = ::modules::callback_ffi::internal::invoke1(
-      [=](int64_t x) { return (x) * (static_cast<int64_t>(2)); },
+      [=](int64_t x) mutable { return (x) * (static_cast<int64_t>(2)); },
       static_cast<int64_t>(5));
   return (((r0) + (r1)) + (r2)) + (r3);
 }

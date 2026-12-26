@@ -40,7 +40,7 @@ int64_t sibling_blocks() {
 namespace modules::scoping {
 int64_t lambda_shadow() {
   int64_t x = static_cast<int64_t>(42);
-  std::function<bool(bool)> f = [=](bool x) { return x; };
+  std::function<bool(bool)> f = [=](bool x) mutable { return x; };
   if (f(true)) {
     return x;
   } else {
