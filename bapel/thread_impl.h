@@ -86,13 +86,11 @@ struct Scope {
     }
     pool->submit([this, fn = std::move(task)]() {
       fn();
-      bool done = false;
       {
         std::lock_guard<std::mutex> lock(mu);
         --in_flight;
-        done = (in_flight == 0);
+        if (in_flight == 0) cv.notify_all();
       }
-      if (done) cv.notify_all();
     });
   }
 
