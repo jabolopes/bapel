@@ -6,6 +6,7 @@
 #include "bapel/region.h"
 #include "cpp_parser/parser.h"
 
+#include <atomic>
 #include <chrono>
 #include <cstdint>
 #include <string>
@@ -16,13 +17,13 @@ using namespace ::modules::bapel_core;
 using namespace ::modules::bapel_compiler_ir;
 using namespace ::modules::bapel_compiler_ast;
 
-inline int64_t& parse_ns_counter() {
-  static int64_t total_ns = 0;
+inline std::atomic<int64_t>& parse_ns_counter() {
+  static std::atomic<int64_t> total_ns{0};
   return total_ns;
 }
 
 inline int64_t parse_total_ns() {
-  return parse_ns_counter();
+  return parse_ns_counter().load(std::memory_order_relaxed);
 }
 
 inline Result<AstSourceFile, bapel::RegionString> parse_ast_file(
@@ -30,7 +31,9 @@ inline Result<AstSourceFile, bapel::RegionString> parse_ast_file(
   auto t0 = std::chrono::steady_clock::now();
   auto res = parser::parse_source_file_from_file(std::string(filepath), reg);
   auto t1 = std::chrono::steady_clock::now();
-  parse_ns_counter() += std::chrono::duration_cast<std::chrono::nanoseconds>(t1 - t0).count();
+  parse_ns_counter().fetch_add(
+      std::chrono::duration_cast<std::chrono::nanoseconds>(t1 - t0).count(),
+      std::memory_order_relaxed);
   if (!res.ok) {
     std::string msg = res.error().empty()
                           ? ("failed to parse source file: " + std::string(filepath))

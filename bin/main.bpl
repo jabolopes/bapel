@@ -14,6 +14,8 @@ imports {
   bapel.fs
   bapel.os
   bapel.region
+  bapel.sync
+  bapel.thread
 }
 
 impls {
@@ -151,6 +153,11 @@ fn buildImpls ['r: Region, 'a: Region](
   0
 }
 
+type CompileJob ['s: Region] = struct {
+  baseFile: String 's,
+  outPath: String 's
+}
+
 type PhaseTimers = struct {
   normalize_ns: i64,
   typecheck_ns: i64,
@@ -164,10 +171,11 @@ fn buildImports ['r: Region, 's: Region](
   builtModules: &Vec 'r (String 'r),
   deps: &Vec 'r (String 'r),
   targets: &Vec 'r (BazelTarget 'r),
+  jobs: &Vec 's (CompileJob 's),
   timers: &PhaseTimers
 ) -> i64 {
   for imp in importModules {
-    let err = buildModule (reg, session, imp, builtModules, false, targets, timers);
+    let err = buildModule (reg, session, imp, builtModules, false, targets, jobs, timers);
     if err != 0 {
       return err;
     }
@@ -184,6 +192,7 @@ fn buildModule ['r: Region, 's: Region](
   builtModules: &Vec 'r (String 'r),
   isRoot: bool,
   targets: &Vec 'r (BazelTarget 'r),
+  jobs: &Vec 's (CompileJob 's),
   timers: &PhaseTimers
 ) -> i64 {
   if vecContains (builtModules, moduleID) {
@@ -212,57 +221,39 @@ fn buildModule ['r: Region, 's: Region](
   let implsList = Vec.mk ['r, String 'r] reg;
   let coptsList = Vec.mk ['r, String 'r] reg;
   let linkoptsList = Vec.mk ['r, String 'r] reg;
-  let opts: TypecheckOptions = struct {
-    skip_default_context = false,
-    skip_term_typechecker = false,
-    skip_undefined_term_checks = false
-  };
-  let ccRes: i64 = region mod_reg : Global {
-    let tn0 = monotonic_now_ns ();
-    match comp_normalize_module_in (mod_reg, session, baseFile) {
-      ok norm_mod => {
-        let tn1 = monotonic_now_ns ();
-        timers.normalize_ns <- timers.normalize_ns + (tn1 - tn0);
-        let (tc_err, typed) = typecheck_module (mod_reg, opts, &norm_mod);
-        let tn2 = monotonic_now_ns ();
-        timers.typecheck_ns <- timers.typecheck_ns + (tn2 - tn1);
-        match tc_err {
-          some e => {
-            let out = Stderr.mk ();
-            format (&out, "Typecheck error in {baseFile}:\n{e}\n");
-            1
-          },
-          none _ => {
-            for imp in typed.mod_imports {
-              importsList.push (imp.module_id.name.clone_into reg);
-            }
-            for im in typed.mod_impls {
-              implsList.push (im.relative_filename.value.clone_into reg);
-            }
-            for fl in typed.mod_flags {
-              let f = fl.clone_into reg;
-              if isLinkFlag f {
-                linkoptsList.push f;
-              } else {
-                coptsList.push f;
-              }
-            }
-            let tc0 = monotonic_now_ns ();
-            let res = compile_typed_module (mod_reg, &typed, outPath);
-            let tc1 = monotonic_now_ns ();
-            timers.codegen_ns <- timers.codegen_ns + (tc1 - tc0);
-            if res != 0 {
-              print [String 'r] (concat2 (reg, "Failed to compile: ", baseFile));
-            };
-            res
-          }
+  let tn0 = monotonic_now_ns ();
+  let ccRes: i64 = match session.query_module &mid {
+    ok mq => {
+      let tn1 = monotonic_now_ns ();
+      timers.normalize_ns <- timers.normalize_ns + (tn1 - tn0);
+      for imp in mq.file_imports {
+        let name = imp.name.clone_into reg;
+        if !vecContains (&importsList, name) {
+          importsList.push name;
         }
-      },
-      err e => {
-        let out = Stderr.mk ();
-        format (&out, "Typecheck error in {baseFile}:\n{e}\n");
-        1
       }
+      for im in mq.file_impls {
+        let resolved_im = session.finder.impl_source_filename (session.reg, &baseFn, &im);
+        implsList.push (resolved_im.value.clone_into reg);
+      }
+      for fl in mq.file_flags {
+        let f = fl.value.clone_into reg;
+        if isLinkFlag f {
+          linkoptsList.push f;
+        } else {
+          coptsList.push f;
+        }
+      }
+      jobs.push (struct {
+        baseFile = baseFile.clone_into session.reg,
+        outPath = outPath.clone_into session.reg
+      });
+      0
+    },
+    err e => {
+      let out = Stderr.mk ();
+      format (&out, "Typecheck error in {baseFile}:\n{e}\n");
+      1
     }
   };
   if ccRes != 0 {
@@ -270,7 +261,7 @@ fn buildModule ['r: Region, 's: Region](
   }
 
   let deps = Vec.mk ['r, String 'r] reg;
-  let err = buildImports (reg, session, &importsList, builtModules, &deps, targets, timers);
+  let err = buildImports (reg, session, &importsList, builtModules, &deps, targets, jobs, timers);
   if err != 0 {
     return err;
   }
@@ -389,9 +380,87 @@ fn build ['r: Region](reg: RegionHandle 'r, moduleID: String 'r, codegenOnly: bo
   let builtModules = Vec.mk ['r, String 'r] reg;
   let targets = Vec.mk ['r, BazelTarget 'r] reg;
   let timers: PhaseTimers = struct { normalize_ns = 0, typecheck_ns = 0, codegen_ns = 0 };
-  let err: i64 = region session_reg : Global {
+  let err: i64 = 0;
+  region session_reg : Global {
     let session = mk_session_querier session_reg;
-    buildModule (reg, &session, moduleID, &builtModules, true, &targets, &timers)
+    let jobs = Vec.mk [session_reg, CompileJob session_reg] session_reg;
+    let norm_err = buildModule (reg, &session, moduleID, &builtModules, true, &targets, &jobs, &timers);
+    if norm_err != 0 {
+      err <- norm_err;
+    } else {
+      let opts: TypecheckOptions = struct {
+        skip_default_context = false,
+        skip_term_typechecker = false,
+        skip_undefined_term_checks = false
+      };
+      let n_jobs = jobs.size ();
+      let init_errs = Vec.mk ['r, Optional (String 'r)] reg;
+      for _ in Range.mk (0, n_jobs) {
+        init_errs.push (Optional.none ());
+      }
+      let err_mu = mutex_mk ['r, Vec 'r (Optional (String 'r))] (reg, init_errs);
+      let cg_mu = mutex_mk ['r, i64] (reg, 0);
+      let pool = ThreadPool.global ();
+      pool.parallel_for (n_jobs, fn (i: i64) {
+        let job = jobs.get i;
+        region mod_reg : Global {
+          match comp_normalize_module_in (mod_reg, &session, job.baseFile) {
+            ok norm_mod => {
+              let (tc_err, typed) = typecheck_module (mod_reg, opts, &norm_mod);
+              match tc_err {
+                some e => {
+                  let msg = StringBuilder.mk mod_reg;
+                  format (&msg, "Typecheck error in {job.baseFile}:\n{e}\n");
+                  let s = msg.freeze ();
+                  err_mu.lock (fn (errs: &Vec 'r (Optional (String 'r))) {
+                    errs.set (i, Optional.some (s.clone_into reg));
+                  });
+                },
+                none _ => {
+                  let tc0 = monotonic_now_ns ();
+                  let res = compile_typed_module (mod_reg, &typed, job.outPath);
+                  let tc1 = monotonic_now_ns ();
+                  cg_mu.lock (fn (t: &i64) {
+                    *t <- *t + (tc1 - tc0);
+                  });
+                  if res != 0 {
+                    let msg = StringBuilder.mk mod_reg;
+                    format (&msg, "Failed to compile: {job.baseFile}\n");
+                    let s = msg.freeze ();
+                    err_mu.lock (fn (errs: &Vec 'r (Optional (String 'r))) {
+                      errs.set (i, Optional.some (s.clone_into reg));
+                    });
+                  }
+                }
+              }
+            },
+            err e => {
+              let msg = StringBuilder.mk mod_reg;
+              format (&msg, "Typecheck error in {job.baseFile}:\n{e}\n");
+              let s = msg.freeze ();
+              err_mu.lock (fn (errs: &Vec 'r (Optional (String 'r))) {
+                errs.set (i, Optional.some (s.clone_into reg));
+              });
+            }
+          }
+        };
+      });
+      timers.codegen_ns <- cg_mu.lock (fn (t: &i64) { *t });
+      let has_err = err_mu.lock (fn (errs: &Vec 'r (Optional (String 'r))) {
+        let out = Stderr.mk ();
+        let failed = false;
+        for i in Range.mk (0, n_jobs) {
+          if errs.get i is some msg {
+            out.write_str msg;
+            failed <- true;
+          }
+        }
+        failed
+      });
+      if has_err {
+        err <- 1;
+      }
+    }
   };
   let t1 = monotonic_now_ns ();
   let p1 = parser_ffi::parse_total_ns ();

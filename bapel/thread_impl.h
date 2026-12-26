@@ -124,6 +124,12 @@ struct ThreadPool {
         std::make_shared<::modules::bapel_thread::ThreadPoolState>(num_threads)};
   }
 
+  static inline ::modules::bapel_thread::ThreadPool global() {
+    static auto state = std::make_shared<::modules::bapel_thread::ThreadPoolState>(
+        ::modules::bapel_thread::num_cpus());
+    return ::modules::bapel_thread::ThreadPool{state};
+  }
+
   static inline std::monostate run_scope(
       ::modules::bapel_thread::ThreadPool* self,
       std::function<void(::modules::bapel_thread::Scope*)> f) {

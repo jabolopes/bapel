@@ -10,6 +10,7 @@ imports {
   bapel.format
   bapel.fs
   bapel.region
+  bapel.sync
 }
 
 fn filter_exported_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> Vec 'm (IrDecl 'm) {
@@ -161,7 +162,8 @@ pub type CompQuerier ['s: Region] = struct {
   reg: RegionHandle 's,
   finder: CompModuleFinder 's,
   cache: Map 's (String 's) (CompSourceFileQuery 's),
-  parsed_cache: Map 's (String 's) (AstSourceFile 's)
+  parsed_cache: Map 's (String 's) (AstSourceFile 's),
+  mu: Mutex 's ()
 }
 
 impl ['s: Region] CompQuerier 's {
@@ -170,7 +172,8 @@ impl ['s: Region] CompQuerier 's {
       reg = reg,
       finder = finder,
       cache = Map.mk ['s, String 's, CompSourceFileQuery 's] reg,
-      parsed_cache = Map.mk ['s, String 's, AstSourceFile 's] reg
+      parsed_cache = Map.mk ['s, String 's, AstSourceFile 's] reg,
+      mu = mutex_mk ['s, ()] (reg, ())
     };
     q
   }
@@ -274,7 +277,8 @@ impl ['s: Region] ModuleQuerier for (CompQuerier 's) {
   }
 
   fn query_exports ['m: Region](self: &Self, mod_reg: RegionHandle 'm, module_id: &ModuleID 'm) -> Result (CompSourceFileQuery 'm) (String 'm) {
-    let mq = match self.query_module_exports module_id {
+    let mq_res = self.mu.lock (fn (_: &()) { self.query_module_exports module_id });
+    let mq = match mq_res {
       ok v => v,
       err e => return Result.err (e.clone_into mod_reg)
     };

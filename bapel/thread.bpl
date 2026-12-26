@@ -22,6 +22,7 @@ extern {
 
   impl ThreadPool {
     fn mk(num_threads: i64) -> ThreadPool
+    fn global() -> ThreadPool
     fn run_scope(self: &Self, f: Ptr Scope -> ()) -> ()
     fn parallel_for(self: &Self, count: i64, f: i64 -> ()) -> ()
     fn parallel_map ['r: Region, 'm: Region, 'a, 'b](
