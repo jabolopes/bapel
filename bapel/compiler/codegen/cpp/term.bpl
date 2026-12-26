@@ -563,9 +563,12 @@ fn print_lambda_term(p: &Self, term: &IrTerm 'm) -> () {
   p.write ")";
 
   let old_last = p.last_term;
+  let old_dest = p.var_destination;
   p.last_term <- true;
+  p.var_destination <- "";
   p.print_term &body;
   p.last_term <- old_last;
+  p.var_destination <- old_dest;
 }
 
 fn resolve_injection_tag_type(
