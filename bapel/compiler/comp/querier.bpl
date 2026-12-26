@@ -218,6 +218,10 @@ impl ['s: Region] CompQuerier 's {
     }
 
     let base_q = (self.query_source_file base_fn.value)?;
+    let all_imports = Vec.mk ['s, ModuleID 's] self.reg;
+    for imp in base_q.file_imports {
+      all_imports.push imp;
+    }
     let all_decls = Vec.mk ['s, IrDecl 's] self.reg;
     for d in base_q.decls {
       d.pos.filename <- module_id.name.clone_into self.reg;
@@ -227,6 +231,9 @@ impl ['s: Region] CompQuerier 's {
     for rel in base_q.file_impls {
       let impl_fn = self.finder.impl_source_filename (self.reg, &base_fn, &rel);
       if self.query_source_file impl_fn.value is ok iq {
+        for imp in iq.file_imports {
+          all_imports.push imp;
+        }
         for d in iq.decls {
           d.pos.filename <- module_id.name.clone_into self.reg;
           all_decls.push d;
@@ -235,7 +242,7 @@ impl ['s: Region] CompQuerier 's {
     }
 
     let out: CompSourceFileQuery 's = struct {
-      file_imports = base_q.file_imports,
+      file_imports = all_imports,
       file_impls = base_q.file_impls,
       file_flags = base_q.file_flags,
       decls = all_decls
