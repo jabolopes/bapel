@@ -83,8 +83,11 @@ pub fn typecheck_module(
 
   // Step 2: Build single whole-module checking context.
   let ctx = base_ctx;
+  let elab_import_decls = Vec.mk mod_reg;
   for d in mod.import_decls {
-    let (ar_err, new_ctx) = ctx.add_symbol &d;
+    let ed = elaborate_decl_regions (&ctx, &d);
+    elab_import_decls.push ed;
+    let (ar_err, new_ctx) = ctx.add_symbol &ed;
     match ar_err {
       some msg => { return (Optional.some (msg.clone_into mod_reg), empty_typed); },
       none _ => { ctx <- new_ctx; }
@@ -94,23 +97,7 @@ pub fn typecheck_module(
   ctx <- ctx.enter_scope ();
   let elab_decls = Vec.mk mod_reg;
   for d in sorted_decls {
-    let ed = match d.data {
-      term_decl td => {
-        let etyp = elaborate_term_decl_regions (&ctx, &td.typ);
-        let nd = IrDecl.new_term (td.id, etyp, d.export_flag, d.pos);
-        nd.is_extern <- d.is_extern;
-        nd.module_id <- d.module_id;
-        nd
-      },
-      trait_decl tr => {
-        let emethods = elaborate_trait_decl_regions (&ctx, &tr.type_params, &tr.methods);
-        let nd = IrDecl.new_trait (tr.id, tr.type_params, emethods, d.export_flag, d.pos);
-        nd.is_extern <- d.is_extern;
-        nd.module_id <- d.module_id;
-        nd
-      },
-      _ => d
-    };
+    let ed = elaborate_decl_regions (&ctx, &d);
     elab_decls.push ed;
     let (ar_err, new_ctx) = ctx.add_symbol &ed;
     match ar_err {
@@ -228,7 +215,7 @@ pub fn typecheck_module(
     mod_imports = mod.mod_imports,
     mod_impls = mod.mod_impls,
     mod_flags = mod.mod_flags,
-    import_decls = mod.import_decls,
+    import_decls = elab_import_decls,
     decls = fin_decls,
     trait_impls = cleaned_impls,
     functions = out_functions
@@ -577,6 +564,34 @@ fn elaborate_trait_decl_regions(
     }
   }
   out_methods
+}
+
+fn elaborate_decl_regions(ctx: &Context 'm 'r, d: &IrDecl 'm) -> IrDecl 'm {
+  match d.data {
+    term_decl td => {
+      let etyp = elaborate_term_decl_regions (ctx, &td.typ);
+      let nd = IrDecl.new_term (td.id, etyp, d.export_flag, d.pos);
+      nd.is_extern <- d.is_extern;
+      nd.module_id <- d.module_id;
+      nd
+    },
+    trait_decl tr => {
+      let emethods = elaborate_trait_decl_regions (ctx, &tr.type_params, &tr.methods);
+      let nd = IrDecl.new_trait (tr.id, tr.type_params, emethods, d.export_flag, d.pos);
+      nd.is_extern <- d.is_extern;
+      nd.module_id <- d.module_id;
+      nd
+    },
+    impl_decl im => {
+      let emethods = elaborate_trait_decl_regions (ctx, &im.type_params, &im.methods);
+      let nd = IrDecl.new_impl (im.case_val, im.type_params, im.trait_type, im.type_name, emethods, d.pos);
+      nd.export_flag <- d.export_flag;
+      nd.is_extern <- d.is_extern;
+      nd.module_id <- d.module_id;
+      nd
+    },
+    _ => *d
+  }
 }
 
 fn elaborate_trait_impl_regions(ctx: &Context 'm 'r, ti: &IrTraitImpl 'm) -> IrTraitImpl 'm {

@@ -11,7 +11,7 @@ impls {
 }
 
 extern {
-  pub exec: forall ['r: Region, 'c: Region, 'a: Region, 'b: Region] (RegionHandle 'r, String 'c, Ptr (Vec 'a (String 'b))) -> (i64, String 'r)
+  pub exec: forall ['r: Region] (RegionHandle 'r, String, Ptr (Vec String)) -> (i64, String 'r)
   pub monotonic_now_ns: () -> i64
   pub add_infer_ns: i64 -> ()
   pub add_typecheck_ns: i64 -> ()

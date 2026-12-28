@@ -11,7 +11,7 @@ impls {
 extern {
   pub type String ['r: Region] = struct { data: 'r.Ptr i8, len: i64 }
   pub abort: forall ['a] () -> 'a
-  pub parse_i64_raw: forall ['r: Region] String 'r -> (bool, i64)
+  pub parse_i64_raw: String -> (bool, i64)
   pub i8_to_i32: i8 -> i32
   pub i16_to_i32: i16 -> i32
   pub i8_to_i64: i8 -> i64
@@ -34,16 +34,16 @@ extern {
     fn empty(s: String 'r) -> bool
     fn at(s: String 'r, i: i64) -> i8
     fn substr(s: String 'r, pos: i64, len: i64) -> String 'r
-    fn find ['s: Region](s: String 'r, needle: String 's, pos: i64) -> i64
-    fn starts_with ['s: Region](s: String 'r, pfx: String 's) -> bool
-    fn ends_with ['s: Region](s: String 'r, suffix: String 's) -> bool
-    fn eq ['s: Region](a: String 'r, b: String 's) -> bool
+    fn find(s: String 'r, needle: String, pos: i64) -> i64
+    fn starts_with(s: String 'r, pfx: String) -> bool
+    fn ends_with(s: String 'r, suffix: String) -> bool
+    fn eq(a: String 'r, b: String) -> bool
   }
 
   pub type StringBuilder ['r: Region]
   impl ['r: Region] (StringBuilder 'r) {
     fn mk(r: RegionHandle 'r) -> StringBuilder 'r
-    fn append ['s: Region](sb: Ptr (StringBuilder 'r), s: String 's) -> bool
+    fn append(sb: Ptr (StringBuilder 'r), s: String) -> bool
     fn append_char(sb: Ptr (StringBuilder 'r), c: i8) -> bool
     fn append_i64(sb: Ptr (StringBuilder 'r), n: i64) -> bool
     fn size(sb: Ptr (StringBuilder 'r)) -> i64
@@ -56,7 +56,7 @@ pub type Optional ['a] = variant {
   some 'a
 }
 
-pub fn parse_i64 ['r: Region](s: String 'r) -> Optional i64 {
+pub fn parse_i64(s: String) -> Optional i64 {
   let r = parse_i64_raw s;
   if r.0 { Optional.some r.1 } else { Optional.none () }
 }
