@@ -7,6 +7,34 @@ imports {
   bapel.region
 }
 
+fn arg_needs_parens(t: &IrType) -> bool {
+  match t.data {
+    app_t _ => true,
+    forall_t _ => true,
+    fun_t _ => true,
+    lambda_t _ => true,
+    _ => false
+  }
+}
+
+fn fun_arg_needs_parens(t: &IrType) -> bool {
+  match t.data {
+    forall_t _ => true,
+    fun_t _ => true,
+    lambda_t _ => true,
+    _ => false
+  }
+}
+
+fn vec_contains_str(v: &Vec String, target: &String) -> bool {
+  for s in *v {
+    if String.eq (s, *target) {
+      return true;
+    }
+  }
+  false
+}
+
 scope ['m: Region] {
   pub type TypeParam ['t] = struct {
     var: String 'm,
@@ -529,45 +557,45 @@ scope ['m: Region] {
       }
     }
 
-    fn get_free_names ['r: Region](self: &Self, out: &Set 'r (String 'm)) -> () {
+    fn get_free_names(self: &Self, out: &Set (String 'm)) -> () {
       match self.data {
         name_t n => {
           out.insert n.name;
         },
         app_t a => {
-          IrType.get_free_names ['m, 'r] (a.fun.as_raw (), out);
-          IrType.get_free_names ['m, 'r] (a.arg.as_raw (), out);
+          IrType.get_free_names (a.fun.as_raw (), out);
+          IrType.get_free_names (a.arg.as_raw (), out);
         },
         array_t arr => {
-          IrType.get_free_names ['m, 'r] (arr.elem.as_raw (), out);
+          IrType.get_free_names (arr.elem.as_raw (), out);
         },
         fun_t fn_t => {
-          IrType.get_free_names ['m, 'r] (fn_t.arg.as_raw (), out);
-          IrType.get_free_names ['m, 'r] (fn_t.ret.as_raw (), out);
+          IrType.get_free_names (fn_t.arg.as_raw (), out);
+          IrType.get_free_names (fn_t.ret.as_raw (), out);
         },
         forall_t fa => {
-          IrType.get_free_names ['m, 'r] (fa.body.as_raw (), out);
+          IrType.get_free_names (fa.body.as_raw (), out);
         },
         struct_t fields => {
           for f in fields {
-            IrType.get_free_names ['m, 'r] (f.typ.as_raw (), out);
+            IrType.get_free_names (f.typ.as_raw (), out);
           }
         },
         tuple_t elems => {
           for e in elems {
-            IrType.get_free_names ['m, 'r] (&e, out);
+            IrType.get_free_names (&e, out);
           }
         },
         variant_t tags => {
           for tag in tags {
-            IrType.get_free_names ['m, 'r] (tag.typ.as_raw (), out);
+            IrType.get_free_names (tag.typ.as_raw (), out);
           }
         },
         lambda_t l => {
-          IrType.get_free_names ['m, 'r] (l.body.as_raw (), out);
+          IrType.get_free_names (l.body.as_raw (), out);
         },
         mu_t m => {
-          IrType.get_free_names ['m, 'r] (m.body.as_raw (), out);
+          IrType.get_free_names (m.body.as_raw (), out);
         },
         _ => ()
       }
@@ -578,7 +606,7 @@ scope ['m: Region] {
       ir_type_equals ['m] (self, other)
     }
 
-    fn write_str ['r: Region](self: &Self, sb: &StringBuilder 'r) -> () {
+    fn write_str(self: &Self, sb: &StringBuilder) -> () {
       self.format (sb, "")
     }
 
@@ -703,7 +731,7 @@ scope ['m: Region] {
   }
 
   impl FunctionArg 'm {
-    fn write_str ['r: Region](self: &Self, sb: &StringBuilder 'r) -> () {
+    fn write_str(self: &Self, sb: &StringBuilder) -> () {
       sb.append self.id;
       sb.append ": ";
       self.typ.write_str sb;
@@ -760,25 +788,6 @@ scope ['m: Region] {
       a.data is tuple_t ta && b.data is tuple_t tb => equals_type_vec ['m] (&ta, &tb),
       a.data is variant_t va && b.data is variant_t vb => equals_named_type_vec (&va, &vb),
       a.data is var_t va && b.data is var_t vb => va == vb,
-      _ => false
-    }
-  }
-
-  fn arg_needs_parens(t: &IrType 'm) -> bool {
-    match t.data {
-      app_t _ => true,
-      forall_t _ => true,
-      fun_t _ => true,
-      lambda_t _ => true,
-      _ => false
-    }
-  }
-
-  fn fun_arg_needs_parens(t: &IrType 'm) -> bool {
-    match t.data {
-      forall_t _ => true,
-      fun_t _ => true,
-      lambda_t _ => true,
       _ => false
     }
   }
@@ -1187,14 +1196,5 @@ scope ['m: Region, 'r: Region] {
 
   pub fn ir_type_param_write(sb: &StringBuilder 'r, tp: &TypeParam 'm (IrType 'm)) -> () {
     ir_type_param_write_to ['m, StringBuilder 'r] (sb, tp);
-  }
-
-  fn vec_contains_str(v: &Vec 'r (String 'm), target: &String 'm) -> bool {
-    for s in *v {
-      if s == *target {
-        return true;
-      }
-    }
-    false
   }
 }

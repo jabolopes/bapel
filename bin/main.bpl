@@ -67,6 +67,19 @@ fn vecContains(v: &Vec String, s: String) -> bool {
   false
 }
 
+fn writeVector(sb: &StringBuilder, label: String, v: &Vec String) -> () {
+  let n = v.size ();
+  if n == 0 {
+    return ();
+  }
+  format (sb, "{label} = [\n");
+  for item in v {
+    format (sb, "        \"{item}\",\n");
+  }
+  sb.append "    ],\n";
+  ()
+}
+
 scope ['r: Region] {
   type BazelTarget = struct {
     kind: String 'r,
@@ -371,13 +384,11 @@ scope ['r: Region] {
     }
     sub
   }
-}
 
-scope ['r: Region, 's: Region] {
   fn buildImpls(
     reg: RegionHandle 'r,
-    implFiles: &Vec 's (String 's),
-    baseFileDir: String 'r,
+    implFiles: &Vec String,
+    baseFileDir: String,
     srcs: &Vec 'r (String 'r),
     hdrs: &Vec 'r (String 'r)
   ) -> i64 {
@@ -407,6 +418,9 @@ scope ['r: Region, 's: Region] {
     }
     0
   }
+}
+
+scope ['r: Region, 's: Region] {
 
   fn buildImports(
     reg: RegionHandle 'r,
@@ -551,19 +565,6 @@ scope ['r: Region, 's: Region] {
 
     builtModules.push moduleID;
     0
-  }
-
-  fn writeVector(sb: &StringBuilder 'r, label: String 's, v: &Vec 'r (String 'r)) -> () {
-    let n = v.size ();
-    if n == 0 {
-      return ();
-    }
-    format (sb, "{label} = [\n");
-    for item in v {
-      format (sb, "        \"{item}\",\n");
-    }
-    sb.append "    ],\n";
-    ()
   }
 }
 

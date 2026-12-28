@@ -91,7 +91,7 @@ fn ts_match_type ['m: Region, 'r: Region](
   }
 }
 
-fn qualified_key ['m: Region](mod_reg: RegionHandle 'm, module_id: String 'm, name: String 'm) -> String 'm {
+fn qualified_key ['m: Region](mod_reg: RegionHandle 'm, module_id: String, name: String 'm) -> String 'm {
   if module_id.empty () {
     return name;
   }

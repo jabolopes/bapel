@@ -8,8 +8,7 @@ imports {
   bapel.region
 }
 
-scope ['s: Region] {
-pub fn rfind_char(s: String 's, ch: i8) -> i64 {
+pub fn rfind_char(s: String, ch: i8) -> i64 {
   let i = s.size () - 1;
   for i >= 0 {
     if s.at i == ch {
@@ -20,6 +19,7 @@ pub fn rfind_char(s: String 's, ch: i8) -> i64 {
   0 - 1
 }
 
+scope ['s: Region] {
 pub type CompModuleFinder = struct {
   reg: RegionHandle 's,
   modules_by_name: Map 's (String 's) (String 's),
@@ -35,20 +35,20 @@ impl CompModuleFinder 's {
     }
   }
 
-  fn add_module ['a: Region, 'b: Region](self: &Self, name: String 'a, pkg: String 'b) -> () {
+  fn add_module(self: &Self, name: String, pkg: String) -> () {
     self.modules_by_name.insert (name.clone_into self.reg, pkg.clone_into self.reg);
   }
 
-  fn add_prefix ['a: Region, 'b: Region](self: &Self, pref: String 'a, pkg: String 'b) -> () {
+  fn add_prefix(self: &Self, pref: String, pkg: String) -> () {
     self.modules_by_prefix.insert (pref.clone_into self.reg, pkg.clone_into self.reg);
   }
 
-  fn lookup_module_by_name ['m: Region](self: &Self, module_id: &ModuleID 'm) -> Optional (String 's) {
+  fn lookup_module_by_name(self: &Self, module_id: &ModuleID) -> Optional (String 's) {
     let key = module_id.name.clone_into self.reg;
     self.modules_by_name.get &key
   }
 
-  fn lookup_module_by_prefix ['m: Region](self: &Self, module_id: &ModuleID 'm) -> Optional (String 's) {
+  fn lookup_module_by_prefix(self: &Self, module_id: &ModuleID) -> Optional (String 's) {
     let name = module_id.name.clone_into self.reg;
     for {
       let idx = rfind_char (name, '.');
@@ -68,7 +68,7 @@ impl CompModuleFinder 's {
     Optional.none ()
   }
 
-  fn base_source_filename ['r: Region, 'm: Region](self: &Self, reg: RegionHandle 'r, module_id: &ModuleID 'm) -> Filename 'r {
+  fn base_source_filename ['r: Region](self: &Self, reg: RegionHandle 'r, module_id: &ModuleID) -> Filename 'r {
     let pkg: String 's = match {
       self.lookup_module_by_name module_id is some v => v,
       self.lookup_module_by_prefix module_id is some v => v,
@@ -88,11 +88,11 @@ impl CompModuleFinder 's {
     struct { value = norm, pos = Pos.empty () }
   }
 
-  fn impl_source_filename ['r: Region, 'a: Region, 'b: Region](
+  fn impl_source_filename ['r: Region](
     self: &Self,
     reg: RegionHandle 'r,
-    base_filename: &Filename 'a,
-    relative_impl_filename: &Filename 'b
+    base_filename: &Filename,
+    relative_impl_filename: &Filename
   ) -> Filename 'r {
     let idx = rfind_char (base_filename.value, '/');
     let norm = region tmp : Global {

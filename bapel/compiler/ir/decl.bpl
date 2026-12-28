@@ -77,7 +77,7 @@ scope ['m: Region] {
   }
 
   impl IrSignature 'm {
-    fn write_bpl ['r: Region](sig: &Self, sb: &StringBuilder 'r) -> () {
+    fn write_bpl(sig: &Self, sb: &StringBuilder) -> () {
       sb.append "fn ";
       sb.append sig.id;
       let nt = sig.type_params.size ();
@@ -204,7 +204,7 @@ scope ['m: Region] {
       }
     }
 
-    fn write_bpl ['r: Region](d: &Self, sb: &StringBuilder 'r, with_pos: bool) -> () {
+    fn write_bpl(d: &Self, sb: &StringBuilder, with_pos: bool) -> () {
       if with_pos && !(d.pos.filename.empty ()) {
         d.pos.format (sb, "comment");
         sb.append " ";

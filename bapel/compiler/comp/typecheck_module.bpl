@@ -223,10 +223,8 @@ pub fn typecheck_module(
   (Optional.none (), typed)
   }
 }
-}
 
-scope ['m: Region, 'r: Region] {
-fn operator_type(mod_reg: RegionHandle 'm, op: String 'r) -> IrType 'm {
+fn operator_type(mod_reg: RegionHandle 'm, op: String) -> IrType 'm {
   let bool_t: IrType 'm = IrType.new_name "bool";
   let a_var: IrType 'm = IrType.new_var "a";
   let tp_a: TypeParam 'm (IrType 'm) = struct {
@@ -258,6 +256,37 @@ fn operator_type(mod_reg: RegionHandle 'm, op: String 'r) -> IrType 'm {
   IrType.new_unit ()
 }
 
+fn alias_body_kind(reg: RegionHandle 'm, typ: &IrType 'm) -> IrKind 'm {
+  match typ.data {
+    lambda_t l => IrKind.new_arrow (reg, l.kind, alias_body_kind (reg, l.body.as_raw ())),
+    _ => IrKind.new_type ()
+  }
+}
+
+pub fn comp_typecheck_module_from_file(
+  q: &CompQuerier 'm,
+  options: TypecheckOptions,
+  base_filename: String
+) -> Result (IrTypedModule 'm) (String 'm) {
+  comp_typecheck_module_from_file_in (q.reg, q, options, base_filename)
+}
+
+fn comp_typecheck_module_from_file_in(
+  mod_reg: RegionHandle 'm,
+  q: &CompQuerier,
+  options: TypecheckOptions,
+  base_filename: String
+) -> Result (IrTypedModule 'm) (String 'm) {
+  let mod = (comp_normalize_module_in (mod_reg, q, base_filename))?;
+  let (tc_err, typed) = typecheck_module (mod_reg, options, &mod);
+  if tc_err is some msg {
+    return Result.err msg;
+  }
+  Result.ok typed
+}
+}
+
+scope ['m: Region, 'r: Region] {
 fn new_default_context(mod_reg: RegionHandle 'm, reg: RegionHandle 'r) -> Context 'm 'r {
   let ctx = Context.empty ['m, 'r] (mod_reg, reg);
   let k = IrKind.new_type ();
@@ -326,13 +355,6 @@ fn is_region_arg(ctx: &Context 'm 'r, typ: &IrType 'm) -> bool {
   }
 }
 
-fn alias_body_kind(reg: RegionHandle 'm, typ: &IrType 'm) -> IrKind 'm {
-  match typ.data {
-    lambda_t l => IrKind.new_arrow (reg, l.kind, alias_body_kind ['m, 'r] (reg, l.body.as_raw ())),
-    _ => IrKind.new_type ()
-  }
-}
-
 fn lookup_type_head_kind(ctx: &Context 'm 'r, head: &IrType 'm) -> Optional (IrKind 'm) {
   match head.data {
     name_t n => {
@@ -340,7 +362,7 @@ fn lookup_type_head_kind(ctx: &Context 'm 'r, head: &IrType 'm) -> Optional (IrK
         return Optional.some cd.kind;
       }
       if ctx.lookup_alias &n.name is some ad {
-        return Optional.some (alias_body_kind ['m, 'r] (ctx.mod_reg, &ad.typ));
+        return Optional.some (alias_body_kind (ctx.mod_reg, &ad.typ));
       }
       Optional.none ()
     },
@@ -772,26 +794,4 @@ fn check_trait_impl_in_ctx(
   out_ti.methods <- new_methods;
   Result.ok out_ti
 }
-
-pub fn comp_typecheck_module_from_file(
-  q: &CompQuerier 'm,
-  options: TypecheckOptions,
-  base_filename: String 'r
-) -> Result (IrTypedModule 'm) (String 'm) {
-  comp_typecheck_module_from_file_in (q.reg, q, options, base_filename)
-}
-}
-
-fn comp_typecheck_module_from_file_in ['s: Region, 'm: Region, 'f: Region](
-  mod_reg: RegionHandle 'm,
-  q: &CompQuerier 's,
-  options: TypecheckOptions,
-  base_filename: String 'f
-) -> Result (IrTypedModule 'm) (String 'm) {
-  let mod = (comp_normalize_module_in (mod_reg, q, base_filename))?;
-  let (tc_err, typed) = typecheck_module (mod_reg, options, &mod);
-  if tc_err is some msg {
-    return Result.err msg;
-  }
-  Result.ok typed
 }

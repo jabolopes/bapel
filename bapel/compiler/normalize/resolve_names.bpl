@@ -9,21 +9,46 @@ imports {
   bapel.region
 }
 
+fn is_builtin_type(name: String) -> bool {
+  name == "bool" || name == "i8" || name == "i16" || name == "i32" ||
+  name == "i64" || name == "f32" || name == "f64" || name == "void" ||
+  name == "Static" || name == "Global" || name == "RegionHandle" ||
+  name == "RegionPtr" || name == "RegionMutPtr" || name == "Self"
+}
+
+fn is_builtin_term(name: String) -> bool {
+  name == "true" || name == "false" ||
+  name == "||" || name == "&&" || name == "!=" || name == "==" ||
+  name == ">" || name == ">=" || name == "<" || name == "<=" ||
+  name == "+" || name == "-" || name == "*" || name == "/" || name == "!"
+}
+
+fn is_unit_else_block(e: &AstExpr) -> bool {
+  if e.data is ast_block exprs && exprs.size () == 1 {
+    let e0 = exprs.get 0;
+    if e0.data is ast_tuple elems && elems.size () == 0 {
+      return true;
+    }
+  }
+  false
+}
+
+fn scope_contains(scope_vec: &Vec String, name: String) -> bool {
+  for s in *scope_vec {
+    if String.eq (s, name) {
+      return true;
+    }
+  }
+  false
+}
+
+fn pop_scope_to(scope_vec: &Vec String, target_len: i64) -> () {
+  for scope_vec.size () > target_len {
+    scope_vec.pop_back ();
+  }
+}
+
 scope ['m: Region] {
-  fn is_builtin_type(name: String 'm) -> bool {
-    name == "bool" || name == "i8" || name == "i16" || name == "i32" ||
-    name == "i64" || name == "f32" || name == "f64" || name == "void" ||
-    name == "Static" || name == "Global" || name == "RegionHandle" ||
-    name == "RegionPtr" || name == "RegionMutPtr" || name == "Self"
-  }
-
-  fn is_builtin_term(name: String 'm) -> bool {
-    name == "true" || name == "false" ||
-    name == "||" || name == "&&" || name == "!=" || name == "==" ||
-    name == ">" || name == ">=" || name == "<" || name == "<=" ||
-    name == "+" || name == "-" || name == "*" || name == "/" || name == "!"
-  }
-
   fn expr_has_is_bindings(e: &AstExpr 'm) -> bool {
     match e.data {
       ast_is is_e => is_e.pat.has_bindings (),
@@ -40,16 +65,6 @@ scope ['m: Region] {
       },
       _ => false
     }
-  }
-
-  fn is_unit_else_block(e: &AstExpr 'm) -> bool {
-    if e.data is ast_block exprs && exprs.size () == 1 {
-      let e0 = exprs.get 0;
-      if e0.data is ast_tuple elems && elems.size () == 0 {
-        return true;
-      }
-    }
-    false
   }
 
   fn make_bool_match(
@@ -202,6 +217,46 @@ scope ['m: Region] {
       })
     }
   }
+
+  fn index_local_decl(
+    reg: RegionHandle 'm,
+    d: &IrDecl,
+    local_types: &Map 'm (String 'm) bool,
+    local_terms: &Map 'm (String 'm) bool
+  ) -> () {
+    let is_int = !(d.export_flag);
+    match d.data {
+      alias_decl ad => {
+        local_types.insert (ad.id.clone_into reg, is_int);
+      },
+      name_decl nd => {
+        local_types.insert (nd.id.clone_into reg, is_int);
+      },
+      term_decl td => {
+        local_terms.insert (td.id.clone_into reg, is_int);
+      },
+      trait_decl td => {
+        local_types.insert (td.id.clone_into reg, is_int);
+        for m in td.methods {
+          let sb = StringBuilder.mk reg;
+          format (&sb, "{td.id}::{m.id}");
+          local_terms.insert (sb.freeze (), is_int);
+        }
+      },
+      impl_decl id => {
+        if id.case_val is inherent_impl {
+          let base = id.type_name.base_name ();
+          if !(base.empty ()) {
+            for m in id.methods {
+              let sb = StringBuilder.mk reg;
+              format (&sb, "{base}::{m.id}");
+              local_terms.insert (sb.freeze (), false);
+            }
+          }
+        }
+      }
+    }
+  }
 }
 
 scope ['m: Region, 'r: Region] {
@@ -349,21 +404,6 @@ scope ['m: Region, 'r: Region] {
     lower_cond_list (env, &conjuncts, 0, then_ast, fallback, pos)
   }
 
-  fn scope_contains(scope_vec: &Vec 'r (String 'm), name: String 'm) -> bool {
-    for s in *scope_vec {
-      if s == name {
-        return true;
-      }
-    }
-    false
-  }
-
-  fn pop_scope_to(scope_vec: &Vec 'r (String 'm), target_len: i64) -> () {
-    for scope_vec.size () > target_len {
-      scope_vec.pop_back ();
-    }
-  }
-
   fn resolve_type_symbol(env: &ResolveEnv 'm 'r, sym: IrSymbol 'm) -> IrSymbol 'm {
     if !(sym.module_id.empty ()) {
       return sym;
@@ -381,7 +421,7 @@ scope ['m: Region, 'r: Region] {
     IrSymbol.resolved ("__unresolved", sym.name, false)
   }
 
-  fn is_term_in_scope(env: &ResolveEnv 'm 'r, name: String 'm) -> bool {
+  fn is_term_in_scope(env: &ResolveEnv 'm 'r, name: String) -> bool {
     if is_builtin_term name || scope_contains (&env.vscope, name) {
       return true;
     }
@@ -573,46 +613,6 @@ scope ['m: Region, 'r: Region] {
         struct { data = out.data, module_id = d.module_id, export_flag = d.export_flag, is_extern = d.is_extern, pos = d.pos }
       },
       _ => d
-    }
-  }
-
-  fn index_local_decl(
-    reg: RegionHandle 'r,
-    d: &IrDecl 'm,
-    local_types: &Map 'r (String 'r) bool,
-    local_terms: &Map 'r (String 'r) bool
-  ) -> () {
-    let is_int = !(d.export_flag);
-    match d.data {
-      alias_decl ad => {
-        local_types.insert (ad.id.clone_into reg, is_int);
-      },
-      name_decl nd => {
-        local_types.insert (nd.id.clone_into reg, is_int);
-      },
-      term_decl td => {
-        local_terms.insert (td.id.clone_into reg, is_int);
-      },
-      trait_decl td => {
-        local_types.insert (td.id.clone_into reg, is_int);
-        for m in td.methods {
-          let sb = StringBuilder.mk reg;
-          format (&sb, "{td.id}::{m.id}");
-          local_terms.insert (sb.freeze (), is_int);
-        }
-      },
-      impl_decl id => {
-        if id.case_val is inherent_impl {
-          let base = id.type_name.base_name ();
-          if !(base.empty ()) {
-            for m in id.methods {
-              let sb = StringBuilder.mk reg;
-              format (&sb, "{base}::{m.id}");
-              local_terms.insert (sb.freeze (), false);
-            }
-          }
-        }
-      }
     }
   }
 

@@ -8,8 +8,7 @@ imports {
   bapel.region
 }
 
-scope ['m: Region] {
-fn callee_expects_single_param(id: &IrTerm 'm) -> bool {
+fn callee_expects_single_param(id: &IrTerm) -> bool {
   let t = match id.typ {
     some ty => ty,
     none _ => return false
@@ -22,6 +21,29 @@ fn callee_expects_single_param(id: &IrTerm 'm) -> bool {
   false
 }
 
+fn count_non_region_alias_vars(t: &IrType) -> i64 {
+  match t.data {
+    lambda_t l => {
+      let rest = count_non_region_alias_vars (l.body.as_raw ());
+      if l.kind.is_region_kind () { rest } else { rest + 1 }
+    },
+    _ => 0
+  }
+}
+
+fn decl_arity(d: &IrDecl) -> i64 {
+  match d.data {
+    name_decl nd => count_non_region_kind_args &nd.kind,
+    alias_decl ad => count_non_region_alias_vars &ad.typ,
+    _ => 0
+  }
+}
+
+fn is_type_abs_term(t: &IrTerm) -> bool {
+  t.data is type_abs
+}
+
+scope ['m: Region] {
 fn count_non_region_kind_args(k: &IrKind 'm) -> i64 {
   match *k {
     arrow_kind ak => {
@@ -32,28 +54,6 @@ fn count_non_region_kind_args(k: &IrKind 'm) -> i64 {
     },
     _ => 0
   }
-}
-
-fn count_non_region_alias_vars(t: &IrType 'm) -> i64 {
-  match t.data {
-    lambda_t l => {
-      let rest = count_non_region_alias_vars (l.body.as_raw ());
-      if l.kind.is_region_kind () { rest } else { rest + 1 }
-    },
-    _ => 0
-  }
-}
-
-fn decl_arity(d: &IrDecl 'm) -> i64 {
-  match d.data {
-    name_decl nd => count_non_region_kind_args &nd.kind,
-    alias_decl ad => count_non_region_alias_vars &ad.typ,
-    _ => 0
-  }
-}
-
-fn is_type_abs_term(t: &IrTerm 'm) -> bool {
-  t.data is type_abs
 }
 
 fn filter_non_region_type_args(mod_reg: RegionHandle 'm, fun_term: &IrTerm 'm, types: &Vec 'm (IrType 'm)) -> Vec 'm (IrType 'm) {

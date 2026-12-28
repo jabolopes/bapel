@@ -8,6 +8,88 @@ imports {
 }
 
 
+fn type_has_evar(t: &IrType) -> bool {
+  match t.data {
+    exist_var_t _ => true,
+    app_t a => type_has_evar (a.fun.as_raw ()) || type_has_evar (a.arg.as_raw ()),
+    array_t arr => type_has_evar (arr.elem.as_raw ()),
+    fun_t f => type_has_evar (f.arg.as_raw ()) || type_has_evar (f.ret.as_raw ()),
+    forall_t fa => type_has_evar (fa.body.as_raw ()),
+    lambda_t l => type_has_evar (l.body.as_raw ()),
+    mu_t m => type_has_evar (m.body.as_raw ()),
+    struct_t fields => {
+      for f in fields {
+        if type_has_evar (f.typ.as_raw ()) { return true; }
+      }
+      false
+    },
+    tuple_t elems => {
+      for e in elems {
+        if type_has_evar &e { return true; }
+      }
+      false
+    },
+    variant_t tags => {
+      for tag in tags {
+        if type_has_evar (tag.typ.as_raw ()) { return true; }
+      }
+      false
+    },
+    _ => false
+  }
+}
+
+scope ['m: Region] {
+fn find_unsolved_let_evar(term: &IrTerm 'm) -> Optional (String 'm) {
+  let none_s = Optional.none ();
+  match term.data {
+    let_t c => {
+      if c.var_type is some vt && type_has_evar &vt {
+        return Optional.some c.var;
+      }
+      find_unsolved_let_evar (c.value.as_raw ())
+    },
+    block terms => {
+      for t in terms {
+        if find_unsolved_let_evar &t is some v {
+          return Optional.some v;
+        }
+      }
+      none_s
+    },
+    app_term c => {
+      if find_unsolved_let_evar (c.fun.as_raw ()) is some v {
+        return Optional.some v;
+      }
+      find_unsolved_let_evar (c.arg.as_raw ())
+    },
+    app_type c => find_unsolved_let_evar (c.fun.as_raw ()),
+    assign c => {
+      if find_unsolved_let_evar (c.arg.as_raw ()) is some v {
+        return Optional.some v;
+      }
+      find_unsolved_let_evar (c.ret.as_raw ())
+    },
+    lambda c => find_unsolved_let_evar (c.body.as_raw ()),
+    loop_t b => find_unsolved_let_evar (b.as_raw ()),
+    region_t r => find_unsolved_let_evar (r.body.as_raw ()),
+    return_t e => find_unsolved_let_evar (e.as_raw ()),
+    match_t c => {
+      if find_unsolved_let_evar (c.term.as_raw ()) is some v {
+        return Optional.some v;
+      }
+      for arm in c.arms {
+        if find_unsolved_let_evar (arm.body.as_raw ()) is some v {
+          return Optional.some v;
+        }
+      }
+      none_s
+    },
+    _ => none_s
+  }
+}
+}
+
 scope ['m: Region, 'r: Region] {
 fn solve_term(ctx: &Context 'm 'r, state: &UnificationState 'm, term: &IrTerm 'm) -> IrTerm 'm {
   let new_typ = match term.typ {
@@ -138,84 +220,4 @@ fn solve_term(ctx: &Context 'm 'r, state: &UnificationState 'm, term: &IrTerm 'm
     }
   }
 }
-}
-
-fn type_has_evar ['m: Region](t: &IrType 'm) -> bool {
-  match t.data {
-    exist_var_t _ => true,
-    app_t a => type_has_evar ['m] (a.fun.as_raw ()) || type_has_evar ['m] (a.arg.as_raw ()),
-    array_t arr => type_has_evar ['m] (arr.elem.as_raw ()),
-    fun_t f => type_has_evar ['m] (f.arg.as_raw ()) || type_has_evar ['m] (f.ret.as_raw ()),
-    forall_t fa => type_has_evar ['m] (fa.body.as_raw ()),
-    lambda_t l => type_has_evar ['m] (l.body.as_raw ()),
-    mu_t m => type_has_evar ['m] (m.body.as_raw ()),
-    struct_t fields => {
-      for f in fields {
-        if type_has_evar ['m] (f.typ.as_raw ()) { return true; }
-      }
-      false
-    },
-    tuple_t elems => {
-      for e in elems {
-        if type_has_evar ['m] &e { return true; }
-      }
-      false
-    },
-    variant_t tags => {
-      for tag in tags {
-        if type_has_evar ['m] (tag.typ.as_raw ()) { return true; }
-      }
-      false
-    },
-    _ => false
-  }
-}
-
-fn find_unsolved_let_evar ['m: Region](term: &IrTerm 'm) -> Optional (String 'm) {
-  let none_s = Optional.none ();
-  match term.data {
-    let_t c => {
-      if c.var_type is some vt && type_has_evar ['m] &vt {
-        return Optional.some c.var;
-      }
-      find_unsolved_let_evar ['m] (c.value.as_raw ())
-    },
-    block terms => {
-      for t in terms {
-        if find_unsolved_let_evar ['m] &t is some v {
-          return Optional.some v;
-        }
-      }
-      none_s
-    },
-    app_term c => {
-      if find_unsolved_let_evar ['m] (c.fun.as_raw ()) is some v {
-        return Optional.some v;
-      }
-      find_unsolved_let_evar ['m] (c.arg.as_raw ())
-    },
-    app_type c => find_unsolved_let_evar ['m] (c.fun.as_raw ()),
-    assign c => {
-      if find_unsolved_let_evar ['m] (c.arg.as_raw ()) is some v {
-        return Optional.some v;
-      }
-      find_unsolved_let_evar ['m] (c.ret.as_raw ())
-    },
-    lambda c => find_unsolved_let_evar ['m] (c.body.as_raw ()),
-    loop_t b => find_unsolved_let_evar ['m] (b.as_raw ()),
-    region_t r => find_unsolved_let_evar ['m] (r.body.as_raw ()),
-    return_t e => find_unsolved_let_evar ['m] (e.as_raw ()),
-    match_t c => {
-      if find_unsolved_let_evar ['m] (c.term.as_raw ()) is some v {
-        return Optional.some v;
-      }
-      for arm in c.arms {
-        if find_unsolved_let_evar ['m] (arm.body.as_raw ()) is some v {
-          return Optional.some v;
-        }
-      }
-      none_s
-    },
-    _ => none_s
-  }
 }

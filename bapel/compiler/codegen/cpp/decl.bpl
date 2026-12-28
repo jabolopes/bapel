@@ -20,6 +20,22 @@ fn should_emit_in_header(m: &PrinterMode, _export_flag: bool) -> bool {
   is_mode_public m
 }
 
+fn is_unit_type(t: &IrType) -> bool {
+  if t.data is tuple_t elems {
+    return elems.size () == 0;
+  }
+  false
+}
+
+fn has_non_region_type_params(tps: &Vec (TypeParam IrType)) -> bool {
+  for tp in tps {
+    if !(tp.kind.is_region_kind ()) {
+      return true;
+    }
+  }
+  false
+}
+
 scope ['m: Region] {
 fn non_region_lambda_vars(reg: RegionHandle 'm, typ: &IrType 'm) -> Vec 'm (String 'm) {
   let out = Vec.mk reg;
@@ -31,13 +47,6 @@ fn non_region_lambda_vars(reg: RegionHandle 'm, typ: &IrType 'm) -> Vec 'm (Stri
     cur <- l.body.get ();
   }
   out
-}
-
-fn is_unit_type(t: &IrType 'm) -> bool {
-  if t.data is tuple_t elems {
-    return elems.size () == 0;
-  }
-  false
 }
 
 fn non_region_type_vars(reg: RegionHandle 'm, tps_raw: &Vec 'm (TypeParam 'm (IrType 'm))) -> Vec 'm (String 'm) {
@@ -90,15 +99,6 @@ fn group_inherent_impls(reg: RegionHandle 'm, tis: &Vec 'm (IrTraitImpl 'm)) -> 
     }
   }
   out
-}
-
-fn has_non_region_type_params(tps: &Vec 'm (TypeParam 'm (IrType 'm))) -> bool {
-  for tp in tps {
-    if !(tp.kind.is_region_kind ()) {
-      return true;
-    }
-  }
-  false
 }
 
 pub fn print_module_to_string(mod_reg: RegionHandle 'm, mod_in: &IrTypedModule 'm, mode: PrinterMode) -> String 'm {
@@ -259,7 +259,7 @@ fn close_module_ns(p: &Self) -> () {
   p.write "}\n";
 }
 
-fn print_module_using(p: &Self, id: String 'm, is_internal: bool) -> () {
+fn print_module_using(p: &Self, id: String, is_internal: bool) -> () {
   p.open_module_ns is_internal;
   let (opened, _) = p.open_namespace id;
   format (p, "using ::{id};\n");

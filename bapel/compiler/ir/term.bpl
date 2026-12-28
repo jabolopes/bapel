@@ -338,25 +338,25 @@ scope ['m: Region] {
       (tvars, args, cur)
     }
 
-    fn write_compact ['r: Region](self: &Self, sb: &StringBuilder 'r) -> () {
+    fn write_compact(self: &Self, sb: &StringBuilder) -> () {
       let has_t = self.typ is some;
       if has_t { sb.append "("; () }
       match self.data {
         app_term c => {
-          IrTerm.write_compact ['m, 'r] (c.fun.as_raw (), sb);
+          IrTerm.write_compact (c.fun.as_raw (), sb);
           sb.append " ";
-          IrTerm.write_compact ['m, 'r] (c.arg.as_raw (), sb);
+          IrTerm.write_compact (c.arg.as_raw (), sb);
         },
         app_type c => {
-          IrTerm.write_compact ['m, 'r] (c.fun.as_raw (), sb);
+          IrTerm.write_compact (c.fun.as_raw (), sb);
           sb.append " [";
           c.arg.format (sb, "");
           sb.append "]";
         },
         assign c => {
-          IrTerm.write_compact ['m, 'r] (c.ret.as_raw (), sb);
+          IrTerm.write_compact (c.ret.as_raw (), sb);
           sb.append " <- ";
-          IrTerm.write_compact ['m, 'r] (c.arg.as_raw (), sb);
+          IrTerm.write_compact (c.arg.as_raw (), sb);
         },
         block terms => {
           sb.append "{\n";
@@ -381,7 +381,7 @@ scope ['m: Region] {
           sb.append " ";
           sb.append c.tag;
           sb.append " = ";
-          IrTerm.write_compact ['m, 'r] (c.value.as_raw (), sb);
+          IrTerm.write_compact (c.value.as_raw (), sb);
           sb.append "}";
         },
         lambda c => {
@@ -390,7 +390,7 @@ scope ['m: Region] {
           sb.append ": ";
           c.arg.typ.format (sb, "");
           sb.append ") -> ";
-          IrTerm.write_compact ['m, 'r] (c.body.as_raw (), sb);
+          IrTerm.write_compact (c.body.as_raw (), sb);
         },
         let_t c => {
           sb.append "let ";
@@ -400,11 +400,11 @@ scope ['m: Region] {
             vt.format (sb, "");
           }
           sb.append " = ";
-          IrTerm.write_compact ['m, 'r] (c.value.as_raw (), sb);
+          IrTerm.write_compact (c.value.as_raw (), sb);
         },
         match_t c => {
           sb.append "case ";
-          IrTerm.write_compact ['m, 'r] (c.term.as_raw (), sb);
+          IrTerm.write_compact (c.term.as_raw (), sb);
           sb.append " {";
           for arm in c.arms {
             sb.append "\n  ";
@@ -413,18 +413,18 @@ scope ['m: Region] {
             if arm.by_ref { sb.append "&"; }
             sb.append arm.arg;
             sb.append " -> ";
-            IrTerm.write_compact ['m, 'r] (arm.body.as_raw (), sb);
+            IrTerm.write_compact (arm.body.as_raw (), sb);
           }
           sb.append "}";
         },
         projection c => {
-          IrTerm.write_compact ['m, 'r] (c.term.as_raw (), sb);
+          IrTerm.write_compact (c.term.as_raw (), sb);
           sb.append ".";
           sb.append c.label;
         },
         return_t expr => {
           sb.append "return ";
-          IrTerm.write_compact ['m, 'r] (expr.as_raw (), sb);
+          IrTerm.write_compact (expr.as_raw (), sb);
         },
         struct_t values => {
           sb.append "struct{";
@@ -434,7 +434,7 @@ scope ['m: Region] {
             let lv = values.get i;
             sb.append lv.label;
             sb.append " = ";
-            IrTerm.write_compact ['m, 'r] (lv.value.as_raw (), sb);
+            IrTerm.write_compact (lv.value.as_raw (), sb);
           }
           sb.append "}";
         },
@@ -452,12 +452,12 @@ scope ['m: Region] {
           sb.append "/\\'";
           sb.append c.param.var;
           sb.append ". ";
-          IrTerm.write_compact ['m, 'r] (c.body.as_raw (), sb);
+          IrTerm.write_compact (c.body.as_raw (), sb);
         },
         var_t id => { sb.append id.name; () },
         loop_t b => {
           sb.append "loop ";
-          IrTerm.write_compact ['m, 'r] (b.as_raw (), sb);
+          IrTerm.write_compact (b.as_raw (), sb);
         },
         break_t _ => { sb.append "break"; () },
         continue_t _ => { sb.append "continue"; () },
@@ -467,7 +467,7 @@ scope ['m: Region] {
           sb.append " : ";
           sb.append r.parent;
           sb.append " ";
-          IrTerm.write_compact ['m, 'r] (r.body.as_raw (), sb);
+          IrTerm.write_compact (r.body.as_raw (), sb);
         }
       }
       if self.typ is some t {
@@ -754,7 +754,7 @@ scope ['m: Region] {
       ir_substitute_type_in_term (reg, self, source, target)
     }
 
-    fn collect_last_terms ['r: Region](self: &Self, out: &Vec 'r (IrTerm 'm)) -> () {
+    fn collect_last_terms(self: &Self, out: &Vec (IrTerm 'm)) -> () {
       match self.data {
         block terms => {
           let n = terms.size ();

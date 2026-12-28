@@ -63,7 +63,7 @@ scope ['m: Region] {
       }
     }
 
-    fn write_str ['r: Region](k: &Self, sb: &StringBuilder 'r) -> () {
+    fn write_str(k: &Self, sb: &StringBuilder) -> () {
       match *k {
         type_kind _ => { sb.append "*"; () },
         region_kind _ => { sb.append "Region"; () },
@@ -83,7 +83,7 @@ scope ['m: Region] {
       }
     }
 
-    fn write_bpl ['r: Region](k: &Self, sb: &StringBuilder 'r) -> () {
+    fn write_bpl(k: &Self, sb: &StringBuilder) -> () {
       match *k {
         type_kind _ => { sb.append "∗"; () },
         region_kind _ => { sb.append "Region"; () },

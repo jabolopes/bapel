@@ -49,6 +49,15 @@ fn extract_region_ptr(t: &IrType 'm) -> (i64, String 'm, IrType 'm) {
     _ => (0, empty, unit_t)
   }
 }
+
+fn is_assumed(assumed: &Vec (TypePair 'm), left: &IrType 'm, right: &IrType 'm) -> bool {
+  for pair in *assumed {
+    if pair.left.equals left && pair.right.equals right {
+      return true;
+    }
+  }
+  false
+}
 }
 
 scope ['m: Region, 'r: Region] {
@@ -90,15 +99,6 @@ type Subtype = struct {
   ctx: Context 'm 'r,
   assumed: Vec 'r (TypePair 'm),
   rn: RenameContext 'm 'r
-}
-
-fn is_assumed(assumed: &Vec 'r (TypePair 'm), left: &IrType 'm, right: &IrType 'm) -> bool {
-  for pair in *assumed {
-    if pair.left.equals left && pair.right.equals right {
-      return true;
-    }
-  }
-  false
 }
 
 fn types_equal_rn(

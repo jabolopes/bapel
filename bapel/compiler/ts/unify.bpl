@@ -9,13 +9,13 @@ imports {
 }
 
 
-fn same_named_ids ['m: Region](a: &Vec 'm (NamedType 'm (IrType 'm)), b: &Vec 'm (NamedType 'm (IrType 'm))) -> bool {
+fn same_named_ids(a: &Vec (NamedType IrType), b: &Vec (NamedType IrType)) -> bool {
   let n = a.size ();
   if n != b.size () { return false; }
   for i in Range.mk (0, n) {
     let fa = a.get i;
     let fb = b.get i;
-    if fa.id != fb.id { return false; }
+    if !String.eq (fa.id, fb.id) { return false; }
   }
   true
 }

@@ -164,9 +164,9 @@ fn try_print_generic_struct_in_list(
   false
 }
 
-fn filter_non_region_type_app_args ['s: Region](
+fn filter_non_region_type_app_args(
   p: &Self,
-  fun_bn: String 's,
+  fun_bn: String,
   args: &Vec 'm (IrType 'm)
 ) -> Vec 'm (IrType 'm) {
   let n = args.size ();

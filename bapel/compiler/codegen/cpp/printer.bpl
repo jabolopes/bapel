@@ -8,10 +8,11 @@ imports {
   bapel.region
 }
 
-scope ['m: Region] {
-fn is_type_decl(d: &IrDecl 'm) -> bool {
+fn is_type_decl(d: &IrDecl) -> bool {
   d.data is name_decl || d.data is alias_decl
 }
+
+scope ['m: Region] {
 
 fn hash_type(mod_reg: RegionHandle 'm, typ: &IrType 'm) -> String 'm {
   let s = typ.to_string mod_reg;
@@ -85,6 +86,25 @@ fn match_mu_shape_in_list(list: &Vec 'm (IrDecl 'm), tbody: &IrType 'm) -> Optio
   }
   Optional.none ()
 }
+
+fn find_decl_in_list(mod_reg: RegionHandle 'm, list: &Vec 'm (IrDecl 'm), id: String) -> Optional (IrDecl 'm) {
+  for &d in list {
+    let did = d.id mod_reg;
+    if String.eq (did, id) {
+      return Optional.some (d.get ());
+    }
+  }
+  Optional.none ()
+}
+
+fn find_trait_decl_in_list(list: &Vec 'm (IrDecl 'm), id: String) -> Optional (IrDecl 'm) {
+  for d in list {
+    if d.data is trait_decl td && String.eq (td.id, id) {
+      return Optional.some d;
+    }
+  }
+  Optional.none ()
+}
 }
 
 scope ['m: Region, 'o: Region] {
@@ -109,31 +129,12 @@ type CppPrinter = struct {
 }
 
 impl Writer for (CppPrinter 'm 'o) {
-  fn write_str ['s: Region](self: &Self, s: String 's) -> () {
+  fn write_str(self: &Self, s: String) -> () {
     self.out.append s;
   }
   fn write_char(self: &Self, c: i8) -> () {
     self.out.append_char c;
   }
-}
-
-fn find_decl_in_list(mod_reg: RegionHandle 'm, list: &Vec 'm (IrDecl 'm), id: String 'o) -> Optional (IrDecl 'm) {
-  for &d in list {
-    let did = d.id mod_reg;
-    if String.eq (did, id) {
-      return Optional.some (d.get ());
-    }
-  }
-  Optional.none ()
-}
-
-fn find_trait_decl_in_list(list: &Vec 'm (IrDecl 'm), id: String 'o) -> Optional (IrDecl 'm) {
-  for d in list {
-    if d.data is trait_decl td && String.eq (td.id, id) {
-      return Optional.some d;
-    }
-  }
-  Optional.none ()
 }
 
 impl CppPrinter 'm 'o {
@@ -205,11 +206,11 @@ impl CppPrinter 'm 'o {
     p
   }
 
-  fn write ['s: Region](self: &Self, s: String 's) -> () {
+  fn write(self: &Self, s: String) -> () {
     self.out.append s;
   }
 
-  fn gen_id ['s: Region](self: &Self, pfx: String 's) -> String 'm {
+  fn gen_id(self: &Self, pfx: String) -> String 'm {
     let id = self.idgen;
     self.idgen <- id + 1;
     let res = StringBuilder.mk self.mod_reg;
@@ -217,7 +218,7 @@ impl CppPrinter 'm 'o {
     res.freeze ()
   }
 
-  fn find_decl ['s: Region](self: &Self, id: String 's) -> Optional (IrDecl 'm) {
+  fn find_decl(self: &Self, id: String) -> Optional (IrDecl 'm) {
     let k = id.clone_into self.mod_reg;
     self.decl_by_id.get &k
   }
@@ -318,17 +319,17 @@ impl CppPrinter 'm 'o {
     Optional.none ()
   }
 
-  fn find_trait_decl ['s: Region](self: &Self, id: String 's) -> Optional (IrDecl 'm) {
+  fn find_trait_decl(self: &Self, id: String) -> Optional (IrDecl 'm) {
     let k = id.clone_into self.mod_reg;
     self.trait_by_id.get &k
   }
 
-  fn has_function ['s: Region](self: &Self, id: String 's) -> bool {
+  fn has_function(self: &Self, id: String) -> bool {
     let k = id.clone_into self.mod_reg;
     self.fn_names.contains &k
   }
 
-  fn to_id ['s: Region](self: &Self, id: String 's) -> String 'm {
+  fn to_id(self: &Self, id: String) -> String 'm {
     let last_pos = rfind_colon_colon id;
     if last_pos >= 0 {
       let type_pfx = id.substr (0, last_pos);

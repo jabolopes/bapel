@@ -12,6 +12,34 @@ imports {
   bapel.region
 }
 
+fn print_query_result(q: &CompSourceFileQuery) -> () {
+  region tmp : Global {
+    for imp in q.file_imports {
+      let sb = StringBuilder.mk tmp;
+      sb.append "import ";
+      sb.append imp.name;
+      print [String tmp] (sb.freeze ());
+    }
+    for im in q.file_impls {
+      let sb = StringBuilder.mk tmp;
+      sb.append "impl ";
+      sb.append im.value;
+      print [String tmp] (sb.freeze ());
+    }
+    for fl in q.file_flags {
+      let sb = StringBuilder.mk tmp;
+      sb.append "flag ";
+      sb.append fl.value;
+      print [String tmp] (sb.freeze ());
+    }
+    for d in q.decls {
+      print [String tmp] (d.to_bpl_string (tmp, false));
+    }
+    ()
+  };
+  ()
+}
+
 scope ['s: Region] {
   fn mk_session_querier(reg: RegionHandle 's) -> CompQuerier 's {
     let finder = CompModuleFinder.empty reg;
@@ -19,41 +47,11 @@ scope ['s: Region] {
     CompQuerier.mk (reg, finder)
   }
 
-  fn print_query_result(q: &CompSourceFileQuery 's) -> () {
-    region tmp : Global {
-      for imp in q.file_imports {
-        let sb = StringBuilder.mk tmp;
-        sb.append "import ";
-        sb.append imp.name;
-        print [String tmp] (sb.freeze ());
-      }
-      for im in q.file_impls {
-        let sb = StringBuilder.mk tmp;
-        sb.append "impl ";
-        sb.append im.value;
-        print [String tmp] (sb.freeze ());
-      }
-      for fl in q.file_flags {
-        let sb = StringBuilder.mk tmp;
-        sb.append "flag ";
-        sb.append fl.value;
-        print [String tmp] (sb.freeze ());
-      }
-      for d in q.decls {
-        print [String tmp] (d.to_bpl_string (tmp, false));
-      }
-      ()
-    };
-    ()
-  }
-}
-
-scope ['s: Region, 'p: Region] {
   fn print_module_to_file(
     mod_reg: RegionHandle 's,
     mod: &IrTypedModule 's,
     mode: PrinterMode,
-    filename: String 'p
+    filename: String
   ) -> bool {
     region codegen_file_reg : Global {
       let content = print_module_to_string_in (mod_reg, codegen_file_reg, mod, mode);
@@ -64,7 +62,7 @@ scope ['s: Region, 'p: Region] {
   fn compile_typed_module(
     reg: RegionHandle 's,
     typed: &IrTypedModule 's,
-    output_base: String 'p
+    output_base: String
   ) -> i64 {
     let mod = record_anonymous_types_from_module (reg, typed);
 
@@ -89,6 +87,9 @@ scope ['s: Region, 'p: Region] {
     }
     0
   }
+}
+
+scope ['s: Region, 'p: Region] {
 
   fn typechecker_run(
     q: &CompQuerier 's,

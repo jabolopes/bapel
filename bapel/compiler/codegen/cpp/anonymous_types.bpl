@@ -62,7 +62,7 @@ fn collect_region_vars ['m: Region](mod_reg: RegionHandle 'm, typ: &IrType 'm, o
   }
 }
 
-fn write_type_for_hash ['m: Region](sb: &StringBuilder 'm, typ: &IrType 'm) -> () {
+fn write_type_for_hash(sb: &StringBuilder, typ: &IrType) -> () {
   match typ.data {
     name_t sym => {
       if !(sym.module_id.empty ()) {

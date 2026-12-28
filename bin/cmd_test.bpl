@@ -12,7 +12,7 @@ imports {
 fn cmd_test ['r: Region](
   reg: RegionHandle 'r,
   args: &Vec 'r (String 'r),
-  passArgs: &Vec 'r (String 'r),
+  passArgs: &Vec String,
   showStats: bool,
   san: bool
 ) -> i32 {

@@ -251,12 +251,9 @@ scope ['m: Region] {
       Result.ok mod
     }
   }
-}
-
-scope ['m: Region, 'f: Region] {
   fn comp_parse_ast_file(
     mod_reg: RegionHandle 'm,
-    filename: String 'f,
+    filename: String,
     is_base: bool
   ) -> Result (CompAstFile 'm) (String 'm) {
     let sf = parser_ffi::parse_ast_file (mod_reg, filename)?;
@@ -341,7 +338,7 @@ scope ['m: Region, 'f: Region] {
   pub fn comp_normalize_module_in ['Q: ModuleQuerier](
     mod_reg: RegionHandle 'm,
     q: &'Q,
-    base_filename: String 'f
+    base_filename: String
   ) -> Result (IrModule 'm) (String 'm) {
     let base = comp_parse_ast_file (mod_reg, base_filename, true)?;
     let files = Vec.mk ['m, AstFile 'm] mod_reg;

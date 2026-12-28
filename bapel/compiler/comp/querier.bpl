@@ -13,7 +13,8 @@ imports {
   bapel.sync
 }
 
-fn replace_all ['r: Region, 's1: Region, 's2: Region](reg: RegionHandle 'r, src: String 'r, from: String 's1, to: String 's2) -> String 'r {
+scope ['s: Region] {
+fn replace_all(reg: RegionHandle 's, src: String, from: String, to: String) -> String 's {
   let sb = StringBuilder.mk reg;
   let from_len = from.size ();
   let slen = src.size ();
@@ -34,7 +35,6 @@ fn replace_all ['r: Region, 's1: Region, 's2: Region](reg: RegionHandle 'r, src:
   sb.freeze ()
 }
 
-scope ['s: Region] {
 fn filter_exported_decls(mod_reg: RegionHandle 's, decls: &Vec 's (IrDecl 's)) -> Vec 's (IrDecl 's) {
   let out = Vec.mk mod_reg;
   region tmp : Global {
@@ -161,7 +161,7 @@ impl CompQuerier 's {
     q
   }
 
-  fn parse_ast_file ['r: Region](self: &Self, filename: String 'r) -> Result (AstSourceFile 's) (String 's) {
+  fn parse_ast_file(self: &Self, filename: String) -> Result (AstSourceFile 's) (String 's) {
     let key = filename.clone_into self.reg;
     if self.parsed_cache.get &key is some sf {
       return Result.ok sf;
@@ -171,7 +171,7 @@ impl CompQuerier 's {
     Result.ok sf
   }
 
-  fn query_source_file ['r: Region](self: &Self, filename: String 'r) -> Result (CompSourceFileQuery 's) (String 's) {
+  fn query_source_file(self: &Self, filename: String) -> Result (CompSourceFileQuery 's) (String 's) {
     let empty_q: CompSourceFileQuery 's = struct {
       file_imports = Vec.mk self.reg,
       file_impls = Vec.mk self.reg,
@@ -185,12 +185,12 @@ impl CompQuerier 's {
     comp_query_ast_file (self.reg, &sf)
   }
 
-  fn register_module ['r: Region](self: &Self, name: String 'r, query: CompSourceFileQuery 's) -> () {
+  fn register_module(self: &Self, name: String, query: CompSourceFileQuery 's) -> () {
     let k = name.clone_into self.reg;
     self.cache.insert (k, query);
   }
 
-  fn query_module ['m: Region](self: &Self, module_id: &ModuleID 'm) -> Result (CompSourceFileQuery 's) (String 's) {
+  fn query_module(self: &Self, module_id: &ModuleID) -> Result (CompSourceFileQuery 's) (String 's) {
     let key = module_id.name.clone_into self.reg;
     if self.cache.get &key is some v {
       return Result.ok v;
@@ -237,7 +237,7 @@ impl CompQuerier 's {
     Result.ok out
   }
 
-  fn query_module_exports ['m: Region](self: &Self, module_id: &ModuleID 'm) -> Result (CompSourceFileQuery 's) (String 's) {
+  fn query_module_exports(self: &Self, module_id: &ModuleID) -> Result (CompSourceFileQuery 's) (String 's) {
     let q = (self.query_module module_id)?;
     let exp_decls = filter_exported_decls (self.reg, &(q.decls));
     let out: CompSourceFileQuery 's = struct {
@@ -292,14 +292,11 @@ impl ModuleQuerier for (CompQuerier 's) {
     Result.ok out
   }
 }
-}
-
-scope ['m: Region, 's: Region] {
 pub fn comp_query_source_file(
-  mod_reg: RegionHandle 'm,
-  filename: String 's
-) -> Result (CompSourceFileQuery 'm) (String 'm) {
-  let empty_q: CompSourceFileQuery 'm = struct {
+  mod_reg: RegionHandle 's,
+  filename: String
+) -> Result (CompSourceFileQuery 's) (String 's) {
+  let empty_q: CompSourceFileQuery 's = struct {
     file_imports = Vec.mk mod_reg,
     file_impls = Vec.mk mod_reg,
     file_flags = Vec.mk mod_reg,
@@ -314,9 +311,9 @@ pub fn comp_query_source_file(
 }
 
 pub fn comp_normalize_module(
-  q: &CompQuerier 'm,
-  base_filename: String 's
-) -> Result (IrModule 'm) (String 'm) {
+  q: &CompQuerier 's,
+  base_filename: String
+) -> Result (IrModule 's) (String 's) {
   comp_normalize_module_in (q.reg, q, base_filename)
 }
 }

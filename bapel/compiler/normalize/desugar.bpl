@@ -13,6 +13,43 @@ fn is_inherent_case(c: &ImplCase) -> bool {
   *c is inherent_impl
 }
 
+fn is_anon_struct_type(t: &IrType) -> bool {
+  t.data is struct_t
+}
+
+fn has_method_name(methods: &Vec IrFunction, name: &String) -> bool {
+  for m in methods {
+    if String.eq (m.id, *name) { return true; }
+  }
+  false
+}
+
+fn has_sig_name(methods: &Vec IrSignature, name: &String) -> bool {
+  for m in methods {
+    if String.eq (m.id, *name) { return true; }
+  }
+  false
+}
+
+fn is_pure_lvalue_ir(t: &IrTerm) -> bool {
+  match t.data {
+    var_t _ => true,
+    projection p => p.term.is_set () && is_pure_lvalue_ir (p.term.as_raw ()),
+    app_term a => {
+      if a.fun.is_set () && a.arg.is_set () {
+        let is_deref = match (a.fun.as_raw ()).data {
+          var_t v => v.name == "Ptr::get" || v.name == "RegionPtr::get" || v.name == "RegionMutPtr::get",
+          _ => false
+        };
+        is_deref && is_pure_lvalue_ir (a.arg.as_raw ())
+      } else {
+        false
+      }
+    },
+    _ => false
+  }
+}
+
 scope ['m: Region] {
   fn sub_type_params(mod_reg: RegionHandle 'm, 
     params: &Vec 'm (TypeParam 'm (IrType 'm)),
@@ -95,24 +132,6 @@ scope ['m: Region] {
       },
       _ => *d
     }
-  }
-
-  fn is_anon_struct_type(t: &IrType 'm) -> bool {
-    t.data is struct_t
-  }
-
-  fn has_method_name(methods: &Vec 'm (IrFunction 'm), name: &String 'm) -> bool {
-    for m in methods {
-      if m.id == *name { return true; }
-    }
-    false
-  }
-
-  fn has_sig_name(methods: &Vec 'm (IrSignature 'm), name: &String 'm) -> bool {
-    for m in methods {
-      if m.id == *name { return true; }
-    }
-    false
   }
 
   fn comp_synthesize_variant_constructors(mod_reg: RegionHandle 'm, 
@@ -316,25 +335,6 @@ scope ['m: Region] {
       }
     }
     out_decls
-  }
-
-  fn is_pure_lvalue_ir(t: &IrTerm 'm) -> bool {
-    match t.data {
-      var_t _ => true,
-      projection p => p.term.is_set () && is_pure_lvalue_ir (p.term.as_raw ()),
-      app_term a => {
-        if a.fun.is_set () && a.arg.is_set () {
-          let is_deref = match (a.fun.as_raw ()).data {
-            var_t v => v.name == "Ptr::get" || v.name == "RegionPtr::get" || v.name == "RegionMutPtr::get",
-            _ => false
-          };
-          is_deref && is_pure_lvalue_ir (a.arg.as_raw ())
-        } else {
-          false
-        }
-      },
-      _ => false
-    }
   }
 }
 

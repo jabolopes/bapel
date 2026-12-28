@@ -8,18 +8,46 @@ imports {
 }
 
 
+fn type_has_forall(typ: &IrType) -> bool {
+  match typ.data {
+    forall_t _ => true,
+    lambda_t _ => true,
+    app_t a => type_has_forall (a.fun.as_raw ()) || type_has_forall (a.arg.as_raw ()),
+    fun_t f => type_has_forall (f.arg.as_raw ()) || type_has_forall (f.ret.as_raw ()),
+    tuple_t elems => {
+      for e in elems {
+        if type_has_forall &e { return true; }
+      }
+      false
+    },
+    array_t arr => type_has_forall (arr.elem.as_raw ()),
+    mu_t m => type_has_forall (m.body.as_raw ()),
+    struct_t fields => {
+      for f in fields {
+        if type_has_forall (f.typ.as_raw ()) { return true; }
+      }
+      false
+    },
+    variant_t tags => {
+      for t in tags {
+        if type_has_forall (t.typ.as_raw ()) { return true; }
+      }
+      false
+    },
+    _ => false
+  }
+}
+
 scope ['m: Region] {
 type VarSubst = struct {
   var: String 'm,
   val: IrType 'm
 }
-}
 
-scope ['m: Region, 'r: Region] {
 fn apply_substs(
   mod_reg: RegionHandle 'm,
   typ: &IrType 'm,
-  substs: &Vec 'r (VarSubst 'm)
+  substs: &Vec (VarSubst 'm)
 ) -> IrType 'm {
   let out = *typ;
   for s in substs {
@@ -27,6 +55,9 @@ fn apply_substs(
   }
   out
 }
+}
+
+scope ['m: Region, 'r: Region] {
 
 fn reduce_whnf(ctx: &Context 'm 'r, typ: &IrType 'm) -> IrType 'm {
   match typ.data {
@@ -116,38 +147,8 @@ fn predicate_impl(
   }
 }
 
-fn type_has_forall(typ: &IrType 'm) -> bool {
-  match typ.data {
-    forall_t _ => true,
-    lambda_t _ => true,
-    app_t a => type_has_forall ['m, 'r] (a.fun.as_raw ()) || type_has_forall ['m, 'r] (a.arg.as_raw ()),
-    fun_t f => type_has_forall ['m, 'r] (f.arg.as_raw ()) || type_has_forall ['m, 'r] (f.ret.as_raw ()),
-    tuple_t elems => {
-      for e in elems {
-        if type_has_forall ['m, 'r] &e { return true; }
-      }
-      false
-    },
-    array_t arr => type_has_forall ['m, 'r] (arr.elem.as_raw ()),
-    mu_t m => type_has_forall ['m, 'r] (m.body.as_raw ()),
-    struct_t fields => {
-      for f in fields {
-        if type_has_forall ['m, 'r] (f.typ.as_raw ()) { return true; }
-      }
-      false
-    },
-    variant_t tags => {
-      for t in tags {
-        if type_has_forall ['m, 'r] (t.typ.as_raw ()) { return true; }
-      }
-      false
-    },
-    _ => false
-  }
-}
-
 fn predicate_type(ctx: &Context 'm 'r, typ: &IrType 'm) -> IrType 'm {
-  if !(type_has_forall ['m, 'r] typ) {
+  if !(type_has_forall typ) {
     return *typ;
   }
   let tvars = Vec.mk ctx.reg;
