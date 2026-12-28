@@ -425,3 +425,33 @@ Introducing a backend-agnostic **LIR** (`AST → IR → LIR → C++` / C / LLVM)
 - **Inherent `impl`s → plain functions:** Lower inherent methods to plain top-level functions (removing `struct inherents::...`).
 - **Monomorphization & traits (optional / future):** Specialize generic functions and resolve `Trait.method` calls to concrete functions so backends only see plain, non-template functions and structs (also eliminating C++ template-parameter vs. value-parameter shadowing, currently worked around via `__bpl_T_` prefixing in C++ codegen).
 - **Control-flow & region lowering:** Lower `region`, `try ?`, and `match` into explicit lifecycle and tag-switch statements.
+
+---
+
+## 24. Named Struct Literals & Nominal Struct-Variants (Retiring Anonymous Structs)
+
+**Priority:** Medium  
+**Status:** Proposed
+
+### Motivation
+Today, `struct { field = val }` creates an anonymous structural type in `ts/`, while C++ codegen emits nominal `struct Foo` declarations and hoists anonymous structs via a ~550-line pass (`bapel/compiler/codegen/cpp/anonymous_types.bpl`). This structural-vs-nominal mismatch causes:
+- C++ codegen failures (`no member named '__anonym_...'` across modules, unnamed struct conversion errors when `Vec.mk` infers an anonymous struct).
+- Boilerplate dummy `let` bindings (`let je: JobErrors 'creg = struct { errs = v }; je`) just to give a nominal type to an expression in `sync region` or `Vec.push`.
+- Inability to call methods on freshly constructed structs without first binding them to a typed `let`.
+
+Tuples `(a, b)` already cover ad-hoc positional grouping and multi-returns cleanly (`std::tuple<A, B>` in C++), so standalone anonymous structs provide little value relative to their complexity.
+
+### Planned Design
+1. **Named struct literals:** Construct nominal structs directly with `TypeName { field = val, ... }` (inferring region/type arguments from field values, e.g. `JobErrors { errs = v }`, `PhaseTimers { normalize_ns = 0, ... }`).
+2. **Nominal inline struct-variants (`Variant.tag`):**
+   For a variant with inline struct fields:
+   ```bapel
+   pub type IrDeclData = variant {
+     term_decl { id: String 'm, typ: IrType 'm },
+     ...
+   }
+   ```
+   - **Type position:** `IrDeclData.term_decl 'm` names the nominal payload struct (emitted in C++ as a nested `IrDeclData::term_decl` struct, with no `__anonym_<hash>` mangling).
+   - **Constructor:** The auto-generated constructor `IrDeclData.term_decl(val: IrDeclData.term_decl 'm) -> IrDeclData 'm` takes that nominal struct.
+   - **Shorthand:** `IrDeclData.term_decl { id = id, typ = typ }` constructs the `IrDeclData.term_decl 'm` struct and wraps it into `IrDeclData 'm` in one step.
+3. **Retire standalone anonymous `struct { ... }` types** (keeping tuples `(a, b)` intact) and remove `bapel/compiler/codegen/cpp/anonymous_types.bpl`.
