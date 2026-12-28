@@ -547,6 +547,7 @@ fn infer_lambda(
   ctx: &Context 'm 'r,
   evar: &IrType 'm,
   arg: FunctionArg 'm,
+  arg_type: Optional (IrType 'm),
   body_ptr: &IrTerm 'm,
   capture_by_ref: bool,
   captures: Vec 'm (Capture 'm),
@@ -554,13 +555,57 @@ fn infer_lambda(
   expect_type: &Expect 'm,
   pos: Pos 'm
 ) -> Result (IrTerm 'm, Context 'm 'r) (String 'r) {
+  let solved_expect = match expect_type.target () {
+    some et => Optional.some (self.state.solve_type &et),
+    none _ => Optional.none ()
+  };
+
+  if solved_expect is some et && et.data is forall_t fa {
+    let inner_ctx = ctx.add_bind_unchecked (Binding.new_type_param (fa.param.var, fa.param.kind, fa.param.bounds));
+    let body_evar = self.state.new_evar ();
+    let body_expect: Expect 'm = Expect.expect_sub (fa.body.get ());
+    let (inner_term, _) = self.infer_lambda (&inner_ctx, &body_evar, arg, arg_type, body_ptr, capture_by_ref, captures, is_curried_arg, &body_expect, pos)?;
+    let inner_typ = match inner_term.typ {
+      some t => t,
+      none _ => body_evar
+    };
+    let out_typ = IrType.new_forall (ctx.mod_reg, fa.param, inner_typ);
+    unify (ctx, &self.state, evar, &out_typ);
+    let out = IrTerm.new_type_abs (ctx.mod_reg, fa.param, inner_term, Optional.some out_typ, pos);
+    return infer_ok (out, *ctx);
+  }
+
+  let resolved_arg = match arg_type {
+    some t => {
+      let a: FunctionArg 'm = struct { id = arg.id, typ = t };
+      a
+    },
+    none _ => {
+      let opt_t: Optional (IrType 'm) = Optional.none ();
+      if solved_expect is some et && et.data is fun_t ft {
+        opt_t <- Optional.some (ft.arg.get ());
+      }
+      match opt_t {
+        some t => {
+          let a: FunctionArg 'm = struct { id = arg.id, typ = t };
+          a
+        },
+        none _ => {
+          let e = StringBuilder.mk ctx.reg;
+          format (&e, "cannot infer type for lambda parameter \"{arg.id}\"; please add a type annotation");
+          return infer_err (e.freeze ());
+        }
+      }
+    }
+  };
+
   let fn_ctx = if capture_by_ref || is_curried_arg {
     let empty_tps = Vec.empty ();
     let args = Vec.mk ctx.mod_reg;
-    args.push arg;
+    args.push resolved_arg;
     ctx.enter_function (&empty_tps, &args)
   } else {
-    match ctx.enter_lambda (&captures, arg) {
+    match ctx.enter_lambda (&captures, resolved_arg) {
       ok c => c,
       err e => return infer_err e
     }
@@ -568,7 +613,7 @@ fn infer_lambda(
 
   let has_fun_expect = false;
   let expect_body = self.state.new_evar ();
-  if expect_type.target () is some et && et.data is fun_t ft {
+  if solved_expect is some et && et.data is fun_t ft {
     expect_body <- ft.ret.get ();
     has_fun_expect <- true;
   }
@@ -581,9 +626,9 @@ fn infer_lambda(
   if !has_fun_expect && body_term.typ is some bt {
     unify (&fn_ctx, &self.state, &expect_body, &bt);
   }
-  let typ = IrType.new_fun (ctx.mod_reg, arg.typ, expect_body);
+  let typ = IrType.new_fun (ctx.mod_reg, resolved_arg.typ, expect_body);
   unify (ctx, &self.state, evar, &typ);
-  let out = IrTerm.new_lambda_all (ctx.mod_reg, arg, body_term, capture_by_ref, captures, is_curried_arg, Optional.some typ, pos);
+  let out = IrTerm.new_lambda_all (ctx.mod_reg, resolved_arg, body_term, capture_by_ref, captures, is_curried_arg, Optional.some typ, pos);
   infer_ok (out, *ctx)
 }
 
@@ -967,7 +1012,7 @@ fn infer_term_impl(
     block terms => self.infer_block (ctx, evar, &terms, term, expect_type, pos),
     const_t lit => self.infer_const (ctx, evar, &lit, term, parent_is_app_type, expect_type, pos),
     injection c => self.infer_injection (ctx, evar, c.variant_type, c.tag, c.value.as_raw (), pos),
-    lambda c => self.infer_lambda (ctx, evar, c.arg, c.body.as_raw (), c.capture_by_ref, c.captures, c.is_curried_arg, expect_type, pos),
+    lambda c => self.infer_lambda (ctx, evar, c.arg, c.arg_type, c.body.as_raw (), c.capture_by_ref, c.captures, c.is_curried_arg, expect_type, pos),
     let_t c => self.infer_let (ctx, evar, c.var, c.var_type, c.value.as_raw (), pos),
     match_t c => self.infer_match (ctx, evar, c.term.as_raw (), c.arms, term, expect_type, pos),
     projection c => self.infer_projection (ctx, evar, c.term.as_raw (), c.label, c.reduced_type, term, parent_is_app_type, expect_type, pos),

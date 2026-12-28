@@ -171,7 +171,9 @@ forTerm: FOR pattern IN expressionWithoutBlock blockExpr # forInTerm
 
 captureList: LBRACKET captureItem (COMMA captureItem)* RBRACKET;
 captureItem: AMP? IDENTIFIER;
-lambdaTerm: FN typeAbstraction? captureList? functionArgs blockExpr;
+lambdaArg: IDENTIFIER (COLON type_)?;
+lambdaArgs: LPAREN (lambdaArg (COMMA lambdaArg)*)? RPAREN;
+lambdaTerm: FN typeAbstraction? captureList? lambdaArgs blockExpr;
 
 matchTerm: MATCH expression LBRACE matchArms (COMMA?) RBRACE     # matchExprTerm
          | MATCH LBRACE condMatchArms (COMMA?) RBRACE            # matchCondTerm

@@ -45,15 +45,16 @@ public:
     RuleExpressionWithoutBlock = 50, RuleExpressionWithBlock = 51, RuleAssignLhs = 52, 
     RuleAssignTerm = 53, RuleReturnTerm = 54, RuleBreakTerm = 55, RuleContinueTerm = 56, 
     RuleIfTerm = 57, RuleForTerm = 58, RuleCaptureList = 59, RuleCaptureItem = 60, 
-    RuleLambdaTerm = 61, RuleMatchTerm = 62, RuleMatchArms = 63, RuleMatchArm = 64, 
-    RuleCondMatchArms = 65, RuleCondMatchArm = 66, RulePattern = 67, RuleStructPatField = 68, 
-    RuleRegionTerm = 69, RuleBlockExpr = 70, RuleBlockStatements = 71, RuleStatements = 72, 
-    RuleStatement = 73, RuleLetStatement = 74, RuleExpressionStatement = 75, 
-    RuleOperatorExpr = 76, RuleApplicativeExpr = 77, RuleTypeApplicativeExpr = 78, 
-    RuleTypeApplicativeArgs = 79, RuleBasePrimaryExpr = 80, RulePrimaryExpr = 81, 
-    RuleProjectionExpr = 82, RuleDerefExpr = 83, RuleParenExpr = 84, RuleInjectionExpr = 85, 
-    RuleStructExpr = 86, RuleLabelValues = 87, RuleLabelValue = 88, RuleTupleExpr = 89, 
-    RuleTupleExprArgs = 90, RuleVarExpr = 91, RuleId = 92, RuleIdTokens = 93
+    RuleLambdaArg = 61, RuleLambdaArgs = 62, RuleLambdaTerm = 63, RuleMatchTerm = 64, 
+    RuleMatchArms = 65, RuleMatchArm = 66, RuleCondMatchArms = 67, RuleCondMatchArm = 68, 
+    RulePattern = 69, RuleStructPatField = 70, RuleRegionTerm = 71, RuleBlockExpr = 72, 
+    RuleBlockStatements = 73, RuleStatements = 74, RuleStatement = 75, RuleLetStatement = 76, 
+    RuleExpressionStatement = 77, RuleOperatorExpr = 78, RuleApplicativeExpr = 79, 
+    RuleTypeApplicativeExpr = 80, RuleTypeApplicativeArgs = 81, RuleBasePrimaryExpr = 82, 
+    RulePrimaryExpr = 83, RuleProjectionExpr = 84, RuleDerefExpr = 85, RuleParenExpr = 86, 
+    RuleInjectionExpr = 87, RuleStructExpr = 88, RuleLabelValues = 89, RuleLabelValue = 90, 
+    RuleTupleExpr = 91, RuleTupleExprArgs = 92, RuleVarExpr = 93, RuleId = 94, 
+    RuleIdTokens = 95
   };
 
   explicit bapelParser(antlr4::TokenStream *input);
@@ -127,6 +128,8 @@ public:
   class ForTermContext;
   class CaptureListContext;
   class CaptureItemContext;
+  class LambdaArgContext;
+  class LambdaArgsContext;
   class LambdaTermContext;
   class MatchTermContext;
   class MatchArmsContext;
@@ -1267,12 +1270,45 @@ public:
 
   CaptureItemContext* captureItem();
 
+  class  LambdaArgContext : public antlr4::ParserRuleContext {
+  public:
+    LambdaArgContext(antlr4::ParserRuleContext *parent, size_t invokingState);
+    virtual size_t getRuleIndex() const override;
+    antlr4::tree::TerminalNode *IDENTIFIER();
+    antlr4::tree::TerminalNode *COLON();
+    Type_Context *type_();
+
+
+    virtual antlrcpp::Any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
+   
+  };
+
+  LambdaArgContext* lambdaArg();
+
+  class  LambdaArgsContext : public antlr4::ParserRuleContext {
+  public:
+    LambdaArgsContext(antlr4::ParserRuleContext *parent, size_t invokingState);
+    virtual size_t getRuleIndex() const override;
+    antlr4::tree::TerminalNode *LPAREN();
+    antlr4::tree::TerminalNode *RPAREN();
+    std::vector<LambdaArgContext *> lambdaArg();
+    LambdaArgContext* lambdaArg(size_t i);
+    std::vector<antlr4::tree::TerminalNode *> COMMA();
+    antlr4::tree::TerminalNode* COMMA(size_t i);
+
+
+    virtual antlrcpp::Any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
+   
+  };
+
+  LambdaArgsContext* lambdaArgs();
+
   class  LambdaTermContext : public antlr4::ParserRuleContext {
   public:
     LambdaTermContext(antlr4::ParserRuleContext *parent, size_t invokingState);
     virtual size_t getRuleIndex() const override;
     antlr4::tree::TerminalNode *FN();
-    FunctionArgsContext *functionArgs();
+    LambdaArgsContext *lambdaArgs();
     BlockExprContext *blockExpr();
     TypeAbstractionContext *typeAbstraction();
     CaptureListContext *captureList();

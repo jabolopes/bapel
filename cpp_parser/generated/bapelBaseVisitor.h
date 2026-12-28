@@ -275,6 +275,14 @@ public:
     return visitChildren(ctx);
   }
 
+  virtual antlrcpp::Any visitLambdaArg(bapelParser::LambdaArgContext *ctx) override {
+    return visitChildren(ctx);
+  }
+
+  virtual antlrcpp::Any visitLambdaArgs(bapelParser::LambdaArgsContext *ctx) override {
+    return visitChildren(ctx);
+  }
+
   virtual antlrcpp::Any visitLambdaTerm(bapelParser::LambdaTermContext *ctx) override {
     return visitChildren(ctx);
   }

@@ -225,7 +225,7 @@ scope ['r: Region] {
         };
         let cg_mu = Mutex.mk (reg, 0);
         let pool = ThreadPool.global ();
-        pool.parallel_for (n_jobs, fn [jobs, &session, opts, err_sync, cg_mu] (i: i64) {
+        pool.parallel_for (n_jobs, fn [jobs, &session, opts, err_sync, cg_mu] (i) {
           let job = jobs.get i;
           region mod_reg : Global {
             match comp_normalize_module_in (mod_reg, &session, job.baseFile) {
@@ -237,7 +237,7 @@ scope ['r: Region] {
                     format (&msg, "Typecheck error in {job.baseFile}:\n{e}\n");
                     let s = msg.freeze ();
                     err_sync.lock (
-                      fn ['c: Region] [i, s] (creg: RegionHandle 'c, je: &JobErrors 'c) {
+                      fn [i, s] (creg, je) {
                         je.errs.set (i, Optional.some (s.clone_into creg));
                       }
                     );
@@ -246,7 +246,7 @@ scope ['r: Region] {
                     let tc0 = monotonic_now_ns ();
                     let res = compile_typed_module (mod_reg, &typed, job.outPath);
                     let tc1 = monotonic_now_ns ();
-                    cg_mu.lock (fn [tc0, tc1] (t: &i64) {
+                    cg_mu.lock (fn [tc0, tc1] (t) {
                       *t <- *t + (tc1 - tc0);
                     });
                     if res != 0 {
@@ -254,7 +254,7 @@ scope ['r: Region] {
                       format (&msg, "Failed to compile: {job.baseFile}\n");
                       let s = msg.freeze ();
                       err_sync.lock (
-                        fn ['c: Region] [i, s] (creg: RegionHandle 'c, je: &JobErrors 'c) {
+                        fn [i, s] (creg, je) {
                           je.errs.set (i, Optional.some (s.clone_into creg));
                         }
                       );
@@ -275,9 +275,9 @@ scope ['r: Region] {
             }
           };
         });
-        timers.codegen_ns <- cg_mu.lock (fn (t: &i64) { *t });
+        timers.codegen_ns <- cg_mu.lock (fn (t) { *t });
         let has_err = err_sync.lock (
-          fn ['c: Region] [n_jobs] (creg: RegionHandle 'c, je: &JobErrors 'c) {
+          fn [n_jobs] (creg, je) {
             let out = Stderr.mk ();
             let failed = false;
             for i in Range.mk (0, n_jobs) {

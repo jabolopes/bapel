@@ -149,6 +149,10 @@ public:
 
     virtual antlrcpp::Any visitCaptureItem(bapelParser::CaptureItemContext *context) = 0;
 
+    virtual antlrcpp::Any visitLambdaArg(bapelParser::LambdaArgContext *context) = 0;
+
+    virtual antlrcpp::Any visitLambdaArgs(bapelParser::LambdaArgsContext *context) = 0;
+
     virtual antlrcpp::Any visitLambdaTerm(bapelParser::LambdaTermContext *context) = 0;
 
     virtual antlrcpp::Any visitMatchExprTerm(bapelParser::MatchExprTermContext *context) = 0;
