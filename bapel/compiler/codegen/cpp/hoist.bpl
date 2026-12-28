@@ -122,15 +122,15 @@ fn hoist_expr(term: &IrTerm 'm,
       let e = hoist_expr_opt (mod_reg, &r, stmts, counter);
       IrTerm.new_return (mod_reg, e, term.typ, term.pos)
     },
-    struct_t vals => {
+    struct_t s => {
       let new_vals = Vec.mk mod_reg;
-      for lv in vals {
+      for lv in s.values {
         new_vals.push (struct {
           label = lv.label,
           value = hoist_expr_ptr (mod_reg, &lv.value, stmts, counter)
         });
       }
-      IrTerm.new_struct (new_vals, term.typ, term.pos)
+      IrTerm.new_named_struct (s.type_name, new_vals, term.typ, term.pos)
     },
     tuple_t elems => {
       let out = Vec.mk mod_reg;

@@ -832,13 +832,13 @@ fn print_term(p: &Self, term: &IrTerm 'm) -> () {
       p.write ")";
       p.restore_last_term was_last;
     },
-    struct_t values => {
+    struct_t s => {
       let was_last = p.emit_last_term_prefix ();
       p.write "{";
-      let n = values.size ();
+      let n = s.values.size ();
       for i in Range.mk (0, n) {
         if i > 0 { p.write ", "; }
-        let lv = values.get i;
+        let lv = s.values.get i;
         format (p, ".{lv.label} = ");
         p.print_term (lv.value.as_raw ());
       }

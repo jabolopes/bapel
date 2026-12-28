@@ -1034,7 +1034,7 @@ fn infer_term_impl(
       unify (ctx, &self.state, evar, &unit_t);
       infer_ok (IrTerm.new_continue (Optional.some unit_t, pos), *ctx)
     },
-    struct_t values => self.infer_struct (ctx, evar, &values, expect_type, pos),
+    struct_t s => self.infer_struct (ctx, evar, &s.values, expect_type, pos),
     tuple_t elems => self.infer_tuple (ctx, evar, &elems, expect_type, pos),
     type_abs c => self.infer_type_abs (ctx, evar, c.param, c.body.as_raw (), term, pos),
     var_t sym => self.infer_var (ctx, evar, &sym, term)

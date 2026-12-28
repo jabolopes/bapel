@@ -78,7 +78,7 @@ scope ['m: Region] {
       parent: String 'm,
       body: 'm.MutPtr 'e
     },
-    struct_t Vec 'm (LabelValue 'm 'e),
+    struct_t struct { type_name: Optional (IrType 'm), values: Vec 'm (LabelValue 'm 'e) },
     tuple_t Vec 'm 'e,
     type_abs struct {
       param: TypeParam 'm (IrType 'm),
@@ -275,7 +275,11 @@ scope ['m: Region] {
     }
 
     fn new_struct(values: Vec 'm (LabelValue 'm (IrTerm 'm)), typ: Optional (IrType 'm), pos: Pos 'm) -> IrTerm 'm {
-      IrTerm.mk (variant { (IrTermData 'm (IrTerm 'm)) struct_t = values }, typ, pos)
+      IrTerm.new_named_struct (Optional.none (), values, typ, pos)
+    }
+
+    fn new_named_struct(type_name: Optional (IrType 'm), values: Vec 'm (LabelValue 'm (IrTerm 'm)), typ: Optional (IrType 'm), pos: Pos 'm) -> IrTerm 'm {
+      IrTerm.mk (variant { (IrTermData 'm (IrTerm 'm)) struct_t = struct { type_name = type_name, values = values } }, typ, pos)
     }
 
     fn new_type_abs(reg: RegionHandle 'm, param: TypeParam 'm (IrType 'm), body: IrTerm 'm, typ: Optional (IrType 'm), pos: Pos 'm) -> IrTerm 'm {
@@ -437,12 +441,12 @@ scope ['m: Region] {
           sb.append "return ";
           IrTerm.write_compact (expr.as_raw (), sb);
         },
-        struct_t values => {
+        struct_t s => {
           sb.append "struct{";
-          let n = values.size ();
+          let n = s.values.size ();
           for i in Range.mk (0, n) {
             if i > 0 { sb.append ", "; () }
-            let lv = values.get i;
+            let lv = s.values.get i;
             sb.append lv.label;
             sb.append " = ";
             IrTerm.write_compact (lv.value.as_raw (), sb);
@@ -708,12 +712,12 @@ scope ['m: Region] {
         }
         ()
       },
-      struct_t vals => {
+      struct_t s => {
         sb.append "struct{";
-        let n = vals.size ();
+        let n = s.values.size ();
         for i in Range.mk (0, n) {
           if i > 0 { sb.append ", "; () }
-          let lv = vals.get i;
+          let lv = s.values.get i;
           sb.append lv.label;
           sb.append " = ";
           if lv.value.is_set () {
@@ -876,15 +880,19 @@ scope ['m: Region] {
             body = sub_term_ptr (reg, &r.body, source, target)
           }
         },
-        struct_t vals => {
+        struct_t s => {
+          let new_tn = match s.type_name {
+            some tn => Optional.some (tn.substitute (reg, source, target)),
+            none _ => Optional.none ()
+          };
           let new_vals = Vec.mk reg;
-          for lv in vals {
+          for lv in s.values {
             new_vals.push (struct {
               label = lv.label,
               value = sub_term_ptr (reg, &lv.value, source, target)
             });
           }
-          variant { (IrTermData 'm (IrTerm 'm)) struct_t = new_vals }
+          variant { (IrTermData 'm (IrTerm 'm)) struct_t = struct { type_name = new_tn, values = new_vals } }
         },
         tuple_t elems => {
           let out = Vec.mk reg;

@@ -120,7 +120,7 @@ scope ['m: Region] {
     ast_match struct { expr: RegionMutPtr 'm 'e, arms: Vec 'm (AstMatchArm 'm 'e) },
     ast_projection struct { expr: RegionMutPtr 'm 'e, label: String 'm },
     ast_return RegionMutPtr 'm 'e,
-    ast_struct Vec 'm (AstLabelValue 'm 'e),
+    ast_struct struct { type_name: Optional (IrType 'm), values: Vec 'm (AstLabelValue 'm 'e) },
     ast_tuple Vec 'm 'e,
     ast_type_abs struct { param: TypeParam 'm (IrType 'm), body: RegionMutPtr 'm 'e },
     ast_var String 'm,
@@ -275,7 +275,11 @@ scope ['m: Region] {
     }
 
     fn new_struct(values: Vec 'm (AstLabelValue 'm (AstExpr 'm)), pos: Pos 'm) -> AstExpr 'm {
-      struct { data = variant { (AstExprData 'm (AstExpr 'm)) ast_struct = values }, pos = pos }
+      AstExpr.new_named_struct (Optional.none (), values, pos)
+    }
+
+    fn new_named_struct(type_name: Optional (IrType 'm), values: Vec 'm (AstLabelValue 'm (AstExpr 'm)), pos: Pos 'm) -> AstExpr 'm {
+      struct { data = variant { (AstExprData 'm (AstExpr 'm)) ast_struct = struct { type_name = type_name, values = values } }, pos = pos }
     }
 
     fn new_tuple(elems: Vec 'm (AstExpr 'm), pos: Pos 'm) -> AstExpr 'm {
@@ -514,12 +518,15 @@ scope ['m: Region] {
             sb.append ")?";
           }
         },
-        ast_struct vals => {
-          sb.append "struct{";
-          let n = vals.size ();
+        ast_struct s => {
+          match s.type_name {
+            some tn => format (sb, "struct {tn}{{"),
+            none _ => { sb.append "struct{"; () }
+          };
+          let n = s.values.size ();
           for i in Range.mk (0, n) {
             if i > 0 { sb.append ", "; () }
-            let lv = vals.get i;
+            let lv = s.values.get i;
             sb.append lv.label;
             sb.append " = ";
             if lv.value.is_set () { AstExpr.write_bpl ['m, 'r] (lv.value.as_raw (), reg, sb); }

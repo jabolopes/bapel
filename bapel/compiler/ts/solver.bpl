@@ -194,13 +194,13 @@ fn solve_term(ctx: &Context 'm 'r, state: &UnificationState 'm, term: &IrTerm 'm
     region_t r => IrTerm.new_region (ctx.mod_reg, r.name, r.parent, solve_term (ctx, state, r.body.as_raw ()), new_typ, pos),
     break_t _ => IrTerm.new_break (new_typ, pos),
     continue_t _ => IrTerm.new_continue (new_typ, pos),
-    struct_t values => {
+    struct_t s => {
       let nvals = Vec.mk ctx.mod_reg;
-      for lv in values {
+      for lv in s.values {
         let sv = solve_term (ctx, state, lv.value.as_raw ());
         nvals.push (struct { label = lv.label, value = ctx.mod_reg.alloc sv });
       }
-      IrTerm.new_struct (nvals, new_typ, pos)
+      IrTerm.new_named_struct (s.type_name, nvals, new_typ, pos)
     },
     tuple_t elems => {
       let ne = Vec.mk ctx.mod_reg;

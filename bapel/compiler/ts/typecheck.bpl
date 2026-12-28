@@ -504,8 +504,8 @@ fn typecheck_term_impl(
     region_t r => self.typecheck_region (expect_returns, r.name, r.parent, r.body.as_raw ()),
     break_t _ => Result.ok (*self),
     continue_t _ => Result.ok (*self),
-    struct_t values => {
-      for lv in values {
+    struct_t s => {
+      for lv in s.values {
         self.typecheck_term_res (expect_returns, lv.value.as_raw ())?;
       }
       Result.ok (*self)

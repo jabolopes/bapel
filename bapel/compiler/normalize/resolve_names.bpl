@@ -1132,14 +1132,18 @@ scope ['m: Region, 'r: Region] {
         let val = if r.is_set () { lower_expr (env, r.as_raw ()) } else { IrTerm.new_unit () };
         IrTerm.new_return (reg, val, none_t, pos)
       },
-      ast_struct vals => {
+      ast_struct s => {
+        let tn = match s.type_name {
+          some t => Optional.some (resolve_type (env, t)),
+          none _ => Optional.none ()
+        };
         let out = Vec.mk reg;
-        for lv in vals {
+        for lv in s.values {
           let v = if lv.value.is_set () { lower_expr (env, lv.value.as_raw ()) } else { IrTerm.new_unit () };
           let ilv: LabelValue 'm (IrTerm 'm) = struct { label = lv.label, value = reg.alloc v };
           out.push ilv;
         }
-        IrTerm.new_struct (out, none_t, pos)
+        IrTerm.new_named_struct (tn, out, none_t, pos)
       },
       ast_tuple elems => {
         let n = elems.size ();
