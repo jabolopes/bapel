@@ -19,4 +19,16 @@ extern {
   impl ['r: Region, 'a] (Mutex 'r 'a) {
     fn lock ['ret](self: Self, f: Ptr 'a -> 'ret) -> 'ret
   }
+
+  pub type SyncRegion ['p: Region, 't: Region -> Type]
+
+  pub sync_region_mk: forall ['p: Region, 't: Region -> Type] (
+    RegionHandle 'p,
+    forall ['c: Region] RegionHandle 'c -> 't 'c
+  ) -> SyncRegion 'p 't
+
+  pub sync_region_lock: forall ['p: Region, 't: Region -> Type, 'ret] (
+    SyncRegion 'p 't,
+    forall ['c: Region] RegionHandle 'c -> Ptr ('t 'c) -> 'ret
+  ) -> 'ret
 }

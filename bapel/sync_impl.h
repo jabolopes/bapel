@@ -41,4 +41,34 @@ struct Mutex {
 };
 }  // namespace inherents
 
+template <typename T>
+struct SyncRegionState {
+  std::mutex mu;
+  bapel::ArenaRegion arena;
+  T val;
+
+  explicit SyncRegionState(std::function<T(bapel::Region*)> init)
+      : arena("sync_region", nullptr), val(init(&arena.region)) {}
+};
+
+template <typename T>
+struct SyncRegion {
+  SyncRegionState<T>* state = nullptr;
+};
+
+template <typename T>
+inline SyncRegion<T> sync_region_mk(bapel::Region* parent_reg,
+                                    std::function<T(bapel::Region*)> init) {
+  auto* st = parent_reg->try_alloc<SyncRegionState<T>>(std::move(init));
+  if (st) parent_reg->own(st);
+  return SyncRegion<T>{st};
+}
+
+template <typename T, typename R>
+inline R sync_region_lock(SyncRegion<T> self,
+                          std::function<R(bapel::Region*, T*)> f) {
+  std::lock_guard<std::mutex> guard(self.state->mu);
+  return f(&self.state->arena.region, &self.state->val);
+}
+
 }  // namespace modules::bapel_sync

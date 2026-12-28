@@ -509,8 +509,12 @@ public:
     if (ctx->traitBound()) {
       auto raw_bounds = ctx->traitBound()->accept(this).as<std::vector<IrType>>();
       for (auto& b : raw_bounds) {
-        if (::modules::bapel_compiler_ir::inherents::IrType::to_string(&b, reg_).view() == "Region") {
+        auto b_str = ::modules::bapel_compiler_ir::inherents::IrType::to_string(&b, reg_).view();
+        if (b_str == "Region") {
           tvar.kind = IrKind::mk_region_kind();
+        } else if (b_str == "Region -> Type") {
+          tvar.kind = ::modules::bapel_compiler_ir::inherents::IrKind::new_arrow(
+              reg_, IrKind::mk_region_kind(), IrKind::mk_type_kind());
         } else {
           tvar.bounds.push(std::move(b));
         }

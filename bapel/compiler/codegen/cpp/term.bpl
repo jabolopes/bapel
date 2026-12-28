@@ -544,12 +544,18 @@ fn print_lambda_term(p: &Self, term: &IrTerm 'm) -> () {
     }
     p.write "]";
   }
-  let tn = tvars.size ();
+  let non_reg_tvars = Vec.mk p.mod_reg;
+  for tp in tvars {
+    if !(tp.kind.is_region_kind ()) {
+      non_reg_tvars.push tp;
+    }
+  }
+  let tn = non_reg_tvars.size ();
   if tn > 0 {
     p.write "<";
     for ti in Range.mk (0, tn) {
       if ti > 0 { p.write ", "; }
-      let tp = tvars.get ti;
+      let tp = non_reg_tvars.get ti;
       format (p, "typename __bpl_T_{tp.var}");
     }
     p.write ">";

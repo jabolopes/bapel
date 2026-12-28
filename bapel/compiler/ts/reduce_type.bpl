@@ -82,8 +82,8 @@ fn predicate_impl(
       (IrType.new_array (ctx.mod_reg, t1, arr.size), c1)
     },
     fun_t f => {
-      let (t1, c1) = predicate_impl (ctx, f.arg.as_raw (), tvars);
-      let (t2, c2) = predicate_impl (&c1, f.ret.as_raw (), tvars);
+      let t1 = predicate_type (ctx, f.arg.as_raw ());
+      let (t2, c2) = predicate_impl (ctx, f.ret.as_raw (), tvars);
       (IrType.new_fun (ctx.mod_reg, t1, t2), c2)
     },
     struct_t fields => {
@@ -98,13 +98,10 @@ fn predicate_impl(
     },
     tuple_t elems => {
       let ne = Vec.mk ctx.mod_reg;
-      let cur_ctx = *ctx;
       for e in elems {
-        let (et, next_ctx) = predicate_impl (&cur_ctx, &e, tvars);
-        cur_ctx <- next_ctx;
-        ne.push et;
+        ne.push (predicate_type (ctx, &e));
       }
-      (IrType.new_tuple ne, cur_ctx)
+      (IrType.new_tuple ne, *ctx)
     },
     variant_t tags => {
       let nt = Vec.mk ctx.mod_reg;

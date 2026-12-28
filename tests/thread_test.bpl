@@ -70,11 +70,65 @@ fn test_scope(fails: &i32) -> () {
   };
 }
 
+type CacheState ['c: Region] = struct {
+  entries: Map 'c (String 'c) (String 'c)
+}
+
+fn test_sync_region(fails: &i32) -> () {
+  let pool = ThreadPool.mk 4;
+  region server_reg : Global {
+    let cache: SyncRegion server_reg CacheState = sync_region_mk [server_reg, CacheState] (
+      server_reg,
+      fn ['c: Region] (reg: RegionHandle 'c) {
+        let s: CacheState 'c = struct {
+          entries = Map.mk ['c, String 'c, String 'c] reg
+        };
+        s
+      }
+    );
+
+    pool.parallel_for (32, fn [cache] (i: i64) {
+      region req_reg : Global {
+        let sb = StringBuilder.mk req_reg;
+        format (&sb, "k{i}");
+        let k = sb.freeze ();
+        let sb2 = StringBuilder.mk req_reg;
+        format (&sb2, "v{i}");
+        let v = sb2.freeze ();
+
+        sync_region_lock [server_reg, CacheState, ()] (
+          cache,
+          fn ['c: Region] [k, v] (creg: RegionHandle 'c, m: &CacheState 'c) {
+            m.entries.insert (k.clone_into creg, v.clone_into creg);
+          }
+        );
+      };
+    });
+
+    let got = sync_region_lock [server_reg, CacheState, Optional (String server_reg)] (
+      cache,
+      fn ['c: Region] [server_reg] (creg: RegionHandle 'c, m: &CacheState 'c) {
+        let k = "k15".clone_into creg;
+        match m.entries.get &k {
+          some val => Optional.some (val.clone_into server_reg),
+          none _ => Optional.none ()
+        }
+      }
+    );
+
+    match got {
+      some s => expect_eq_str (s, "v15", "SyncRegion cache lookup k15", fails),
+      none _ => expect_true (false, "SyncRegion cache lookup k15 missing", fails)
+    }
+  };
+}
+
 pub fn main() -> i32 {
   let fails: i32 = 0;
   test_mutex &fails;
   test_parallel_map &fails;
   test_scope &fails;
+  test_sync_region &fails;
   if fails > 0 {
     eprint "FAILED\n";
     return 1;

@@ -16,11 +16,13 @@ as the first milestone (followed by high-performance servers and games).
    - Under `--san` (`BAPEL_REGION_SAN`), `region_runtime.h` instruments every
      region to abort immediately on concurrent access, double-destroy,
      access-after-destroy, or chunk leaks.
-2. **Explicit synchronization boundaries:**
-   - Where shared mutable state is needed across unrelated regions (e.g. a
-     shared cache across RPCs), synchronization is **statically visible and
-     enforced** in the type system via region-allocated `Mutex` (and future
-     region-owning `Mutex` with scoped lock regions).
+2. **Explicit synchronization boundaries (`SyncRegion`):**
+   - Because shared mutable resources are heap memory (regions), **the region
+     itself is the unit of synchronization** via `SyncRegion`.
+   - A `SyncRegion 'p T` lives in a parent region `'p`, owns its own `std::mutex`,
+     its own private `ArenaRegion`, and a root value `T 'c` allocated in that
+     region. The only way to access `RegionHandle 'c` or `&T 'c` is inside
+     `.lock(...)`.
 3. **No `async`/`await` function coloring:**
    - All concurrency APIs use direct, synchronous-looking style so **stackful
      fibers** (e.g., `minicoro`) can be layered underneath later for async I/O
@@ -63,28 +65,29 @@ Under the hood:
   (`dst_reg->merge(std::move(task_out))`, automatically recursive for nested
   `parallel_map` calls) and store the result in `slots[i]`.
 
-### 2.3 Unrelated Regions (e.g. RPC `'req` ↔ Shared `'cache`)
-When two unrelated regions interact concurrently (e.g. a short-lived RPC
-handler `'req` talking to a long-lived `'cache` that supports concurrent
-evictions), wrap the shared state in a **region-owning `Mutex`** with a
-scoped lock region `'c` (Phase 5):
+### 2.3 Shared Mutable State (`SyncRegion`, e.g. RPC `'req` ↔ Shared `Cache`)
+When multiple threads need to read and mutate shared state (e.g. RPC handlers
+sharing a `Cache`), the shared struct lives in a parent region `'p` (read-only)
+and holds its mutable data inside a **`SyncRegion`**:
 
 ```bapel
-type Cache ['c: Region] = struct {
-  reg: RegionHandle 'c,
-  entries: Map 'c (String 'c) (String 'c)
+type CacheMap ['c: Region] = Map 'c (String 'c) (String 'c)
+
+type Cache ['p: Region] = struct {
+  max_size: i64,                    // immutable metadata in parent region `'p`
+  entries: SyncRegion 'p CacheMap   // mutable map in its OWN locked region `'c`
 }
 
-fn handle_rpc ['req: Region] (
+fn handle_rpc ['p: Region, 'req: Region] (
   req_reg: RegionHandle 'req,
-  cache: Mutex Cache,
+  cache: &Cache 'p,
   key: String 'req
 ) -> String 'req {
   // `'c` is scoped ONLY to this callback — returning `String 'c` directly
   // is a compile error, forcing `val.clone_into req_reg`.
-  let hit: Optional (String 'req) = cache.lock (
-    fn ['c: Region] (c: &Cache 'c) -> Optional (String 'req) {
-      match c.entries.get key {
+  let hit: Optional (String 'req) = cache.entries.lock (
+    fn ['c: Region] [key, req_reg] (reg: RegionHandle 'c, m: &CacheMap 'c) {
+      match m.get key {
         some val => some (val.clone_into req_reg)
         none ()  => none ()
       }
@@ -94,13 +97,13 @@ fn handle_rpc ['req: Region] (
 }
 ```
 
-- Accessing `Cache` requires `cache.lock(...)`, statically signaling every
-  concurrent boundary.
-- Because `'c` is bound inside the callback and cannot appear in the return
-  type, the region checker forbids returning pointers into `'cache` out of the
-  lock.
-- `c.reg` is only ever allocated into under exclusive lock access, so the
-  region itself needs zero internal synchronization.
+- **No two locks can race on the same region:** every shared mutable resource
+  owns its own dedicated region + mutex bundled together.
+- **No escaping pointers:** because `'c` is bound inside the callback and
+  cannot appear in the return type, the region checker forbids returning
+  pointers into `'c` out of `.lock(...)`.
+- **Automatic cleanup:** when parent region `'p` exits, `SyncRegion 'p`
+  destroys its `std::mutex` and private `ArenaRegion`.
 
 ---
 
@@ -150,6 +153,6 @@ When type-erased behind a uniform callable type `Fn 'c (A -> B)`:
 3. **Phase 3 — Isolated Region Move / Merge & `--san` Checks:** **Done** (`e87b2c8b`, `4f2f8884`) — $O(1)$ recursive `Region::merge` + `BAPEL_REGION_SAN` concurrent-access / double-destroy / chunk-leak checks.
 4. **Phase 4 — Multithreaded Bapel Compiler:** **Done** (`b9b68748`, `2432519e`) — cross-module parallel compilation in `bin/main.bpl` (`bpl build --codegen-only bin.main` dropped from `1880ms` → `1220ms–1260ms`, `-35%` wall time).
 5. **Phase 5 — Static Concurrency & Closure Safety (Next):**
-   - Higher-rank `forall ['c: Region]` callbacks & polymorphic lambdas (`fn ['c: Region] ...`) + region-owning `Mutex`.
+   - **Done:** Explicit closure capture lists (`fn [x, &y] (...) { ... }`, `55a1cd96`).
+   - Higher-rank `forall ['c: Region]` callbacks & polymorphic lambdas (`fn ['c: Region] ...`) + `SyncRegion 'p T`.
    - Region-scoped closure types (`Fn 'r (A -> B)`) + non-capturable `RegionHandle` across thread boundaries.
-   - Explicit closure capture lists (`fn [x, &y] (...) { ... }`).
