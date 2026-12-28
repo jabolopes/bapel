@@ -27,7 +27,7 @@ fn compile_to_files ['s: Region, 'f: Region, 'b: Region](
       false
     },
     ok typed => {
-      let mod = record_anonymous_types_from_module (reg, &typed);
+      let mod = typed;
       region tmp : Global {
         let h_sb = StringBuilder.mk tmp;
         format (&h_sb, "{out_base}.h");

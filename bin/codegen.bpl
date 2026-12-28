@@ -64,7 +64,7 @@ scope ['s: Region] {
     typed: &IrTypedModule 's,
     output_base: String
   ) -> i64 {
-    let mod = record_anonymous_types_from_module (reg, typed);
+    let mod = *typed;
 
     let dot = rfind_char (output_base, '.');
     let base = if dot >= 0 {

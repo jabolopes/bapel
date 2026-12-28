@@ -253,7 +253,7 @@ fn test_cpp_codegen_goldens (regen: bool, fails: &i32) -> () {
               *fails <- *fails + 1;
             },
             ok typed => {
-              let mod = record_anonymous_types_from_module (reg, &typed);
+              let mod = typed;
               let want_h = replace_string (tmp, replace_extension (tmp, in_file, ".h"), "tests/testdata/in/", "tests/testdata/cpp/");
               let want_cc = replace_string (tmp, replace_extension (tmp, in_file, ".cc"), "tests/testdata/in/", "tests/testdata/cpp/");
               let got_h = clang_format (tmp, want_h, print_module_to_string_in (reg, tmp, &mod, PrinterMode.mode_public_header ()));

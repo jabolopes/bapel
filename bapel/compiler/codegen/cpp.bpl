@@ -9,7 +9,6 @@ imports {
 impls {
   "fnv1a.h"
   "cpp/util.bpl"
-  "cpp/anonymous_types.bpl"
   "cpp/printer.bpl"
   "cpp/type.bpl"
   "cpp/hoist.bpl"
