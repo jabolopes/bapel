@@ -935,10 +935,10 @@ scope ['m: Region, 'r: Region] {
           none _ => Optional.none ()
         };
         let saved_v = env.vscope.size ();
-        env.vscope.push lam.arg.id;
+        env.vscope.push lam.arg_id;
         let body = if lam.body.is_set () { lower_expr (env, lam.body.as_raw ()) } else { IrTerm.new_unit () };
         pop_scope_to (&env.vscope, saved_v);
-        IrTerm.new_lambda_opt (reg, lam.arg.id, arg_type, body, false, lam.captures, lam.is_curried_arg, none_t, pos)
+        IrTerm.new_lambda_opt (reg, lam.arg_id, arg_type, body, false, lam.captures, lam.is_curried_arg, none_t, pos)
       },
       ast_let lt => {
         let vt = match lt.var_type {

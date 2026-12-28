@@ -121,7 +121,7 @@ fn try_print_generic_struct_in_list(
   typ: &IrType 'm
 ) -> bool {
   for d in list {
-    if d.data is alias_decl ad && ad.typ.data is lambda_t {
+    if d.data is alias_decl ad && ad.id.find (".", 0) < 0 && ad.typ.data is lambda_t {
       let body = ad.typ.lambda_body ();
       if body.data is struct_t {
         let lvars = ad.typ.lambda_vars p.mod_reg;

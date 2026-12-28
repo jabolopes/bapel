@@ -30,7 +30,7 @@ fn canonical_mu_hash(mod_reg: RegionHandle 'm, typ: &IrType 'm) -> String 'm {
 
 fn find_mu_name_in_list(mod_reg: RegionHandle 'm, list: &Vec 'm (IrDecl 'm), h: String 'm) -> String 'm {
   for &d in list {
-    if d.data is alias_decl ad {
+    if d.data is alias_decl ad && ad.id.find (".", 0) < 0 {
       let lbody = ad.typ.lambda_body ();
       if lbody.data is mu_t && canonical_mu_hash (mod_reg, &lbody) == h {
         return ad.id;
@@ -73,7 +73,7 @@ fn named_types_match_shape(tbody: &IrType 'm, dbody: &IrType 'm) -> bool {
 
 fn match_mu_shape_in_list(list: &Vec 'm (IrDecl 'm), tbody: &IrType 'm) -> Optional (IrDecl 'm) {
   for d in list {
-    if d.data is alias_decl ad {
+    if d.data is alias_decl ad && ad.id.find (".", 0) < 0 {
       let lbody = ad.typ.lambda_body ();
       if lbody.data is mu_t dm && named_types_match_shape (tbody, dm.body.as_raw ()) {
         return Optional.some d;
@@ -162,7 +162,7 @@ impl CppPrinter 'm 'o {
 
   fn index_decls_hashes(self: &Self, list: &Vec 'm (IrDecl 'm)) -> () {
     for d in list {
-      if d.data is alias_decl ad {
+      if d.data is alias_decl ad && ad.id.find (".", 0) < 0 {
         let h = self.canonical_hash_type &ad.typ;
         if !(self.decl_by_hash.contains &h) {
           self.decl_by_hash.insert (h, d);
@@ -285,7 +285,7 @@ impl CppPrinter 'm 'o {
     let fallback: Optional (IrDecl 'm) = Optional.none ();
     let has_fallback = false;
     for &d in list {
-      if d.data is alias_decl ad && self.canonical_hash_type &ad.typ == target_hash {
+      if d.data is alias_decl ad && ad.id.find (".", 0) < 0 && self.canonical_hash_type &ad.typ == target_hash {
         if !has_fallback {
           fallback <- Optional.some (d.get ());
           has_fallback <- true;

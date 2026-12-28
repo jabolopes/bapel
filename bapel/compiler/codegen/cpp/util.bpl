@@ -70,10 +70,6 @@ fn mod_cpp_ns(reg: RegionHandle 'm, mod_id: String) -> String 'm {
   replace_dots (reg, mod_id, "_")
 }
 
-fn anonymous_hash_suffix(id: String 'm) -> String 'm {
-  id.substr (20, id.size () - 20)
-}
-
 fn replace_dots(reg: RegionHandle 'm, s: String, repl: String) -> String 'm {
   let sb = StringBuilder.mk reg;
   for i in Range.mk (0, s.size ()) {

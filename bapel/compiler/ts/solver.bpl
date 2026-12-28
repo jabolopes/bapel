@@ -140,7 +140,7 @@ fn solve_term(ctx: &Context 'm 'r, state: &UnificationState 'm, term: &IrTerm 'm
       )
     },
     lambda c => {
-      let new_arg = struct {
+      let new_arg = struct FunctionArg {
         id = c.arg.id,
         typ = state.solve_type &c.arg.typ
       };

@@ -528,7 +528,7 @@ fn elaborate_fn_regions(ctx: &Context 'm 'r, fn_val: &IrFunction 'm) -> IrFuncti
   let new_args = Vec.mk ctx.mod_reg;
   for a in fn_val.args {
     let new_t = elaborate_param_type (&inner_ctx, &a.typ, &added, &counter);
-    new_args.push (struct { id = a.id, typ = new_t });
+    new_args.push (struct FunctionArg { id = a.id, typ = new_t });
   }
   if added.size () == 0 {
     return *fn_val;
@@ -567,7 +567,7 @@ fn elaborate_trait_decl_regions(
     let new_args = Vec.mk ctx.mod_reg;
     for a in m.args {
       let new_t = elaborate_param_type (&inner_ctx, &a.typ, &added, &counter);
-      new_args.push (struct { id = a.id, typ = new_t });
+      new_args.push (struct FunctionArg { id = a.id, typ = new_t });
     }
     if added.size () == 0 {
       out_methods.push m;
