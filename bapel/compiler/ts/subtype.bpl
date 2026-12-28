@@ -9,43 +9,6 @@ imports {
 }
 
 
-scope ['m: Region, 'r: Region] {
-fn satisfies_bound(ctx: &Context 'm 'r, self_type: &IrType 'm, bound: &IrType 'm) -> Optional (String 'r) {
-  if self_type.data is var_t v && ctx.lookup_type_param &v is some tp {
-    for b in tp.bounds {
-      if b.equals bound {
-        return Optional.none ();
-      }
-    }
-  }
-
-  if ctx.lookup_trait_impl (bound, self_type) is some {
-    return Optional.none ();
-  }
-
-  if ctx.lookup_mu_alias_name self_type is some alias_name {
-    let alias_type = IrType.new_name alias_name;
-    if ctx.lookup_trait_impl (bound, &alias_type) is some {
-      return Optional.none ();
-    }
-  }
-
-  let err = StringBuilder.mk ctx.reg;
-  format (&err, "type {*self_type} does not implement trait {*bound}");
-  Optional.some (err.freeze ())
-}
-
-fn satisfies_bounds(ctx: &Context 'm 'r, self_type: &IrType 'm, bounds: &Vec 'm (IrType 'm)) -> Optional (String 'r) {
-  for b in bounds {
-    if satisfies_bound (ctx, self_type, &b) is some e {
-      return Optional.some e;
-    }
-  }
-  Optional.none ()
-}
-
-}
-
 scope ['m: Region] {
 type TypePair = struct {
   left: IrType 'm,
@@ -89,6 +52,40 @@ fn extract_region_ptr(t: &IrType 'm) -> (i64, String 'm, IrType 'm) {
 }
 
 scope ['m: Region, 'r: Region] {
+fn satisfies_bound(ctx: &Context 'm 'r, self_type: &IrType 'm, bound: &IrType 'm) -> Optional (String 'r) {
+  if self_type.data is var_t v && ctx.lookup_type_param &v is some tp {
+    for b in tp.bounds {
+      if b.equals bound {
+        return Optional.none ();
+      }
+    }
+  }
+
+  if ctx.lookup_trait_impl (bound, self_type) is some {
+    return Optional.none ();
+  }
+
+  if ctx.lookup_mu_alias_name self_type is some alias_name {
+    let alias_type = IrType.new_name alias_name;
+    if ctx.lookup_trait_impl (bound, &alias_type) is some {
+      return Optional.none ();
+    }
+  }
+
+  let err = StringBuilder.mk ctx.reg;
+  format (&err, "type {*self_type} does not implement trait {*bound}");
+  Optional.some (err.freeze ())
+}
+
+fn satisfies_bounds(ctx: &Context 'm 'r, self_type: &IrType 'm, bounds: &Vec 'm (IrType 'm)) -> Optional (String 'r) {
+  for b in bounds {
+    if satisfies_bound (ctx, self_type, &b) is some e {
+      return Optional.some e;
+    }
+  }
+  Optional.none ()
+}
+
 type Subtype = struct {
   ctx: Context 'm 'r,
   assumed: Vec 'r (TypePair 'm),

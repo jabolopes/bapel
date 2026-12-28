@@ -8,29 +8,6 @@ imports {
   bapel.region
 }
 
-scope ['m: Region, 'o: Region] {
-impl CppPrinter 'm 'o {
-fn open_namespace ['s: Region](p: &Self, id_sv: String 's) -> (bool, String 's) {
-  let pos = rfind_colon_colon id_sv;
-  if pos < 0 {
-    return (false, id_sv);
-  }
-  let ns = id_sv.substr (0, pos);
-  let base_id = id_sv.substr (pos + 2, id_sv.size () - (pos + 2));
-  format (p, "namespace {ns} {{ ");
-  (true, base_id)
-}
-
-fn close_namespace(p: &Self, opened: bool) -> () {
-  if opened {
-    p.write " }";
-  }
-  ()
-}
-
-}
-}
-
 fn is_mode_public(mode: &PrinterMode) -> bool {
   *mode is mode_public_header
 }
@@ -41,25 +18,6 @@ fn is_mode_source(mode: &PrinterMode) -> bool {
 
 fn should_emit_in_header(m: &PrinterMode, _export_flag: bool) -> bool {
   is_mode_public m
-}
-
-scope ['m: Region, 'o: Region] {
-impl CppPrinter 'm 'o {
-fn print_typename_template_header(p: &Self, tvars: &Vec 'm (String 'm)) -> () {
-  let n = tvars.size ();
-  if n > 0 {
-    p.write "template <";
-    for i in Range.mk (0, n) {
-      if i > 0 { p.write ", "; }
-      let tv = tvars.get i;
-      format (p, "typename __bpl_T_{tv}");
-    }
-    p.write "> ";
-  }
-  ()
-}
-
-}
 }
 
 scope ['m: Region] {
@@ -150,6 +108,38 @@ pub fn print_module_to_string(mod_reg: RegionHandle 'm, mod_in: &IrTypedModule '
 
 scope ['m: Region, 'o: Region] {
 impl CppPrinter 'm 'o {
+fn open_namespace ['s: Region](p: &Self, id_sv: String 's) -> (bool, String 's) {
+  let pos = rfind_colon_colon id_sv;
+  if pos < 0 {
+    return (false, id_sv);
+  }
+  let ns = id_sv.substr (0, pos);
+  let base_id = id_sv.substr (pos + 2, id_sv.size () - (pos + 2));
+  format (p, "namespace {ns} {{ ");
+  (true, base_id)
+}
+
+fn close_namespace(p: &Self, opened: bool) -> () {
+  if opened {
+    p.write " }";
+  }
+  ()
+}
+
+fn print_typename_template_header(p: &Self, tvars: &Vec 'm (String 'm)) -> () {
+  let n = tvars.size ();
+  if n > 0 {
+    p.write "template <";
+    for i in Range.mk (0, n) {
+      if i > 0 { p.write ", "; }
+      let tv = tvars.get i;
+      format (p, "typename __bpl_T_{tv}");
+    }
+    p.write "> ";
+  }
+  ()
+}
+
 fn print_alias_decl ['s: Region](p: &Self, id: String 's, typ: &IrType 'm, tvars: &Vec 'm (String 'm), is_internal: bool) -> () {
   match typ.data {
     lambda_t _ => {

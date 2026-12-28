@@ -8,8 +8,8 @@ imports {
   bapel.region
 }
 
-scope ['r: Region] {
-pub fn rfind_char(s: String 'r, ch: i8) -> i64 {
+scope ['s: Region] {
+pub fn rfind_char(s: String 's, ch: i8) -> i64 {
   let i = s.size () - 1;
   for i >= 0 {
     if s.at i == ch {
@@ -19,9 +19,7 @@ pub fn rfind_char(s: String 'r, ch: i8) -> i64 {
   }
   0 - 1
 }
-}
 
-scope ['s: Region] {
 pub type CompModuleFinder = struct {
   reg: RegionHandle 's,
   modules_by_name: Map 's (String 's) (String 's),

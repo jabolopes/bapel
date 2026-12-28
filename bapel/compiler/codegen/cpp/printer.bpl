@@ -8,37 +8,6 @@ imports {
   bapel.region
 }
 
-scope ['m: Region, 'o: Region] {
-type CppPrinter = struct {
-  mod_reg: RegionHandle 'm,
-  out_reg: RegionHandle 'o,
-  out: StringBuilder 'o,
-  mode: PrinterMode,
-  idgen: i64,
-  position: Position,
-  auto_type: bool,
-  last_term: bool,
-  var_destination: String 'm,
-  mu_self_names: Map 'o (String 'm) (String 'm),
-  in_variant_base: bool,
-  mod: &IrTypedModule 'm,
-  decl_by_id: Map 'o (String 'm) (IrDecl 'm),
-  trait_by_id: Map 'o (String 'm) (IrDecl 'm),
-  fn_names: Set 'o (String 'm),
-  mu_name_by_hash: Map 'o (String 'm) (String 'm),
-  decl_by_hash: Map 'o (String 'm) (IrDecl 'm)
-}
-
-impl Writer for (CppPrinter 'm 'o) {
-  fn write_str ['s: Region](self: &Self, s: String 's) -> () {
-    self.out.append s;
-  }
-  fn write_char(self: &Self, c: i8) -> () {
-    self.out.append_char c;
-  }
-}
-}
-
 scope ['m: Region] {
 fn is_type_decl(d: &IrDecl 'm) -> bool {
   d.data is name_decl || d.data is alias_decl
@@ -118,8 +87,37 @@ fn match_mu_shape_in_list(list: &Vec 'm (IrDecl 'm), tbody: &IrType 'm) -> Optio
 }
 }
 
-scope ['m: Region, 's: Region] {
-fn find_decl_in_list(mod_reg: RegionHandle 'm, list: &Vec 'm (IrDecl 'm), id: String 's) -> Optional (IrDecl 'm) {
+scope ['m: Region, 'o: Region] {
+type CppPrinter = struct {
+  mod_reg: RegionHandle 'm,
+  out_reg: RegionHandle 'o,
+  out: StringBuilder 'o,
+  mode: PrinterMode,
+  idgen: i64,
+  position: Position,
+  auto_type: bool,
+  last_term: bool,
+  var_destination: String 'm,
+  mu_self_names: Map 'o (String 'm) (String 'm),
+  in_variant_base: bool,
+  mod: &IrTypedModule 'm,
+  decl_by_id: Map 'o (String 'm) (IrDecl 'm),
+  trait_by_id: Map 'o (String 'm) (IrDecl 'm),
+  fn_names: Set 'o (String 'm),
+  mu_name_by_hash: Map 'o (String 'm) (String 'm),
+  decl_by_hash: Map 'o (String 'm) (IrDecl 'm)
+}
+
+impl Writer for (CppPrinter 'm 'o) {
+  fn write_str ['s: Region](self: &Self, s: String 's) -> () {
+    self.out.append s;
+  }
+  fn write_char(self: &Self, c: i8) -> () {
+    self.out.append_char c;
+  }
+}
+
+fn find_decl_in_list(mod_reg: RegionHandle 'm, list: &Vec 'm (IrDecl 'm), id: String 'o) -> Optional (IrDecl 'm) {
   for &d in list {
     let did = d.id mod_reg;
     if String.eq (did, id) {
@@ -129,7 +127,7 @@ fn find_decl_in_list(mod_reg: RegionHandle 'm, list: &Vec 'm (IrDecl 'm), id: St
   Optional.none ()
 }
 
-fn find_trait_decl_in_list(list: &Vec 'm (IrDecl 'm), id: String 's) -> Optional (IrDecl 'm) {
+fn find_trait_decl_in_list(list: &Vec 'm (IrDecl 'm), id: String 'o) -> Optional (IrDecl 'm) {
   for d in list {
     if d.data is trait_decl td && String.eq (td.id, id) {
       return Optional.some d;
@@ -137,9 +135,7 @@ fn find_trait_decl_in_list(list: &Vec 'm (IrDecl 'm), id: String 's) -> Optional
   }
   Optional.none ()
 }
-}
 
-scope ['m: Region, 'o: Region] {
 impl CppPrinter 'm 'o {
   fn index_decls_pass1(self: &Self, list: &Vec 'm (IrDecl 'm)) -> () {
     for d in list {

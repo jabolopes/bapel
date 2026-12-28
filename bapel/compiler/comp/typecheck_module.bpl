@@ -23,6 +23,191 @@ type SymbolStatus = struct {
   declared: bool,
   defined: bool
 }
+
+pub fn typecheck_module(
+  mod_reg: RegionHandle 'm,
+  options: TypecheckOptions,
+  mod: &IrModule 'm
+) -> (Optional (String 'm), IrTypedModule 'm) {
+  let empty_typed: IrTypedModule 'm = struct {
+    module_id = mod.module_id,
+    mod_imports = mod.mod_imports,
+    mod_impls = mod.mod_impls,
+    mod_flags = mod.mod_flags,
+    import_decls = mod.import_decls,
+    decls = Vec.mk mod_reg,
+    trait_impls = Vec.mk mod_reg,
+    functions = Vec.mk mod_reg
+  };
+
+  region tc_reg : Global {
+  let base_ctx = if options.skip_default_context {
+    Context.empty ['m, tc_reg] (mod_reg, tc_reg)
+  } else {
+    new_default_context ['m, tc_reg] (mod_reg, tc_reg)
+  };
+
+  // Step 1: Collect & topologically sort module-local declarations.
+  let merged_decls = Vec.mk mod_reg;
+  let local_types = Set.mk tc_reg;
+  let symbols = Map.mk [tc_reg, String 'm, SymbolStatus 'm] tc_reg;
+
+  for d in mod.decls {
+    merged_decls.push d;
+    match d.data {
+      name_decl nd_ => { local_types.insert nd_.id; () },
+      alias_decl ad => { local_types.insert ad.id; () },
+      trait_decl tr => { local_types.insert tr.id; () },
+      term_decl td => {
+        if symbols.get (&(td.id)) is some sv && sv.declared {
+          let e = StringBuilder.mk mod_reg;
+          format (&e, "{d.pos}: symbol \"{td.id}\" already declared");
+          return (Optional.some (e.freeze ()), empty_typed);
+        }
+        let st = struct { sym_decl = d, declared = true, defined = false };
+        symbols.insert (td.id, st);
+      },
+      _ => ()
+    }
+  }
+
+  let (sort_err, sorted_decls) = comp_topo_sort_decls (mod_reg, &merged_decls);
+  if sort_err is some {
+    return (sort_err, empty_typed);
+  }
+
+  // Step 2: Build single whole-module checking context.
+  let ctx = base_ctx;
+  for d in mod.import_decls {
+    let (ar_err, new_ctx) = ctx.add_symbol &d;
+    match ar_err {
+      some msg => { return (Optional.some (msg.clone_into mod_reg), empty_typed); },
+      none _ => { ctx <- new_ctx; }
+    }
+  }
+
+  ctx <- ctx.enter_scope ();
+  for d in sorted_decls {
+    let (ar_err, new_ctx) = ctx.add_symbol &d;
+    match ar_err {
+      some msg => { return (Optional.some (msg.clone_into mod_reg), empty_typed); },
+      none _ => { ctx <- new_ctx; }
+    }
+  }
+
+  region tmp : Global {
+    let seen_inh_methods = Set.mk [tmp, String tmp] tmp;
+    for ti in mod.trait_impls {
+      if ti.case_val is inherent_impl {
+        let bn = ti.type_name.base_name ();
+        for m in ti.methods {
+          let ksb = StringBuilder.mk tmp;
+          format (&ksb, "{bn}::{m.id}");
+          let key = ksb.freeze ();
+          if seen_inh_methods.contains &key {
+            let e = StringBuilder.mk mod_reg;
+            format (&e, "{m.pos}: duplicate inherent method \"{m.id}\" for type \"{bn}\"");
+            return (Optional.some (e.freeze ()), empty_typed);
+          }
+          seen_inh_methods.insert key;
+        }
+      }
+      let td = ti.to_decl mod_reg;
+      let (ar_err, new_ctx) = ctx.add_symbol &td;
+      match ar_err {
+        some msg => { return (Optional.some (msg.clone_into mod_reg), empty_typed); },
+        none _ => { ctx <- new_ctx; }
+      }
+    }
+  };
+
+  for d in mod.decls {
+    if is_wellformed_decl (&ctx, &d) is some wfs {
+      let e = StringBuilder.mk mod_reg;
+      format (&e, "{d.pos}: {wfs}");
+      return (Optional.some (e.freeze ()), empty_typed);
+    }
+  }
+
+  // Step 3: Infer & verify bodies across the module.
+  let out_decls = mod.decls;
+  let out_trait_impls = Vec.mk mod_reg;
+  let out_functions = Vec.mk mod_reg;
+
+  for fn_val in mod.functions {
+    let d = fn_val.to_decl mod_reg;
+    let id = d.id mod_reg;
+    let opt_s = symbols.get &id;
+    let was_declared = match opt_s {
+      some sv => sv.declared,
+      none _ => false
+    };
+    let was_defined = match opt_s {
+      some sv => sv.defined,
+      none _ => false
+    };
+    if was_defined {
+      let e = StringBuilder.mk mod_reg;
+      format (&e, "{d.pos}: symbol \"{id}\" already defined");
+      return (Optional.some (e.freeze ()), empty_typed);
+    }
+    let st = struct { sym_decl = d, declared = was_declared, defined = true };
+    symbols.insert (id, st);
+    let r = check_function_in_ctx (&ctx, &options, &fn_val);
+    match r {
+      ok pair => {
+        let (checked_fn, new_ctx) = pair;
+        ctx <- new_ctx;
+        out_functions.push checked_fn;
+      },
+      err msg => { return (Optional.some (msg.clone_into mod_reg), empty_typed); }
+    }
+  }
+
+  for ti in mod.trait_impls {
+    if ti.is_extern {
+      out_trait_impls.push ti;
+      continue;
+    }
+    let r = check_trait_impl_in_ctx (&ctx, &options, &local_types, &ti);
+    match r {
+      ok checked_ti => { out_trait_impls.push checked_ti; },
+      err msg => { return (Optional.some (msg.clone_into mod_reg), empty_typed); }
+    }
+  }
+
+  // Step 5: Check undefined terms across the module.
+  if !(options.skip_undefined_term_checks) {
+    let skeys = symbols.keys ();
+    for k in skeys {
+      if symbols.get &k is some st && st.declared && !(st.defined) && !(st.sym_decl.is_extern) {
+        let e = StringBuilder.mk mod_reg;
+        format (&e, "{st.sym_decl.pos}: symbol \"{k}\" is declared but not defined");
+        return (Optional.some (e.freeze ()), empty_typed);
+      }
+    }
+  }
+
+  // Step 6: Clean & sort declarations into IrTypedModule 'm.
+  let (fin_err, fin_decls) = comp_finalize_decls (mod_reg, &out_decls);
+  if fin_err is some {
+    return (fin_err, empty_typed);
+  }
+  let cleaned_impls = clean_trait_impls (mod_reg, &out_trait_impls);
+
+  let typed: IrTypedModule 'm = struct {
+    module_id = mod.module_id,
+    mod_imports = mod.mod_imports,
+    mod_impls = mod.mod_impls,
+    mod_flags = mod.mod_flags,
+    import_decls = mod.import_decls,
+    decls = fin_decls,
+    trait_impls = cleaned_impls,
+    functions = out_functions
+  };
+  (Optional.none (), typed)
+  }
+}
 }
 
 scope ['m: Region, 'r: Region] {
@@ -265,192 +450,13 @@ fn check_trait_impl_in_ctx(
   out_ti.methods <- new_methods;
   Result.ok out_ti
 }
-}
 
-scope ['m: Region] {
-pub fn typecheck_module(
-  mod_reg: RegionHandle 'm,
+pub fn comp_typecheck_module_from_file(
+  q: &CompQuerier 'm,
   options: TypecheckOptions,
-  mod: &IrModule 'm
-) -> (Optional (String 'm), IrTypedModule 'm) {
-  let empty_typed: IrTypedModule 'm = struct {
-    module_id = mod.module_id,
-    mod_imports = mod.mod_imports,
-    mod_impls = mod.mod_impls,
-    mod_flags = mod.mod_flags,
-    import_decls = mod.import_decls,
-    decls = Vec.mk mod_reg,
-    trait_impls = Vec.mk mod_reg,
-    functions = Vec.mk mod_reg
-  };
-
-  region tc_reg : Global {
-  let base_ctx = if options.skip_default_context {
-    Context.empty ['m, tc_reg] (mod_reg, tc_reg)
-  } else {
-    new_default_context ['m, tc_reg] (mod_reg, tc_reg)
-  };
-
-  // Step 1: Collect & topologically sort module-local declarations.
-  let merged_decls = Vec.mk mod_reg;
-  let local_types = Set.mk tc_reg;
-  let symbols = Map.mk [tc_reg, String 'm, SymbolStatus 'm] tc_reg;
-
-  for d in mod.decls {
-    merged_decls.push d;
-    match d.data {
-      name_decl nd_ => { local_types.insert nd_.id; () },
-      alias_decl ad => { local_types.insert ad.id; () },
-      trait_decl tr => { local_types.insert tr.id; () },
-      term_decl td => {
-        if symbols.get (&(td.id)) is some sv && sv.declared {
-          let e = StringBuilder.mk mod_reg;
-          format (&e, "{d.pos}: symbol \"{td.id}\" already declared");
-          return (Optional.some (e.freeze ()), empty_typed);
-        }
-        let st = struct { sym_decl = d, declared = true, defined = false };
-        symbols.insert (td.id, st);
-      },
-      _ => ()
-    }
-  }
-
-  let (sort_err, sorted_decls) = comp_topo_sort_decls (mod_reg, &merged_decls);
-  if sort_err is some {
-    return (sort_err, empty_typed);
-  }
-
-  // Step 2: Build single whole-module checking context.
-  let ctx = base_ctx;
-  for d in mod.import_decls {
-    let (ar_err, new_ctx) = ctx.add_symbol &d;
-    match ar_err {
-      some msg => { return (Optional.some (msg.clone_into mod_reg), empty_typed); },
-      none _ => { ctx <- new_ctx; }
-    }
-  }
-
-  ctx <- ctx.enter_scope ();
-  for d in sorted_decls {
-    let (ar_err, new_ctx) = ctx.add_symbol &d;
-    match ar_err {
-      some msg => { return (Optional.some (msg.clone_into mod_reg), empty_typed); },
-      none _ => { ctx <- new_ctx; }
-    }
-  }
-
-  region tmp : Global {
-    let seen_inh_methods = Set.mk [tmp, String tmp] tmp;
-    for ti in mod.trait_impls {
-      if ti.case_val is inherent_impl {
-        let bn = ti.type_name.base_name ();
-        for m in ti.methods {
-          let ksb = StringBuilder.mk tmp;
-          format (&ksb, "{bn}::{m.id}");
-          let key = ksb.freeze ();
-          if seen_inh_methods.contains &key {
-            let e = StringBuilder.mk mod_reg;
-            format (&e, "{m.pos}: duplicate inherent method \"{m.id}\" for type \"{bn}\"");
-            return (Optional.some (e.freeze ()), empty_typed);
-          }
-          seen_inh_methods.insert key;
-        }
-      }
-      let td = ti.to_decl mod_reg;
-      let (ar_err, new_ctx) = ctx.add_symbol &td;
-      match ar_err {
-        some msg => { return (Optional.some (msg.clone_into mod_reg), empty_typed); },
-        none _ => { ctx <- new_ctx; }
-      }
-    }
-  };
-
-  for d in mod.decls {
-    if is_wellformed_decl (&ctx, &d) is some wfs {
-      let e = StringBuilder.mk mod_reg;
-      format (&e, "{d.pos}: {wfs}");
-      return (Optional.some (e.freeze ()), empty_typed);
-    }
-  }
-
-  // Step 3: Infer & verify bodies across the module.
-  let out_decls = mod.decls;
-  let out_trait_impls = Vec.mk mod_reg;
-  let out_functions = Vec.mk mod_reg;
-
-  for fn_val in mod.functions {
-    let d = fn_val.to_decl mod_reg;
-    let id = d.id mod_reg;
-    let opt_s = symbols.get &id;
-    let was_declared = match opt_s {
-      some sv => sv.declared,
-      none _ => false
-    };
-    let was_defined = match opt_s {
-      some sv => sv.defined,
-      none _ => false
-    };
-    if was_defined {
-      let e = StringBuilder.mk mod_reg;
-      format (&e, "{d.pos}: symbol \"{id}\" already defined");
-      return (Optional.some (e.freeze ()), empty_typed);
-    }
-    let st = struct { sym_decl = d, declared = was_declared, defined = true };
-    symbols.insert (id, st);
-    let r = check_function_in_ctx (&ctx, &options, &fn_val);
-    match r {
-      ok pair => {
-        let (checked_fn, new_ctx) = pair;
-        ctx <- new_ctx;
-        out_functions.push checked_fn;
-      },
-      err msg => { return (Optional.some (msg.clone_into mod_reg), empty_typed); }
-    }
-  }
-
-  for ti in mod.trait_impls {
-    if ti.is_extern {
-      out_trait_impls.push ti;
-      continue;
-    }
-    let r = check_trait_impl_in_ctx (&ctx, &options, &local_types, &ti);
-    match r {
-      ok checked_ti => { out_trait_impls.push checked_ti; },
-      err msg => { return (Optional.some (msg.clone_into mod_reg), empty_typed); }
-    }
-  }
-
-  // Step 5: Check undefined terms across the module.
-  if !(options.skip_undefined_term_checks) {
-    let skeys = symbols.keys ();
-    for k in skeys {
-      if symbols.get &k is some st && st.declared && !(st.defined) && !(st.sym_decl.is_extern) {
-        let e = StringBuilder.mk mod_reg;
-        format (&e, "{st.sym_decl.pos}: symbol \"{k}\" is declared but not defined");
-        return (Optional.some (e.freeze ()), empty_typed);
-      }
-    }
-  }
-
-  // Step 6: Clean & sort declarations into IrTypedModule 'm.
-  let (fin_err, fin_decls) = comp_finalize_decls (mod_reg, &out_decls);
-  if fin_err is some {
-    return (fin_err, empty_typed);
-  }
-  let cleaned_impls = clean_trait_impls (mod_reg, &out_trait_impls);
-
-  let typed: IrTypedModule 'm = struct {
-    module_id = mod.module_id,
-    mod_imports = mod.mod_imports,
-    mod_impls = mod.mod_impls,
-    mod_flags = mod.mod_flags,
-    import_decls = mod.import_decls,
-    decls = fin_decls,
-    trait_impls = cleaned_impls,
-    functions = out_functions
-  };
-  (Optional.none (), typed)
-  }
+  base_filename: String 'r
+) -> Result (IrTypedModule 'm) (String 'm) {
+  comp_typecheck_module_from_file_in (q.reg, q, options, base_filename)
 }
 }
 
@@ -466,14 +472,4 @@ fn comp_typecheck_module_from_file_in ['s: Region, 'm: Region, 'f: Region](
     return Result.err msg;
   }
   Result.ok typed
-}
-
-scope ['s: Region, 'f: Region] {
-pub fn comp_typecheck_module_from_file(
-  q: &CompQuerier 's,
-  options: TypecheckOptions,
-  base_filename: String 'f
-) -> Result (IrTypedModule 's) (String 's) {
-  comp_typecheck_module_from_file_in (q.reg, q, options, base_filename)
-}
 }

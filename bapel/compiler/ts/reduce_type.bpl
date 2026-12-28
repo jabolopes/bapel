@@ -15,7 +15,8 @@ type VarSubst = struct {
 }
 }
 
-fn apply_substs ['m: Region, 'r: Region](
+scope ['m: Region, 'r: Region] {
+fn apply_substs(
   mod_reg: RegionHandle 'm,
   typ: &IrType 'm,
   substs: &Vec 'r (VarSubst 'm)
@@ -27,7 +28,6 @@ fn apply_substs ['m: Region, 'r: Region](
   out
 }
 
-scope ['m: Region, 'r: Region] {
 fn reduce_whnf(ctx: &Context 'm 'r, typ: &IrType 'm) -> IrType 'm {
   match typ.data {
     app_t a => {
@@ -50,9 +50,6 @@ fn reduce_whnf(ctx: &Context 'm 'r, typ: &IrType 'm) -> IrType 'm {
   }
 }
 
-}
-
-scope ['m: Region, 'r: Region] {
 fn predicate_impl(
   ctx: &Context 'm 'r,
   typ: &IrType 'm,

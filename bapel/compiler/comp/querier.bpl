@@ -13,8 +13,29 @@ imports {
   bapel.sync
 }
 
-scope ['m: Region] {
-fn filter_exported_decls(mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> Vec 'm (IrDecl 'm) {
+fn replace_all ['r: Region, 's1: Region, 's2: Region](reg: RegionHandle 'r, src: String 'r, from: String 's1, to: String 's2) -> String 'r {
+  let sb = StringBuilder.mk reg;
+  let from_len = from.size ();
+  let slen = src.size ();
+  let pos = 0;
+  for pos < slen {
+    let idx = src.find (from, pos);
+    if idx < 0 {
+      let rem = src.substr (pos, slen - pos);
+      sb.append rem;
+      pos <- slen;
+    } else {
+      let chunk = src.substr (pos, idx - pos);
+      sb.append chunk;
+      sb.append to;
+      pos <- idx + from_len;
+    }
+  }
+  sb.freeze ()
+}
+
+scope ['s: Region] {
+fn filter_exported_decls(mod_reg: RegionHandle 's, decls: &Vec 's (IrDecl 's)) -> Vec 's (IrDecl 's) {
   let out = Vec.mk mod_reg;
   region tmp : Global {
     let exported_types = Set.mk [tmp, String tmp] tmp;
@@ -53,12 +74,12 @@ fn filter_exported_decls(mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -
 }
 
 fn comp_query_ast_file(
-  mod_reg: RegionHandle 'm,
-  sf: &AstSourceFile 'm
-) -> Result (CompSourceFileQuery 'm) (String 'm) {
-  let decls = Vec.mk ['m, IrDecl 'm] mod_reg;
-  let fn_decls = Vec.mk ['m, IrDecl 'm] mod_reg;
-  let impl_decls = Vec.mk ['m, IrDecl 'm] mod_reg;
+  mod_reg: RegionHandle 's,
+  sf: &AstSourceFile 's
+) -> Result (CompSourceFileQuery 's) (String 's) {
+  let decls = Vec.mk ['s, IrDecl 's] mod_reg;
+  let fn_decls = Vec.mk ['s, IrDecl 's] mod_reg;
+  let impl_decls = Vec.mk ['s, IrDecl 's] mod_reg;
   for s in sf.body {
     match s {
       ast_decl_source d => {
@@ -69,9 +90,9 @@ fn comp_query_ast_file(
         }
       },
       ast_trait_source tr => {
-        let ir_methods = Vec.mk ['m, IrSignature 'm] mod_reg;
+        let ir_methods = Vec.mk ['s, IrSignature 's] mod_reg;
         for m in tr.methods {
-          let sig: IrSignature 'm = struct {
+          let sig: IrSignature 's = struct {
             id = m.id,
             type_params = m.type_params,
             args = m.args,
@@ -86,9 +107,9 @@ fn comp_query_ast_file(
         fn_decls.push (ast_fn_to_decl (mod_reg, &f));
       },
       ast_impl_source im => {
-        let sigs = Vec.mk ['m, IrSignature 'm] mod_reg;
+        let sigs = Vec.mk ['s, IrSignature 's] mod_reg;
         for m in im.methods {
-          let sig: IrSignature 'm = struct {
+          let sig: IrSignature 's = struct {
             id = m.id,
             type_params = m.type_params,
             args = m.args,
@@ -111,7 +132,7 @@ fn comp_query_ast_file(
     decls.push d;
   }
   let synth_decls = comp_synthesize_query_variant_constructors (mod_reg, &decls);
-  let q: CompSourceFileQuery 'm = struct {
+  let q: CompSourceFileQuery 's = struct {
     file_imports = sf.file_imports,
     file_impls = sf.file_impls,
     file_flags = sf.file_flags,
@@ -119,57 +140,7 @@ fn comp_query_ast_file(
   };
   Result.ok q
 }
-}
 
-fn replace_all ['r: Region, 's1: Region, 's2: Region](reg: RegionHandle 'r, src: String 'r, from: String 's1, to: String 's2) -> String 'r {
-  let sb = StringBuilder.mk reg;
-  let from_len = from.size ();
-  let slen = src.size ();
-  let pos = 0;
-  for pos < slen {
-    let idx = src.find (from, pos);
-    if idx < 0 {
-      let rem = src.substr (pos, slen - pos);
-      sb.append rem;
-      pos <- slen;
-    } else {
-      let chunk = src.substr (pos, idx - pos);
-      sb.append chunk;
-      sb.append to;
-      pos <- idx + from_len;
-    }
-  }
-  sb.freeze ()
-}
-
-scope ['m: Region, 's: Region] {
-pub fn comp_query_source_file(
-  mod_reg: RegionHandle 'm,
-  filename: String 's
-) -> Result (CompSourceFileQuery 'm) (String 'm) {
-  let empty_q: CompSourceFileQuery 'm = struct {
-    file_imports = Vec.mk mod_reg,
-    file_impls = Vec.mk mod_reg,
-    file_flags = Vec.mk mod_reg,
-    decls = Vec.mk mod_reg
-  };
-  if !(filename.ends_with ".bpl") {
-    return Result.ok empty_q;
-  }
-
-  let sf = (parser_ffi::parse_ast_file (mod_reg, filename))?;
-  comp_query_ast_file (mod_reg, &sf)
-}
-
-pub fn comp_normalize_module(
-  q: &CompQuerier 'm,
-  base_filename: String 's
-) -> Result (IrModule 'm) (String 'm) {
-  comp_normalize_module_in (q.reg, q, base_filename)
-}
-}
-
-scope ['s: Region] {
 pub type CompQuerier = struct {
   reg: RegionHandle 's,
   finder: CompModuleFinder 's,
@@ -320,5 +291,32 @@ impl ModuleQuerier for (CompQuerier 's) {
     };
     Result.ok out
   }
+}
+}
+
+scope ['m: Region, 's: Region] {
+pub fn comp_query_source_file(
+  mod_reg: RegionHandle 'm,
+  filename: String 's
+) -> Result (CompSourceFileQuery 'm) (String 'm) {
+  let empty_q: CompSourceFileQuery 'm = struct {
+    file_imports = Vec.mk mod_reg,
+    file_impls = Vec.mk mod_reg,
+    file_flags = Vec.mk mod_reg,
+    decls = Vec.mk mod_reg
+  };
+  if !(filename.ends_with ".bpl") {
+    return Result.ok empty_q;
+  }
+
+  let sf = (parser_ffi::parse_ast_file (mod_reg, filename))?;
+  comp_query_ast_file (mod_reg, &sf)
+}
+
+pub fn comp_normalize_module(
+  q: &CompQuerier 'm,
+  base_filename: String 's
+) -> Result (IrModule 'm) (String 'm) {
+  comp_normalize_module_in (q.reg, q, base_filename)
 }
 }
