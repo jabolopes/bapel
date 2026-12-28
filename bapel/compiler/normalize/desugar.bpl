@@ -51,6 +51,73 @@ fn is_pure_lvalue_ir(t: &IrTerm) -> bool {
 }
 
 scope ['m: Region] {
+  pub fn comp_desugar_variant_structs(
+    mod_reg: RegionHandle 'm,
+    d: &IrDecl 'm,
+    out_decls: &Vec 'm (IrDecl 'm)
+  ) -> () {
+    if d.data is alias_decl ad {
+      let tps: Vec 'm (TypeParam 'm (IrType 'm)) = Vec.mk mod_reg;
+      let curr = ad.typ;
+      for curr.data is lambda_t lt {
+        tps.push (struct { var = lt.var, kind = lt.kind, bounds = Vec.mk mod_reg });
+        curr <- lt.body.get ();
+      }
+      if curr.data is variant_t tags {
+        let has_inline_struct = false;
+        let is_self_rec = false;
+        region tmp : Global {
+          let fnames = Set.mk tmp;
+          for tag in tags {
+            let tt = tag.typ.get ();
+            if tt.data is struct_t {
+              has_inline_struct <- true;
+              tt.get_free_names &fnames;
+            }
+          }
+          if fnames.contains &ad.id {
+            is_self_rec <- true;
+          }
+        };
+        if has_inline_struct && !is_self_rec {
+          let new_tags = Vec.mk mod_reg;
+          for tag in tags {
+            let tt = tag.typ.get ();
+            if tt.data is struct_t {
+              let sb = StringBuilder.mk mod_reg;
+              format (&sb, "{ad.id}.{tag.id}");
+              let struct_name = sb.freeze ();
+              let wrapped = IrType.mk_lambda_vars (mod_reg, &tps, tt);
+              let sd = IrDecl.new_alias (struct_name, ad.kind, wrapped, d.export_flag);
+              sd.is_extern <- d.is_extern;
+              sd.module_id <- d.module_id;
+              sd.pos <- d.pos;
+              out_decls.push sd;
+
+              let payload_ref = IrType.new_name struct_name;
+              for tp in tps {
+                payload_ref <- IrType.new_app (mod_reg, payload_ref, IrType.new_var tp.var);
+              }
+              let nt: NamedType 'm (IrType 'm) = struct { id = tag.id, typ = mod_reg.alloc payload_ref };
+              new_tags.push nt;
+            } else {
+              new_tags.push tag;
+            }
+          }
+          let new_var = IrType.new_variant new_tags;
+          let new_typ = IrType.mk_lambda_vars (mod_reg, &tps, new_var);
+          let nd = IrDecl.new_alias (ad.id, ad.kind, new_typ, d.export_flag);
+          nd.is_extern <- d.is_extern;
+          nd.module_id <- d.module_id;
+          nd.pos <- d.pos;
+          out_decls.push nd;
+          return ();
+        }
+      }
+    }
+    out_decls.push (*d);
+  }
+
   fn sub_type_params(mod_reg: RegionHandle 'm, 
     params: &Vec 'm (TypeParam 'm (IrType 'm)),
     source: &IrType 'm,

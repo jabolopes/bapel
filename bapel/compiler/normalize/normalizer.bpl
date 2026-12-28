@@ -283,7 +283,7 @@ scope ['m: Region] {
           if d.data is trait_decl {
             decls.push (comp_desugar_trait_decl (mod_reg, &d));
           } else {
-            decls.push d;
+            comp_desugar_variant_structs (mod_reg, &d, &decls);
           }
         },
         ast_fn_source f => { functions.push f; () },

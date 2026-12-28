@@ -185,7 +185,8 @@ fn print_alias_decl(p: &Self, id: String, typ: &IrType 'm, tvars: &Vec 'm (Strin
       p.print_type (typ);
     },
     struct_t fields => {
-      format (p, "struct {id} {{\n");
+      let cid = p.to_id id;
+      format (p, "struct {cid} {{\n");
       for f in fields {
         p.print_type (f.typ.as_raw ());
         format (p, " {f.id};\n");

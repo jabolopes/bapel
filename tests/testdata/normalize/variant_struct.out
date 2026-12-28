@@ -1,0 +1,34 @@
+module variant_struct
+
+decls {
+  /* tests/testdata/in/variant_struct.bpl:3-9 */ pub type Expr.add = struct{lhs: i64, rhs: i64}
+  /* tests/testdata/in/variant_struct.bpl:3-9 */ pub type Expr = variant{lit i64, add Expr.add}
+  /* tests/testdata/in/variant_struct.bpl:19-24 */ pub eval: Expr -> i64
+  /* tests/testdata/in/variant_struct.bpl:15-17 */ pub make_expr: () -> Expr
+  /* tests/testdata/in/variant_struct.bpl:11-13 */ pub wrap_add: Expr.add -> Expr
+}
+
+traitImpls {
+  /* tests/testdata/in/variant_struct.bpl:3-9 */impl Expr {
+  pub fn lit(val: i64) -> Expr {
+  variant{Expr lit = val}
+}
+  pub fn add(val: Expr.add) -> Expr {
+  variant{Expr add = val}
+}
+}
+}
+
+functions {
+  /* tests/testdata/in/variant_struct.bpl:11-13 */pub fn wrap_add(a: Expr.add) -> Expr {
+  Expr::add a
+}
+  /* tests/testdata/in/variant_struct.bpl:15-17 */pub fn make_expr() -> Expr {
+  wrap_add struct{lhs = 1, rhs = 2}
+}
+  /* tests/testdata/in/variant_struct.bpl:19-24 */pub fn eval(e: Expr) -> i64 {
+  case e {
+      lit x -> x
+      add p -> + (p.lhs, p.rhs)}
+}
+}

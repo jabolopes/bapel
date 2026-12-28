@@ -346,6 +346,9 @@ impl CppPrinter 'm 'o {
       format (&res, "__bpl_{rest}");
       return res.freeze ();
     }
+    if id.find (".", 0) >= 0 {
+      return replace_dots (self.mod_reg, id, "_");
+    }
     id.clone_into self.mod_reg
   }
 }

@@ -653,6 +653,11 @@ public:
     auto ids = ctx->IDENTIFIER();
     std::string reg_name = ids[0]->getText();
     std::string ptr_kind = ids[1]->getText();
+    if (!ctx->SINGLE_QUOTE() && ptr_kind != "Ptr" && ptr_kind != "MutPtr") {
+      IrType res = ::modules::bapel_compiler_ir::inherents::IrType::new_name(reg_->copy_string(reg_name + "." + ptr_kind));
+      res.pos = pos;
+      return res;
+    }
     IrType reg_type = ctx->SINGLE_QUOTE() ? ::modules::bapel_compiler_ir::inherents::IrType::new_var(reg_->copy_string(reg_name)) : ::modules::bapel_compiler_ir::inherents::IrType::new_name(reg_->copy_string(reg_name));
     reg_type.pos = pos;
     std::string ctor_name = (ptr_kind == "MutPtr") ? "RegionMutPtr" : "RegionPtr";
