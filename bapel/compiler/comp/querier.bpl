@@ -13,7 +13,8 @@ imports {
   bapel.sync
 }
 
-fn filter_exported_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> Vec 'm (IrDecl 'm) {
+scope ['m: Region] {
+fn filter_exported_decls(mod_reg: RegionHandle 'm, decls: &Vec 'm (IrDecl 'm)) -> Vec 'm (IrDecl 'm) {
   let out = Vec.mk mod_reg;
   region tmp : Global {
     let exported_types = Set.mk [tmp, String tmp] tmp;
@@ -51,46 +52,7 @@ fn filter_exported_decls ['m: Region](mod_reg: RegionHandle 'm, decls: &Vec 'm (
   out
 }
 
-fn replace_all ['r: Region, 's1: Region, 's2: Region](reg: RegionHandle 'r, src: String 'r, from: String 's1, to: String 's2) -> String 'r {
-  let sb = StringBuilder.mk reg;
-  let from_len = from.size ();
-  let slen = src.size ();
-  let pos = 0;
-  for pos < slen {
-    let idx = src.find (from, pos);
-    if idx < 0 {
-      let rem = src.substr (pos, slen - pos);
-      sb.append rem;
-      pos <- slen;
-    } else {
-      let chunk = src.substr (pos, idx - pos);
-      sb.append chunk;
-      sb.append to;
-      pos <- idx + from_len;
-    }
-  }
-  sb.freeze ()
-}
-
-pub fn comp_query_source_file ['m: Region, 's: Region](
-  mod_reg: RegionHandle 'm,
-  filename: String 's
-) -> Result (CompSourceFileQuery 'm) (String 'm) {
-  let empty_q: CompSourceFileQuery 'm = struct {
-    file_imports = Vec.mk mod_reg,
-    file_impls = Vec.mk mod_reg,
-    file_flags = Vec.mk mod_reg,
-    decls = Vec.mk mod_reg
-  };
-  if !(filename.ends_with ".bpl") {
-    return Result.ok empty_q;
-  }
-
-  let sf = (parser_ffi::parse_ast_file (mod_reg, filename))?;
-  comp_query_ast_file (mod_reg, &sf)
-}
-
-fn comp_query_ast_file ['m: Region](
+fn comp_query_ast_file(
   mod_reg: RegionHandle 'm,
   sf: &AstSourceFile 'm
 ) -> Result (CompSourceFileQuery 'm) (String 'm) {
@@ -156,6 +118,55 @@ fn comp_query_ast_file ['m: Region](
     decls = synth_decls
   };
   Result.ok q
+}
+}
+
+fn replace_all ['r: Region, 's1: Region, 's2: Region](reg: RegionHandle 'r, src: String 'r, from: String 's1, to: String 's2) -> String 'r {
+  let sb = StringBuilder.mk reg;
+  let from_len = from.size ();
+  let slen = src.size ();
+  let pos = 0;
+  for pos < slen {
+    let idx = src.find (from, pos);
+    if idx < 0 {
+      let rem = src.substr (pos, slen - pos);
+      sb.append rem;
+      pos <- slen;
+    } else {
+      let chunk = src.substr (pos, idx - pos);
+      sb.append chunk;
+      sb.append to;
+      pos <- idx + from_len;
+    }
+  }
+  sb.freeze ()
+}
+
+scope ['m: Region, 's: Region] {
+pub fn comp_query_source_file(
+  mod_reg: RegionHandle 'm,
+  filename: String 's
+) -> Result (CompSourceFileQuery 'm) (String 'm) {
+  let empty_q: CompSourceFileQuery 'm = struct {
+    file_imports = Vec.mk mod_reg,
+    file_impls = Vec.mk mod_reg,
+    file_flags = Vec.mk mod_reg,
+    decls = Vec.mk mod_reg
+  };
+  if !(filename.ends_with ".bpl") {
+    return Result.ok empty_q;
+  }
+
+  let sf = (parser_ffi::parse_ast_file (mod_reg, filename))?;
+  comp_query_ast_file (mod_reg, &sf)
+}
+
+pub fn comp_normalize_module(
+  q: &CompQuerier 'm,
+  base_filename: String 's
+) -> Result (IrModule 'm) (String 'm) {
+  comp_normalize_module_in (q.reg, q, base_filename)
+}
 }
 
 pub type CompQuerier ['s: Region] = struct {
@@ -308,11 +319,4 @@ impl ['s: Region] ModuleQuerier for (CompQuerier 's) {
     };
     Result.ok out
   }
-}
-
-pub fn comp_normalize_module ['s: Region, 'f: Region](
-  q: &CompQuerier 's,
-  base_filename: String 'f
-) -> Result (IrModule 's) (String 's) {
-  comp_normalize_module_in (q.reg, q, base_filename)
 }

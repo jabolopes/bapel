@@ -701,246 +701,11 @@ impl ['m: Region] IrType 'm {
   }
 }
 
-pub fn ir_find_named_type_by_label ['m: Region](items: &Vec 'm (NamedType 'm (IrType 'm)), label: &String 'm) -> Optional (IrType 'm) {
-  let n = items.size ();
-  for f in items {
-    if f.id == *label {
-      return Optional.some (f.typ.get ());
-    }
-  }
-  if parse_i64 (*label) is some idx && idx >= 0 && idx < n {
-    let f = items.get idx;
-    return Optional.some (f.typ.get ());
-  }
-  Optional.none ()
-}
-
-pub fn ir_type_equals ['m: Region](a: &IrType 'm, b: &IrType 'm) -> bool {
-  match {
-    a.data is app_t aa && b.data is app_t bb =>
-      ir_type_equals ['m] (aa.fun.as_raw (), bb.fun.as_raw ()) &&
-      ir_type_equals ['m] (aa.arg.as_raw (), bb.arg.as_raw ()),
-    a.data is array_t aa && b.data is array_t bb =>
-      aa.size == bb.size &&
-      ir_type_equals ['m] (aa.elem.as_raw (), bb.elem.as_raw ()),
-    a.data is exist_var_t ea && b.data is exist_var_t eb => ea == eb,
-    a.data is forall_t fa && b.data is forall_t fb =>
-      fa.param.var == fb.param.var &&
-      fa.param.kind.equals &fb.param.kind &&
-      equals_type_vec ['m] (&fa.param.bounds, &fb.param.bounds) &&
-      ir_type_equals ['m] (fa.body.as_raw (), fb.body.as_raw ()),
-    a.data is fun_t fa && b.data is fun_t fb =>
-      ir_type_equals ['m] (fa.arg.as_raw (), fb.arg.as_raw ()) &&
-      ir_type_equals ['m] (fa.ret.as_raw (), fb.ret.as_raw ()),
-    a.data is lambda_t la && b.data is lambda_t lb =>
-      la.var == lb.var &&
-      la.kind.equals &lb.kind &&
-      ir_type_equals ['m] (la.body.as_raw (), lb.body.as_raw ()),
-    a.data is mu_t ma && b.data is mu_t mb =>
-      ma.var == mb.var &&
-      ma.kind.equals &mb.kind &&
-      ir_type_equals ['m] (ma.body.as_raw (), mb.body.as_raw ()),
-    a.data is name_t na && b.data is name_t nb => na.equals &nb,
-    a.data is struct_t sa && b.data is struct_t sb => equals_named_type_vec (&sa, &sb),
-    a.data is tuple_t ta && b.data is tuple_t tb => equals_type_vec ['m] (&ta, &tb),
-    a.data is variant_t va && b.data is variant_t vb => equals_named_type_vec (&va, &vb),
-    a.data is var_t va && b.data is var_t vb => va == vb,
-    _ => false
-  }
-}
-
-fn arg_needs_parens ['m: Region](t: &IrType 'm) -> bool {
-  match t.data {
-    app_t _ => true,
-    forall_t _ => true,
-    fun_t _ => true,
-    lambda_t _ => true,
-    _ => false
-  }
-}
-
-fn fun_arg_needs_parens ['m: Region](t: &IrType 'm) -> bool {
-  match t.data {
-    forall_t _ => true,
-    fun_t _ => true,
-    lambda_t _ => true,
-    _ => false
-  }
-}
-
-fn ir_struct_field_write_to ['m: Region, 'W: Writer](w: &'W, f: &NamedType 'm (IrType 'm)) -> () {
-  format (w, "{f.id}: ");
-  if !(f.typ.is_set ()) {
-    w.write_str "()";
-  } else {
-    ir_type_write_to ['m, 'W] (w, f.typ.as_raw ());
-  }
-}
-
-fn ir_struct_field_write ['m: Region, 'r: Region](sb: &StringBuilder 'r, f: &NamedType 'm (IrType 'm)) -> () {
-  ir_struct_field_write_to ['m, StringBuilder 'r] (sb, f);
-}
-
-fn ir_variant_tag_write_to ['m: Region, 'W: Writer](w: &'W, t: &NamedType 'm (IrType 'm)) -> () {
-  format (w, "{t.id} ");
-  if !(t.typ.is_set ()) {
-    w.write_str "()";
-  } else {
-    ir_type_write_to ['m, 'W] (w, t.typ.as_raw ());
-  }
-}
-
-fn ir_variant_tag_write ['m: Region, 'r: Region](sb: &StringBuilder 'r, t: &NamedType 'm (IrType 'm)) -> () {
-  ir_variant_tag_write_to ['m, StringBuilder 'r] (sb, t);
-}
-
 impl ['m: Region] FunctionArg 'm {
   fn write_str ['r: Region](self: &Self, sb: &StringBuilder 'r) -> () {
     sb.append self.id;
     sb.append ": ";
     self.typ.write_str sb;
-  }
-}
-
-fn ir_type_param_write_to ['m: Region, 'W: Writer](w: &'W, tp: &TypeParam 'm (IrType 'm)) -> () {
-  format (w, "'{tp.var}");
-  let bn = tp.bounds.size ();
-  if bn > 0 {
-    w.write_str ": ";
-    for bi in Range.mk (0, bn) {
-      if bi > 0 {
-        w.write_str " + ";
-      }
-      let b = tp.bounds.get bi;
-      ir_type_write_to ['m, 'W] (w, &b);
-    }
-  }
-}
-
-pub fn ir_type_param_write ['m: Region, 'r: Region](sb: &StringBuilder 'r, tp: &TypeParam 'm (IrType 'm)) -> () {
-  ir_type_param_write_to ['m, StringBuilder 'r] (sb, tp);
-}
-
-fn ir_type_write_to ['m: Region, 'W: Writer](w: &'W, t: &IrType 'm) -> () {
-  match t.data {
-    app_t a => {
-      if a.fun.is_set () {
-        ir_type_write_to ['m, 'W] (w, a.fun.as_raw ());
-      }
-      w.write_str " ";
-      if a.arg.is_set () {
-        let arg_ptr: &IrType 'm = a.arg.as_raw ();
-        let needs_parens = arg_needs_parens arg_ptr;
-        if needs_parens {
-          w.write_str "(";
-        }
-        ir_type_write_to ['m, 'W] (w, arg_ptr);
-        if needs_parens {
-          w.write_str ")";
-        }
-      }
-    },
-    array_t a => {
-      w.write_str "[";
-      if a.elem.is_set () {
-        ir_type_write_to ['m, 'W] (w, a.elem.as_raw ());
-      }
-      format (w, ", {a.size}]");
-    },
-    exist_var_t id => {
-      format (w, "^{id}");
-    },
-    forall_t _ => {
-      w.write_str "forall [";
-      let cur = *t;
-      let first = true;
-      for cur.data is forall_t fa {
-        if !first {
-          w.write_str ", ";
-        }
-        first <- false;
-        ir_type_param_write_to ['m, 'W] (w, &fa.param);
-        cur <- fa.body.get ();
-      }
-      w.write_str "] ";
-      ir_type_write_to ['m, 'W] (w, &cur);
-    },
-    fun_t f => {
-      if f.arg.is_set () {
-        let arg_ptr: &IrType 'm = f.arg.as_raw ();
-        let needs_parens = fun_arg_needs_parens arg_ptr;
-        if needs_parens {
-          w.write_str "(";
-        }
-        ir_type_write_to ['m, 'W] (w, arg_ptr);
-        if needs_parens {
-          w.write_str ")";
-        }
-      }
-      w.write_str " -> ";
-      if f.ret.is_set () {
-        ir_type_write_to ['m, 'W] (w, f.ret.as_raw ());
-      }
-    },
-    lambda_t l => {
-      format (w, "fun ({l.var}) (");
-      if l.body.is_set () {
-        ir_type_write_to ['m, 'W] (w, l.body.as_raw ());
-      }
-      w.write_str ")";
-    },
-    mu_t m => {
-      format (w, "mu '{m.var}. ");
-      if m.body.is_set () {
-        ir_type_write_to ['m, 'W] (w, m.body.as_raw ());
-      }
-    },
-    name_t n => {
-      w.write_str n.name;
-    },
-    struct_t fields => {
-      w.write_str "struct{";
-      let n = fields.size ();
-      for i in Range.mk (0, n) {
-        if i > 0 {
-          w.write_str ", ";
-        }
-        let f = fields.get i;
-        ir_struct_field_write_to ['m, 'W] (w, &f);
-      }
-      w.write_str "}";
-    },
-    tuple_t elems => {
-      w.write_str "(";
-      let n = elems.size ();
-      for i in Range.mk (0, n) {
-        if i > 0 {
-          w.write_str ", ";
-        }
-        let e = elems.get i;
-        ir_type_write_to ['m, 'W] (w, &e);
-      }
-      w.write_str ")";
-    },
-    variant_t tags => {
-      w.write_str "variant{";
-      let n = tags.size ();
-      for i in Range.mk (0, n) {
-        if i > 0 {
-          w.write_str ", ";
-        }
-        let tag = tags.get i;
-        ir_variant_tag_write_to ['m, 'W] (w, &tag);
-      }
-      w.write_str "}";
-    },
-    var_t v => {
-      if v.empty () || v.starts_with "'" {
-        w.write_str v;
-      } else {
-        format (w, "'{v}");
-      }
-    }
   }
 }
 
@@ -950,247 +715,486 @@ impl ['m: Region] Formatter for (IrType 'm) {
   }
 }
 
-fn equals_type_vec ['m: Region](a: &Vec 'm (IrType 'm), b: &Vec 'm (IrType 'm)) -> bool {
-  let n = a.size ();
-  if n != b.size () { return false; }
-  for i in Range.mk (0, n) {
-    let ta = a.get i;
-    let tb = b.get i;
-    if !(ta.equals &tb) { return false; }
+scope ['m: Region] {
+  pub fn ir_find_named_type_by_label(items: &Vec 'm (NamedType 'm (IrType 'm)), label: &String 'm) -> Optional (IrType 'm) {
+    let n = items.size ();
+    for f in items {
+      if f.id == *label {
+        return Optional.some (f.typ.get ());
+      }
+    }
+    if parse_i64 (*label) is some idx && idx >= 0 && idx < n {
+      let f = items.get idx;
+      return Optional.some (f.typ.get ());
+    }
+    Optional.none ()
   }
-  true
-}
 
-fn equals_named_type_vec ['m: Region](a: &Vec 'm (NamedType 'm (IrType 'm)), b: &Vec 'm (NamedType 'm (IrType 'm))) -> bool {
-  let n = a.size ();
-  if n != b.size () {
-    return false
-  }
-  for i in Range.mk (0, n) {
-    let fa = a.get i;
-    let fb = b.get i;
-    if fa.id != fb.id || !(ir_type_equals ['m] (fa.typ.as_raw (), fb.typ.as_raw ())) {
-      return false;
+  pub fn ir_type_equals(a: &IrType 'm, b: &IrType 'm) -> bool {
+    match {
+      a.data is app_t aa && b.data is app_t bb =>
+        ir_type_equals ['m] (aa.fun.as_raw (), bb.fun.as_raw ()) &&
+        ir_type_equals ['m] (aa.arg.as_raw (), bb.arg.as_raw ()),
+      a.data is array_t aa && b.data is array_t bb =>
+        aa.size == bb.size &&
+        ir_type_equals ['m] (aa.elem.as_raw (), bb.elem.as_raw ()),
+      a.data is exist_var_t ea && b.data is exist_var_t eb => ea == eb,
+      a.data is forall_t fa && b.data is forall_t fb =>
+        fa.param.var == fb.param.var &&
+        fa.param.kind.equals &fb.param.kind &&
+        equals_type_vec ['m] (&fa.param.bounds, &fb.param.bounds) &&
+        ir_type_equals ['m] (fa.body.as_raw (), fb.body.as_raw ()),
+      a.data is fun_t fa && b.data is fun_t fb =>
+        ir_type_equals ['m] (fa.arg.as_raw (), fb.arg.as_raw ()) &&
+        ir_type_equals ['m] (fa.ret.as_raw (), fb.ret.as_raw ()),
+      a.data is lambda_t la && b.data is lambda_t lb =>
+        la.var == lb.var &&
+        la.kind.equals &lb.kind &&
+        ir_type_equals ['m] (la.body.as_raw (), lb.body.as_raw ()),
+      a.data is mu_t ma && b.data is mu_t mb =>
+        ma.var == mb.var &&
+        ma.kind.equals &mb.kind &&
+        ir_type_equals ['m] (ma.body.as_raw (), mb.body.as_raw ()),
+      a.data is name_t na && b.data is name_t nb => na.equals &nb,
+      a.data is struct_t sa && b.data is struct_t sb => equals_named_type_vec (&sa, &sb),
+      a.data is tuple_t ta && b.data is tuple_t tb => equals_type_vec ['m] (&ta, &tb),
+      a.data is variant_t va && b.data is variant_t vb => equals_named_type_vec (&va, &vb),
+      a.data is var_t va && b.data is var_t vb => va == vb,
+      _ => false
     }
   }
-  true
-}
 
-fn vec_contains_str ['r: Region, 'm: Region](v: &Vec 'r (String 'm), target: &String 'm) -> bool {
-  for s in *v {
-    if s == *target {
-      return true;
+  fn arg_needs_parens(t: &IrType 'm) -> bool {
+    match t.data {
+      app_t _ => true,
+      forall_t _ => true,
+      fun_t _ => true,
+      lambda_t _ => true,
+      _ => false
     }
   }
-  false
-}
 
-fn collect_free_type_vars ['m: Region](t: &IrType 'm, bound: &Set 'm (String 'm), out: &Set 'm (String 'm)) -> () {
-  match t.data {
-    var_t v => {
-      if !(bound.contains &v) {
-        out.insert v;
-      }
-    },
-    app_t a => {
-      collect_free_type_vars ['m] (a.fun.as_raw (), bound, out);
-      collect_free_type_vars ['m] (a.arg.as_raw (), bound, out);
-    },
-    fun_t f => {
-      collect_free_type_vars ['m] (f.arg.as_raw (), bound, out);
-      collect_free_type_vars ['m] (f.ret.as_raw (), bound, out);
-    },
-    forall_t fa => {
-      for b in fa.param.bounds {
-        collect_free_type_vars ['m] (&b, bound, out);
-      }
-      let had = bound.contains &fa.param.var;
-      bound.insert fa.param.var;
-      collect_free_type_vars ['m] (fa.body.as_raw (), bound, out);
-      if !had { bound.remove &fa.param.var; () }
-    },
-    lambda_t l => {
-      let had = bound.contains &l.var;
-      bound.insert l.var;
-      collect_free_type_vars ['m] (l.body.as_raw (), bound, out);
-      if !had { bound.remove &l.var; () }
-    },
-    mu_t m => {
-      let had = bound.contains &m.var;
-      bound.insert m.var;
-      collect_free_type_vars ['m] (m.body.as_raw (), bound, out);
-      if !had { bound.remove &m.var; () }
-    },
-    struct_t fields => {
-      for f in fields {
-        collect_free_type_vars ['m] (f.typ.as_raw (), bound, out);
-      }
-    },
-    tuple_t elems => {
-      for e in elems {
-        collect_free_type_vars ['m] (&e, bound, out);
-      }
-    },
-    variant_t tags => {
-      for tag in tags {
-        collect_free_type_vars ['m] (tag.typ.as_raw (), bound, out);
-      }
-    },
-    array_t arr => { collect_free_type_vars ['m] (arr.elem.as_raw (), bound, out); },
-    _ => ()
-  }
-}
-
-fn pick_fresh_binder ['m: Region](reg: RegionHandle 'm, t: &IrType 'm, binder_var: &String 'm, source: &IrType 'm, target_free: &Set 'm (String 'm)) -> String 'm {
-  let used = Set.mk reg;
-  let empty_b = Set.mk reg;
-  collect_free_type_vars ['m] (t, &empty_b, &used);
-  used.insert (*binder_var);
-  if source.data is var_t v {
-    used.insert v;
-  }
-  let c = 'a';
-  for c <= 'z' {
-    let sb = StringBuilder.mk reg;
-    sb.append_char c;
-    let s = sb.freeze ();
-    if !(used.contains &s) && !(target_free.contains &s) {
-      return s;
+  fn fun_arg_needs_parens(t: &IrType 'm) -> bool {
+    match t.data {
+      forall_t _ => true,
+      fun_t _ => true,
+      lambda_t _ => true,
+      _ => false
     }
-    c <- c + 1;
   }
-  let idx = 0;
-  for {
-    let sb = StringBuilder.mk reg;
-    sb.append "t";
-    sb.append_i64 idx;
-    let s = sb.freeze ();
-    if !(used.contains &s) {
-      return s;
-    }
-    idx <- idx + 1;
-  }
-  let fallback: String 'm = "t0";
-  fallback
-}
 
-pub fn ir_substitute_type ['m: Region](reg: RegionHandle 'm, t: &IrType 'm, source: &IrType 'm, target: &IrType 'm) -> IrType 'm {
-  if ir_type_equals ['m] (t, source) {
-    return *target;
+  fn ir_struct_field_write_to ['W: Writer](w: &'W, f: &NamedType 'm (IrType 'm)) -> () {
+    format (w, "{f.id}: ");
+    if !(f.typ.is_set ()) {
+      w.write_str "()";
+    } else {
+      ir_type_write_to ['m, 'W] (w, f.typ.as_raw ());
+    }
   }
-  match t.data {
-    forall_t fa => {
-      let v = fa.param.var;
-      if source.data is var_t sv && sv == v {
+
+  fn ir_variant_tag_write_to ['W: Writer](w: &'W, t: &NamedType 'm (IrType 'm)) -> () {
+    format (w, "{t.id} ");
+    if !(t.typ.is_set ()) {
+      w.write_str "()";
+    } else {
+      ir_type_write_to ['m, 'W] (w, t.typ.as_raw ());
+    }
+  }
+
+  fn ir_type_param_write_to ['W: Writer](w: &'W, tp: &TypeParam 'm (IrType 'm)) -> () {
+    format (w, "'{tp.var}");
+    let bn = tp.bounds.size ();
+    if bn > 0 {
+      w.write_str ": ";
+      for bi in Range.mk (0, bn) {
+        if bi > 0 {
+          w.write_str " + ";
+        }
+        let b = tp.bounds.get bi;
+        ir_type_write_to ['m, 'W] (w, &b);
+      }
+    }
+  }
+
+  fn ir_type_write_to ['W: Writer](w: &'W, t: &IrType 'm) -> () {
+    match t.data {
+      app_t a => {
+        if a.fun.is_set () {
+          ir_type_write_to ['m, 'W] (w, a.fun.as_raw ());
+        }
+        w.write_str " ";
+        if a.arg.is_set () {
+          let arg_ptr: &IrType 'm = a.arg.as_raw ();
+          let needs_parens = arg_needs_parens arg_ptr;
+          if needs_parens {
+            w.write_str "(";
+          }
+          ir_type_write_to ['m, 'W] (w, arg_ptr);
+          if needs_parens {
+            w.write_str ")";
+          }
+        }
+      },
+      array_t a => {
+        w.write_str "[";
+        if a.elem.is_set () {
+          ir_type_write_to ['m, 'W] (w, a.elem.as_raw ());
+        }
+        format (w, ", {a.size}]");
+      },
+      exist_var_t id => {
+        format (w, "^{id}");
+      },
+      forall_t _ => {
+        w.write_str "forall [";
+        let cur = *t;
+        let first = true;
+        for cur.data is forall_t fa {
+          if !first {
+            w.write_str ", ";
+          }
+          first <- false;
+          ir_type_param_write_to ['m, 'W] (w, &fa.param);
+          cur <- fa.body.get ();
+        }
+        w.write_str "] ";
+        ir_type_write_to ['m, 'W] (w, &cur);
+      },
+      fun_t f => {
+        if f.arg.is_set () {
+          let arg_ptr: &IrType 'm = f.arg.as_raw ();
+          let needs_parens = fun_arg_needs_parens arg_ptr;
+          if needs_parens {
+            w.write_str "(";
+          }
+          ir_type_write_to ['m, 'W] (w, arg_ptr);
+          if needs_parens {
+            w.write_str ")";
+          }
+        }
+        w.write_str " -> ";
+        if f.ret.is_set () {
+          ir_type_write_to ['m, 'W] (w, f.ret.as_raw ());
+        }
+      },
+      lambda_t l => {
+        format (w, "fun ({l.var}) (");
+        if l.body.is_set () {
+          ir_type_write_to ['m, 'W] (w, l.body.as_raw ());
+        }
+        w.write_str ")";
+      },
+      mu_t m => {
+        format (w, "mu '{m.var}. ");
+        if m.body.is_set () {
+          ir_type_write_to ['m, 'W] (w, m.body.as_raw ());
+        }
+      },
+      name_t n => {
+        w.write_str n.name;
+      },
+      struct_t fields => {
+        w.write_str "struct{";
+        let n = fields.size ();
+        for i in Range.mk (0, n) {
+          if i > 0 {
+            w.write_str ", ";
+          }
+          let f = fields.get i;
+          ir_struct_field_write_to ['m, 'W] (w, &f);
+        }
+        w.write_str "}";
+      },
+      tuple_t elems => {
+        w.write_str "(";
+        let n = elems.size ();
+        for i in Range.mk (0, n) {
+          if i > 0 {
+            w.write_str ", ";
+          }
+          let e = elems.get i;
+          ir_type_write_to ['m, 'W] (w, &e);
+        }
+        w.write_str ")";
+      },
+      variant_t tags => {
+        w.write_str "variant{";
+        let n = tags.size ();
+        for i in Range.mk (0, n) {
+          if i > 0 {
+            w.write_str ", ";
+          }
+          let tag = tags.get i;
+          ir_variant_tag_write_to ['m, 'W] (w, &tag);
+        }
+        w.write_str "}";
+      },
+      var_t v => {
+        if v.empty () || v.starts_with "'" {
+          w.write_str v;
+        } else {
+          format (w, "'{v}");
+        }
+      }
+    }
+  }
+
+  fn equals_type_vec(a: &Vec 'm (IrType 'm), b: &Vec 'm (IrType 'm)) -> bool {
+    let n = a.size ();
+    if n != b.size () { return false; }
+    for i in Range.mk (0, n) {
+      let ta = a.get i;
+      let tb = b.get i;
+      if !(ta.equals &tb) { return false; }
+    }
+    true
+  }
+
+  fn equals_named_type_vec(a: &Vec 'm (NamedType 'm (IrType 'm)), b: &Vec 'm (NamedType 'm (IrType 'm))) -> bool {
+    let n = a.size ();
+    if n != b.size () {
+      return false
+    }
+    for i in Range.mk (0, n) {
+      let fa = a.get i;
+      let fb = b.get i;
+      if fa.id != fb.id || !(ir_type_equals ['m] (fa.typ.as_raw (), fb.typ.as_raw ())) {
+        return false;
+      }
+    }
+    true
+  }
+
+  fn collect_free_type_vars(t: &IrType 'm, bound: &Set 'm (String 'm), out: &Set 'm (String 'm)) -> () {
+    match t.data {
+      var_t v => {
+        if !(bound.contains &v) {
+          out.insert v;
+        }
+      },
+      app_t a => {
+        collect_free_type_vars ['m] (a.fun.as_raw (), bound, out);
+        collect_free_type_vars ['m] (a.arg.as_raw (), bound, out);
+      },
+      fun_t f => {
+        collect_free_type_vars ['m] (f.arg.as_raw (), bound, out);
+        collect_free_type_vars ['m] (f.ret.as_raw (), bound, out);
+      },
+      forall_t fa => {
+        for b in fa.param.bounds {
+          collect_free_type_vars ['m] (&b, bound, out);
+        }
+        let had = bound.contains &fa.param.var;
+        bound.insert fa.param.var;
+        collect_free_type_vars ['m] (fa.body.as_raw (), bound, out);
+        if !had { bound.remove &fa.param.var; () }
+      },
+      lambda_t l => {
+        let had = bound.contains &l.var;
+        bound.insert l.var;
+        collect_free_type_vars ['m] (l.body.as_raw (), bound, out);
+        if !had { bound.remove &l.var; () }
+      },
+      mu_t m => {
+        let had = bound.contains &m.var;
+        bound.insert m.var;
+        collect_free_type_vars ['m] (m.body.as_raw (), bound, out);
+        if !had { bound.remove &m.var; () }
+      },
+      struct_t fields => {
+        for f in fields {
+          collect_free_type_vars ['m] (f.typ.as_raw (), bound, out);
+        }
+      },
+      tuple_t elems => {
+        for e in elems {
+          collect_free_type_vars ['m] (&e, bound, out);
+        }
+      },
+      variant_t tags => {
+        for tag in tags {
+          collect_free_type_vars ['m] (tag.typ.as_raw (), bound, out);
+        }
+      },
+      array_t arr => { collect_free_type_vars ['m] (arr.elem.as_raw (), bound, out); },
+      _ => ()
+    }
+  }
+
+  fn pick_fresh_binder(reg: RegionHandle 'm, t: &IrType 'm, binder_var: &String 'm, source: &IrType 'm, target_free: &Set 'm (String 'm)) -> String 'm {
+    let used = Set.mk reg;
+    let empty_b = Set.mk reg;
+    collect_free_type_vars ['m] (t, &empty_b, &used);
+    used.insert (*binder_var);
+    if source.data is var_t v {
+      used.insert v;
+    }
+    let c = 'a';
+    for c <= 'z' {
+      let sb = StringBuilder.mk reg;
+      sb.append_char c;
+      let s = sb.freeze ();
+      if !(used.contains &s) && !(target_free.contains &s) {
+        return s;
+      }
+      c <- c + 1;
+    }
+    let idx = 0;
+    for {
+      let sb = StringBuilder.mk reg;
+      sb.append "t";
+      sb.append_i64 idx;
+      let s = sb.freeze ();
+      if !(used.contains &s) {
+        return s;
+      }
+      idx <- idx + 1;
+    }
+    let fallback: String 'm = "t0";
+    fallback
+  }
+
+  pub fn ir_substitute_type(reg: RegionHandle 'm, t: &IrType 'm, source: &IrType 'm, target: &IrType 'm) -> IrType 'm {
+    if ir_type_equals ['m] (t, source) {
+      return *target;
+    }
+    match t.data {
+      forall_t fa => {
+        let v = fa.param.var;
+        if source.data is var_t sv && sv == v {
+          let new_bounds = Vec.mk reg;
+          for b in fa.param.bounds {
+            new_bounds.push (ir_substitute_type ['m] (reg, &b, source, target));
+          }
+          let tp = struct { var = v, kind = fa.param.kind, bounds = new_bounds };
+          return IrType.new_forall ['m] (reg, tp, fa.body.get ());
+        }
+        let target_free = Set.mk reg;
+        let empty_b = Set.mk reg;
+        collect_free_type_vars ['m] (target, &empty_b, &target_free);
+        if target_free.contains &v {
+          let fresh = pick_fresh_binder (reg, t, &v, source, &target_free);
+          let v_type = IrType.new_var v;
+          let f_type = IrType.new_var fresh;
+          let final_bounds = Vec.mk reg;
+          for b in fa.param.bounds {
+            let rb = ir_substitute_type ['m] (reg, &b, &v_type, &f_type);
+            final_bounds.push (ir_substitute_type ['m] (reg, &rb, source, target));
+          }
+          let renamed_body = ir_substitute_type ['m] (reg, fa.body.as_raw (), &v_type, &f_type);
+          let tp = struct { var = fresh, kind = fa.param.kind, bounds = final_bounds };
+          return IrType.new_forall (reg, tp, ir_substitute_type ['m] (reg, &renamed_body, source, target));
+        }
         let new_bounds = Vec.mk reg;
         for b in fa.param.bounds {
           new_bounds.push (ir_substitute_type ['m] (reg, &b, source, target));
         }
         let tp = struct { var = v, kind = fa.param.kind, bounds = new_bounds };
-        return IrType.new_forall ['m] (reg, tp, fa.body.get ());
-      }
-      let target_free = Set.mk reg;
-      let empty_b = Set.mk reg;
-      collect_free_type_vars ['m] (target, &empty_b, &target_free);
-      if target_free.contains &v {
-        let fresh = pick_fresh_binder (reg, t, &v, source, &target_free);
-        let v_type = IrType.new_var v;
-        let f_type = IrType.new_var fresh;
-        let final_bounds = Vec.mk reg;
-        for b in fa.param.bounds {
-          let rb = ir_substitute_type ['m] (reg, &b, &v_type, &f_type);
-          final_bounds.push (ir_substitute_type ['m] (reg, &rb, source, target));
+        IrType.new_forall ['m] (reg, tp, ir_substitute_type ['m] (reg, fa.body.as_raw (), source, target))
+      },
+      lambda_t l => {
+        let v = l.var;
+        if source.data is var_t sv && sv == v { return *t; }
+        let target_free = Set.mk reg;
+        let empty_b = Set.mk reg;
+        collect_free_type_vars ['m] (target, &empty_b, &target_free);
+        if target_free.contains &v {
+          let fresh = pick_fresh_binder (reg, t, &v, source, &target_free);
+          let v_type = IrType.new_var v;
+          let f_type = IrType.new_var fresh;
+          let renamed_body = ir_substitute_type ['m] (reg, l.body.as_raw (), &v_type, &f_type);
+          return IrType.new_lambda (reg, fresh, l.kind, ir_substitute_type ['m] (reg, &renamed_body, source, target));
         }
-        let renamed_body = ir_substitute_type ['m] (reg, fa.body.as_raw (), &v_type, &f_type);
-        let tp = struct { var = fresh, kind = fa.param.kind, bounds = final_bounds };
-        return IrType.new_forall (reg, tp, ir_substitute_type ['m] (reg, &renamed_body, source, target));
-      }
-      let new_bounds = Vec.mk reg;
-      for b in fa.param.bounds {
-        new_bounds.push (ir_substitute_type ['m] (reg, &b, source, target));
-      }
-      let tp = struct { var = v, kind = fa.param.kind, bounds = new_bounds };
-      IrType.new_forall ['m] (reg, tp, ir_substitute_type ['m] (reg, fa.body.as_raw (), source, target))
-    },
-    lambda_t l => {
-      let v = l.var;
-      if source.data is var_t sv && sv == v { return *t; }
-      let target_free = Set.mk reg;
-      let empty_b = Set.mk reg;
-      collect_free_type_vars ['m] (target, &empty_b, &target_free);
-      if target_free.contains &v {
-        let fresh = pick_fresh_binder (reg, t, &v, source, &target_free);
-        let v_type = IrType.new_var v;
-        let f_type = IrType.new_var fresh;
-        let renamed_body = ir_substitute_type ['m] (reg, l.body.as_raw (), &v_type, &f_type);
-        return IrType.new_lambda (reg, fresh, l.kind, ir_substitute_type ['m] (reg, &renamed_body, source, target));
-      }
-      IrType.new_lambda ['m] (reg, v, l.kind, ir_substitute_type ['m] (reg, l.body.as_raw (), source, target))
-    },
-    mu_t m => {
-      let v = m.var;
-      if source.data is var_t sv && sv == v { return *t; }
-      let target_free = Set.mk reg;
-      let empty_b = Set.mk reg;
-      collect_free_type_vars ['m] (target, &empty_b, &target_free);
-      if target_free.contains &v {
-        let fresh = pick_fresh_binder (reg, t, &v, source, &target_free);
-        let v_type = IrType.new_var v;
-        let f_type = IrType.new_var fresh;
-        let renamed_body = ir_substitute_type ['m] (reg, m.body.as_raw (), &v_type, &f_type);
-        return IrType.new_mu (reg, fresh, m.kind, ir_substitute_type ['m] (reg, &renamed_body, source, target));
-      }
-      IrType.new_mu ['m] (reg, v, m.kind, ir_substitute_type ['m] (reg, m.body.as_raw (), source, target))
-    },
-    app_t a => IrType.new_app (reg, 
-      ir_substitute_type ['m] (reg, a.fun.as_raw (), source, target),
-      ir_substitute_type ['m] (reg, a.arg.as_raw (), source, target)
-    ),
-    fun_t f => IrType.new_fun (reg, 
-      ir_substitute_type ['m] (reg, f.arg.as_raw (), source, target),
-      ir_substitute_type ['m] (reg, f.ret.as_raw (), source, target)
-    ),
-    array_t arr => IrType.new_array (reg, 
-      ir_substitute_type ['m] (reg, arr.elem.as_raw (), source, target),
-      arr.size
-    ),
-    struct_t fields => {
-      let out = Vec.mk reg;
-      for f in fields {
-        out.push (struct {
-          id = f.id,
-          typ = reg.alloc (ir_substitute_type ['m] (reg, f.typ.as_raw (), source, target))
-        });
-      }
-      IrType.new_struct out
-    },
-    tuple_t elems => {
-      let out = Vec.mk reg;
-      for e in elems {
-        out.push (ir_substitute_type ['m] (reg, &e, source, target));
-      }
-      IrType.new_tuple out
-    },
-    variant_t tags => {
-      let out = Vec.mk reg;
-      for tag in tags {
-        out.push (struct {
-          id = tag.id,
-          typ = reg.alloc (ir_substitute_type ['m] (reg, tag.typ.as_raw (), source, target))
-        });
-      }
-      IrType.new_variant out
-    },
-    _ => *t
+        IrType.new_lambda ['m] (reg, v, l.kind, ir_substitute_type ['m] (reg, l.body.as_raw (), source, target))
+      },
+      mu_t m => {
+        let v = m.var;
+        if source.data is var_t sv && sv == v { return *t; }
+        let target_free = Set.mk reg;
+        let empty_b = Set.mk reg;
+        collect_free_type_vars ['m] (target, &empty_b, &target_free);
+        if target_free.contains &v {
+          let fresh = pick_fresh_binder (reg, t, &v, source, &target_free);
+          let v_type = IrType.new_var v;
+          let f_type = IrType.new_var fresh;
+          let renamed_body = ir_substitute_type ['m] (reg, m.body.as_raw (), &v_type, &f_type);
+          return IrType.new_mu (reg, fresh, m.kind, ir_substitute_type ['m] (reg, &renamed_body, source, target));
+        }
+        IrType.new_mu ['m] (reg, v, m.kind, ir_substitute_type ['m] (reg, m.body.as_raw (), source, target))
+      },
+      app_t a => IrType.new_app (reg, 
+        ir_substitute_type ['m] (reg, a.fun.as_raw (), source, target),
+        ir_substitute_type ['m] (reg, a.arg.as_raw (), source, target)
+      ),
+      fun_t f => IrType.new_fun (reg, 
+        ir_substitute_type ['m] (reg, f.arg.as_raw (), source, target),
+        ir_substitute_type ['m] (reg, f.ret.as_raw (), source, target)
+      ),
+      array_t arr => IrType.new_array (reg, 
+        ir_substitute_type ['m] (reg, arr.elem.as_raw (), source, target),
+        arr.size
+      ),
+      struct_t fields => {
+        let out = Vec.mk reg;
+        for f in fields {
+          out.push (struct {
+            id = f.id,
+            typ = reg.alloc (ir_substitute_type ['m] (reg, f.typ.as_raw (), source, target))
+          });
+        }
+        IrType.new_struct out
+      },
+      tuple_t elems => {
+        let out = Vec.mk reg;
+        for e in elems {
+          out.push (ir_substitute_type ['m] (reg, &e, source, target));
+        }
+        IrType.new_tuple out
+      },
+      variant_t tags => {
+        let out = Vec.mk reg;
+        for tag in tags {
+          out.push (struct {
+            id = tag.id,
+            typ = reg.alloc (ir_substitute_type ['m] (reg, tag.typ.as_raw (), source, target))
+          });
+        }
+        IrType.new_variant out
+      },
+      _ => *t
+    }
+  }
+
+  fn ir_named_type_equals(a: &NamedType 'm (IrType 'm), b: &NamedType 'm (IrType 'm)) -> bool {
+    a.id == b.id && ir_type_equals ['m] (a.typ.as_raw (), b.typ.as_raw ())
+  }
+
+  fn ir_type_param_equals(a: &TypeParam 'm (IrType 'm), b: &TypeParam 'm (IrType 'm)) -> bool {
+    a.var == b.var &&
+    a.kind.equals &b.kind &&
+    equals_type_vec ['m] (&a.bounds, &b.bounds)
   }
 }
 
-fn ir_named_type_equals ['m: Region](a: &NamedType 'm (IrType 'm), b: &NamedType 'm (IrType 'm)) -> bool {
-  a.id == b.id && ir_type_equals ['m] (a.typ.as_raw (), b.typ.as_raw ())
-}
+scope ['m: Region, 'r: Region] {
+  fn ir_struct_field_write(sb: &StringBuilder 'r, f: &NamedType 'm (IrType 'm)) -> () {
+    ir_struct_field_write_to ['m, StringBuilder 'r] (sb, f);
+  }
 
-fn ir_type_param_equals ['m: Region](a: &TypeParam 'm (IrType 'm), b: &TypeParam 'm (IrType 'm)) -> bool {
-  a.var == b.var &&
-  a.kind.equals &b.kind &&
-  equals_type_vec ['m] (&a.bounds, &b.bounds)
+  fn ir_variant_tag_write(sb: &StringBuilder 'r, t: &NamedType 'm (IrType 'm)) -> () {
+    ir_variant_tag_write_to ['m, StringBuilder 'r] (sb, t);
+  }
+
+  pub fn ir_type_param_write(sb: &StringBuilder 'r, tp: &TypeParam 'm (IrType 'm)) -> () {
+    ir_type_param_write_to ['m, StringBuilder 'r] (sb, tp);
+  }
+
+  fn vec_contains_str(v: &Vec 'r (String 'm), target: &String 'm) -> bool {
+    for s in *v {
+      if s == *target {
+        return true;
+      }
+    }
+    false
+  }
 }

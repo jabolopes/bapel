@@ -15,7 +15,8 @@ type Expect ['m: Region] = variant {
   expect_sub (IrType 'm)
 }
 
-fn expect_target ['m: Region](e: &Expect 'm) -> Optional (IrType 'm) {
+scope ['m: Region] {
+fn expect_target(e: &Expect 'm) -> Optional (IrType 'm) {
   match *e {
     expect_none => Optional.none (),
     expect_eq t => Optional.some t,
@@ -23,7 +24,7 @@ fn expect_target ['m: Region](e: &Expect 'm) -> Optional (IrType 'm) {
   }
 }
 
-fn wrap_ptr_get ['m: Region](mod_reg: RegionHandle 'm, cur_term: IrTerm 'm, inner: IrType 'm, pos: Pos 'm) -> IrTerm 'm {
+fn wrap_ptr_get(mod_reg: RegionHandle 'm, cur_term: IrTerm 'm, inner: IrType 'm, pos: Pos 'm) -> IrTerm 'm {
   let a_var: IrType 'm = IrType.new_var "a";
   let ptr_a = IrType.new_app (mod_reg, IrType.new_name "Ptr", a_var);
   let tp_a: TypeParam 'm (IrType 'm) = struct {
@@ -46,7 +47,7 @@ fn wrap_ptr_get ['m: Region](mod_reg: RegionHandle 'm, cur_term: IrTerm 'm, inne
   IrTerm.new_app_term (mod_reg, app_ty_term, cur_term, Optional.some inner, pos)
 }
 
-fn wrap_region_ptr_get ['m: Region](mod_reg: RegionHandle 'm, cur_term: IrTerm 'm, kind_id: i64, reg: IrType 'm, inner: IrType 'm, pos: Pos 'm) -> IrTerm 'm {
+fn wrap_region_ptr_get(mod_reg: RegionHandle 'm, cur_term: IrTerm 'm, kind_id: i64, reg: IrType 'm, inner: IrType 'm, pos: Pos 'm) -> IrTerm 'm {
   let ctor_name = if kind_id == 1 { "RegionPtr" } else { "RegionMutPtr" };
   let fn_name = if kind_id == 1 { "RegionPtr::get" } else { "RegionMutPtr::get" };
   let r_var: IrType 'm = IrType.new_var "r";
@@ -80,7 +81,7 @@ fn wrap_region_ptr_get ['m: Region](mod_reg: RegionHandle 'm, cur_term: IrTerm '
   IrTerm.new_app_term (mod_reg, app2, cur_term, Optional.some inner, pos)
 }
 
-fn adjust_receiver ['m: Region](
+fn adjust_receiver(
   mod_reg: RegionHandle 'm,
   recv: &IrTerm 'm,
   recv_type: &IrType 'm,
@@ -120,6 +121,7 @@ fn adjust_receiver ['m: Region](
     );
   }
   *recv
+}
 }
 
 type Infer ['m: Region, 'r: Region] = struct {
@@ -994,7 +996,8 @@ fn infer_term_impl(
 }
 }
 
-pub fn infer_function ['m: Region, 'r: Region](ctx: &Context 'm 'r, f: &IrFunction 'm) -> (Optional (String 'r), IrFunction 'm, Context 'm 'r) {
+scope ['m: Region, 'r: Region] {
+pub fn infer_function(ctx: &Context 'm 'r, f: &IrFunction 'm) -> (Optional (String 'r), IrFunction 'm, Context 'm 'r) {
   let arg_types = Vec.mk ctx.mod_reg;
   let an = f.args.size ();
   for a in f.args {
@@ -1039,4 +1042,5 @@ pub fn infer_function ['m: Region, 'r: Region](ctx: &Context 'm 'r, f: &IrFuncti
     },
     err msg => (Optional.some msg, *f, *ctx)
   }
+}
 }

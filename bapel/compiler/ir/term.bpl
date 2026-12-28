@@ -769,161 +769,163 @@ impl ['m: Region] IrTerm 'm {
   }
 }
 
-fn sub_term_ptr ['m: Region](reg: RegionHandle 'm, p: &'m.MutPtr (IrTerm 'm), source: &IrType 'm, target: &IrType 'm) -> 'm.MutPtr (IrTerm 'm) {
-  if !(p.is_set ()) {
-    *p
-  } else {
-    reg.alloc (ir_substitute_type_in_term (reg, p.as_raw (), source, target))
+scope ['m: Region] {
+  fn sub_term_ptr(reg: RegionHandle 'm, p: &'m.MutPtr (IrTerm 'm), source: &IrType 'm, target: &IrType 'm) -> 'm.MutPtr (IrTerm 'm) {
+    if !(p.is_set ()) {
+      *p
+    } else {
+      reg.alloc (ir_substitute_type_in_term (reg, p.as_raw (), source, target))
+    }
   }
-}
 
-fn ir_substitute_type_in_term ['m: Region](reg: RegionHandle 'm, term: &IrTerm 'm, source: &IrType 'm, target: &IrType 'm) -> IrTerm 'm {
-  let new_typ = match term.typ {
-    some t => Optional.some (ir_substitute_type (reg, &t, source, target)),
-    none _ => Optional.none ()
-  };
-  let new_data = match term.data {
-    app_term at => variant {
-      (IrTermData 'm (IrTerm 'm)) app_term = struct {
-        fun = sub_term_ptr (reg, &at.fun, source, target),
-        arg = sub_term_ptr (reg, &at.arg, source, target)
-      }
-    },
-    app_type at => variant {
-      (IrTermData 'm (IrTerm 'm)) app_type = struct {
-        fun = sub_term_ptr (reg, &at.fun, source, target),
-        arg = ir_substitute_type (reg, &at.arg, source, target)
-      }
-    },
-    assign a => variant {
-      (IrTermData 'm (IrTerm 'm)) assign = struct {
-        arg = sub_term_ptr (reg, &a.arg, source, target),
-        ret = sub_term_ptr (reg, &a.ret, source, target)
-      }
-    },
-    block terms => {
-      let out = Vec.mk reg;
-      for t in terms {
-        out.push (ir_substitute_type_in_term (reg, &t, source, target));
-      }
-      variant { (IrTermData 'm (IrTerm 'm)) block = out }
-    },
-    injection inj => variant {
-      (IrTermData 'm (IrTerm 'm)) injection = struct {
-        variant_type = ir_substitute_type (reg, &inj.variant_type, source, target),
-        tag = inj.tag,
-        value = sub_term_ptr (reg, &inj.value, source, target),
-        tag_index = inj.tag_index
-      }
-    },
-    lambda l => variant {
-      (IrTermData 'm (IrTerm 'm)) lambda = struct {
-        arg = struct {
-          id = l.arg.id,
-          typ = ir_substitute_type (reg, &l.arg.typ, source, target)
-        },
-        body = sub_term_ptr (reg, &l.body, source, target),
-        capture_by_ref = l.capture_by_ref,
-        captures = l.captures,
-        is_curried_arg = l.is_curried_arg
-      }
-    },
-    let_t lt => {
-      let new_vt = match lt.var_type {
-        some vt => Optional.some (ir_substitute_type (reg, &vt, source, target)),
-        none _ => Optional.none ()
-      };
-      variant {
-        (IrTermData 'm (IrTerm 'm)) let_t = struct {
-          var = lt.var,
-          var_type = new_vt,
-          value = sub_term_ptr (reg, &lt.value, source, target)
+  fn ir_substitute_type_in_term(reg: RegionHandle 'm, term: &IrTerm 'm, source: &IrType 'm, target: &IrType 'm) -> IrTerm 'm {
+    let new_typ = match term.typ {
+      some t => Optional.some (ir_substitute_type (reg, &t, source, target)),
+      none _ => Optional.none ()
+    };
+    let new_data = match term.data {
+      app_term at => variant {
+        (IrTermData 'm (IrTerm 'm)) app_term = struct {
+          fun = sub_term_ptr (reg, &at.fun, source, target),
+          arg = sub_term_ptr (reg, &at.arg, source, target)
         }
-      }
-    },
-    match_t m => {
-      let new_arms = Vec.mk reg;
-      for arm in m.arms {
-        new_arms.push (struct {
-          tag = arm.tag,
-          arg = arm.arg,
-          body = sub_term_ptr (reg, &arm.body, source, target),
-          index = arm.index,
-          by_ref = arm.by_ref
-        });
-      }
-      variant {
-        (IrTermData 'm (IrTerm 'm)) match_t = struct {
-          term = sub_term_ptr (reg, &m.term, source, target),
-          arms = new_arms
+      },
+      app_type at => variant {
+        (IrTermData 'm (IrTerm 'm)) app_type = struct {
+          fun = sub_term_ptr (reg, &at.fun, source, target),
+          arg = ir_substitute_type (reg, &at.arg, source, target)
         }
-      }
-    },
-    projection p => {
-      let new_rt = match p.reduced_type {
-        some rt => Optional.some (ir_substitute_type (reg, &rt, source, target)),
-        none _ => Optional.none ()
-      };
-      variant {
-        (IrTermData 'm (IrTerm 'm)) projection = struct {
-          term = sub_term_ptr (reg, &p.term, source, target),
-          label = p.label,
-          reduced_type = new_rt
+      },
+      assign a => variant {
+        (IrTermData 'm (IrTerm 'm)) assign = struct {
+          arg = sub_term_ptr (reg, &a.arg, source, target),
+          ret = sub_term_ptr (reg, &a.ret, source, target)
         }
-      }
-    },
-    return_t r => variant {
-      (IrTermData 'm (IrTerm 'm)) return_t = sub_term_ptr (reg, &r, source, target)
-    },
-    loop_t b => variant {
-      (IrTermData 'm (IrTerm 'm)) loop_t = sub_term_ptr (reg, &b, source, target)
-    },
-    region_t r => variant {
-      (IrTermData 'm (IrTerm 'm)) region_t = struct {
-        name = r.name,
-        parent = r.parent,
-        body = sub_term_ptr (reg, &r.body, source, target)
-      }
-    },
-    struct_t vals => {
-      let new_vals = Vec.mk reg;
-      for lv in vals {
-        new_vals.push (struct {
-          label = lv.label,
-          value = sub_term_ptr (reg, &lv.value, source, target)
-        });
-      }
-      variant { (IrTermData 'm (IrTerm 'm)) struct_t = new_vals }
-    },
-    tuple_t elems => {
-      let out = Vec.mk reg;
-      for e in elems {
-        out.push (ir_substitute_type_in_term (reg, &e, source, target));
-      }
-      variant { (IrTermData 'm (IrTerm 'm)) tuple_t = out }
-    },
-    type_abs ta => {
-      let new_bounds = Vec.mk reg;
-      for b in ta.param.bounds {
-        new_bounds.push (ir_substitute_type (reg, &b, source, target));
-      }
-      variant {
-        (IrTermData 'm (IrTerm 'm)) type_abs = struct {
-          param = struct {
-            var = ta.param.var,
-            kind = ta.param.kind,
-            bounds = new_bounds
+      },
+      block terms => {
+        let out = Vec.mk reg;
+        for t in terms {
+          out.push (ir_substitute_type_in_term (reg, &t, source, target));
+        }
+        variant { (IrTermData 'm (IrTerm 'm)) block = out }
+      },
+      injection inj => variant {
+        (IrTermData 'm (IrTerm 'm)) injection = struct {
+          variant_type = ir_substitute_type (reg, &inj.variant_type, source, target),
+          tag = inj.tag,
+          value = sub_term_ptr (reg, &inj.value, source, target),
+          tag_index = inj.tag_index
+        }
+      },
+      lambda l => variant {
+        (IrTermData 'm (IrTerm 'm)) lambda = struct {
+          arg = struct {
+            id = l.arg.id,
+            typ = ir_substitute_type (reg, &l.arg.typ, source, target)
           },
-          body = sub_term_ptr (reg, &ta.body, source, target)
+          body = sub_term_ptr (reg, &l.body, source, target),
+          capture_by_ref = l.capture_by_ref,
+          captures = l.captures,
+          is_curried_arg = l.is_curried_arg
         }
-      }
-    },
-    _ => term.data
-  };
-  struct {
-    data = new_data,
-    typ = new_typ,
-    pos = term.pos
+      },
+      let_t lt => {
+        let new_vt = match lt.var_type {
+          some vt => Optional.some (ir_substitute_type (reg, &vt, source, target)),
+          none _ => Optional.none ()
+        };
+        variant {
+          (IrTermData 'm (IrTerm 'm)) let_t = struct {
+            var = lt.var,
+            var_type = new_vt,
+            value = sub_term_ptr (reg, &lt.value, source, target)
+          }
+        }
+      },
+      match_t m => {
+        let new_arms = Vec.mk reg;
+        for arm in m.arms {
+          new_arms.push (struct {
+            tag = arm.tag,
+            arg = arm.arg,
+            body = sub_term_ptr (reg, &arm.body, source, target),
+            index = arm.index,
+            by_ref = arm.by_ref
+          });
+        }
+        variant {
+          (IrTermData 'm (IrTerm 'm)) match_t = struct {
+            term = sub_term_ptr (reg, &m.term, source, target),
+            arms = new_arms
+          }
+        }
+      },
+      projection p => {
+        let new_rt = match p.reduced_type {
+          some rt => Optional.some (ir_substitute_type (reg, &rt, source, target)),
+          none _ => Optional.none ()
+        };
+        variant {
+          (IrTermData 'm (IrTerm 'm)) projection = struct {
+            term = sub_term_ptr (reg, &p.term, source, target),
+            label = p.label,
+            reduced_type = new_rt
+          }
+        }
+      },
+      return_t r => variant {
+        (IrTermData 'm (IrTerm 'm)) return_t = sub_term_ptr (reg, &r, source, target)
+      },
+      loop_t b => variant {
+        (IrTermData 'm (IrTerm 'm)) loop_t = sub_term_ptr (reg, &b, source, target)
+      },
+      region_t r => variant {
+        (IrTermData 'm (IrTerm 'm)) region_t = struct {
+          name = r.name,
+          parent = r.parent,
+          body = sub_term_ptr (reg, &r.body, source, target)
+        }
+      },
+      struct_t vals => {
+        let new_vals = Vec.mk reg;
+        for lv in vals {
+          new_vals.push (struct {
+            label = lv.label,
+            value = sub_term_ptr (reg, &lv.value, source, target)
+          });
+        }
+        variant { (IrTermData 'm (IrTerm 'm)) struct_t = new_vals }
+      },
+      tuple_t elems => {
+        let out = Vec.mk reg;
+        for e in elems {
+          out.push (ir_substitute_type_in_term (reg, &e, source, target));
+        }
+        variant { (IrTermData 'm (IrTerm 'm)) tuple_t = out }
+      },
+      type_abs ta => {
+        let new_bounds = Vec.mk reg;
+        for b in ta.param.bounds {
+          new_bounds.push (ir_substitute_type (reg, &b, source, target));
+        }
+        variant {
+          (IrTermData 'm (IrTerm 'm)) type_abs = struct {
+            param = struct {
+              var = ta.param.var,
+              kind = ta.param.kind,
+              bounds = new_bounds
+            },
+            body = sub_term_ptr (reg, &ta.body, source, target)
+          }
+        }
+      },
+      _ => term.data
+    };
+    struct {
+      data = new_data,
+      typ = new_typ,
+      pos = term.pos
+    }
   }
 }
 

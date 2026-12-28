@@ -23,7 +23,8 @@ type SymbolStatus ['m: Region] = struct {
   defined: bool
 }
 
-fn operator_type ['m: Region, 's: Region](mod_reg: RegionHandle 'm, op: String 's) -> IrType 'm {
+scope ['m: Region, 'r: Region] {
+fn operator_type(mod_reg: RegionHandle 'm, op: String 'r) -> IrType 'm {
   let bool_t: IrType 'm = IrType.new_name "bool";
   let a_var: IrType 'm = IrType.new_var "a";
   let tp_a: TypeParam 'm (IrType 'm) = struct {
@@ -55,7 +56,6 @@ fn operator_type ['m: Region, 's: Region](mod_reg: RegionHandle 'm, op: String '
   IrType.new_unit ()
 }
 
-scope ['m: Region, 'r: Region] {
 fn new_default_context(mod_reg: RegionHandle 'm, reg: RegionHandle 'r) -> Context 'm 'r {
   let ctx = Context.empty ['m, 'r] (mod_reg, reg);
   let k = IrKind.new_type ();
@@ -265,7 +265,8 @@ fn check_trait_impl_in_ctx(
 }
 }
 
-pub fn typecheck_module ['m: Region](
+scope ['m: Region] {
+pub fn typecheck_module(
   mod_reg: RegionHandle 'm,
   options: TypecheckOptions,
   mod: &IrModule 'm
@@ -449,6 +450,7 @@ pub fn typecheck_module ['m: Region](
   (Optional.none (), typed)
   }
 }
+}
 
 fn comp_typecheck_module_from_file_in ['s: Region, 'm: Region, 'f: Region](
   mod_reg: RegionHandle 'm,
@@ -464,10 +466,12 @@ fn comp_typecheck_module_from_file_in ['s: Region, 'm: Region, 'f: Region](
   Result.ok typed
 }
 
-pub fn comp_typecheck_module_from_file ['s: Region, 'f: Region](
+scope ['s: Region, 'f: Region] {
+pub fn comp_typecheck_module_from_file(
   q: &CompQuerier 's,
   options: TypecheckOptions,
   base_filename: String 'f
 ) -> Result (IrTypedModule 's) (String 's) {
   comp_typecheck_module_from_file_in (q.reg, q, options, base_filename)
+}
 }

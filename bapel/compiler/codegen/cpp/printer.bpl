@@ -37,16 +37,17 @@ impl ['m: Region, 'o: Region] Writer for (CppPrinter 'm 'o) {
   }
 }
 
-fn is_type_decl ['m: Region](d: &IrDecl 'm) -> bool {
+scope ['m: Region] {
+fn is_type_decl(d: &IrDecl 'm) -> bool {
   d.data is name_decl || d.data is alias_decl
 }
 
-fn hash_type ['m: Region](mod_reg: RegionHandle 'm, typ: &IrType 'm) -> String 'm {
+fn hash_type(mod_reg: RegionHandle 'm, typ: &IrType 'm) -> String 'm {
   let s = typ.to_string mod_reg;
   fnv1a_hash_str (mod_reg, s)
 }
 
-fn canonical_mu_hash ['m: Region](mod_reg: RegionHandle 'm, typ: &IrType 'm) -> String 'm {
+fn canonical_mu_hash(mod_reg: RegionHandle 'm, typ: &IrType 'm) -> String 'm {
   match typ.data {
     mu_t m => {
       let mu_name: String 'm = "__mu";
@@ -59,17 +60,7 @@ fn canonical_mu_hash ['m: Region](mod_reg: RegionHandle 'm, typ: &IrType 'm) -> 
   }
 }
 
-fn find_decl_in_list ['m: Region, 's: Region](mod_reg: RegionHandle 'm, list: &Vec 'm (IrDecl 'm), id: String 's) -> Optional (IrDecl 'm) {
-  for &d in list {
-    let did = d.id mod_reg;
-    if String.eq (did, id) {
-      return Optional.some (d.get ());
-    }
-  }
-  Optional.none ()
-}
-
-fn find_mu_name_in_list ['m: Region](mod_reg: RegionHandle 'm, list: &Vec 'm (IrDecl 'm), h: String 'm) -> String 'm {
+fn find_mu_name_in_list(mod_reg: RegionHandle 'm, list: &Vec 'm (IrDecl 'm), h: String 'm) -> String 'm {
   for &d in list {
     if d.data is alias_decl ad {
       let lbody = ad.typ.lambda_body ();
@@ -82,7 +73,7 @@ fn find_mu_name_in_list ['m: Region](mod_reg: RegionHandle 'm, list: &Vec 'm (Ir
   empty
 }
 
-fn named_ids_equal ['m: Region](a: &Vec 'm (NamedType 'm (IrType 'm)), b: &Vec 'm (NamedType 'm (IrType 'm))) -> bool {
+fn named_ids_equal(a: &Vec 'm (NamedType 'm (IrType 'm)), b: &Vec 'm (NamedType 'm (IrType 'm))) -> bool {
   let na = a.size ();
   let nb = b.size ();
   if na != nb {
@@ -98,7 +89,7 @@ fn named_ids_equal ['m: Region](a: &Vec 'm (NamedType 'm (IrType 'm)), b: &Vec '
   true
 }
 
-fn named_types_match_shape ['m: Region](tbody: &IrType 'm, dbody: &IrType 'm) -> bool {
+fn named_types_match_shape(tbody: &IrType 'm, dbody: &IrType 'm) -> bool {
   match tbody.data {
     struct_t tfields => match dbody.data {
       struct_t dfields => named_ids_equal (&tfields, &dfields),
@@ -112,7 +103,7 @@ fn named_types_match_shape ['m: Region](tbody: &IrType 'm, dbody: &IrType 'm) ->
   }
 }
 
-fn match_mu_shape_in_list ['m: Region](list: &Vec 'm (IrDecl 'm), tbody: &IrType 'm) -> Optional (IrDecl 'm) {
+fn match_mu_shape_in_list(list: &Vec 'm (IrDecl 'm), tbody: &IrType 'm) -> Optional (IrDecl 'm) {
   for d in list {
     if d.data is alias_decl ad {
       let lbody = ad.typ.lambda_body ();
@@ -123,14 +114,27 @@ fn match_mu_shape_in_list ['m: Region](list: &Vec 'm (IrDecl 'm), tbody: &IrType
   }
   Optional.none ()
 }
+}
 
-fn find_trait_decl_in_list ['m: Region, 's: Region](list: &Vec 'm (IrDecl 'm), id: String 's) -> Optional (IrDecl 'm) {
+scope ['m: Region, 's: Region] {
+fn find_decl_in_list(mod_reg: RegionHandle 'm, list: &Vec 'm (IrDecl 'm), id: String 's) -> Optional (IrDecl 'm) {
+  for &d in list {
+    let did = d.id mod_reg;
+    if String.eq (did, id) {
+      return Optional.some (d.get ());
+    }
+  }
+  Optional.none ()
+}
+
+fn find_trait_decl_in_list(list: &Vec 'm (IrDecl 'm), id: String 's) -> Optional (IrDecl 'm) {
   for d in list {
     if d.data is trait_decl td && String.eq (td.id, id) {
       return Optional.some d;
     }
   }
   Optional.none ()
+}
 }
 
 impl ['m: Region, 'o: Region] CppPrinter 'm 'o {

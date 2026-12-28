@@ -8,7 +8,104 @@ imports {
   bapel.region
 }
 
-fn emit_last_term_prefix ['m: Region, 'o: Region](p: &CppPrinter 'm 'o) -> bool {
+scope ['m: Region] {
+fn callee_expects_single_param(id: &IrTerm 'm) -> bool {
+  let t = match id.typ {
+    some ty => ty,
+    none _ => return false
+  };
+  let body = t.forall_body ();
+  if body.data is fun_t fn_t {
+    let arg_t = fn_t.arg.as_raw ();
+    return !(arg_t.data is tuple_t);
+  }
+  false
+}
+
+fn count_non_region_kind_args(k: &IrKind 'm) -> i64 {
+  match *k {
+    arrow_kind ak => {
+      let lk: IrKind 'm = ak.left.get ();
+      let rk: IrKind 'm = ak.right.get ();
+      let rest = count_non_region_kind_args &rk;
+      if lk.is_region_kind () { rest } else { rest + 1 }
+    },
+    _ => 0
+  }
+}
+
+fn count_non_region_alias_vars(t: &IrType 'm) -> i64 {
+  match t.data {
+    lambda_t l => {
+      let rest = count_non_region_alias_vars (l.body.as_raw ());
+      if l.kind.is_region_kind () { rest } else { rest + 1 }
+    },
+    _ => 0
+  }
+}
+
+fn decl_arity(d: &IrDecl 'm) -> i64 {
+  match d.data {
+    name_decl nd => count_non_region_kind_args &nd.kind,
+    alias_decl ad => count_non_region_alias_vars &ad.typ,
+    _ => 0
+  }
+}
+
+fn is_type_abs_term(t: &IrTerm 'm) -> bool {
+  t.data is type_abs
+}
+
+fn filter_non_region_type_args(mod_reg: RegionHandle 'm, fun_term: &IrTerm 'm, types: &Vec 'm (IrType 'm)) -> Vec 'm (IrType 'm) {
+  let out = Vec.mk mod_reg;
+  let cur = match fun_term.typ {
+    some ty => ty,
+    none _ => return *types
+  };
+  for t in types {
+    let is_reg = match cur.data {
+      forall_t fa => {
+        let r = fa.param.kind.is_region_kind ();
+        cur <- fa.body.get ();
+        r
+      },
+      _ => false
+    };
+    if !is_reg {
+      out.push t;
+    }
+  }
+  out
+}
+
+fn find_field_name(fields: &Vec 'm (NamedType 'm (IrType 'm)), label: &String 'm) -> String 'm {
+  for f in fields {
+    if f.id == *label {
+      return f.id;
+    }
+  }
+  if parse_i64 (*label) is some idx && idx >= 0 && idx < fields.size () {
+    let f = fields.get idx;
+    return f.id;
+  }
+  let empty: String 'm = "";
+  empty
+}
+
+fn find_tag_index(tags: &Vec 'm (NamedType 'm (IrType 'm)), label: &String 'm) -> i64 {
+  let n = tags.size ();
+  for i in Range.mk (0, n) {
+    let tag = tags.get i;
+    if tag.id == *label {
+      return i;
+    }
+  }
+  0 - 1
+}
+}
+
+scope ['m: Region, 'o: Region] {
+fn emit_last_term_prefix(p: &CppPrinter 'm 'o) -> bool {
   let was_last = p.last_term;
   if was_last {
     let dest = p.var_destination;
@@ -23,14 +120,14 @@ fn emit_last_term_prefix ['m: Region, 'o: Region](p: &CppPrinter 'm 'o) -> bool 
   was_last
 }
 
-fn restore_last_term ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, was_last: bool) -> () {
+fn restore_last_term(p: &CppPrinter 'm 'o, was_last: bool) -> () {
   if was_last {
     p.last_term <- true;
   }
   ()
 }
 
-fn print_types_bind ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, types: &Vec 'm (IrType 'm)) -> () {
+fn print_types_bind(p: &CppPrinter 'm 'o, types: &Vec 'm (IrType 'm)) -> () {
   let old_pos = p.position;
   p.position <- variant { Position bind_position = () };
   let n = types.size ();
@@ -42,20 +139,7 @@ fn print_types_bind ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, types: &Vec '
   p.position <- old_pos;
 }
 
-fn callee_expects_single_param ['m: Region](id: &IrTerm 'm) -> bool {
-  let t = match id.typ {
-    some ty => ty,
-    none _ => return false
-  };
-  let body = t.forall_body ();
-  if body.data is fun_t fn_t {
-    let arg_t = fn_t.arg.as_raw ();
-    return !(arg_t.data is tuple_t);
-  }
-  false
-}
-
-fn print_arg_terms_for_callee ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, id: &IrTerm 'm, arg: &IrTerm 'm) -> () {
+fn print_arg_terms_for_callee(p: &CppPrinter 'm 'o, id: &IrTerm 'm, arg: &IrTerm 'm) -> () {
   match arg.data {
     tuple_t elems => {
       if callee_expects_single_param id {
@@ -78,63 +162,7 @@ fn print_arg_terms_for_callee ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, id:
   }
 }
 
-fn count_non_region_kind_args ['m: Region](k: &IrKind 'm) -> i64 {
-  match *k {
-    arrow_kind ak => {
-      let lk: IrKind 'm = ak.left.get ();
-      let rk: IrKind 'm = ak.right.get ();
-      let rest = count_non_region_kind_args &rk;
-      if lk.is_region_kind () { rest } else { rest + 1 }
-    },
-    _ => 0
-  }
-}
-
-fn count_non_region_alias_vars ['m: Region](t: &IrType 'm) -> i64 {
-  match t.data {
-    lambda_t l => {
-      let rest = count_non_region_alias_vars (l.body.as_raw ());
-      if l.kind.is_region_kind () { rest } else { rest + 1 }
-    },
-    _ => 0
-  }
-}
-
-fn decl_arity ['m: Region](d: &IrDecl 'm) -> i64 {
-  match d.data {
-    name_decl nd => count_non_region_kind_args &nd.kind,
-    alias_decl ad => count_non_region_alias_vars &ad.typ,
-    _ => 0
-  }
-}
-
-fn is_type_abs_term ['m: Region](t: &IrTerm 'm) -> bool {
-  t.data is type_abs
-}
-
-fn filter_non_region_type_args ['m: Region](mod_reg: RegionHandle 'm, fun_term: &IrTerm 'm, types: &Vec 'm (IrType 'm)) -> Vec 'm (IrType 'm) {
-  let out = Vec.mk mod_reg;
-  let cur = match fun_term.typ {
-    some ty => ty,
-    none _ => return *types
-  };
-  for t in types {
-    let is_reg = match cur.data {
-      forall_t fa => {
-        let r = fa.param.kind.is_region_kind ();
-        cur <- fa.body.get ();
-        r
-      },
-      _ => false
-    };
-    if !is_reg {
-      out.push t;
-    }
-  }
-  out
-}
-
-fn print_app_type_term ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, term: &IrTerm 'm) -> () {
+fn print_app_type_term(p: &CppPrinter 'm 'o, term: &IrTerm 'm) -> () {
   let (arg, types) = term.app_types p.mod_reg;
   if arg.data is const_t {
     p.write "static_cast<";
@@ -153,7 +181,7 @@ fn print_app_type_term ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, term: &IrT
   }
 }
 
-fn print_app_term_term ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, term: &IrTerm 'm) -> () {
+fn print_app_term_term(p: &CppPrinter 'm 'o, term: &IrTerm 'm) -> () {
   let (id, raw_types, arg) = term.app_args p.mod_reg;
   let types = filter_non_region_type_args (p.mod_reg, &id, &raw_types);
 
@@ -278,7 +306,7 @@ fn print_app_term_term ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, term: &IrT
   p.write ")";
 }
 
-fn print_let_term ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, term: &IrTerm 'm) -> () {
+fn print_let_term(p: &CppPrinter 'm 'o, term: &IrTerm 'm) -> () {
   if term.data is let_t c {
     let val_term: &IrTerm 'm = c.value.as_raw ();
     if c.var == "_" {
@@ -328,7 +356,7 @@ fn print_let_term ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, term: &IrTerm '
   }
 }
 
-fn print_match_term ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, term: &IrTerm 'm) -> () {
+fn print_match_term(p: &CppPrinter 'm 'o, term: &IrTerm 'm) -> () {
   if term.data is match_t c {
     let scrut = c.term.as_raw ();
     if scrut.typ is some st && st.data is name_t sn && sn.name == "bool" {
@@ -459,30 +487,6 @@ fn print_match_term ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, term: &IrTerm
     p.write "}";
   }
 }
-
-fn find_field_name ['m: Region](fields: &Vec 'm (NamedType 'm (IrType 'm)), label: &String 'm) -> String 'm {
-  for f in fields {
-    if f.id == *label {
-      return f.id;
-    }
-  }
-  if parse_i64 (*label) is some idx && idx >= 0 && idx < fields.size () {
-    let f = fields.get idx;
-    return f.id;
-  }
-  let empty: String 'm = "";
-  empty
-}
-
-fn find_tag_index ['m: Region](tags: &Vec 'm (NamedType 'm (IrType 'm)), label: &String 'm) -> i64 {
-  let n = tags.size ();
-  for i in Range.mk (0, n) {
-    let tag = tags.get i;
-    if tag.id == *label {
-      return i;
-    }
-  }
-  0 - 1
 }
 
 impl ['m: Region, 'o: Region] CppPrinter 'm 'o {

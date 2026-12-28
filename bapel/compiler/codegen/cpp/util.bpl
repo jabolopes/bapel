@@ -7,7 +7,8 @@ imports {
   bapel.region
 }
 
-fn rfind_colon_colon ['r: Region](s: String 'r) -> i64 {
+scope ['m: Region] {
+fn rfind_colon_colon(s: String 'm) -> i64 {
   let n = s.size ();
   let i = n - 2;
   for i >= 0 {
@@ -19,7 +20,67 @@ fn rfind_colon_colon ['r: Region](s: String 'r) -> i64 {
   0 - 1
 }
 
-fn replace_dots ['m: Region, 'r: Region](reg: RegionHandle 'm, s: String 'm, repl: String 'r) -> String 'm {
+fn to_header_path(reg: RegionHandle 'm, module_id: &ModuleID 'm) -> String 'm {
+  let sb = StringBuilder.mk reg;
+  sb.append (replace_dots (reg, module_id.name, "/"));
+  sb.append ".h";
+  sb.freeze ()
+}
+
+fn mod_cpp_ns(reg: RegionHandle 'm, mod_id: String 'm) -> String 'm {
+  replace_dots (reg, mod_id, "_")
+}
+
+fn is_anonymous_type_id(id: String 'm) -> bool {
+  id.starts_with "anonymous::__anonym_"
+}
+
+fn anonymous_hash_suffix(id: String 'm) -> String 'm {
+  id.substr (20, id.size () - 20)
+}
+
+fn is_operator(v: String 'm) -> bool {
+  if v == "+" { return true; }
+  if v == "-" { return true; }
+  if v == "*" { return true; }
+  if v == "/" { return true; }
+  if v == "%" { return true; }
+  if v == "==" { return true; }
+  if v == "!=" { return true; }
+  if v == "<" { return true; }
+  if v == "<=" { return true; }
+  if v == ">" { return true; }
+  if v == ">=" { return true; }
+  if v == "&&" { return true; }
+  if v == "||" { return true; }
+  if v == "!" { return true; }
+  if v == "&" { return true; }
+  if v == "|" { return true; }
+  if v == "^" { return true; }
+  if v == "~" { return true; }
+  if v == "<<" { return true; }
+  if v == ">>" { return true; }
+  false
+}
+
+fn is_cpp_statement(term: &IrTerm 'm) -> bool {
+  match term.data {
+    assign _ => true,
+    block _ => true,
+    let_t _ => true,
+    match_t _ => true,
+    return_t _ => true,
+    loop_t _ => true,
+    region_t _ => true,
+    break_t _ => true,
+    continue_t _ => true,
+    _ => false
+  }
+}
+}
+
+scope ['m: Region, 'r: Region] {
+fn replace_dots(reg: RegionHandle 'm, s: String 'm, repl: String 'r) -> String 'm {
   let sb = StringBuilder.mk reg;
   for i in Range.mk (0, s.size ()) {
     if s.at i == '.' {
@@ -31,11 +92,28 @@ fn replace_dots ['m: Region, 'r: Region](reg: RegionHandle 'm, s: String 'm, rep
   sb.freeze ()
 }
 
-fn to_header_path ['m: Region](reg: RegionHandle 'm, module_id: &ModuleID 'm) -> String 'm {
-  let sb = StringBuilder.mk reg;
-  sb.append (replace_dots (reg, module_id.name, "/"));
-  sb.append ".h";
-  sb.freeze ()
+fn inherent_cpp_name(reg: RegionHandle 'm, mod_id: String 'm, bapel_name: String 'r) -> String 'm {
+  subns_cpp_name (reg, mod_id, "inherents", bapel_name)
+}
+
+fn trait_cpp_name(reg: RegionHandle 'm, mod_id: String 'm, bapel_name: String 'r) -> String 'm {
+  subns_cpp_name (reg, mod_id, "traits", bapel_name)
+}
+
+fn write_module_qualified(p: &CppPrinter 'm 'r, mod_id: String 'm, is_internal: bool, cid: String 'm) -> () {
+  p.write "::modules::";
+  p.write (mod_cpp_ns (p.mod_reg, mod_id));
+  if is_internal {
+    p.write "::internal::";
+  } else {
+    p.write "::";
+  }
+  if cid.starts_with "::" {
+    p.write (cid.substr (2, cid.size () - 2));
+  } else {
+    p.write cid;
+  }
+}
 }
 
 fn subns_cpp_name ['m: Region, 's: Region, 'k: Region](reg: RegionHandle 'm, mod_id: String 'm, subns: String 'k, bapel_name: String 's) -> String 'm {
@@ -60,78 +138,4 @@ fn subns_cpp_name ['m: Region, 's: Region, 'k: Region](reg: RegionHandle 'm, mod
   res.append "::";
   res.append name;
   res.freeze ()
-}
-
-fn inherent_cpp_name ['m: Region, 's: Region](reg: RegionHandle 'm, mod_id: String 'm, bapel_name: String 's) -> String 'm {
-  subns_cpp_name (reg, mod_id, "inherents", bapel_name)
-}
-
-fn trait_cpp_name ['m: Region, 's: Region](reg: RegionHandle 'm, mod_id: String 'm, bapel_name: String 's) -> String 'm {
-  subns_cpp_name (reg, mod_id, "traits", bapel_name)
-}
-
-fn mod_cpp_ns ['m: Region](reg: RegionHandle 'm, mod_id: String 'm) -> String 'm {
-  replace_dots (reg, mod_id, "_")
-}
-
-fn is_anonymous_type_id ['r: Region](id: String 'r) -> bool {
-  id.starts_with "anonymous::__anonym_"
-}
-
-fn anonymous_hash_suffix ['r: Region](id: String 'r) -> String 'r {
-  id.substr (20, id.size () - 20)
-}
-
-fn write_module_qualified ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, mod_id: String 'm, is_internal: bool, cid: String 'm) -> () {
-  p.write "::modules::";
-  p.write (mod_cpp_ns (p.mod_reg, mod_id));
-  if is_internal {
-    p.write "::internal::";
-  } else {
-    p.write "::";
-  }
-  if cid.starts_with "::" {
-    p.write (cid.substr (2, cid.size () - 2));
-  } else {
-    p.write cid;
-  }
-}
-
-fn is_operator ['r: Region](v: String 'r) -> bool {
-  if v == "+" { return true; }
-  if v == "-" { return true; }
-  if v == "*" { return true; }
-  if v == "/" { return true; }
-  if v == "%" { return true; }
-  if v == "==" { return true; }
-  if v == "!=" { return true; }
-  if v == "<" { return true; }
-  if v == "<=" { return true; }
-  if v == ">" { return true; }
-  if v == ">=" { return true; }
-  if v == "&&" { return true; }
-  if v == "||" { return true; }
-  if v == "!" { return true; }
-  if v == "&" { return true; }
-  if v == "|" { return true; }
-  if v == "^" { return true; }
-  if v == "~" { return true; }
-  if v == "<<" { return true; }
-  if v == ">>" { return true; }
-  false
-}
-
-fn is_cpp_statement ['m: Region](term: &IrTerm 'm) -> bool {
-  match term.data {
-    assign _ => true,
-    block _ => true,
-    let_t _ => true,
-    match_t _ => true,
-    return_t _ => true,
-    loop_t _ => true,
-    region_t _ => true,
-    break_t _ => true,
-    continue_t _ => true,
-    _ => false
-  }
 }

@@ -51,22 +51,14 @@ type TypePair ['m: Region] = struct {
   right: IrType 'm
 }
 
-fn is_assumed ['m: Region, 'r: Region](assumed: &Vec 'r (TypePair 'm), left: &IrType 'm, right: &IrType 'm) -> bool {
-  for pair in *assumed {
-    if pair.left.equals left && pair.right.equals right {
-      return true;
-    }
-  }
-  false
-}
-
 type Subtype ['m: Region, 'r: Region] = struct {
   ctx: Context 'm 'r,
   assumed: Vec 'r (TypePair 'm),
   rn: RenameContext 'm 'r
 }
 
-fn extract_region_ptr ['m: Region](t: &IrType 'm) -> (i64, String 'm, IrType 'm) {
+scope ['m: Region] {
+fn extract_region_ptr(t: &IrType 'm) -> (i64, String 'm, IrType 'm) {
   let empty: String 'm = "";
   let unit_t = IrType.new_unit ();
   match t.data {
@@ -100,8 +92,19 @@ fn extract_region_ptr ['m: Region](t: &IrType 'm) -> (i64, String 'm, IrType 'm)
     _ => (0, empty, unit_t)
   }
 }
+}
 
-fn types_equal_rn ['m: Region, 'r: Region](
+scope ['m: Region, 'r: Region] {
+fn is_assumed(assumed: &Vec 'r (TypePair 'm), left: &IrType 'm, right: &IrType 'm) -> bool {
+  for pair in *assumed {
+    if pair.left.equals left && pair.right.equals right {
+      return true;
+    }
+  }
+  false
+}
+
+fn types_equal_rn(
   rn: &RenameContext 'm 'r,
   left: &IrType 'm,
   right: &IrType 'm
@@ -218,6 +221,7 @@ fn types_equal_rn ['m: Region, 'r: Region](
     },
     _ => left.equals right
   }
+}
 }
 
 impl ['m: Region, 'r: Region] Subtype 'm 'r {
