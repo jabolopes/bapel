@@ -8,100 +8,6 @@ imports {
   bapel.region
 }
 
-fn match_named_types ['m: Region](
-  pitems: &Vec 'm (NamedType 'm (IrType 'm)),
-  titems: &Vec 'm (NamedType 'm (IrType 'm)),
-  vars: &Set 'm (String 'm),
-  subs: &Map 'm (String 'm) (IrType 'm)
-) -> bool {
-  let np = pitems.size ();
-  let nt = titems.size ();
-  if np != nt { return false; }
-  for i in Range.mk (0, np) {
-    let pi = pitems.get i;
-    let ti = titems.get i;
-    if pi.id != ti.id || !match_type (pi.typ.as_raw (), ti.typ.as_raw (), vars, subs) {
-      return false;
-    }
-  }
-  true
-}
-
-fn match_type ['m: Region](
-  pat: &IrType 'm,
-  target: &IrType 'm,
-  vars: &Set 'm (String 'm),
-  subs: &Map 'm (String 'm) (IrType 'm)
-) -> bool {
-  match pat.data {
-    var_t v => {
-      if vars.contains &v {
-        if subs.get &v is some ex {
-          return ir_type_equals (&ex, target);
-        }
-        subs.insert (v, *target);
-        return true;
-      }
-      ir_type_equals (pat, target)
-    },
-    app_t pa => {
-      match target.data {
-        app_t ta =>
-          match_type (pa.fun.as_raw (), ta.fun.as_raw (), vars, subs) &&
-          match_type (pa.arg.as_raw (), ta.arg.as_raw (), vars, subs),
-        _ => false
-      }
-    },
-    array_t pa => {
-      match target.data {
-        array_t ta =>
-          pa.size == ta.size &&
-          match_type (pa.elem.as_raw (), ta.elem.as_raw (), vars, subs),
-        _ => false
-      }
-    },
-    fun_t pf => {
-      match target.data {
-        fun_t tf =>
-          match_type (pf.arg.as_raw (), tf.arg.as_raw (), vars, subs) &&
-          match_type (pf.ret.as_raw (), tf.ret.as_raw (), vars, subs),
-        _ => false
-      }
-    },
-    struct_t pfields => {
-      match target.data {
-        struct_t tfields => match_named_types (&pfields, &tfields, vars, subs),
-        _ => false
-      }
-    },
-    tuple_t pelems => {
-      match target.data {
-        tuple_t telems => {
-          let np = pelems.size ();
-          let nt = telems.size ();
-          if np != nt { return false; }
-          for i in Range.mk (0, np) {
-            let pe = pelems.get i;
-            let te = telems.get i;
-            if !match_type (&pe, &te, vars, subs) {
-              return false;
-            }
-          }
-          true
-        },
-        _ => false
-      }
-    },
-    variant_t ptags => {
-      match target.data {
-        variant_t ttags => match_named_types (&ptags, &ttags, vars, subs),
-        _ => false
-      }
-    },
-    _ => ir_type_equals (pat, target)
-  }
-}
-
 scope ['m: Region, 'o: Region] {
 impl CppPrinter 'm 'o {
 fn write_decl_name(p: &Self, d: &IrDecl 'm) -> () {
@@ -113,50 +19,6 @@ fn write_decl_name(p: &Self, d: &IrDecl 'm) -> () {
     p.write "::";
     p.write cid;
   }
-}
-
-fn try_print_generic_struct_in_list(
-  p: &Self,
-  list: &Vec 'm (IrDecl 'm),
-  typ: &IrType 'm
-) -> bool {
-  for d in list {
-    if d.data is alias_decl ad && ad.id.find (".", 0) < 0 && ad.typ.data is lambda_t {
-      let body = ad.typ.lambda_body ();
-      if body.data is struct_t {
-        let lvars = ad.typ.lambda_vars p.mod_reg;
-        let var_set = Set.mk p.mod_reg;
-        let vn = lvars.size ();
-        for v in lvars {
-          var_set.insert v;
-        }
-        let subs = Map.mk p.mod_reg;
-        if match_type (&body, typ, &var_set, &subs) && subs.size () == vn {
-          let did = d.id p.mod_reg;
-          p.write_decl_name &d;
-          let raw_args = Vec.mk p.mod_reg;
-          for v in lvars {
-            if subs.get &v is some sub {
-              raw_args.push sub;
-            }
-          }
-          let filtered = p.filter_non_region_type_app_args (did, &raw_args);
-          let fn_n = filtered.size ();
-          if fn_n > 0 {
-            p.write "<";
-            for k in Range.mk (0, fn_n) {
-              if k > 0 { p.write ", "; }
-              let st = filtered.get k;
-              p.print_type &st;
-            }
-            p.write ">";
-          }
-          return true;
-        }
-      }
-    }
-  }
-  false
 }
 
 fn filter_non_region_type_app_args(
@@ -348,12 +210,6 @@ fn print_type(p: &Self, typ: &IrType 'm) -> () {
         p.write_decl_name &d;
         return ();
       }
-      let m = p.mod;
-      let decls = m.decls;
-      if p.try_print_generic_struct_in_list (&decls, typ) { return (); }
-      let import_decls = m.import_decls;
-      if p.try_print_generic_struct_in_list (&import_decls, typ) { return (); }
-
       p.write "struct {";
       let fn_len = fields.size ();
       for fi in Range.mk (0, fn_len) {
