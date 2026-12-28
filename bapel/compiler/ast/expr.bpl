@@ -115,7 +115,7 @@ scope ['m: Region] {
     ast_block Vec 'm 'e,
     ast_const (IrLiteral 'm),
     ast_injection struct { variant_type: IrType 'm, tag: String 'm, value: RegionMutPtr 'm 'e, tag_index: Optional i64 },
-    ast_lambda struct { arg: FunctionArg 'm, body: RegionMutPtr 'm 'e, captures: Vec 'm (Capture 'm), is_curried_arg: bool },
+    ast_lambda struct { arg: FunctionArg 'm, arg_type: Optional (IrType 'm), body: RegionMutPtr 'm 'e, captures: Vec 'm (Capture 'm), is_curried_arg: bool },
     ast_let struct { pat: AstPattern 'm, var_type: Optional (IrType 'm), value: RegionMutPtr 'm 'e },
     ast_match struct { expr: RegionMutPtr 'm 'e, arms: Vec 'm (AstMatchArm 'm 'e) },
     ast_projection struct { expr: RegionMutPtr 'm 'e, label: String 'm },
@@ -200,9 +200,19 @@ scope ['m: Region] {
     }
 
     fn new_lambda_ex(reg: RegionHandle 'm, arg: FunctionArg 'm, body: AstExpr 'm, captures: Vec 'm (Capture 'm), is_curried_arg: bool, pos: Pos 'm) -> AstExpr 'm {
+      AstExpr.new_lambda_opt (reg, arg.id, Optional.some arg.typ, body, captures, is_curried_arg, pos)
+    }
+
+    fn new_lambda_opt(reg: RegionHandle 'm, arg_id: String 'm, arg_type: Optional (IrType 'm), body: AstExpr 'm, captures: Vec 'm (Capture 'm), is_curried_arg: bool, pos: Pos 'm) -> AstExpr 'm {
+      let arg_typ_val = match arg_type {
+        some t => t,
+        none _ => IrType.new_unit ()
+      };
+      let arg: FunctionArg 'm = struct { id = arg_id, typ = arg_typ_val };
       struct {
         data = variant { (AstExprData 'm (AstExpr 'm)) ast_lambda = struct {
           arg = arg,
+          arg_type = arg_type,
           body = reg.alloc body,
           captures = captures,
           is_curried_arg = is_curried_arg
@@ -412,7 +422,10 @@ scope ['m: Region] {
           sb.append "}";
         },
         ast_lambda lam => {
-          format (sb, "\\({lam.arg.id}: {lam.arg.typ}) -> ");
+          match lam.arg_type {
+            some vt => format (sb, "\\({lam.arg.id}: {vt}) -> "),
+            none _ => format (sb, "\\({lam.arg.id}) -> ")
+          };
           if lam.body.is_set () { AstExpr.write_bpl ['m, 'r] (lam.body.as_raw (), reg, sb); }
           ()
         },

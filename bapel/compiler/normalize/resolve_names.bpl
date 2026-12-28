@@ -930,15 +930,15 @@ scope ['m: Region, 'r: Region] {
         IrTerm.new_injection (reg, vt, inj.tag, val, inj.tag_index, none_t, pos)
       },
       ast_lambda lam => {
-        let arg: FunctionArg 'm = struct {
-          id = lam.arg.id,
-          typ = resolve_type (env, lam.arg.typ)
+        let arg_type = match lam.arg_type {
+          some t => Optional.some (resolve_type (env, t)),
+          none _ => Optional.none ()
         };
         let saved_v = env.vscope.size ();
-        env.vscope.push arg.id;
+        env.vscope.push lam.arg.id;
         let body = if lam.body.is_set () { lower_expr (env, lam.body.as_raw ()) } else { IrTerm.new_unit () };
         pop_scope_to (&env.vscope, saved_v);
-        IrTerm.new_lambda_all (reg, arg, body, false, lam.captures, lam.is_curried_arg, none_t, pos)
+        IrTerm.new_lambda_opt (reg, lam.arg.id, arg_type, body, false, lam.captures, lam.is_curried_arg, none_t, pos)
       },
       ast_let lt => {
         let vt = match lt.var_type {

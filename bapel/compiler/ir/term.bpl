@@ -49,6 +49,7 @@ scope ['m: Region] {
     },
     lambda struct {
       arg: FunctionArg 'm,
+      arg_type: Optional (IrType 'm),
       body: 'm.MutPtr 'e,
       capture_by_ref: bool,
       captures: Vec 'm (Capture 'm),
@@ -195,9 +196,19 @@ scope ['m: Region] {
     }
 
     fn new_lambda_all(reg: RegionHandle 'm, arg: FunctionArg 'm, body: IrTerm 'm, capture_by_ref: bool, captures: Vec 'm (Capture 'm), is_curried_arg: bool, typ: Optional (IrType 'm), pos: Pos 'm) -> IrTerm 'm {
+      IrTerm.new_lambda_opt (reg, arg.id, Optional.some arg.typ, body, capture_by_ref, captures, is_curried_arg, typ, pos)
+    }
+
+    fn new_lambda_opt(reg: RegionHandle 'm, arg_id: String 'm, arg_type: Optional (IrType 'm), body: IrTerm 'm, capture_by_ref: bool, captures: Vec 'm (Capture 'm), is_curried_arg: bool, typ: Optional (IrType 'm), pos: Pos 'm) -> IrTerm 'm {
+      let arg_typ_val = match arg_type {
+        some t => t,
+        none _ => IrType.new_unit ()
+      };
+      let arg: FunctionArg 'm = struct { id = arg_id, typ = arg_typ_val };
       IrTerm.mk (
         variant { (IrTermData 'm (IrTerm 'm)) lambda = struct {
           arg = arg,
+          arg_type = arg_type,
           body = reg.alloc body,
           capture_by_ref = capture_by_ref,
           captures = captures,
@@ -789,16 +800,23 @@ scope ['m: Region] {
             tag_index = inj.tag_index
           }
         },
-        lambda l => variant {
-          (IrTermData 'm (IrTerm 'm)) lambda = struct {
-            arg = struct {
-              id = l.arg.id,
-              typ = l.arg.typ.substitute (reg, source, target)
-            },
-            body = sub_term_ptr (reg, &l.body, source, target),
-            capture_by_ref = l.capture_by_ref,
-            captures = l.captures,
-            is_curried_arg = l.is_curried_arg
+        lambda l => {
+          let new_at = match l.arg_type {
+            some at => Optional.some (at.substitute (reg, source, target)),
+            none _ => Optional.none ()
+          };
+          variant {
+            (IrTermData 'm (IrTerm 'm)) lambda = struct {
+              arg = struct {
+                id = l.arg.id,
+                typ = l.arg.typ.substitute (reg, source, target)
+              },
+              arg_type = new_at,
+              body = sub_term_ptr (reg, &l.body, source, target),
+              capture_by_ref = l.capture_by_ref,
+              captures = l.captures,
+              is_curried_arg = l.is_curried_arg
+            }
           }
         },
         let_t lt => {
