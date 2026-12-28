@@ -9,7 +9,7 @@ imports {
 }
 
 
-fn prepend_pos ['m: Region, 'r: Region, 's: Region](reg: RegionHandle 'r, pos: &Pos 'm, err: String 's) -> String 'r {
+fn prepend_pos ['r: Region](reg: RegionHandle 'r, pos: &Pos, err: String) -> String 'r {
   let s = StringBuilder.mk reg;
   format (&s, "{*pos}:\n{err}");
   s.freeze ()

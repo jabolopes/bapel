@@ -220,7 +220,7 @@ scope ['m: Region, 'r: Region] {
   }
 
   impl ResolveEnv 'm 'r {
-    fn gen_id ['s: Region](self: &Self, pfx: String 's) -> String 'm {
+    fn gen_id(self: &Self, pfx: String) -> String 'm {
       let idx = self.pat_counter;
       self.pat_counter <- idx + 1;
       let sb = StringBuilder.mk self.mod_reg;
@@ -229,7 +229,7 @@ scope ['m: Region, 'r: Region] {
     }
   }
 
-  fn set_resolve_err ['s: Region](env: &ResolveEnv 'm 'r, pos: Pos 'm, msg: String 's) -> () {
+  fn set_resolve_err(env: &ResolveEnv 'm 'r, pos: Pos 'm, msg: String) -> () {
     if env.err is none {
       let sb = StringBuilder.mk env.mod_reg;
       format (&sb, "{pos}: {msg}");

@@ -13,14 +13,14 @@ extern {
   pub type Stdout
   impl Stdout {
     fn mk() -> Stdout
-    fn write_raw ['s: Region](out: Ptr Stdout, s: String 's) -> ()
+    fn write_raw(out: Ptr Stdout, s: String) -> ()
     fn write_char_raw(out: Ptr Stdout, c: i8) -> ()
   }
 
   pub type Stderr
   impl Stderr {
     fn mk() -> Stderr
-    fn write_raw ['s: Region](out: Ptr Stderr, s: String 's) -> ()
+    fn write_raw(out: Ptr Stderr, s: String) -> ()
     fn write_char_raw(out: Ptr Stderr, c: i8) -> ()
   }
 
@@ -30,7 +30,7 @@ extern {
 }
 
 pub trait Writer {
-  fn write_str ['s: Region](self: &Self, s: String 's) -> ()
+  fn write_str(self: &Self, s: String) -> ()
   fn write_char(self: &Self, c: i8) -> ()
 }
 
@@ -39,7 +39,7 @@ pub trait Formatter {
 }
 
 impl ['r: Region] Writer for (StringBuilder 'r) {
-  fn write_str ['s: Region](self: &Self, s: String 's) -> () {
+  fn write_str(self: &Self, s: String) -> () {
     self.append s;
   }
   fn write_char(self: &Self, c: i8) -> () {
@@ -48,7 +48,7 @@ impl ['r: Region] Writer for (StringBuilder 'r) {
 }
 
 impl Writer for Stdout {
-  fn write_str ['s: Region](self: &Self, s: String 's) -> () {
+  fn write_str(self: &Self, s: String) -> () {
     self.write_raw s;
   }
   fn write_char(self: &Self, c: i8) -> () {
@@ -57,7 +57,7 @@ impl Writer for Stdout {
 }
 
 impl Writer for Stderr {
-  fn write_str ['s: Region](self: &Self, s: String 's) -> () {
+  fn write_str(self: &Self, s: String) -> () {
     self.write_raw s;
   }
   fn write_char(self: &Self, c: i8) -> () {

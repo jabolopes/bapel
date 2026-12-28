@@ -140,7 +140,7 @@ fn print_typename_template_header(p: &Self, tvars: &Vec 'm (String 'm)) -> () {
   ()
 }
 
-fn print_alias_decl ['s: Region](p: &Self, id: String 's, typ: &IrType 'm, tvars: &Vec 'm (String 'm), is_internal: bool) -> () {
+fn print_alias_decl(p: &Self, id: String, typ: &IrType 'm, tvars: &Vec 'm (String 'm), is_internal: bool) -> () {
   match typ.data {
     lambda_t _ => {
       let lvars = non_region_lambda_vars (p.mod_reg, typ);

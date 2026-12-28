@@ -9,7 +9,7 @@ imports {
 }
 
 
-fn has_duplicate_rstrings ['m: Region, 'r: Region](ids: &Vec 'r (String 'm)) -> bool {
+fn has_duplicate_rstrings(ids: &Vec String) -> bool {
   let n = ids.size ();
   if n <= 1 {
     return false;

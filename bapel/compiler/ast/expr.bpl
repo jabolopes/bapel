@@ -33,7 +33,7 @@ scope ['m: Region] {
       variant { (AstPattern 'm) pat_struct = fields }
     }
 
-    fn write_bpl ['r: Region](self: &AstPattern 'm, sb: &StringBuilder 'r) -> () {
+    fn write_bpl(self: &AstPattern 'm, sb: &StringBuilder) -> () {
       match *self {
         pat_var v => {
           if v.by_ref { sb.append "&"; }
