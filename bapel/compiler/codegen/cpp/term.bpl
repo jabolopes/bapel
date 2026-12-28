@@ -487,9 +487,8 @@ fn print_match_term(p: &CppPrinter 'm 'o, term: &IrTerm 'm) -> () {
     p.write "}";
   }
 }
-}
 
-impl ['m: Region, 'o: Region] CppPrinter 'm 'o {
+impl CppPrinter 'm 'o {
 fn print_projection_term(p: &Self, term: &IrTerm 'm) -> () {
   if term.data is projection c {
     let obj_type = match c.reduced_type {
@@ -859,5 +858,6 @@ fn print_term(p: &Self, term: &IrTerm 'm) -> () {
     }
   }
   ()
+}
 }
 }

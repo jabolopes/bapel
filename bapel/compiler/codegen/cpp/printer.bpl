@@ -8,7 +8,8 @@ imports {
   bapel.region
 }
 
-type CppPrinter ['m: Region, 'o: Region] = struct {
+scope ['m: Region, 'o: Region] {
+type CppPrinter = struct {
   mod_reg: RegionHandle 'm,
   out_reg: RegionHandle 'o,
   out: StringBuilder 'o,
@@ -28,13 +29,14 @@ type CppPrinter ['m: Region, 'o: Region] = struct {
   decl_by_hash: Map 'o (String 'm) (IrDecl 'm)
 }
 
-impl ['m: Region, 'o: Region] Writer for (CppPrinter 'm 'o) {
+impl Writer for (CppPrinter 'm 'o) {
   fn write_str ['s: Region](self: &Self, s: String 's) -> () {
     self.out.append s;
   }
   fn write_char(self: &Self, c: i8) -> () {
     self.out.append_char c;
   }
+}
 }
 
 scope ['m: Region] {
@@ -137,7 +139,8 @@ fn find_trait_decl_in_list(list: &Vec 'm (IrDecl 'm), id: String 's) -> Optional
 }
 }
 
-impl ['m: Region, 'o: Region] CppPrinter 'm 'o {
+scope ['m: Region, 'o: Region] {
+impl CppPrinter 'm 'o {
   fn index_decls_pass1(self: &Self, list: &Vec 'm (IrDecl 'm)) -> () {
     for d in list {
       let id = d.id self.mod_reg;
@@ -352,4 +355,5 @@ impl ['m: Region, 'o: Region] CppPrinter 'm 'o {
     }
     id.clone_into self.mod_reg
   }
+}
 }

@@ -9,13 +9,13 @@ imports {
 }
 
 
-type Expect ['m: Region] = variant {
+scope ['m: Region] {
+type Expect = variant {
   expect_none,
   expect_eq (IrType 'm),
   expect_sub (IrType 'm)
 }
 
-scope ['m: Region] {
 fn expect_target(e: &Expect 'm) -> Optional (IrType 'm) {
   match *e {
     expect_none => Optional.none (),
@@ -124,12 +124,12 @@ fn adjust_receiver(
 }
 }
 
-type Infer ['m: Region, 'r: Region] = struct {
+scope ['m: Region, 'r: Region] {
+type Infer = struct {
   state: UnificationState 'm,
   expect_returns: Vec 'r (IrType 'm)
 }
 
-scope ['m: Region, 'r: Region] {
 fn infer_ok(t: IrTerm 'm, c: Context 'm 'r) -> Result (IrTerm 'm, Context 'm 'r) (String 'r) {
   Result.ok (t, c)
 }
@@ -137,9 +137,8 @@ fn infer_ok(t: IrTerm 'm, c: Context 'm 'r) -> Result (IrTerm 'm, Context 'm 'r)
 fn infer_err(msg: String 'r) -> Result (IrTerm 'm, Context 'm 'r) (String 'r) {
   Result.err msg
 }
-}
 
-impl ['m: Region, 'r: Region] Infer 'm 'r {
+impl Infer 'm 'r {
 fn mk(mod_reg: RegionHandle 'm, reg: RegionHandle 'r) -> Infer 'm 'r {
   struct {
     state = UnificationState.mk mod_reg,
@@ -996,7 +995,6 @@ fn infer_term_impl(
 }
 }
 
-scope ['m: Region, 'r: Region] {
 pub fn infer_function(ctx: &Context 'm 'r, f: &IrFunction 'm) -> (Optional (String 'r), IrFunction 'm, Context 'm 'r) {
   let arg_types = Vec.mk ctx.mod_reg;
   let an = f.args.size ();

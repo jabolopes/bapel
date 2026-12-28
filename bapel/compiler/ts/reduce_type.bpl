@@ -8,9 +8,11 @@ imports {
 }
 
 
-type VarSubst ['m: Region] = struct {
+scope ['m: Region] {
+type VarSubst = struct {
   var: String 'm,
   val: IrType 'm
+}
 }
 
 fn apply_substs ['m: Region, 'r: Region](

@@ -10,13 +10,6 @@ imports {
   bapel.region
 }
 
-pub type CompSourceFileQuery ['m: Region] = struct {
-  file_imports: Vec 'm (ModuleID 'm),
-  file_impls: Vec 'm (Filename 'm),
-  file_flags: Vec 'm (Filename 'm),
-  decls: Vec 'm (IrDecl 'm)
-}
-
 pub trait ModuleQuerier {
   fn resolve_base_filename ['m: Region](self: &Self, reg: RegionHandle 'm, module_id: &ModuleID 'm) -> Filename 'm
   fn resolve_impl_filename ['m: Region](self: &Self, reg: RegionHandle 'm, base: &Filename 'm, rel: &Filename 'm) -> Filename 'm
@@ -24,6 +17,13 @@ pub trait ModuleQuerier {
 }
 
 scope ['m: Region] {
+  pub type CompSourceFileQuery = struct {
+    file_imports: Vec 'm (ModuleID 'm),
+    file_impls: Vec 'm (Filename 'm),
+    file_flags: Vec 'm (Filename 'm),
+    decls: Vec 'm (IrDecl 'm)
+  }
+
   fn clean_imports(mod_reg: RegionHandle 'm, imps: &Vec 'm (IrImport 'm)) -> Vec 'm (IrImport 'm) {
     let out = Vec.mk mod_reg;
     region tmp : Global {

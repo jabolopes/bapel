@@ -8,7 +8,8 @@ imports {
   bapel.region
 }
 
-impl ['m: Region, 'o: Region] CppPrinter 'm 'o {
+scope ['m: Region, 'o: Region] {
+impl CppPrinter 'm 'o {
 fn open_namespace ['s: Region](p: &Self, id_sv: String 's) -> (bool, String 's) {
   let pos = rfind_colon_colon id_sv;
   if pos < 0 {
@@ -28,6 +29,7 @@ fn close_namespace(p: &Self, opened: bool) -> () {
 }
 
 }
+}
 
 fn is_mode_public(mode: &PrinterMode) -> bool {
   *mode is mode_public_header
@@ -41,7 +43,8 @@ fn should_emit_in_header(m: &PrinterMode, _export_flag: bool) -> bool {
   is_mode_public m
 }
 
-impl ['m: Region, 'o: Region] CppPrinter 'm 'o {
+scope ['m: Region, 'o: Region] {
+impl CppPrinter 'm 'o {
 fn print_typename_template_header(p: &Self, tvars: &Vec 'm (String 'm)) -> () {
   let n = tvars.size ();
   if n > 0 {
@@ -56,6 +59,7 @@ fn print_typename_template_header(p: &Self, tvars: &Vec 'm (String 'm)) -> () {
   ()
 }
 
+}
 }
 
 scope ['m: Region] {
@@ -144,7 +148,8 @@ pub fn print_module_to_string(mod_reg: RegionHandle 'm, mod_in: &IrTypedModule '
 }
 }
 
-impl ['m: Region, 'o: Region] CppPrinter 'm 'o {
+scope ['m: Region, 'o: Region] {
+impl CppPrinter 'm 'o {
 fn print_alias_decl ['s: Region](p: &Self, id: String 's, typ: &IrType 'm, tvars: &Vec 'm (String 'm), is_internal: bool) -> () {
   match typ.data {
     lambda_t _ => {
@@ -389,7 +394,6 @@ fn print_function_signature(p: &Self, f: &IrFunction 'm) -> () {
 
 }
 
-scope ['m: Region, 'o: Region] {
 fn print_function_body(p: &CppPrinter 'm 'o, body: &IrTerm 'm, ret_type: &IrType 'm) -> () {
   let hoisted = hoist_function_body (p.mod_reg, body);
   let old_last = p.last_term;
@@ -516,9 +520,8 @@ pub fn print_module_to_string_in(mod_reg: RegionHandle 'm, out_reg: RegionHandle
   let sb = p.out;
   sb.freeze ()
 }
-}
 
-impl ['m: Region, 'o: Region] CppPrinter 'm 'o {
+impl CppPrinter 'm 'o {
 fn print_impl_method_decls(p: &Self, methods: &Vec 'm (IrFunction 'm)) -> () {
   for m in methods {
     let mtps = m.type_params;
@@ -766,4 +769,5 @@ fn print_decls(p: &Self, decls: &Vec 'm (IrDecl 'm)) -> () {
   ()
 }
 
+}
 }

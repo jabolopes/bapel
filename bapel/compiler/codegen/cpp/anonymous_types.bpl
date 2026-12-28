@@ -8,9 +8,11 @@ imports {
   bapel.region
 }
 
-type AnonymousType ['m: Region] = struct {
+scope ['m: Region] {
+type AnonymousType = struct {
   name_type: IrType 'm,
   alias_decl: IrDecl 'm
+}
 }
 
 fn collect_region_vars ['m: Region](mod_reg: RegionHandle 'm, typ: &IrType 'm, out: &Set 'm (String 'm)) -> () {
@@ -145,9 +147,11 @@ fn write_type_for_hash ['m: Region](sb: &StringBuilder 'm, typ: &IrType 'm) -> (
   }
 }
 
-type AnonymState ['m: Region] = struct {
+scope ['m: Region] {
+type AnonymState = struct {
   types: Map 'm (String 'm) (AnonymousType 'm),
   order: Vec 'm (String 'm)
+}
 }
 
 scope ['m: Region](mod_reg: RegionHandle 'm) {

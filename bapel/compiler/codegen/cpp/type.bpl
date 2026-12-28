@@ -102,7 +102,8 @@ fn match_type ['m: Region](
   }
 }
 
-impl ['m: Region, 'o: Region] CppPrinter 'm 'o {
+scope ['m: Region, 'o: Region] {
+impl CppPrinter 'm 'o {
 fn write_decl_name(p: &Self, d: &IrDecl 'm) -> () {
   let did = d.id p.mod_reg;
   if is_anonymous_type_id did {
@@ -510,5 +511,6 @@ fn print_template_params(
     }
   }
   p.write "> ";
+}
 }
 }

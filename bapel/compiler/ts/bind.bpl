@@ -7,55 +7,56 @@ imports {
   bapel.region
 }
 
-pub type AliasBindData ['m: Region] = struct {
-  name: String 'm,
-  typ: IrType 'm
-}
-
-pub type ConstBindData ['m: Region] = struct {
-  name: String 'm,
-  kind: IrKind 'm
-}
-
 pub type ScopeBindData = struct {
   level: i64
 }
 
-pub type TermDeclBindData ['m: Region] = struct {
+scope ['m: Region] {
+pub type AliasBindData = struct {
   name: String 'm,
   typ: IrType 'm
 }
 
-pub type TermDefBindData ['m: Region] = struct {
+pub type ConstBindData = struct {
+  name: String 'm,
+  kind: IrKind 'm
+}
+
+pub type TermDeclBindData = struct {
   name: String 'm,
   typ: IrType 'm
 }
 
-pub type TypeParamBindData ['m: Region] = struct {
+pub type TermDefBindData = struct {
+  name: String 'm,
+  typ: IrType 'm
+}
+
+pub type TypeParamBindData = struct {
   name: String 'm,
   kind: IrKind 'm,
   bounds: Vec 'm (IrType 'm)
 }
 
-pub type TraitBindData ['m: Region] = struct {
+pub type TraitBindData = struct {
   name: String 'm,
   type_params: Vec 'm (TypeParam 'm (IrType 'm)),
   methods: Vec 'm (IrSignature 'm)
 }
 
-pub type TraitImplBindData ['m: Region] = struct {
+pub type TraitImplBindData = struct {
   type_params: Vec 'm (TypeParam 'm (IrType 'm)),
   trait_type: IrType 'm,
   type_name: IrType 'm,
   methods: Vec 'm (IrFunction 'm)
 }
 
-pub type RegionBindData ['m: Region] = struct {
+pub type RegionBindData = struct {
   name: String 'm,
   parent: String 'm
 }
 
-pub type Binding ['m: Region] = variant {
+pub type Binding = variant {
   alias_bind AliasBindData 'm,
   const_bind ConstBindData 'm,
   region_bind RegionBindData 'm,
@@ -67,7 +68,7 @@ pub type Binding ['m: Region] = variant {
   trait_impl_bind TraitImplBindData 'm
 }
 
-impl ['m: Region] Binding 'm {
+impl Binding 'm {
   fn new_alias(name: String 'm, typ: IrType 'm) -> Binding 'm {
     variant { (Binding 'm) alias_bind = struct { name = name, typ = typ } }
   }
@@ -117,4 +118,5 @@ impl ['m: Region] Binding 'm {
       methods = methods
     } }
   }
+}
 }

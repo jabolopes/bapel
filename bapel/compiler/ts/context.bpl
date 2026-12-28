@@ -91,11 +91,6 @@ fn ts_match_type ['m: Region, 'r: Region](
   }
 }
 
-pub type ContextNode ['m: Region, 'r: Region] = struct {
-  bind: Binding 'm,
-  next: 'r.Ptr (ContextNode 'm 'r)
-}
-
 fn qualified_key ['m: Region](mod_reg: RegionHandle 'm, module_id: String 'm, name: String 'm) -> String 'm {
   if module_id.empty () {
     return name;
@@ -105,7 +100,13 @@ fn qualified_key ['m: Region](mod_reg: RegionHandle 'm, module_id: String 'm, na
   sb.freeze ()
 }
 
-pub type Context ['m: Region, 'r: Region] = struct {
+scope ['m: Region, 'r: Region] {
+pub type ContextNode = struct {
+  bind: Binding 'm,
+  next: 'r.Ptr (ContextNode 'm 'r)
+}
+
+pub type Context = struct {
   mod_reg: RegionHandle 'm,
   reg: RegionHandle 'r,
   head: 'r.Ptr (ContextNode 'm 'r),
@@ -122,7 +123,7 @@ pub type Context ['m: Region, 'r: Region] = struct {
   tvar_gen: i64
 }
 
-impl ['m: Region, 'r: Region] Context 'm 'r {
+impl Context 'm 'r {
   fn empty(mod_reg: RegionHandle 'm, reg: RegionHandle 'r) -> Context 'm 'r {
     struct {
       mod_reg = mod_reg,
@@ -851,4 +852,5 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
       }
     }
   }
+}
 }

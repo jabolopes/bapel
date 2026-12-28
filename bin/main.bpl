@@ -23,25 +23,6 @@ impls {
   "cmd_test.bpl"
 }
 
-type BazelTarget ['r: Region] = struct {
-  kind: String 'r,
-  name: String 'r,
-  srcs: Vec 'r (String 'r),
-  hdrs: Vec 'r (String 'r),
-  copts: Vec 'r (String 'r),
-  linkopts: Vec 'r (String 'r),
-  deps: Vec 'r (String 'r)
-}
-
-type CompileJob ['s: Region] = struct {
-  baseFile: String 's,
-  outPath: String 's
-}
-
-type JobErrors ['c: Region] = struct {
-  errs: Vec 'c (Optional (String 'c))
-}
-
 type PhaseTimers = struct {
   normalize_ns: i64,
   typecheck_ns: i64,
@@ -88,6 +69,25 @@ fn execInDir ['r: Region, 'c: Region, 'a: Region, 'd: Region](
 }
 
 scope ['r: Region] {
+  type BazelTarget = struct {
+    kind: String 'r,
+    name: String 'r,
+    srcs: Vec 'r (String 'r),
+    hdrs: Vec 'r (String 'r),
+    copts: Vec 'r (String 'r),
+    linkopts: Vec 'r (String 'r),
+    deps: Vec 'r (String 'r)
+  }
+
+  type CompileJob = struct {
+    baseFile: String 'r,
+    outPath: String 'r
+  }
+
+  type JobErrors = struct {
+    errs: Vec 'r (Optional (String 'r))
+  }
+
   fn isLinkFlag(flag: String 'r) -> bool {
     flag.starts_with "-l" || flag.starts_with "-L" || flag.starts_with "-Wl," || flag == "-pthread"
   }

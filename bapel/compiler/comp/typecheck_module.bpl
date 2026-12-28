@@ -17,10 +17,12 @@ pub type TypecheckOptions = struct {
   skip_undefined_term_checks: bool
 }
 
-type SymbolStatus ['m: Region] = struct {
+scope ['m: Region] {
+type SymbolStatus = struct {
   sym_decl: IrDecl 'm,
   declared: bool,
   defined: bool
+}
 }
 
 scope ['m: Region, 'r: Region] {

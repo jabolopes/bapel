@@ -21,13 +21,14 @@ pub fn rfind_char(s: String 'r, ch: i8) -> i64 {
 }
 }
 
-pub type CompModuleFinder ['s: Region] = struct {
+scope ['s: Region] {
+pub type CompModuleFinder = struct {
   reg: RegionHandle 's,
   modules_by_name: Map 's (String 's) (String 's),
   modules_by_prefix: Map 's (String 's) (String 's)
 }
 
-impl ['s: Region] CompModuleFinder 's {
+impl CompModuleFinder 's {
   fn empty(reg: RegionHandle 's) -> CompModuleFinder 's {
     struct {
       reg = reg,
@@ -107,4 +108,5 @@ impl ['s: Region] CompModuleFinder 's {
     };
     struct { value = norm, pos = Pos.empty () }
   }
+}
 }

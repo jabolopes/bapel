@@ -6,12 +6,13 @@ imports {
   bapel.region
 }
 
-type RenameContext ['m: Region, 'r: Region] = struct {
+scope ['m: Region, 'r: Region] {
+type RenameContext = struct {
   left: Vec 'r (String 'm),
   right: Vec 'r (String 'm)
 }
 
-impl ['m: Region, 'r: Region] RenameContext 'm 'r {
+impl RenameContext 'm 'r {
   fn mk(reg: RegionHandle 'r) -> RenameContext 'm 'r {
     struct {
       left = Vec.mk reg,
@@ -79,4 +80,5 @@ impl ['m: Region, 'r: Region] RenameContext 'm 'r {
     }
     *lv == *rv
   }
+}
 }

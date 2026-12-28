@@ -46,18 +46,12 @@ fn satisfies_bounds(ctx: &Context 'm 'r, self_type: &IrType 'm, bounds: &Vec 'm 
 
 }
 
-type TypePair ['m: Region] = struct {
+scope ['m: Region] {
+type TypePair = struct {
   left: IrType 'm,
   right: IrType 'm
 }
 
-type Subtype ['m: Region, 'r: Region] = struct {
-  ctx: Context 'm 'r,
-  assumed: Vec 'r (TypePair 'm),
-  rn: RenameContext 'm 'r
-}
-
-scope ['m: Region] {
 fn extract_region_ptr(t: &IrType 'm) -> (i64, String 'm, IrType 'm) {
   let empty: String 'm = "";
   let unit_t = IrType.new_unit ();
@@ -95,6 +89,12 @@ fn extract_region_ptr(t: &IrType 'm) -> (i64, String 'm, IrType 'm) {
 }
 
 scope ['m: Region, 'r: Region] {
+type Subtype = struct {
+  ctx: Context 'm 'r,
+  assumed: Vec 'r (TypePair 'm),
+  rn: RenameContext 'm 'r
+}
+
 fn is_assumed(assumed: &Vec 'r (TypePair 'm), left: &IrType 'm, right: &IrType 'm) -> bool {
   for pair in *assumed {
     if pair.left.equals left && pair.right.equals right {
@@ -222,9 +222,8 @@ fn types_equal_rn(
     _ => left.equals right
   }
 }
-}
 
-impl ['m: Region, 'r: Region] Subtype 'm 'r {
+impl Subtype 'm 'r {
   fn mk(ctx: &Context 'm 'r) -> Subtype 'm 'r {
     struct {
       ctx = *ctx,
@@ -492,7 +491,6 @@ impl ['m: Region, 'r: Region] Subtype 'm 'r {
   }
 }
 
-scope ['m: Region, 'r: Region] {
 pub fn subtype(ctx: &Context 'm 'r, left: &IrType 'm, right: &IrType 'm) -> Result () (String 'r) {
   is_wellformed_type_res (ctx, left)?;
   is_wellformed_type_res (ctx, right)?;

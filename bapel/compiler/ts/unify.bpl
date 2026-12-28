@@ -20,14 +20,15 @@ fn same_named_ids ['m: Region](a: &Vec 'm (NamedType 'm (IrType 'm)), b: &Vec 'm
   true
 }
 
-type UnificationState ['m: Region] = struct {
+scope ['m: Region] {
+type UnificationState = struct {
   mod_reg: RegionHandle 'm,
   solutions: Map 'm i64 (IrType 'm),
   defaults: Map 'm i64 (IrType 'm),
   evar_gen: i64
 }
 
-impl ['m: Region] UnificationState 'm {
+impl UnificationState 'm {
   fn mk(mod_reg: RegionHandle 'm) -> UnificationState 'm {
     struct {
       mod_reg = mod_reg,
@@ -274,6 +275,7 @@ impl ['m: Region] UnificationState 'm {
       _ => (false, *typ)
     }
   }
+}
 }
 
 scope ['m: Region, 'r: Region] {

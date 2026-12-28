@@ -9,30 +9,6 @@ imports {
   bapel.region
 }
 
-type ResolveEnv ['m: Region, 'r: Region] = struct {
-  mod_reg: RegionHandle 'm,
-  reg: RegionHandle 'r,
-  cur_mod_id: String 'm,
-  local_types: Map 'r (String 'r) bool,
-  local_terms: Map 'r (String 'r) bool,
-  imp_types: Map 'r (String 'r) (String 'm),
-  imp_terms: Map 'r (String 'r) (String 'm),
-  tscope: Vec 'r (String 'm),
-  vscope: Vec 'r (String 'm),
-  pat_counter: i64,
-  err: Optional (String 'm)
-}
-
-impl ['m: Region, 'r: Region] ResolveEnv 'm 'r {
-  fn gen_id ['s: Region](self: &Self, pfx: String 's) -> String 'm {
-    let idx = self.pat_counter;
-    self.pat_counter <- idx + 1;
-    let sb = StringBuilder.mk self.mod_reg;
-    format (&sb, "${pfx}{idx}");
-    sb.freeze ()
-  }
-}
-
 scope ['m: Region] {
   fn is_builtin_type(name: String 'm) -> bool {
     name == "bool" || name == "i8" || name == "i16" || name == "i32" ||
@@ -229,6 +205,30 @@ scope ['m: Region] {
 }
 
 scope ['m: Region, 'r: Region] {
+  type ResolveEnv = struct {
+    mod_reg: RegionHandle 'm,
+    reg: RegionHandle 'r,
+    cur_mod_id: String 'm,
+    local_types: Map 'r (String 'r) bool,
+    local_terms: Map 'r (String 'r) bool,
+    imp_types: Map 'r (String 'r) (String 'm),
+    imp_terms: Map 'r (String 'r) (String 'm),
+    tscope: Vec 'r (String 'm),
+    vscope: Vec 'r (String 'm),
+    pat_counter: i64,
+    err: Optional (String 'm)
+  }
+
+  impl ResolveEnv 'm 'r {
+    fn gen_id ['s: Region](self: &Self, pfx: String 's) -> String 'm {
+      let idx = self.pat_counter;
+      self.pat_counter <- idx + 1;
+      let sb = StringBuilder.mk self.mod_reg;
+      format (&sb, "${pfx}{idx}");
+      sb.freeze ()
+    }
+  }
+
   fn set_resolve_err ['s: Region](env: &ResolveEnv 'm 'r, pos: Pos 'm, msg: String 's) -> () {
     if env.err is none {
       let sb = StringBuilder.mk env.mod_reg;

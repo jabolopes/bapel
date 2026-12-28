@@ -8,11 +8,6 @@ imports {
   bapel.region
 }
 
-type ParamInfo ['m: Region] = struct {
-  name: String 'm,
-  kind: IrKind 'm
-}
-
 fn non_regular_err ['m: Region](reg: RegionHandle 'm, pos: &Pos 'm, alias_id: &String 'm) -> String 'm {
   let err = StringBuilder.mk reg;
   let fp = pos.to_error_string reg;
@@ -21,6 +16,11 @@ fn non_regular_err ['m: Region](reg: RegionHandle 'm, pos: &Pos 'm, alias_id: &S
 }
 
 scope ['m: Region](mod_reg: RegionHandle 'm) {
+type ParamInfo = struct {
+  name: String 'm,
+  kind: IrKind 'm
+}
+
 fn rewrite_type_self_rec(
   typ: &IrType 'm,
   alias_id: &String 'm,
