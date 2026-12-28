@@ -834,6 +834,9 @@ fn print_term(p: &Self, term: &IrTerm 'm) -> () {
     },
     struct_t s => {
       let was_last = p.emit_last_term_prefix ();
+      if s.type_name is some _ && term.typ is some st {
+        p.print_type &st;
+      }
       p.write "{";
       let n = s.values.size ();
       for i in Range.mk (0, n) {

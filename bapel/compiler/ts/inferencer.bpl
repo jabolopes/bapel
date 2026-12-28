@@ -863,6 +863,7 @@ fn infer_struct(
   self: &Self,
   ctx: &Context 'm 'r,
   evar: &IrType 'm,
+  type_name: Optional (IrType 'm),
   values: &Vec 'm (LabelValue 'm (IrTerm 'm)),
   expect_type: &Expect 'm,
   pos: Pos 'm
@@ -870,11 +871,36 @@ fn infer_struct(
   let none_t = Optional.none ();
   let struct_type = none_t;
   let struct_alias = none_t;
-  if expect_type.target () is some et {
-    let red = ctx.resolve_head_unfolded &et;
-    if red.data is struct_t {
-      struct_type <- Optional.some red;
-      struct_alias <- Optional.some et;
+  let resolved_tn = none_t;
+  match type_name {
+    some tn_raw => {
+      let tn = tn_raw;
+      if ctx.infer_kind_res &tn is ok k {
+        let cur_k = k;
+        for cur_k is arrow_kind ak {
+          tn <- IrType.new_app (ctx.mod_reg, tn, self.state.new_evar ());
+          cur_k <- ak.right.get ();
+        }
+      }
+      let red = ctx.resolve_head_unfolded &tn;
+      if red.data is struct_t {
+        struct_type <- Optional.some red;
+        struct_alias <- Optional.some tn;
+        resolved_tn <- Optional.some tn;
+      } else {
+        let e = StringBuilder.mk ctx.reg;
+        format (&e, "type {tn} is not a struct type");
+        return infer_err (e.freeze ());
+      }
+    },
+    none _ => {
+      if expect_type.target () is some et {
+        let red = ctx.resolve_head_unfolded &et;
+        if red.data is struct_t {
+          struct_type <- Optional.some red;
+          struct_alias <- Optional.some et;
+        }
+      }
     }
   }
   let new_vals = Vec.mk ctx.mod_reg;
@@ -894,7 +920,7 @@ fn infer_struct(
     none _ => IrType.new_struct result_fields
   };
   unify (ctx, &self.state, evar, &final_t);
-  let out = IrTerm.new_struct (new_vals, Optional.some final_t, pos);
+  let out = IrTerm.new_named_struct (resolved_tn, new_vals, Optional.some final_t, pos);
   infer_ok (out, *ctx)
 }
 
@@ -1034,7 +1060,7 @@ fn infer_term_impl(
       unify (ctx, &self.state, evar, &unit_t);
       infer_ok (IrTerm.new_continue (Optional.some unit_t, pos), *ctx)
     },
-    struct_t s => self.infer_struct (ctx, evar, &s.values, expect_type, pos),
+    struct_t s => self.infer_struct (ctx, evar, s.type_name, &s.values, expect_type, pos),
     tuple_t elems => self.infer_tuple (ctx, evar, &elems, expect_type, pos),
     type_abs c => self.infer_type_abs (ctx, evar, c.param, c.body.as_raw (), term, pos),
     var_t sym => self.infer_var (ctx, evar, &sym, term)

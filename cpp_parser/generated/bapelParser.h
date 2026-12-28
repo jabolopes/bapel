@@ -1828,6 +1828,7 @@ public:
     antlr4::tree::TerminalNode *STRUCT();
     antlr4::tree::TerminalNode *LBRACE();
     antlr4::tree::TerminalNode *RBRACE();
+    Type_Context *type_();
     LabelValuesContext *labelValues();
     antlr4::tree::TerminalNode *COMMA();
 

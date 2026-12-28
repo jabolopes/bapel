@@ -200,7 +200,7 @@ scope ['r: Region] {
     let c0 = typecheck_total_ns ();
     let builtModules = Vec.mk reg;
     let targets = Vec.mk reg;
-    let timers: PhaseTimers = struct { normalize_ns = 0, typecheck_ns = 0, codegen_ns = 0 };
+    let timers = struct PhaseTimers { normalize_ns = 0, typecheck_ns = 0, codegen_ns = 0 };
     let err: i64 = 0;
     region session_reg : Global {
       let session = mk_session_querier session_reg;
@@ -209,7 +209,7 @@ scope ['r: Region] {
       if norm_err != 0 {
         err <- norm_err;
       } else {
-        let opts: TypecheckOptions = struct {
+        let opts = struct TypecheckOptions {
           skip_default_context = false,
           skip_term_typechecker = false,
           skip_undefined_term_checks = false
@@ -220,8 +220,7 @@ scope ['r: Region] {
           for _ in Range.mk (0, n_jobs) {
             v.push (Optional.none ());
           }
-          let je: JobErrors 'creg = struct { errs = v };
-          je
+          struct JobErrors { errs = v }
         };
         let cg_mu = Mutex.mk (reg, 0);
         let pool = ThreadPool.global ();

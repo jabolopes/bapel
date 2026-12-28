@@ -261,7 +261,7 @@ parenExpr: LPAREN (expression (COMMA expression)*)? RPAREN;
 
 injectionExpr: VARIANT LBRACE type_ labelValue RBRACE;
 
-structExpr: STRUCT LBRACE (labelValues (COMMA?))? RBRACE;
+structExpr: STRUCT type_? LBRACE (labelValues (COMMA?))? RBRACE;
 
 labelValues: labelValue (COMMA labelValue)*;
 labelValue: id ASSIGN expression

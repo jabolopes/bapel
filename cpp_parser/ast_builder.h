@@ -1347,11 +1347,15 @@ public:
   }
 
   antlrcpp::Any visitStructExpr(bapelParser::StructExprContext *ctx) override {
+    ::modules::bapel_core::Optional<IrType> type_name =
+        ctx->type_()
+            ? ::modules::bapel_core::inherents::Optional<IrType>::some(ctx->type_()->accept(this).as<IrType>())
+            : ::modules::bapel_core::inherents::Optional<IrType>::none();
     std::vector<AstLabelValue<AstExpr>> values;
     if (ctx->labelValues()) {
       values = ctx->labelValues()->accept(this).as<std::vector<AstLabelValue<AstExpr>>>();
     }
-    return ::modules::bapel_compiler_ast::inherents::AstExpr::new_struct(to_bpl_vec(reg_, values), pos_from_context(filename_, ctx));
+    return ::modules::bapel_compiler_ast::inherents::AstExpr::new_named_struct(std::move(type_name), to_bpl_vec(reg_, values), pos_from_context(filename_, ctx));
   }
 
   antlrcpp::Any visitLabelValues(bapelParser::LabelValuesContext *ctx) override {
