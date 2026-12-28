@@ -12,16 +12,16 @@ int64_t test_for_in() {
     bapel::Region* r = &__arena_r.region;
     {
       ::modules::bapel_collections::Vec<int64_t> v =
-          ::modules::bapel_collections::inherents::Vec::mk<int64_t>(r);
-      ::modules::bapel_collections::inherents::Vec::push<int64_t>(
+          ::modules::bapel_collections::inherents::Vec<int64_t>::mk(r);
+      ::modules::bapel_collections::inherents::Vec<int64_t>::push(
           ::modules::bapel_core::inherents::Ptr<
               ::modules::bapel_collections::Vec<int64_t>>::mk(v),
           static_cast<int64_t>(1));
-      ::modules::bapel_collections::inherents::Vec::push<int64_t>(
+      ::modules::bapel_collections::inherents::Vec<int64_t>::push(
           ::modules::bapel_core::inherents::Ptr<
               ::modules::bapel_collections::Vec<int64_t>>::mk(v),
           static_cast<int64_t>(2));
-      ::modules::bapel_collections::inherents::Vec::push<int64_t>(
+      ::modules::bapel_collections::inherents::Vec<int64_t>::push(
           ::modules::bapel_core::inherents::Ptr<
               ::modules::bapel_collections::Vec<int64_t>>::mk(v),
           static_cast<int64_t>(3));
@@ -179,14 +179,14 @@ int64_t test_for_in() {
         };
       };
       ::modules::bapel_collections::Vec<::modules::for_in::Point> pts =
-          ::modules::bapel_collections::inherents::Vec::mk<
-              ::modules::for_in::Point>(r);
-      ::modules::bapel_collections::inherents::Vec::push<
-          ::modules::for_in::Point>(
-          ::modules::bapel_core::inherents::Ptr<
-              ::modules::bapel_collections::Vec<::modules::for_in::Point>>::
-              mk(pts),
-          {.x = static_cast<int64_t>(3), .y = static_cast<int64_t>(4)});
+          ::modules::bapel_collections::inherents::Vec<
+              ::modules::for_in::Point>::mk(r);
+      ::modules::bapel_collections::inherents::Vec<::modules::for_in::Point>::
+          push(
+              ::modules::bapel_core::inherents::Ptr<
+                  ::modules::bapel_collections::Vec<::modules::for_in::Point>>::
+                  mk(pts),
+              {.x = static_cast<int64_t>(3), .y = static_cast<int64_t>(4)});
       int64_t px = static_cast<int64_t>(0);
       {
         ::modules::bapel_collections::VecPtrIter<::modules::for_in::Point>
@@ -255,7 +255,7 @@ int64_t test_for_in() {
         };
       };
       ::modules::bapel_collections::Slice<int64_t> sl =
-          ::modules::bapel_collections::inherents::Vec::as_slice<int64_t>(
+          ::modules::bapel_collections::inherents::Vec<int64_t>::as_slice(
               ::modules::bapel_core::inherents::Ptr<
                   ::modules::bapel_collections::Vec<int64_t>>::mk(v));
       int64_t ssum = static_cast<int64_t>(0);
@@ -319,7 +319,7 @@ int64_t test_for_in() {
         };
       };
       ::modules::bapel_collections::MutSlice<int64_t> msl =
-          ::modules::bapel_collections::inherents::Vec::as_mut_slice<int64_t>(
+          ::modules::bapel_collections::inherents::Vec<int64_t>::as_mut_slice(
               ::modules::bapel_core::inherents::Ptr<
                   ::modules::bapel_collections::Vec<int64_t>>::mk(v));
       {
@@ -387,12 +387,12 @@ int64_t test_for_in() {
         };
       };
       ::modules::bapel_collections::Map<int64_t, int64_t> mp =
-          ::modules::bapel_collections::inherents::Map::mk<int64_t, int64_t>(r);
-      ::modules::bapel_collections::inherents::Map::insert<int64_t, int64_t>(
+          ::modules::bapel_collections::inherents::Map<int64_t, int64_t>::mk(r);
+      ::modules::bapel_collections::inherents::Map<int64_t, int64_t>::insert(
           ::modules::bapel_core::inherents::Ptr<
               ::modules::bapel_collections::Map<int64_t, int64_t>>::mk(mp),
           static_cast<int64_t>(1), static_cast<int64_t>(10));
-      ::modules::bapel_collections::inherents::Map::insert<int64_t, int64_t>(
+      ::modules::bapel_collections::inherents::Map<int64_t, int64_t>::insert(
           ::modules::bapel_core::inherents::Ptr<
               ::modules::bapel_collections::Map<int64_t, int64_t>>::mk(mp),
           static_cast<int64_t>(2), static_cast<int64_t>(20));
@@ -429,12 +429,12 @@ int64_t test_for_in() {
         };
       };
       ::modules::bapel_collections::Set<int64_t> st =
-          ::modules::bapel_collections::inherents::Set::mk<int64_t>(r);
-      ::modules::bapel_collections::inherents::Set::insert<int64_t>(
+          ::modules::bapel_collections::inherents::Set<int64_t>::mk(r);
+      ::modules::bapel_collections::inherents::Set<int64_t>::insert(
           ::modules::bapel_core::inherents::Ptr<
               ::modules::bapel_collections::Set<int64_t>>::mk(st),
           static_cast<int64_t>(5));
-      ::modules::bapel_collections::inherents::Set::insert<int64_t>(
+      ::modules::bapel_collections::inherents::Set<int64_t>::insert(
           ::modules::bapel_core::inherents::Ptr<
               ::modules::bapel_collections::Set<int64_t>>::mk(st),
           static_cast<int64_t>(7));

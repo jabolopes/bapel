@@ -9,7 +9,7 @@ namespace modules::block_semicolon {
 std::monostate push_one(
     ::modules::bapel_core::Ptr<::modules::bapel_collections::Vec<int64_t>> v,
     int64_t x) {
-  ::modules::bapel_collections::inherents::Vec::push<int64_t>(v, x);
+  ::modules::bapel_collections::inherents::Vec<int64_t>::push(v, x);
   return std::monostate();
 }
 
@@ -28,9 +28,9 @@ int64_t test_blocks(bool flag) {
     bapel::Region* r = &__arena_r.region;
     {
       ::modules::bapel_collections::Vec<int64_t> v =
-          ::modules::bapel_collections::inherents::Vec::mk<int64_t>(r);
+          ::modules::bapel_collections::inherents::Vec<int64_t>::mk(r);
       if (flag) {
-        ::modules::bapel_collections::inherents::Vec::push<int64_t>(
+        ::modules::bapel_collections::inherents::Vec<int64_t>::push(
             ::modules::bapel_core::inherents::Ptr<
                 ::modules::bapel_collections::Vec<int64_t>>::mk(v),
             static_cast<int64_t>(10));
@@ -44,7 +44,7 @@ int64_t test_blocks(bool flag) {
         if (__bpl_v0.index() == 1) {
           [[maybe_unused]] auto x = std::get<1>(__bpl_v0);
           {
-            ::modules::bapel_collections::inherents::Vec::push<int64_t>(
+            ::modules::bapel_collections::inherents::Vec<int64_t>::push(
                 ::modules::bapel_core::inherents::Ptr<
                     ::modules::bapel_collections::Vec<int64_t>>::mk(v),
                 x);
@@ -55,7 +55,7 @@ int64_t test_blocks(bool flag) {
         }
       };
       ::modules::bapel_collections::Vec<int64_t> copy =
-          ::modules::bapel_collections::inherents::Vec::mk<int64_t>(r);
+          ::modules::bapel_collections::inherents::Vec<int64_t>::mk(r);
       {
         ::modules::bapel_collections::VecIter<int64_t> __bpl_it0 =
             ::modules::bapel_core::traits::Iterable<
@@ -78,7 +78,7 @@ int64_t test_blocks(bool flag) {
             } else if (__bpl_v1.index() == 1) {
               [[maybe_unused]] auto x = std::get<1>(__bpl_v1);
               {
-                ::modules::bapel_collections::inherents::Vec::push<int64_t>(
+                ::modules::bapel_collections::inherents::Vec<int64_t>::push(
                     ::modules::bapel_core::inherents::Ptr<
                         ::modules::bapel_collections::Vec<int64_t>>::mk(copy),
                     x);

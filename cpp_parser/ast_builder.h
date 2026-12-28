@@ -939,7 +939,7 @@ public:
     AstExpr init_lam = lambda_dsl(reg_, pos, tvars, captures, fun_args, std::move(body));
 
     AstExpr mk_fn = ::modules::bapel_compiler_ast::inherents::AstExpr::new_var(
-        reg_->copy_string("sync_region_mk"), pos);
+        reg_->copy_string("SyncRegion::mk"), pos);
     AstExpr parent_expr = ::modules::bapel_compiler_ast::inherents::AstExpr::new_var(
         reg_->copy_string(parent), pos);
     std::vector<AstExpr> call_args;

@@ -51,49 +51,49 @@ int64_t test_collections() {
     bapel::Region* r = &__arena_r.region;
     {
       ::modules::bapel_collections::Vec<int64_t> v =
-          ::modules::bapel_collections::inherents::Vec::mk<int64_t>(r);
-      ::modules::bapel_collections::inherents::Vec::push<int64_t>(
+          ::modules::bapel_collections::inherents::Vec<int64_t>::mk(r);
+      ::modules::bapel_collections::inherents::Vec<int64_t>::push(
           ::modules::bapel_core::inherents::Ptr<
               ::modules::bapel_collections::Vec<int64_t>>::mk(v),
           static_cast<int64_t>(10));
       ::modules::bapel_collections::Map<::modules::bapel_core::String, int64_t>
-          m = ::modules::bapel_collections::inherents::Map::mk<
-              ::modules::bapel_core::String, int64_t>(r);
+          m = ::modules::bapel_collections::inherents::Map<
+              ::modules::bapel_core::String, int64_t>::mk(r);
       ::modules::bapel_core::String k =
           ::modules::bapel_core::inherents::String::clone_into("a", r);
-      ::modules::bapel_collections::inherents::Map::insert<
-          ::modules::bapel_core::String, int64_t>(
-          ::modules::bapel_core::inherents::Ptr<
-              ::modules::bapel_collections::Map<::modules::bapel_core::String,
-                                                int64_t>>::mk(m),
-          k, static_cast<int64_t>(20));
+      ::modules::bapel_collections::inherents::
+          Map<::modules::bapel_core::String, int64_t>::insert(
+              ::modules::bapel_core::inherents::Ptr<
+                  ::modules::bapel_collections::Map<
+                      ::modules::bapel_core::String, int64_t>>::mk(m),
+              k, static_cast<int64_t>(20));
       ::modules::bapel_collections::Set<::modules::bapel_core::String> s =
-          ::modules::bapel_collections::inherents::Set::mk<
-              ::modules::bapel_core::String>(r);
-      ::modules::bapel_collections::inherents::Set::insert<
-          ::modules::bapel_core::String>(
-          ::modules::bapel_core::inherents::Ptr<
-              ::modules::bapel_collections::Set<
-                  ::modules::bapel_core::String>>::mk(s),
-          k);
+          ::modules::bapel_collections::inherents::Set<
+              ::modules::bapel_core::String>::mk(r);
+      ::modules::bapel_collections::inherents::
+          Set<::modules::bapel_core::String>::insert(
+              ::modules::bapel_core::inherents::Ptr<
+                  ::modules::bapel_collections::Set<
+                      ::modules::bapel_core::String>>::mk(s),
+              k);
       ::modules::call_infer::internal::Holder h = {
           .items =
-              ::modules::bapel_collections::inherents::Vec::empty<int64_t>(),
+              ::modules::bapel_collections::inherents::Vec<int64_t>::empty(),
           .opt = ::modules::bapel_core::inherents::Optional<int64_t>::none()};
       (void)(h);
-      return ((::modules::bapel_collections::inherents::Vec::size<int64_t>(
+      return ((::modules::bapel_collections::inherents::Vec<int64_t>::size(
                   ::modules::bapel_core::inherents::Ptr<
                       ::modules::bapel_collections::Vec<int64_t>>::mk(v))) +
-              (::modules::bapel_collections::inherents::Map::size<
-                  ::modules::bapel_core::String, int64_t>(
-                  ::modules::bapel_core::inherents::Ptr<
-                      ::modules::bapel_collections::Map<
-                          ::modules::bapel_core::String, int64_t>>::mk(m)))) +
-             (::modules::bapel_collections::inherents::Set::size<
-                 ::modules::bapel_core::String>(
-                 ::modules::bapel_core::inherents::Ptr<
-                     ::modules::bapel_collections::Set<
-                         ::modules::bapel_core::String>>::mk(s)));
+              (::modules::bapel_collections::inherents::Map<
+                  ::modules::bapel_core::String, int64_t>::
+                   size(::modules::bapel_core::inherents::Ptr<
+                        ::modules::bapel_collections::Map<
+                            ::modules::bapel_core::String, int64_t>>::mk(m)))) +
+             (::modules::bapel_collections::inherents::
+                  Set<::modules::bapel_core::String>::size(
+                      ::modules::bapel_core::inherents::Ptr<
+                          ::modules::bapel_collections::Set<
+                              ::modules::bapel_core::String>>::mk(s)));
     }
   };
 }

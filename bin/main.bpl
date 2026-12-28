@@ -406,7 +406,7 @@ fn build ['r: Region](reg: RegionHandle 'r, moduleID: String 'r, codegenOnly: bo
         let je: JobErrors 'creg = struct { errs = v };
         je
       };
-      let cg_mu = mutex_mk ['r, i64] (reg, 0);
+      let cg_mu = Mutex.mk ['r, i64] (reg, 0);
       let pool = ThreadPool.global ();
       pool.parallel_for (n_jobs, fn [jobs, &session, opts, err_sync, cg_mu] (i: i64) {
         let job = jobs.get i;
@@ -419,8 +419,7 @@ fn build ['r: Region](reg: RegionHandle 'r, moduleID: String 'r, codegenOnly: bo
                   let msg = StringBuilder.mk mod_reg;
                   format (&msg, "Typecheck error in {job.baseFile}:\n{e}\n");
                   let s = msg.freeze ();
-                  sync_region_lock ['r, JobErrors, ()] (
-                    err_sync,
+                  err_sync.lock (
                     fn ['c: Region] [i, s] (creg: RegionHandle 'c, je: &JobErrors 'c) {
                       je.errs.set (i, Optional.some (s.clone_into creg));
                     }
@@ -437,8 +436,7 @@ fn build ['r: Region](reg: RegionHandle 'r, moduleID: String 'r, codegenOnly: bo
                     let msg = StringBuilder.mk mod_reg;
                     format (&msg, "Failed to compile: {job.baseFile}\n");
                     let s = msg.freeze ();
-                    sync_region_lock ['r, JobErrors, ()] (
-                      err_sync,
+                    err_sync.lock (
                       fn ['c: Region] [i, s] (creg: RegionHandle 'c, je: &JobErrors 'c) {
                         je.errs.set (i, Optional.some (s.clone_into creg));
                       }
@@ -451,8 +449,7 @@ fn build ['r: Region](reg: RegionHandle 'r, moduleID: String 'r, codegenOnly: bo
               let msg = StringBuilder.mk mod_reg;
               format (&msg, "Typecheck error in {job.baseFile}:\n{e}\n");
               let s = msg.freeze ();
-              sync_region_lock ['r, JobErrors, ()] (
-                err_sync,
+              err_sync.lock (
                 fn ['c: Region] [i, s] (creg: RegionHandle 'c, je: &JobErrors 'c) {
                   je.errs.set (i, Optional.some (s.clone_into creg));
                 }
@@ -462,8 +459,7 @@ fn build ['r: Region](reg: RegionHandle 'r, moduleID: String 'r, codegenOnly: bo
         };
       });
       timers.codegen_ns <- cg_mu.lock (fn (t: &i64) { *t });
-      let has_err = sync_region_lock ['r, JobErrors, bool] (
-        err_sync,
+      let has_err = err_sync.lock (
         fn ['c: Region] [n_jobs] (creg: RegionHandle 'c, je: &JobErrors 'c) {
           let out = Stderr.mk ();
           let failed = false;

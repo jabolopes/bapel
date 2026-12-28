@@ -173,7 +173,7 @@ impl ['s: Region] CompQuerier 's {
       finder = finder,
       cache = Map.mk ['s, String 's, CompSourceFileQuery 's] reg,
       parsed_cache = Map.mk ['s, String 's, AstSourceFile 's] reg,
-      mu = mutex_mk ['s, ()] (reg, ())
+      mu = Mutex.mk ['s, ()] (reg, ())
     };
     q
   }

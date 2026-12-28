@@ -66,12 +66,12 @@ int64_t test_associated() {
     bapel::Region* r = &__arena_r.region;
     {
       ::modules::bapel_collections::Vec<int64_t> v =
-          ::modules::bapel_collections::inherents::Vec::mk<int64_t>(r);
-      ::modules::bapel_collections::inherents::Vec::push<int64_t>(
+          ::modules::bapel_collections::inherents::Vec<int64_t>::mk(r);
+      ::modules::bapel_collections::inherents::Vec<int64_t>::push(
           ::modules::bapel_core::inherents::Ptr<
               ::modules::bapel_collections::Vec<int64_t>>::mk(v),
           (a) + (b));
-      return ::modules::bapel_collections::inherents::Vec::get<int64_t>(
+      return ::modules::bapel_collections::inherents::Vec<int64_t>::get(
           ::modules::bapel_core::inherents::Ptr<
               ::modules::bapel_collections::Vec<int64_t>>::mk(v),
           static_cast<int64_t>(0));

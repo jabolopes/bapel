@@ -12,29 +12,29 @@ int64_t testRegionCollections() {
     bapel::Region* r = &__arena_r.region;
     {
       ::modules::bapel_collections::Vec<int64_t> v =
-          ::modules::bapel_collections::inherents::Vec::mk<int64_t>(r);
-      ::modules::bapel_collections::inherents::Vec::push<int64_t>(
+          ::modules::bapel_collections::inherents::Vec<int64_t>::mk(r);
+      ::modules::bapel_collections::inherents::Vec<int64_t>::push(
           ::modules::bapel_core::inherents::Ptr<
               ::modules::bapel_collections::Vec<int64_t>>::mk(v),
           static_cast<int64_t>(10));
-      ::modules::bapel_collections::inherents::Vec::push<int64_t>(
+      ::modules::bapel_collections::inherents::Vec<int64_t>::push(
           ::modules::bapel_core::inherents::Ptr<
               ::modules::bapel_collections::Vec<int64_t>>::mk(v),
           static_cast<int64_t>(20));
       ::modules::bapel_collections::MutSlice<int64_t> ms =
-          ::modules::bapel_collections::inherents::Vec::as_mut_slice<int64_t>(
+          ::modules::bapel_collections::inherents::Vec<int64_t>::as_mut_slice(
               ::modules::bapel_core::inherents::Ptr<
                   ::modules::bapel_collections::Vec<int64_t>>::mk(v));
-      ::modules::bapel_collections::inherents::MutSlice::set<int64_t>(
+      ::modules::bapel_collections::inherents::MutSlice<int64_t>::set(
           ms, static_cast<int64_t>(0), static_cast<int64_t>(12));
       ::modules::bapel_collections::Slice<int64_t> sl =
-          ::modules::bapel_collections::inherents::Vec::as_slice<int64_t>(
+          ::modules::bapel_collections::inherents::Vec<int64_t>::as_slice(
               ::modules::bapel_core::inherents::Ptr<
                   ::modules::bapel_collections::Vec<int64_t>>::mk(v));
       int64_t sum =
-          (::modules::bapel_collections::inherents::Slice::get<int64_t>(
+          (::modules::bapel_collections::inherents::Slice<int64_t>::get(
               sl, static_cast<int64_t>(0))) +
-          (::modules::bapel_collections::inherents::Slice::get<int64_t>(
+          (::modules::bapel_collections::inherents::Slice<int64_t>::get(
               sl, static_cast<int64_t>(1)));
       ::modules::bapel_core::StringBuilder sb =
           ::modules::bapel_core::inherents::StringBuilder::mk(r);
@@ -54,23 +54,23 @@ int64_t testRegionCollections() {
           ::modules::bapel_core::inherents::String::clone_into(rs, r);
       int64_t slen = ::modules::bapel_core::inherents::String::size(rs2);
       ::modules::bapel_collections::Map<::modules::bapel_core::String, int64_t>
-          m = ::modules::bapel_collections::inherents::Map::mk<
-              ::modules::bapel_core::String, int64_t>(r);
-      ::modules::bapel_collections::inherents::Map::insert<
-          ::modules::bapel_core::String, int64_t>(
-          ::modules::bapel_core::inherents::Ptr<
-              ::modules::bapel_collections::Map<::modules::bapel_core::String,
-                                                int64_t>>::mk(m),
-          "a", static_cast<int64_t>(7));
-      ::modules::bapel_core::String k = "a";
-      ::modules::bapel_core::Optional<int64_t> opt =
-          ::modules::bapel_collections::inherents::Map::get<
-              ::modules::bapel_core::String, int64_t>(
+          m = ::modules::bapel_collections::inherents::Map<
+              ::modules::bapel_core::String, int64_t>::mk(r);
+      ::modules::bapel_collections::inherents::
+          Map<::modules::bapel_core::String, int64_t>::insert(
               ::modules::bapel_core::inherents::Ptr<
                   ::modules::bapel_collections::Map<
                       ::modules::bapel_core::String, int64_t>>::mk(m),
-              ::modules::bapel_core::inherents::Ptr<
-                  ::modules::bapel_core::String>::mk(k));
+              "a", static_cast<int64_t>(7));
+      ::modules::bapel_core::String k = "a";
+      ::modules::bapel_core::Optional<int64_t> opt =
+          ::modules::bapel_collections::inherents::
+              Map<::modules::bapel_core::String, int64_t>::get(
+                  ::modules::bapel_core::inherents::Ptr<
+                      ::modules::bapel_collections::Map<
+                          ::modules::bapel_core::String, int64_t>>::mk(m),
+                  ::modules::bapel_core::inherents::Ptr<
+                      ::modules::bapel_core::String>::mk(k));
       int64_t mv;
       {
         auto& __bpl_v0 = opt;

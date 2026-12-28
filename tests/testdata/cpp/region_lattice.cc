@@ -127,7 +127,7 @@ std::monostate testRegionJoin(bool cond,
 }  // namespace modules::region_lattice::internal
 namespace modules::region_lattice::internal {
 int64_t acceptSlice(::modules::bapel_collections::Slice<int64_t> s) {
-  return ::modules::bapel_collections::inherents::Slice::size<int64_t>(s);
+  return ::modules::bapel_collections::inherents::Slice<int64_t>::size(s);
 }
 
 }  // namespace modules::region_lattice::internal
@@ -146,13 +146,13 @@ int64_t testCovariantSliceAndString(
     bapel::Region* rpc = &__arena_rpc.region;
     {
       ::modules::bapel_collections::Vec<int64_t> v =
-          ::modules::bapel_collections::inherents::Vec::mk<int64_t>(rpc);
-      ::modules::bapel_collections::inherents::Vec::push<int64_t>(
+          ::modules::bapel_collections::inherents::Vec<int64_t>::mk(rpc);
+      ::modules::bapel_collections::inherents::Vec<int64_t>::push(
           ::modules::bapel_core::inherents::Ptr<
               ::modules::bapel_collections::Vec<int64_t>>::mk(v),
           static_cast<int64_t>(42));
       ::modules::bapel_collections::MutSlice<int64_t> ms =
-          ::modules::bapel_collections::inherents::Vec::as_mut_slice<int64_t>(
+          ::modules::bapel_collections::inherents::Vec<int64_t>::as_mut_slice(
               ::modules::bapel_core::inherents::Ptr<
                   ::modules::bapel_collections::Vec<int64_t>>::mk(v));
       ::modules::bapel_collections::Slice<int64_t> s1 = ms;

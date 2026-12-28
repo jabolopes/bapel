@@ -78,10 +78,32 @@ fn print_arg_terms_for_callee ['m: Region, 'o: Region](p: &CppPrinter 'm 'o, id:
   }
 }
 
+fn count_non_region_kind_args ['m: Region](k: &IrKind 'm) -> i64 {
+  match *k {
+    arrow_kind ak => {
+      let lk: IrKind 'm = ak.left.get ();
+      let rk: IrKind 'm = ak.right.get ();
+      let rest = count_non_region_kind_args &rk;
+      if lk.is_region_kind () { rest } else { rest + 1 }
+    },
+    _ => 0
+  }
+}
+
+fn count_non_region_alias_vars ['m: Region](t: &IrType 'm) -> i64 {
+  match t.data {
+    lambda_t l => {
+      let rest = count_non_region_alias_vars (l.body.as_raw ());
+      if l.kind.is_region_kind () { rest } else { rest + 1 }
+    },
+    _ => 0
+  }
+}
+
 fn decl_arity ['m: Region](d: &IrDecl 'm) -> i64 {
   match d.data {
-    name_decl nd => nd.kind.count_type_vars (),
-    alias_decl ad => ad.typ.count_alias_type_vars (),
+    name_decl nd => count_non_region_kind_args &nd.kind,
+    alias_decl ad => count_non_region_alias_vars &ad.typ,
     _ => 0
   }
 }

@@ -13,7 +13,7 @@ imports {
 fn test_mutex(fails: &i32) -> () {
   let pool = ThreadPool.mk 4;
   region reg : Global {
-    let counter = mutex_mk [reg, i64] (reg, 0);
+    let counter = Mutex.mk [reg, i64] (reg, 0);
 
     pool.parallel_for (100, fn [counter] (i: i64) {
       counter.lock (fn (c: &i64) {
@@ -53,7 +53,7 @@ fn test_parallel_map(fails: &i32) -> () {
 fn test_scope(fails: &i32) -> () {
   let pool = ThreadPool.mk 4;
   region reg : Global {
-    let sum = mutex_mk [reg, i64] (reg, 0);
+    let sum = Mutex.mk [reg, i64] (reg, 0);
 
     pool.run_scope (fn [sum] (s: &Scope) {
       for i in Range.mk (1, 11) {
@@ -93,8 +93,7 @@ fn test_sync_region(fails: &i32) -> () {
         format (&sb2, "v{i}");
         let v = sb2.freeze ();
 
-        sync_region_lock [server_reg, CacheState, ()] (
-          cache,
+        cache.lock (
           fn ['c: Region] [k, v] (creg: RegionHandle 'c, m: &CacheState 'c) {
             m.entries.insert (k.clone_into creg, v.clone_into creg);
           }
@@ -102,8 +101,7 @@ fn test_sync_region(fails: &i32) -> () {
       };
     });
 
-    let got = sync_region_lock [server_reg, CacheState, Optional (String server_reg)] (
-      cache,
+    let got = cache.lock (
       fn ['c: Region] [server_reg] (creg: RegionHandle 'c, m: &CacheState 'c) {
         let k = "k15".clone_into creg;
         match m.entries.get &k {

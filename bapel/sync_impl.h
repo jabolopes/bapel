@@ -21,18 +21,18 @@ struct Mutex {
   MutexState<A>* state = nullptr;
 };
 
-template <typename A>
-inline Mutex<A> mutex_mk(bapel::Region* reg, A val) {
-  auto* st = reg->try_alloc<MutexState<A>>(std::move(val));
-  if (st) reg->own(st);
-  return Mutex<A>{st};
-}
-
 namespace inherents {
-template <typename A, typename R>
+template <typename A>
 struct Mutex {
   Mutex() = delete;
 
+  static inline ::modules::bapel_sync::Mutex<A> mk(bapel::Region* reg, A val) {
+    auto* st = reg->try_alloc<::modules::bapel_sync::MutexState<A>>(std::move(val));
+    if (st) reg->own(st);
+    return ::modules::bapel_sync::Mutex<A>{st};
+  }
+
+  template <typename R>
   static inline R lock(::modules::bapel_sync::Mutex<A> self,
                        std::function<R(A*)> f) {
     std::lock_guard<std::mutex> guard(self.state->mu);
@@ -56,19 +56,26 @@ struct SyncRegion {
   SyncRegionState<T>* state = nullptr;
 };
 
+namespace inherents {
 template <typename T>
-inline SyncRegion<T> sync_region_mk(bapel::Region* parent_reg,
-                                    std::function<T(bapel::Region*)> init) {
-  auto* st = parent_reg->try_alloc<SyncRegionState<T>>(parent_reg, std::move(init));
-  if (st) parent_reg->own(st);
-  return SyncRegion<T>{st};
-}
+struct SyncRegion {
+  SyncRegion() = delete;
 
-template <typename T, typename R>
-inline R sync_region_lock(SyncRegion<T> self,
-                          std::function<R(bapel::Region*, T*)> f) {
-  std::lock_guard<std::mutex> guard(self.state->mu);
-  return f(&self.state->arena.region, &self.state->val);
-}
+  static inline ::modules::bapel_sync::SyncRegion<T> mk(
+      bapel::Region* parent_reg, std::function<T(bapel::Region*)> init) {
+    auto* st = parent_reg->try_alloc<::modules::bapel_sync::SyncRegionState<T>>(
+        parent_reg, std::move(init));
+    if (st) parent_reg->own(st);
+    return ::modules::bapel_sync::SyncRegion<T>{st};
+  }
+
+  template <typename R>
+  static inline R lock(::modules::bapel_sync::SyncRegion<T> self,
+                       std::function<R(bapel::Region*, T*)> f) {
+    std::lock_guard<std::mutex> guard(self.state->mu);
+    return f(&self.state->arena.region, &self.state->val);
+  }
+};
+}  // namespace inherents
 
 }  // namespace modules::bapel_sync
