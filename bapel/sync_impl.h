@@ -47,8 +47,8 @@ struct SyncRegionState {
   bapel::ArenaRegion arena;
   T val;
 
-  explicit SyncRegionState(std::function<T(bapel::Region*)> init)
-      : arena("sync_region", nullptr), val(init(&arena.region)) {}
+  explicit SyncRegionState(bapel::Region* parent_reg, std::function<T(bapel::Region*)> init)
+      : arena("sync_region", parent_reg), val(init(&arena.region)) {}
 };
 
 template <typename T>
@@ -59,7 +59,7 @@ struct SyncRegion {
 template <typename T>
 inline SyncRegion<T> sync_region_mk(bapel::Region* parent_reg,
                                     std::function<T(bapel::Region*)> init) {
-  auto* st = parent_reg->try_alloc<SyncRegionState<T>>(std::move(init));
+  auto* st = parent_reg->try_alloc<SyncRegionState<T>>(parent_reg, std::move(init));
   if (st) parent_reg->own(st);
   return SyncRegion<T>{st};
 }

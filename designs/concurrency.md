@@ -154,5 +154,6 @@ When type-erased behind a uniform callable type `Fn 'c (A -> B)`:
 4. **Phase 4 — Multithreaded Bapel Compiler:** **Done** (`b9b68748`, `2432519e`) — cross-module parallel compilation in `bin/main.bpl` (`bpl build --codegen-only bin.main` dropped from `1880ms` → `1220ms–1260ms`, `-35%` wall time).
 5. **Phase 5 — Static Concurrency & Closure Safety (Next):**
    - **Done:** Explicit closure capture lists (`fn [x, &y] (...) { ... }`, `55a1cd96`).
-   - Higher-rank `forall ['c: Region]` callbacks & polymorphic lambdas (`fn ['c: Region] ...`) + `SyncRegion 'p T`.
+   - **Done:** Higher-rank `forall ['c: Region]` callbacks & `SyncRegion 'p T` (`63ee202e`), dogfooded in `bin/main.bpl`.
+   - Syntactic sugar: `sync region creg : parent { ... }` desugaring to `sync_region_mk` (and naming the `ArenaRegion` `"creg"` in `--stats`).
    - Region-scoped closure types (`Fn 'r (A -> B)`) + non-capturable `RegionHandle` across thread boundaries.
