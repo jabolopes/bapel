@@ -227,11 +227,6 @@ impl Context 'm 'r {
     Optional.none ()
   }
 
-  fn contains_alias(self: &Self, name: &String 'm) -> bool {
-    let m = self.aliases;
-    m.contains name
-  }
-
   fn lookup_region_parent(self: &Self, name: &String 'm) -> Optional (String 'm) {
     let cur = self.head;
     for cur.is_set () {
@@ -367,23 +362,6 @@ impl Context 'm 'r {
     self.lookup_type_param tvar is some
   }
 
-  fn contains_type_param_in_scope(self: &Self, tvar: &String 'm) -> bool {
-    let cur = self.head;
-    for cur.is_set () {
-      match cur.bind {
-        scope_bind _ => { break; },
-        type_param_bind tp => {
-          if tp.name == *tvar {
-            return true;
-          }
-        },
-        _ => ()
-      }
-      cur <- cur.next;
-    }
-    false
-  }
-
   fn lookup_term(self: &Self, name: &String 'm) -> Optional (IrType 'm) {
     let cur = self.head;
     for cur.is_set () {
@@ -394,11 +372,6 @@ impl Context 'm 'r {
     }
     let m = self.global_terms;
     m.get name
-  }
-
-  fn contains_term_decl_in_scope(self: &Self, name: &String 'm) -> bool {
-    let m = self.global_terms;
-    m.contains name
   }
 
   fn contains_term_def_in_scope(self: &Self, name: &String 'm) -> bool {
@@ -541,32 +514,6 @@ impl Context 'm 'r {
     let sb = StringBuilder.mk self.mod_reg;
     format (&sb, "ꞇ{gen}");
     (sb.freeze (), gen + 1)
-  }
-
-  fn add_fresh_forall_unique(self: &Self, typ: &IrType 'm) -> (Context 'm 'r, TypeParam 'm (IrType 'm), IrType 'm) {
-    match typ.data {
-      forall_t fa => {
-        let gen = self.tvar_gen;
-        let sb = StringBuilder.mk self.mod_reg;
-        format (&sb, "ꞇ{gen}");
-        let fresh_name = sb.freeze ();
-        let fresh_var = IrType.new_var fresh_name;
-        let new_bounds = Vec.mk self.mod_reg;
-        for b in fa.param.bounds {
-          new_bounds.push (b.substitute_var (self.mod_reg, fa.param.var, &fresh_var));
-        }
-        let tp = struct TypeParam {
-          var = fresh_name,
-          kind = fa.param.kind,
-          bounds = new_bounds
-        };
-        let body = IrType.substitute_var (fa.body.as_raw (), self.mod_reg, fa.param.var, &fresh_var);
-        let next_ctx = self.add_bind_unchecked (Binding.new_type_param (tp.var, tp.kind, tp.bounds));
-        next_ctx.tvar_gen <- gen + 1;
-        (next_ctx, tp, body)
-      },
-      _ => self.add_fresh_type typ
-    }
   }
 
   fn add_fresh_type(self: &Self, typ: &IrType 'm) -> (Context 'm 'r, TypeParam 'm (IrType 'm), IrType 'm) {

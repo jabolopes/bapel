@@ -14,27 +14,6 @@ imports {
 }
 
 scope ['s: Region] {
-fn replace_all(reg: RegionHandle 's, src: String, from: String, to: String) -> String 's {
-  let sb = StringBuilder.mk reg;
-  let from_len = from.size ();
-  let slen = src.size ();
-  let pos = 0;
-  for pos < slen {
-    let idx = src.find (from, pos);
-    if idx < 0 {
-      let rem = src.substr (pos, slen - pos);
-      sb.append rem;
-      pos <- slen;
-    } else {
-      let chunk = src.substr (pos, idx - pos);
-      sb.append chunk;
-      sb.append to;
-      pos <- idx + from_len;
-    }
-  }
-  sb.freeze ()
-}
-
 fn filter_exported_decls(mod_reg: RegionHandle 's, decls: &Vec 's (IrDecl 's)) -> Vec 's (IrDecl 's) {
   let out = Vec.mk mod_reg;
   region tmp : Global {
@@ -183,11 +162,6 @@ impl CompQuerier 's {
     }
     let sf = (self.parse_ast_file filename)?;
     comp_query_ast_file (self.reg, &sf)
-  }
-
-  fn register_module(self: &Self, name: String, query: CompSourceFileQuery 's) -> () {
-    let k = name.clone_into self.reg;
-    self.cache.insert (k, query);
   }
 
   fn query_module(self: &Self, module_id: &ModuleID) -> Result (CompSourceFileQuery 's) (String 's) {

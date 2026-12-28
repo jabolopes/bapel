@@ -209,16 +209,6 @@ scope ['m: Region] {
       }
     }
 
-    fn forall_vars(self: &Self, reg: RegionHandle 'm) -> Vec 'm (String 'm) {
-      let out = Vec.mk reg;
-      let cur = *self;
-      for cur.data is forall_t fa {
-        out.push fa.param.var;
-        cur <- fa.body.get ();
-      }
-      out
-    }
-
     fn forall_type_params(self: &Self, reg: RegionHandle 'm) -> Vec 'm (TypeParam 'm (IrType 'm)) {
       let out = Vec.mk reg;
       let cur = *self;
@@ -1181,26 +1171,9 @@ scope ['m: Region] {
     }
   }
 
-  fn ir_named_type_equals(a: &NamedType 'm (IrType 'm), b: &NamedType 'm (IrType 'm)) -> bool {
-    a.id == b.id && ir_type_equals ['m] (a.typ.as_raw (), b.typ.as_raw ())
-  }
-
-  fn ir_type_param_equals(a: &TypeParam 'm (IrType 'm), b: &TypeParam 'm (IrType 'm)) -> bool {
-    a.var == b.var &&
-    a.kind.equals &b.kind &&
-    equals_type_vec ['m] (&a.bounds, &b.bounds)
-  }
 }
 
 scope ['m: Region, 'r: Region] {
-  fn ir_struct_field_write(sb: &StringBuilder 'r, f: &NamedType 'm (IrType 'm)) -> () {
-    ir_struct_field_write_to ['m, StringBuilder 'r] (sb, f);
-  }
-
-  fn ir_variant_tag_write(sb: &StringBuilder 'r, t: &NamedType 'm (IrType 'm)) -> () {
-    ir_variant_tag_write_to ['m, StringBuilder 'r] (sb, t);
-  }
-
   pub fn ir_type_param_write(sb: &StringBuilder 'r, tp: &TypeParam 'm (IrType 'm)) -> () {
     ir_type_param_write_to ['m, StringBuilder 'r] (sb, tp);
   }

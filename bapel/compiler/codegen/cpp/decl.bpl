@@ -93,10 +93,6 @@ fn group_inherent_impls(reg: RegionHandle 'm, tis: &Vec 'm (IrTraitImpl 'm)) -> 
   }
   out
 }
-
-pub fn print_module_to_string(mod_reg: RegionHandle 'm, mod_in: &IrTypedModule 'm, mode: PrinterMode) -> String 'm {
-  print_module_to_string_in (mod_reg, mod_reg, mod_in, mode)
-}
 }
 
 scope ['m: Region, 'o: Region] {

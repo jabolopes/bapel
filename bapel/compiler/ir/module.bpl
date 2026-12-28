@@ -60,13 +60,6 @@ scope ['m: Region] {
     functions: Vec 'm (IrFunction 'm)
   }
 
-  impl IrImport 'm {
-    fn new_import(id: ModuleID 'm) -> IrImport 'm {
-      let p = id.pos;
-      struct IrImport { module_id = id, pos = p }
-    }
-  }
-
   impl IrImpl 'm {
     fn new_impl(filename: Filename 'm) -> IrImpl 'm {
       let p = filename.pos;

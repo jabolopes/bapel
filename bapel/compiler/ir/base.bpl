@@ -192,10 +192,6 @@ scope ['m: Region] {
       *l is int_lit
     }
 
-    fn is_float(l: &Self) -> bool {
-      *l is float_lit
-    }
-
     fn is_rune(l: &Self) -> bool {
       *l is rune_lit
     }

@@ -140,13 +140,6 @@ fn is_wellformed_type_ex(self: &Self, t: &IrType 'm, allow_top_struct: bool, rej
   }
 }
 
-fn is_wellformed_type(self: &Self, t: &IrType 'm) -> Optional (String 'r) {
-  match self.is_wellformed_type_res t {
-    ok _ => Optional.none (),
-    err msg => Optional.some msg
-  }
-}
-
 fn is_wellformed_decl_res(self: &Self, d: &IrDecl 'm) -> Result () (String 'r) {
   match d.data {
     alias_decl ad => self.is_wellformed_type_ex (&ad.typ, true, true),

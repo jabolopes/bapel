@@ -28,19 +28,6 @@ fn canonical_mu_hash(mod_reg: RegionHandle 'm, typ: &IrType 'm) -> String 'm {
   }
 }
 
-fn find_mu_name_in_list(mod_reg: RegionHandle 'm, list: &Vec 'm (IrDecl 'm), h: String 'm) -> String 'm {
-  for &d in list {
-    if d.data is alias_decl ad && ad.id.find (".", 0) < 0 {
-      let lbody = ad.typ.lambda_body ();
-      if lbody.data is mu_t && canonical_mu_hash (mod_reg, &lbody) == h {
-        return ad.id;
-      }
-    }
-  }
-  let empty: String 'm = "";
-  empty
-}
-
 fn named_ids_equal(a: &Vec 'm (NamedType 'm (IrType 'm)), b: &Vec 'm (NamedType 'm (IrType 'm))) -> bool {
   let na = a.size ();
   let nb = b.size ();
@@ -83,24 +70,6 @@ fn match_mu_shape_in_list(list: &Vec 'm (IrDecl 'm), tbody: &IrType 'm) -> Optio
   Optional.none ()
 }
 
-fn find_decl_in_list(mod_reg: RegionHandle 'm, list: &Vec 'm (IrDecl 'm), id: String) -> Optional (IrDecl 'm) {
-  for &d in list {
-    let did = d.id mod_reg;
-    if String.eq (did, id) {
-      return Optional.some (d.get ());
-    }
-  }
-  Optional.none ()
-}
-
-fn find_trait_decl_in_list(list: &Vec 'm (IrDecl 'm), id: String) -> Optional (IrDecl 'm) {
-  for d in list {
-    if d.data is trait_decl td && String.eq (td.id, id) {
-      return Optional.some d;
-    }
-  }
-  Optional.none ()
-}
 }
 
 scope ['m: Region, 'o: Region] {
@@ -279,20 +248,6 @@ impl CppPrinter 'm 'o {
         hash_type (self.mod_reg, &norm)
       }
     }
-  }
-
-  fn find_decl_for_hash_in_list(self: &Self, list: &Vec 'm (IrDecl 'm), target_hash: String 'm) -> Optional (IrDecl 'm) {
-    let fallback: Optional (IrDecl 'm) = Optional.none ();
-    let has_fallback = false;
-    for &d in list {
-      if d.data is alias_decl ad && ad.id.find (".", 0) < 0 && self.canonical_hash_type &ad.typ == target_hash {
-        if !has_fallback {
-          fallback <- Optional.some (d.get ());
-          has_fallback <- true;
-        }
-      }
-    }
-    fallback
   }
 
   fn find_decl_for_type(self: &Self, typ: &IrType 'm) -> Optional (IrDecl 'm) {
