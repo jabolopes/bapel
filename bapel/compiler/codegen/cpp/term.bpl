@@ -640,12 +640,17 @@ fn resolve_injection_tag_type(
   if vd.data is alias_decl ad {
     let vparams = ad.typ.lambda_vars p.mod_reg;
     let vbody = ad.typ.lambda_body ();
+    let mu_var: Optional (String 'm) = Optional.none ();
     if vbody.data is mu_t m {
+      mu_var <- Optional.some m.var;
       vbody <- m.body.get ();
     }
     if vbody.data is variant_t tags && idx >= 0 && idx < tags.size () {
       let tag = tags.get idx;
       let tag_type: IrType 'm = tag.typ.get ();
+      if mu_var is some mv {
+        tag_type <- tag_type.substitute_var (p.mod_reg, mv, variant_type);
+      }
       let vargs = variant_type.app_args p.mod_reg;
       let pn = vparams.size ();
       let an = vargs.size ();

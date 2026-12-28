@@ -51,6 +51,65 @@ fn is_pure_lvalue_ir(t: &IrTerm) -> bool {
 }
 
 scope ['m: Region] {
+  fn kind_for_type_params(mod_reg: RegionHandle 'm, tps: &Vec 'm (TypeParam 'm (IrType 'm))) -> IrKind 'm {
+    let res = IrKind.new_type ();
+    let i = tps.size () - 1;
+    for i >= 0 {
+      let tp = tps.get i;
+      res <- IrKind.new_arrow (mod_reg, tp.kind, res);
+      i <- i - 1;
+    }
+    res
+  }
+
+  fn replace_self_app(mod_reg: RegionHandle 'm, t: &IrType 'm, target: &IrType 'm, repl: &IrType 'm) -> IrType 'm {
+    if ir_type_equals (t, target) {
+      return *repl;
+    }
+    match t.data {
+      app_t a => IrType.new_app (
+        mod_reg,
+        replace_self_app (mod_reg, a.fun.as_raw (), target, repl),
+        replace_self_app (mod_reg, a.arg.as_raw (), target, repl)
+      ),
+      fun_t f => IrType.new_fun (
+        mod_reg,
+        replace_self_app (mod_reg, f.arg.as_raw (), target, repl),
+        replace_self_app (mod_reg, f.ret.as_raw (), target, repl)
+      ),
+      struct_t fields => {
+        let nf = Vec.mk mod_reg;
+        for f in fields {
+          let nt: NamedType 'm (IrType 'm) = struct {
+            id = f.id,
+            typ = mod_reg.alloc (replace_self_app (mod_reg, f.typ.as_raw (), target, repl))
+          };
+          nf.push nt;
+        }
+        IrType.new_struct nf
+      },
+      tuple_t elems => {
+        let ne = Vec.mk mod_reg;
+        for e in elems {
+          ne.push (replace_self_app (mod_reg, &e, target, repl));
+        }
+        IrType.new_tuple ne
+      },
+      variant_t tags => {
+        let nt = Vec.mk mod_reg;
+        for tag in tags {
+          let x: NamedType 'm (IrType 'm) = struct {
+            id = tag.id,
+            typ = mod_reg.alloc (replace_self_app (mod_reg, tag.typ.as_raw (), target, repl))
+          };
+          nt.push x;
+        }
+        IrType.new_variant nt
+      },
+      _ => *t
+    }
+  }
+
   pub fn comp_desugar_variant_structs(
     mod_reg: RegionHandle 'm,
     d: &IrDecl 'm,
@@ -65,30 +124,48 @@ scope ['m: Region] {
       }
       if curr.data is variant_t tags {
         let has_inline_struct = false;
-        let is_self_rec = false;
-        region tmp : Global {
-          let fnames = Set.mk tmp;
-          for tag in tags {
-            let tt = tag.typ.get ();
-            if tt.data is struct_t {
-              has_inline_struct <- true;
-              tt.get_free_names &fnames;
-            }
+        for tag in tags {
+          let tt = tag.typ.get ();
+          if tt.data is struct_t {
+            has_inline_struct <- true;
+            break;
           }
-          if fnames.contains &ad.id {
-            is_self_rec <- true;
+        }
+        if has_inline_struct {
+          let self_app = IrType.new_name ad.id;
+          for tp in tps {
+            self_app <- IrType.new_app (mod_reg, self_app, IrType.new_var tp.var);
           }
-        };
-        if has_inline_struct && !is_self_rec {
+          let self_var: IrType 'm = IrType.new_var "$self";
           let new_tags = Vec.mk mod_reg;
           for tag in tags {
             let tt = tag.typ.get ();
             if tt.data is struct_t {
+              let tag_is_rec = false;
+              region tmp : Global {
+                let fnames = Set.mk tmp;
+                tt.get_free_names &fnames;
+                if fnames.contains &ad.id {
+                  tag_is_rec <- true;
+                }
+              };
               let sb = StringBuilder.mk mod_reg;
               format (&sb, "{ad.id}.{tag.id}");
               let struct_name = sb.freeze ();
-              let wrapped = IrType.mk_lambda_vars (mod_reg, &tps, tt);
-              let sd = IrDecl.new_alias (struct_name, ad.kind, wrapped, d.export_flag);
+
+              let struct_tps: Vec 'm (TypeParam 'm (IrType 'm)) = Vec.mk mod_reg;
+              for tp in tps {
+                struct_tps.push tp;
+              }
+              let struct_body = if tag_is_rec {
+                struct_tps.push (struct { var = "$self", kind = IrKind.new_type (), bounds = Vec.mk mod_reg });
+                replace_self_app (mod_reg, &tt, &self_app, &self_var)
+              } else {
+                tt
+              };
+              let struct_kind = kind_for_type_params (mod_reg, &struct_tps);
+              let wrapped = IrType.mk_lambda_vars (mod_reg, &struct_tps, struct_body);
+              let sd = IrDecl.new_alias (struct_name, struct_kind, wrapped, d.export_flag);
               sd.is_extern <- d.is_extern;
               sd.module_id <- d.module_id;
               sd.pos <- d.pos;
@@ -97,6 +174,9 @@ scope ['m: Region] {
               let payload_ref = IrType.new_name struct_name;
               for tp in tps {
                 payload_ref <- IrType.new_app (mod_reg, payload_ref, IrType.new_var tp.var);
+              }
+              if tag_is_rec {
+                payload_ref <- IrType.new_app (mod_reg, payload_ref, self_app);
               }
               let nt: NamedType 'm (IrType 'm) = struct { id = tag.id, typ = mod_reg.alloc payload_ref };
               new_tags.push nt;
