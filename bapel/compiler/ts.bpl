@@ -12,4 +12,5 @@ impls {
   "ts/solver.bpl"
   "ts/inferencer.bpl"
   "ts/typecheck.bpl"
+  "ts/elaborate.bpl"
 }
