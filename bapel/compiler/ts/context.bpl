@@ -494,6 +494,40 @@ impl ['m: Region, 'r: Region] Context 'm 'r {
     c
   }
 
+  fn enter_lambda(self: &Self, captures: &Vec 'm (Capture 'm), arg: FunctionArg 'm) -> Result (Context 'm 'r) (String 'r) {
+    let keep = Vec.mk ['r, Binding 'm] self.reg;
+    let cur = self.head;
+    for cur.is_set () {
+      let node = cur.get ();
+      match node.bind {
+        term_def_bind _ => (),
+        _ => { keep.push node.bind; () }
+      }
+      cur <- node.next;
+    }
+    let c = *self;
+    c.head <- RegionPtr.unset ['r, ContextNode 'm 'r] ();
+    let ki = keep.size () - 1;
+    for ki >= 0 {
+      c <- c.add_bind_unchecked (keep.get ki);
+      ki <- ki - 1;
+    }
+    for cap in captures {
+      match self.lookup_term &cap.var {
+        some t => {
+          c <- c.add_bind_unchecked (Binding.new_term_def (cap.var, t));
+        },
+        none _ => {
+          let sb = StringBuilder.mk self.reg;
+          format (&sb, "captured variable \"{cap.var}\" is undefined");
+          return Result.err (sb.freeze ());
+        }
+      }
+    }
+    c <- c.add_bind_unchecked (Binding.new_term_def (arg.id, arg.typ));
+    Result.ok c
+  }
+
   fn gen_fresh_var_name(self: &Self) -> (String 'm, i64) {
     let alphabet: String 'm = "abcdefghijklmnopqrstuvwxyz";
     for i in Range.mk (0, 26) {

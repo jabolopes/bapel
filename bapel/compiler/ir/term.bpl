@@ -50,7 +50,8 @@ pub type IrTermData ['m: Region, 'e] = variant {
     arg: FunctionArg 'm,
     body: 'm.MutPtr 'e,
     capture_by_ref: bool,
-    captures: Vec 'm (Capture 'm)
+    captures: Vec 'm (Capture 'm),
+    is_curried_arg: bool
   },
   let_t struct {
     var: String 'm,
@@ -189,12 +190,17 @@ impl ['m: Region] IrTerm 'm {
   }
 
   fn new_lambda_full(reg: RegionHandle 'm, arg: FunctionArg 'm, body: IrTerm 'm, capture_by_ref: bool, captures: Vec 'm (Capture 'm), typ: Optional (IrType 'm), pos: Pos 'm) -> IrTerm 'm {
+    IrTerm.new_lambda_all (reg, arg, body, capture_by_ref, captures, false, typ, pos)
+  }
+
+  fn new_lambda_all(reg: RegionHandle 'm, arg: FunctionArg 'm, body: IrTerm 'm, capture_by_ref: bool, captures: Vec 'm (Capture 'm), is_curried_arg: bool, typ: Optional (IrType 'm), pos: Pos 'm) -> IrTerm 'm {
     IrTerm.mk (
       variant { (IrTermData 'm (IrTerm 'm)) lambda = struct {
         arg = arg,
         body = reg.alloc body,
         capture_by_ref = capture_by_ref,
-        captures = captures
+        captures = captures,
+        is_curried_arg = is_curried_arg
       } },
       typ,
       pos
@@ -818,7 +824,8 @@ fn ir_substitute_type_in_term ['m: Region](reg: RegionHandle 'm, term: &IrTerm '
         },
         body = sub_term_ptr (reg, &l.body, source, target),
         capture_by_ref = l.capture_by_ref,
-        captures = l.captures
+        captures = l.captures,
+        is_curried_arg = l.is_curried_arg
       }
     },
     let_t lt => {

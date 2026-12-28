@@ -69,7 +69,7 @@ traitImpls {
   fn sum(l: Ptr IntList) -> i64 {
   (case ((Ptr::get:(forall ['a] Ptr 'a -> 'a) [IntList]):(Ptr IntList -> IntList) l:(Ptr IntList)):IntList {
       nil u -> (0:(forall ['a] 'a) [i64]):i64
-      cons pair -> ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) ((pair:(i64, Ptr mu 'a. variant{nil (), cons (i64, Ptr 'a)}).0):i64, (IntList::sum:(Ptr IntList -> i64) (pair:(i64, Ptr mu 'a. variant{nil (), cons (i64, Ptr 'a)}).1):(Ptr mu 'a. variant{nil (), cons (i64, Ptr 'a)})):i64):(i64, i64)):i64}):i64
+      cons pair -> ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) ((pair:(i64, Ptr mu 'self. variant{nil (), cons (i64, Ptr 'self)}).0):i64, (IntList::sum:(Ptr IntList -> i64) (pair:(i64, Ptr mu 'self. variant{nil (), cons (i64, Ptr 'self)}).1):(Ptr mu 'self. variant{nil (), cons (i64, Ptr 'self)})):i64):(i64, i64)):i64}):i64
 }:i64
   pub fn nil() -> IntList {
   (variant{IntList nil = ():()}):IntList

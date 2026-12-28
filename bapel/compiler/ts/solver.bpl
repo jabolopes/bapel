@@ -62,7 +62,7 @@ fn solve_term(ctx: &Context 'm 'r, state: &UnificationState 'm, term: &IrTerm 'm
         id = c.arg.id,
         typ = state.solve_type &c.arg.typ
       };
-      IrTerm.new_lambda_full (ctx.mod_reg, new_arg, solve_term (ctx, state, c.body.as_raw ()), c.capture_by_ref, c.captures, new_typ, pos)
+      IrTerm.new_lambda_all (ctx.mod_reg, new_arg, solve_term (ctx, state, c.body.as_raw ()), c.capture_by_ref, c.captures, c.is_curried_arg, new_typ, pos)
     },
     let_t c => {
       let new_vt = match c.var_type {

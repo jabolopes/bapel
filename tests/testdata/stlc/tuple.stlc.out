@@ -50,8 +50,8 @@ functions {
   r1:Point
 }:Point
   /* tests/testdata/stlc/tuple.stlc.in:55-59 */fn mkPolymorphicTuple1() -> () {
-  (1:(forall ['a] 'a), 2:(forall ['a] 'a)):(forall ['a, 'b] ('a, 'b))
-  ((1:(forall ['a] 'a), 2:(forall ['a] 'a)):(forall ['a, 'b] ('a, 'b)), (3:(forall ['a] 'a), 4:(forall ['a] 'a)):(forall ['a, 'b] ('a, 'b))):(forall ['a, 'b, 'c, 'd] (('a, 'b), ('c, 'd)))
+  (1:(forall ['a] 'a), 2:(forall ['a] 'a)):(forall ['a] 'a, forall ['a] 'a)
+  ((1:(forall ['a] 'a), 2:(forall ['a] 'a)):(forall ['a] 'a, forall ['a] 'a), (3:(forall ['a] 'a), 4:(forall ['a] 'a)):(forall ['a] 'a, forall ['a] 'a)):((forall ['a] 'a, forall ['a] 'a), (forall ['a] 'a, forall ['a] 'a))
   ():()
 }:()
   /* tests/testdata/stlc/tuple.stlc.in:61-64 */fn mkPolymorphicTuple2['a ∗](x: 'a) -> () {

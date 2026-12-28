@@ -547,13 +547,21 @@ fn infer_lambda(
   body_ptr: &IrTerm 'm,
   capture_by_ref: bool,
   captures: Vec 'm (Capture 'm),
+  is_curried_arg: bool,
   expect_type: &Expect 'm,
   pos: Pos 'm
 ) -> Result (IrTerm 'm, Context 'm 'r) (String 'r) {
-  let empty_tps = Vec.empty ();
-  let args = Vec.mk ctx.mod_reg;
-  args.push arg;
-  let fn_ctx = ctx.enter_function (&empty_tps, &args);
+  let fn_ctx = if capture_by_ref || is_curried_arg {
+    let empty_tps = Vec.empty ();
+    let args = Vec.mk ctx.mod_reg;
+    args.push arg;
+    ctx.enter_function (&empty_tps, &args)
+  } else {
+    match ctx.enter_lambda (&captures, arg) {
+      ok c => c,
+      err e => return infer_err e
+    }
+  };
 
   let has_fun_expect = false;
   let expect_body = self.state.new_evar ();
@@ -572,7 +580,7 @@ fn infer_lambda(
   }
   let typ = IrType.new_fun (ctx.mod_reg, arg.typ, expect_body);
   unify (ctx, &self.state, evar, &typ);
-  let out = IrTerm.new_lambda_full (ctx.mod_reg, arg, body_term, capture_by_ref, captures, Optional.some typ, pos);
+  let out = IrTerm.new_lambda_all (ctx.mod_reg, arg, body_term, capture_by_ref, captures, is_curried_arg, Optional.some typ, pos);
   infer_ok (out, *ctx)
 }
 
@@ -956,7 +964,7 @@ fn infer_term_impl(
     block terms => self.infer_block (ctx, evar, &terms, term, expect_type, pos),
     const_t lit => self.infer_const (ctx, evar, &lit, term, parent_is_app_type, expect_type, pos),
     injection c => self.infer_injection (ctx, evar, c.variant_type, c.tag, c.value.as_raw (), pos),
-    lambda c => self.infer_lambda (ctx, evar, c.arg, c.body.as_raw (), c.capture_by_ref, c.captures, expect_type, pos),
+    lambda c => self.infer_lambda (ctx, evar, c.arg, c.body.as_raw (), c.capture_by_ref, c.captures, c.is_curried_arg, expect_type, pos),
     let_t c => self.infer_let (ctx, evar, c.var, c.var_type, c.value.as_raw (), pos),
     match_t c => self.infer_match (ctx, evar, c.term.as_raw (), c.arms, term, expect_type, pos),
     projection c => self.infer_projection (ctx, evar, c.term.as_raw (), c.label, c.reduced_type, term, parent_is_app_type, expect_type, pos),
