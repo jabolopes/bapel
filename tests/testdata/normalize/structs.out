@@ -1,8 +1,8 @@
 module structs
 
 decls {
-  /* tests/testdata/in/structs.bpl:4 */ type Point = struct{x: i8, y: i16}
   /* tests/testdata/in/structs.bpl:3 */ type Single = struct{x: i8}
+  /* tests/testdata/in/structs.bpl:4 */ type Point = struct{x: i8, y: i16}
   /* tests/testdata/in/structs.bpl:64-66 */ getPoint1: Point -> i8
   /* tests/testdata/in/structs.bpl:68-70 */ getPoint2: Point -> i16
   /* tests/testdata/in/structs.bpl:31-33 */ getStruct1: Single -> i8

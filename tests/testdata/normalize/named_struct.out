@@ -245,8 +245,8 @@ importDecls {
 }
 
 decls {
-  /* tests/testdata/in/named_struct.bpl:21-23 */ pub type Box :: Region -> ∗ = fun (r) (struct{val: String 'r})
   /* tests/testdata/in/named_struct.bpl:10-13 */ pub type Point = struct{x: i64, y: i64}
+  /* tests/testdata/in/named_struct.bpl:21-23 */ pub type Box :: Region -> ∗ = fun (r) (struct{val: String 'r})
   /* tests/testdata/in/named_struct.bpl:15-18 */ pub make_point: () -> Point
   /* tests/testdata/in/named_struct.bpl:25-36 */ pub test_vec_and_sync: forall ['r] RegionHandle 'r -> i64
 }

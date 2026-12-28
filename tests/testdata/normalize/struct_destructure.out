@@ -234,10 +234,10 @@ importDecls {
 }
 
 decls {
-  /* tests/testdata/in/struct_destructure.bpl:19-22 */ pub type Expr.add = struct{lhs: i64, rhs: i64}
-  /* tests/testdata/in/struct_destructure.bpl:19-22 */ pub type Expr = variant{lit i64, add Expr.add}
   /* tests/testdata/in/struct_destructure.bpl:9-12 */ pub type Point = struct{x: i64, y: i64}
   /* tests/testdata/in/struct_destructure.bpl:14-17 */ pub type Outer = struct{label: i64, inner: Point}
+  /* tests/testdata/in/struct_destructure.bpl:19-22 */ pub type Expr.add = struct{lhs: i64, rhs: i64}
+  /* tests/testdata/in/struct_destructure.bpl:19-22 */ pub type Expr = variant{lit i64, add Expr.add}
   /* tests/testdata/in/struct_destructure.bpl:41-47 */ pub for_struct: forall ['r] Ptr (Vec 'r Point) -> i64
   /* tests/testdata/in/struct_destructure.bpl:24-32 */ pub let_struct: () -> i64
   /* tests/testdata/in/struct_destructure.bpl:34-39 */ pub match_struct: Expr -> i64

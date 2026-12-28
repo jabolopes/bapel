@@ -98,8 +98,8 @@ importDecls {
 }
 
 decls {
-  /* tests/testdata/in/errors.bpl:21-24 */ pub type Pair = struct{a: i64, b: i64}
   /* tests/testdata/in/errors.bpl:7-10 */ pub type MyError = variant{bad_input (), missing ()}
+  /* tests/testdata/in/errors.bpl:21-24 */ pub type Pair = struct{a: i64, b: i64}
   /* tests/testdata/in/errors.bpl:64-71 */ pub check_helpers: i64 -> i32
   /* tests/testdata/in/errors.bpl:30-32 */ pub make_err: () -> Result i64 MyError
   /* tests/testdata/in/errors.bpl:26-28 */ pub make_ok: i64 -> Result i64 MyError

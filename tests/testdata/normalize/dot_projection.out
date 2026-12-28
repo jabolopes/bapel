@@ -234,9 +234,9 @@ importDecls {
 }
 
 decls {
-  /* tests/testdata/in/dot_projection.bpl:19-22 */ pub type Point = struct{x: i64, y: i64}
-  /* tests/testdata/in/dot_projection.bpl:14-17 */ pub type MyOption :: ∗ -> ∗ = fun (a) (variant{none (), some 'a})
   /* tests/testdata/in/dot_projection.bpl:9-12 */ pub type Color = variant{red (), rgb (i32, i32, i32)}
+  /* tests/testdata/in/dot_projection.bpl:14-17 */ pub type MyOption :: ∗ -> ∗ = fun (a) (variant{none (), some 'a})
+  /* tests/testdata/in/dot_projection.bpl:19-22 */ pub type Point = struct{x: i64, y: i64}
   /* tests/testdata/in/dot_projection.bpl:42-61 */ pub test_associated: () -> i64
   /* tests/testdata/in/dot_projection.bpl:34-40 */ pub test_variants: () -> (Color, Color, MyOption i64, MyOption i64)
 }

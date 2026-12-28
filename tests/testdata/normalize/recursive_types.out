@@ -113,11 +113,11 @@ importDecls {
 }
 
 decls {
+  /* tests/testdata/in/recursive_types.bpl:10-13 */ pub type Node = mu 'self. struct{val: i64, next: RegionPtr Global 'self}
+  /* tests/testdata/in/recursive_types.bpl:23-26 */ pub type IntList = mu 'self. variant{nil (), cons (i64, RegionPtr Global 'self)}
+  /* tests/testdata/in/recursive_types.bpl:36-39 */ pub type Tree :: ∗ -> ∗ = fun (a) (mu 'self. variant{leaf 'a, branch (RegionPtr Global 'self, RegionPtr Global 'self)})
   /* tests/testdata/in/recursive_types.bpl:46-52 */ pub type Expr.app :: ∗ -> ∗ = fun ($self) (struct{fun: RegionPtr Global '$self, arg: RegionPtr Global '$self})
   /* tests/testdata/in/recursive_types.bpl:46-52 */ pub type Expr = mu 'self. variant{lit i64, app Expr.app 'self}
-  /* tests/testdata/in/recursive_types.bpl:36-39 */ pub type Tree :: ∗ -> ∗ = fun (a) (mu 'self. variant{leaf 'a, branch (RegionPtr Global 'self, RegionPtr Global 'self)})
-  /* tests/testdata/in/recursive_types.bpl:23-26 */ pub type IntList = mu 'self. variant{nil (), cons (i64, RegionPtr Global 'self)}
-  /* tests/testdata/in/recursive_types.bpl:10-13 */ pub type Node = mu 'self. struct{val: i64, next: RegionPtr Global 'self}
   /* tests/testdata/in/recursive_types.bpl:54-56 */ pub mkApp: (RegionPtr Global Expr, RegionPtr Global Expr) -> Expr
   /* tests/testdata/in/recursive_types.bpl:41-43 */ pub mkLeaf: forall ['a] 'a -> Tree 'a
   /* tests/testdata/in/recursive_types.bpl:15-20 */ pub mkNode: i64 -> Node

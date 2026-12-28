@@ -357,6 +357,11 @@ scope ['m: Region] {
     if rew_err is some err {
       return Result.err err;
     }
+    let (sort_err, sorted_decls) = comp_topo_sort_decls (mod_reg, &rew_mod.decls);
+    if sort_err is some err {
+      return Result.err err;
+    }
+    rew_mod.decls <- sorted_decls;
     Result.ok rew_mod
   }
 }

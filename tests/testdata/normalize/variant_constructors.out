@@ -98,8 +98,8 @@ importDecls {
 }
 
 decls {
-  /* tests/testdata/in/variant_constructors.bpl:13-16 */ pub type MyOption :: ∗ -> ∗ = fun (a) (variant{none (), some 'a})
   /* tests/testdata/in/variant_constructors.bpl:7-11 */ pub type Color = variant{red (), green (), rgb (i32, i32, i32)}
+  /* tests/testdata/in/variant_constructors.bpl:13-16 */ pub type MyOption :: ∗ -> ∗ = fun (a) (variant{none (), some 'a})
   /* tests/testdata/in/variant_constructors.bpl:34-36 */ pub make_error_code: () -> ErrorCode
   /* tests/testdata/in/variant_constructors.bpl:26-28 */ pub make_none: () -> MyOption i64
   /* tests/testdata/in/variant_constructors.bpl:18-20 */ pub make_red: () -> Color

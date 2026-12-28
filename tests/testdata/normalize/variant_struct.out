@@ -113,10 +113,10 @@ importDecls {
 }
 
 decls {
-  /* tests/testdata/in/variant_struct.bpl:32-38 */ pub type Tree.branch :: Region -> ∗ -> ∗ = fun (r) (fun ($self) (struct{left: RegionPtr 'r '$self, right: RegionPtr 'r '$self}))
-  /* tests/testdata/in/variant_struct.bpl:32-38 */ pub type Tree :: Region -> ∗ = fun (r) (mu 'self. variant{leaf i64, branch Tree.branch 'r 'self})
   /* tests/testdata/in/variant_struct.bpl:8-14 */ pub type Expr.add = struct{lhs: i64, rhs: i64}
   /* tests/testdata/in/variant_struct.bpl:8-14 */ pub type Expr = variant{lit i64, add Expr.add}
+  /* tests/testdata/in/variant_struct.bpl:32-38 */ pub type Tree.branch :: Region -> ∗ -> ∗ = fun (r) (fun ($self) (struct{left: RegionPtr 'r '$self, right: RegionPtr 'r '$self}))
+  /* tests/testdata/in/variant_struct.bpl:32-38 */ pub type Tree :: Region -> ∗ = fun (r) (mu 'self. variant{leaf i64, branch Tree.branch 'r 'self})
   /* tests/testdata/in/variant_struct.bpl:24-29 */ pub eval: Expr -> i64
   /* tests/testdata/in/variant_struct.bpl:40-49 */ pub make_branch: forall ['r] (RegionHandle 'r, Tree 'r, Tree 'r) -> Tree 'r
   /* tests/testdata/in/variant_struct.bpl:20-22 */ pub make_expr: () -> Expr

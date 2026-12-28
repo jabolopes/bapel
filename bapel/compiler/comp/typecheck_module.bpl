@@ -52,13 +52,11 @@ pub fn typecheck_module(
     new_default_context ['m, tc_reg] (mod_reg, tc_reg)
   };
 
-  // Step 1: Collect & topologically sort module-local declarations.
-  let merged_decls = Vec.mk mod_reg;
+  // Step 1: Collect module-local types and declared symbols.
   let local_types = Set.mk tc_reg;
   let symbols: Map tc_reg (String 'm) (SymbolStatus 'm) = Map.mk tc_reg;
 
   for d in mod.decls {
-    merged_decls.push d;
     match d.data {
       name_decl nd_ => { local_types.insert nd_.id; () },
       alias_decl ad => { local_types.insert ad.id; () },
@@ -76,11 +74,6 @@ pub fn typecheck_module(
     }
   }
 
-  let (sort_err, sorted_decls) = comp_topo_sort_decls (mod_reg, &merged_decls);
-  if sort_err is some {
-    return (sort_err, empty_typed);
-  }
-
   // Step 2: Build single whole-module checking context.
   let ctx = base_ctx;
   let elab_import_decls = Vec.mk mod_reg;
@@ -96,7 +89,7 @@ pub fn typecheck_module(
 
   ctx <- ctx.enter_scope ();
   let elab_decls = Vec.mk mod_reg;
-  for d in sorted_decls {
+  for d in mod.decls {
     let ed = elaborate_decl_regions (&ctx, &d);
     elab_decls.push ed;
     let (ar_err, new_ctx) = ctx.add_symbol &ed;

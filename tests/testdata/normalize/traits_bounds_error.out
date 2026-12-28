@@ -6,8 +6,8 @@ impls {
 
 decls {
   /* tests/testdata/in/traits_bounds_error.bpl:13 */ type Ptr :: ∗ -> ∗
-  /* tests/testdata/in/traits_bounds_error.bpl:27 */ type Unrelated = struct{y: i64}
   /* tests/testdata/in/traits_bounds_error.bpl:19 */ type S = struct{x: i64}
+  /* tests/testdata/in/traits_bounds_error.bpl:27 */ type Unrelated = struct{y: i64}
   /* tests/testdata/in/traits_bounds_error.bpl:15-17 */ trait Size {
   fn size(s: Ptr 'Self) -> i64
 }

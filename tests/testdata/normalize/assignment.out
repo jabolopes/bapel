@@ -99,8 +99,8 @@ importDecls {
 
 decls {
   /* tests/testdata/in/assignment.bpl:7-10 */ pub type Point = struct{x: i64, y: i64}
-  /* tests/testdata/in/assignment.bpl:16-18 */ pub type OuterPtr = struct{inner_ptr: Ptr Point}
   /* tests/testdata/in/assignment.bpl:12-14 */ pub type Outer = struct{inner: Point}
+  /* tests/testdata/in/assignment.bpl:16-18 */ pub type OuterPtr = struct{inner_ptr: Ptr Point}
   /* tests/testdata/in/assignment.bpl:44-46 */ assignChainedPtr: Ptr OuterPtr -> ()
   /* tests/testdata/in/assignment.bpl:48-50 */ assignDerefPtr: Ptr i64 -> ()
   /* tests/testdata/in/assignment.bpl:76-80 */ assignHoistedRhs: (Ptr Point, bool) -> Result () i32
