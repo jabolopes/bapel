@@ -13,17 +13,14 @@
 #include "bapel/core.h"
 #include "bapel/core_variant.h"
 
-#ifndef BAPEL_ANONYMOUS_7108646815693643871
-#define BAPEL_ANONYMOUS_7108646815693643871
-namespace anonymous {
-struct __anonym_7108646815693643871 {
+namespace modules::match_by_ref {
+struct Counter_value {
   int64_t n;
 };
-}  // namespace anonymous
-#endif
+}  // namespace modules::match_by_ref
 namespace modules::match_by_ref {
 BAPEL_VARIANT(Counter, (empty, (std::monostate)),
-              (value, (::anonymous::__anonym_7108646815693643871)));
+              (value, (::modules::match_by_ref::Counter_value)));
 }
 namespace modules::match_by_ref {
 int64_t increment(
@@ -36,5 +33,7 @@ namespace modules::match_by_ref::inherents {
 struct Counter {
   Counter() = delete;
   static ::modules::match_by_ref::Counter empty();
+  static ::modules::match_by_ref::Counter value(
+      ::modules::match_by_ref::Counter_value val);
 };
 }  // namespace modules::match_by_ref::inherents

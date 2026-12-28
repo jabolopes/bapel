@@ -12,16 +12,16 @@
 
 #include "bapel/core_variant.h"
 
-namespace modules::variants::internal {
-template <typename __bpl_T_a>
-BAPEL_VARIANT(Choice, (left, (__bpl_T_a)), (right, (int8_t)));
+namespace modules::variants {
+BAPEL_VARIANT(One, (one, (int64_t)));
 }
 namespace modules::variants {
 template <typename __bpl_T_a>
 BAPEL_VARIANT(Maybe, (none, (std::monostate)), (some, (__bpl_T_a)));
 }
-namespace modules::variants {
-BAPEL_VARIANT(One, (one, (int64_t)));
+namespace modules::variants::internal {
+template <typename __bpl_T_a>
+BAPEL_VARIANT(Choice, (left, (__bpl_T_a)), (right, (int8_t)));
 }
 namespace modules::variants::internal {
 template <typename __bpl_T_a>

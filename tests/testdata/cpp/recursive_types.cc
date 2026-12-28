@@ -40,7 +40,8 @@ namespace modules::recursive_types {
     const ::modules::recursive_types::Expr* a) {
   return ::modules::recursive_types::Expr(
       std::in_place_index<1>,
-      ::anonymous::__anonym_3018189094238766321{.fun = f, .arg = a});
+      ::modules::recursive_types::Expr_app<::modules::recursive_types::Expr>{
+          .fun = f, .arg = a});
 }
 
 }  // namespace modules::recursive_types
@@ -60,6 +61,12 @@ namespace modules::recursive_types::inherents {
 namespace modules::recursive_types::inherents {
 ::modules::recursive_types::Expr Expr::lit(int64_t val) {
   return ::modules::recursive_types::Expr(std::in_place_index<0>, val);
+}
+
+::modules::recursive_types::Expr Expr::app(
+    ::modules::recursive_types::Expr_app<::modules::recursive_types::Expr>
+        val) {
+  return ::modules::recursive_types::Expr(std::in_place_index<1>, val);
 }
 
 }  // namespace modules::recursive_types::inherents

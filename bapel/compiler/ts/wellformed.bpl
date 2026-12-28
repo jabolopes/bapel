@@ -42,25 +42,29 @@ fn has_duplicate_rstrings(ids: &Vec String) -> bool {
 scope ['m: Region, 'r: Region] {
 impl Context 'm 'r {
 fn is_wellformed_type_res(self: &Self, t: &IrType 'm) -> Result () (String 'r) {
+  self.is_wellformed_type_ex (t, true, false)
+}
+
+fn is_wellformed_type_ex(self: &Self, t: &IrType 'm, allow_top_struct: bool, reject_anon_struct: bool) -> Result () (String 'r) {
   match t.data {
     app_t a => {
-      self.is_wellformed_type_res (a.fun.as_raw ())?;
-      self.is_wellformed_type_res (a.arg.as_raw ())
+      self.is_wellformed_type_ex (a.fun.as_raw (), false, reject_anon_struct)?;
+      self.is_wellformed_type_ex (a.arg.as_raw (), false, reject_anon_struct)
     },
-    array_t arr => self.is_wellformed_type_res (arr.elem.as_raw ()),
+    array_t arr => self.is_wellformed_type_ex (arr.elem.as_raw (), false, reject_anon_struct),
     exist_var_t _ => Result.ok (),
     forall_t fa => {
       let new_ctx = self.add_bind_unchecked (Binding.new_type_param (fa.param.var, fa.param.kind, fa.param.bounds));
-      new_ctx.is_wellformed_type_res (fa.body.as_raw ())
+      new_ctx.is_wellformed_type_ex (fa.body.as_raw (), false, reject_anon_struct)
     },
     fun_t f => {
-      self.is_wellformed_type_res (f.arg.as_raw ())?;
-      self.is_wellformed_type_res (f.ret.as_raw ())
+      self.is_wellformed_type_ex (f.arg.as_raw (), false, reject_anon_struct)?;
+      self.is_wellformed_type_ex (f.ret.as_raw (), false, reject_anon_struct)
     },
     lambda_t l => {
       let empty_bounds = Vec.mk self.mod_reg;
       let new_ctx = self.add_bind_unchecked (Binding.new_type_param (l.var, l.kind, empty_bounds));
-      new_ctx.is_wellformed_type_res (l.body.as_raw ())
+      new_ctx.is_wellformed_type_ex (l.body.as_raw (), allow_top_struct, reject_anon_struct)
     },
     mu_t m => {
       if !m.kind.is_type_kind () {
@@ -74,7 +78,7 @@ fn is_wellformed_type_res(self: &Self, t: &IrType 'm) -> Result () (String 'r) {
       }
       let empty_bounds = Vec.mk self.mod_reg;
       let new_ctx = self.add_bind_unchecked (Binding.new_type_param (m.var, m.kind, empty_bounds));
-      new_ctx.is_wellformed_type_res body_ptr
+      new_ctx.is_wellformed_type_ex (body_ptr, allow_top_struct, reject_anon_struct)
     },
     name_t sym => {
       if self.contains_alias_sym &sym || self.contains_const_sym &sym || self.contains_trait_sym &sym {
@@ -87,6 +91,9 @@ fn is_wellformed_type_res(self: &Self, t: &IrType 'm) -> Result () (String 'r) {
       Result.err (err.freeze ())
     },
     struct_t fields => {
+      if reject_anon_struct && !allow_top_struct {
+        return Result.err "anonymous struct types are not allowed; define a named 'type Foo = struct { ... }' instead";
+      }
       let ids = Vec.mk self.reg;
       for f in fields {
         ids.push f.id;
@@ -97,13 +104,13 @@ fn is_wellformed_type_res(self: &Self, t: &IrType 'm) -> Result () (String 'r) {
         return Result.err (err.freeze ());
       }
       for f in fields {
-        self.is_wellformed_type_res (f.typ.as_raw ())?;
+        self.is_wellformed_type_ex (f.typ.as_raw (), false, reject_anon_struct)?;
       }
       Result.ok ()
     },
     tuple_t elems => {
       for elem in elems {
-        self.is_wellformed_type_res &elem?;
+        self.is_wellformed_type_ex (&elem, false, reject_anon_struct)?;
       }
       Result.ok ()
     },
@@ -142,9 +149,9 @@ fn is_wellformed_type(self: &Self, t: &IrType 'm) -> Optional (String 'r) {
 
 fn is_wellformed_decl_res(self: &Self, d: &IrDecl 'm) -> Result () (String 'r) {
   match d.data {
-    alias_decl ad => self.is_wellformed_type_res &ad.typ,
+    alias_decl ad => self.is_wellformed_type_ex (&ad.typ, true, true),
     name_decl _ => Result.ok (),
-    term_decl td => self.is_wellformed_type_res &td.typ,
+    term_decl td => self.is_wellformed_type_ex (&td.typ, false, true),
     trait_decl td => {
       let tp_ids = Vec.mk self.reg;
       for tp in td.type_params {

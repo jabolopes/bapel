@@ -8,10 +8,10 @@ impls {
 decls {
   /* tests/testdata/in/traits.bpl:14 */ pub type Ptr :: ∗ -> ∗
   /* tests/testdata/in/traits.bpl:29 */ pub type Vector :: ∗ -> ∗
-  /* tests/testdata/in/traits.bpl:38-41 */ pub type Point = struct{x: i64, y: i64}
-  /* tests/testdata/in/traits.bpl:60-63 */ pub type Node = mu 'self. struct{val: i64, next: Ptr 'self}
-  /* tests/testdata/in/traits.bpl:72-75 */ pub type Color = variant{red (), green ()}
   /* tests/testdata/in/traits.bpl:87-90 */ pub type IntList = mu 'self. variant{nil (), cons (i64, Ptr 'self)}
+  /* tests/testdata/in/traits.bpl:72-75 */ pub type Color = variant{red (), green ()}
+  /* tests/testdata/in/traits.bpl:60-63 */ pub type Node = mu 'self. struct{val: i64, next: Ptr 'self}
+  /* tests/testdata/in/traits.bpl:38-41 */ pub type Point = struct{x: i64, y: i64}
   /* tests/testdata/in/traits.bpl:20-22 */ pub trait Add {
   fn add(a: Ptr 'Self, b: Ptr 'Self) -> i64
 }

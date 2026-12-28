@@ -40,11 +40,11 @@ int64_t match_struct(::modules::struct_destructure::Expr e) {
       {
         int64_t lhs =
             ::modules::bapel_core::inherents::Ptr<
-                ::anonymous::__anonym_4591088945429812398>::get(__bpl_pat0)
+                ::modules::struct_destructure::Expr_add>::get(__bpl_pat0)
                 .lhs;
         int64_t rhs =
             ::modules::bapel_core::inherents::Ptr<
-                ::anonymous::__anonym_4591088945429812398>::get(__bpl_pat0)
+                ::modules::struct_destructure::Expr_add>::get(__bpl_pat0)
                 .rhs;
         return (lhs) + (rhs);
       };
@@ -109,6 +109,11 @@ int64_t for_struct(
 namespace modules::struct_destructure::inherents {
 ::modules::struct_destructure::Expr Expr::lit(int64_t val) {
   return ::modules::struct_destructure::Expr(std::in_place_index<0>, val);
+}
+
+::modules::struct_destructure::Expr Expr::add(
+    ::modules::struct_destructure::Expr_add val) {
+  return ::modules::struct_destructure::Expr(std::in_place_index<1>, val);
 }
 
 }  // namespace modules::struct_destructure::inherents

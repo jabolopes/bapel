@@ -110,14 +110,13 @@ int64_t if_is_by_ref(::modules::bapel_core::Ptr<::modules::is_expr::Val> v) {
     if (__bpl_v7.index() == 3) {
       [[maybe_unused]] auto __bpl_pat1 = &std::get<3>(__bpl_v7);
       {
-        int64_t x =
-            ::modules::bapel_core::inherents::Ptr<
-                ::anonymous::__anonym_11548725740611542807>::get(__bpl_pat1)
-                .x;
+        int64_t x = ::modules::bapel_core::inherents::Ptr<
+                        ::modules::is_expr::Val_node>::get(__bpl_pat1)
+                        .x;
         ::modules::bapel_core::Ptr<int64_t> y =
             ::modules::bapel_core::inherents::Ptr<int64_t>::mk(
                 ::modules::bapel_core::inherents::Ptr<
-                    ::anonymous::__anonym_11548725740611542807>::get(__bpl_pat1)
+                    ::modules::is_expr::Val_node>::get(__bpl_pat1)
                     .y);
         {
           ::modules::bapel_core::inherents::Ptr<int64_t>::get(y) =
@@ -145,10 +144,9 @@ int64_t if_is_by_ref(::modules::bapel_core::Ptr<::modules::is_expr::Val> v) {
     } else if (__bpl_v8.index() == 3) {
       [[maybe_unused]] auto __bpl_pat3 = &std::get<3>(__bpl_v8);
       {
-        int64_t y =
-            ::modules::bapel_core::inherents::Ptr<
-                ::anonymous::__anonym_11548725740611542807>::get(__bpl_pat3)
-                .y;
+        int64_t y = ::modules::bapel_core::inherents::Ptr<
+                        ::modules::is_expr::Val_node>::get(__bpl_pat3)
+                        .y;
         return y;
       };
     } else if (__bpl_v8.index() == 0) {
@@ -217,6 +215,10 @@ namespace modules::is_expr::inherents {
 ::modules::is_expr::Val Val::pair(int64_t v0, int64_t v1) {
   return ::modules::is_expr::Val(std::in_place_index<2>,
                                  std::make_tuple(v0, v1));
+}
+
+::modules::is_expr::Val Val::node(::modules::is_expr::Val_node val) {
+  return ::modules::is_expr::Val(std::in_place_index<3>, val);
 }
 
 }  // namespace modules::is_expr::inherents

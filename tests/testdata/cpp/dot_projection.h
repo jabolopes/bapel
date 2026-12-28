@@ -16,19 +16,19 @@
 #include "bapel/region.h"
 
 namespace modules::dot_projection {
-BAPEL_VARIANT(Color, (red, (std::monostate)),
-              (rgb, (std::tuple<int32_t, int32_t, int32_t>)));
-}
-namespace modules::dot_projection {
-template <typename __bpl_T_a>
-BAPEL_VARIANT(MyOption, (none, (std::monostate)), (some, (__bpl_T_a)));
-}
-namespace modules::dot_projection {
 struct Point {
   int64_t x;
   int64_t y;
 };
 }  // namespace modules::dot_projection
+namespace modules::dot_projection {
+template <typename __bpl_T_a>
+BAPEL_VARIANT(MyOption, (none, (std::monostate)), (some, (__bpl_T_a)));
+}
+namespace modules::dot_projection {
+BAPEL_VARIANT(Color, (red, (std::monostate)),
+              (rgb, (std::tuple<int32_t, int32_t, int32_t>)));
+}
 namespace modules::dot_projection {
 std::tuple<::modules::dot_projection::Color, ::modules::dot_projection::Color,
            ::modules::dot_projection::MyOption<int64_t>,

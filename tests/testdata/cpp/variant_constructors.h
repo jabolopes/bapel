@@ -14,12 +14,12 @@
 #include "bapel/core_variant.h"
 
 namespace modules::variant_constructors {
-BAPEL_VARIANT(Color, (red, (std::monostate)), (green, (std::monostate)),
-              (rgb, (std::tuple<int32_t, int32_t, int32_t>)));
-}
-namespace modules::variant_constructors {
 template <typename __bpl_T_a>
 BAPEL_VARIANT(MyOption, (none, (std::monostate)), (some, (__bpl_T_a)));
+}
+namespace modules::variant_constructors {
+BAPEL_VARIANT(Color, (red, (std::monostate)), (green, (std::monostate)),
+              (rgb, (std::tuple<int32_t, int32_t, int32_t>)));
 }
 namespace modules::variant_constructors {
 ::modules::variant_constructors::Color make_red();

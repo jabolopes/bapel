@@ -31,8 +31,8 @@ importDecls {
   /* bapel.core:20 */ pub i64_to_i32: i64 -> i32
   /* bapel.core:15 */ pub i8_to_i32: i8 -> i32
   /* bapel.core:17 */ pub i8_to_i64: i8 -> i64
-  /* bapel.core:59-62 */ pub parse_i64: forall ['r] String 'r -> Optional i64
-  /* bapel.core:14 */ pub parse_i64_raw: forall ['r] String 'r -> (bool, i64)
+  /* bapel.core:59-62 */ pub parse_i64: String -> Optional i64
+  /* bapel.core:14 */ pub parse_i64_raw: String -> (bool, i64)
   /* bapel.core:21 */ pub print: forall ['a] 'a -> ()
   /* bapel.core:156-163 */ pub impl ['t, 'e] Error for Result 't 'e {
   fn error_code(self: Ptr (Result 't 'e)) -> ErrorCode
@@ -82,14 +82,14 @@ importDecls {
   fn empty(s: String 'r) -> bool
   fn at(s: String 'r, i: i64) -> i8
   fn substr(s: String 'r, pos: i64, len: i64) -> String 'r
-  fn find ['s](s: String 'r, needle: String 's, pos: i64) -> i64
-  fn starts_with ['s](s: String 'r, pfx: String 's) -> bool
-  fn ends_with ['s](s: String 'r, suffix: String 's) -> bool
-  fn eq ['s](a: String 'r, b: String 's) -> bool
+  fn find(s: String 'r, needle: String, pos: i64) -> i64
+  fn starts_with(s: String 'r, pfx: String) -> bool
+  fn ends_with(s: String 'r, suffix: String) -> bool
+  fn eq(a: String 'r, b: String) -> bool
 }
   /* bapel.core:44-51 */ pub impl ['r] StringBuilder 'r {
   fn mk(r: RegionHandle 'r) -> StringBuilder 'r
-  fn append ['s](sb: Ptr (StringBuilder 'r), s: String 's) -> bool
+  fn append(sb: Ptr (StringBuilder 'r), s: String) -> bool
   fn append_char(sb: Ptr (StringBuilder 'r), c: i8) -> bool
   fn append_i64(sb: Ptr (StringBuilder 'r), n: i64) -> bool
   fn size(sb: Ptr (StringBuilder 'r)) -> i64

@@ -18,37 +18,25 @@ struct Point {
   int16_t y;
 };
 }  // namespace modules::structs::internal
-#ifndef BAPEL_ANONYMOUS_17929389288086054735
-#define BAPEL_ANONYMOUS_17929389288086054735
-namespace anonymous {
-struct __anonym_17929389288086054735 {
+namespace modules::structs::internal {
+struct Single {
   int8_t x;
 };
-}  // namespace anonymous
-#endif
-#ifndef BAPEL_ANONYMOUS_6676189813872021938
-#define BAPEL_ANONYMOUS_6676189813872021938
-namespace anonymous {
-struct __anonym_6676189813872021938 {
-  int8_t x;
-  int16_t y;
-};
-}  // namespace anonymous
-#endif
+}  // namespace modules::structs::internal
 namespace modules::structs::internal {
-::anonymous::__anonym_6676189813872021938 mkStruct1();
+::modules::structs::internal::Point mkStruct1();
 }
 namespace modules::structs::internal {
-::anonymous::__anonym_6676189813872021938 mkStruct2();
+::modules::structs::internal::Point mkStruct2();
 }
 namespace modules::structs::internal {
-::anonymous::__anonym_6676189813872021938 mkStruct3();
+::modules::structs::internal::Point mkStruct3();
 }
 namespace modules::structs::internal {
-int8_t getStruct1(::anonymous::__anonym_17929389288086054735 r);
+int8_t getStruct1(::modules::structs::internal::Single r);
 }
 namespace modules::structs::internal {
-int16_t getStruct2(::anonymous::__anonym_6676189813872021938 r);
+int16_t getStruct2(::modules::structs::internal::Point r);
 }
 namespace modules::structs::internal {
 ::modules::structs::internal::Point mkPoint1();

@@ -59,8 +59,8 @@ importDecls {
   /* bapel.core:20 */ pub i64_to_i32: i64 -> i32
   /* bapel.core:15 */ pub i8_to_i32: i8 -> i32
   /* bapel.core:17 */ pub i8_to_i64: i8 -> i64
-  /* bapel.core:59-62 */ pub parse_i64: forall ['r] String 'r -> Optional i64
-  /* bapel.core:14 */ pub parse_i64_raw: forall ['r] String 'r -> (bool, i64)
+  /* bapel.core:59-62 */ pub parse_i64: forall ['$r0] String '$r0 -> Optional i64
+  /* bapel.core:14 */ pub parse_i64_raw: forall ['$r0] String '$r0 -> (bool, i64)
   /* bapel.core:21 */ pub print: forall ['a] 'a -> ()
   /* bapel.region:28 */ pub region_stats_dump: () -> ()
   /* bapel.region:27 */ pub region_stats_enable: () -> ()
@@ -205,14 +205,14 @@ importDecls {
   fn empty(s: String 'r) -> bool
   fn at(s: String 'r, i: i64) -> i8
   fn substr(s: String 'r, pos: i64, len: i64) -> String 'r
-  fn find ['s](s: String 'r, needle: String 's, pos: i64) -> i64
-  fn starts_with ['s](s: String 'r, pfx: String 's) -> bool
-  fn ends_with ['s](s: String 'r, suffix: String 's) -> bool
-  fn eq ['s](a: String 'r, b: String 's) -> bool
+  fn find ['$r0](s: String 'r, needle: String '$r0, pos: i64) -> i64
+  fn starts_with ['$r0](s: String 'r, pfx: String '$r0) -> bool
+  fn ends_with ['$r0](s: String 'r, suffix: String '$r0) -> bool
+  fn eq ['$r0](a: String 'r, b: String '$r0) -> bool
 }
   /* bapel.core:44-51 */ pub impl ['r] StringBuilder 'r {
   fn mk(r: RegionHandle 'r) -> StringBuilder 'r
-  fn append ['s](sb: Ptr (StringBuilder 'r), s: String 's) -> bool
+  fn append ['$r0](sb: Ptr (StringBuilder 'r), s: String '$r0) -> bool
   fn append_char(sb: Ptr (StringBuilder 'r), c: i8) -> bool
   fn append_i64(sb: Ptr (StringBuilder 'r), n: i64) -> bool
   fn size(sb: Ptr (StringBuilder 'r)) -> i64
@@ -234,9 +234,10 @@ importDecls {
 }
 
 decls {
+  /* tests/testdata/in/struct_destructure.bpl:19-22 */ pub type Expr.add = struct{lhs: i64, rhs: i64}
+  /* tests/testdata/in/struct_destructure.bpl:19-22 */ pub type Expr = variant{lit i64, add Expr.add}
   /* tests/testdata/in/struct_destructure.bpl:9-12 */ pub type Point = struct{x: i64, y: i64}
   /* tests/testdata/in/struct_destructure.bpl:14-17 */ pub type Outer = struct{label: i64, inner: Point}
-  /* tests/testdata/in/struct_destructure.bpl:19-22 */ pub type Expr = variant{lit i64, add struct{lhs: i64, rhs: i64}}
   /* tests/testdata/in/struct_destructure.bpl:41-47 */ pub for_struct: forall ['r] Ptr (Vec 'r Point) -> i64
   /* tests/testdata/in/struct_destructure.bpl:24-32 */ pub let_struct: () -> i64
   /* tests/testdata/in/struct_destructure.bpl:34-39 */ pub match_struct: Expr -> i64
@@ -246,6 +247,9 @@ traitImpls {
   /* tests/testdata/in/struct_destructure.bpl:19-22 */impl Expr {
   pub fn lit(val: i64) -> Expr {
   (variant{Expr lit = val:i64}):Expr
+}:Expr
+  pub fn add(val: Expr.add) -> Expr {
+  (variant{Expr add = val:Expr.add}):Expr
 }:Expr
 }
 }
@@ -267,8 +271,8 @@ functions {
   (case e:Expr {
       lit n -> n:i64
       add &$pat0 -> {
-    (let lhs: i64 = (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [struct{lhs: i64, rhs: i64}]):(Ptr struct{lhs: i64, rhs: i64} -> struct{lhs: i64, rhs: i64}) $pat0:(Ptr struct{lhs: i64, rhs: i64})):struct{lhs: i64, rhs: i64}.lhs):i64):i64
-    (let rhs: i64 = (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [struct{lhs: i64, rhs: i64}]):(Ptr struct{lhs: i64, rhs: i64} -> struct{lhs: i64, rhs: i64}) $pat0:(Ptr struct{lhs: i64, rhs: i64})):struct{lhs: i64, rhs: i64}.rhs):i64):i64
+    (let lhs: i64 = (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Expr.add]):(Ptr Expr.add -> Expr.add) $pat0:(Ptr Expr.add)):Expr.add.lhs):i64):i64
+    (let rhs: i64 = (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Expr.add]):(Ptr Expr.add -> Expr.add) $pat0:(Ptr Expr.add)):Expr.add.rhs):i64):i64
     ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (lhs:i64, rhs:i64):(i64, i64)):i64
   }:i64}):i64
 }:i64

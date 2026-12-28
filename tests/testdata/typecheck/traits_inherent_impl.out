@@ -8,10 +8,10 @@ impls {
 decls {
   /* tests/testdata/in/traits_inherent_impl.bpl:14 */ pub type Ptr :: ∗ -> ∗
   /* tests/testdata/in/traits_inherent_impl.bpl:17 */ pub type Vector :: ∗ -> ∗
-  /* tests/testdata/in/traits_inherent_impl.bpl:26-29 */ pub type Point = struct{x: i64, y: i64}
-  /* tests/testdata/in/traits_inherent_impl.bpl:46-49 */ pub type Node = mu 'self. struct{val: i64, next: Ptr 'self}
-  /* tests/testdata/in/traits_inherent_impl.bpl:62-65 */ pub type Color = variant{red (), green ()}
   /* tests/testdata/in/traits_inherent_impl.bpl:77-80 */ pub type IntList = mu 'self. variant{nil (), cons (i64, Ptr 'self)}
+  /* tests/testdata/in/traits_inherent_impl.bpl:62-65 */ pub type Color = variant{red (), green ()}
+  /* tests/testdata/in/traits_inherent_impl.bpl:46-49 */ pub type Node = mu 'self. struct{val: i64, next: Ptr 'self}
+  /* tests/testdata/in/traits_inherent_impl.bpl:26-29 */ pub type Point = struct{x: i64, y: i64}
   /* tests/testdata/in/traits_inherent_impl.bpl:9 */ pub Ptr::get: forall ['a] Ptr 'a -> 'a
   /* tests/testdata/in/traits_inherent_impl.bpl:8 */ pub Ptr::mk: forall ['a] 'a -> Ptr 'a
   /* tests/testdata/in/traits_inherent_impl.bpl:126-135 */ pub test_color: () -> bool

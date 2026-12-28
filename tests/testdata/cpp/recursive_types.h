@@ -15,28 +15,30 @@
 #include "bapel/region.h"
 
 namespace modules::recursive_types {
-struct Node;
-}
-namespace modules::recursive_types {
-struct IntList;
+struct Expr;
 }
 namespace modules::recursive_types {
 template <typename __bpl_T_a>
 struct Tree;
 }
 namespace modules::recursive_types {
-struct Expr;
+struct IntList;
 }
 namespace modules::recursive_types {
-struct Node {
-  int64_t val;
-  const ::modules::recursive_types::Node* next;
+struct Node;
+}
+namespace modules::recursive_types {
+template <typename __bpl_T_$self>
+struct Expr_app {
+  const __bpl_T_$self* fun;
+  const __bpl_T_$self* arg;
 };
 }  // namespace modules::recursive_types
 namespace modules::recursive_types {
 BAPEL_VARIANT(
-    IntList, (nil, (std::monostate)),
-    (cons, (std::tuple<int64_t, const ::modules::recursive_types::IntList*>)));
+    Expr, (lit, (int64_t)),
+    (app,
+     (::modules::recursive_types::Expr_app<::modules::recursive_types::Expr>)));
 }
 namespace modules::recursive_types {
 template <typename __bpl_T_a>
@@ -45,19 +47,17 @@ BAPEL_VARIANT(Tree, (leaf, (__bpl_T_a)),
                (std::tuple<const ::modules::recursive_types::Tree<a>*,
                            const ::modules::recursive_types::Tree<a>*>)));
 }
-#ifndef BAPEL_ANONYMOUS_3018189094238766321
-#define BAPEL_ANONYMOUS_3018189094238766321
-namespace anonymous {
-struct __anonym_3018189094238766321 {
-  const ::modules::recursive_types::Expr* fun;
-  const ::modules::recursive_types::Expr* arg;
-};
-}  // namespace anonymous
-#endif
 namespace modules::recursive_types {
-BAPEL_VARIANT(Expr, (lit, (int64_t)),
-              (app, (::anonymous::__anonym_3018189094238766321)));
+BAPEL_VARIANT(
+    IntList, (nil, (std::monostate)),
+    (cons, (std::tuple<int64_t, const ::modules::recursive_types::IntList*>)));
 }
+namespace modules::recursive_types {
+struct Node {
+  int64_t val;
+  const ::modules::recursive_types::Node* next;
+};
+}  // namespace modules::recursive_types
 namespace modules::recursive_types {
 ::modules::recursive_types::Node mkNode(int64_t v);
 }
@@ -95,6 +95,9 @@ namespace modules::recursive_types::inherents {
 struct Expr {
   Expr() = delete;
   static ::modules::recursive_types::Expr lit(int64_t val);
+  static ::modules::recursive_types::Expr app(
+      ::modules::recursive_types::Expr_app<::modules::recursive_types::Expr>
+          val);
 };
 }  // namespace modules::recursive_types::inherents
 namespace modules::recursive_types {
