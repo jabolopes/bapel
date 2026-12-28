@@ -106,11 +106,6 @@ scope ['m: Region, 'o: Region] {
 impl CppPrinter 'm 'o {
 fn write_decl_name(p: &Self, d: &IrDecl 'm) -> () {
   let did = d.id p.mod_reg;
-  if is_anonymous_type_id did {
-    p.write "::";
-    p.write did;
-    return ();
-  }
   let cid = p.to_id did;
   if !(d.module_id.empty ()) {
     p.write_module_qualified (d.module_id, !(d.export_flag), cid);
@@ -332,9 +327,6 @@ fn print_type(p: &Self, typ: &IrType 'm) -> () {
         p.write "float";
       } else if nv == "f64" {
         p.write "double";
-      } else if is_anonymous_type_id nv {
-        p.write "::";
-        p.write nv;
       } else if !(n.module_id.empty ()) && n.module_id != "__unresolved" {
         let cid = p.to_id nv;
         p.write_module_qualified (n.module_id, n.is_internal, cid);

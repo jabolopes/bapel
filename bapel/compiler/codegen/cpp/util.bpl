@@ -19,10 +19,6 @@ fn rfind_colon_colon(s: String) -> i64 {
   0 - 1
 }
 
-fn is_anonymous_type_id(id: String) -> bool {
-  id.starts_with "anonymous::__anonym_"
-}
-
 fn is_operator(v: String) -> bool {
   if v == "+" { return true; }
   if v == "-" { return true; }

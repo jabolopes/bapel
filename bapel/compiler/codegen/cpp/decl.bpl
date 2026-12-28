@@ -272,8 +272,7 @@ fn print_decl(p: &Self, d: &IrDecl 'm) -> () {
     },
     name_decl nd => p.print_module_using (nd.id, !(d.export_flag)),
     alias_decl ad => {
-      let is_anonym = is_anonymous_type_id ad.id;
-      if !is_anonym { p.open_module_ns (!(d.export_flag)); }
+      p.open_module_ns (!(d.export_flag));
       let (opened, base_id) = p.open_namespace ad.id;
       if ad.typ.data is lambda_t {
         let tvars = non_region_lambda_vars (p.mod_reg, &(ad.typ));
@@ -283,7 +282,7 @@ fn print_decl(p: &Self, d: &IrDecl 'm) -> () {
       p.write base_id;
       p.write ";\n";
       p.close_namespace opened;
-      if !is_anonym { p.close_module_ns (); }
+      p.close_module_ns ();
     },
     term_decl td => {
       if p.has_function td.id { return (); }
@@ -331,23 +330,13 @@ fn print_type_def(p: &Self, d: &IrDecl 'm) -> () {
   if !should_emit_in_header (&m, d.export_flag) { return (); }
 
   if d.data is alias_decl ad {
-    let is_anonym = is_anonymous_type_id ad.id;
-    if is_anonym {
-      let hash_suffix = anonymous_hash_suffix ad.id;
-      format (p, "#ifndef BAPEL_ANONYMOUS_{hash_suffix}\n#define BAPEL_ANONYMOUS_{hash_suffix}\n");
-    } else {
-      p.open_module_ns (!(d.export_flag));
-    }
+    p.open_module_ns (!(d.export_flag));
     let (opened, base_id) = p.open_namespace ad.id;
     let empty_tvars = Vec.mk p.mod_reg;
     p.print_alias_decl (base_id, &(ad.typ), &empty_tvars, !(d.export_flag));
     p.write ";\n";
     p.close_namespace opened;
-    if is_anonym {
-      p.write "\n#endif\n";
-    } else {
-      p.close_module_ns ();
-    }
+    p.close_module_ns ();
   }
 }
 

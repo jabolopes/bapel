@@ -431,7 +431,7 @@ Introducing a backend-agnostic **LIR** (`AST → IR → LIR → C++` / C / LLVM)
 ## 24. Named Struct Literals & Nominal Struct-Variants (Retiring Anonymous Structs)
 
 **Priority:** Medium  
-**Status:** Proposed
+**Status:** Implemented (`struct TypeName { ... }`, nominal `Variant.tag` lifting including self-recursive variants, and `anonymous_types.bpl` deleted; optional shorthand `TypeName { ... }` / `Variant.tag { ... }` can follow later)
 
 ### Motivation
 Today, `struct { field = val }` creates an anonymous structural type in `ts/`, while C++ codegen emits nominal `struct Foo` declarations and hoists anonymous structs via a ~550-line pass (`bapel/compiler/codegen/cpp/anonymous_types.bpl`). This structural-vs-nominal mismatch causes:

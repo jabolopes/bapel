@@ -164,7 +164,7 @@ impl CppPrinter 'm 'o {
     for d in list {
       if d.data is alias_decl ad {
         let h = self.canonical_hash_type &ad.typ;
-        if is_anonymous_type_id ad.id || !(self.decl_by_hash.contains &h) {
+        if !(self.decl_by_hash.contains &h) {
           self.decl_by_hash.insert (h, d);
         }
       }
@@ -286,9 +286,6 @@ impl CppPrinter 'm 'o {
     let has_fallback = false;
     for &d in list {
       if d.data is alias_decl ad && self.canonical_hash_type &ad.typ == target_hash {
-        if is_anonymous_type_id ad.id {
-          return Optional.some (d.get ());
-        }
         if !has_fallback {
           fallback <- Optional.some (d.get ());
           has_fallback <- true;
