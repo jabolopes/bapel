@@ -5,39 +5,9 @@ imports {
   bapel.compiler.codegen.cpp
   bapel.compiler.comp
   bapel.compiler.ir
-  bapel.compiler.normalize
   bapel.core
   bapel.fs
-  bapel.os
   bapel.region
-}
-
-fn print_query_result(q: &CompSourceFileQuery) -> () {
-  region tmp : Global {
-    for imp in q.file_imports {
-      let sb = StringBuilder.mk tmp;
-      sb.append "import ";
-      sb.append imp.name;
-      print (sb.freeze ());
-    }
-    for im in q.file_impls {
-      let sb = StringBuilder.mk tmp;
-      sb.append "impl ";
-      sb.append im.value;
-      print (sb.freeze ());
-    }
-    for fl in q.file_flags {
-      let sb = StringBuilder.mk tmp;
-      sb.append "flag ";
-      sb.append fl.value;
-      print (sb.freeze ());
-    }
-    for d in q.decls {
-      print (d.to_bpl_string (tmp, false));
-    }
-    ()
-  };
-  ()
 }
 
 scope ['s: Region] {
@@ -45,6 +15,15 @@ scope ['s: Region] {
     let finder = CompModuleFinder.empty reg;
     finder.add_prefix ("", ".");
     CompQuerier.mk (reg, finder)
+  }
+
+  fn getSubArgs(reg: RegionHandle 's, args: &Vec 's (String 's), start: i64) -> Vec 's (String 's) {
+    let sub = Vec.mk reg;
+    let n = args.size ();
+    for i in Range.mk (start, n) {
+      sub.push (args.get i);
+    }
+    sub
   }
 
   fn print_module_to_file(
@@ -86,48 +65,5 @@ scope ['s: Region] {
       return 1;
     }
     0
-  }
-}
-
-scope ['s: Region, 'p: Region] {
-
-  fn typechecker_run(
-    q: &CompQuerier 's,
-    args: &Vec 'p (String 'p)
-  ) -> (i64, String 's) {
-    let input_file: String 'p = "";
-    for arg in args {
-      if !(arg.starts_with "-") {
-        if input_file.empty () {
-          input_file <- arg;
-        } else {
-          let usage: String 's = "Usage: bpl cc <input_file>\n";
-          return (1, usage);
-        }
-      }
-    }
-
-    if input_file.empty () {
-      let usage: String 's = "Usage: bpl cc <input_file>\n";
-      return (1, usage);
-    }
-
-    let opts = struct TypecheckOptions {
-      skip_default_context = false,
-      skip_term_typechecker = false,
-      skip_undefined_term_checks = false
-    };
-    match comp_typecheck_module_from_file (q, opts, input_file) {
-      ok mod => (0, mod.to_bpl_string (q.reg, true)),
-      err e => {
-        let msg = StringBuilder.mk q.reg;
-        msg.append "Failed to typecheck \"";
-        msg.append input_file;
-        msg.append "\": ";
-        msg.append e;
-        msg.append "\n";
-        (1, msg.freeze ())
-      }
-    }
   }
 }
