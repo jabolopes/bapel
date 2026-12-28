@@ -187,7 +187,7 @@ scope ['m: Region] {
     }
 
     fn new_lambda_ex(reg: RegionHandle 'm, arg: FunctionArg 'm, body: IrTerm 'm, capture_by_ref: bool, typ: Optional (IrType 'm), pos: Pos 'm) -> IrTerm 'm {
-      IrTerm.new_lambda_full (reg, arg, body, capture_by_ref, Vec.mk ['m, Capture 'm] reg, typ, pos)
+      IrTerm.new_lambda_full (reg, arg, body, capture_by_ref, Vec.mk reg, typ, pos)
     }
 
     fn new_lambda_full(reg: RegionHandle 'm, arg: FunctionArg 'm, body: IrTerm 'm, capture_by_ref: bool, captures: Vec 'm (Capture 'm), typ: Optional (IrType 'm), pos: Pos 'm) -> IrTerm 'm {

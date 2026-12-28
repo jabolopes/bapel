@@ -32,7 +32,7 @@ fn wrap_ptr_get(mod_reg: RegionHandle 'm, cur_term: IrTerm 'm, inner: IrType 'm,
   let tp_a: TypeParam 'm (IrType 'm) = struct {
     var = "a",
     kind = IrKind.new_type ['m] (),
-    bounds = Vec.mk ['m, IrType 'm] mod_reg
+    bounds = Vec.mk mod_reg
   };
   let ptr_get_ty = IrType.new_forall (mod_reg, 
     tp_a,
@@ -58,12 +58,12 @@ fn wrap_region_ptr_get(mod_reg: RegionHandle 'm, cur_term: IrTerm 'm, kind_id: i
   let tp_r: TypeParam 'm (IrType 'm) = struct {
     var = "r",
     kind = IrKind.new_region ['m] (),
-    bounds = Vec.mk ['m, IrType 'm] mod_reg
+    bounds = Vec.mk mod_reg
   };
   let tp_a: TypeParam 'm (IrType 'm) = struct {
     var = "a",
     kind = IrKind.new_type ['m] (),
-    bounds = Vec.mk ['m, IrType 'm] mod_reg
+    bounds = Vec.mk mod_reg
   };
   let fn_ty = IrType.new_forall (mod_reg, 
     tp_r,
@@ -499,7 +499,7 @@ fn infer_const(
   let tp: TypeParam 'm (IrType 'm) = struct {
     var = "a",
     kind = IrKind.new_type ['m] (),
-    bounds = Vec.mk ['m, IrType 'm] ctx.mod_reg
+    bounds = Vec.mk ctx.mod_reg
   };
   let typ = IrType.new_forall (ctx.mod_reg, tp, IrType.new_var "a");
   unify (ctx, &self.state, evar, &typ);

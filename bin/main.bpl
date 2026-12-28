@@ -115,7 +115,7 @@ scope ['r: Region] {
     }
     let res = exec (reg, cmd, args);
     if !set_current_path origPath {
-      print [String Static] "Warning: failed to restore CWD";
+      print "Warning: failed to restore CWD";
       ()
     }
     res
@@ -161,7 +161,7 @@ scope ['r: Region] {
     sb.append "load(\"@rules_cc//cc:defs.bzl\", \"cc_binary\", \"cc_library\")\n\n";
     let rc = StringBuilder.mk reg;
     rc.append "build --repo_env=CC=clang --repo_env=CXX=clang++";
-    let seen_inc = Vec.mk ['r, String 'r] reg;
+    let seen_inc = Vec.mk reg;
     for target in targets {
       format (&sb, "{target.kind}(\n    name = \"{target.name}\",\n");
       writeVector (&sb, "    srcs", &target.srcs);
@@ -190,7 +190,7 @@ scope ['r: Region] {
 
   fn build(reg: RegionHandle 'r, moduleID: String 'r, codegenOnly: bool, showStats: bool, san: bool) -> i64 {
     if !ensureWorkspaceSetup () {
-      print [String Static] "Failed to setup workspace";
+      print "Failed to setup workspace";
       return 1;
     }
 
@@ -198,13 +198,13 @@ scope ['r: Region] {
     let p0 = parser_ffi::parse_total_ns ();
     let i0 = infer_total_ns ();
     let c0 = typecheck_total_ns ();
-    let builtModules = Vec.mk ['r, String 'r] reg;
-    let targets = Vec.mk ['r, BazelTarget 'r] reg;
+    let builtModules = Vec.mk reg;
+    let targets = Vec.mk reg;
     let timers: PhaseTimers = struct { normalize_ns = 0, typecheck_ns = 0, codegen_ns = 0 };
     let err: i64 = 0;
     region session_reg : Global {
       let session = mk_session_querier session_reg;
-      let jobs = Vec.mk [session_reg, CompileJob session_reg] session_reg;
+      let jobs = Vec.mk session_reg;
       let norm_err = buildModule (reg, &session, moduleID, &builtModules, true, &targets, &jobs, &timers);
       if norm_err != 0 {
         err <- norm_err;
@@ -216,14 +216,14 @@ scope ['r: Region] {
         };
         let n_jobs = jobs.size ();
         let err_sync: SyncRegion 'r JobErrors = sync region creg : reg [n_jobs] {
-          let v = Vec.mk ['creg, Optional (String 'creg)] creg;
+          let v = Vec.mk creg;
           for _ in Range.mk (0, n_jobs) {
             v.push (Optional.none ());
           }
           let je: JobErrors 'creg = struct { errs = v };
           je
         };
-        let cg_mu = Mutex.mk ['r, i64] (reg, 0);
+        let cg_mu = Mutex.mk (reg, 0);
         let pool = ThreadPool.global ();
         pool.parallel_for (n_jobs, fn [jobs, &session, opts, err_sync, cg_mu] (i: i64) {
           let job = jobs.get i;
@@ -320,7 +320,7 @@ scope ['r: Region] {
     }
 
     if !writeBuildFile (reg, &targets) {
-      print [String Static] "Failed to write BUILD file";
+      print "Failed to write BUILD file";
       return 1;
     }
 
@@ -335,7 +335,7 @@ scope ['r: Region] {
     sb.append targetName;
     let bazelTarget = sb.freeze ();
 
-    let bazelArgs = Vec.mk ['r, String 'r] reg;
+    let bazelArgs: Vec 'r (String 'r) = Vec.mk reg;
     bazelArgs.push "build";
     if san {
       bazelArgs.push "--copt=-O1";
@@ -353,11 +353,11 @@ scope ['r: Region] {
       let ms = (t3 - t2) / 1000000;
       let sb2 = StringBuilder.mk reg;
       format (&sb2, "PHASE bazel ms={ms}");
-      eprint [String 'r] (sb2.freeze ());
+      eprint (sb2.freeze ());
     }
     if bazel_rc != 0 {
-      print [String Static] "Bazel build failed";
-      print [String 'r] bazel_out;
+      print "Bazel build failed";
+      print bazel_out;
       return bazel_rc;
     }
 
@@ -369,7 +369,7 @@ scope ['r: Region] {
     };
 
     if !copyFile (bazelBinPath, outputPath) {
-      print [String Static] "Failed to copy built binary";
+      print "Failed to copy built binary";
       return 1;
     }
 
@@ -377,7 +377,7 @@ scope ['r: Region] {
   }
 
   fn getSubArgs(reg: RegionHandle 'r, args: &Vec 'r (String 'r), start: i64) -> Vec 'r (String 'r) {
-    let sub = Vec.mk ['r, String 'r] reg;
+    let sub = Vec.mk reg;
     let n = args.size ();
     for i in Range.mk (start, n) {
       sub.push (args.get i);
@@ -404,7 +404,7 @@ scope ['r: Region] {
       if ext != ".bpl" {
         let dst = join (reg, "out", fullImplPath);
         if !copyFile (fullImplPath, dst) {
-          print [String 'r] (concat2 (reg, "Failed to copy impl: ", fullImplPath));
+          print (concat2 (reg, "Failed to copy impl: ", fullImplPath));
           return 1;
         }
         if ext == ".cc" || ext == ".cpp" {
@@ -461,7 +461,7 @@ scope ['r: Region, 's: Region] {
     let baseFn = session.finder.base_source_filename (session.reg, &mid);
     let baseFile = baseFn.value.clone_into reg;
     if !exists baseFile {
-      print [String 'r] (concat2 (reg, "File not found: ", baseFile));
+      print (concat2 (reg, "File not found: ", baseFile));
       return 1;
     }
     let baseFileDir = parent_path (reg, baseFile);
@@ -471,14 +471,14 @@ scope ['r: Region, 's: Region] {
     let outHeader = concat2 (reg, outPath, ".h");
     let outDir = parent_path (reg, outHeader);
     if !create_directories outDir {
-      print [String 'r] (concat2 (reg, "Failed to create directory: ", outDir));
+      print (concat2 (reg, "Failed to create directory: ", outDir));
       return 1;
     }
 
-    let importsList = Vec.mk ['r, String 'r] reg;
-    let implsList = Vec.mk ['r, String 'r] reg;
-    let coptsList = Vec.mk ['r, String 'r] reg;
-    let linkoptsList = Vec.mk ['r, String 'r] reg;
+    let importsList = Vec.mk reg;
+    let implsList = Vec.mk reg;
+    let coptsList = Vec.mk reg;
+    let linkoptsList = Vec.mk reg;
     let tn0 = monotonic_now_ns ();
     let ccRes: i64 = match session.query_module &mid {
       ok mq => {
@@ -518,14 +518,14 @@ scope ['r: Region, 's: Region] {
       return ccRes;
     }
 
-    let deps = Vec.mk ['r, String 'r] reg;
+    let deps = Vec.mk reg;
     let err = buildImports (reg, session, &importsList, builtModules, &deps, targets, jobs, timers);
     if err != 0 {
       return err;
     }
 
-    let srcs = Vec.mk ['r, String 'r] reg;
-    let hdrs = Vec.mk ['r, String 'r] reg;
+    let srcs = Vec.mk reg;
+    let hdrs = Vec.mk reg;
     srcs.push (concat2 (reg, baseOutputBasename, ".cc"));
     hdrs.push (concat2 (reg, baseOutputBasename, ".h"));
 
@@ -537,7 +537,7 @@ scope ['r: Region, 's: Region] {
     let targetName = sanitizeTargetName (reg, moduleID);
     if isRoot {
       appendVectors (&srcs, &hdrs);
-      let emptyHdrs = Vec.mk ['r, String 'r] reg;
+      let emptyHdrs = Vec.mk reg;
       let target: BazelTarget 'r = struct {
         kind = "cc_binary",
         name = targetName,
@@ -573,8 +573,8 @@ pub fn main(argc: Argc, argv: Argv) -> i32 {
   let showStats = false;
   let rc: i32 = region main_reg : Global {
     let rawArgs = get_args main_reg;
-    let args = Vec.mk [main_reg, String main_reg] main_reg;
-    let passArgs = Vec.mk [main_reg, String main_reg] main_reg;
+    let args = Vec.mk main_reg;
+    let passArgs = Vec.mk main_reg;
     let codegenOnly = false;
     let san = false;
     let afterDashDash = false;
@@ -600,7 +600,7 @@ pub fn main(argc: Argc, argv: Argv) -> i32 {
     let count = args.size ();
 
     if count < 2 {
-      print [String Static] "expected subcommand, e.g., 'parse', 'cc', 'build', 'test', 'query'";
+      print "expected subcommand, e.g., 'parse', 'cc', 'build', 'test', 'query'";
       return 1;
     }
 
@@ -612,7 +612,7 @@ pub fn main(argc: Argc, argv: Argv) -> i32 {
       let cc_rc: i32 = region session_reg : Global {
         let session = mk_session_querier session_reg;
         let (cc_code, cc_out) = typechecker_run (&session, &subArgs);
-        print [String session_reg] cc_out;
+        print cc_out;
         i64_to_i32 cc_code
       };
       let t1 = monotonic_now_ns ();
@@ -620,12 +620,12 @@ pub fn main(argc: Argc, argv: Argv) -> i32 {
         let ms = (t1 - t0) / 1000000;
         let sb = StringBuilder.mk main_reg;
         format (&sb, "PHASE cc ms={ms}");
-        eprint [String main_reg] (sb.freeze ());
+        eprint (sb.freeze ());
       }
       cc_rc
     } else if command == "build" {
       if count < 3 {
-        print [String Static] "usage: bpl build [--codegen-only] [--stats] [--san] <module>";
+        print "usage: bpl build [--codegen-only] [--stats] [--san] <module>";
         1
       } else {
         let buildTarget = args.get 2;
@@ -636,7 +636,7 @@ pub fn main(argc: Argc, argv: Argv) -> i32 {
       cmd_test (main_reg, &args, &passArgs, showStats, san)
     } else if command == "query" {
       if count < 3 {
-        print [String Static] "usage: bpl query <input>";
+        print "usage: bpl query <input>";
         1
       } else {
         let input = args.get 2;
@@ -645,14 +645,14 @@ pub fn main(argc: Argc, argv: Argv) -> i32 {
           if is_file {
             match comp_query_source_file (qreg, input) {
               ok res => { print_query_result &res; 0 },
-              err e => { eprint [String qreg] e; 1 }
+              err e => { eprint e; 1 }
             }
           } else {
             let session = mk_session_querier qreg;
             let mid: ModuleID qreg = struct { name = input.clone_into qreg, pos = Pos.empty () };
             match session.query_module &mid {
               ok res => { print_query_result &res; 0 },
-              err e => { eprint [String qreg] e; 1 }
+              err e => { eprint e; 1 }
             }
           }
         }
@@ -660,10 +660,10 @@ pub fn main(argc: Argc, argv: Argv) -> i32 {
     } else if command == "parse" {
       let subArgs = getSubArgs (main_reg, &args, 2);
       let (parse_code, parse_out) = bapel_parser::run (main_reg, &subArgs);
-      print [String main_reg] parse_out;
+      print parse_out;
       i64_to_i32 parse_code
     } else {
-      print [String main_reg] (concat2 (main_reg, "unknown command: ", command));
+      print (concat2 (main_reg, "unknown command: ", command));
       1
     }
   };

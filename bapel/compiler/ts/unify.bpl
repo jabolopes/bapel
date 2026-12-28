@@ -379,7 +379,7 @@ fn unify_impl(
       mu_t rm => {
         assumed.push (struct { left = *left, right = *right });
         let r = if !(ctx.contains_type_param &lm.var) {
-          let empty_bounds = Vec.mk ['m, IrType 'm] ctx.mod_reg;
+          let empty_bounds = Vec.mk ctx.mod_reg;
           let new_ctx = ctx.add_bind_unchecked (Binding.new_type_param (lm.var, lm.kind, empty_bounds));
           let body = lm.body.get ();
           let right_body = if rm.var == lm.var {
@@ -461,7 +461,7 @@ fn unify_impl(
     lambda_t ll => match right.data {
       lambda_t rl => {
         if !(ctx.contains_type_param &ll.var) {
-          let empty_bounds = Vec.mk ['m, IrType 'm] ctx.mod_reg;
+          let empty_bounds = Vec.mk ctx.mod_reg;
           let new_ctx = ctx.add_bind_unchecked (Binding.new_type_param (ll.var, ll.kind, empty_bounds));
           let body = ll.body.get ();
           let right_body = if rl.var == ll.var {

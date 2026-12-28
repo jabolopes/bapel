@@ -48,7 +48,7 @@ fn infer_kind_res(self: &Self, typ: &IrType 'm) -> Result (IrKind 'm) (String 'r
     },
     fun_t _ => Result.ok (IrKind.new_type ()),
     lambda_t l => {
-      let empty_bounds = Vec.mk ['m, IrType 'm] self.mod_reg;
+      let empty_bounds = Vec.mk self.mod_reg;
       let new_ctx = self.add_bind_unchecked (Binding.new_type_param (l.var, l.kind, empty_bounds));
       let rk = new_ctx.infer_kind_res (l.body.as_raw ())?;
       Result.ok (IrKind.new_arrow (self.mod_reg, l.kind, rk))
@@ -57,7 +57,7 @@ fn infer_kind_res(self: &Self, typ: &IrType 'm) -> Result (IrKind 'm) (String 'r
       if !m.kind.is_type_kind () {
         return Result.err "recursive mu type must have kind *";
       }
-      let empty_bounds = Vec.mk ['m, IrType 'm] self.mod_reg;
+      let empty_bounds = Vec.mk self.mod_reg;
       let new_ctx = self.add_bind_unchecked (Binding.new_type_param (m.var, m.kind, empty_bounds));
       let bk = new_ctx.infer_kind_res (m.body.as_raw ())?;
       if !bk.is_type_kind () {

@@ -55,7 +55,7 @@ pub fn typecheck_module(
   // Step 1: Collect & topologically sort module-local declarations.
   let merged_decls = Vec.mk mod_reg;
   let local_types = Set.mk tc_reg;
-  let symbols = Map.mk [tc_reg, String 'm, SymbolStatus 'm] tc_reg;
+  let symbols: Map tc_reg (String 'm) (SymbolStatus 'm) = Map.mk tc_reg;
 
   for d in mod.decls {
     merged_decls.push d;
@@ -108,7 +108,7 @@ pub fn typecheck_module(
 
   let elab_trait_impls = Vec.mk mod_reg;
   region tmp : Global {
-    let seen_inh_methods = Set.mk [tmp, String tmp] tmp;
+    let seen_inh_methods = Set.mk tmp;
     for ti_raw in mod.trait_impls {
       let ti = elaborate_trait_impl_regions (&ctx, &ti_raw);
       elab_trait_impls.push ti;

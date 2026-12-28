@@ -144,10 +144,10 @@ scope ['m: Region] {
     }
     for d in decls {
       if d.data is alias_decl ad {
-        let tps = Vec.mk mod_reg;
+        let tps: Vec 'm (TypeParam 'm (IrType 'm)) = Vec.mk mod_reg;
         let curr = ad.typ;
         for curr.data is lambda_t lt {
-          tps.push (struct { var = lt.var, kind = lt.kind, bounds = Vec.mk ['m, IrType 'm] mod_reg });
+          tps.push (struct { var = lt.var, kind = lt.kind, bounds = Vec.mk mod_reg });
           curr <- lt.body.get ();
         }
         if curr.data is variant_t tags {
@@ -177,7 +177,7 @@ scope ['m: Region] {
           for tag in tags {
             let tag_typ: IrType 'm = tag.typ.get ();
             if !is_anon_struct_type &tag_typ && !has_method_name (&new_methods, &tag.id) {
-              let args = Vec.mk ['m, FunctionArg 'm] mod_reg;
+              let args = Vec.mk mod_reg;
               let val_term = match tag_typ.data {
                 tuple_t elems => {
                   let tuple_vars = Vec.mk mod_reg;
@@ -209,7 +209,7 @@ scope ['m: Region] {
               let body_terms = Vec.mk mod_reg;
               body_terms.push inj;
               let body = IrTerm.new_block (body_terms, Optional.none (), d.pos);
-              let ctor = struct {
+              let ctor: IrFunction 'm = struct {
                 id = tag.id,
                 type_params = Vec.empty ['m, TypeParam 'm (IrType 'm)] (),
                 args = args,
@@ -255,10 +255,10 @@ scope ['m: Region] {
     for d in decls {
       if !d.export_flag { continue; }
       if d.data is alias_decl ad {
-        let tps = Vec.mk mod_reg;
+        let tps: Vec 'm (TypeParam 'm (IrType 'm)) = Vec.mk mod_reg;
         let curr = ad.typ;
         for curr.data is lambda_t lt {
-          tps.push (struct { var = lt.var, kind = lt.kind, bounds = Vec.mk ['m, IrType 'm] mod_reg });
+          tps.push (struct { var = lt.var, kind = lt.kind, bounds = Vec.mk mod_reg });
           curr <- lt.body.get ();
         }
         if curr.data is variant_t tags {
@@ -289,7 +289,7 @@ scope ['m: Region] {
           for tag in tags {
             let tag_typ: IrType 'm = tag.typ.get ();
             if !is_anon_struct_type &tag_typ && !has_sig_name (&new_sigs, &tag.id) {
-              let args = Vec.mk ['m, FunctionArg 'm] mod_reg;
+              let args = Vec.mk mod_reg;
               match tag_typ.data {
                 tuple_t elems => {
                   let en = elems.size ();
@@ -304,7 +304,7 @@ scope ['m: Region] {
                   args.push (struct { id = "val", typ = tag_typ });
                 }
               }
-              let sig = struct {
+              let sig: IrSignature 'm = struct {
                 id = tag.id,
                 type_params = Vec.empty ['m, TypeParam 'm (IrType 'm)] (),
                 args = args,
@@ -463,7 +463,7 @@ scope ['m: Region, 'r: Region] {
   ) -> IrTerm 'm {
     let reg = env.mod_reg;
     let none_t = Optional.none ();
-    let stmts = Vec.mk ['m, IrTerm 'm] reg;
+    let stmts = Vec.mk reg;
     let tv = IrTerm.new_var tmp_name;
     tv.pos <- pos;
     match *pat {

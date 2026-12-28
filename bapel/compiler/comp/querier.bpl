@@ -38,7 +38,7 @@ fn replace_all(reg: RegionHandle 's, src: String, from: String, to: String) -> S
 fn filter_exported_decls(mod_reg: RegionHandle 's, decls: &Vec 's (IrDecl 's)) -> Vec 's (IrDecl 's) {
   let out = Vec.mk mod_reg;
   region tmp : Global {
-    let exported_types = Set.mk [tmp, String tmp] tmp;
+    let exported_types: Set tmp (String tmp) = Set.mk tmp;
     exported_types.insert "Ptr";
 
     for d in decls {
@@ -77,9 +77,9 @@ fn comp_query_ast_file(
   mod_reg: RegionHandle 's,
   sf: &AstSourceFile 's
 ) -> Result (CompSourceFileQuery 's) (String 's) {
-  let decls = Vec.mk ['s, IrDecl 's] mod_reg;
-  let fn_decls = Vec.mk ['s, IrDecl 's] mod_reg;
-  let impl_decls = Vec.mk ['s, IrDecl 's] mod_reg;
+  let decls = Vec.mk mod_reg;
+  let fn_decls = Vec.mk mod_reg;
+  let impl_decls = Vec.mk mod_reg;
   for s in sf.body {
     match s {
       ast_decl_source d => {
@@ -90,7 +90,7 @@ fn comp_query_ast_file(
         }
       },
       ast_trait_source tr => {
-        let ir_methods = Vec.mk ['s, IrSignature 's] mod_reg;
+        let ir_methods = Vec.mk mod_reg;
         for m in tr.methods {
           let sig: IrSignature 's = struct {
             id = m.id,
@@ -107,7 +107,7 @@ fn comp_query_ast_file(
         fn_decls.push (ast_fn_to_decl (mod_reg, &f));
       },
       ast_impl_source im => {
-        let sigs = Vec.mk ['s, IrSignature 's] mod_reg;
+        let sigs = Vec.mk mod_reg;
         for m in im.methods {
           let sig: IrSignature 's = struct {
             id = m.id,
@@ -154,9 +154,9 @@ impl CompQuerier 's {
     let q: CompQuerier 's = struct {
       reg = reg,
       finder = finder,
-      cache = Map.mk ['s, String 's, CompSourceFileQuery 's] reg,
-      parsed_cache = Map.mk ['s, String 's, AstSourceFile 's] reg,
-      mu = Mutex.mk ['s, ()] (reg, ())
+      cache = Map.mk reg,
+      parsed_cache = Map.mk reg,
+      mu = Mutex.mk (reg, ())
     };
     q
   }
@@ -204,11 +204,11 @@ impl CompQuerier 's {
     }
 
     let base_q = (self.query_source_file base_fn.value)?;
-    let all_imports = Vec.mk ['s, ModuleID 's] self.reg;
+    let all_imports = Vec.mk self.reg;
     for imp in base_q.file_imports {
       all_imports.push imp;
     }
-    let all_decls = Vec.mk ['s, IrDecl 's] self.reg;
+    let all_decls = Vec.mk self.reg;
     for d in base_q.decls {
       d.pos.filename <- module_id.name.clone_into self.reg;
       all_decls.push d;
@@ -265,21 +265,21 @@ impl ModuleQuerier for (CompQuerier 's) {
       ok v => v,
       err e => return Result.err (e.clone_into mod_reg)
     };
-    let imps = Vec.mk ['m, ModuleID 'm] mod_reg;
+    let imps = Vec.mk mod_reg;
     for dep_s in mq.file_imports {
       imps.push (clone_module_id (&dep_s, mod_reg));
     }
-    let out_impls = Vec.mk ['m, Filename 'm] mod_reg;
+    let out_impls = Vec.mk mod_reg;
     for im_s in mq.file_impls {
       let fn_v: Filename 'm = struct { value = im_s.value.clone_into mod_reg, pos = Pos.empty () };
       out_impls.push fn_v;
     }
-    let out_flags = Vec.mk ['m, Filename 'm] mod_reg;
+    let out_flags = Vec.mk mod_reg;
     for fl_s in mq.file_flags {
       let fl_v: Filename 'm = struct { value = fl_s.value.clone_into mod_reg, pos = Pos.empty () };
       out_flags.push fl_v;
     }
-    let decls = Vec.mk ['m, IrDecl 'm] mod_reg;
+    let decls = Vec.mk mod_reg;
     for d_s in mq.decls {
       decls.push (clone_decl (&d_s, mod_reg));
     }

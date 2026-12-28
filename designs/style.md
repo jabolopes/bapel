@@ -34,3 +34,6 @@
   free function.
 - Call methods using method syntax (`x.foo (...)`, `Type.mk (...)`) rather
   than qualified free-function syntax (`Type::foo (&x, ...)`).
+- Omit redundant explicit type arguments on calls and constructors whenever
+  bidirectional inference can determine them (e.g. `Vec.mk reg`,
+  `Mutex.mk (reg, 0)`, `print "..."` instead of `Vec.mk ['r, String 'r] reg`).

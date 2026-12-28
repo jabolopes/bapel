@@ -540,7 +540,7 @@ fn print_projection_term(p: &Self, term: &IrTerm 'm) -> () {
 
 fn print_lambda_term(p: &Self, term: &IrTerm 'm) -> () {
   let by_ref = false;
-  let caps = Vec.mk ['m, Capture 'm] p.mod_reg;
+  let caps = Vec.mk p.mod_reg;
   let cur = term;
   for cur.data is type_abs ta {
     cur <- ta.body.as_raw ();

@@ -18,22 +18,22 @@ fn print_query_result(q: &CompSourceFileQuery) -> () {
       let sb = StringBuilder.mk tmp;
       sb.append "import ";
       sb.append imp.name;
-      print [String tmp] (sb.freeze ());
+      print (sb.freeze ());
     }
     for im in q.file_impls {
       let sb = StringBuilder.mk tmp;
       sb.append "impl ";
       sb.append im.value;
-      print [String tmp] (sb.freeze ());
+      print (sb.freeze ());
     }
     for fl in q.file_flags {
       let sb = StringBuilder.mk tmp;
       sb.append "flag ";
       sb.append fl.value;
-      print [String tmp] (sb.freeze ());
+      print (sb.freeze ());
     }
     for d in q.decls {
-      print [String tmp] (d.to_bpl_string (tmp, false));
+      print (d.to_bpl_string (tmp, false));
     }
     ()
   };

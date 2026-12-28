@@ -18,7 +18,7 @@ fn cmd_test ['r: Region](
 ) -> i32 {
   let count = args.size ();
   if count < 3 {
-    print [String Static] "usage: bpl test [--san] <module...> [-- <args...>]";
+    print "usage: bpl test [--san] <module...> [-- <args...>]";
     return 1;
   };
 

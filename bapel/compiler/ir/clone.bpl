@@ -43,7 +43,7 @@ scope ['a: Region, 'b: Region] {
   }
 
   fn clone_type_param(tp: &TypeParam 'a (IrType 'a), dst: RegionHandle 'b) -> TypeParam 'b (IrType 'b) {
-    let bounds = Vec.mk ['b, IrType 'b] dst;
+    let bounds = Vec.mk dst;
     for b in tp.bounds {
       bounds.push (clone_type ['a, 'b] (&b, dst));
     }
@@ -55,7 +55,7 @@ scope ['a: Region, 'b: Region] {
   }
 
   fn clone_named_types(nts: &Vec 'a (NamedType 'a (IrType 'a)), dst: RegionHandle 'b) -> Vec 'b (NamedType 'b (IrType 'b)) {
-    let out = Vec.mk ['b, NamedType 'b (IrType 'b)] dst;
+    let out = Vec.mk dst;
     for nt in nts {
       let t = nt.typ.get ();
       let cloned: NamedType 'b (IrType 'b) = struct {
@@ -132,7 +132,7 @@ scope ['a: Region, 'b: Region] {
       name_t sym => variant { (IrTypeData 'b (IrType 'b)) name_t = clone_symbol (&sym, dst) },
       struct_t fields => variant { (IrTypeData 'b (IrType 'b)) struct_t = clone_named_types (&fields, dst) },
       tuple_t elems => {
-        let out = Vec.mk ['b, IrType 'b] dst;
+        let out = Vec.mk dst;
         for e in elems {
           out.push (clone_type ['a, 'b] (&e, dst));
         }
@@ -145,7 +145,7 @@ scope ['a: Region, 'b: Region] {
   }
 
   fn clone_type_params(tps: &Vec 'a (TypeParam 'a (IrType 'a)), dst: RegionHandle 'b) -> Vec 'b (TypeParam 'b (IrType 'b)) {
-    let out = Vec.mk ['b, TypeParam 'b (IrType 'b)] dst;
+    let out = Vec.mk dst;
     for tp in tps {
       out.push (clone_type_param (&tp, dst));
     }
@@ -153,7 +153,7 @@ scope ['a: Region, 'b: Region] {
   }
 
   fn clone_function_args(args: &Vec 'a (FunctionArg 'a), dst: RegionHandle 'b) -> Vec 'b (FunctionArg 'b) {
-    let out = Vec.mk ['b, FunctionArg 'b] dst;
+    let out = Vec.mk dst;
     for a in args {
       let ca: FunctionArg 'b = struct {
         id = a.id.clone_into dst,
@@ -165,7 +165,7 @@ scope ['a: Region, 'b: Region] {
   }
 
   fn clone_signatures(sigs: &Vec 'a (IrSignature 'a), dst: RegionHandle 'b) -> Vec 'b (IrSignature 'b) {
-    let out = Vec.mk ['b, IrSignature 'b] dst;
+    let out = Vec.mk dst;
     for s in sigs {
       let cs: IrSignature 'b = struct {
         id = s.id.clone_into dst,

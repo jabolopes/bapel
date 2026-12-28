@@ -431,7 +431,7 @@ fn rewrite_decl_for_anonym(
     },
     alias_decl _ => record_anonymous_types_in_alias (mod_reg, d, anonymous_types),
     trait_decl td => {
-      let new_methods = Vec.mk ['m, IrSignature 'm] mod_reg;
+      let new_methods = Vec.mk mod_reg;
       let td_methods = td.methods;
       for m in td_methods {
         let m_args = m.args;
@@ -461,7 +461,7 @@ pub fn record_anonymous_types_from_module(mod_in: &IrTypedModule 'm) -> IrTypedM
     types = Map.mk mod_reg,
     order = Vec.mk mod_reg
   };
-  let new_import_decls = Vec.mk ['m, IrDecl 'm] mod_reg;
+  let new_import_decls = Vec.mk mod_reg;
   for d in mod_in.import_decls {
     new_import_decls.push (rewrite_decl_for_anonym (mod_reg, &d, &import_anons, &empty_mu, &empty_reg_vars));
   }
@@ -476,9 +476,9 @@ pub fn record_anonymous_types_from_module(mod_in: &IrTypedModule 'm) -> IrTypedM
     order = Vec.mk mod_reg
   };
 
-  let rewritten_decls = Vec.mk ['m, IrDecl 'm] mod_reg;
-  let decl_anon_starts = Vec.mk ['m, i64] mod_reg;
-  let decl_anon_ends = Vec.mk ['m, i64] mod_reg;
+  let rewritten_decls = Vec.mk mod_reg;
+  let decl_anon_starts = Vec.mk mod_reg;
+  let decl_anon_ends = Vec.mk mod_reg;
   let mod_decls = mod_in.decls;
   let dn = mod_decls.size ();
   for d in mod_decls {
@@ -490,7 +490,7 @@ pub fn record_anonymous_types_from_module(mod_in: &IrTypedModule 'm) -> IrTypedM
   }
   let after_decls_anon_count = anonymous_types.order.size ();
 
-  let new_functions = Vec.mk ['m, IrFunction 'm] mod_reg;
+  let new_functions = Vec.mk mod_reg;
   let mod_functions = mod_in.functions;
   for f in mod_functions {
     let f_args = f.args;
@@ -507,10 +507,10 @@ pub fn record_anonymous_types_from_module(mod_in: &IrTypedModule 'm) -> IrTypedM
     });
   }
 
-  let new_trait_impls = Vec.mk ['m, IrTraitImpl 'm] mod_reg;
+  let new_trait_impls: Vec 'm (IrTraitImpl 'm) = Vec.mk mod_reg;
   let mod_trait_impls = mod_in.trait_impls;
   for ti in mod_trait_impls {
-    let new_methods = Vec.mk ['m, IrFunction 'm] mod_reg;
+    let new_methods = Vec.mk mod_reg;
     let ti_methods = ti.methods;
     for m in ti_methods {
       let m_args = m.args;
@@ -537,7 +537,7 @@ pub fn record_anonymous_types_from_module(mod_in: &IrTypedModule 'm) -> IrTypedM
     });
   }
 
-  let final_decls = Vec.mk ['m, IrDecl 'm] mod_reg;
+  let final_decls = Vec.mk mod_reg;
   for ri in Range.mk (0, dn) {
     let s = decl_anon_starts.get ri;
     let e = decl_anon_ends.get ri;

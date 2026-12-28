@@ -313,7 +313,7 @@ scope ['m: Region] {
         return Optional.some (sb.freeze ());
       }
       region tmp : Global {
-        let seen = Set.mk [tmp, String tmp] tmp;
+        let seen = Set.mk tmp;
         for f in self.file_impls {
           let k = f.value.clone_into tmp;
           if seen.contains &k {

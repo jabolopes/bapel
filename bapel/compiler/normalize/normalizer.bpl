@@ -70,7 +70,7 @@ scope ['m: Region] {
       let a0 = f.args.get 0;
       a0.typ
     } else {
-      let elems = Vec.mk ['m, IrType 'm] mod_reg;
+      let elems = Vec.mk mod_reg;
       for a in f.args {
         elems.push a.typ;
       }
@@ -94,7 +94,7 @@ scope ['m: Region] {
       decls.push (ast_fn_to_decl (mod_reg, &fn_val));
     }
     let cleaned_imps = clean_imports (mod_reg, &f.file_imports);
-    let empty_tis = Vec.mk ['m, IrTraitImpl 'm] mod_reg;
+    let empty_tis = Vec.mk mod_reg;
     let synth_tis = comp_synthesize_variant_constructors (mod_reg, &decls, &empty_tis);
     let (fin_err, fin_decls) = comp_finalize_decls (mod_reg, &decls);
     if fin_err is some err {
@@ -130,7 +130,7 @@ scope ['m: Region] {
     visiting.insert (norm, true);
     let mq = q.query_exports (mod_reg, module_id)?;
     let imp_fn = q.resolve_base_filename (mod_reg, module_id);
-    let deps = Vec.mk ['m, ModuleID 'm] mod_reg;
+    let deps = Vec.mk mod_reg;
     for dep_s in mq.file_imports {
       deps.push (clone_module_id (&dep_s, mod_reg));
     }
@@ -166,8 +166,8 @@ scope ['m: Region] {
     let reg = mod_reg;
 
     region tmp : Global {
-      let visiting = Map.mk [tmp, String tmp, bool] tmp;
-      let completed = Map.mk [tmp, String tmp, bool] tmp;
+      let visiting = Map.mk tmp;
+      let completed = Map.mk tmp;
       if !(mod.module_id.name.empty ()) {
         let self_norm = mod.module_id.to_filename tmp;
         visiting.insert (self_norm, true);
@@ -175,7 +175,7 @@ scope ['m: Region] {
 
       // 1. Resolve all impls declared in the base file.
       let old_impls = mod.mod_impls;
-      let new_impls = Vec.mk ['m, IrImpl 'm] reg;
+      let new_impls: Vec 'm (IrImpl 'm) = Vec.mk reg;
       let base_fn = if mod.files.size () == 0 {
         let ef: Filename 'm = struct { value = "", pos = Pos.empty () };
         ef
@@ -184,7 +184,7 @@ scope ['m: Region] {
         f0.filename
       };
 
-      let seen_impls = Set.mk [tmp, String tmp] tmp;
+      let seen_impls = Set.mk tmp;
       for im in old_impls {
         let impl_fn = q.resolve_impl_filename (reg, &base_fn, &im.relative_filename);
         let impl_key = impl_fn.value.clone_into tmp;
@@ -258,7 +258,7 @@ scope ['m: Region] {
   ) -> Result (CompAstFile 'm) (String 'm) {
     let sf = parser_ffi::parse_ast_file (mod_reg, filename)?;
 
-    let mod_impls = Vec.mk ['m, IrImpl 'm] mod_reg;
+    let mod_impls: Vec 'm (IrImpl 'm) = Vec.mk mod_reg;
     for rel in sf.file_impls {
       mod_impls.push (struct { relative_filename = rel });
     }
@@ -268,14 +268,14 @@ scope ['m: Region] {
       mod_flags.push (fl.value.clone_into mod_reg);
     }
 
-    let file_imports = Vec.mk ['m, IrImport 'm] mod_reg;
+    let file_imports: Vec 'm (IrImport 'm) = Vec.mk mod_reg;
     for mid in sf.file_imports {
       file_imports.push (struct { module_id = mid });
     }
 
     let decls = Vec.mk mod_reg;
-    let trait_impls = Vec.mk ['m, AstImpl 'm] mod_reg;
-    let functions = Vec.mk ['m, AstFunction 'm] mod_reg;
+    let trait_impls = Vec.mk mod_reg;
+    let functions = Vec.mk mod_reg;
 
     for s in sf.body {
       match s {
@@ -288,7 +288,7 @@ scope ['m: Region] {
         },
         ast_fn_source f => { functions.push f; () },
         ast_trait_source tr => {
-          let ir_methods = Vec.mk ['m, IrSignature 'm] mod_reg;
+          let ir_methods = Vec.mk mod_reg;
           for m in tr.methods {
             let sig: IrSignature 'm = struct {
               id = m.id,
@@ -320,9 +320,9 @@ scope ['m: Region] {
       filename = fn_val,
       file_imports = file_imports,
       decls = decls,
-      raw_decls = Vec.mk ['m, IrDecl 'm] mod_reg,
+      raw_decls = Vec.mk mod_reg,
       trait_impls = trait_impls,
-      synth_trait_impls = Vec.mk ['m, IrTraitImpl 'm] mod_reg,
+      synth_trait_impls = Vec.mk mod_reg,
       functions = functions
     };
 
@@ -341,14 +341,14 @@ scope ['m: Region] {
     base_filename: String
   ) -> Result (IrModule 'm) (String 'm) {
     let base = comp_parse_ast_file (mod_reg, base_filename, true)?;
-    let files = Vec.mk ['m, AstFile 'm] mod_reg;
+    let files = Vec.mk mod_reg;
     files.push base.file;
     let mod: AstModule 'm = struct {
       module_id = base.module_id,
-      mod_imports = Vec.mk ['m, IrResolvedImport 'm] mod_reg,
+      mod_imports = Vec.mk mod_reg,
       mod_impls = base.mod_impls,
       mod_flags = base.mod_flags,
-      import_decls = Vec.mk ['m, IrDecl 'm] mod_reg,
+      import_decls = Vec.mk mod_reg,
       files = files
     };
     let assembled = comp_assemble_ast_module ['m, 'Q] (q, mod_reg, &mod)?;

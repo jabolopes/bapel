@@ -627,7 +627,7 @@ scope ['m: Region] {
       let bound = Set.mk reg;
       let free = Set.mk reg;
       self.collect_free_type_vars (&bound, &free);
-      let out = Vec.mk ['m, TypeParam 'm (IrType 'm)] reg;
+      let out: Vec 'm (TypeParam 'm (IrType 'm)) = Vec.mk reg;
       let keys = free.values ();
       keys.sort ();
       for v in keys {

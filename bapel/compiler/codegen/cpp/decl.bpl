@@ -54,7 +54,7 @@ fn non_region_type_vars(reg: RegionHandle 'm, tps_raw: &Vec 'm (TypeParam 'm (Ir
 
 fn group_inherent_impls(reg: RegionHandle 'm, tis: &Vec 'm (IrTraitImpl 'm)) -> Vec 'm (IrTraitImpl 'm) {
   let out: Vec 'm (IrTraitImpl 'm) = Vec.mk reg;
-  let inh_idx = Map.mk ['m, String 'm, i64] reg;
+  let inh_idx = Map.mk reg;
   for ti in tis {
     match ti.case_val {
       inherent_impl _ => {

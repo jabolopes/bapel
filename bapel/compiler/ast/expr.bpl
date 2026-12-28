@@ -196,7 +196,7 @@ scope ['m: Region] {
     }
 
     fn new_lambda(reg: RegionHandle 'm, arg: FunctionArg 'm, body: AstExpr 'm, pos: Pos 'm) -> AstExpr 'm {
-      AstExpr.new_lambda_ex (reg, arg, body, Vec.mk ['m, Capture 'm] reg, false, pos)
+      AstExpr.new_lambda_ex (reg, arg, body, Vec.mk reg, false, pos)
     }
 
     fn new_lambda_ex(reg: RegionHandle 'm, arg: FunctionArg 'm, body: AstExpr 'm, captures: Vec 'm (Capture 'm), is_curried_arg: bool, pos: Pos 'm) -> AstExpr 'm {
@@ -366,7 +366,7 @@ scope ['m: Region] {
           if arg_paren { sb.append ")"; }
         },
         ast_app_type _ => {
-          let args = Vec.mk ['r, IrType 'm] reg;
+          let args = Vec.mk reg;
           let cur = *self;
           for cur.data is ast_app_type at {
             args.push at.arg;

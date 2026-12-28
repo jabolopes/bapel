@@ -58,7 +58,7 @@ fn is_wellformed_type_res(self: &Self, t: &IrType 'm) -> Result () (String 'r) {
       self.is_wellformed_type_res (f.ret.as_raw ())
     },
     lambda_t l => {
-      let empty_bounds = Vec.mk ['m, IrType 'm] self.mod_reg;
+      let empty_bounds = Vec.mk self.mod_reg;
       let new_ctx = self.add_bind_unchecked (Binding.new_type_param (l.var, l.kind, empty_bounds));
       new_ctx.is_wellformed_type_res (l.body.as_raw ())
     },
@@ -72,7 +72,7 @@ fn is_wellformed_type_res(self: &Self, t: &IrType 'm) -> Result () (String 'r) {
         format (&err, "non-contractive recursive type: {*t}");
         return Result.err (err.freeze ());
       }
-      let empty_bounds = Vec.mk ['m, IrType 'm] self.mod_reg;
+      let empty_bounds = Vec.mk self.mod_reg;
       let new_ctx = self.add_bind_unchecked (Binding.new_type_param (m.var, m.kind, empty_bounds));
       new_ctx.is_wellformed_type_res body_ptr
     },

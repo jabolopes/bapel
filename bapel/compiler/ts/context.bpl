@@ -496,7 +496,7 @@ impl Context 'm 'r {
   }
 
   fn enter_lambda(self: &Self, captures: &Vec 'm (Capture 'm), arg: FunctionArg 'm) -> Result (Context 'm 'r) (String 'r) {
-    let keep = Vec.mk ['r, Binding 'm] self.reg;
+    let keep = Vec.mk self.reg;
     let cur = self.head;
     for cur.is_set () {
       let node = cur.get ();
@@ -594,7 +594,7 @@ impl Context 'm 'r {
         let tp = struct {
           var = fresh_name,
           kind = l.kind,
-          bounds = Vec.mk ['m, IrType 'm] self.mod_reg
+          bounds = Vec.mk self.mod_reg
         };
         let body = IrType.substitute_var (l.body.as_raw (), self.mod_reg, l.var, &fresh_var);
         let next_ctx = self.add_bind_unchecked (Binding.new_type_param (tp.var, tp.kind, tp.bounds));
@@ -607,7 +607,7 @@ impl Context 'm 'r {
         let tp = struct {
           var = fresh_name,
           kind = m.kind,
-          bounds = Vec.mk ['m, IrType 'm] self.mod_reg
+          bounds = Vec.mk self.mod_reg
         };
         let body = IrType.substitute_var (m.body.as_raw (), self.mod_reg, m.var, &fresh_var);
         let next_ctx = self.add_bind_unchecked (Binding.new_type_param (tp.var, tp.kind, tp.bounds));
@@ -618,7 +618,7 @@ impl Context 'm 'r {
         let empty_tp: TypeParam 'm (IrType 'm) = struct {
           var = "",
           kind = IrKind.new_type (),
-          bounds = Vec.mk ['m, IrType 'm] self.mod_reg
+          bounds = Vec.mk self.mod_reg
         };
         (*self, empty_tp, *typ)
       }
@@ -627,7 +627,7 @@ impl Context 'm 'r {
 
   fn lookup_method(self: &Self, receiver_type: &IrType 'm, method_name: &String 'm) -> (bool, String 'm, IrType 'm, Vec 'm (IrType 'm)) {
     let empty_t = IrType.new_unit ();
-    let empty_args = Vec.mk ['m, IrType 'm] self.mod_reg;
+    let empty_args = Vec.mk self.mod_reg;
     let value_type = *receiver_type;
     for {
       let is_ptr = match value_type.data {
@@ -674,7 +674,7 @@ impl Context 'm 'r {
           format (&sb, "{tname}::{*method_name}");
           let tm_name = sb.freeze ();
           if self.lookup_term &tm_name is some t {
-            let targs = Vec.mk ['m, IrType 'm] self.mod_reg;
+            let targs = Vec.mk self.mod_reg;
             targs.push value_type;
             let bargs = b.app_args self.mod_reg;
             for ba in bargs {
@@ -704,7 +704,7 @@ impl Context 'm 'r {
             format (&sb, "{tname}::{*method_name}");
             let tm_name = sb.freeze ();
             if self.lookup_term &tm_name is some t {
-              let targs = Vec.mk ['m, IrType 'm] self.mod_reg;
+              let targs = Vec.mk self.mod_reg;
               targs.push value_type;
               let raw_args = ti.trait_type.app_args self.mod_reg;
               for ra in raw_args {
@@ -803,7 +803,7 @@ impl Context 'm 'r {
           let self_tp: TypeParam 'm (IrType 'm) = struct {
             var = "Self",
             kind = IrKind.new_type ['m] (),
-            bounds = Vec.mk ['m, IrType 'm] self.mod_reg
+            bounds = Vec.mk self.mod_reg
           };
           mt <- IrType.new_forall (self.mod_reg, self_tp, mt);
           let sb = StringBuilder.mk self.mod_reg;

@@ -30,8 +30,8 @@ impl CompModuleFinder 's {
   fn empty(reg: RegionHandle 's) -> CompModuleFinder 's {
     struct {
       reg = reg,
-      modules_by_name = Map.mk ['s, String 's, String 's] reg,
-      modules_by_prefix = Map.mk ['s, String 's, String 's] reg
+      modules_by_name = Map.mk reg,
+      modules_by_prefix = Map.mk reg
     }
   }
 
