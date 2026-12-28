@@ -551,8 +551,8 @@ fn unify_impl(
 }
 
 fn unify(ctx: &Context 'm 'r, state: &UnificationState 'm, left: &IrType 'm, right: &IrType 'm) -> Result () (String 'r) {
-  is_wellformed_type_res (ctx, left)?;
-  is_wellformed_type_res (ctx, right)?;
+  ctx.is_wellformed_type_res left?;
+  ctx.is_wellformed_type_res right?;
   let assumed = Vec.mk ctx.reg;
   match unify_impl (ctx, state, left, right, &assumed) {
     ok _ => Result.ok (),

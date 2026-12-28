@@ -124,18 +124,20 @@ fn subns_cpp_name(reg: RegionHandle 'm, mod_id: String, subns: String, bapel_nam
 }
 
 scope ['m: Region, 'r: Region] {
-fn write_module_qualified(p: &CppPrinter 'm 'r, mod_id: String, is_internal: bool, cid: String) -> () {
-  p.write "::modules::";
-  p.write (mod_cpp_ns (p.mod_reg, mod_id));
+impl CppPrinter 'm 'r {
+fn write_module_qualified(self: &Self, mod_id: String, is_internal: bool, cid: String) -> () {
+  self.write "::modules::";
+  self.write (mod_cpp_ns (self.mod_reg, mod_id));
   if is_internal {
-    p.write "::internal::";
+    self.write "::internal::";
   } else {
-    p.write "::";
+    self.write "::";
   }
   if cid.starts_with "::" {
-    p.write (cid.substr (2, cid.size () - 2));
+    self.write (cid.substr (2, cid.size () - 2));
   } else {
-    p.write cid;
+    self.write cid;
   }
+}
 }
 }

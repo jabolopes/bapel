@@ -40,26 +40,27 @@ fn has_duplicate_rstrings(ids: &Vec String) -> bool {
 }
 
 scope ['m: Region, 'r: Region] {
-fn is_wellformed_type_res(ctx: &Context 'm 'r, t: &IrType 'm) -> Result () (String 'r) {
+impl Context 'm 'r {
+fn is_wellformed_type_res(self: &Self, t: &IrType 'm) -> Result () (String 'r) {
   match t.data {
     app_t a => {
-      is_wellformed_type_res (ctx, a.fun.as_raw ())?;
-      is_wellformed_type_res (ctx, a.arg.as_raw ())
+      self.is_wellformed_type_res (a.fun.as_raw ())?;
+      self.is_wellformed_type_res (a.arg.as_raw ())
     },
-    array_t arr => is_wellformed_type_res (ctx, arr.elem.as_raw ()),
+    array_t arr => self.is_wellformed_type_res (arr.elem.as_raw ()),
     exist_var_t _ => Result.ok (),
     forall_t fa => {
-      let new_ctx = ctx.add_bind_unchecked (Binding.new_type_param (fa.param.var, fa.param.kind, fa.param.bounds));
-      is_wellformed_type_res (&new_ctx, fa.body.as_raw ())
+      let new_ctx = self.add_bind_unchecked (Binding.new_type_param (fa.param.var, fa.param.kind, fa.param.bounds));
+      new_ctx.is_wellformed_type_res (fa.body.as_raw ())
     },
     fun_t f => {
-      is_wellformed_type_res (ctx, f.arg.as_raw ())?;
-      is_wellformed_type_res (ctx, f.ret.as_raw ())
+      self.is_wellformed_type_res (f.arg.as_raw ())?;
+      self.is_wellformed_type_res (f.ret.as_raw ())
     },
     lambda_t l => {
-      let empty_bounds = Vec.mk ['m, IrType 'm] ctx.mod_reg;
-      let new_ctx = ctx.add_bind_unchecked (Binding.new_type_param (l.var, l.kind, empty_bounds));
-      is_wellformed_type_res (&new_ctx, l.body.as_raw ())
+      let empty_bounds = Vec.mk ['m, IrType 'm] self.mod_reg;
+      let new_ctx = self.add_bind_unchecked (Binding.new_type_param (l.var, l.kind, empty_bounds));
+      new_ctx.is_wellformed_type_res (l.body.as_raw ())
     },
     mu_t m => {
       if !m.kind.is_type_kind () {
@@ -67,103 +68,103 @@ fn is_wellformed_type_res(ctx: &Context 'm 'r, t: &IrType 'm) -> Result () (Stri
       }
       let body_ptr = m.body.as_raw ();
       if body_ptr.data is var_t v && v == m.var {
-        let err = StringBuilder.mk ctx.reg;
+        let err = StringBuilder.mk self.reg;
         format (&err, "non-contractive recursive type: {*t}");
         return Result.err (err.freeze ());
       }
-      let empty_bounds = Vec.mk ['m, IrType 'm] ctx.mod_reg;
-      let new_ctx = ctx.add_bind_unchecked (Binding.new_type_param (m.var, m.kind, empty_bounds));
-      is_wellformed_type_res (&new_ctx, body_ptr)
+      let empty_bounds = Vec.mk ['m, IrType 'm] self.mod_reg;
+      let new_ctx = self.add_bind_unchecked (Binding.new_type_param (m.var, m.kind, empty_bounds));
+      new_ctx.is_wellformed_type_res body_ptr
     },
     name_t sym => {
-      if ctx.contains_alias_sym &sym || ctx.contains_const_sym &sym || ctx.contains_trait_sym &sym {
+      if self.contains_alias_sym &sym || self.contains_const_sym &sym || self.contains_trait_sym &sym {
         return Result.ok ();
       }
-      let err = StringBuilder.mk ctx.reg;
+      let err = StringBuilder.mk self.reg;
       err.append "type \"";
       err.append sym.name;
       err.append "\" is undefined";
       Result.err (err.freeze ())
     },
     struct_t fields => {
-      let ids = Vec.mk ctx.reg;
+      let ids = Vec.mk self.reg;
       for f in fields {
         ids.push f.id;
       }
       if has_duplicate_rstrings &ids {
-        let err = StringBuilder.mk ctx.reg;
+        let err = StringBuilder.mk self.reg;
         format (&err, "struct type {*t} contains duplicate fields");
         return Result.err (err.freeze ());
       }
       for f in fields {
-        is_wellformed_type_res (ctx, f.typ.as_raw ())?;
+        self.is_wellformed_type_res (f.typ.as_raw ())?;
       }
       Result.ok ()
     },
     tuple_t elems => {
       for elem in elems {
-        is_wellformed_type_res (ctx, &elem)?;
+        self.is_wellformed_type_res &elem?;
       }
       Result.ok ()
     },
     variant_t tags => {
-      let ids = Vec.mk ctx.reg;
+      let ids = Vec.mk self.reg;
       for tag in tags {
         ids.push tag.id;
       }
       if has_duplicate_rstrings &ids {
-        let err = StringBuilder.mk ctx.reg;
+        let err = StringBuilder.mk self.reg;
         format (&err, "variant type {*t} contains duplicate tags");
         return Result.err (err.freeze ());
       }
       for tag in tags {
-        is_wellformed_type_res (ctx, tag.typ.as_raw ())?;
+        self.is_wellformed_type_res (tag.typ.as_raw ())?;
       }
       Result.ok ()
     },
     var_t v => {
-      if ctx.contains_type_param &v {
+      if self.contains_type_param &v {
         return Result.ok ();
       }
-      let err = StringBuilder.mk ctx.reg;
+      let err = StringBuilder.mk self.reg;
       format (&err, "\"{*t}\" is undefined");
       Result.err (err.freeze ())
     }
   }
 }
 
-fn is_wellformed_type(ctx: &Context 'm 'r, t: &IrType 'm) -> Optional (String 'r) {
-  match is_wellformed_type_res (ctx, t) {
+fn is_wellformed_type(self: &Self, t: &IrType 'm) -> Optional (String 'r) {
+  match self.is_wellformed_type_res t {
     ok _ => Optional.none (),
     err msg => Optional.some msg
   }
 }
 
-fn is_wellformed_decl_res(ctx: &Context 'm 'r, d: &IrDecl 'm) -> Result () (String 'r) {
+fn is_wellformed_decl_res(self: &Self, d: &IrDecl 'm) -> Result () (String 'r) {
   match d.data {
-    alias_decl ad => is_wellformed_type_res (ctx, &(ad.typ)),
+    alias_decl ad => self.is_wellformed_type_res &ad.typ,
     name_decl _ => Result.ok (),
-    term_decl td => is_wellformed_type_res (ctx, &(td.typ)),
+    term_decl td => self.is_wellformed_type_res &td.typ,
     trait_decl td => {
-      let tp_ids = Vec.mk ctx.reg;
+      let tp_ids = Vec.mk self.reg;
       for tp in td.type_params {
         tp_ids.push tp.var;
       }
       if has_duplicate_rstrings &tp_ids {
-        let err = StringBuilder.mk ctx.reg;
+        let err = StringBuilder.mk self.reg;
         format (&err, "trait \"{td.id}\" contains duplicate type parameters");
         return Result.err (err.freeze ());
       }
-      let m_ids = Vec.mk ctx.reg;
+      let m_ids = Vec.mk self.reg;
       for m in td.methods {
         m_ids.push m.id;
       }
       if has_duplicate_rstrings &m_ids {
-        let err = StringBuilder.mk ctx.reg;
+        let err = StringBuilder.mk self.reg;
         format (&err, "trait \"{td.id}\" contains duplicate methods");
         return Result.err (err.freeze ());
       }
-      let trait_ctx = ctx.enter_scope ();
+      let trait_ctx = self.enter_scope ();
       trait_ctx <- trait_ctx.add_tvar "Self";
       for tp in td.type_params {
         trait_ctx <- trait_ctx.add_bind_unchecked (Binding.new_type_param (tp.var, tp.kind, tp.bounds));
@@ -174,18 +175,19 @@ fn is_wellformed_decl_res(ctx: &Context 'm 'r, d: &IrDecl 'm) -> Result () (Stri
           method_ctx <- method_ctx.add_bind_unchecked (Binding.new_type_param (tp.var, tp.kind, tp.bounds));
         }
         for a in m.args {
-          is_wellformed_type_res (&method_ctx, &(a.typ))?;
+          method_ctx.is_wellformed_type_res &a.typ?;
         }
-        is_wellformed_type_res (&method_ctx, &(m.ret_type))?;
+        method_ctx.is_wellformed_type_res &m.ret_type?;
       }
       Result.ok ()
     },
     impl_decl _ => Result.ok ()
   }
 }
+}
 
 pub fn is_wellformed_decl(ctx: &Context 'm 'r, d: &IrDecl 'm) -> Optional (String 'r) {
-  match is_wellformed_decl_res (ctx, d) {
+  match ctx.is_wellformed_decl_res d {
     ok _ => Optional.none (),
     err msg => Optional.some msg
   }

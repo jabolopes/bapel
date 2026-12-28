@@ -10,16 +10,17 @@ imports {
 
 
 scope ['m: Region, 'r: Region] {
-fn infer_kind_res(ctx: &Context 'm 'r, typ: &IrType 'm) -> Result (IrKind 'm) (String 'r) {
+impl Context 'm 'r {
+fn infer_kind_res(self: &Self, typ: &IrType 'm) -> Result (IrKind 'm) (String 'r) {
   match typ.data {
     app_t a => {
-      let fk = infer_kind_res (ctx, a.fun.as_raw ())?;
-      let ak = infer_kind_res (ctx, a.arg.as_raw ())?;
+      let fk = self.infer_kind_res (a.fun.as_raw ())?;
+      let ak = self.infer_kind_res (a.arg.as_raw ())?;
       match fk {
         arrow_kind arr => {
           let lk: IrKind 'm = arr.left.get ();
           if !lk.equals &ak {
-            let err = StringBuilder.mk ctx.reg;
+            let err = StringBuilder.mk self.reg;
             err.append "expected argument in type application (";
             ak.write_bpl &err;
             err.append ") to match function argument (";
@@ -35,10 +36,10 @@ fn infer_kind_res(ctx: &Context 'm 'r, typ: &IrType 'm) -> Result (IrKind 'm) (S
     array_t _ => Result.ok (IrKind.new_type ()),
     exist_var_t _ => Result.ok (IrKind.new_type ()),
     forall_t fa => {
-      let new_ctx = ctx.add_bind_unchecked (Binding.new_type_param (fa.param.var, fa.param.kind, fa.param.bounds));
-      let bk = infer_kind_res (&new_ctx, fa.body.as_raw ())?;
+      let new_ctx = self.add_bind_unchecked (Binding.new_type_param (fa.param.var, fa.param.kind, fa.param.bounds));
+      let bk = new_ctx.infer_kind_res (fa.body.as_raw ())?;
       if !bk.is_type_kind () {
-        let err = StringBuilder.mk ctx.reg;
+        let err = StringBuilder.mk self.reg;
         format (&err, "expected type {*typ} to have kind ∗, but got kind ");
         bk.write_bpl &err;
         return Result.err (err.freeze ());
@@ -47,20 +48,20 @@ fn infer_kind_res(ctx: &Context 'm 'r, typ: &IrType 'm) -> Result (IrKind 'm) (S
     },
     fun_t _ => Result.ok (IrKind.new_type ()),
     lambda_t l => {
-      let empty_bounds = Vec.mk ['m, IrType 'm] ctx.mod_reg;
-      let new_ctx = ctx.add_bind_unchecked (Binding.new_type_param (l.var, l.kind, empty_bounds));
-      let rk = infer_kind_res (&new_ctx, l.body.as_raw ())?;
-      Result.ok (IrKind.new_arrow (ctx.mod_reg, l.kind, rk))
+      let empty_bounds = Vec.mk ['m, IrType 'm] self.mod_reg;
+      let new_ctx = self.add_bind_unchecked (Binding.new_type_param (l.var, l.kind, empty_bounds));
+      let rk = new_ctx.infer_kind_res (l.body.as_raw ())?;
+      Result.ok (IrKind.new_arrow (self.mod_reg, l.kind, rk))
     },
     mu_t m => {
       if !m.kind.is_type_kind () {
         return Result.err "recursive mu type must have kind *";
       }
-      let empty_bounds = Vec.mk ['m, IrType 'm] ctx.mod_reg;
-      let new_ctx = ctx.add_bind_unchecked (Binding.new_type_param (m.var, m.kind, empty_bounds));
-      let bk = infer_kind_res (&new_ctx, m.body.as_raw ())?;
+      let empty_bounds = Vec.mk ['m, IrType 'm] self.mod_reg;
+      let new_ctx = self.add_bind_unchecked (Binding.new_type_param (m.var, m.kind, empty_bounds));
+      let bk = new_ctx.infer_kind_res (m.body.as_raw ())?;
       if !bk.is_type_kind () {
-        let err = StringBuilder.mk ctx.reg;
+        let err = StringBuilder.mk self.reg;
         format (&err, "expected mu type body {*typ} to have kind ∗, but got kind ");
         bk.write_bpl &err;
         return Result.err (err.freeze ());
@@ -68,13 +69,13 @@ fn infer_kind_res(ctx: &Context 'm 'r, typ: &IrType 'm) -> Result (IrKind 'm) (S
       Result.ok bk
     },
     name_t sym => {
-      if ctx.lookup_alias_sym &sym is some ad {
-        return infer_kind_res (ctx, &(ad.typ));
+      if self.lookup_alias_sym &sym is some ad {
+        return self.infer_kind_res &ad.typ;
       }
-      if ctx.lookup_const_sym &sym is some cd {
+      if self.lookup_const_sym &sym is some cd {
         return Result.ok cd.kind;
       }
-      let err = StringBuilder.mk ctx.reg;
+      let err = StringBuilder.mk self.reg;
       err.append "type \"";
       err.append sym.name;
       err.append "\" is undefined";
@@ -84,10 +85,10 @@ fn infer_kind_res(ctx: &Context 'm 'r, typ: &IrType 'm) -> Result (IrKind 'm) (S
     tuple_t _ => Result.ok (IrKind.new_type ()),
     variant_t _ => Result.ok (IrKind.new_type ()),
     var_t v => {
-      if ctx.lookup_type_param &v is some tp {
+      if self.lookup_type_param &v is some tp {
         return Result.ok tp.kind;
       }
-      let err = StringBuilder.mk ctx.reg;
+      let err = StringBuilder.mk self.reg;
       err.append "type parameter \"";
       err.append v;
       err.append "\" is undefined";
@@ -96,11 +97,12 @@ fn infer_kind_res(ctx: &Context 'm 'r, typ: &IrType 'm) -> Result (IrKind 'm) (S
   }
 }
 
-fn infer_kind(ctx: &Context 'm 'r, typ: &IrType 'm) -> (Optional (IrKind 'm), String 'r) {
+fn infer_kind(self: &Self, typ: &IrType 'm) -> (Optional (IrKind 'm), String 'r) {
   let empty_s: String 'r = "";
-  match infer_kind_res (ctx, typ) {
+  match self.infer_kind_res typ {
     ok k => (Optional.some k, empty_s),
     err msg => (Optional.none (), msg)
   }
+}
 }
 }

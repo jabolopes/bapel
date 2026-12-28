@@ -161,7 +161,7 @@ fn solve_term(ctx: &Context 'm 'r, state: &UnificationState 'm, term: &IrTerm 'm
           some _ => arm.index,
           none _ => match st.typ {
             some stt => {
-              let (tag_idx, _) = lookup_variant_tag_type (ctx, &stt, &arm.tag);
+              let (tag_idx, _) = ctx.lookup_variant_tag_type (&stt, &arm.tag);
               if tag_idx >= 0 { Optional.some tag_idx } else { arm.index }
             },
             none _ => arm.index
@@ -182,7 +182,7 @@ fn solve_term(ctx: &Context 'm 'r, state: &UnificationState 'm, term: &IrTerm 'm
       let st = solve_term (ctx, state, c.term.as_raw ());
       let rtype = match st.typ {
         some stt => {
-          let red = reduce_whnf (ctx, &stt);
+          let red = ctx.reduce_whnf &stt;
           Optional.some (red.unfold_mu ctx.mod_reg)
         },
         none _ => c.reduced_type

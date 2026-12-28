@@ -180,6 +180,10 @@ scope ['m: Region] {
       }
     }
 
+    fn is_type_decl(self: &Self) -> bool {
+      self.data is name_decl || self.data is alias_decl
+    }
+
     fn id(d: &Self, reg: RegionHandle 'm) -> String 'm {
       match d.data {
         term_decl t => t.id,

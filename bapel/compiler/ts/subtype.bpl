@@ -61,8 +61,9 @@ fn is_assumed(assumed: &Vec (TypePair 'm), left: &IrType 'm, right: &IrType 'm) 
 }
 
 scope ['m: Region, 'r: Region] {
-fn satisfies_bound(ctx: &Context 'm 'r, self_type: &IrType 'm, bound: &IrType 'm) -> Optional (String 'r) {
-  if self_type.data is var_t v && ctx.lookup_type_param &v is some tp {
+impl Context 'm 'r {
+fn satisfies_bound(self: &Self, self_type: &IrType 'm, bound: &IrType 'm) -> Optional (String 'r) {
+  if self_type.data is var_t v && self.lookup_type_param &v is some tp {
     for b in tp.bounds {
       if b.equals bound {
         return Optional.none ();
@@ -70,29 +71,30 @@ fn satisfies_bound(ctx: &Context 'm 'r, self_type: &IrType 'm, bound: &IrType 'm
     }
   }
 
-  if ctx.lookup_trait_impl (bound, self_type) is some {
+  if self.lookup_trait_impl (bound, self_type) is some {
     return Optional.none ();
   }
 
-  if ctx.lookup_mu_alias_name self_type is some alias_name {
+  if self.lookup_mu_alias_name self_type is some alias_name {
     let alias_type = IrType.new_name alias_name;
-    if ctx.lookup_trait_impl (bound, &alias_type) is some {
+    if self.lookup_trait_impl (bound, &alias_type) is some {
       return Optional.none ();
     }
   }
 
-  let err = StringBuilder.mk ctx.reg;
+  let err = StringBuilder.mk self.reg;
   format (&err, "type {*self_type} does not implement trait {*bound}");
   Optional.some (err.freeze ())
 }
 
-fn satisfies_bounds(ctx: &Context 'm 'r, self_type: &IrType 'm, bounds: &Vec 'm (IrType 'm)) -> Optional (String 'r) {
+fn satisfies_bounds(self: &Self, self_type: &IrType 'm, bounds: &Vec 'm (IrType 'm)) -> Optional (String 'r) {
   for b in bounds {
-    if satisfies_bound (ctx, self_type, &b) is some e {
+    if self.satisfies_bound (self_type, &b) is some e {
       return Optional.some e;
     }
   }
   Optional.none ()
+}
 }
 
 type Subtype = struct {
@@ -101,17 +103,18 @@ type Subtype = struct {
   rn: RenameContext 'm 'r
 }
 
-fn types_equal_rn(
-  rn: &RenameContext 'm 'r,
+impl RenameContext 'm 'r {
+fn types_equal(
+  self: &Self,
   left: &IrType 'm,
   right: &IrType 'm
 ) -> bool {
-  if rn.is_identity () {
+  if self.is_identity () {
     return left.equals right;
   }
   match left.data {
     var_t lv => match right.data {
-      var_t rv => rn.vars_equal (&lv, &rv),
+      var_t rv => self.vars_equal (&lv, &rv),
       _ => false
     },
     name_t ln => match right.data {
@@ -123,18 +126,18 @@ fn types_equal_rn(
       _ => false
     },
     app_t la => match right.data {
-      app_t ra => types_equal_rn (rn, la.fun.as_raw (), ra.fun.as_raw ()) &&
-                  types_equal_rn (rn, la.arg.as_raw (), ra.arg.as_raw ()),
+      app_t ra => self.types_equal (la.fun.as_raw (), ra.fun.as_raw ()) &&
+                  self.types_equal (la.arg.as_raw (), ra.arg.as_raw ()),
       _ => false
     },
     array_t la => match right.data {
       array_t ra => la.size == ra.size &&
-                    types_equal_rn (rn, la.elem.as_raw (), ra.elem.as_raw ()),
+                    self.types_equal (la.elem.as_raw (), ra.elem.as_raw ()),
       _ => false
     },
     fun_t lf => match right.data {
-      fun_t rf => types_equal_rn (rn, lf.arg.as_raw (), rf.arg.as_raw ()) &&
-                  types_equal_rn (rn, lf.ret.as_raw (), rf.ret.as_raw ()),
+      fun_t rf => self.types_equal (lf.arg.as_raw (), rf.arg.as_raw ()) &&
+                  self.types_equal (lf.ret.as_raw (), rf.ret.as_raw ()),
       _ => false
     },
     tuple_t le => match right.data {
@@ -144,7 +147,7 @@ fn types_equal_rn(
         for i in Range.mk (0, n) {
           let a = le.get i;
           let b = re.get i;
-          if !(types_equal_rn (rn, &a, &b)) { return false; }
+          if !(self.types_equal (&a, &b)) { return false; }
         }
         true
       },
@@ -157,7 +160,7 @@ fn types_equal_rn(
         for i in Range.mk (0, n) {
           let a = lf.get i;
           let b = rf.get i;
-          if a.id != b.id || !(types_equal_rn (rn, a.typ.as_raw (), b.typ.as_raw ())) { return false; }
+          if a.id != b.id || !(self.types_equal (a.typ.as_raw (), b.typ.as_raw ())) { return false; }
         }
         true
       },
@@ -170,7 +173,7 @@ fn types_equal_rn(
         for i in Range.mk (0, n) {
           let a = lt.get i;
           let b = rt.get i;
-          if a.id != b.id || !(types_equal_rn (rn, a.typ.as_raw (), b.typ.as_raw ())) { return false; }
+          if a.id != b.id || !(self.types_equal (a.typ.as_raw (), b.typ.as_raw ())) { return false; }
         }
         true
       },
@@ -180,44 +183,45 @@ fn types_equal_rn(
       forall_t rf => {
         let lbn = lf.param.bounds.size ();
         if lbn != rf.param.bounds.size () { return false; }
-        rn.push (lf.param.var, rf.param.var);
+        self.push (lf.param.var, rf.param.var);
         let ok = true;
         for i in Range.mk (0, lbn) {
           let lb = lf.param.bounds.get i;
           let rb = rf.param.bounds.get i;
-          if !(types_equal_rn (rn, &lb, &rb)) {
+          if !(self.types_equal (&lb, &rb)) {
             ok <- false;
             break;
           }
         }
         if ok {
-          ok <- types_equal_rn (rn, lf.body.as_raw (), rf.body.as_raw ());
+          ok <- self.types_equal (lf.body.as_raw (), rf.body.as_raw ());
         }
-        rn.pop ();
+        self.pop ();
         ok
       },
       _ => false
     },
     lambda_t ll => match right.data {
       lambda_t rl => {
-        rn.push (ll.var, rl.var);
-        let ok = types_equal_rn (rn, ll.body.as_raw (), rl.body.as_raw ());
-        rn.pop ();
+        self.push (ll.var, rl.var);
+        let ok = self.types_equal (ll.body.as_raw (), rl.body.as_raw ());
+        self.pop ();
         ok
       },
       _ => false
     },
     mu_t lm => match right.data {
       mu_t rm => {
-        rn.push (lm.var, rm.var);
-        let ok = types_equal_rn (rn, lm.body.as_raw (), rm.body.as_raw ());
-        rn.pop ();
+        self.push (lm.var, rm.var);
+        let ok = self.types_equal (lm.body.as_raw (), rm.body.as_raw ());
+        self.pop ();
         ok
       },
       _ => false
     },
     _ => left.equals right
   }
+}
 }
 
 impl Subtype 'm 'r {
@@ -238,14 +242,14 @@ impl Subtype 'm 'r {
   }
 
   fn check(self: &Self, left_in: &IrType 'm, right_in: &IrType 'm) -> Result () (String 'r) {
-    if types_equal_rn (&self.rn, left_in, right_in) {
+    if self.rn.types_equal (left_in, right_in) {
       return Result.ok ();
     }
 
-    let left = reduce_whnf (&self.ctx, left_in);
-    let right = reduce_whnf (&self.ctx, right_in);
+    let left = self.ctx.reduce_whnf left_in;
+    let right = self.ctx.reduce_whnf right_in;
 
-    if types_equal_rn (&self.rn, &left, &right) {
+    if self.rn.types_equal (&left, &right) {
       return Result.ok ();
     }
 
@@ -367,7 +371,7 @@ impl Subtype 'm 'r {
           for lb in lf.param.bounds {
             let found = false;
             for rb in rf.param.bounds {
-              if types_equal_rn (&self.rn, &lb, &rb) {
+              if self.rn.types_equal (&lb, &rb) {
                 found <- true;
                 break;
               }
@@ -489,8 +493,8 @@ impl Subtype 'm 'r {
 }
 
 pub fn subtype(ctx: &Context 'm 'r, left: &IrType 'm, right: &IrType 'm) -> Result () (String 'r) {
-  is_wellformed_type_res (ctx, left)?;
-  is_wellformed_type_res (ctx, right)?;
+  ctx.is_wellformed_type_res left?;
+  ctx.is_wellformed_type_res right?;
   let st = Subtype.mk ctx;
   match st.check (left, right) {
     ok _ => Result.ok (),

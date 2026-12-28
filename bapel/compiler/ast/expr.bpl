@@ -525,7 +525,7 @@ scope ['m: Region] {
         },
         ast_type_abs ta => {
           sb.append "Λ";
-          ir_type_param_write ['m, 'r] (sb, &(ta.param));
+          ir_type_param_write ['m, 'r] (sb, &ta.param);
           sb.append ". ";
           if ta.body.is_set () { AstExpr.write_bpl ['m, 'r] (ta.body.as_raw (), reg, sb); }
           ()

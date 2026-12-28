@@ -7,25 +7,6 @@ imports {
   bapel.region
 }
 
-fn arg_needs_parens(t: &IrType) -> bool {
-  match t.data {
-    app_t _ => true,
-    forall_t _ => true,
-    fun_t _ => true,
-    lambda_t _ => true,
-    _ => false
-  }
-}
-
-fn fun_arg_needs_parens(t: &IrType) -> bool {
-  match t.data {
-    forall_t _ => true,
-    fun_t _ => true,
-    lambda_t _ => true,
-    _ => false
-  }
-}
-
 fn vec_contains_str(v: &Vec String, target: &String) -> bool {
   for s in *v {
     if String.eq (s, *target) {
@@ -645,7 +626,7 @@ scope ['m: Region] {
     fn free_type_vars(self: &Self, reg: RegionHandle 'm) -> Vec 'm (TypeParam 'm (IrType 'm)) {
       let bound = Set.mk reg;
       let free = Set.mk reg;
-      collect_free_type_vars ['m] (self, &bound, &free);
+      self.collect_free_type_vars (&bound, &free);
       let out = Vec.mk ['m, TypeParam 'm (IrType 'm)] reg;
       let keys = free.values ();
       keys.sort ();
@@ -691,6 +672,32 @@ scope ['m: Region] {
       }
     }
 
+    fn is_unit_type(self: &Self) -> bool {
+      if self.data is tuple_t elems {
+        return elems.size () == 0;
+      }
+      false
+    }
+
+    fn arg_needs_parens(self: &Self) -> bool {
+      match self.data {
+        app_t _ => true,
+        forall_t _ => true,
+        fun_t _ => true,
+        lambda_t _ => true,
+        _ => false
+      }
+    }
+
+    fn fun_arg_needs_parens(self: &Self) -> bool {
+      match self.data {
+        forall_t _ => true,
+        fun_t _ => true,
+        lambda_t _ => true,
+        _ => false
+      }
+    }
+
     fn is_ptr(self: &Self) -> bool {
       self.data is app_t && self.base_name () == "Ptr"
     }
@@ -713,6 +720,62 @@ scope ['m: Region] {
         if bn == "RegionMutPtr" { return (2, reg, elem); }
       }
       (0, unit_t, unit_t)
+    }
+
+    fn collect_free_type_vars(self: &Self, bound: &Set 'm (String 'm), out: &Set 'm (String 'm)) -> () {
+      match self.data {
+        var_t v => {
+          if !(bound.contains &v) {
+            out.insert v;
+          }
+        },
+        app_t a => {
+          IrType.collect_free_type_vars ['m] (a.fun.as_raw (), bound, out);
+          IrType.collect_free_type_vars ['m] (a.arg.as_raw (), bound, out);
+        },
+        fun_t f => {
+          IrType.collect_free_type_vars ['m] (f.arg.as_raw (), bound, out);
+          IrType.collect_free_type_vars ['m] (f.ret.as_raw (), bound, out);
+        },
+        forall_t fa => {
+          for b in fa.param.bounds {
+            b.collect_free_type_vars (bound, out);
+          }
+          let had = bound.contains &fa.param.var;
+          bound.insert fa.param.var;
+          IrType.collect_free_type_vars ['m] (fa.body.as_raw (), bound, out);
+          if !had { bound.remove &fa.param.var; () }
+        },
+        lambda_t l => {
+          let had = bound.contains &l.var;
+          bound.insert l.var;
+          IrType.collect_free_type_vars ['m] (l.body.as_raw (), bound, out);
+          if !had { bound.remove &l.var; () }
+        },
+        mu_t m => {
+          let had = bound.contains &m.var;
+          bound.insert m.var;
+          IrType.collect_free_type_vars ['m] (m.body.as_raw (), bound, out);
+          if !had { bound.remove &m.var; () }
+        },
+        struct_t fields => {
+          for f in fields {
+            IrType.collect_free_type_vars ['m] (f.typ.as_raw (), bound, out);
+          }
+        },
+        tuple_t elems => {
+          for e in elems {
+            e.collect_free_type_vars (bound, out);
+          }
+        },
+        variant_t tags => {
+          for tag in tags {
+            IrType.collect_free_type_vars ['m] (tag.typ.as_raw (), bound, out);
+          }
+        },
+        array_t arr => { IrType.collect_free_type_vars ['m] (arr.elem.as_raw (), bound, out); },
+        _ => ()
+      }
     }
 
     fn lookup_projection_field(self: &Self, label: &String 'm) -> Optional (IrType 'm) {
@@ -834,7 +897,7 @@ scope ['m: Region] {
         w.write_str " ";
         if a.arg.is_set () {
           let arg_ptr: &IrType 'm = a.arg.as_raw ();
-          let needs_parens = arg_needs_parens arg_ptr;
+          let needs_parens = arg_ptr.arg_needs_parens ();
           if needs_parens {
             w.write_str "(";
           }
@@ -872,7 +935,7 @@ scope ['m: Region] {
       fun_t f => {
         if f.arg.is_set () {
           let arg_ptr: &IrType 'm = f.arg.as_raw ();
-          let needs_parens = fun_arg_needs_parens arg_ptr;
+          let needs_parens = arg_ptr.fun_arg_needs_parens ();
           if needs_parens {
             w.write_str "(";
           }
@@ -974,66 +1037,10 @@ scope ['m: Region] {
     true
   }
 
-  fn collect_free_type_vars(t: &IrType 'm, bound: &Set 'm (String 'm), out: &Set 'm (String 'm)) -> () {
-    match t.data {
-      var_t v => {
-        if !(bound.contains &v) {
-          out.insert v;
-        }
-      },
-      app_t a => {
-        collect_free_type_vars ['m] (a.fun.as_raw (), bound, out);
-        collect_free_type_vars ['m] (a.arg.as_raw (), bound, out);
-      },
-      fun_t f => {
-        collect_free_type_vars ['m] (f.arg.as_raw (), bound, out);
-        collect_free_type_vars ['m] (f.ret.as_raw (), bound, out);
-      },
-      forall_t fa => {
-        for b in fa.param.bounds {
-          collect_free_type_vars ['m] (&b, bound, out);
-        }
-        let had = bound.contains &fa.param.var;
-        bound.insert fa.param.var;
-        collect_free_type_vars ['m] (fa.body.as_raw (), bound, out);
-        if !had { bound.remove &fa.param.var; () }
-      },
-      lambda_t l => {
-        let had = bound.contains &l.var;
-        bound.insert l.var;
-        collect_free_type_vars ['m] (l.body.as_raw (), bound, out);
-        if !had { bound.remove &l.var; () }
-      },
-      mu_t m => {
-        let had = bound.contains &m.var;
-        bound.insert m.var;
-        collect_free_type_vars ['m] (m.body.as_raw (), bound, out);
-        if !had { bound.remove &m.var; () }
-      },
-      struct_t fields => {
-        for f in fields {
-          collect_free_type_vars ['m] (f.typ.as_raw (), bound, out);
-        }
-      },
-      tuple_t elems => {
-        for e in elems {
-          collect_free_type_vars ['m] (&e, bound, out);
-        }
-      },
-      variant_t tags => {
-        for tag in tags {
-          collect_free_type_vars ['m] (tag.typ.as_raw (), bound, out);
-        }
-      },
-      array_t arr => { collect_free_type_vars ['m] (arr.elem.as_raw (), bound, out); },
-      _ => ()
-    }
-  }
-
   fn pick_fresh_binder(reg: RegionHandle 'm, t: &IrType 'm, binder_var: &String 'm, source: &IrType 'm, target_free: &Set 'm (String 'm)) -> String 'm {
     let used = Set.mk reg;
     let empty_b = Set.mk reg;
-    collect_free_type_vars ['m] (t, &empty_b, &used);
+    t.collect_free_type_vars (&empty_b, &used);
     used.insert (*binder_var);
     if source.data is var_t v {
       used.insert v;
@@ -1080,7 +1087,7 @@ scope ['m: Region] {
         }
         let target_free = Set.mk reg;
         let empty_b = Set.mk reg;
-        collect_free_type_vars ['m] (target, &empty_b, &target_free);
+        target.collect_free_type_vars (&empty_b, &target_free);
         if target_free.contains &v {
           let fresh = pick_fresh_binder (reg, t, &v, source, &target_free);
           let v_type = IrType.new_var v;
@@ -1106,7 +1113,7 @@ scope ['m: Region] {
         if source.data is var_t sv && sv == v { return *t; }
         let target_free = Set.mk reg;
         let empty_b = Set.mk reg;
-        collect_free_type_vars ['m] (target, &empty_b, &target_free);
+        target.collect_free_type_vars (&empty_b, &target_free);
         if target_free.contains &v {
           let fresh = pick_fresh_binder (reg, t, &v, source, &target_free);
           let v_type = IrType.new_var v;
@@ -1121,7 +1128,7 @@ scope ['m: Region] {
         if source.data is var_t sv && sv == v { return *t; }
         let target_free = Set.mk reg;
         let empty_b = Set.mk reg;
-        collect_free_type_vars ['m] (target, &empty_b, &target_free);
+        target.collect_free_type_vars (&empty_b, &target_free);
         if target_free.contains &v {
           let fresh = pick_fresh_binder (reg, t, &v, source, &target_free);
           let v_type = IrType.new_var v;

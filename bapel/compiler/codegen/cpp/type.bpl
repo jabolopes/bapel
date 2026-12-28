@@ -113,7 +113,7 @@ fn write_decl_name(p: &Self, d: &IrDecl 'm) -> () {
   }
   let cid = p.to_id did;
   if !(d.module_id.empty ()) {
-    write_module_qualified (p, d.module_id, !(d.export_flag), cid);
+    p.write_module_qualified (d.module_id, !(d.export_flag), cid);
   } else {
     p.write "::";
     p.write cid;
@@ -337,12 +337,12 @@ fn print_type(p: &Self, typ: &IrType 'm) -> () {
         p.write nv;
       } else if !(n.module_id.empty ()) && n.module_id != "__unresolved" {
         let cid = p.to_id nv;
-        write_module_qualified (p, n.module_id, n.is_internal, cid);
+        p.write_module_qualified (n.module_id, n.is_internal, cid);
       } else {
         let cid = p.to_id nv;
         if nv.find ("::", 0) < 0 && p.find_decl nv is some fd {
           if !(fd.module_id.empty ()) {
-            write_module_qualified (p, fd.module_id, !(fd.export_flag), cid);
+            p.write_module_qualified (fd.module_id, !(fd.export_flag), cid);
             return ();
           } else {
             p.write "::";

@@ -58,22 +58,22 @@ fn apply_substs(
 }
 
 scope ['m: Region, 'r: Region] {
-
-fn reduce_whnf(ctx: &Context 'm 'r, typ: &IrType 'm) -> IrType 'm {
+impl Context 'm 'r {
+fn reduce_whnf(self: &Self, typ: &IrType 'm) -> IrType 'm {
   match typ.data {
     app_t a => {
-      let fun = reduce_whnf (ctx, a.fun.as_raw ());
+      let fun = self.reduce_whnf (a.fun.as_raw ());
       match fun.data {
         lambda_t l => {
-          let sub = IrType.substitute_var (l.body.as_raw (), ctx.mod_reg, l.var, a.arg.as_raw ());
-          reduce_whnf (ctx, &sub)
+          let sub = IrType.substitute_var (l.body.as_raw (), self.mod_reg, l.var, a.arg.as_raw ());
+          self.reduce_whnf &sub
         },
-        _ => IrType.new_app (ctx.mod_reg, fun, a.arg.get ())
+        _ => IrType.new_app (self.mod_reg, fun, a.arg.get ())
       }
     },
     name_t sym => {
-      match ctx.lookup_alias_sym &sym {
-        some ad => reduce_whnf (ctx, &ad.typ),
+      match self.lookup_alias_sym &sym {
+        some ad => self.reduce_whnf &ad.typ,
         none _ => *typ
       }
     },
@@ -82,104 +82,104 @@ fn reduce_whnf(ctx: &Context 'm 'r, typ: &IrType 'm) -> IrType 'm {
 }
 
 fn predicate_impl(
-  ctx: &Context 'm 'r,
+  self: &Self,
   typ: &IrType 'm,
   tvars: &Vec 'r (TypeParam 'm (IrType 'm))
 ) -> (IrType 'm, Context 'm 'r) {
   match typ.data {
     forall_t _ => {
-      let (new_ctx, tp, body) = ctx.add_fresh_type typ;
+      let (new_ctx, tp, body) = self.add_fresh_type typ;
       tvars.push tp;
-      predicate_impl (&new_ctx, &body, tvars)
+      new_ctx.predicate_impl (&body, tvars)
     },
     lambda_t _ => {
-      let (new_ctx, tp, body) = ctx.add_fresh_type typ;
+      let (new_ctx, tp, body) = self.add_fresh_type typ;
       tvars.push tp;
-      predicate_impl (&new_ctx, &body, tvars)
+      new_ctx.predicate_impl (&body, tvars)
     },
     mu_t _ => {
-      let (new_ctx, tp, body) = ctx.add_fresh_type typ;
-      let (pr_ty, _) = predicate_impl (&new_ctx, &body, tvars);
-      (IrType.new_mu (ctx.mod_reg, tp.var, tp.kind, pr_ty), *ctx)
+      let (new_ctx, tp, body) = self.add_fresh_type typ;
+      let (pr_ty, _) = new_ctx.predicate_impl (&body, tvars);
+      (IrType.new_mu (self.mod_reg, tp.var, tp.kind, pr_ty), *self)
     },
     app_t a => {
-      let (t1, c1) = predicate_impl (ctx, a.fun.as_raw (), tvars);
-      let (t2, c2) = predicate_impl (&c1, a.arg.as_raw (), tvars);
-      (IrType.new_app (ctx.mod_reg, t1, t2), c2)
+      let (t1, c1) = self.predicate_impl (a.fun.as_raw (), tvars);
+      let (t2, c2) = c1.predicate_impl (a.arg.as_raw (), tvars);
+      (IrType.new_app (self.mod_reg, t1, t2), c2)
     },
     array_t arr => {
-      let (t1, c1) = predicate_impl (ctx, arr.elem.as_raw (), tvars);
-      (IrType.new_array (ctx.mod_reg, t1, arr.size), c1)
+      let (t1, c1) = self.predicate_impl (arr.elem.as_raw (), tvars);
+      (IrType.new_array (self.mod_reg, t1, arr.size), c1)
     },
     fun_t f => {
-      let t1 = predicate_type (ctx, f.arg.as_raw ());
-      let (t2, c2) = predicate_impl (ctx, f.ret.as_raw (), tvars);
-      (IrType.new_fun (ctx.mod_reg, t1, t2), c2)
+      let t1 = self.predicate_type (f.arg.as_raw ());
+      let (t2, c2) = self.predicate_impl (f.ret.as_raw (), tvars);
+      (IrType.new_fun (self.mod_reg, t1, t2), c2)
     },
     struct_t fields => {
-      let nf = Vec.mk ctx.mod_reg;
-      let cur_ctx = *ctx;
+      let nf = Vec.mk self.mod_reg;
+      let cur_ctx = *self;
       for f in fields {
-        let (ft, next_ctx) = predicate_impl (&cur_ctx, f.typ.as_raw (), tvars);
+        let (ft, next_ctx) = cur_ctx.predicate_impl (f.typ.as_raw (), tvars);
         cur_ctx <- next_ctx;
-        nf.push (struct { id = f.id, typ = ctx.mod_reg.alloc ft });
+        nf.push (struct { id = f.id, typ = self.mod_reg.alloc ft });
       }
       (IrType.new_struct nf, cur_ctx)
     },
     tuple_t elems => {
-      let ne = Vec.mk ctx.mod_reg;
+      let ne = Vec.mk self.mod_reg;
       for e in elems {
-        ne.push (predicate_type (ctx, &e));
+        ne.push (self.predicate_type &e);
       }
-      (IrType.new_tuple ne, *ctx)
+      (IrType.new_tuple ne, *self)
     },
     variant_t tags => {
-      let nt = Vec.mk ctx.mod_reg;
-      let cur_ctx = *ctx;
+      let nt = Vec.mk self.mod_reg;
+      let cur_ctx = *self;
       for tag in tags {
-        let (tt, next_ctx) = predicate_impl (&cur_ctx, tag.typ.as_raw (), tvars);
+        let (tt, next_ctx) = cur_ctx.predicate_impl (tag.typ.as_raw (), tvars);
         cur_ctx <- next_ctx;
-        nt.push (struct { id = tag.id, typ = ctx.mod_reg.alloc tt });
+        nt.push (struct { id = tag.id, typ = self.mod_reg.alloc tt });
       }
       (IrType.new_variant nt, cur_ctx)
     },
-    _ => (*typ, *ctx)
+    _ => (*typ, *self)
   }
 }
 
-fn predicate_type(ctx: &Context 'm 'r, typ: &IrType 'm) -> IrType 'm {
+fn predicate_type(self: &Self, typ: &IrType 'm) -> IrType 'm {
   if !(type_has_forall typ) {
     return *typ;
   }
-  let tvars = Vec.mk ctx.reg;
-  let (out, _) = predicate_impl (ctx, typ, &tvars);
+  let tvars = Vec.mk self.reg;
+  let (out, _) = self.predicate_impl (typ, &tvars);
   out.pos <- typ.pos;
   let n = tvars.size ();
   let i = n - 1;
   for i >= 0 {
     let tp = tvars.get i;
-    out <- IrType.new_forall (ctx.mod_reg, tp, out);
+    out <- IrType.new_forall (self.mod_reg, tp, out);
     i <- i - 1;
   }
   out
 }
 
-fn resolve_head_unfolded(ctx: &Context 'm 'r, typ: &IrType 'm) -> IrType 'm {
-  let red = reduce_whnf (ctx, typ);
-  red.unfold_mu ctx.mod_reg
+fn resolve_head_unfolded(self: &Self, typ: &IrType 'm) -> IrType 'm {
+  let red = self.reduce_whnf typ;
+  red.unfold_mu self.mod_reg
 }
 
 // Peels aliases, type applications, and mu binders down to the head structural type
 // WITHOUT substituting type arguments into the whole body; instead records (var -> arg)
 // substitutions in `substs` so callers can substitute ONLY into the single field/tag they need.
 fn peel_to_head(
-  ctx: &Context 'm 'r,
+  self: &Self,
   typ: &IrType 'm,
   substs: &Vec 'r (VarSubst 'm)
 ) -> IrType 'm {
   let cur = *typ;
   let alias_self = Optional.none ();
-  let args = Vec.mk ctx.reg;
+  let args = Vec.mk self.reg;
   for {
     match cur.data {
       app_t a => {
@@ -187,7 +187,7 @@ fn peel_to_head(
         cur <- a.fun.get ();
       },
       name_t sym => {
-        match ctx.lookup_alias_sym &sym {
+        match self.lookup_alias_sym &sym {
           some ad => {
             if alias_self is none {
               alias_self <- Optional.some (*typ);
@@ -202,7 +202,7 @@ fn peel_to_head(
         if an > 0 {
           let arg_val = args.get (an - 1);
           args.pop_back ();
-          let resolved_arg = apply_substs (ctx.mod_reg, &arg_val, substs);
+          let resolved_arg = apply_substs (self.mod_reg, &arg_val, substs);
           substs.push (struct { var = l.var, val = resolved_arg });
           cur <- l.body.get ();
         } else {
@@ -212,7 +212,7 @@ fn peel_to_head(
       mu_t m => {
         let mu_val = match alias_self {
           some at => at,
-          none _ => apply_substs (ctx.mod_reg, &cur, substs)
+          none _ => apply_substs (self.mod_reg, &cur, substs)
         };
         substs.push (struct { var = m.var, val = mu_val });
         cur <- m.body.get ();
@@ -223,18 +223,18 @@ fn peel_to_head(
   cur
 }
 
-fn lookup_field_type(ctx: &Context 'm 'r, typ: &IrType 'm, label: &String 'm) -> Optional (IrType 'm) {
-  let substs = Vec.mk ctx.reg;
-  let head = peel_to_head (ctx, typ, &substs);
+fn lookup_field_type(self: &Self, typ: &IrType 'm, label: &String 'm) -> Optional (IrType 'm) {
+  let substs = Vec.mk self.reg;
+  let head = self.peel_to_head (typ, &substs);
   match head.lookup_projection_field label {
-    some ft => Optional.some (apply_substs (ctx.mod_reg, &ft, &substs)),
+    some ft => Optional.some (apply_substs (self.mod_reg, &ft, &substs)),
     none _ => Optional.none ()
   }
 }
 
-fn lookup_variant_tag_type(ctx: &Context 'm 'r, typ: &IrType 'm, tag_name: &String 'm) -> (i64, IrType 'm) {
-  let substs = Vec.mk ctx.reg;
-  let head = peel_to_head (ctx, typ, &substs);
+fn lookup_variant_tag_type(self: &Self, typ: &IrType 'm, tag_name: &String 'm) -> (i64, IrType 'm) {
+  let substs = Vec.mk self.reg;
+  let head = self.peel_to_head (typ, &substs);
   match head.data {
     variant_t tags => {
       let tn = tags.size ();
@@ -242,12 +242,13 @@ fn lookup_variant_tag_type(ctx: &Context 'm 'r, typ: &IrType 'm, tag_name: &Stri
         let tag = tags.get ti;
         if tag.id == *tag_name {
           let tt = tag.typ.get ();
-          return (ti, apply_substs (ctx.mod_reg, &tt, &substs));
+          return (ti, apply_substs (self.mod_reg, &tt, &substs));
         }
       }
       (0 - 1, IrType.new_unit ())
     },
     _ => (0 - 2, IrType.new_unit ())
   }
+}
 }
 }

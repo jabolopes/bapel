@@ -8,10 +8,6 @@ imports {
   bapel.region
 }
 
-fn is_type_decl(d: &IrDecl) -> bool {
-  d.data is name_decl || d.data is alias_decl
-}
-
 scope ['m: Region] {
 
 fn hash_type(mod_reg: RegionHandle 'm, typ: &IrType 'm) -> String 'm {
@@ -334,7 +330,7 @@ impl CppPrinter 'm 'o {
     if last_pos >= 0 {
       let type_pfx = id.substr (0, last_pos);
       let method_name = id.substr (last_pos + 2, id.size () - (last_pos + 2));
-      if self.find_decl type_pfx is some d && is_type_decl &d {
+      if self.find_decl type_pfx is some d && d.is_type_decl () {
         let res = StringBuilder.mk self.mod_reg;
         let inh = inherent_cpp_name (self.mod_reg, d.module_id, type_pfx);
         format (&res, "::{inh}::{method_name}");

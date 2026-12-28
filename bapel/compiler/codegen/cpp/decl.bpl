@@ -20,13 +20,6 @@ fn should_emit_in_header(m: &PrinterMode, _export_flag: bool) -> bool {
   is_mode_public m
 }
 
-fn is_unit_type(t: &IrType) -> bool {
-  if t.data is tuple_t elems {
-    return elems.size () == 0;
-  }
-  false
-}
-
 fn has_non_region_type_params(tps: &Vec (TypeParam IrType)) -> bool {
   for tp in tps {
     if !(tp.kind.is_region_kind ()) {
@@ -382,136 +375,126 @@ fn print_function_signature(p: &Self, f: &IrFunction 'm) -> () {
   if !is_main { p.close_module_ns (); }
 }
 
-}
-
-fn print_function_body(p: &CppPrinter 'm 'o, body: &IrTerm 'm, ret_type: &IrType 'm) -> () {
-  let hoisted = hoist_function_body (p.mod_reg, body);
-  let old_last = p.last_term;
-  p.last_term <- true;
-  if is_unit_type ret_type && hoisted.data is block terms {
-    p.write "{\n";
+fn print_function_body(self: &Self, body: &IrTerm 'm, ret_type: &IrType 'm) -> () {
+  let hoisted = hoist_function_body (self.mod_reg, body);
+  let old_last = self.last_term;
+  self.last_term <- true;
+  if ret_type.is_unit_type () && hoisted.data is block terms {
+    self.write "{\n";
     let n = terms.size ();
     let needs_unit_ret = n == 0;
     for i in Range.mk (0, n) {
       let t: IrTerm 'm = terms.get i;
       if i + 1 == n {
-        p.print_term &t;
-        p.write ";\n";
+        self.print_term &t;
+        self.write ";\n";
         if is_cpp_statement &t {
           needs_unit_ret <- true;
         }
       } else {
-        p.last_term <- false;
-        p.print_term &t;
-        p.write ";\n";
-        p.last_term <- true;
+        self.last_term <- false;
+        self.print_term &t;
+        self.write ";\n";
+        self.last_term <- true;
       }
     }
     if needs_unit_ret {
-      p.write "return std::monostate();\n";
+      self.write "return std::monostate();\n";
     }
-    p.write "}\n";
-    p.last_term <- old_last;
+    self.write "}\n";
+    self.last_term <- old_last;
     return ();
   }
-  p.print_term &hoisted;
-  p.last_term <- old_last;
+  self.print_term &hoisted;
+  self.last_term <- old_last;
 }
 
-fn print_function_full(p: &CppPrinter 'm 'o, f: &IrFunction 'm) -> () {
+fn print_function_full(self: &Self, f: &IrFunction 'm) -> () {
   let is_main = f.id == "main";
-  if !is_main { p.open_module_ns (!(f.export_flag)); }
-  let (opened, base_id) = p.open_namespace f.id;
+  if !is_main { self.open_module_ns (!(f.export_flag)); }
+  let (opened, base_id) = self.open_namespace f.id;
   let tps = f.type_params;
-  p.print_template_params (&tps, true);
-  let old_pos = p.position;
-  p.position <- variant { Position bind_position = () };
-  p.print_type (&(f.ret_type));
-  p.position <- old_pos;
-  format (p, " {base_id}(");
+  self.print_template_params (&tps, true);
+  let old_pos = self.position;
+  self.position <- variant { Position bind_position = () };
+  self.print_type &f.ret_type;
+  self.position <- old_pos;
+  format (self, " {base_id}(");
   let args = f.args;
   let n = args.size ();
   for i in Range.mk (0, n) {
-    if i > 0 { p.write ", "; }
+    if i > 0 { self.write ", "; }
     let a = args.get i;
-    p.print_type (&(a.typ));
-    p.write " ";
-    p.write a.id;
+    self.print_type &a.typ;
+    self.write " ";
+    self.write a.id;
   }
-  p.write ")\n";
-  print_function_body (p, &(f.body), &(f.ret_type));
-  p.write "\n";
-  p.close_namespace opened;
-  if !is_main { p.close_module_ns (); }
+  self.write ")\n";
+  self.print_function_body (&f.body, &f.ret_type);
+  self.write "\n";
+  self.close_namespace opened;
+  if !is_main { self.close_module_ns (); }
 }
 
-fn impl_is_exported(p: &CppPrinter 'm 'o, ti: &IrTraitImpl 'm) -> bool {
+fn impl_is_exported(self: &Self, ti: &IrTraitImpl 'm) -> bool {
   let base_name = ti.type_name.base_name ();
-  if base_name != "" && p.find_decl base_name is some d {
+  if base_name != "" && self.find_decl base_name is some d {
     return d.export_flag;
   }
   let trait_name = ti.trait_type.base_name ();
-  if trait_name != "" && p.find_trait_decl trait_name is some d {
+  if trait_name != "" && self.find_trait_decl trait_name is some d {
     return d.export_flag;
   }
   false
 }
 
-fn print_module_content(p: &CppPrinter 'm 'o) -> () {
-  let mod_ref = p.mod;
-  p.print_module_top ();
-  p.print_imports ();
-  p.print_impls ();
+fn print_module_content(self: &Self) -> () {
+  let mod_ref = self.mod;
+  self.print_module_top ();
+  self.print_imports ();
+  self.print_impls ();
 
   let decls = mod_ref.decls;
-  p.print_decls &decls;
+  self.print_decls &decls;
 
-  let m = p.mode;
+  let m = self.mode;
   let fns = mod_ref.functions;
   let raw_tis = mod_ref.trait_impls;
-  let tis = group_inherent_impls (p.mod_reg, &raw_tis);
+  let tis = group_inherent_impls (self.mod_reg, &raw_tis);
 
   if is_mode_public &m {
     for f in fns {
       if should_emit_in_header (&m, f.export_flag) {
-        p.print_function_signature &f;
+        self.print_function_signature &f;
       }
     }
     for impl_item in tis {
-      p.print_impl_struct_decl &impl_item;
+      self.print_impl_struct_decl &impl_item;
     }
     for f in fns {
       let f_tps = f.type_params;
       let is_template = has_non_region_type_params &f_tps;
       if is_template && should_emit_in_header (&m, f.export_flag) {
-        print_function_full (p, &f);
+        self.print_function_full &f;
       }
     }
     for impl_item in tis {
-      p.print_impl_method_defs (&impl_item, true);
+      self.print_impl_method_defs (&impl_item, true);
     }
   } else if is_mode_source &m {
     for f in fns {
       let f_tps = f.type_params;
       if !has_non_region_type_params &f_tps {
-        print_function_full (p, &f);
+        self.print_function_full &f;
       }
     }
     for impl_item in tis {
-      p.print_impl_method_defs (&impl_item, false);
+      self.print_impl_method_defs (&impl_item, false);
     }
   }
   ()
 }
 
-pub fn print_module_to_string_in(mod_reg: RegionHandle 'm, out_reg: RegionHandle 'o, mod_in: &IrTypedModule 'm, mode: PrinterMode) -> String 'o {
-  let p = CppPrinter.mk (mod_reg, out_reg, mode, mod_in);
-  print_module_content &p;
-  let sb = p.out;
-  sb.freeze ()
-}
-
-impl CppPrinter 'm 'o {
 fn print_impl_method_decls(p: &Self, methods: &Vec 'm (IrFunction 'm)) -> () {
   for m in methods {
     let mtps = m.type_params;
@@ -538,7 +521,7 @@ fn print_impl_method_decls(p: &Self, methods: &Vec 'm (IrFunction 'm)) -> () {
 
 fn print_impl_struct_decl(p: &Self, ti: &IrTraitImpl 'm) -> () {
   if ti.is_extern { return (); }
-  let exported = impl_is_exported (p, ti);
+  let exported = p.impl_is_exported ti;
   let m = p.mode;
   if !should_emit_in_header (&m, exported) { return (); }
 
@@ -593,7 +576,7 @@ fn print_impl_struct_decl(p: &Self, ti: &IrTraitImpl 'm) -> () {
 
 fn print_impl_method_defs(p: &Self, ti: &IrTraitImpl 'm, want_generic: bool) -> () {
   if ti.is_extern { return (); }
-  let exported = impl_is_exported (p, ti);
+  let exported = p.impl_is_exported ti;
   let mode = p.mode;
   if want_generic {
     if !should_emit_in_header (&mode, exported) { return (); }
@@ -693,7 +676,7 @@ fn print_impl_method_defs(p: &Self, ti: &IrTraitImpl 'm, want_generic: bool) -> 
       p.write a.id;
     }
     p.write ") ";
-    print_function_body (p, &(m.body), &(m.ret_type));
+    p.print_function_body (&m.body, &m.ret_type);
     p.write "\n";
   }
   p.close_namespace opened;
@@ -759,5 +742,12 @@ fn print_decls(p: &Self, decls: &Vec 'm (IrDecl 'm)) -> () {
   ()
 }
 
+}
+
+pub fn print_module_to_string_in(mod_reg: RegionHandle 'm, out_reg: RegionHandle 'o, mod_in: &IrTypedModule 'm, mode: PrinterMode) -> String 'o {
+  let p = CppPrinter.mk (mod_reg, out_reg, mode, mod_in);
+  p.print_module_content ();
+  let sb = p.out;
+  sb.freeze ()
 }
 }

@@ -26,7 +26,7 @@ scope ['a: Region, 'b: Region] {
   pub fn clone_module_id(m: &ModuleID 'a, dst: RegionHandle 'b) -> ModuleID 'b {
     struct {
       name = m.name.clone_into dst,
-      pos = clone_pos (&(m.pos), dst)
+      pos = clone_pos (&m.pos, dst)
     }
   }
 
@@ -49,7 +49,7 @@ scope ['a: Region, 'b: Region] {
     }
     struct {
       var = tp.var.clone_into dst,
-      kind = clone_kind (&(tp.kind), dst),
+      kind = clone_kind (&tp.kind, dst),
       bounds = bounds
     }
   }
@@ -68,7 +68,7 @@ scope ['a: Region, 'b: Region] {
   }
 
   fn clone_type(typ: &IrType 'a, dst: RegionHandle 'b) -> IrType 'b {
-    let p = clone_pos (&(typ.pos), dst);
+    let p = clone_pos (&typ.pos, dst);
     let data: IrTypeData 'b (IrType 'b) = match typ.data {
       app_t a => {
         let f = a.fun.get ();
@@ -94,7 +94,7 @@ scope ['a: Region, 'b: Region] {
         let body = f.body.get ();
         variant {
           (IrTypeData 'b (IrType 'b)) forall_t = struct {
-            param = clone_type_param (&(f.param), dst),
+            param = clone_type_param (&f.param, dst),
             body = dst.alloc (clone_type ['a, 'b] (&body, dst))
           }
         }
@@ -114,7 +114,7 @@ scope ['a: Region, 'b: Region] {
         variant {
           (IrTypeData 'b (IrType 'b)) lambda_t = struct {
             var = l.var.clone_into dst,
-            kind = clone_kind (&(l.kind), dst),
+            kind = clone_kind (&l.kind, dst),
             body = dst.alloc (clone_type ['a, 'b] (&body, dst))
           }
         }
@@ -124,7 +124,7 @@ scope ['a: Region, 'b: Region] {
         variant {
           (IrTypeData 'b (IrType 'b)) mu_t = struct {
             var = m.var.clone_into dst,
-            kind = clone_kind (&(m.kind), dst),
+            kind = clone_kind (&m.kind, dst),
             body = dst.alloc (clone_type ['a, 'b] (&body, dst))
           }
         }
@@ -157,7 +157,7 @@ scope ['a: Region, 'b: Region] {
     for a in args {
       let ca: FunctionArg 'b = struct {
         id = a.id.clone_into dst,
-        typ = clone_type ['a, 'b] (&(a.typ), dst)
+        typ = clone_type ['a, 'b] (&a.typ, dst)
       };
       out.push ca;
     }
@@ -169,9 +169,9 @@ scope ['a: Region, 'b: Region] {
     for s in sigs {
       let cs: IrSignature 'b = struct {
         id = s.id.clone_into dst,
-        type_params = clone_type_params (&(s.type_params), dst),
-        args = clone_function_args (&(s.args), dst),
-        ret_type = clone_type ['a, 'b] (&(s.ret_type), dst)
+        type_params = clone_type_params (&s.type_params, dst),
+        args = clone_function_args (&s.args, dst),
+        ret_type = clone_type ['a, 'b] (&s.ret_type, dst)
       };
       out.push cs;
     }
@@ -183,36 +183,36 @@ scope ['a: Region, 'b: Region] {
       term_decl td => variant {
         (IrDeclData 'b) term_decl = struct {
           id = td.id.clone_into dst,
-          typ = clone_type ['a, 'b] (&(td.typ), dst)
+          typ = clone_type ['a, 'b] (&td.typ, dst)
         }
       },
       alias_decl ad => variant {
         (IrDeclData 'b) alias_decl = struct {
           id = ad.id.clone_into dst,
-          kind = clone_kind (&(ad.kind), dst),
-          typ = clone_type ['a, 'b] (&(ad.typ), dst)
+          kind = clone_kind (&ad.kind, dst),
+          typ = clone_type ['a, 'b] (&ad.typ, dst)
         }
       },
       name_decl nd => variant {
         (IrDeclData 'b) name_decl = struct {
           id = nd.id.clone_into dst,
-          kind = clone_kind (&(nd.kind), dst)
+          kind = clone_kind (&nd.kind, dst)
         }
       },
       trait_decl tr => variant {
         (IrDeclData 'b) trait_decl = struct {
           id = tr.id.clone_into dst,
-          type_params = clone_type_params (&(tr.type_params), dst),
-          methods = clone_signatures (&(tr.methods), dst)
+          type_params = clone_type_params (&tr.type_params, dst),
+          methods = clone_signatures (&tr.methods, dst)
         }
       },
       impl_decl im => variant {
         (IrDeclData 'b) impl_decl = struct {
           case_val = im.case_val,
-          type_params = clone_type_params (&(im.type_params), dst),
-          trait_type = clone_type ['a, 'b] (&(im.trait_type), dst),
-          type_name = clone_type ['a, 'b] (&(im.type_name), dst),
-          methods = clone_signatures (&(im.methods), dst)
+          type_params = clone_type_params (&im.type_params, dst),
+          trait_type = clone_type ['a, 'b] (&im.trait_type, dst),
+          type_name = clone_type ['a, 'b] (&im.type_name, dst),
+          methods = clone_signatures (&im.methods, dst)
         }
       }
     };
@@ -221,7 +221,7 @@ scope ['a: Region, 'b: Region] {
       module_id = d.module_id.clone_into dst,
       export_flag = d.export_flag,
       is_extern = d.is_extern,
-      pos = clone_pos (&(d.pos), dst)
+      pos = clone_pos (&d.pos, dst)
     }
   }
 }

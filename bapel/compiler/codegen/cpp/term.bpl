@@ -105,85 +105,86 @@ fn find_tag_index(tags: &Vec 'm (NamedType 'm (IrType 'm)), label: &String 'm) -
 }
 
 scope ['m: Region, 'o: Region] {
-fn emit_last_term_prefix(p: &CppPrinter 'm 'o) -> bool {
-  let was_last = p.last_term;
+impl CppPrinter 'm 'o {
+fn emit_last_term_prefix(self: &Self) -> bool {
+  let was_last = self.last_term;
   if was_last {
-    let dest = p.var_destination;
+    let dest = self.var_destination;
     if dest.empty () {
-      p.write "return ";
+      self.write "return ";
     } else {
-      p.write dest;
-      p.write " = ";
+      self.write dest;
+      self.write " = ";
     }
-    p.last_term <- false;
+    self.last_term <- false;
   }
   was_last
 }
 
-fn restore_last_term(p: &CppPrinter 'm 'o, was_last: bool) -> () {
+fn restore_last_term(self: &Self, was_last: bool) -> () {
   if was_last {
-    p.last_term <- true;
+    self.last_term <- true;
   }
   ()
 }
 
-fn print_types_bind(p: &CppPrinter 'm 'o, types: &Vec 'm (IrType 'm)) -> () {
-  let old_pos = p.position;
-  p.position <- variant { Position bind_position = () };
+fn print_types_bind(self: &Self, types: &Vec 'm (IrType 'm)) -> () {
+  let old_pos = self.position;
+  self.position <- variant { Position bind_position = () };
   let n = types.size ();
   for i in Range.mk (0, n) {
-    if i > 0 { p.write ", "; }
+    if i > 0 { self.write ", "; }
     let t = types.get i;
-    p.print_type &t;
+    self.print_type &t;
   }
-  p.position <- old_pos;
+  self.position <- old_pos;
 }
 
-fn print_arg_terms_for_callee(p: &CppPrinter 'm 'o, id: &IrTerm 'm, arg: &IrTerm 'm) -> () {
+fn print_arg_terms_for_callee(self: &Self, id: &IrTerm 'm, arg: &IrTerm 'm) -> () {
   match arg.data {
     tuple_t elems => {
       if callee_expects_single_param id {
         if elems.size () == 0 {
-          p.write "std::monostate()";
+          self.write "std::monostate()";
         } else {
-          p.print_term arg;
+          self.print_term arg;
         }
         return ();
       }
       let n = elems.size ();
       for i in Range.mk (0, n) {
-        if i > 0 { p.write ", "; }
+        if i > 0 { self.write ", "; }
         let e = elems.get i;
-        p.print_term &e;
+        self.print_term &e;
       }
       ()
     },
-    _ => p.print_term arg
+    _ => self.print_term arg
   }
 }
 
-fn print_app_type_term(p: &CppPrinter 'm 'o, term: &IrTerm 'm) -> () {
-  let (arg, types) = term.app_types p.mod_reg;
+fn print_app_type_term(self: &Self, term: &IrTerm 'm) -> () {
+  let (arg, types) = term.app_types self.mod_reg;
   if arg.data is const_t {
-    p.write "static_cast<";
-    print_types_bind (p, &types);
-    p.write ">(";
-    p.print_term &arg;
-    p.write ")";
+    self.write "static_cast<";
+    self.print_types_bind &types;
+    self.write ">(";
+    self.print_term &arg;
+    self.write ")";
     return ();
   }
-  p.print_term &arg;
-  let filtered = filter_non_region_type_args (p.mod_reg, &arg, &types);
+  self.print_term &arg;
+  let filtered = filter_non_region_type_args (self.mod_reg, &arg, &types);
   if filtered.size () > 0 {
-    p.write "<";
-    print_types_bind (p, &filtered);
-    p.write ">";
+    self.write "<";
+    self.print_types_bind &filtered;
+    self.write ">";
   }
 }
 
-fn print_app_term_term(p: &CppPrinter 'm 'o, term: &IrTerm 'm) -> () {
-  let (id, raw_types, arg) = term.app_args p.mod_reg;
-  let types = filter_non_region_type_args (p.mod_reg, &id, &raw_types);
+fn print_app_term_term(self: &Self, term: &IrTerm 'm) -> () {
+  let (id, raw_types, arg) = term.app_args self.mod_reg;
+  let types = filter_non_region_type_args (self.mod_reg, &id, &raw_types);
 
   if id.data is var_t vname {
     let vv = vname.name;
@@ -191,31 +192,31 @@ fn print_app_term_term(p: &CppPrinter 'm 'o, term: &IrTerm 'm) -> () {
       if arg.data is tuple_t elems {
         let en = elems.size ();
         if en > 0 {
-          p.write "(";
+          self.write "(";
           let e0 = elems.get 0;
-          p.print_term &e0;
-          p.write ")";
-          p.print_term &id;
-          p.write "(";
+          self.print_term &e0;
+          self.write ")";
+          self.print_term &id;
+          self.write "(";
           if en == 2 {
             let e1 = elems.get 1;
-            p.print_term &e1;
+            self.print_term &e1;
           } else {
-            let rest = Vec.mk p.mod_reg;
+            let rest = Vec.mk self.mod_reg;
             for i in Range.mk (1, en) {
               rest.push (elems.get i);
             }
             let rest_tuple = IrTerm.new_tuple rest;
-            p.print_term &rest_tuple;
+            self.print_term &rest_tuple;
           }
-          p.write ")";
+          self.write ")";
           return ();
         }
       }
-      p.print_term &id;
-      p.write "(";
-      p.print_term &arg;
-      p.write ")";
+      self.print_term &id;
+      self.write "(";
+      self.print_term &arg;
+      self.write ")";
       return ();
     }
 
@@ -223,7 +224,7 @@ fn print_app_term_term(p: &CppPrinter 'm 'o, term: &IrTerm 'm) -> () {
     if sep_pos >= 0 {
       let trait_name = vv.substr (0, sep_pos);
       let method_name = vv.substr (sep_pos + 2, vv.size () - (sep_pos + 2));
-      if p.find_trait_decl trait_name is some td_ {
+      if self.find_trait_decl trait_name is some td_ {
         let trait_arity = 1;
         if td_.data is trait_decl tr {
           for tp in tr.type_params {
@@ -233,8 +234,8 @@ fn print_app_term_term(p: &CppPrinter 'm 'o, term: &IrTerm 'm) -> () {
           }
         }
         let tn = types.size ();
-        let trait_args = Vec.mk p.mod_reg;
-        let method_args = Vec.mk p.mod_reg;
+        let trait_args = Vec.mk self.mod_reg;
+        let method_args = Vec.mk self.mod_reg;
         for ti in Range.mk (0, tn) {
           if ti < trait_arity {
             trait_args.push (types.get ti);
@@ -242,121 +243,121 @@ fn print_app_term_term(p: &CppPrinter 'm 'o, term: &IrTerm 'm) -> () {
             method_args.push (types.get ti);
           }
         }
-        let tc = trait_cpp_name (p.mod_reg, td_.module_id, trait_name);
-        format (p, "::{tc}<");
-        print_types_bind (p, &trait_args);
-        p.write ">::";
+        let tc = trait_cpp_name (self.mod_reg, td_.module_id, trait_name);
+        format (self, "::{tc}<");
+        self.print_types_bind &trait_args;
+        self.write ">::";
         if method_args.size () > 0 {
-          format (p, "template {method_name}<");
-          print_types_bind (p, &method_args);
-          p.write ">";
+          format (self, "template {method_name}<");
+          self.print_types_bind &method_args;
+          self.write ">";
         } else {
-          p.write method_name;
+          self.write method_name;
         }
-        p.write "(";
-        print_arg_terms_for_callee (p, &id, &arg);
-        p.write ")";
+        self.write "(";
+        self.print_arg_terms_for_callee (&id, &arg);
+        self.write ")";
         return ();
       }
 
-      if p.find_decl trait_name is some d && is_type_decl &d {
+      if self.find_decl trait_name is some d && d.is_type_decl () {
         let arity = decl_arity &d;
         let tn = types.size ();
         if tn >= arity {
-          let type_args = Vec.mk p.mod_reg;
-          let method_args = Vec.mk p.mod_reg;
+          let type_args = Vec.mk self.mod_reg;
+          let method_args = Vec.mk self.mod_reg;
           for ti in Range.mk (0, arity) {
             type_args.push (types.get ti);
           }
           for ti in Range.mk (arity, tn) {
             method_args.push (types.get ti);
           }
-          let mapped_type = inherent_cpp_name (p.mod_reg, d.module_id, trait_name);
-          p.write "::";
-          p.write mapped_type;
+          let mapped_type = inherent_cpp_name (self.mod_reg, d.module_id, trait_name);
+          self.write "::";
+          self.write mapped_type;
           if arity > 0 {
-            p.write "<";
-            print_types_bind (p, &type_args);
-            p.write ">";
+            self.write "<";
+            self.print_types_bind &type_args;
+            self.write ">";
           }
-          p.write "::";
-          p.write method_name;
+          self.write "::";
+          self.write method_name;
           if method_args.size () > 0 {
-            p.write "<";
-            print_types_bind (p, &method_args);
-            p.write ">";
+            self.write "<";
+            self.print_types_bind &method_args;
+            self.write ">";
           }
-          p.write "(";
-          print_arg_terms_for_callee (p, &id, &arg);
-          p.write ")";
+          self.write "(";
+          self.print_arg_terms_for_callee (&id, &arg);
+          self.write ")";
           return ();
         }
       }
     }
   }
 
-  p.print_term &id;
+  self.print_term &id;
   if id.data is var_t vname && !is_operator vname.name && types.size () > 0 {
-    p.write "<";
-    print_types_bind (p, &types);
-    p.write ">";
+    self.write "<";
+    self.print_types_bind &types;
+    self.write ">";
   }
-  p.write "(";
-  print_arg_terms_for_callee (p, &id, &arg);
-  p.write ")";
+  self.write "(";
+  self.print_arg_terms_for_callee (&id, &arg);
+  self.write ")";
 }
 
-fn print_let_term(p: &CppPrinter 'm 'o, term: &IrTerm 'm) -> () {
+fn print_let_term(self: &Self, term: &IrTerm 'm) -> () {
   if term.data is let_t c {
     let val_term: &IrTerm 'm = c.value.as_raw ();
     if c.var == "_" {
       if is_cpp_statement val_term {
-        let old_dest = p.var_destination;
-        let old_last = p.last_term;
+        let old_dest = self.var_destination;
+        let old_last = self.last_term;
         let empty_dest: String 'm = "";
-        p.var_destination <- empty_dest;
-        p.last_term <- false;
-        p.print_term val_term;
-        p.var_destination <- old_dest;
-        p.last_term <- old_last;
+        self.var_destination <- empty_dest;
+        self.last_term <- false;
+        self.print_term val_term;
+        self.var_destination <- old_dest;
+        self.last_term <- old_last;
       } else {
-        p.write "(void)(";
-        p.print_term val_term;
-        p.write ")";
+        self.write "(void)(";
+        self.print_term val_term;
+        self.write ")";
       }
       return ();
     }
     let auto_flag = is_type_abs_term val_term;
-    let old_auto = p.auto_type;
-    let old_pos = p.position;
-    p.auto_type <- auto_flag;
-    p.position <- variant { Position bind_position = () };
+    let old_auto = self.auto_type;
+    let old_pos = self.position;
+    self.auto_type <- auto_flag;
+    self.position <- variant { Position bind_position = () };
     if c.var_type is some vt {
-      p.print_type &vt;
-      p.write " ";
+      self.print_type &vt;
+      self.write " ";
     }
-    let cname = p.to_id c.var;
-    p.write cname;
-    p.auto_type <- old_auto;
-    p.position <- old_pos;
+    let cname = self.to_id c.var;
+    self.write cname;
+    self.auto_type <- old_auto;
+    self.position <- old_pos;
 
     if is_cpp_statement val_term {
-      let old_dest = p.var_destination;
-      let old_last = p.last_term;
-      p.var_destination <- cname;
-      p.last_term <- true;
-      p.write ";\n";
-      p.print_term val_term;
-      p.var_destination <- old_dest;
-      p.last_term <- old_last;
+      let old_dest = self.var_destination;
+      let old_last = self.last_term;
+      self.var_destination <- cname;
+      self.last_term <- true;
+      self.write ";\n";
+      self.print_term val_term;
+      self.var_destination <- old_dest;
+      self.last_term <- old_last;
     } else {
-      p.write " = ";
-      p.print_term val_term;
+      self.write " = ";
+      self.print_term val_term;
     }
   }
 }
 
-fn print_match_term(p: &CppPrinter 'm 'o, term: &IrTerm 'm) -> () {
+fn print_match_term(self: &Self, term: &IrTerm 'm) -> () {
   if term.data is match_t c {
     let scrut = c.term.as_raw ();
     if scrut.typ is some st && st.data is name_t sn && sn.name == "bool" {
@@ -368,13 +369,13 @@ fn print_match_term(p: &CppPrinter 'm 'o, term: &IrTerm 'm) -> () {
         if a0.tag == "true_t" && (a1.tag == "false_t" || a1.tag == "_") {
           let then_term: &IrTerm 'm = a0.body.as_raw ();
           let else_term: &IrTerm 'm = a1.body.as_raw ();
-          p.write "if (";
-          let old_last = p.last_term;
-          p.last_term <- false;
-          p.print_term scrut;
-          p.last_term <- old_last;
-          p.write ") ";
-          p.print_term then_term;
+          self.write "if (";
+          let old_last = self.last_term;
+          self.last_term <- false;
+          self.print_term scrut;
+          self.last_term <- old_last;
+          self.write ") ";
+          self.print_term then_term;
           let is_empty_else = false;
           if else_term.data is block bterms && bterms.size () == 1 {
             let only = bterms.get 0;
@@ -385,18 +386,18 @@ fn print_match_term(p: &CppPrinter 'm 'o, term: &IrTerm 'm) -> () {
           if else_term.data is tuple_t telems && telems.size () == 0 {
             is_empty_else <- true;
           }
-          let dest_s = p.var_destination;
-          let is_value_if = p.last_term || !(dest_s.empty ());
+          let dest_s = self.var_destination;
+          let is_value_if = self.last_term || !(dest_s.empty ());
           if !is_empty_else || is_value_if {
-            p.write " else ";
-            p.print_term else_term;
+            self.write " else ";
+            self.print_term else_term;
           }
           return ();
         }
       }
       // General bool match (e.g. false_t first, or single _ arm)
-      let dest_s = p.var_destination;
-      let is_returning = p.last_term && dest_s.empty ();
+      let dest_s = self.var_destination;
+      let is_returning = self.last_term && dest_s.empty ();
       let non_returning = !is_returning;
       let has_default = false;
       for i in Range.mk (0, n) {
@@ -404,39 +405,39 @@ fn print_match_term(p: &CppPrinter 'm 'o, term: &IrTerm 'm) -> () {
         let arm_body: &IrTerm 'm = arm.body.as_raw ();
         if arm.tag == "_" {
           has_default <- true;
-          if i == 0 { p.write "{\n"; } else { p.write "else {\n"; }
+          if i == 0 { self.write "{\n"; } else { self.write "else {\n"; }
         } else {
-          if i == 0 { p.write "if ("; } else { p.write "else if ("; }
-          if arm.tag == "false_t" { p.write "!("; }
-          let old_last = p.last_term;
-          p.last_term <- false;
-          p.print_term scrut;
-          p.last_term <- old_last;
-          if arm.tag == "false_t" { p.write ")"; }
-          p.write ") {\n";
+          if i == 0 { self.write "if ("; } else { self.write "else if ("; }
+          if arm.tag == "false_t" { self.write "!("; }
+          let old_last = self.last_term;
+          self.last_term <- false;
+          self.print_term scrut;
+          self.last_term <- old_last;
+          if arm.tag == "false_t" { self.write ")"; }
+          self.write ") {\n";
         }
         if non_returning && dest_s.empty () && arm_body.data is var_t {
-          p.write "(void)";
+          self.write "(void)";
         }
-        p.print_term arm_body;
-        p.write ";\n}\n";
+        self.print_term arm_body;
+        self.write ";\n}\n";
       }
       if !has_default && !non_returning {
-        if n > 0 { p.write "else { __builtin_unreachable(); }\n"; }
-        else { p.write "__builtin_unreachable();\n"; }
+        if n > 0 { self.write "else { __builtin_unreachable(); }\n"; }
+        else { self.write "__builtin_unreachable();\n"; }
       }
       return ();
     }
-    let variant_id = p.gen_id "v";
-    format (p, "{{\nauto &{variant_id} = ");
-    let old_last = p.last_term;
-    p.last_term <- false;
-    p.print_term (c.term.as_raw ());
-    p.last_term <- old_last;
-    p.write ";\n";
+    let variant_id = self.gen_id "v";
+    format (self, "{{\nauto &{variant_id} = ");
+    let old_last = self.last_term;
+    self.last_term <- false;
+    self.print_term (c.term.as_raw ());
+    self.last_term <- old_last;
+    self.write ";\n";
 
-    let dest_s = p.var_destination;
-    let is_returning = p.last_term && dest_s.empty ();
+    let dest_s = self.var_destination;
+    let is_returning = self.last_term && dest_s.empty ();
     let non_returning = !is_returning;
     let arms = c.arms;
     let n = arms.size ();
@@ -447,9 +448,9 @@ fn print_match_term(p: &CppPrinter 'm 'o, term: &IrTerm 'm) -> () {
       if arm.tag == "_" {
         has_default <- true;
         if i == 0 {
-          p.write "{\n";
+          self.write "{\n";
         } else {
-          p.write "else {\n";
+          self.write "else {\n";
         }
       } else {
         let idx = match arm.index {
@@ -457,38 +458,37 @@ fn print_match_term(p: &CppPrinter 'm 'o, term: &IrTerm 'm) -> () {
           none _ => 0
         };
         if i == 0 {
-          format (p, "if ({variant_id}.index() == {idx}) {{\n");
+          format (self, "if ({variant_id}.index() == {idx}) {{\n");
         } else {
-          format (p, "else if ({variant_id}.index() == {idx}) {{\n");
+          format (self, "else if ({variant_id}.index() == {idx}) {{\n");
         }
         if arm.arg != "_" {
-          let carg = p.to_id arm.arg;
+          let carg = self.to_id arm.arg;
           if arm.by_ref {
-            format (p, "[[maybe_unused]] auto {carg} = &std::get<{idx}>({variant_id});\n");
+            format (self, "[[maybe_unused]] auto {carg} = &std::get<{idx}>({variant_id});\n");
           } else {
-            format (p, "[[maybe_unused]] auto {carg} = std::get<{idx}>({variant_id});\n");
+            format (self, "[[maybe_unused]] auto {carg} = std::get<{idx}>({variant_id});\n");
           }
         }
       }
       let arm_is_var = arm_body.data is var_t;
       if non_returning && dest_s.empty () && arm_is_var {
-        p.write "(void)";
+        self.write "(void)";
       }
-      p.print_term arm_body;
-      p.write ";\n}\n";
+      self.print_term arm_body;
+      self.write ";\n}\n";
     }
     if !has_default && !non_returning {
       if n > 0 {
-        p.write "else { __builtin_unreachable(); }\n";
+        self.write "else { __builtin_unreachable(); }\n";
       } else {
-        p.write "__builtin_unreachable();\n";
+        self.write "__builtin_unreachable();\n";
       }
     }
-    p.write "}";
+    self.write "}";
   }
 }
 
-impl CppPrinter 'm 'o {
 fn print_projection_term(p: &Self, term: &IrTerm 'm) -> () {
   if term.data is projection c {
     let obj_type = match c.reduced_type {
@@ -664,17 +664,17 @@ fn resolve_injection_tag_type(
 fn print_term(p: &Self, term: &IrTerm 'm) -> () {
   match term.data {
     app_type _ => {
-      let was_last = emit_last_term_prefix p;
-      print_app_type_term (p, term);
-      restore_last_term (p, was_last);
+      let was_last = p.emit_last_term_prefix ();
+      p.print_app_type_term term;
+      p.restore_last_term was_last;
     },
     app_term _ => {
       if is_cpp_statement term {
-        print_app_term_term (p, term);
+        p.print_app_term_term term;
       } else {
-        let was_last = emit_last_term_prefix p;
-        print_app_term_term (p, term);
-        restore_last_term (p, was_last);
+        let was_last = p.emit_last_term_prefix ();
+        p.print_app_term_term term;
+        p.restore_last_term was_last;
       }
     },
     assign a => {
@@ -716,7 +716,7 @@ fn print_term(p: &Self, term: &IrTerm 'm) -> () {
       }
     },
     const_t lit => {
-      let was_last = emit_last_term_prefix p;
+      let was_last = p.emit_last_term_prefix ();
       match lit {
         int_lit v => {
           p.out.append_i64 v;
@@ -731,10 +731,10 @@ fn print_term(p: &Self, term: &IrTerm 'm) -> () {
           format (p, "\"{s}\"");
         }
       }
-      restore_last_term (p, was_last);
+      p.restore_last_term was_last;
     },
     injection inj => {
-      let was_last = emit_last_term_prefix p;
+      let was_last = p.emit_last_term_prefix ();
       p.print_type (&(inj.variant_type));
       p.write "(";
       if inj.tag_index is some idx {
@@ -753,31 +753,31 @@ fn print_term(p: &Self, term: &IrTerm 'm) -> () {
       }
       p.print_term val_term;
       p.write ")";
-      restore_last_term (p, was_last);
+      p.restore_last_term was_last;
     },
     lambda _ => {
-      let was_last = emit_last_term_prefix p;
+      let was_last = p.emit_last_term_prefix ();
       p.print_lambda_term term;
-      restore_last_term (p, was_last);
+      p.restore_last_term was_last;
     },
     type_abs _ => {
-      let was_last = emit_last_term_prefix p;
+      let was_last = p.emit_last_term_prefix ();
       p.print_lambda_term term;
-      restore_last_term (p, was_last);
+      p.restore_last_term was_last;
     },
     let_t _ => {
       let old_last = p.last_term;
       p.last_term <- false;
-      print_let_term (p, term);
+      p.print_let_term term;
       p.last_term <- old_last;
     },
     match_t _ => {
-      print_match_term (p, term);
+      p.print_match_term term;
     },
     projection _ => {
-      let was_last = emit_last_term_prefix p;
+      let was_last = p.emit_last_term_prefix ();
       p.print_projection_term term;
-      restore_last_term (p, was_last);
+      p.restore_last_term was_last;
     },
     return_t r => {
       let old_last = p.last_term;
@@ -812,7 +812,7 @@ fn print_term(p: &Self, term: &IrTerm 'm) -> () {
       p.write "continue;";
     },
     tuple_t elems => {
-      let was_last = emit_last_term_prefix p;
+      let was_last = p.emit_last_term_prefix ();
       let n = elems.size ();
       match p.position {
         bind_position _ => p.write "std::tie(",
@@ -830,10 +830,10 @@ fn print_term(p: &Self, term: &IrTerm 'm) -> () {
         p.print_term &e;
       }
       p.write ")";
-      restore_last_term (p, was_last);
+      p.restore_last_term was_last;
     },
     struct_t values => {
-      let was_last = emit_last_term_prefix p;
+      let was_last = p.emit_last_term_prefix ();
       p.write "{";
       let n = values.size ();
       for i in Range.mk (0, n) {
@@ -843,18 +843,18 @@ fn print_term(p: &Self, term: &IrTerm 'm) -> () {
         p.print_term (lv.value.as_raw ());
       }
       p.write "}";
-      restore_last_term (p, was_last);
+      p.restore_last_term was_last;
     },
     var_t v => {
-      let was_last = emit_last_term_prefix p;
+      let was_last = p.emit_last_term_prefix ();
       let cid = p.to_id v.name;
       let is_root_ns = cid.starts_with "::modules::";
       if !is_root_ns && !(v.module_id.empty ()) && v.module_id != "__unresolved" && v.name != "main" {
-        write_module_qualified (p, v.module_id, v.is_internal, cid);
+        p.write_module_qualified (v.module_id, v.is_internal, cid);
       } else {
         p.write cid;
       }
-      restore_last_term (p, was_last);
+      p.restore_last_term was_last;
     }
   }
   ()

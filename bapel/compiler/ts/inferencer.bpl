@@ -16,11 +16,13 @@ type Expect = variant {
   expect_sub (IrType 'm)
 }
 
-fn expect_target(e: &Expect 'm) -> Optional (IrType 'm) {
-  match *e {
-    expect_none => Optional.none (),
-    expect_eq t => Optional.some t,
-    expect_sub t => Optional.some t
+impl Expect 'm {
+  fn target(self: &Self) -> Optional (IrType 'm) {
+    match *self {
+      expect_none => Optional.none (),
+      expect_eq t => Optional.some t,
+      expect_sub t => Optional.some t
+    }
   }
 }
 
@@ -202,7 +204,7 @@ fn infer_projection(
   let (cur_term, obj_type, deref_type) = self.auto_deref_term (ctx, obj_term, &obj_raw, pos);
   let opt_red = Optional.some deref_type;
 
-  let opt_field = lookup_field_type (ctx, &deref_type, &label);
+  let opt_field = ctx.lookup_field_type (&deref_type, &label);
   if opt_field is some ft {
     unify (ctx, &self.state, evar, &ft);
     let out = IrTerm.new_projection (ctx.mod_reg, cur_term, label, opt_red, opt_field, pos);
@@ -264,7 +266,7 @@ fn infer_term_res(
       let (out_term, out_ctx) = pair;
       if out_term.typ is some t0 {
         let t1 = self.state.solve_type &t0;
-        let t2 = predicate_type (&out_ctx, &t1);
+        let t2 = out_ctx.predicate_type &t1;
         out_term.typ <- Optional.some t2;
       }
       infer_ok (out_term, out_ctx)
@@ -295,7 +297,7 @@ fn infer_app_term(
     let (recv_term, _) = self.infer_term_res (
       ctx, proj.term.as_raw (), false, &none_e
     )?;
-    if recv_term.typ is some rtt && lookup_field_type (ctx, &rtt, &proj.label) is none {
+    if recv_term.typ is some rtt && ctx.lookup_field_type (&rtt, &proj.label) is none {
       let resolved_rtt = self.state.default_if_literal_evar &rtt;
       let (found, method_name, method_type, targs) = ctx.lookup_method (&resolved_rtt, &proj.label);
       if found {
@@ -475,7 +477,7 @@ fn infer_const(
   if !parent_is_app_type {
     let def_name = if lit.is_int () { "i64" } else { "f64" };
     let def_s = def_name.clone_into ctx.mod_reg;
-    let exp_opt = expect_target expect_type;
+    let exp_opt = expect_type.target ();
     let has_expect_or_def = (exp_opt is some) || ctx.contains_const &def_s;
     if has_expect_or_def {
       let def_t = IrType.new_name def_s;
@@ -515,7 +517,7 @@ fn infer_injection(
   val_ptr: &IrTerm 'm,
   pos: Pos 'm
 ) -> Result (IrTerm 'm, Context 'm 'r) (String 'r) {
-  let (found_idx, tag_type) = lookup_variant_tag_type (ctx, &variant_type, &tag_name);
+  let (found_idx, tag_type) = ctx.lookup_variant_tag_type (&variant_type, &tag_name);
   if found_idx == (0 - 2) {
     let err = StringBuilder.mk ctx.reg;
     format (&err, "expected variant type; got {variant_type}");
@@ -566,7 +568,7 @@ fn infer_lambda(
 
   let has_fun_expect = false;
   let expect_body = self.state.new_evar ();
-  if expect_target expect_type is some et && et.data is fun_t ft {
+  if expect_type.target () is some et && et.data is fun_t ft {
     expect_body <- ft.ret.get ();
     has_fun_expect <- true;
   }
@@ -607,7 +609,7 @@ fn infer_let(
           return infer_err (err.freeze ());
         }
       };
-      let var_type = predicate_type (ctx, &raw_vt);
+      let var_type = ctx.predicate_type &raw_vt;
       let next_ctx = if var_name == "_" {
         *ctx
       } else {
@@ -661,14 +663,14 @@ fn infer_match(
       return infer_ok (out, *ctx);
     }
   };
-  let obj_type = resolve_head_unfolded (ctx, &scr_t);
+  let obj_type = ctx.resolve_head_unfolded &scr_t;
   match obj_type.data {
     variant_t tags => {
       let tn = tags.size ();
       let seen = Set.mk ctx.reg;
       let remaining = tn;
       let has_wildcard = false;
-      let match_type = expect_target expect_type;
+      let match_type = expect_type.target ();
       let new_arms = Vec.mk ctx.mod_reg;
 
       for arm in arms {
@@ -823,8 +825,8 @@ fn infer_struct(
   let none_t = Optional.none ();
   let struct_type = none_t;
   let struct_alias = none_t;
-  if expect_target expect_type is some et {
-    let red = resolve_head_unfolded (ctx, &et);
+  if expect_type.target () is some et {
+    let red = ctx.resolve_head_unfolded &et;
     if red.data is struct_t {
       struct_type <- Optional.some red;
       struct_alias <- Optional.some et;
@@ -862,8 +864,8 @@ fn infer_tuple(
   let none_t = Optional.none ();
   let tuple_type = none_t;
   let tuple_elems = Vec.empty ();
-  if expect_target expect_type is some et {
-    let red = resolve_head_unfolded (ctx, &et);
+  if expect_type.target () is some et {
+    let red = ctx.resolve_head_unfolded &et;
     if red.data is tuple_t te {
       tuple_type <- Optional.some et;
       tuple_elems <- te;
