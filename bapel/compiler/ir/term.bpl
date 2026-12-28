@@ -15,6 +15,11 @@ pub type MatchArm ['m: Region, 'e] = struct {
   by_ref: bool
 }
 
+pub type Capture ['m: Region] = struct {
+  var: String 'm,
+  by_ref: bool
+}
+
 pub type LabelValue ['m: Region, 'e] = struct {
   label: String 'm,
   value: 'm.MutPtr 'e
@@ -44,7 +49,8 @@ pub type IrTermData ['m: Region, 'e] = variant {
   lambda struct {
     arg: FunctionArg 'm,
     body: 'm.MutPtr 'e,
-    capture_by_ref: bool
+    capture_by_ref: bool,
+    captures: Vec 'm (Capture 'm)
   },
   let_t struct {
     var: String 'm,
@@ -179,11 +185,16 @@ impl ['m: Region] IrTerm 'm {
   }
 
   fn new_lambda_ex(reg: RegionHandle 'm, arg: FunctionArg 'm, body: IrTerm 'm, capture_by_ref: bool, typ: Optional (IrType 'm), pos: Pos 'm) -> IrTerm 'm {
+    IrTerm.new_lambda_full (reg, arg, body, capture_by_ref, Vec.mk ['m, Capture 'm] reg, typ, pos)
+  }
+
+  fn new_lambda_full(reg: RegionHandle 'm, arg: FunctionArg 'm, body: IrTerm 'm, capture_by_ref: bool, captures: Vec 'm (Capture 'm), typ: Optional (IrType 'm), pos: Pos 'm) -> IrTerm 'm {
     IrTerm.mk (
       variant { (IrTermData 'm (IrTerm 'm)) lambda = struct {
         arg = arg,
         body = reg.alloc body,
-        capture_by_ref = capture_by_ref
+        capture_by_ref = capture_by_ref,
+        captures = captures
       } },
       typ,
       pos
@@ -806,7 +817,8 @@ fn ir_substitute_type_in_term ['m: Region](reg: RegionHandle 'm, term: &IrTerm '
           typ = ir_substitute_type (reg, &l.arg.typ, source, target)
         },
         body = sub_term_ptr (reg, &l.body, source, target),
-        capture_by_ref = l.capture_by_ref
+        capture_by_ref = l.capture_by_ref,
+        captures = l.captures
       }
     },
     let_t lt => {

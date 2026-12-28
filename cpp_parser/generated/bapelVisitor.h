@@ -145,6 +145,10 @@ public:
 
     virtual antlrcpp::Any visitForCondTerm(bapelParser::ForCondTermContext *context) = 0;
 
+    virtual antlrcpp::Any visitCaptureList(bapelParser::CaptureListContext *context) = 0;
+
+    virtual antlrcpp::Any visitCaptureItem(bapelParser::CaptureItemContext *context) = 0;
+
     virtual antlrcpp::Any visitLambdaTerm(bapelParser::LambdaTermContext *context) = 0;
 
     virtual antlrcpp::Any visitMatchExprTerm(bapelParser::MatchExprTermContext *context) = 0;

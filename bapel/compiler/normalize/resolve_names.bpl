@@ -812,7 +812,7 @@ fn lower_expr ['m: Region, 'r: Region](
       env.vscope.push arg.id;
       let body = if lam.body.is_set () { lower_expr (env, lam.body.as_raw ()) } else { IrTerm.new_unit () };
       pop_scope_to (&env.vscope, saved_v);
-      IrTerm.new_lambda (reg, arg, body, none_t, pos)
+      IrTerm.new_lambda_full (reg, arg, body, false, lam.captures, none_t, pos)
     },
     ast_let lt => {
       let vt = match lt.var_type {

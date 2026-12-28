@@ -132,12 +132,13 @@ inline AstExpr call(bapel::Region* reg, Pos pos, AstExpr id, const std::vector<I
   return ::modules::bapel_compiler_ast::inherents::AstExpr::new_app_term(reg, std::move(expr), ::modules::bapel_compiler_ast::inherents::AstExpr::new_tuple(to_bpl_vec(reg, args), pos), pos);
 }
 
-inline AstExpr lambda_dsl(bapel::Region* reg, Pos pos, const std::vector<TypeParam<IrType>>& tvars, const std::vector<FunctionArg>& args, AstExpr body, size_t tvar_idx = 0, size_t arg_idx = 0) {
+inline AstExpr lambda_dsl(bapel::Region* reg, Pos pos, const std::vector<TypeParam<IrType>>& tvars, const std::vector<Capture>& captures, const std::vector<FunctionArg>& args, AstExpr body, size_t tvar_idx = 0, size_t arg_idx = 0) {
   if (tvar_idx < tvars.size()) {
-    return ::modules::bapel_compiler_ast::inherents::AstExpr::new_type_abs(reg, tvars[tvar_idx], lambda_dsl(reg, pos, tvars, args, std::move(body), tvar_idx + 1, arg_idx), pos);
+    return ::modules::bapel_compiler_ast::inherents::AstExpr::new_type_abs(reg, tvars[tvar_idx], lambda_dsl(reg, pos, tvars, captures, args, std::move(body), tvar_idx + 1, arg_idx), pos);
   }
   if (arg_idx < args.size()) {
-    return ::modules::bapel_compiler_ast::inherents::AstExpr::new_lambda(reg, args[arg_idx], lambda_dsl(reg, pos, tvars, args, std::move(body), tvar_idx, arg_idx + 1), pos);
+    auto caps_vec = (arg_idx == 0) ? to_bpl_vec(reg, captures) : ::modules::bapel_collections::Vec<Capture>(reg);
+    return ::modules::bapel_compiler_ast::inherents::AstExpr::new_lambda_ex(reg, args[arg_idx], lambda_dsl(reg, pos, tvars, captures, args, std::move(body), tvar_idx, arg_idx + 1), std::move(caps_vec), arg_idx > 0, pos);
   }
   return body;
 }
@@ -839,9 +840,18 @@ public:
     if (ctx->typeAbstraction()) {
       tvars = ctx->typeAbstraction()->accept(this).as<std::vector<TypeParam<IrType>>>();
     }
+    std::vector<Capture> captures;
+    if (ctx->captureList()) {
+      for (auto* item : ctx->captureList()->captureItem()) {
+        Capture c;
+        c.var = reg_->copy_string(item->IDENTIFIER()->getText());
+        c.by_ref = (item->AMP() != nullptr);
+        captures.push_back(std::move(c));
+      }
+    }
     std::vector<FunctionArg> fun_args = ctx->functionArgs()->accept(this).as<std::vector<FunctionArg>>();
     AstExpr body = ctx->blockExpr()->accept(this).as<AstExpr>();
-    return lambda_dsl(reg_, pos_from_context(filename_, ctx), tvars, fun_args, std::move(body));
+    return lambda_dsl(reg_, pos_from_context(filename_, ctx), tvars, captures, fun_args, std::move(body));
   }
 
   antlrcpp::Any visitMatchExprTerm(bapelParser::MatchExprTermContext *ctx) override {

@@ -401,7 +401,7 @@ fn build ['r: Region](reg: RegionHandle 'r, moduleID: String 'r, codegenOnly: bo
       let err_mu = mutex_mk ['r, Vec 'r (Optional (String 'r))] (reg, init_errs);
       let cg_mu = mutex_mk ['r, i64] (reg, 0);
       let pool = ThreadPool.global ();
-      pool.parallel_for (n_jobs, fn (i: i64) {
+      pool.parallel_for (n_jobs, fn [jobs, &session, opts, err_mu, cg_mu, reg] (i: i64) {
         let job = jobs.get i;
         region mod_reg : Global {
           match comp_normalize_module_in (mod_reg, &session, job.baseFile) {
@@ -412,7 +412,7 @@ fn build ['r: Region](reg: RegionHandle 'r, moduleID: String 'r, codegenOnly: bo
                   let msg = StringBuilder.mk mod_reg;
                   format (&msg, "Typecheck error in {job.baseFile}:\n{e}\n");
                   let s = msg.freeze ();
-                  err_mu.lock (fn (errs: &Vec 'r (Optional (String 'r))) {
+                  err_mu.lock (fn [i, s, reg] (errs: &Vec 'r (Optional (String 'r))) {
                     errs.set (i, Optional.some (s.clone_into reg));
                   });
                 },
@@ -420,14 +420,14 @@ fn build ['r: Region](reg: RegionHandle 'r, moduleID: String 'r, codegenOnly: bo
                   let tc0 = monotonic_now_ns ();
                   let res = compile_typed_module (mod_reg, &typed, job.outPath);
                   let tc1 = monotonic_now_ns ();
-                  cg_mu.lock (fn (t: &i64) {
+                  cg_mu.lock (fn [tc0, tc1] (t: &i64) {
                     *t <- *t + (tc1 - tc0);
                   });
                   if res != 0 {
                     let msg = StringBuilder.mk mod_reg;
                     format (&msg, "Failed to compile: {job.baseFile}\n");
                     let s = msg.freeze ();
-                    err_mu.lock (fn (errs: &Vec 'r (Optional (String 'r))) {
+                    err_mu.lock (fn [i, s, reg] (errs: &Vec 'r (Optional (String 'r))) {
                       errs.set (i, Optional.some (s.clone_into reg));
                     });
                   }
@@ -438,7 +438,7 @@ fn build ['r: Region](reg: RegionHandle 'r, moduleID: String 'r, codegenOnly: bo
               let msg = StringBuilder.mk mod_reg;
               format (&msg, "Typecheck error in {job.baseFile}:\n{e}\n");
               let s = msg.freeze ();
-              err_mu.lock (fn (errs: &Vec 'r (Optional (String 'r))) {
+              err_mu.lock (fn [i, s, reg] (errs: &Vec 'r (Optional (String 'r))) {
                 errs.set (i, Optional.some (s.clone_into reg));
               });
             }
@@ -446,7 +446,7 @@ fn build ['r: Region](reg: RegionHandle 'r, moduleID: String 'r, codegenOnly: bo
         };
       });
       timers.codegen_ns <- cg_mu.lock (fn (t: &i64) { *t });
-      let has_err = err_mu.lock (fn (errs: &Vec 'r (Optional (String 'r))) {
+      let has_err = err_mu.lock (fn [n_jobs] (errs: &Vec 'r (Optional (String 'r))) {
         let out = Stderr.mk ();
         let failed = false;
         for i in Range.mk (0, n_jobs) {

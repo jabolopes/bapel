@@ -515,19 +515,34 @@ fn print_projection_term(p: &Self, term: &IrTerm 'm) -> () {
 
 fn print_lambda_term(p: &Self, term: &IrTerm 'm) -> () {
   let by_ref = false;
+  let caps = Vec.mk ['m, Capture 'm] p.mod_reg;
   let cur = term;
   for cur.data is type_abs ta {
     cur <- ta.body.as_raw ();
   }
   if cur.data is lambda l {
     by_ref <- l.capture_by_ref;
+    caps <- l.captures;
   }
   let (tvars, args, body) = term.to_function p.mod_reg;
 
+  let has_val_cap = false;
   if by_ref {
     p.write "[&]";
   } else {
-    p.write "[=]";
+    p.write "[";
+    let cn = caps.size ();
+    for ci in Range.mk (0, cn) {
+      if ci > 0 { p.write ", "; }
+      let cap = caps.get ci;
+      if cap.by_ref {
+        p.write "&";
+      } else {
+        has_val_cap <- true;
+      }
+      p.write (p.to_id cap.var);
+    }
+    p.write "]";
   }
   let tn = tvars.size ();
   if tn > 0 {
@@ -561,7 +576,7 @@ fn print_lambda_term(p: &Self, term: &IrTerm 'm) -> () {
     }
   }
   p.write ")";
-  if !by_ref {
+  if !by_ref && has_val_cap {
     p.write " mutable";
   }
 

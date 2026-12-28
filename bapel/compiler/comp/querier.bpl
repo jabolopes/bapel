@@ -277,7 +277,7 @@ impl ['s: Region] ModuleQuerier for (CompQuerier 's) {
   }
 
   fn query_exports ['m: Region](self: &Self, mod_reg: RegionHandle 'm, module_id: &ModuleID 'm) -> Result (CompSourceFileQuery 'm) (String 'm) {
-    let mq_res = self.mu.lock (fn (_: &()) { self.query_module_exports module_id });
+    let mq_res = self.mu.lock (fn [self, module_id] (_: &()) { self.query_module_exports module_id });
     let mq = match mq_res {
       ok v => v,
       err e => return Result.err (e.clone_into mod_reg)

@@ -114,7 +114,7 @@ pub type AstExprData ['m: Region, 'e] = variant {
   ast_block Vec 'm 'e,
   ast_const (IrLiteral 'm),
   ast_injection struct { variant_type: IrType 'm, tag: String 'm, value: RegionMutPtr 'm 'e, tag_index: Optional i64 },
-  ast_lambda struct { arg: FunctionArg 'm, body: RegionMutPtr 'm 'e },
+  ast_lambda struct { arg: FunctionArg 'm, body: RegionMutPtr 'm 'e, captures: Vec 'm (Capture 'm), is_curried_arg: bool },
   ast_let struct { pat: AstPattern 'm, var_type: Optional (IrType 'm), value: RegionMutPtr 'm 'e },
   ast_match struct { expr: RegionMutPtr 'm 'e, arms: Vec 'm (AstMatchArm 'm 'e) },
   ast_projection struct { expr: RegionMutPtr 'm 'e, label: String 'm },
@@ -195,10 +195,16 @@ impl ['m: Region] AstExpr 'm {
   }
 
   fn new_lambda(reg: RegionHandle 'm, arg: FunctionArg 'm, body: AstExpr 'm, pos: Pos 'm) -> AstExpr 'm {
+    AstExpr.new_lambda_ex (reg, arg, body, Vec.mk ['m, Capture 'm] reg, false, pos)
+  }
+
+  fn new_lambda_ex(reg: RegionHandle 'm, arg: FunctionArg 'm, body: AstExpr 'm, captures: Vec 'm (Capture 'm), is_curried_arg: bool, pos: Pos 'm) -> AstExpr 'm {
     struct {
       data = variant { (AstExprData 'm (AstExpr 'm)) ast_lambda = struct {
         arg = arg,
-        body = reg.alloc body
+        body = reg.alloc body,
+        captures = captures,
+        is_curried_arg = is_curried_arg
       } },
       pos = pos
     }
