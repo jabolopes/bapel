@@ -169,7 +169,8 @@ pub fn comp_normalize_module(
 }
 }
 
-pub type CompQuerier ['s: Region] = struct {
+scope ['s: Region] {
+pub type CompQuerier = struct {
   reg: RegionHandle 's,
   finder: CompModuleFinder 's,
   cache: Map 's (String 's) (CompSourceFileQuery 's),
@@ -177,7 +178,7 @@ pub type CompQuerier ['s: Region] = struct {
   mu: Mutex 's ()
 }
 
-impl ['s: Region] CompQuerier 's {
+impl CompQuerier 's {
   fn mk(reg: RegionHandle 's, finder: CompModuleFinder 's) -> CompQuerier 's {
     let q: CompQuerier 's = struct {
       reg = reg,
@@ -278,7 +279,7 @@ impl ['s: Region] CompQuerier 's {
   }
 }
 
-impl ['s: Region] ModuleQuerier for (CompQuerier 's) {
+impl ModuleQuerier for (CompQuerier 's) {
   fn resolve_base_filename ['m: Region](self: &Self, reg: RegionHandle 'm, module_id: &ModuleID 'm) -> Filename 'm {
     self.finder.base_source_filename (reg, module_id)
   }
@@ -319,4 +320,5 @@ impl ['s: Region] ModuleQuerier for (CompQuerier 's) {
     };
     Result.ok out
   }
+}
 }

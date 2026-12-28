@@ -283,7 +283,27 @@ public:
         std::vector<AstSource> inner;
         collect_sources(sb->source(), inner);
         for (auto& item : inner) {
-          if (item.index() == 1) {
+          if (item.index() == 0) {
+            auto& decl = std::get<0>(item);
+            if (decl.data.index() == 1) {
+              // alias_decl: prepend scope_tvars to kind and lambda-wrap typ
+              auto& ad = std::get<1>(decl.data);
+              for (int i = static_cast<int>(scope_tvars.size()) - 1; i >= 0; --i) {
+                ad.kind = ::modules::bapel_compiler_ir::inherents::IrKind::new_arrow(
+                    reg_, scope_tvars[i].kind, std::move(ad.kind));
+              }
+              auto tv = to_bpl_vec(reg_, scope_tvars);
+              ad.typ = ::modules::bapel_compiler_ir::inherents::IrType::mk_lambda_vars(
+                  reg_, &tv, std::move(ad.typ));
+            } else if (decl.data.index() == 2) {
+              // name_decl: prepend scope_tvars to kind
+              auto& nd = std::get<2>(decl.data);
+              for (int i = static_cast<int>(scope_tvars.size()) - 1; i >= 0; --i) {
+                nd.kind = ::modules::bapel_compiler_ir::inherents::IrKind::new_arrow(
+                    reg_, scope_tvars[i].kind, std::move(nd.kind));
+              }
+            }
+          } else if (item.index() == 1) {
             auto& fn = std::get<1>(item);
             bapel::Vec<TypeParam<IrType>> tps = to_bpl_vec(reg_, scope_tvars);
             for (int64_t i = 0; i < fn.type_params.size(); ++i) tps.push(fn.type_params.at(i));
