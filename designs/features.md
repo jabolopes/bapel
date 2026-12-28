@@ -157,6 +157,33 @@ Naked `Ptr T` (`&T`) currently carries no region parameter, so the typechecker c
 
 ---
 
+## 10. Proper Numeric Literal Typing (Replace `forall ['a] 'a`)
+
+**Priority:** Medium  
+**Status:** Open
+
+### Motivation
+Numeric literals (`1`, `42`, `3.14`) currently have type `forall ['a] 'a`, which is overly general (e.g., an unconstrained `'a` can unify with non-numeric types, and unannotated tuples like `(1, 2)` infer `(forall ['a] 'a, forall ['a] 'a)`).
+
+### Planned Direction
+- Constrain integer and floating-point literals with dedicated numeric bounds/traits (e.g. `forall ['a: Integer] 'a` / `forall ['a: Float] 'a`) or concrete literal types with bidirectional coercion, defaulting unconstrained integer/float literals to `i64` / `f64`.
+
+---
+
+## 11. Zero-Initialized Plain-Data Types (No Constructors or Destructors)
+
+**Priority:** Medium  
+**Status:** Open
+
+### Motivation
+Bapel should not have C++-style constructors or destructors on types — types are plain data, and resource cleanup is handled explicitly via regions and `RegionHandle::defer`. At the same time, values must **always be initialized** (defaulting to zero / `null` when not explicitly initialized) to prevent uninitialized-memory UB and eliminate `-Wsometimes-uninitialized` warnings in generated C++.
+
+### Planned Direction
+- Keep Bapel types free of custom constructors/destructors (plain data + region `defer` for cleanup).
+- Ensure C++ codegen value-initializes (`{}`) all declared locals and struct fields so no value is ever left uninitialized.
+
+---
+
 ## 10. Mutually Recursive Types (SCC & Bekić's Theorem)
 
 **Priority:** Low  
