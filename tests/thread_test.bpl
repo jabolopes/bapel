@@ -77,15 +77,12 @@ type CacheState ['c: Region] = struct {
 fn test_sync_region(fails: &i32) -> () {
   let pool = ThreadPool.mk 4;
   region server_reg : Global {
-    let cache: SyncRegion server_reg CacheState = sync_region_mk [server_reg, CacheState] (
-      server_reg,
-      fn ['c: Region] (reg: RegionHandle 'c) {
-        let s: CacheState 'c = struct {
-          entries = Map.mk ['c, String 'c, String 'c] reg
-        };
-        s
-      }
-    );
+    let cache: SyncRegion server_reg CacheState = sync region creg : server_reg {
+      let s: CacheState 'creg = struct {
+        entries = Map.mk ['creg, String 'creg, String 'creg] creg
+      };
+      s
+    };
 
     pool.parallel_for (32, fn [cache] (i: i64) {
       region req_reg : Global {

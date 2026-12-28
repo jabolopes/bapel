@@ -902,12 +902,50 @@ public:
     };
   }
 
-  antlrcpp::Any visitRegionTerm(bapelParser::RegionTermContext *ctx) override {
+  antlrcpp::Any visitLexicalRegionTerm(bapelParser::LexicalRegionTermContext *ctx) override {
     auto ids = ctx->IDENTIFIER();
     std::string name = ids[0]->getText();
     std::string parent = ids[1]->getText();
     AstExpr body = ctx->blockExpr()->accept(this).as<AstExpr>();
     return ::modules::bapel_compiler_ast::inherents::AstExpr::new_region(reg_, reg_->copy_string(name), reg_->copy_string(parent), std::move(body), pos_from_context(filename_, ctx));
+  }
+
+  antlrcpp::Any visitSyncRegionTerm(bapelParser::SyncRegionTermContext *ctx) override {
+    Pos pos = pos_from_context(filename_, ctx);
+    auto ids = ctx->IDENTIFIER();
+    std::string name = ids[0]->getText();
+    std::string parent = ids[1]->getText();
+    std::vector<Capture> captures;
+    if (ctx->captureList()) {
+      for (auto* item : ctx->captureList()->captureItem()) {
+        Capture c;
+        c.var = reg_->copy_string(item->IDENTIFIER()->getText());
+        c.by_ref = (item->AMP() != nullptr);
+        captures.push_back(std::move(c));
+      }
+    }
+    AstExpr body = ctx->blockExpr()->accept(this).as<AstExpr>();
+
+    // Desugar `sync region name : parent [caps] { body }` to:
+    //   sync_region_mk (parent, fn ['name: Region] [caps] (name: RegionHandle 'name) { body })
+    TypeParam<IrType> rtp{reg_->copy_string(name), IrKind::mk_region_kind(), bapel::Vec<IrType>(reg_)};
+    std::vector<TypeParam<IrType>> tvars = {rtp};
+    IrType reg_handle_ty = ::modules::bapel_compiler_ir::inherents::IrType::new_app(
+        reg_,
+        ::modules::bapel_compiler_ir::inherents::IrType::new_name(reg_->copy_string("RegionHandle")),
+        ::modules::bapel_compiler_ir::inherents::IrType::new_var(reg_->copy_string(name)));
+    FunctionArg arg{reg_->copy_string(name), reg_handle_ty};
+    std::vector<FunctionArg> fun_args = {arg};
+    AstExpr init_lam = lambda_dsl(reg_, pos, tvars, captures, fun_args, std::move(body));
+
+    AstExpr mk_fn = ::modules::bapel_compiler_ast::inherents::AstExpr::new_var(
+        reg_->copy_string("sync_region_mk"), pos);
+    AstExpr parent_expr = ::modules::bapel_compiler_ast::inherents::AstExpr::new_var(
+        reg_->copy_string(parent), pos);
+    std::vector<AstExpr> call_args;
+    call_args.push_back(std::move(parent_expr));
+    call_args.push_back(std::move(init_lam));
+    return call(reg_, pos, std::move(mk_fn), {}, std::move(call_args));
   }
 
   antlrcpp::Any visitBlockExpr(bapelParser::BlockExprContext *ctx) override {

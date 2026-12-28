@@ -15,17 +15,17 @@ public:
     WORKSPACE = 1, PACKAGES = 2, PREFIX = 3, MODULE = 4, IMPLEMENTS = 5, 
     IMPORTS = 6, IMPLS = 7, FLAGS = 8, IN = 9, PUB = 10, DECL = 11, FN = 12, 
     TYPE = 13, FORALL = 14, STRUCT = 15, VARIANT = 16, MATCH = 17, IS = 18, 
-    REGION = 19, SCOPE = 20, LET = 21, RETURN = 22, IF = 23, ELSE = 24, 
-    FOR = 25, BREAK = 26, CONTINUE = 27, TRAIT = 28, IMPL = 29, EXTERN = 30, 
-    DOUBLE_COLON = 31, ARROW = 32, FAT_ARROW = 33, LARROW = 34, OR = 35, 
-    AND = 36, NE = 37, EQ = 38, GE = 39, LE = 40, GT = 41, LT = 42, PLUS = 43, 
-    MINUS = 44, MUL = 45, DIV = 46, NOT = 47, AMP = 48, DOT = 49, ASSIGN = 50, 
-    COMMA = 51, SEMI = 52, COLON = 53, LBRACE = 54, RBRACE = 55, LPAREN = 56, 
-    RPAREN = 57, LBRACKET = 58, RBRACKET = 59, SINGLE_QUOTE = 60, QUESTION = 61, 
-    IDENTIFIER = 62, INT_LITERAL = 63, FLOAT_LITERAL = 64, RUNE_LITERAL = 65, 
-    STRING_LITERAL = 66, RAW_STRING_LITERAL = 67, UNTERMINATED_RUNE_LITERAL = 68, 
-    UNTERMINATED_STRING_LITERAL = 69, UNTERMINATED_RAW_STRING_LITERAL = 70, 
-    UNTERMINATED_BLOCK_COMMENT = 71, WS = 72, LINE_COMMENT = 73, BLOCK_COMMENT = 74
+    REGION = 19, SYNC = 20, SCOPE = 21, LET = 22, RETURN = 23, IF = 24, 
+    ELSE = 25, FOR = 26, BREAK = 27, CONTINUE = 28, TRAIT = 29, IMPL = 30, 
+    EXTERN = 31, DOUBLE_COLON = 32, ARROW = 33, FAT_ARROW = 34, LARROW = 35, 
+    OR = 36, AND = 37, NE = 38, EQ = 39, GE = 40, LE = 41, GT = 42, LT = 43, 
+    PLUS = 44, MINUS = 45, MUL = 46, DIV = 47, NOT = 48, AMP = 49, DOT = 50, 
+    ASSIGN = 51, COMMA = 52, SEMI = 53, COLON = 54, LBRACE = 55, RBRACE = 56, 
+    LPAREN = 57, RPAREN = 58, LBRACKET = 59, RBRACKET = 60, SINGLE_QUOTE = 61, 
+    QUESTION = 62, IDENTIFIER = 63, INT_LITERAL = 64, FLOAT_LITERAL = 65, 
+    RUNE_LITERAL = 66, STRING_LITERAL = 67, RAW_STRING_LITERAL = 68, UNTERMINATED_RUNE_LITERAL = 69, 
+    UNTERMINATED_STRING_LITERAL = 70, UNTERMINATED_RAW_STRING_LITERAL = 71, 
+    UNTERMINATED_BLOCK_COMMENT = 72, WS = 73, LINE_COMMENT = 74, BLOCK_COMMENT = 75
   };
 
   enum {
@@ -341,6 +341,8 @@ public:
     antlr4::tree::TerminalNode* IDENTIFIER(size_t i);
     std::vector<antlr4::tree::TerminalNode *> REGION();
     antlr4::tree::TerminalNode* REGION(size_t i);
+    std::vector<antlr4::tree::TerminalNode *> SYNC();
+    antlr4::tree::TerminalNode* SYNC(size_t i);
     std::vector<antlr4::tree::TerminalNode *> DOT();
     antlr4::tree::TerminalNode* DOT(size_t i);
 
@@ -1430,16 +1432,42 @@ public:
   class  RegionTermContext : public antlr4::ParserRuleContext {
   public:
     RegionTermContext(antlr4::ParserRuleContext *parent, size_t invokingState);
+   
+    RegionTermContext() = default;
+    void copyFrom(RegionTermContext *context);
+    using antlr4::ParserRuleContext::copyFrom;
+
     virtual size_t getRuleIndex() const override;
+
+   
+  };
+
+  class  SyncRegionTermContext : public RegionTermContext {
+  public:
+    SyncRegionTermContext(RegionTermContext *ctx);
+
+    antlr4::tree::TerminalNode *SYNC();
+    antlr4::tree::TerminalNode *REGION();
+    std::vector<antlr4::tree::TerminalNode *> IDENTIFIER();
+    antlr4::tree::TerminalNode* IDENTIFIER(size_t i);
+    antlr4::tree::TerminalNode *COLON();
+    BlockExprContext *blockExpr();
+    CaptureListContext *captureList();
+
+    virtual antlrcpp::Any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
+  };
+
+  class  LexicalRegionTermContext : public RegionTermContext {
+  public:
+    LexicalRegionTermContext(RegionTermContext *ctx);
+
     antlr4::tree::TerminalNode *REGION();
     std::vector<antlr4::tree::TerminalNode *> IDENTIFIER();
     antlr4::tree::TerminalNode* IDENTIFIER(size_t i);
     antlr4::tree::TerminalNode *COLON();
     BlockExprContext *blockExpr();
 
-
     virtual antlrcpp::Any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
-   
   };
 
   RegionTermContext* regionTerm();

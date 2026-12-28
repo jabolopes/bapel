@@ -398,17 +398,14 @@ fn build ['r: Region](reg: RegionHandle 'r, moduleID: String 'r, codegenOnly: bo
         skip_undefined_term_checks = false
       };
       let n_jobs = jobs.size ();
-      let err_sync: SyncRegion 'r JobErrors = sync_region_mk ['r, JobErrors] (
-        reg,
-        fn ['c: Region] [n_jobs] (creg: RegionHandle 'c) {
-          let v = Vec.mk ['c, Optional (String 'c)] creg;
-          for _ in Range.mk (0, n_jobs) {
-            v.push (Optional.none ());
-          }
-          let je: JobErrors 'c = struct { errs = v };
-          je
+      let err_sync: SyncRegion 'r JobErrors = sync region creg : reg [n_jobs] {
+        let v = Vec.mk ['creg, Optional (String 'creg)] creg;
+        for _ in Range.mk (0, n_jobs) {
+          v.push (Optional.none ());
         }
-      );
+        let je: JobErrors 'creg = struct { errs = v };
+        je
+      };
       let cg_mu = mutex_mk ['r, i64] (reg, 0);
       let pool = ThreadPool.global ();
       pool.parallel_for (n_jobs, fn [jobs, &session, opts, err_sync, cg_mu] (i: i64) {

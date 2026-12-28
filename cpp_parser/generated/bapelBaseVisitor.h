@@ -311,7 +311,11 @@ public:
     return visitChildren(ctx);
   }
 
-  virtual antlrcpp::Any visitRegionTerm(bapelParser::RegionTermContext *ctx) override {
+  virtual antlrcpp::Any visitLexicalRegionTerm(bapelParser::LexicalRegionTermContext *ctx) override {
+    return visitChildren(ctx);
+  }
+
+  virtual antlrcpp::Any visitSyncRegionTerm(bapelParser::SyncRegionTermContext *ctx) override {
     return visitChildren(ctx);
   }
 

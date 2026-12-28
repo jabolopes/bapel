@@ -19,7 +19,7 @@ importsSection: IMPORTS LBRACE moduleID+ RBRACE;
 implsSection: IMPLS LBRACE filename+ RBRACE;
 flagsSection: FLAGS LBRACE filename+ RBRACE;
 
-moduleID: (IDENTIFIER | REGION) (DOT (IDENTIFIER | REGION))*;
+moduleID: (IDENTIFIER | REGION | SYNC) (DOT (IDENTIFIER | REGION | SYNC))*;
 filename: STRING_LITERAL;
 
 // Source
@@ -190,7 +190,9 @@ structPatField: IDENTIFIER COLON pattern
               | AMP? IDENTIFIER
               ;
 
-regionTerm: REGION IDENTIFIER COLON IDENTIFIER blockExpr;
+regionTerm: REGION IDENTIFIER COLON IDENTIFIER blockExpr                  # lexicalRegionTerm
+          | SYNC REGION IDENTIFIER COLON IDENTIFIER captureList? blockExpr # syncRegionTerm
+          ;
 
 blockExpr: LBRACE blockStatements RBRACE;
 blockStatements: statements expressionWithoutBlock?
@@ -297,6 +299,7 @@ VARIANT: 'variant';
 MATCH: 'match';
 IS: 'is';
 REGION: 'region';
+SYNC: 'sync';
 SCOPE: 'scope';
 LET: 'let';
 RETURN: 'return';

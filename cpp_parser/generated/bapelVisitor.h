@@ -167,7 +167,9 @@ public:
 
     virtual antlrcpp::Any visitStructPatField(bapelParser::StructPatFieldContext *context) = 0;
 
-    virtual antlrcpp::Any visitRegionTerm(bapelParser::RegionTermContext *context) = 0;
+    virtual antlrcpp::Any visitLexicalRegionTerm(bapelParser::LexicalRegionTermContext *context) = 0;
+
+    virtual antlrcpp::Any visitSyncRegionTerm(bapelParser::SyncRegionTermContext *context) = 0;
 
     virtual antlrcpp::Any visitBlockExpr(bapelParser::BlockExprContext *context) = 0;
 
