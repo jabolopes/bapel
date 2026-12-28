@@ -8,6 +8,13 @@
   - 2-region functions inside `scope ['m: Region, 'r: Region] { ... }`.
 - Only place a function in a `scope` whose region parameters it actually uses
   (so callers never need explicit region type arguments for unused params).
+- **Elide read-only region parameters** in `fn` and method parameter types
+  whenever a parameter's region is independent of the return type and other
+  parameters (e.g., write `fn isLinkFlag(flag: String) -> bool` or
+  `fn vecContains(v: &Vec String, s: String) -> bool` instead of introducing
+  unused `'r: Region` / `'s: Region` parameters). Only name a region explicitly
+  when it ties two positions together (such as `reg: RegionHandle 'r` and
+  `-> String 'r`).
 
 ## 2. Control Flow & Pattern Matching
 - Prefer `for x in collection { ... }` over manual index loops.

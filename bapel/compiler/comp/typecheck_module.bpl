@@ -102,6 +102,13 @@ pub fn typecheck_module(
         nd.module_id <- d.module_id;
         nd
       },
+      trait_decl tr => {
+        let emethods = elaborate_trait_decl_regions (&ctx, &tr.type_params, &tr.methods);
+        let nd = IrDecl.new_trait (tr.id, tr.type_params, emethods, d.export_flag, d.pos);
+        nd.is_extern <- d.is_extern;
+        nd.module_id <- d.module_id;
+        nd
+      },
       _ => d
     };
     elab_decls.push ed;
@@ -112,9 +119,12 @@ pub fn typecheck_module(
     }
   }
 
+  let elab_trait_impls = Vec.mk mod_reg;
   region tmp : Global {
     let seen_inh_methods = Set.mk [tmp, String tmp] tmp;
-    for ti in mod.trait_impls {
+    for ti_raw in mod.trait_impls {
+      let ti = elaborate_trait_impl_regions (&ctx, &ti_raw);
+      elab_trait_impls.push ti;
       if ti.case_val is inherent_impl {
         let bn = ti.type_name.base_name ();
         for m in ti.methods {
@@ -182,7 +192,7 @@ pub fn typecheck_module(
     }
   }
 
-  for ti in mod.trait_impls {
+  for ti in elab_trait_impls {
     if ti.is_extern {
       out_trait_impls.push ti;
       continue;
@@ -524,6 +534,70 @@ fn elaborate_fn_regions(ctx: &Context 'm 'r, fn_val: &IrFunction 'm) -> IrFuncti
   let out = *fn_val;
   out.type_params <- new_tps;
   out.args <- new_args;
+  out
+}
+
+fn elaborate_trait_decl_regions(
+  ctx: &Context 'm 'r,
+  trait_tps: &Vec 'm (TypeParam 'm (IrType 'm)),
+  methods: &Vec 'm (IrSignature 'm)
+) -> Vec 'm (IrSignature 'm) {
+  let trait_ctx = *ctx;
+  trait_ctx <- trait_ctx.add_bind_unchecked (Binding.new_type_param ("Self", IrKind.new_type (), Vec.mk ctx.mod_reg));
+  for tp in trait_tps {
+    trait_ctx <- trait_ctx.add_bind_unchecked (Binding.new_type_param (tp.var, tp.kind, tp.bounds));
+  }
+  let out_methods = Vec.mk ctx.mod_reg;
+  for m in methods {
+    let inner_ctx = trait_ctx;
+    for tp in m.type_params {
+      inner_ctx <- inner_ctx.add_bind_unchecked (Binding.new_type_param (tp.var, tp.kind, tp.bounds));
+    }
+    let added = Vec.mk ctx.mod_reg;
+    let counter = 0;
+    let new_args = Vec.mk ctx.mod_reg;
+    for a in m.args {
+      let new_t = elaborate_param_type (&inner_ctx, &a.typ, &added, &counter);
+      new_args.push (struct { id = a.id, typ = new_t });
+    }
+    if added.size () == 0 {
+      out_methods.push m;
+    } else {
+      let new_tps = Vec.mk ctx.mod_reg;
+      for tp in m.type_params {
+        new_tps.push tp;
+      }
+      for tp in added {
+        new_tps.push tp;
+      }
+      let nm = m;
+      nm.type_params <- new_tps;
+      nm.args <- new_args;
+      out_methods.push nm;
+    }
+  }
+  out_methods
+}
+
+fn elaborate_trait_impl_regions(ctx: &Context 'm 'r, ti: &IrTraitImpl 'm) -> IrTraitImpl 'm {
+  let impl_ctx = *ctx;
+  for tp in ti.type_params {
+    impl_ctx <- impl_ctx.add_bind_unchecked (Binding.new_type_param (tp.var, tp.kind, tp.bounds));
+  }
+  let new_methods = Vec.mk ctx.mod_reg;
+  let changed = false;
+  for m in ti.methods {
+    let em = elaborate_fn_regions (&impl_ctx, &m);
+    if em.type_params.size () != m.type_params.size () {
+      changed <- true;
+    }
+    new_methods.push em;
+  }
+  if !changed {
+    return *ti;
+  }
+  let out = *ti;
+  out.methods <- new_methods;
   out
 }
 
