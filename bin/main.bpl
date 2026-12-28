@@ -42,30 +42,29 @@ fn ensureWorkspaceSetup() -> bool {
   true
 }
 
-fn concat2 ['r: Region, 'a: Region, 'b: Region](reg: RegionHandle 'r, a: String 'a, b: String 'b) -> String 'r {
-  let sb = StringBuilder.mk reg;
-  sb.append a;
-  sb.append b;
-  sb.freeze ()
+fn isLinkFlag(flag: String) -> bool {
+  flag.starts_with "-l" || flag.starts_with "-L" || flag.starts_with "-Wl," || flag == "-pthread"
 }
 
-fn execInDir ['r: Region, 'c: Region, 'a: Region, 'd: Region](
-  reg: RegionHandle 'r,
-  cmd: String 'c,
-  args: &Vec 'a (String 'a),
-  dir: String 'd
-) -> (i64, String 'r) {
-  let origPath = current_path reg;
-  if !set_current_path dir {
-    let msg: String 'r = "chdir failed";
-    return (-1, msg);
+fn copyFile(src: String, dst: String) -> bool {
+  region tmp : Global {
+    let dstDir = parent_path (tmp, dst);
+    if !create_directories dstDir {
+      false
+    } else {
+      remove dst;
+      copy (src, dst)
+    }
   }
-  let res = exec (reg, cmd, args);
-  if !set_current_path origPath {
-    print [String Static] "Warning: failed to restore CWD";
-    ()
+}
+
+fn vecContains(v: &Vec String, s: String) -> bool {
+  for item in v {
+    if String.eq (item, s) {
+      return true;
+    }
   }
-  res
+  false
 }
 
 scope ['r: Region] {
@@ -88,8 +87,53 @@ scope ['r: Region] {
     errs: Vec 'r (Optional (String 'r))
   }
 
-  fn isLinkFlag(flag: String 'r) -> bool {
-    flag.starts_with "-l" || flag.starts_with "-L" || flag.starts_with "-Wl," || flag == "-pthread"
+  fn concat2(reg: RegionHandle 'r, a: String, b: String) -> String 'r {
+    let sb = StringBuilder.mk reg;
+    sb.append a;
+    sb.append b;
+    sb.freeze ()
+  }
+
+  fn execInDir(reg: RegionHandle 'r, cmd: String, args: &Vec String, dir: String) -> (i64, String 'r) {
+    let origPath = current_path reg;
+    if !set_current_path dir {
+      let msg: String 'r = "chdir failed";
+      return (-1, msg);
+    }
+    let res = exec (reg, cmd, args);
+    if !set_current_path origPath {
+      print [String Static] "Warning: failed to restore CWD";
+      ()
+    }
+    res
+  }
+
+  fn replaceChar(reg: RegionHandle 'r, s: String, from: i8, to: i8) -> String 'r {
+    let sb = StringBuilder.mk reg;
+    let n = s.size ();
+    for i in Range.mk (0, n) {
+      let c = s.at i;
+      if c == from {
+        sb.append_char to;
+      } else {
+        sb.append_char c;
+      }
+    }
+    sb.freeze ()
+  }
+
+  fn sanitizeTargetName(reg: RegionHandle 'r, s: String) -> String 'r {
+    let sb = StringBuilder.mk reg;
+    let n = s.size ();
+    for i in Range.mk (0, n) {
+      let c = s.at i;
+      if c == '.' || c == '/' {
+        sb.append_char '_';
+      } else {
+        sb.append_char c;
+      }
+    }
+    sb.freeze ()
   }
 
   fn appendVectors(dst: &Vec 'r (String 'r), src: &Vec 'r (String 'r)) -> () {
@@ -330,55 +374,6 @@ scope ['r: Region] {
 }
 
 scope ['r: Region, 's: Region] {
-  fn copyFile(src: String 'r, dst: String 's) -> bool {
-    region tmp : Global {
-      let dstDir = parent_path (tmp, dst);
-      if !create_directories dstDir {
-        false
-      } else {
-        remove dst;
-        copy (src, dst)
-      }
-    }
-  }
-
-  fn replaceChar(reg: RegionHandle 'r, s: String 's, from: i8, to: i8) -> String 'r {
-    let sb = StringBuilder.mk reg;
-    let n = s.size ();
-    for i in Range.mk (0, n) {
-      let c = s.at i;
-      if c == from {
-        sb.append_char to;
-      } else {
-        sb.append_char c;
-      }
-    }
-    sb.freeze ()
-  }
-
-  fn sanitizeTargetName(reg: RegionHandle 'r, s: String 's) -> String 'r {
-    let sb = StringBuilder.mk reg;
-    let n = s.size ();
-    for i in Range.mk (0, n) {
-      let c = s.at i;
-      if c == '.' || c == '/' {
-        sb.append_char '_';
-      } else {
-        sb.append_char c;
-      }
-    }
-    sb.freeze ()
-  }
-
-  fn vecContains(v: &Vec 'r (String 'r), s: String 's) -> bool {
-    for item in v {
-      if String.eq (item, s) {
-        return true;
-      }
-    }
-    false
-  }
-
   fn buildImpls(
     reg: RegionHandle 'r,
     implFiles: &Vec 's (String 's),

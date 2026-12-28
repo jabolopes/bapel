@@ -11,6 +11,11 @@ imports {
   bapel.region
 }
 
+// TODO: Audit typecheck_module.bpl and move type-system / type-elaboration
+// logic (e.g. kind-directed region elision, default context setup, trait impl
+// signature checking) into bapel/compiler/ts/ so comp/ stays focused on
+// module-level orchestration.
+
 pub type TypecheckOptions = struct {
   skip_default_context: bool,
   skip_term_typechecker: bool,
@@ -87,8 +92,20 @@ pub fn typecheck_module(
   }
 
   ctx <- ctx.enter_scope ();
+  let elab_decls = Vec.mk mod_reg;
   for d in sorted_decls {
-    let (ar_err, new_ctx) = ctx.add_symbol &d;
+    let ed = match d.data {
+      term_decl td => {
+        let etyp = elaborate_term_decl_regions (&ctx, &td.typ);
+        let nd = IrDecl.new_term (td.id, etyp, d.export_flag, d.pos);
+        nd.is_extern <- d.is_extern;
+        nd.module_id <- d.module_id;
+        nd
+      },
+      _ => d
+    };
+    elab_decls.push ed;
+    let (ar_err, new_ctx) = ctx.add_symbol &ed;
     match ar_err {
       some msg => { return (Optional.some (msg.clone_into mod_reg), empty_typed); },
       none _ => { ctx <- new_ctx; }
@@ -121,7 +138,7 @@ pub fn typecheck_module(
     }
   };
 
-  for d in mod.decls {
+  for d in elab_decls {
     if is_wellformed_decl (&ctx, &d) is some wfs {
       let e = StringBuilder.mk mod_reg;
       format (&e, "{d.pos}: {wfs}");
@@ -130,11 +147,12 @@ pub fn typecheck_module(
   }
 
   // Step 3: Infer & verify bodies across the module.
-  let out_decls = mod.decls;
+  let out_decls = elab_decls;
   let out_trait_impls = Vec.mk mod_reg;
   let out_functions = Vec.mk mod_reg;
 
-  for fn_val in mod.functions {
+  for fn_raw in mod.functions {
+    let fn_val = elaborate_fn_regions (&ctx, &fn_raw);
     let d = fn_val.to_decl mod_reg;
     let id = d.id mod_reg;
     let opt_s = symbols.get &id;
@@ -292,6 +310,221 @@ fn new_default_context(mod_reg: RegionHandle 'm, reg: RegionHandle 'r) -> Contex
   ctx <- ctx.add_bind_unchecked (Binding.new_const ("RegionMutPtr", rptr_k));
 
   ctx
+}
+
+fn is_region_arg(ctx: &Context 'm 'r, typ: &IrType 'm) -> bool {
+  match typ.data {
+    name_t n => {
+      if n.name == "Static" || n.name == "Global" { return true; }
+      match lookup_type_head_kind (ctx, typ) {
+        some k => k.is_region_kind (),
+        none _ => false
+      }
+    },
+    var_t _ => match lookup_type_head_kind (ctx, typ) {
+      some k => k.is_region_kind (),
+      none _ => false
+    },
+    _ => false
+  }
+}
+
+fn alias_body_kind(reg: RegionHandle 'm, typ: &IrType 'm) -> IrKind 'm {
+  match typ.data {
+    lambda_t l => IrKind.new_arrow (reg, l.kind, alias_body_kind ['m, 'r] (reg, l.body.as_raw ())),
+    _ => IrKind.new_type ()
+  }
+}
+
+fn lookup_type_head_kind(ctx: &Context 'm 'r, head: &IrType 'm) -> Optional (IrKind 'm) {
+  match head.data {
+    name_t n => {
+      if ctx.lookup_const &n.name is some cd {
+        return Optional.some cd.kind;
+      }
+      if ctx.lookup_alias &n.name is some ad {
+        return Optional.some (alias_body_kind ['m, 'r] (ctx.mod_reg, &ad.typ));
+      }
+      Optional.none ()
+    },
+    var_t v => {
+      if ctx.lookup_type_param &v is some tp {
+        return Optional.some tp.kind;
+      }
+      Optional.none ()
+    },
+    _ => Optional.none ()
+  }
+}
+
+fn elaborate_param_type(
+  ctx: &Context 'm 'r,
+  typ: &IrType 'm,
+  out_params: &Vec 'm (TypeParam 'm (IrType 'm)),
+  counter: &i64
+) -> IrType 'm {
+  match typ.data {
+    tuple_t elems => {
+      let ne = Vec.mk ctx.mod_reg;
+      for e in elems {
+        ne.push (elaborate_param_type (ctx, &e, out_params, counter));
+      }
+      let out = IrType.new_tuple ne;
+      out.pos <- typ.pos;
+      return out;
+    },
+    fun_t f => {
+      let a = elaborate_param_type (ctx, f.arg.as_raw (), out_params, counter);
+      let r = elaborate_param_type (ctx, f.ret.as_raw (), out_params, counter);
+      let out = IrType.new_fun (ctx.mod_reg, a, r);
+      out.pos <- typ.pos;
+      return out;
+    },
+    array_t arr => {
+      let e = elaborate_param_type (ctx, arr.elem.as_raw (), out_params, counter);
+      let out = IrType.new_array (ctx.mod_reg, e, arr.size);
+      out.pos <- typ.pos;
+      return out;
+    },
+    _ => ()
+  }
+
+  // Flatten app_t spine: head + args
+  let args_rev = Vec.mk ctx.mod_reg;
+  let cur = *typ;
+  for cur.data is app_t a {
+    args_rev.push (a.arg.get ());
+    cur <- a.fun.get ();
+  }
+  let head = cur;
+  let head_kind = match lookup_type_head_kind (ctx, &head) {
+    some k => k,
+    none _ => return *typ
+  };
+  let n_args = args_rev.size ();
+  let args = Vec.mk ctx.mod_reg;
+  let ri = n_args - 1;
+  for ri >= 0 {
+    args.push (args_rev.get ri);
+    ri <- ri - 1;
+  }
+
+  let res = head;
+  let ai = 0;
+  let k = head_kind;
+  for k is arrow_kind ak {
+    let lk: IrKind 'm = ak.left.get ();
+    let rk: IrKind 'm = ak.right.get ();
+    if lk.is_region_kind () {
+      if ai < n_args {
+        let cand = args.get ai;
+        if is_region_arg (ctx, &cand) {
+          res <- IrType.new_app (ctx.mod_reg, res, cand);
+          ai <- ai + 1;
+        } else {
+          let idx = *counter;
+          *counter <- idx + 1;
+          let sb = StringBuilder.mk ctx.mod_reg;
+          format (&sb, "$r{idx}");
+          let rname = sb.freeze ();
+          let tp: TypeParam 'm (IrType 'm) = struct {
+            var = rname,
+            kind = IrKind.new_region (),
+            bounds = Vec.mk ctx.mod_reg
+          };
+          out_params.push tp;
+          res <- IrType.new_app (ctx.mod_reg, res, IrType.new_var rname);
+        }
+      } else {
+        let idx = *counter;
+        *counter <- idx + 1;
+        let sb = StringBuilder.mk ctx.mod_reg;
+        format (&sb, "$r{idx}");
+        let rname = sb.freeze ();
+        let tp: TypeParam 'm (IrType 'm) = struct {
+          var = rname,
+          kind = IrKind.new_region (),
+          bounds = Vec.mk ctx.mod_reg
+        };
+        out_params.push tp;
+        res <- IrType.new_app (ctx.mod_reg, res, IrType.new_var rname);
+      }
+    } else {
+      if ai < n_args {
+        let a_val = args.get ai;
+        let elab_a = if lk.is_type_kind () {
+          elaborate_param_type (ctx, &a_val, out_params, counter)
+        } else {
+          a_val
+        };
+        res <- IrType.new_app (ctx.mod_reg, res, elab_a);
+        ai <- ai + 1;
+      } else {
+        break;
+      }
+    }
+    k <- rk;
+  }
+  for ai < n_args {
+    res <- IrType.new_app (ctx.mod_reg, res, args.get ai);
+    ai <- ai + 1;
+  }
+  res.pos <- typ.pos;
+  res
+}
+
+fn elaborate_term_decl_regions(ctx: &Context 'm 'r, typ: &IrType 'm) -> IrType 'm {
+  let tps = Vec.mk ctx.mod_reg;
+  let cur = *typ;
+  let inner_ctx = *ctx;
+  for cur.data is forall_t fa {
+    tps.push fa.param;
+    inner_ctx <- inner_ctx.add_bind_unchecked (Binding.new_type_param (fa.param.var, fa.param.kind, fa.param.bounds));
+    cur <- fa.body.get ();
+  }
+  if cur.data is fun_t ft {
+    let added = Vec.mk ctx.mod_reg;
+    let counter = 0;
+    let new_arg = elaborate_param_type (&inner_ctx, ft.arg.as_raw (), &added, &counter);
+    if added.size () == 0 {
+      return *typ;
+    }
+    for tp in added {
+      tps.push tp;
+    }
+    let new_fun = IrType.new_fun (ctx.mod_reg, new_arg, ft.ret.get ());
+    new_fun.pos <- cur.pos;
+    return IrType.mk_forall_vars (ctx.mod_reg, &tps, new_fun);
+  }
+  *typ
+}
+
+fn elaborate_fn_regions(ctx: &Context 'm 'r, fn_val: &IrFunction 'm) -> IrFunction 'm {
+  let inner_ctx = *ctx;
+  for tp in fn_val.type_params {
+    inner_ctx <- inner_ctx.add_bind_unchecked (Binding.new_type_param (tp.var, tp.kind, tp.bounds));
+  }
+  let added = Vec.mk ctx.mod_reg;
+  let counter = 0;
+  let new_args = Vec.mk ctx.mod_reg;
+  for a in fn_val.args {
+    let new_t = elaborate_param_type (&inner_ctx, &a.typ, &added, &counter);
+    new_args.push (struct { id = a.id, typ = new_t });
+  }
+  if added.size () == 0 {
+    return *fn_val;
+  }
+  let new_tps = Vec.mk ctx.mod_reg;
+  for tp in fn_val.type_params {
+    new_tps.push tp;
+  }
+  for tp in added {
+    new_tps.push tp;
+  }
+  let out = *fn_val;
+  out.type_params <- new_tps;
+  out.args <- new_args;
+  out
 }
 
 fn check_function_in_ctx(
