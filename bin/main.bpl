@@ -456,7 +456,7 @@ scope ['r: Region, 's: Region] {
       return 0;
     }
 
-    let mid: ModuleID 's = struct { name = moduleID.clone_into session.reg, pos = Pos.empty () };
+    let mid = struct ModuleID { name = moduleID.clone_into session.reg, pos = Pos.empty () };
     let baseFn = session.finder.base_source_filename (session.reg, &mid);
     let baseFile = baseFn.value.clone_into reg;
     if !exists baseFile {
@@ -501,7 +501,7 @@ scope ['r: Region, 's: Region] {
             coptsList.push f;
           }
         }
-        jobs.push (struct {
+        jobs.push (struct CompileJob {
           baseFile = baseFile.clone_into session.reg,
           outPath = outPath.clone_into session.reg
         });
@@ -537,7 +537,7 @@ scope ['r: Region, 's: Region] {
     if isRoot {
       appendVectors (&srcs, &hdrs);
       let emptyHdrs = Vec.mk reg;
-      let target: BazelTarget 'r = struct {
+      let target = struct (BazelTarget 'r) {
         kind = "cc_binary",
         name = targetName,
         srcs = srcs,
@@ -549,7 +549,7 @@ scope ['r: Region, 's: Region] {
       targets.push target;
       ()
     } else {
-      let target: BazelTarget 'r = struct {
+      let target = struct (BazelTarget 'r) {
         kind = "cc_library",
         name = targetName,
         srcs = srcs,
@@ -648,7 +648,7 @@ pub fn main(argc: Argc, argv: Argv) -> i32 {
             }
           } else {
             let session = mk_session_querier qreg;
-            let mid: ModuleID qreg = struct { name = input.clone_into qreg, pos = Pos.empty () };
+            let mid = struct ModuleID { name = input.clone_into qreg, pos = Pos.empty () };
             match session.query_module &mid {
               ok res => { print_query_result &res; 0 },
               err e => { eprint e; 1 }

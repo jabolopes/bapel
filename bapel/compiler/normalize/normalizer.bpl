@@ -134,7 +134,7 @@ scope ['m: Region] {
     for dep_s in mq.file_imports {
       deps.push (clone_module_id (&dep_s, mod_reg));
     }
-    let ri: IrResolvedImport 'm = struct {
+    let ri = struct IrResolvedImport {
       module_id = *module_id,
       resolved_filename = imp_fn,
       deps = deps
@@ -177,7 +177,7 @@ scope ['m: Region] {
       let old_impls = mod.mod_impls;
       let new_impls: Vec 'm (IrImpl 'm) = Vec.mk reg;
       let base_fn = if mod.files.size () == 0 {
-        let ef: Filename 'm = struct { value = "", pos = Pos.empty () };
+        let ef = struct (Filename 'm) { value = "", pos = Pos.empty () };
         ef
       } else {
         let f0 = mod.files.get 0;
@@ -194,7 +194,7 @@ scope ['m: Region] {
           return Result.err (sb.freeze ());
         }
         seen_impls.insert impl_key;
-        new_impls.push (struct { relative_filename = impl_fn });
+        new_impls.push (struct IrImpl { relative_filename = impl_fn });
 
         let path_v = impl_fn.value;
         if path_v.ends_with ".bpl" {
@@ -260,7 +260,7 @@ scope ['m: Region] {
 
     let mod_impls: Vec 'm (IrImpl 'm) = Vec.mk mod_reg;
     for rel in sf.file_impls {
-      mod_impls.push (struct { relative_filename = rel });
+      mod_impls.push (struct IrImpl { relative_filename = rel });
     }
 
     let mod_flags = Vec.mk mod_reg;
@@ -270,7 +270,7 @@ scope ['m: Region] {
 
     let file_imports: Vec 'm (IrImport 'm) = Vec.mk mod_reg;
     for mid in sf.file_imports {
-      file_imports.push (struct { module_id = mid });
+      file_imports.push (struct IrImport { module_id = mid });
     }
 
     let decls = Vec.mk mod_reg;
@@ -290,7 +290,7 @@ scope ['m: Region] {
         ast_trait_source tr => {
           let ir_methods = Vec.mk mod_reg;
           for m in tr.methods {
-            let sig: IrSignature 'm = struct {
+            let sig = struct IrSignature {
               id = m.id,
               type_params = m.type_params,
               args = m.args,
@@ -307,11 +307,11 @@ scope ['m: Region] {
       }
     }
 
-    let fn_val: Filename 'm = struct {
+    let fn_val = struct Filename {
       value = filename.clone_into mod_reg,
       pos = Pos.empty ()
     };
-    let f: AstFile 'm = struct {
+    let f = struct AstFile {
       case_val = if is_base {
         variant { IrFileCase file_base = () }
       } else {
@@ -326,7 +326,7 @@ scope ['m: Region] {
       functions = functions
     };
 
-    let out: CompAstFile 'm = struct {
+    let out = struct CompAstFile {
       module_id = sf.module_id,
       mod_impls = mod_impls,
       mod_flags = mod_flags,
@@ -343,7 +343,7 @@ scope ['m: Region] {
     let base = comp_parse_ast_file (mod_reg, base_filename, true)?;
     let files = Vec.mk mod_reg;
     files.push base.file;
-    let mod: AstModule 'm = struct {
+    let mod = struct AstModule {
       module_id = base.module_id,
       mod_imports = Vec.mk mod_reg,
       mod_impls = base.mod_impls,

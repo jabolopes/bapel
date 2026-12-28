@@ -31,11 +31,11 @@ scope ['m: Region] {
 
   impl IrSymbol 'm {
     fn mk(name: String 'm) -> IrSymbol 'm {
-      struct { module_id = "", name = name, is_internal = false }
+      struct (IrSymbol 'm) { module_id = "", name = name, is_internal = false }
     }
 
     fn resolved(module_id: String 'm, name: String 'm, is_internal: bool) -> IrSymbol 'm {
-      struct { module_id = module_id, name = name, is_internal = is_internal }
+      struct IrSymbol { module_id = module_id, name = name, is_internal = is_internal }
     }
 
     fn equals(a: &Self, b: &Self) -> bool {
@@ -51,7 +51,7 @@ scope ['m: Region] {
 
   impl Pos 'm {
     fn empty() -> Pos 'm {
-      struct {
+      struct (Pos 'm) {
         filename = "",
         begin_line = 0,
         end_line = 0
@@ -59,7 +59,7 @@ scope ['m: Region] {
     }
 
     fn mk(filename: String 'm, begin_line: i64, end_line: i64) -> Pos 'm {
-      struct {
+      struct Pos {
         filename = filename,
         begin_line = begin_line,
         end_line = end_line
@@ -118,7 +118,7 @@ scope ['m: Region] {
 
   impl ModuleID 'm {
     fn mk(name: String 'm) -> ModuleID 'm {
-      struct { name = name, pos = Pos.empty () }
+      struct ModuleID { name = name, pos = Pos.empty () }
     }
 
     fn to_filename ['r: Region](self: &Self, reg: RegionHandle 'r) -> String 'r {

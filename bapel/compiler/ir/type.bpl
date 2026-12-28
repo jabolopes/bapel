@@ -75,7 +75,7 @@ scope ['m: Region] {
 
   impl IrType 'm {
     fn mk(data: IrTypeData 'm (IrType 'm), pos: Pos 'm) -> IrType 'm {
-      struct { data = data, pos = pos }
+      struct IrType { data = data, pos = pos }
     }
 
     fn new_name(name: String 'm) -> IrType 'm {
@@ -93,7 +93,7 @@ scope ['m: Region] {
     fn new_app(reg: RegionHandle 'm, fun: IrType 'm, arg: IrType 'm) -> IrType 'm {
       IrType.mk (
         variant {
-          (IrTypeData 'm (IrType 'm)) app_t = struct {
+          (IrTypeData 'm (IrType 'm)) app_t = struct IrTypeData.app_t {
             fun = reg.alloc fun,
             arg = reg.alloc arg
           }
@@ -105,7 +105,7 @@ scope ['m: Region] {
     fn new_fun(reg: RegionHandle 'm, arg: IrType 'm, ret: IrType 'm) -> IrType 'm {
       IrType.mk (
         variant {
-          (IrTypeData 'm (IrType 'm)) fun_t = struct {
+          (IrTypeData 'm (IrType 'm)) fun_t = struct IrTypeData.fun_t {
             arg = reg.alloc arg,
             ret = reg.alloc ret
           }
@@ -133,7 +133,7 @@ scope ['m: Region] {
     fn new_lambda(reg: RegionHandle 'm, var: String 'm, kind: IrKind 'm, body: IrType 'm) -> IrType 'm {
       IrType.mk (
         variant {
-          (IrTypeData 'm (IrType 'm)) lambda_t = struct {
+          (IrTypeData 'm (IrType 'm)) lambda_t = struct IrTypeData.lambda_t {
             var = var,
             kind = kind,
             body = reg.alloc body
@@ -146,7 +146,7 @@ scope ['m: Region] {
     fn new_mu(reg: RegionHandle 'm, var: String 'm, kind: IrKind 'm, body: IrType 'm) -> IrType 'm {
       IrType.mk (
         variant {
-          (IrTypeData 'm (IrType 'm)) mu_t = struct {
+          (IrTypeData 'm (IrType 'm)) mu_t = struct IrTypeData.mu_t {
             var = var,
             kind = kind,
             body = reg.alloc body
@@ -159,7 +159,7 @@ scope ['m: Region] {
     fn new_forall(reg: RegionHandle 'm, param: TypeParam 'm (IrType 'm), body: IrType 'm) -> IrType 'm {
       IrType.mk (
         variant {
-          (IrTypeData 'm (IrType 'm)) forall_t = struct {
+          (IrTypeData 'm (IrType 'm)) forall_t = struct IrTypeData.forall_t {
             param = param,
             body = reg.alloc body
           }
@@ -171,7 +171,7 @@ scope ['m: Region] {
     fn new_array(reg: RegionHandle 'm, elem: IrType 'm, size: i64) -> IrType 'm {
       IrType.mk (
         variant {
-          (IrTypeData 'm (IrType 'm)) array_t = struct {
+          (IrTypeData 'm (IrType 'm)) array_t = struct IrTypeData.array_t {
             elem = reg.alloc elem,
             size = size
           }
@@ -378,7 +378,7 @@ scope ['m: Region] {
             }
             let body1 = IrType.substitute_var (fa.body.as_raw (), reg, p_var, &renamed_var);
             let body2 = body1.substitute_var (reg, var_name, target);
-            let new_param = struct {
+            let new_param = struct TypeParam {
               var = renamed,
               kind = fa.param.kind,
               bounds = rb
@@ -408,7 +408,7 @@ scope ['m: Region] {
           if !bounds_changed && !body_changed {
             return (false, *self);
           }
-          let new_param = struct {
+          let new_param = struct TypeParam {
             var = fa.param.var,
             kind = fa.param.kind,
             bounds = new_bounds
@@ -468,7 +468,7 @@ scope ['m: Region] {
                   new_fields.push (fields.get j);
                 }
               }
-              new_fields.push (struct {
+              new_fields.push (struct NamedType {
                 id = f.id,
                 typ = reg.alloc f_val
               });
@@ -521,7 +521,7 @@ scope ['m: Region] {
                   new_tags.push (tags.get j);
                 }
               }
-              new_tags.push (struct {
+              new_tags.push (struct NamedType {
                 id = tag.id,
                 typ = reg.alloc t_val
               });
@@ -631,7 +631,7 @@ scope ['m: Region] {
       let keys = free.values ();
       keys.sort ();
       for v in keys {
-        out.push (struct {
+        out.push (struct (TypeParam 'm (IrType 'm)) {
           var = v,
           kind = IrKind.new_type (),
           bounds = Vec.mk reg
@@ -1082,7 +1082,7 @@ scope ['m: Region] {
           for b in fa.param.bounds {
             new_bounds.push (ir_substitute_type ['m] (reg, &b, source, target));
           }
-          let tp = struct { var = v, kind = fa.param.kind, bounds = new_bounds };
+          let tp = struct TypeParam { var = v, kind = fa.param.kind, bounds = new_bounds };
           return IrType.new_forall ['m] (reg, tp, fa.body.get ());
         }
         let target_free = Set.mk reg;
@@ -1098,14 +1098,14 @@ scope ['m: Region] {
             final_bounds.push (ir_substitute_type ['m] (reg, &rb, source, target));
           }
           let renamed_body = ir_substitute_type ['m] (reg, fa.body.as_raw (), &v_type, &f_type);
-          let tp = struct { var = fresh, kind = fa.param.kind, bounds = final_bounds };
+          let tp = struct TypeParam { var = fresh, kind = fa.param.kind, bounds = final_bounds };
           return IrType.new_forall (reg, tp, ir_substitute_type ['m] (reg, &renamed_body, source, target));
         }
         let new_bounds = Vec.mk reg;
         for b in fa.param.bounds {
           new_bounds.push (ir_substitute_type ['m] (reg, &b, source, target));
         }
-        let tp = struct { var = v, kind = fa.param.kind, bounds = new_bounds };
+        let tp = struct TypeParam { var = v, kind = fa.param.kind, bounds = new_bounds };
         IrType.new_forall ['m] (reg, tp, ir_substitute_type ['m] (reg, fa.body.as_raw (), source, target))
       },
       lambda_t l => {
@@ -1153,7 +1153,7 @@ scope ['m: Region] {
       struct_t fields => {
         let out = Vec.mk reg;
         for f in fields {
-          out.push (struct {
+          out.push (struct NamedType {
             id = f.id,
             typ = reg.alloc (ir_substitute_type ['m] (reg, f.typ.as_raw (), source, target))
           });
@@ -1170,7 +1170,7 @@ scope ['m: Region] {
       variant_t tags => {
         let out = Vec.mk reg;
         for tag in tags {
-          out.push (struct {
+          out.push (struct NamedType {
             id = tag.id,
             typ = reg.alloc (ir_substitute_type ['m] (reg, tag.typ.as_raw (), source, target))
           });

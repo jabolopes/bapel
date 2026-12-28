@@ -125,7 +125,7 @@ pub type Context = struct {
 
 impl Context 'm 'r {
   fn empty(mod_reg: RegionHandle 'm, reg: RegionHandle 'r) -> Context 'm 'r {
-    struct {
+    struct Context {
       mod_reg = mod_reg,
       reg = reg,
       head = RegionPtr.unset ['r, ContextNode 'm 'r] (),
@@ -194,7 +194,7 @@ impl Context 'm 'r {
       },
       _ => ()
     }
-    let node: ContextNode 'm 'r = struct {
+    let node = struct ContextNode {
       bind = b,
       next = self.head
     };
@@ -305,7 +305,7 @@ impl Context 'm 'r {
 
   fn lookup_const(self: &Self, name: &String 'm) -> Optional (ConstBindData 'm) {
     if self.lookup_region_parent name is some {
-      let cbd = struct { name = *name, kind = IrKind.new_region ['m] () };
+      let cbd = struct ConstBindData { name = *name, kind = IrKind.new_region ['m] () };
       return Optional.some cbd;
     }
     let m = self.consts;
@@ -555,7 +555,7 @@ impl Context 'm 'r {
         for b in fa.param.bounds {
           new_bounds.push (b.substitute_var (self.mod_reg, fa.param.var, &fresh_var));
         }
-        let tp = struct {
+        let tp = struct TypeParam {
           var = fresh_name,
           kind = fa.param.kind,
           bounds = new_bounds
@@ -578,7 +578,7 @@ impl Context 'm 'r {
         for b in fa.param.bounds {
           new_bounds.push (b.substitute_var (self.mod_reg, fa.param.var, &fresh_var));
         }
-        let tp = struct {
+        let tp = struct TypeParam {
           var = fresh_name,
           kind = fa.param.kind,
           bounds = new_bounds
@@ -591,7 +591,7 @@ impl Context 'm 'r {
       lambda_t l => {
         let (fresh_name, next_gen) = self.gen_fresh_var_name ();
         let fresh_var = IrType.new_var fresh_name;
-        let tp = struct {
+        let tp = struct (TypeParam 'm (IrType 'm)) {
           var = fresh_name,
           kind = l.kind,
           bounds = Vec.mk self.mod_reg
@@ -604,7 +604,7 @@ impl Context 'm 'r {
       mu_t m => {
         let (fresh_name, next_gen) = self.gen_fresh_var_name ();
         let fresh_var = IrType.new_var fresh_name;
-        let tp = struct {
+        let tp = struct (TypeParam 'm (IrType 'm)) {
           var = fresh_name,
           kind = m.kind,
           bounds = Vec.mk self.mod_reg
@@ -615,7 +615,7 @@ impl Context 'm 'r {
         (next_ctx, tp, body)
       },
       _ => {
-        let empty_tp: TypeParam 'm (IrType 'm) = struct {
+        let empty_tp = struct (TypeParam 'm (IrType 'm)) {
           var = "",
           kind = IrKind.new_type (),
           bounds = Vec.mk self.mod_reg
@@ -758,7 +758,7 @@ impl Context 'm 'r {
               fresh
             }
           };
-          sub.insert (ad.id, struct { name = ad.id, typ = ad.typ });
+          sub.insert (ad.id, struct AliasBindData { name = ad.id, typ = ad.typ });
         }
         (Optional.none (), c)
       },
@@ -774,7 +774,7 @@ impl Context 'm 'r {
               fresh
             }
           };
-          sub.insert (nd.id, struct { name = nd.id, kind = nd.kind });
+          sub.insert (nd.id, struct ConstBindData { name = nd.id, kind = nd.kind });
         }
         (Optional.none (), c)
       },
@@ -800,7 +800,7 @@ impl Context 'm 'r {
             mt <- IrType.new_forall (self.mod_reg, td.type_params.get tpi, mt);
             tpi <- tpi - 1;
           }
-          let self_tp: TypeParam 'm (IrType 'm) = struct {
+          let self_tp = struct (TypeParam 'm (IrType 'm)) {
             var = "Self",
             kind = IrKind.new_type ['m] (),
             bounds = Vec.mk self.mod_reg

@@ -92,7 +92,7 @@ fn comp_query_ast_file(
       ast_trait_source tr => {
         let ir_methods = Vec.mk mod_reg;
         for m in tr.methods {
-          let sig: IrSignature 's = struct {
+          let sig = struct IrSignature {
             id = m.id,
             type_params = m.type_params,
             args = m.args,
@@ -109,7 +109,7 @@ fn comp_query_ast_file(
       ast_impl_source im => {
         let sigs = Vec.mk mod_reg;
         for m in im.methods {
-          let sig: IrSignature 's = struct {
+          let sig = struct IrSignature {
             id = m.id,
             type_params = m.type_params,
             args = m.args,
@@ -132,7 +132,7 @@ fn comp_query_ast_file(
     decls.push d;
   }
   let synth_decls = comp_synthesize_query_variant_constructors (mod_reg, &decls);
-  let q: CompSourceFileQuery 's = struct {
+  let q = struct CompSourceFileQuery {
     file_imports = sf.file_imports,
     file_impls = sf.file_impls,
     file_flags = sf.file_flags,
@@ -151,7 +151,7 @@ pub type CompQuerier = struct {
 
 impl CompQuerier 's {
   fn mk(reg: RegionHandle 's, finder: CompModuleFinder 's) -> CompQuerier 's {
-    let q: CompQuerier 's = struct {
+    let q = struct CompQuerier {
       reg = reg,
       finder = finder,
       cache = Map.mk reg,
@@ -172,7 +172,7 @@ impl CompQuerier 's {
   }
 
   fn query_source_file(self: &Self, filename: String) -> Result (CompSourceFileQuery 's) (String 's) {
-    let empty_q: CompSourceFileQuery 's = struct {
+    let empty_q = struct CompSourceFileQuery {
       file_imports = Vec.mk self.reg,
       file_impls = Vec.mk self.reg,
       file_flags = Vec.mk self.reg,
@@ -227,7 +227,7 @@ impl CompQuerier 's {
       }
     }
 
-    let out: CompSourceFileQuery 's = struct {
+    let out = struct CompSourceFileQuery {
       file_imports = all_imports,
       file_impls = base_q.file_impls,
       file_flags = base_q.file_flags,
@@ -240,7 +240,7 @@ impl CompQuerier 's {
   fn query_module_exports(self: &Self, module_id: &ModuleID) -> Result (CompSourceFileQuery 's) (String 's) {
     let q = (self.query_module module_id)?;
     let exp_decls = filter_exported_decls (self.reg, &(q.decls));
-    let out: CompSourceFileQuery 's = struct {
+    let out = struct CompSourceFileQuery {
       file_imports = q.file_imports,
       file_impls = q.file_impls,
       file_flags = q.file_flags,
@@ -271,19 +271,19 @@ impl ModuleQuerier for (CompQuerier 's) {
     }
     let out_impls = Vec.mk mod_reg;
     for im_s in mq.file_impls {
-      let fn_v: Filename 'm = struct { value = im_s.value.clone_into mod_reg, pos = Pos.empty () };
+      let fn_v = struct Filename { value = im_s.value.clone_into mod_reg, pos = Pos.empty () };
       out_impls.push fn_v;
     }
     let out_flags = Vec.mk mod_reg;
     for fl_s in mq.file_flags {
-      let fl_v: Filename 'm = struct { value = fl_s.value.clone_into mod_reg, pos = Pos.empty () };
+      let fl_v = struct Filename { value = fl_s.value.clone_into mod_reg, pos = Pos.empty () };
       out_flags.push fl_v;
     }
     let decls = Vec.mk mod_reg;
     for d_s in mq.decls {
       decls.push (clone_decl (&d_s, mod_reg));
     }
-    let out: CompSourceFileQuery 'm = struct {
+    let out = struct CompSourceFileQuery {
       file_imports = imps,
       file_impls = out_impls,
       file_flags = out_flags,
@@ -296,7 +296,7 @@ pub fn comp_query_source_file(
   mod_reg: RegionHandle 's,
   filename: String
 ) -> Result (CompSourceFileQuery 's) (String 's) {
-  let empty_q: CompSourceFileQuery 's = struct {
+  let empty_q = struct CompSourceFileQuery {
     file_imports = Vec.mk mod_reg,
     file_impls = Vec.mk mod_reg,
     file_flags = Vec.mk mod_reg,

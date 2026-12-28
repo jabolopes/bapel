@@ -142,16 +142,16 @@ scope ['m: Region] {
 
   impl AstExpr 'm {
     fn new_var(id: String 'm, pos: Pos 'm) -> AstExpr 'm {
-      struct { data = variant { (AstExprData 'm (AstExpr 'm)) ast_var = id }, pos = pos }
+      struct AstExpr { data = variant { (AstExprData 'm (AstExpr 'm)) ast_var = id }, pos = pos }
     }
 
     fn new_const(lit: IrLiteral 'm, pos: Pos 'm) -> AstExpr 'm {
-      struct { data = variant { (AstExprData 'm (AstExpr 'm)) ast_const = lit }, pos = pos }
+      struct AstExpr { data = variant { (AstExprData 'm (AstExpr 'm)) ast_const = lit }, pos = pos }
     }
 
     fn new_app_term(reg: RegionHandle 'm, fun: AstExpr 'm, arg: AstExpr 'm, pos: Pos 'm) -> AstExpr 'm {
-      struct {
-        data = variant { (AstExprData 'm (AstExpr 'm)) ast_app_term = struct {
+      struct AstExpr {
+        data = variant { (AstExprData 'm (AstExpr 'm)) ast_app_term = struct AstExprData.ast_app_term {
           fun = reg.alloc fun,
           arg = reg.alloc arg
         } },
@@ -160,8 +160,8 @@ scope ['m: Region] {
     }
 
     fn new_app_type(reg: RegionHandle 'm, fun: AstExpr 'm, arg: IrType 'm, pos: Pos 'm) -> AstExpr 'm {
-      struct {
-        data = variant { (AstExprData 'm (AstExpr 'm)) ast_app_type = struct {
+      struct AstExpr {
+        data = variant { (AstExprData 'm (AstExpr 'm)) ast_app_type = struct AstExprData.ast_app_type {
           fun = reg.alloc fun,
           arg = arg
         } },
@@ -170,8 +170,8 @@ scope ['m: Region] {
     }
 
     fn new_assign(reg: RegionHandle 'm, arg: AstExpr 'm, ret: AstExpr 'm, pos: Pos 'm) -> AstExpr 'm {
-      struct {
-        data = variant { (AstExprData 'm (AstExpr 'm)) ast_assign = struct {
+      struct AstExpr {
+        data = variant { (AstExprData 'm (AstExpr 'm)) ast_assign = struct AstExprData.ast_assign {
           arg = reg.alloc arg,
           ret = reg.alloc ret
         } },
@@ -180,12 +180,12 @@ scope ['m: Region] {
     }
 
     fn new_block(exprs: Vec 'm (AstExpr 'm), pos: Pos 'm) -> AstExpr 'm {
-      struct { data = variant { (AstExprData 'm (AstExpr 'm)) ast_block = exprs }, pos = pos }
+      struct AstExpr { data = variant { (AstExprData 'm (AstExpr 'm)) ast_block = exprs }, pos = pos }
     }
 
     fn new_injection(reg: RegionHandle 'm, vtype: IrType 'm, tag: String 'm, val: AstExpr 'm, pos: Pos 'm) -> AstExpr 'm {
-      struct {
-        data = variant { (AstExprData 'm (AstExpr 'm)) ast_injection = struct {
+      struct AstExpr {
+        data = variant { (AstExprData 'm (AstExpr 'm)) ast_injection = struct AstExprData.ast_injection {
           variant_type = vtype,
           tag = tag,
           value = reg.alloc val,
@@ -204,8 +204,8 @@ scope ['m: Region] {
     }
 
     fn new_lambda_opt(reg: RegionHandle 'm, arg_id: String 'm, arg_type: Optional (IrType 'm), body: AstExpr 'm, captures: Vec 'm (Capture 'm), is_curried_arg: bool, pos: Pos 'm) -> AstExpr 'm {
-      struct {
-        data = variant { (AstExprData 'm (AstExpr 'm)) ast_lambda = struct {
+      struct AstExpr {
+        data = variant { (AstExprData 'm (AstExpr 'm)) ast_lambda = struct AstExprData.ast_lambda {
           arg_id = arg_id,
           arg_type = arg_type,
           body = reg.alloc body,
@@ -217,8 +217,8 @@ scope ['m: Region] {
     }
 
     fn new_let(reg: RegionHandle 'm, pat: AstPattern 'm, var_type: Optional (IrType 'm), val: AstExpr 'm, pos: Pos 'm) -> AstExpr 'm {
-      struct {
-        data = variant { (AstExprData 'm (AstExpr 'm)) ast_let = struct {
+      struct AstExpr {
+        data = variant { (AstExprData 'm (AstExpr 'm)) ast_let = struct AstExprData.ast_let {
           pat = pat,
           var_type = var_type,
           value = reg.alloc val
@@ -228,8 +228,8 @@ scope ['m: Region] {
     }
 
     fn new_match(reg: RegionHandle 'm, expr: AstExpr 'm, arms: Vec 'm (AstMatchArm 'm (AstExpr 'm)), pos: Pos 'm) -> AstExpr 'm {
-      struct {
-        data = variant { (AstExprData 'm (AstExpr 'm)) ast_match = struct {
+      struct AstExpr {
+        data = variant { (AstExprData 'm (AstExpr 'm)) ast_match = struct AstExprData.ast_match {
           expr = reg.alloc expr,
           arms = arms
         } },
@@ -238,8 +238,8 @@ scope ['m: Region] {
     }
 
     fn new_is(reg: RegionHandle 'm, expr: AstExpr 'm, tag: String 'm, pat: AstPattern 'm, pos: Pos 'm) -> AstExpr 'm {
-      struct {
-        data = variant { (AstExprData 'm (AstExpr 'm)) ast_is = struct {
+      struct AstExpr {
+        data = variant { (AstExprData 'm (AstExpr 'm)) ast_is = struct AstExprData.ast_is {
           expr = reg.alloc expr,
           tag = tag,
           pat = pat
@@ -249,15 +249,15 @@ scope ['m: Region] {
     }
 
     fn new_cond_match(arms: Vec 'm (AstCondMatchArm 'm (AstExpr 'm)), pos: Pos 'm) -> AstExpr 'm {
-      struct {
+      struct AstExpr {
         data = variant { (AstExprData 'm (AstExpr 'm)) ast_cond_match = arms },
         pos = pos
       }
     }
 
     fn new_projection(reg: RegionHandle 'm, expr: AstExpr 'm, label: String 'm, pos: Pos 'm) -> AstExpr 'm {
-      struct {
-        data = variant { (AstExprData 'm (AstExpr 'm)) ast_projection = struct {
+      struct AstExpr {
+        data = variant { (AstExprData 'm (AstExpr 'm)) ast_projection = struct AstExprData.ast_projection {
           expr = reg.alloc expr,
           label = label
         } },
@@ -266,7 +266,7 @@ scope ['m: Region] {
     }
 
     fn new_return(reg: RegionHandle 'm, expr: AstExpr 'm, pos: Pos 'm) -> AstExpr 'm {
-      struct { data = variant { (AstExprData 'm (AstExpr 'm)) ast_return = reg.alloc expr }, pos = pos }
+      struct AstExpr { data = variant { (AstExprData 'm (AstExpr 'm)) ast_return = reg.alloc expr }, pos = pos }
     }
 
     fn new_struct(values: Vec 'm (AstLabelValue 'm (AstExpr 'm)), pos: Pos 'm) -> AstExpr 'm {
@@ -274,16 +274,16 @@ scope ['m: Region] {
     }
 
     fn new_named_struct(type_name: Optional (IrType 'm), values: Vec 'm (AstLabelValue 'm (AstExpr 'm)), pos: Pos 'm) -> AstExpr 'm {
-      struct { data = variant { (AstExprData 'm (AstExpr 'm)) ast_struct = struct { type_name = type_name, values = values } }, pos = pos }
+      struct AstExpr { data = variant { (AstExprData 'm (AstExpr 'm)) ast_struct = struct AstExprData.ast_struct { type_name = type_name, values = values } }, pos = pos }
     }
 
     fn new_tuple(elems: Vec 'm (AstExpr 'm), pos: Pos 'm) -> AstExpr 'm {
-      struct { data = variant { (AstExprData 'm (AstExpr 'm)) ast_tuple = elems }, pos = pos }
+      struct AstExpr { data = variant { (AstExprData 'm (AstExpr 'm)) ast_tuple = elems }, pos = pos }
     }
 
     fn new_type_abs(reg: RegionHandle 'm, param: TypeParam 'm (IrType 'm), body: AstExpr 'm, pos: Pos 'm) -> AstExpr 'm {
-      struct {
-        data = variant { (AstExprData 'm (AstExpr 'm)) ast_type_abs = struct {
+      struct AstExpr {
+        data = variant { (AstExprData 'm (AstExpr 'm)) ast_type_abs = struct AstExprData.ast_type_abs {
           param = param,
           body = reg.alloc body
         } },
@@ -292,8 +292,8 @@ scope ['m: Region] {
     }
 
     fn new_for(reg: RegionHandle 'm, cond: AstExpr 'm, body: AstExpr 'm, pos: Pos 'm) -> AstExpr 'm {
-      struct {
-        data = variant { (AstExprData 'm (AstExpr 'm)) ast_for = struct {
+      struct AstExpr {
+        data = variant { (AstExprData 'm (AstExpr 'm)) ast_for = struct AstExprData.ast_for {
           cond = reg.alloc cond,
           body = reg.alloc body
         } },
@@ -302,8 +302,8 @@ scope ['m: Region] {
     }
 
     fn new_for_in(reg: RegionHandle 'm, pat: AstPattern 'm, iter: AstExpr 'm, body: AstExpr 'm, pos: Pos 'm) -> AstExpr 'm {
-      struct {
-        data = variant { (AstExprData 'm (AstExpr 'm)) ast_for_in = struct {
+      struct AstExpr {
+        data = variant { (AstExprData 'm (AstExpr 'm)) ast_for_in = struct AstExprData.ast_for_in {
           pat = pat,
           iter = reg.alloc iter,
           body = reg.alloc body
@@ -313,8 +313,8 @@ scope ['m: Region] {
     }
 
     fn new_fmt(reg: RegionHandle 'm, writer: AstExpr 'm, parts: Vec 'm (AstFmtPart 'm (AstExpr 'm)), pos: Pos 'm) -> AstExpr 'm {
-      struct {
-        data = variant { (AstExprData 'm (AstExpr 'm)) ast_fmt = struct {
+      struct AstExpr {
+        data = variant { (AstExprData 'm (AstExpr 'm)) ast_fmt = struct AstExprData.ast_fmt {
           writer = reg.alloc writer,
           parts = parts
         } },
@@ -323,8 +323,8 @@ scope ['m: Region] {
     }
 
     fn new_for_infinite(reg: RegionHandle 'm, body: AstExpr 'm, pos: Pos 'm) -> AstExpr 'm {
-      struct {
-        data = variant { (AstExprData 'm (AstExpr 'm)) ast_for = struct {
+      struct AstExpr {
+        data = variant { (AstExprData 'm (AstExpr 'm)) ast_for = struct AstExprData.ast_for {
           cond = RegionMutPtr.unset ['m, AstExpr 'm] (),
           body = reg.alloc body
         } },
@@ -333,20 +333,20 @@ scope ['m: Region] {
     }
 
     fn new_break(pos: Pos 'm) -> AstExpr 'm {
-      struct { data = variant { (AstExprData 'm (AstExpr 'm)) ast_break = () }, pos = pos }
+      struct AstExpr { data = variant { (AstExprData 'm (AstExpr 'm)) ast_break = () }, pos = pos }
     }
 
     fn new_continue(pos: Pos 'm) -> AstExpr 'm {
-      struct { data = variant { (AstExprData 'm (AstExpr 'm)) ast_continue = () }, pos = pos }
+      struct AstExpr { data = variant { (AstExprData 'm (AstExpr 'm)) ast_continue = () }, pos = pos }
     }
 
     fn new_try(reg: RegionHandle 'm, expr: AstExpr 'm, pos: Pos 'm) -> AstExpr 'm {
-      struct { data = variant { (AstExprData 'm (AstExpr 'm)) ast_try = reg.alloc expr }, pos = pos }
+      struct AstExpr { data = variant { (AstExprData 'm (AstExpr 'm)) ast_try = reg.alloc expr }, pos = pos }
     }
 
     fn new_region(reg: RegionHandle 'm, name: String 'm, parent: String 'm, body: AstExpr 'm, pos: Pos 'm) -> AstExpr 'm {
-      struct {
-        data = variant { (AstExprData 'm (AstExpr 'm)) ast_region = struct {
+      struct AstExpr {
+        data = variant { (AstExprData 'm (AstExpr 'm)) ast_region = struct AstExprData.ast_region {
           name = name,
           parent = parent,
           body = reg.alloc body

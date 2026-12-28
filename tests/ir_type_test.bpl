@@ -11,7 +11,7 @@ imports {
 
 fn mk_tp ['r: Region](reg: RegionHandle 'r, name: String Static) -> TypeParam 'r (IrType 'r) {
   let bounds: Vec 'r (IrType 'r) = Vec.mk reg;
-  struct { var = name.clone_into reg, kind = IrKind.type_kind (), bounds = bounds }
+  struct TypeParam { var = name.clone_into reg, kind = IrKind.type_kind (), bounds = bounds }
 }
 
 fn mk_pair ['r: Region](reg: RegionHandle 'r, a: IrType 'r, b: IrType 'r) -> IrType 'r {
@@ -76,16 +76,16 @@ fn test_formatting (fails: &i32) -> () {
 
     // Struct types
     let fields: Vec reg (NamedType reg (IrType reg)) = Vec.mk reg;
-    fields.push (struct { id = "x".clone_into reg, typ = reg.alloc (IrType.new_name ("i32".clone_into reg)) });
-    fields.push (struct { id = "y".clone_into reg, typ = reg.alloc (IrType.new_name ("i32".clone_into reg)) });
+    fields.push (struct NamedType { id = "x".clone_into reg, typ = reg.alloc (IrType.new_name ("i32".clone_into reg)) });
+    fields.push (struct NamedType { id = "y".clone_into reg, typ = reg.alloc (IrType.new_name ("i32".clone_into reg)) });
     let st = IrType.new_struct fields;
     expect_eq_str (st.to_string reg, "struct{x: i32, y: i32}", "Formatting struct", fails);
 
     // Variant types
     let tags: Vec reg (NamedType reg (IrType reg)) = Vec.mk reg;
     let empty_u: Vec reg (IrType reg) = Vec.mk reg;
-    tags.push (struct { id = "none".clone_into reg, typ = reg.alloc (IrType.new_tuple empty_u) });
-    tags.push (struct { id = "some".clone_into reg, typ = reg.alloc (IrType.new_name ("i64".clone_into reg)) });
+    tags.push (struct NamedType { id = "none".clone_into reg, typ = reg.alloc (IrType.new_tuple empty_u) });
+    tags.push (struct NamedType { id = "some".clone_into reg, typ = reg.alloc (IrType.new_name ("i64".clone_into reg)) });
     let vt = IrType.new_variant tags;
     expect_eq_str (vt.to_string reg, "variant{none (), some i64}", "Formatting variant", fails);
 

@@ -63,14 +63,14 @@ scope ['m: Region] {
   impl IrImport 'm {
     fn new_import(id: ModuleID 'm) -> IrImport 'm {
       let p = id.pos;
-      struct { module_id = id, pos = p }
+      struct IrImport { module_id = id, pos = p }
     }
   }
 
   impl IrImpl 'm {
     fn new_impl(filename: Filename 'm) -> IrImpl 'm {
       let p = filename.pos;
-      struct { relative_filename = filename, pos = p }
+      struct IrImpl { relative_filename = filename, pos = p }
     }
   }
 

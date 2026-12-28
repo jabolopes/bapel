@@ -80,7 +80,7 @@ scope ['m: Region] {
       struct_t fields => {
         let nf = Vec.mk mod_reg;
         for f in fields {
-          let nt: NamedType 'm (IrType 'm) = struct {
+          let nt = struct NamedType {
             id = f.id,
             typ = mod_reg.alloc (replace_self_app (mod_reg, f.typ.as_raw (), target, repl))
           };
@@ -98,7 +98,7 @@ scope ['m: Region] {
       variant_t tags => {
         let nt = Vec.mk mod_reg;
         for tag in tags {
-          let x: NamedType 'm (IrType 'm) = struct {
+          let x = struct NamedType {
             id = tag.id,
             typ = mod_reg.alloc (replace_self_app (mod_reg, tag.typ.as_raw (), target, repl))
           };
@@ -119,7 +119,7 @@ scope ['m: Region] {
       let tps: Vec 'm (TypeParam 'm (IrType 'm)) = Vec.mk mod_reg;
       let curr = ad.typ;
       for curr.data is lambda_t lt {
-        tps.push (struct { var = lt.var, kind = lt.kind, bounds = Vec.mk mod_reg });
+        tps.push (struct TypeParam { var = lt.var, kind = lt.kind, bounds = Vec.mk mod_reg });
         curr <- lt.body.get ();
       }
       if curr.data is variant_t tags {
@@ -158,7 +158,7 @@ scope ['m: Region] {
                 struct_tps.push tp;
               }
               let struct_body = if tag_is_rec {
-                struct_tps.push (struct { var = "$self", kind = IrKind.new_type (), bounds = Vec.mk mod_reg });
+                struct_tps.push (struct (TypeParam 'm (IrType 'm)) { var = "$self", kind = IrKind.new_type (), bounds = Vec.mk mod_reg });
                 replace_self_app (mod_reg, &tt, &self_app, &self_var)
               } else {
                 tt
@@ -178,7 +178,7 @@ scope ['m: Region] {
               if tag_is_rec {
                 payload_ref <- IrType.new_app (mod_reg, payload_ref, self_app);
               }
-              let nt: NamedType 'm (IrType 'm) = struct { id = tag.id, typ = mod_reg.alloc payload_ref };
+              let nt = struct NamedType { id = tag.id, typ = mod_reg.alloc payload_ref };
               new_tags.push nt;
             } else {
               new_tags.push tag;
@@ -209,7 +209,7 @@ scope ['m: Region] {
       for b in tp.bounds {
         new_bounds.push (ir_substitute_type (mod_reg, &b, source, target));
       }
-      out.push (struct {
+      out.push (struct TypeParam {
         var = tp.var,
         kind = tp.kind,
         bounds = new_bounds
@@ -225,7 +225,7 @@ scope ['m: Region] {
   ) -> Vec 'm (FunctionArg 'm) {
     let out = Vec.mk mod_reg;
     for a in args {
-      out.push (struct {
+      out.push (struct FunctionArg {
         id = a.id,
         typ = ir_substitute_type (mod_reg, &a.typ, source, target)
       });
@@ -235,7 +235,7 @@ scope ['m: Region] {
 
   pub fn comp_substitute_self_in_signature(mod_reg: RegionHandle 'm, sig: &IrSignature 'm, self_type: &IrType 'm) -> IrSignature 'm {
     let self_name: IrType 'm = IrType.new_name "Self";
-    struct {
+    struct IrSignature {
       id = sig.id,
       type_params = sub_type_params (mod_reg, &sig.type_params, &self_name, self_type),
       args = sub_args (mod_reg, &sig.args, &self_name, self_type),
@@ -249,7 +249,7 @@ scope ['m: Region] {
     let new_args = sub_args (mod_reg, &fn_.args, &self_name, self_type);
     let new_ret = ir_substitute_type (mod_reg, &fn_.ret_type, &self_name, self_type);
     let new_body = fn_.body.substitute_type (mod_reg, &self_name, self_type);
-    struct {
+    struct IrFunction {
       id = fn_.id,
       type_params = new_tps,
       args = new_args,
@@ -268,7 +268,7 @@ scope ['m: Region] {
         let new_tps = sub_type_params (mod_reg, &td.type_params, &self_name, &self_var);
         let new_methods = Vec.mk mod_reg;
         for m in td.methods {
-          new_methods.push (struct {
+          new_methods.push (struct IrSignature {
             id = m.id,
             type_params = sub_type_params (mod_reg, &m.type_params, &self_name, &self_var),
             args = sub_args (mod_reg, &m.args, &self_name, &self_var),
@@ -294,7 +294,7 @@ scope ['m: Region] {
         let tps: Vec 'm (TypeParam 'm (IrType 'm)) = Vec.mk mod_reg;
         let curr = ad.typ;
         for curr.data is lambda_t lt {
-          tps.push (struct { var = lt.var, kind = lt.kind, bounds = Vec.mk mod_reg });
+          tps.push (struct TypeParam { var = lt.var, kind = lt.kind, bounds = Vec.mk mod_reg });
           curr <- lt.body.get ();
         }
         if curr.data is variant_t tags {
@@ -334,14 +334,14 @@ scope ['m: Region] {
                     sb.append "v";
                     sb.append_i64 ei;
                     let vname_r = sb.freeze ();
-                    args.push (struct { id = vname_r, typ = elems.get ei });
+                    args.push (struct FunctionArg { id = vname_r, typ = elems.get ei });
                     tuple_vars.push (IrTerm.new_var vname_r);
                   }
                   IrTerm.new_tuple tuple_vars
                 },
                 _ => {
                   let val_name = "val";
-                  args.push (struct { id = val_name, typ = tag_typ });
+                  args.push (struct (FunctionArg 'm) { id = val_name, typ = tag_typ });
                   IrTerm.new_var val_name
                 }
               };
@@ -356,7 +356,7 @@ scope ['m: Region] {
               let body_terms = Vec.mk mod_reg;
               body_terms.push inj;
               let body = IrTerm.new_block (body_terms, Optional.none (), d.pos);
-              let ctor: IrFunction 'm = struct {
+              let ctor = struct IrFunction {
                 id = tag.id,
                 type_params = Vec.empty ['m, TypeParam 'm (IrType 'm)] (),
                 args = args,
@@ -376,7 +376,7 @@ scope ['m: Region] {
               old_ti.methods <- new_methods;
               out_tis.set (existing_idx, old_ti);
             } else {
-              let new_ti: IrTraitImpl 'm = struct {
+              let new_ti = struct IrTraitImpl {
                 case_val = variant { ImplCase inherent_impl = () },
                 type_params = tps,
                 trait_type = IrType.new_unit ['m] (),
@@ -405,7 +405,7 @@ scope ['m: Region] {
         let tps: Vec 'm (TypeParam 'm (IrType 'm)) = Vec.mk mod_reg;
         let curr = ad.typ;
         for curr.data is lambda_t lt {
-          tps.push (struct { var = lt.var, kind = lt.kind, bounds = Vec.mk mod_reg });
+          tps.push (struct TypeParam { var = lt.var, kind = lt.kind, bounds = Vec.mk mod_reg });
           curr <- lt.body.get ();
         }
         if curr.data is variant_t tags {
@@ -444,14 +444,14 @@ scope ['m: Region] {
                     let sb = StringBuilder.mk mod_reg;
                     sb.append "v";
                     sb.append_i64 ei;
-                    args.push (struct { id = sb.freeze (), typ = elems.get ei });
+                    args.push (struct FunctionArg { id = sb.freeze (), typ = elems.get ei });
                   }
                 },
                 _ => {
-                  args.push (struct { id = "val", typ = tag_typ });
+                  args.push (struct (FunctionArg 'm) { id = "val", typ = tag_typ });
                 }
               }
-              let sig: IrSignature 'm = struct {
+              let sig = struct IrSignature {
                 id = tag.id,
                 type_params = Vec.empty ['m, TypeParam 'm (IrType 'm)] (),
                 args = args,

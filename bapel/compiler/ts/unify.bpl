@@ -30,7 +30,7 @@ type UnificationState = struct {
 
 impl UnificationState 'm {
   fn mk(mod_reg: RegionHandle 'm) -> UnificationState 'm {
-    struct {
+    struct UnificationState {
       mod_reg = mod_reg,
       solutions = Map.mk mod_reg,
       defaults = Map.mk mod_reg,
@@ -212,7 +212,7 @@ impl UnificationState 'm {
                 nf.push (fields.get j);
               }
             }
-            nf.push (struct { id = f.id, typ = self.mod_reg.alloc ft });
+            nf.push (struct NamedType { id = f.id, typ = self.mod_reg.alloc ft });
           } else if changed {
             nf.push f;
           }
@@ -262,7 +262,7 @@ impl UnificationState 'm {
                 nt.push (tags.get j);
               }
             }
-            nt.push (struct { id = tag.id, typ = self.mod_reg.alloc tt });
+            nt.push (struct NamedType { id = tag.id, typ = self.mod_reg.alloc tt });
           } else if changed {
             nt.push tag;
           }
@@ -377,7 +377,7 @@ fn unify_impl(
   match left.data {
     mu_t lm => match right.data {
       mu_t rm => {
-        assumed.push (struct { left = *left, right = *right });
+        assumed.push (struct TypePair { left = *left, right = *right });
         let r = if !(ctx.contains_type_param &lm.var) {
           let empty_bounds = Vec.mk ctx.mod_reg;
           let new_ctx = ctx.add_bind_unchecked (Binding.new_type_param (lm.var, lm.kind, empty_bounds));
@@ -399,7 +399,7 @@ fn unify_impl(
         return r;
       },
       _ => {
-        assumed.push (struct { left = *left, right = *right });
+        assumed.push (struct TypePair { left = *left, right = *right });
         let unfolded = left.unfold_mu ctx.mod_reg;
         let r = unify_impl (ctx, state, &unfolded, right, assumed);
         assumed.pop_back ();
@@ -410,7 +410,7 @@ fn unify_impl(
   }
 
   if right.data is mu_t {
-    assumed.push (struct { left = *left, right = *right });
+    assumed.push (struct TypePair { left = *left, right = *right });
     let unfolded = right.unfold_mu ctx.mod_reg;
     let r = unify_impl (ctx, state, left, &unfolded, assumed);
     assumed.pop_back ();

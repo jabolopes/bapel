@@ -139,7 +139,7 @@ pub type TestDirectives ['r: Region] = struct {
 impl ['r: Region] (TestDirectives 'r) {
   fn parse_from_file ['p: Region](reg: RegionHandle 'r, filepath: String 'p) -> TestDirectives 'r {
     let skipped: Set 'r (String 'r) = Set.mk reg;
-    let opts: TypecheckOptions = struct {
+    let opts = struct TypecheckOptions {
       skip_default_context = false,
       skip_term_typechecker = false,
       skip_undefined_term_checks = false
@@ -195,7 +195,7 @@ impl ['r: Region] (TestDirectives 'r) {
         };
       };
     };
-    struct {
+    struct TestDirectives {
       skipped_stages = skipped,
       typecheck_options = opts,
       expect_error_stage = expect_err
@@ -220,7 +220,7 @@ impl ['r: Region] (TestDirectives 'r) {
 }
 
 pub fn default_typecheck_options () -> TypecheckOptions {
-  struct {
+  struct TypecheckOptions {
     skip_default_context = false,
     skip_term_typechecker = false,
     skip_undefined_term_checks = false

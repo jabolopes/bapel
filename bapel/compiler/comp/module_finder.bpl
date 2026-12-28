@@ -28,7 +28,7 @@ pub type CompModuleFinder = struct {
 
 impl CompModuleFinder 's {
   fn empty(reg: RegionHandle 's) -> CompModuleFinder 's {
-    struct {
+    struct CompModuleFinder {
       reg = reg,
       modules_by_name = Map.mk reg,
       modules_by_prefix = Map.mk reg
@@ -85,7 +85,7 @@ impl CompModuleFinder 's {
       sb.append ".bpl";
       lexically_normal (reg, sb.freeze ())
     };
-    struct { value = norm, pos = Pos.empty () }
+    struct Filename { value = norm, pos = Pos.empty () }
   }
 
   fn impl_source_filename ['r: Region](
@@ -104,7 +104,7 @@ impl CompModuleFinder 's {
       sb.append relative_impl_filename.value;
       lexically_normal (reg, sb.freeze ())
     };
-    struct { value = norm, pos = Pos.empty () }
+    struct Filename { value = norm, pos = Pos.empty () }
   }
 }
 }

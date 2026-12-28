@@ -125,7 +125,7 @@ fn hoist_expr(term: &IrTerm 'm,
     struct_t s => {
       let new_vals = Vec.mk mod_reg;
       for lv in s.values {
-        new_vals.push (struct {
+        new_vals.push (struct LabelValue {
           label = lv.label,
           value = hoist_expr_ptr (mod_reg, &lv.value, stmts, counter)
         });
@@ -183,7 +183,7 @@ fn hoist_stmt(term: &IrTerm 'm, counter: &i64) -> IrTerm 'm {
       let new_scrut = hoist_expr_opt (mod_reg, &m.term, &stmts, counter);
       let new_arms = Vec.mk mod_reg;
       for arm in m.arms {
-        new_arms.push (struct {
+        new_arms.push (struct MatchArm {
           tag = arm.tag,
           arg = arm.arg,
           body = hoist_stmt_ptr (mod_reg, &arm.body, counter),

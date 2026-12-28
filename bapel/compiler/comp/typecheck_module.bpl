@@ -34,7 +34,7 @@ pub fn typecheck_module(
   options: TypecheckOptions,
   mod: &IrModule 'm
 ) -> (Optional (String 'm), IrTypedModule 'm) {
-  let empty_typed: IrTypedModule 'm = struct {
+  let empty_typed = struct IrTypedModule {
     module_id = mod.module_id,
     mod_imports = mod.mod_imports,
     mod_impls = mod.mod_impls,
@@ -69,7 +69,7 @@ pub fn typecheck_module(
           format (&e, "{d.pos}: symbol \"{td.id}\" already declared");
           return (Optional.some (e.freeze ()), empty_typed);
         }
-        let st = struct { sym_decl = d, declared = true, defined = false };
+        let st = struct SymbolStatus { sym_decl = d, declared = true, defined = false };
         symbols.insert (td.id, st);
       },
       _ => ()
@@ -166,7 +166,7 @@ pub fn typecheck_module(
       format (&e, "{d.pos}: symbol \"{id}\" already defined");
       return (Optional.some (e.freeze ()), empty_typed);
     }
-    let st = struct { sym_decl = d, declared = was_declared, defined = true };
+    let st = struct SymbolStatus { sym_decl = d, declared = was_declared, defined = true };
     symbols.insert (id, st);
     let r = check_function_in_ctx (&ctx, &options, &fn_val);
     match r {
@@ -210,7 +210,7 @@ pub fn typecheck_module(
   }
   let cleaned_impls = clean_trait_impls (mod_reg, &out_trait_impls);
 
-  let typed: IrTypedModule 'm = struct {
+  let typed = struct IrTypedModule {
     module_id = mod.module_id,
     mod_imports = mod.mod_imports,
     mod_impls = mod.mod_impls,
@@ -227,7 +227,7 @@ pub fn typecheck_module(
 fn operator_type(mod_reg: RegionHandle 'm, op: String) -> IrType 'm {
   let bool_t: IrType 'm = IrType.new_name "bool";
   let a_var: IrType 'm = IrType.new_var "a";
-  let tp_a: TypeParam 'm (IrType 'm) = struct {
+  let tp_a = struct (TypeParam 'm (IrType 'm)) {
     var = "a",
     kind = IrKind.new_type (),
     bounds = Vec.mk mod_reg
@@ -293,8 +293,8 @@ fn new_default_context(mod_reg: RegionHandle 'm, reg: RegionHandle 'r) -> Contex
 
   let unit_t: IrType 'm = IrType.new_unit ();
   let bool_tags = Vec.mk mod_reg;
-  let false_tag: NamedType 'm (IrType 'm) = struct { id = "false_t", typ = mod_reg.alloc unit_t };
-  let true_tag: NamedType 'm (IrType 'm) = struct { id = "true_t", typ = mod_reg.alloc unit_t };
+  let false_tag = struct (NamedType 'm (IrType 'm)) { id = "false_t", typ = mod_reg.alloc unit_t };
+  let true_tag = struct (NamedType 'm (IrType 'm)) { id = "true_t", typ = mod_reg.alloc unit_t };
   bool_tags.push false_tag;
   bool_tags.push true_tag;
   ctx <- ctx.add_bind_unchecked (Binding.new_alias ("bool", IrType.new_variant bool_tags));
@@ -446,7 +446,7 @@ fn elaborate_param_type(
           let sb = StringBuilder.mk ctx.mod_reg;
           format (&sb, "$r{idx}");
           let rname = sb.freeze ();
-          let tp: TypeParam 'm (IrType 'm) = struct {
+          let tp = struct (TypeParam 'm (IrType 'm)) {
             var = rname,
             kind = IrKind.new_region (),
             bounds = Vec.mk ctx.mod_reg
@@ -460,7 +460,7 @@ fn elaborate_param_type(
         let sb = StringBuilder.mk ctx.mod_reg;
         format (&sb, "$r{idx}");
         let rname = sb.freeze ();
-        let tp: TypeParam 'm (IrType 'm) = struct {
+        let tp = struct (TypeParam 'm (IrType 'm)) {
           var = rname,
           kind = IrKind.new_region (),
           bounds = Vec.mk ctx.mod_reg

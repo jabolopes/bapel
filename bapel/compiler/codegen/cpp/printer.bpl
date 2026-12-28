@@ -173,7 +173,7 @@ impl CppPrinter 'm 'o {
   }
 
   fn mk(mod_reg: RegionHandle 'm, out_reg: RegionHandle 'o, mode: PrinterMode, mod: &IrTypedModule 'm) -> Self {
-    let p: CppPrinter 'm 'o = struct {
+    let p = struct CppPrinter {
       mod_reg = mod_reg,
       out_reg = out_reg,
       out = StringBuilder.mk ['o] out_reg,
@@ -243,7 +243,7 @@ impl CppPrinter 'm 'o {
       struct_t fields => {
         let new_fields = Vec.mk self.mod_reg;
         for f in fields {
-          new_fields.push (struct {
+          new_fields.push (struct NamedType {
             id = f.id,
             typ = self.mod_reg.alloc (self.normalize_mu_refs (f.typ.as_raw ()))
           });
@@ -260,7 +260,7 @@ impl CppPrinter 'm 'o {
       variant_t tags => {
         let new_tags = Vec.mk self.mod_reg;
         for tag in tags {
-          new_tags.push (struct {
+          new_tags.push (struct NamedType {
             id = tag.id,
             typ = self.mod_reg.alloc (self.normalize_mu_refs (tag.typ.as_raw ()))
           });

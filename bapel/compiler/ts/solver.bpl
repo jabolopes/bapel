@@ -168,7 +168,7 @@ fn solve_term(ctx: &Context 'm 'r, state: &UnificationState 'm, term: &IrTerm 'm
           }
         };
         let sb = solve_term (ctx, state, arm.body.as_raw ());
-        new_arms.push (struct {
+        new_arms.push (struct MatchArm {
           tag = arm.tag,
           arg = arm.arg,
           body = ctx.mod_reg.alloc sb,
@@ -198,7 +198,7 @@ fn solve_term(ctx: &Context 'm 'r, state: &UnificationState 'm, term: &IrTerm 'm
       let nvals = Vec.mk ctx.mod_reg;
       for lv in s.values {
         let sv = solve_term (ctx, state, lv.value.as_raw ());
-        nvals.push (struct { label = lv.label, value = ctx.mod_reg.alloc sv });
+        nvals.push (struct LabelValue { label = lv.label, value = ctx.mod_reg.alloc sv });
       }
       IrTerm.new_named_struct (s.type_name, nvals, new_typ, pos)
     },

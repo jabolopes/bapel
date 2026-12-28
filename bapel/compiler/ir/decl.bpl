@@ -106,8 +106,8 @@ scope ['m: Region] {
 
   impl IrDecl 'm {
     fn new_term(id: String 'm, typ: IrType 'm, export_flag: bool, pos: Pos 'm) -> IrDecl 'm {
-      struct {
-        data = variant { (IrDeclData 'm) term_decl = struct {
+      struct IrDecl {
+        data = variant { (IrDeclData 'm) term_decl = struct IrDeclData.term_decl {
             id = id,
             typ = typ
           }
@@ -120,8 +120,8 @@ scope ['m: Region] {
     }
 
     fn new_alias(id: String 'm, kind: IrKind 'm, typ: IrType 'm, export_flag: bool) -> IrDecl 'm {
-      struct {
-        data = variant { (IrDeclData 'm) alias_decl = struct {
+      struct IrDecl {
+        data = variant { (IrDeclData 'm) alias_decl = struct IrDeclData.alias_decl {
             id = id,
             kind = kind,
             typ = typ
@@ -135,8 +135,8 @@ scope ['m: Region] {
     }
 
     fn new_trait(id: String 'm, type_params: Vec 'm (TypeParam 'm (IrType 'm)), methods: Vec 'm (IrSignature 'm), export_flag: bool, pos: Pos 'm) -> IrDecl 'm {
-      struct {
-        data = variant { (IrDeclData 'm) trait_decl = struct {
+      struct IrDecl {
+        data = variant { (IrDeclData 'm) trait_decl = struct IrDeclData.trait_decl {
             id = id,
             type_params = type_params,
             methods = methods
@@ -150,8 +150,8 @@ scope ['m: Region] {
     }
 
     fn new_name(id: String 'm, kind: IrKind 'm, export_flag: bool) -> IrDecl 'm {
-      struct {
-        data = variant { (IrDeclData 'm) name_decl = struct {
+      struct IrDecl {
+        data = variant { (IrDeclData 'm) name_decl = struct IrDeclData.name_decl {
             id = id,
             kind = kind
           }
@@ -164,8 +164,8 @@ scope ['m: Region] {
     }
 
     fn new_impl(case_val: ImplCase, type_params: Vec 'm (TypeParam 'm (IrType 'm)), trait_type: IrType 'm, type_name: IrType 'm, methods: Vec 'm (IrSignature 'm), pos: Pos 'm) -> IrDecl 'm {
-      struct {
-        data = variant { (IrDeclData 'm) impl_decl = struct {
+      struct IrDecl {
+        data = variant { (IrDeclData 'm) impl_decl = struct IrDeclData.impl_decl {
             case_val = case_val,
             type_params = type_params,
             trait_type = trait_type,
@@ -390,7 +390,7 @@ scope ['m: Region] {
       ret_type: IrType 'm,
       body: IrTerm 'm
     ) -> IrFunction 'm {
-      struct {
+      struct IrFunction {
         id = id,
         type_params = type_params,
         args = args,
@@ -406,7 +406,7 @@ scope ['m: Region] {
     fn to_decl(ti: &Self, reg: RegionHandle 'm) -> IrDecl 'm {
       let sigs = Vec.mk reg;
       for m in ti.methods {
-        let sig = struct {
+        let sig = struct IrSignature {
           id = m.id,
           type_params = m.type_params,
           args = m.args,
@@ -424,7 +424,7 @@ scope ['m: Region] {
       methods: Vec 'm (IrFunction 'm),
       pos: Pos 'm
     ) -> IrTraitImpl 'm {
-      struct {
+      struct IrTraitImpl {
         case_val = variant { ImplCase trait_impl = () },
         type_params = type_params,
         trait_type = trait_type,
@@ -441,7 +441,7 @@ scope ['m: Region] {
       methods: Vec 'm (IrFunction 'm),
       pos: Pos 'm
     ) -> IrTraitImpl 'm {
-      struct {
+      struct IrTraitImpl {
         case_val = variant { ImplCase inherent_impl = () },
         type_params = type_params,
         trait_type = IrType.new_unit (),

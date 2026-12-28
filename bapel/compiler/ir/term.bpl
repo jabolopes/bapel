@@ -95,7 +95,7 @@ scope ['m: Region] {
 
   impl IrTerm 'm {
     fn mk(data: IrTermData 'm (IrTerm 'm), typ: Optional (IrType 'm), pos: Pos 'm) -> IrTerm 'm {
-      struct { data = data, typ = typ, pos = pos }
+      struct IrTerm { data = data, typ = typ, pos = pos }
     }
 
     fn new_var(id: String 'm) -> IrTerm 'm {
@@ -128,7 +128,7 @@ scope ['m: Region] {
 
     fn new_app_term(reg: RegionHandle 'm, fun: IrTerm 'm, arg: IrTerm 'm, typ: Optional (IrType 'm), pos: Pos 'm) -> IrTerm 'm {
       IrTerm.mk (
-        variant { (IrTermData 'm (IrTerm 'm)) app_term = struct {
+        variant { (IrTermData 'm (IrTerm 'm)) app_term = struct IrTermData.app_term {
           fun = reg.alloc fun,
           arg = reg.alloc arg
         } },
@@ -139,7 +139,7 @@ scope ['m: Region] {
 
     fn new_app_type(reg: RegionHandle 'm, fun: IrTerm 'm, arg: IrType 'm, typ: Optional (IrType 'm), pos: Pos 'm) -> IrTerm 'm {
       IrTerm.mk (
-        variant { (IrTermData 'm (IrTerm 'm)) app_type = struct {
+        variant { (IrTermData 'm (IrTerm 'm)) app_type = struct IrTermData.app_type {
           fun = reg.alloc fun,
           arg = arg
         } },
@@ -150,7 +150,7 @@ scope ['m: Region] {
 
     fn new_assign(reg: RegionHandle 'm, arg: IrTerm 'm, ret: IrTerm 'm, typ: Optional (IrType 'm), pos: Pos 'm) -> IrTerm 'm {
       IrTerm.mk (
-        variant { (IrTermData 'm (IrTerm 'm)) assign = struct {
+        variant { (IrTermData 'm (IrTerm 'm)) assign = struct IrTermData.assign {
           arg = reg.alloc arg,
           ret = reg.alloc ret
         } },
@@ -172,7 +172,7 @@ scope ['m: Region] {
       pos: Pos 'm
     ) -> IrTerm 'm {
       IrTerm.mk (
-        variant { (IrTermData 'm (IrTerm 'm)) injection = struct {
+        variant { (IrTermData 'm (IrTerm 'm)) injection = struct IrTermData.injection {
           variant_type = variant_type,
           tag = tag,
           value = reg.alloc value,
@@ -204,9 +204,9 @@ scope ['m: Region] {
         some t => t,
         none _ => IrType.new_unit ()
       };
-      let arg: FunctionArg 'm = struct { id = arg_id, typ = arg_typ_val };
+      let arg = struct FunctionArg { id = arg_id, typ = arg_typ_val };
       IrTerm.mk (
-        variant { (IrTermData 'm (IrTerm 'm)) lambda = struct {
+        variant { (IrTermData 'm (IrTerm 'm)) lambda = struct IrTermData.lambda {
           arg = arg,
           arg_type = arg_type,
           body = reg.alloc body,
@@ -227,7 +227,7 @@ scope ['m: Region] {
       pos: Pos 'm
     ) -> IrTerm 'm {
       IrTerm.mk (
-        variant { (IrTermData 'm (IrTerm 'm)) let_t = struct {
+        variant { (IrTermData 'm (IrTerm 'm)) let_t = struct IrTermData.let_t {
           var = var,
           var_type = var_type,
           value = reg.alloc value
@@ -239,7 +239,7 @@ scope ['m: Region] {
 
     fn new_match(reg: RegionHandle 'm, term: IrTerm 'm, arms: Vec 'm (MatchArm 'm (IrTerm 'm)), typ: Optional (IrType 'm), pos: Pos 'm) -> IrTerm 'm {
       IrTerm.mk (
-        variant { (IrTermData 'm (IrTerm 'm)) match_t = struct {
+        variant { (IrTermData 'm (IrTerm 'm)) match_t = struct IrTermData.match_t {
           term = reg.alloc term,
           arms = arms
         } },
@@ -256,7 +256,7 @@ scope ['m: Region] {
       pos: Pos 'm
     ) -> IrTerm 'm {
       IrTerm.mk (
-        variant { (IrTermData 'm (IrTerm 'm)) projection = struct {
+        variant { (IrTermData 'm (IrTerm 'm)) projection = struct IrTermData.projection {
           term = reg.alloc term,
           label = label,
           reduced_type = reduced_type
@@ -279,12 +279,12 @@ scope ['m: Region] {
     }
 
     fn new_named_struct(type_name: Optional (IrType 'm), values: Vec 'm (LabelValue 'm (IrTerm 'm)), typ: Optional (IrType 'm), pos: Pos 'm) -> IrTerm 'm {
-      IrTerm.mk (variant { (IrTermData 'm (IrTerm 'm)) struct_t = struct { type_name = type_name, values = values } }, typ, pos)
+      IrTerm.mk (variant { (IrTermData 'm (IrTerm 'm)) struct_t = struct IrTermData.struct_t { type_name = type_name, values = values } }, typ, pos)
     }
 
     fn new_type_abs(reg: RegionHandle 'm, param: TypeParam 'm (IrType 'm), body: IrTerm 'm, typ: Optional (IrType 'm), pos: Pos 'm) -> IrTerm 'm {
       IrTerm.mk (
-        variant { (IrTermData 'm (IrTerm 'm)) type_abs = struct {
+        variant { (IrTermData 'm (IrTerm 'm)) type_abs = struct IrTermData.type_abs {
           param = param,
           body = reg.alloc body
         } },
@@ -299,7 +299,7 @@ scope ['m: Region] {
 
     fn new_region(reg: RegionHandle 'm, name: String 'm, parent: String 'm, body: IrTerm 'm, typ: Optional (IrType 'm), pos: Pos 'm) -> IrTerm 'm {
       IrTerm.mk (
-        variant { (IrTermData 'm (IrTerm 'm)) region_t = struct {
+        variant { (IrTermData 'm (IrTerm 'm)) region_t = struct IrTermData.region_t {
           name = name,
           parent = parent,
           body = reg.alloc body
@@ -772,19 +772,19 @@ scope ['m: Region] {
       };
       let new_data = match self.data {
         app_term at => variant {
-          (IrTermData 'm (IrTerm 'm)) app_term = struct {
+          (IrTermData 'm (IrTerm 'm)) app_term = struct IrTermData.app_term {
             fun = sub_term_ptr (reg, &at.fun, source, target),
             arg = sub_term_ptr (reg, &at.arg, source, target)
           }
         },
         app_type at => variant {
-          (IrTermData 'm (IrTerm 'm)) app_type = struct {
+          (IrTermData 'm (IrTerm 'm)) app_type = struct IrTermData.app_type {
             fun = sub_term_ptr (reg, &at.fun, source, target),
             arg = at.arg.substitute (reg, source, target)
           }
         },
         assign a => variant {
-          (IrTermData 'm (IrTerm 'm)) assign = struct {
+          (IrTermData 'm (IrTerm 'm)) assign = struct IrTermData.assign {
             arg = sub_term_ptr (reg, &a.arg, source, target),
             ret = sub_term_ptr (reg, &a.ret, source, target)
           }
@@ -797,7 +797,7 @@ scope ['m: Region] {
           variant { (IrTermData 'm (IrTerm 'm)) block = out }
         },
         injection inj => variant {
-          (IrTermData 'm (IrTerm 'm)) injection = struct {
+          (IrTermData 'm (IrTerm 'm)) injection = struct IrTermData.injection {
             variant_type = inj.variant_type.substitute (reg, source, target),
             tag = inj.tag,
             value = sub_term_ptr (reg, &inj.value, source, target),
@@ -810,8 +810,8 @@ scope ['m: Region] {
             none _ => Optional.none ()
           };
           variant {
-            (IrTermData 'm (IrTerm 'm)) lambda = struct {
-              arg = struct {
+            (IrTermData 'm (IrTerm 'm)) lambda = struct IrTermData.lambda {
+              arg = struct FunctionArg {
                 id = l.arg.id,
                 typ = l.arg.typ.substitute (reg, source, target)
               },
@@ -829,7 +829,7 @@ scope ['m: Region] {
             none _ => Optional.none ()
           };
           variant {
-            (IrTermData 'm (IrTerm 'm)) let_t = struct {
+            (IrTermData 'm (IrTerm 'm)) let_t = struct IrTermData.let_t {
               var = lt.var,
               var_type = new_vt,
               value = sub_term_ptr (reg, &lt.value, source, target)
@@ -839,7 +839,7 @@ scope ['m: Region] {
         match_t m => {
           let new_arms = Vec.mk reg;
           for arm in m.arms {
-            new_arms.push (struct {
+            new_arms.push (struct MatchArm {
               tag = arm.tag,
               arg = arm.arg,
               body = sub_term_ptr (reg, &arm.body, source, target),
@@ -848,7 +848,7 @@ scope ['m: Region] {
             });
           }
           variant {
-            (IrTermData 'm (IrTerm 'm)) match_t = struct {
+            (IrTermData 'm (IrTerm 'm)) match_t = struct IrTermData.match_t {
               term = sub_term_ptr (reg, &m.term, source, target),
               arms = new_arms
             }
@@ -860,7 +860,7 @@ scope ['m: Region] {
             none _ => Optional.none ()
           };
           variant {
-            (IrTermData 'm (IrTerm 'm)) projection = struct {
+            (IrTermData 'm (IrTerm 'm)) projection = struct IrTermData.projection {
               term = sub_term_ptr (reg, &p.term, source, target),
               label = p.label,
               reduced_type = new_rt
@@ -874,7 +874,7 @@ scope ['m: Region] {
           (IrTermData 'm (IrTerm 'm)) loop_t = sub_term_ptr (reg, &b, source, target)
         },
         region_t r => variant {
-          (IrTermData 'm (IrTerm 'm)) region_t = struct {
+          (IrTermData 'm (IrTerm 'm)) region_t = struct IrTermData.region_t {
             name = r.name,
             parent = r.parent,
             body = sub_term_ptr (reg, &r.body, source, target)
@@ -887,12 +887,12 @@ scope ['m: Region] {
           };
           let new_vals = Vec.mk reg;
           for lv in s.values {
-            new_vals.push (struct {
+            new_vals.push (struct LabelValue {
               label = lv.label,
               value = sub_term_ptr (reg, &lv.value, source, target)
             });
           }
-          variant { (IrTermData 'm (IrTerm 'm)) struct_t = struct { type_name = new_tn, values = new_vals } }
+          variant { (IrTermData 'm (IrTerm 'm)) struct_t = struct IrTermData.struct_t { type_name = new_tn, values = new_vals } }
         },
         tuple_t elems => {
           let out = Vec.mk reg;
@@ -907,8 +907,8 @@ scope ['m: Region] {
             new_bounds.push (b.substitute (reg, source, target));
           }
           variant {
-            (IrTermData 'm (IrTerm 'm)) type_abs = struct {
-              param = struct {
+            (IrTermData 'm (IrTerm 'm)) type_abs = struct IrTermData.type_abs {
+              param = struct TypeParam {
                 var = ta.param.var,
                 kind = ta.param.kind,
                 bounds = new_bounds
@@ -919,7 +919,7 @@ scope ['m: Region] {
         },
         _ => self.data
       };
-      struct {
+      struct IrTerm {
         data = new_data,
         typ = new_typ,
         pos = self.pos

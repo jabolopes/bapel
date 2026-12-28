@@ -746,7 +746,7 @@ fn print_term(p: &Self, term: &IrTerm 'm) -> () {
         format (p, "std::in_place_index<{idx}>, ");
       }
       let val_term = inj.value.as_raw ();
-      if val_term.data is struct_t {
+      if val_term.data is struct_t st_data && st_data.type_name is none {
         let old_pos = p.position;
         p.position <- variant { Position bind_position = () };
         match {

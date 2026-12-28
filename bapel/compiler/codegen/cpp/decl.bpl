@@ -69,7 +69,7 @@ fn group_inherent_impls(reg: RegionHandle 'm, tis: &Vec 'm (IrTraitImpl 'm)) -> 
             for m in ti.methods {
               merged_methods.push m;
             }
-            out.set (idx, struct {
+            out.set (idx, struct IrTraitImpl {
               case_val = existing.case_val,
               type_params = existing.type_params,
               trait_type = existing.trait_type,

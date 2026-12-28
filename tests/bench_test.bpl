@@ -204,7 +204,7 @@ fn execute_bench ['r: Region, 'c: Region](reg: RegionHandle 'r, cmd: String 'c) 
             cb <- v;
           };
         };
-        regions.push (struct {
+        regions.push (struct RegionStat {
           name = rname,
           instances = inst,
           peak = peak,
@@ -218,7 +218,7 @@ fn execute_bench ['r: Region, 'c: Region](reg: RegionHandle 'r, cmd: String 'c) 
     };
   };
 
-  struct {
+  struct BenchOutput {
     rc = rc,
     wall_ms = wall_ms,
     user_ms = user_ms,
@@ -312,7 +312,7 @@ pub fn main () -> i32 {
             continue;
           };
           if first == "region" && tn == 4 {
-            region_budgets.insert (toks.get 1, struct {
+            region_budgets.insert (toks.get 1, struct RegionBudget {
               max_peak = parse_i64 (toks.get 2),
               max_total = parse_i64 (toks.get 3)
             });

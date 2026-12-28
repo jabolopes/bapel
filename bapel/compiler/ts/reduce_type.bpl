@@ -122,7 +122,7 @@ fn predicate_impl(
       for f in fields {
         let (ft, next_ctx) = cur_ctx.predicate_impl (f.typ.as_raw (), tvars);
         cur_ctx <- next_ctx;
-        nf.push (struct { id = f.id, typ = self.mod_reg.alloc ft });
+        nf.push (struct NamedType { id = f.id, typ = self.mod_reg.alloc ft });
       }
       (IrType.new_struct nf, cur_ctx)
     },
@@ -139,7 +139,7 @@ fn predicate_impl(
       for tag in tags {
         let (tt, next_ctx) = cur_ctx.predicate_impl (tag.typ.as_raw (), tvars);
         cur_ctx <- next_ctx;
-        nt.push (struct { id = tag.id, typ = self.mod_reg.alloc tt });
+        nt.push (struct NamedType { id = tag.id, typ = self.mod_reg.alloc tt });
       }
       (IrType.new_variant nt, cur_ctx)
     },
@@ -203,7 +203,7 @@ fn peel_to_head(
           let arg_val = args.get (an - 1);
           args.pop_back ();
           let resolved_arg = apply_substs (self.mod_reg, &arg_val, substs);
-          substs.push (struct { var = l.var, val = resolved_arg });
+          substs.push (struct VarSubst { var = l.var, val = resolved_arg });
           cur <- l.body.get ();
         } else {
           break;
@@ -214,7 +214,7 @@ fn peel_to_head(
           some at => at,
           none _ => apply_substs (self.mod_reg, &cur, substs)
         };
-        substs.push (struct { var = m.var, val = mu_val });
+        substs.push (struct VarSubst { var = m.var, val = mu_val });
         cur <- m.body.get ();
       },
       _ => { break; }

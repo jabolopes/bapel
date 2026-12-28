@@ -112,7 +112,7 @@ scope ['s: Region, 'p: Region] {
       return (1, usage);
     }
 
-    let opts: TypecheckOptions = struct {
+    let opts = struct TypecheckOptions {
       skip_default_context = false,
       skip_term_typechecker = false,
       skip_undefined_term_checks = false

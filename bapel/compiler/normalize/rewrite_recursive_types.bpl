@@ -90,7 +90,7 @@ fn rewrite_type_self_rec(
         new_bounds.push (rewrite_type_self_rec (mod_reg, &b, alias_id, params, self_var, pos)?);
       }
       let rbody = rewrite_type_self_rec (mod_reg, fa.body.as_raw (), alias_id, params, self_var, pos)?;
-      let np = struct {
+      let np = struct TypeParam {
         var = fa.param.var,
         kind = fa.param.kind,
         bounds = new_bounds
@@ -115,7 +115,7 @@ fn rewrite_type_self_rec(
       let new_fields = Vec.mk mod_reg;
       for f in fields {
         let rf = rewrite_type_self_rec (mod_reg, f.typ.as_raw (), alias_id, params, self_var, pos)?;
-        new_fields.push (struct { id = f.id, typ = mod_reg.alloc rf });
+        new_fields.push (struct NamedType { id = f.id, typ = mod_reg.alloc rf });
       }
       let res = IrType.new_struct new_fields;
       res.pos <- typ.pos;
@@ -134,7 +134,7 @@ fn rewrite_type_self_rec(
       let new_tags = Vec.mk mod_reg;
       for tag in tags {
         let rt = rewrite_type_self_rec (mod_reg, tag.typ.as_raw (), alias_id, params, self_var, pos)?;
-        new_tags.push (struct { id = tag.id, typ = mod_reg.alloc rt });
+        new_tags.push (struct NamedType { id = tag.id, typ = mod_reg.alloc rt });
       }
       let res = IrType.new_variant new_tags;
       res.pos <- typ.pos;
@@ -150,7 +150,7 @@ fn rewrite_single_decl(d: &IrDecl 'm) -> Result (IrDecl 'm) (String 'm) {
       let params = Vec.mk mod_reg;
       let cur = ad.typ;
       for cur.data is lambda_t l {
-        params.push (struct { name = l.var, kind = l.kind });
+        params.push (struct ParamInfo { name = l.var, kind = l.kind });
         cur <- l.body.get ();
       }
 

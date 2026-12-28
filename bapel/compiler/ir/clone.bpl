@@ -8,7 +8,7 @@ imports {
 
 scope ['a: Region, 'b: Region] {
   fn clone_pos(p: &Pos 'a, dst: RegionHandle 'b) -> Pos 'b {
-    struct {
+    struct Pos {
       filename = p.filename.clone_into dst,
       begin_line = p.begin_line,
       end_line = p.end_line
@@ -16,7 +16,7 @@ scope ['a: Region, 'b: Region] {
   }
 
   fn clone_symbol(s: &IrSymbol 'a, dst: RegionHandle 'b) -> IrSymbol 'b {
-    struct {
+    struct IrSymbol {
       module_id = s.module_id.clone_into dst,
       name = s.name.clone_into dst,
       is_internal = s.is_internal
@@ -24,7 +24,7 @@ scope ['a: Region, 'b: Region] {
   }
 
   pub fn clone_module_id(m: &ModuleID 'a, dst: RegionHandle 'b) -> ModuleID 'b {
-    struct {
+    struct ModuleID {
       name = m.name.clone_into dst,
       pos = clone_pos (&m.pos, dst)
     }
@@ -47,7 +47,7 @@ scope ['a: Region, 'b: Region] {
     for b in tp.bounds {
       bounds.push (clone_type ['a, 'b] (&b, dst));
     }
-    struct {
+    struct TypeParam {
       var = tp.var.clone_into dst,
       kind = clone_kind (&tp.kind, dst),
       bounds = bounds
@@ -58,7 +58,7 @@ scope ['a: Region, 'b: Region] {
     let out = Vec.mk dst;
     for nt in nts {
       let t = nt.typ.get ();
-      let cloned: NamedType 'b (IrType 'b) = struct {
+      let cloned = struct NamedType {
         id = nt.id.clone_into dst,
         typ = dst.alloc (clone_type ['a, 'b] (&t, dst))
       };
@@ -74,7 +74,7 @@ scope ['a: Region, 'b: Region] {
         let f = a.fun.get ();
         let arg = a.arg.get ();
         variant {
-          (IrTypeData 'b (IrType 'b)) app_t = struct {
+          (IrTypeData 'b (IrType 'b)) app_t = struct IrTypeData.app_t {
             fun = dst.alloc (clone_type ['a, 'b] (&f, dst)),
             arg = dst.alloc (clone_type ['a, 'b] (&arg, dst))
           }
@@ -83,7 +83,7 @@ scope ['a: Region, 'b: Region] {
       array_t a => {
         let e = a.elem.get ();
         variant {
-          (IrTypeData 'b (IrType 'b)) array_t = struct {
+          (IrTypeData 'b (IrType 'b)) array_t = struct IrTypeData.array_t {
             elem = dst.alloc (clone_type ['a, 'b] (&e, dst)),
             size = a.size
           }
@@ -93,7 +93,7 @@ scope ['a: Region, 'b: Region] {
       forall_t f => {
         let body = f.body.get ();
         variant {
-          (IrTypeData 'b (IrType 'b)) forall_t = struct {
+          (IrTypeData 'b (IrType 'b)) forall_t = struct IrTypeData.forall_t {
             param = clone_type_param (&f.param, dst),
             body = dst.alloc (clone_type ['a, 'b] (&body, dst))
           }
@@ -103,7 +103,7 @@ scope ['a: Region, 'b: Region] {
         let arg = f.arg.get ();
         let ret = f.ret.get ();
         variant {
-          (IrTypeData 'b (IrType 'b)) fun_t = struct {
+          (IrTypeData 'b (IrType 'b)) fun_t = struct IrTypeData.fun_t {
             arg = dst.alloc (clone_type ['a, 'b] (&arg, dst)),
             ret = dst.alloc (clone_type ['a, 'b] (&ret, dst))
           }
@@ -112,7 +112,7 @@ scope ['a: Region, 'b: Region] {
       lambda_t l => {
         let body = l.body.get ();
         variant {
-          (IrTypeData 'b (IrType 'b)) lambda_t = struct {
+          (IrTypeData 'b (IrType 'b)) lambda_t = struct IrTypeData.lambda_t {
             var = l.var.clone_into dst,
             kind = clone_kind (&l.kind, dst),
             body = dst.alloc (clone_type ['a, 'b] (&body, dst))
@@ -122,7 +122,7 @@ scope ['a: Region, 'b: Region] {
       mu_t m => {
         let body = m.body.get ();
         variant {
-          (IrTypeData 'b (IrType 'b)) mu_t = struct {
+          (IrTypeData 'b (IrType 'b)) mu_t = struct IrTypeData.mu_t {
             var = m.var.clone_into dst,
             kind = clone_kind (&m.kind, dst),
             body = dst.alloc (clone_type ['a, 'b] (&body, dst))
@@ -155,7 +155,7 @@ scope ['a: Region, 'b: Region] {
   fn clone_function_args(args: &Vec 'a (FunctionArg 'a), dst: RegionHandle 'b) -> Vec 'b (FunctionArg 'b) {
     let out = Vec.mk dst;
     for a in args {
-      let ca: FunctionArg 'b = struct {
+      let ca = struct FunctionArg {
         id = a.id.clone_into dst,
         typ = clone_type ['a, 'b] (&a.typ, dst)
       };
@@ -167,7 +167,7 @@ scope ['a: Region, 'b: Region] {
   fn clone_signatures(sigs: &Vec 'a (IrSignature 'a), dst: RegionHandle 'b) -> Vec 'b (IrSignature 'b) {
     let out = Vec.mk dst;
     for s in sigs {
-      let cs: IrSignature 'b = struct {
+      let cs = struct IrSignature {
         id = s.id.clone_into dst,
         type_params = clone_type_params (&s.type_params, dst),
         args = clone_function_args (&s.args, dst),
@@ -181,33 +181,33 @@ scope ['a: Region, 'b: Region] {
   pub fn clone_decl(d: &IrDecl 'a, dst: RegionHandle 'b) -> IrDecl 'b {
     let data: IrDeclData 'b = match d.data {
       term_decl td => variant {
-        (IrDeclData 'b) term_decl = struct {
+        (IrDeclData 'b) term_decl = struct IrDeclData.term_decl {
           id = td.id.clone_into dst,
           typ = clone_type ['a, 'b] (&td.typ, dst)
         }
       },
       alias_decl ad => variant {
-        (IrDeclData 'b) alias_decl = struct {
+        (IrDeclData 'b) alias_decl = struct IrDeclData.alias_decl {
           id = ad.id.clone_into dst,
           kind = clone_kind (&ad.kind, dst),
           typ = clone_type ['a, 'b] (&ad.typ, dst)
         }
       },
       name_decl nd => variant {
-        (IrDeclData 'b) name_decl = struct {
+        (IrDeclData 'b) name_decl = struct IrDeclData.name_decl {
           id = nd.id.clone_into dst,
           kind = clone_kind (&nd.kind, dst)
         }
       },
       trait_decl tr => variant {
-        (IrDeclData 'b) trait_decl = struct {
+        (IrDeclData 'b) trait_decl = struct IrDeclData.trait_decl {
           id = tr.id.clone_into dst,
           type_params = clone_type_params (&tr.type_params, dst),
           methods = clone_signatures (&tr.methods, dst)
         }
       },
       impl_decl im => variant {
-        (IrDeclData 'b) impl_decl = struct {
+        (IrDeclData 'b) impl_decl = struct IrDeclData.impl_decl {
           case_val = im.case_val,
           type_params = clone_type_params (&im.type_params, dst),
           trait_type = clone_type ['a, 'b] (&im.trait_type, dst),
@@ -216,7 +216,7 @@ scope ['a: Region, 'b: Region] {
         }
       }
     };
-    struct {
+    struct IrDecl {
       data = data,
       module_id = d.module_id.clone_into dst,
       export_flag = d.export_flag,

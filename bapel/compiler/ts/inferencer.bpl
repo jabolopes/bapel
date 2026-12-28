@@ -29,7 +29,7 @@ impl Expect 'm {
 fn wrap_ptr_get(mod_reg: RegionHandle 'm, cur_term: IrTerm 'm, inner: IrType 'm, pos: Pos 'm) -> IrTerm 'm {
   let a_var: IrType 'm = IrType.new_var "a";
   let ptr_a = IrType.new_app (mod_reg, IrType.new_name "Ptr", a_var);
-  let tp_a: TypeParam 'm (IrType 'm) = struct {
+  let tp_a = struct (TypeParam 'm (IrType 'm)) {
     var = "a",
     kind = IrKind.new_type ['m] (),
     bounds = Vec.mk mod_reg
@@ -40,7 +40,7 @@ fn wrap_ptr_get(mod_reg: RegionHandle 'm, cur_term: IrTerm 'm, inner: IrType 'm,
   );
   let ptr_inner = IrType.new_app (mod_reg, IrType.new_name "Ptr", inner);
   let inst_ty = IrType.new_fun (mod_reg, ptr_inner, inner);
-  let var_term: IrTerm 'm = struct {
+  let var_term = struct IrTerm {
     data = variant { (IrTermData 'm (IrTerm 'm)) var_t = IrSymbol.mk "Ptr::get" },
     typ = Optional.some ptr_get_ty,
     pos = pos
@@ -55,12 +55,12 @@ fn wrap_region_ptr_get(mod_reg: RegionHandle 'm, cur_term: IrTerm 'm, kind_id: i
   let r_var: IrType 'm = IrType.new_var "r";
   let a_var: IrType 'm = IrType.new_var "a";
   let rptr_ra = IrType.new_app (mod_reg, IrType.new_app (mod_reg, IrType.new_name (ctor_name.clone_into mod_reg), r_var), a_var);
-  let tp_r: TypeParam 'm (IrType 'm) = struct {
+  let tp_r = struct (TypeParam 'm (IrType 'm)) {
     var = "r",
     kind = IrKind.new_region ['m] (),
     bounds = Vec.mk mod_reg
   };
-  let tp_a: TypeParam 'm (IrType 'm) = struct {
+  let tp_a = struct (TypeParam 'm (IrType 'm)) {
     var = "a",
     kind = IrKind.new_type ['m] (),
     bounds = Vec.mk mod_reg
@@ -73,7 +73,7 @@ fn wrap_region_ptr_get(mod_reg: RegionHandle 'm, cur_term: IrTerm 'm, kind_id: i
   let inst1_ty = IrType.new_forall (mod_reg, tp_a, IrType.new_fun (mod_reg, rptr_reg_a, IrType.new_var "a"));
   let rptr_reg_inner = IrType.new_app (mod_reg, IrType.new_app (mod_reg, IrType.new_name (ctor_name.clone_into mod_reg), reg), inner);
   let inst2_ty = IrType.new_fun (mod_reg, rptr_reg_inner, inner);
-  let var_term: IrTerm 'm = struct {
+  let var_term = struct IrTerm {
     data = variant { (IrTermData 'm (IrTerm 'm)) var_t = IrSymbol.mk (fn_name.clone_into mod_reg) },
     typ = Optional.some fn_ty,
     pos = pos
@@ -142,7 +142,7 @@ fn infer_err(msg: String 'r) -> Result (IrTerm 'm, Context 'm 'r) (String 'r) {
 
 impl Infer 'm 'r {
 fn mk(mod_reg: RegionHandle 'm, reg: RegionHandle 'r) -> Infer 'm 'r {
-  struct {
+  struct Infer {
     state = UnificationState.mk mod_reg,
     expect_returns = Vec.mk reg
   }
@@ -496,7 +496,7 @@ fn infer_const(
       return self.infer_term_res (ctx, &wrapped, parent_is_app_type, &opt_t);
     }
   }
-  let tp: TypeParam 'm (IrType 'm) = struct {
+  let tp = struct (TypeParam 'm (IrType 'm)) {
     var = "a",
     kind = IrKind.new_type ['m] (),
     bounds = Vec.mk ctx.mod_reg
@@ -577,7 +577,7 @@ fn infer_lambda(
 
   let resolved_arg = match arg_type {
     some t => {
-      let a: FunctionArg 'm = struct { id = arg.id, typ = t };
+      let a = struct FunctionArg { id = arg.id, typ = t };
       a
     },
     none _ => {
@@ -587,7 +587,7 @@ fn infer_lambda(
       }
       match opt_t {
         some t => {
-          let a: FunctionArg 'm = struct { id = arg.id, typ = t };
+          let a = struct FunctionArg { id = arg.id, typ = t };
           a
         },
         none _ => {
@@ -773,7 +773,7 @@ fn infer_match(
             }
           }
         }
-        new_arms.push (struct {
+        new_arms.push (struct MatchArm {
           tag = arm.tag,
           arg = arm.arg,
           body = ctx.mod_reg.alloc bterm,
@@ -911,9 +911,9 @@ fn infer_struct(
       field_expect <- Expect.expect_sub ft;
     }
     let (vt, _) = self.infer_term_res (ctx, lv.value.as_raw (), false, &field_expect)?;
-    new_vals.push (struct { label = lv.label, value = ctx.mod_reg.alloc vt });
+    new_vals.push (struct LabelValue { label = lv.label, value = ctx.mod_reg.alloc vt });
     let ftyp = match vt.typ { some v => v, none _ => IrType.new_unit () };
-    result_fields.push (struct { id = lv.label, typ = ctx.mod_reg.alloc ftyp });
+    result_fields.push (struct NamedType { id = lv.label, typ = ctx.mod_reg.alloc ftyp });
   }
   let final_t = match struct_alias {
     some sa => sa,

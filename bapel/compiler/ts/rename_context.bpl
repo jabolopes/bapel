@@ -14,7 +14,7 @@ type RenameContext = struct {
 
 impl RenameContext 'm 'r {
   fn mk(reg: RegionHandle 'r) -> RenameContext 'm 'r {
-    struct {
+    struct (RenameContext 'm 'r) {
       left = Vec.mk reg,
       right = Vec.mk reg
     }
@@ -44,7 +44,7 @@ impl RenameContext 'm 'r {
   }
 
   fn swapped(self: &Self) -> RenameContext 'm 'r {
-    struct {
+    struct RenameContext {
       left = self.right,
       right = self.left
     }

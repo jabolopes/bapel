@@ -226,7 +226,7 @@ fn types_equal(
 
 impl Subtype 'm 'r {
   fn mk(ctx: &Context 'm 'r) -> Subtype 'm 'r {
-    struct {
+    struct Subtype {
       ctx = *ctx,
       assumed = Vec.mk ctx.reg,
       rn = RenameContext.mk ctx.reg
@@ -234,7 +234,7 @@ impl Subtype 'm 'r {
   }
 
   fn swapped(self: &Self) -> Subtype 'm 'r {
-    struct {
+    struct Subtype {
       ctx = self.ctx,
       assumed = self.assumed,
       rn = self.rn.swapped ()
@@ -261,7 +261,7 @@ impl Subtype 'm 'r {
       mu_t lm => {
         match right.data {
           mu_t rm => {
-            self.assumed.push (struct { left = left, right = right });
+            self.assumed.push (struct TypePair { left = left, right = right });
             self.rn.push (lm.var, rm.var);
             let r = self.check (lm.body.as_raw (), rm.body.as_raw ());
             self.rn.pop ();
@@ -269,7 +269,7 @@ impl Subtype 'm 'r {
             return r;
           },
           _ => {
-            self.assumed.push (struct { left = left, right = right });
+            self.assumed.push (struct TypePair { left = left, right = right });
             let unfolded = left.unfold_mu self.ctx.mod_reg;
             let r = self.check (&unfolded, &right);
             self.assumed.pop_back ();
@@ -281,7 +281,7 @@ impl Subtype 'm 'r {
     }
 
     if right.data is mu_t {
-      self.assumed.push (struct { left = left, right = right });
+      self.assumed.push (struct TypePair { left = left, right = right });
       let unfolded = right.unfold_mu self.ctx.mod_reg;
       let r = self.check (&left, &unfolded);
       self.assumed.pop_back ();

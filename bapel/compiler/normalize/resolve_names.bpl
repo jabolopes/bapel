@@ -76,7 +76,7 @@ scope ['m: Region] {
   ) -> IrTerm 'm {
     let none_t = Optional.none [IrType 'm] ();
     let arms = Vec.mk reg;
-    let true_arm: MatchArm 'm (IrTerm 'm) = struct {
+    let true_arm = struct (MatchArm 'm (IrTerm 'm)) {
       tag = "true_t",
       arg = "_",
       body = reg.alloc then_ir,
@@ -84,7 +84,7 @@ scope ['m: Region] {
       by_ref = false
     };
     arms.push true_arm;
-    let false_arm: MatchArm 'm (IrTerm 'm) = struct {
+    let false_arm = struct (MatchArm 'm (IrTerm 'm)) {
       tag = "false_t",
       arg = "_",
       body = reg.alloc else_ir,
@@ -167,7 +167,7 @@ scope ['m: Region] {
           }
         }
 
-        let env: ResolveEnv 'm tmp = struct {
+        let env = struct ResolveEnv {
           mod_reg = mod_reg,
           reg = tmp,
           cur_mod_id = mod.module_id.name,
@@ -205,7 +205,7 @@ scope ['m: Region] {
         }
       }
 
-      Result.ok (struct {
+      Result.ok (struct IrModule {
         module_id = mod.module_id,
         mod_imports = mod.mod_imports,
         mod_impls = mod.mod_impls,
@@ -346,7 +346,7 @@ scope ['m: Region, 'r: Region] {
         }
 
         let arms = Vec.mk reg;
-        let match_arm: MatchArm 'm (IrTerm 'm) = struct {
+        let match_arm = struct (MatchArm 'm (IrTerm 'm)) {
           tag = is_e.tag,
           arg = arm_arg,
           body = reg.alloc body,
@@ -354,7 +354,7 @@ scope ['m: Region, 'r: Region] {
           by_ref = arm_by_ref
         };
         arms.push match_arm;
-        let wild_arm: MatchArm 'm (IrTerm 'm) = struct {
+        let wild_arm = struct (MatchArm 'm (IrTerm 'm)) {
           tag = "_",
           arg = "",
           body = reg.alloc fallback,
@@ -458,7 +458,7 @@ scope ['m: Region, 'r: Region] {
     for b in tp.bounds {
       new_bounds.push (resolve_type (env, b));
     }
-    struct {
+    struct TypeParam {
       var = tp.var,
       kind = tp.kind,
       bounds = new_bounds
@@ -518,7 +518,7 @@ scope ['m: Region, 'r: Region] {
         let new_fields = Vec.mk env.mod_reg;
         for f in fields {
           let rt = resolve_type (env, f.typ.get ());
-          new_fields.push (struct { id = f.id, typ = env.mod_reg.alloc rt });
+          new_fields.push (struct NamedType { id = f.id, typ = env.mod_reg.alloc rt });
         }
         IrType.mk (variant { (IrTypeData 'm (IrType 'm)) struct_t = new_fields }, pos)
       },
@@ -533,7 +533,7 @@ scope ['m: Region, 'r: Region] {
         let new_tags = Vec.mk env.mod_reg;
         for t in tags {
           let rt = resolve_type (env, t.typ.get ());
-          new_tags.push (struct { id = t.id, typ = env.mod_reg.alloc rt });
+          new_tags.push (struct NamedType { id = t.id, typ = env.mod_reg.alloc rt });
         }
         IrType.mk (variant { (IrTypeData 'm (IrType 'm)) variant_t = new_tags }, pos)
       },
@@ -554,11 +554,11 @@ scope ['m: Region, 'r: Region] {
     }
     let new_args = Vec.mk env.mod_reg;
     for a in sig.args {
-      new_args.push (struct { id = a.id, typ = resolve_type (env, a.typ) });
+      new_args.push (struct FunctionArg { id = a.id, typ = resolve_type (env, a.typ) });
     }
     let rret = resolve_type (env, sig.ret_type);
     pop_scope_to (&env.tscope, saved_t);
-    struct {
+    struct IrSignature {
       id = sig.id,
       type_params = new_tps,
       args = new_args,
@@ -571,12 +571,12 @@ scope ['m: Region, 'r: Region] {
       term_decl td => {
         let rt = resolve_type (env, td.typ);
         let out = IrDecl.new_term (td.id, rt, d.export_flag, d.pos);
-        struct { data = out.data, module_id = d.module_id, export_flag = d.export_flag, is_extern = d.is_extern, pos = d.pos }
+        struct IrDecl { data = out.data, module_id = d.module_id, export_flag = d.export_flag, is_extern = d.is_extern, pos = d.pos }
       },
       alias_decl ad => {
         let rt = resolve_type (env, ad.typ);
         let out = IrDecl.new_alias (ad.id, ad.kind, rt, d.export_flag);
-        struct { data = out.data, module_id = d.module_id, export_flag = d.export_flag, is_extern = d.is_extern, pos = d.pos }
+        struct IrDecl { data = out.data, module_id = d.module_id, export_flag = d.export_flag, is_extern = d.is_extern, pos = d.pos }
       },
       trait_decl td => {
         let saved_t = env.tscope.size ();
@@ -592,7 +592,7 @@ scope ['m: Region, 'r: Region] {
         }
         pop_scope_to (&env.tscope, saved_t);
         let out = IrDecl.new_trait (td.id, new_tps, new_methods, d.export_flag, d.pos);
-        struct { data = out.data, module_id = d.module_id, export_flag = d.export_flag, is_extern = d.is_extern, pos = d.pos }
+        struct IrDecl { data = out.data, module_id = d.module_id, export_flag = d.export_flag, is_extern = d.is_extern, pos = d.pos }
       },
       impl_decl id => {
         let saved_t = env.tscope.size ();
@@ -610,7 +610,7 @@ scope ['m: Region, 'r: Region] {
         }
         pop_scope_to (&env.tscope, saved_t);
         let out = IrDecl.new_impl (id.case_val, new_tps, rtt, rtn, new_methods, d.pos);
-        struct { data = out.data, module_id = d.module_id, export_flag = d.export_flag, is_extern = d.is_extern, pos = d.pos }
+        struct IrDecl { data = out.data, module_id = d.module_id, export_flag = d.export_flag, is_extern = d.is_extern, pos = d.pos }
       },
       _ => d
     }
@@ -761,7 +761,7 @@ scope ['m: Region, 'r: Region] {
 
         let arms = Vec.mk reg;
         let none_body = IrTerm.new_break (none_t, pos);
-        let none_arm: MatchArm 'm (IrTerm 'm) = struct {
+        let none_arm = struct (MatchArm 'm (IrTerm 'm)) {
           tag = "none",
           arg = "_",
           body = reg.alloc none_body,
@@ -769,7 +769,7 @@ scope ['m: Region, 'r: Region] {
           by_ref = false
         };
         arms.push none_arm;
-        let some_arm: MatchArm 'm (IrTerm 'm) = struct {
+        let some_arm = struct (MatchArm 'm (IrTerm 'm)) {
           tag = "some",
           arg = loop_var,
           body = reg.alloc body,
@@ -886,14 +886,14 @@ scope ['m: Region, 'r: Region] {
         let err_call = IrTerm.new_app_term (reg, err_ctor, err_var, none_t, pos);
         let err_ret = IrTerm.new_return (reg, err_call, none_t, pos);
         let arms: Vec 'm (MatchArm 'm (IrTerm 'm)) = Vec.mk reg;
-        arms.push (struct {
+        arms.push (struct (MatchArm 'm (IrTerm 'm)) {
           tag = "ok",
           arg = ok_name,
           body = reg.alloc ok_body,
           index = Optional.none (),
           by_ref = false
         });
-        arms.push (struct {
+        arms.push (struct (MatchArm 'm (IrTerm 'm)) {
           tag = "err",
           arg = err_name,
           body = reg.alloc err_ret,
@@ -965,7 +965,7 @@ scope ['m: Region, 'r: Region] {
         let false_t: IrTerm 'm = IrTerm.new_var "false";
         false_t.pos <- pos;
         let arms = Vec.mk reg;
-        let match_arm: MatchArm 'm (IrTerm 'm) = struct {
+        let match_arm = struct (MatchArm 'm (IrTerm 'm)) {
           tag = is_e.tag,
           arg = "_",
           body = reg.alloc true_t,
@@ -973,7 +973,7 @@ scope ['m: Region, 'r: Region] {
           by_ref = false
         };
         arms.push match_arm;
-        let wild_arm: MatchArm 'm (IrTerm 'm) = struct {
+        let wild_arm = struct (MatchArm 'm (IrTerm 'm)) {
           tag = "_",
           arg = "",
           body = reg.alloc false_t,
@@ -1035,7 +1035,7 @@ scope ['m: Region, 'r: Region] {
           collect_and_conjuncts (&cond_ast, &conjuncts);
           if conjuncts.size () > 1 {
             let fb_name = env.gen_id "fb";
-            let dummy_arg: FunctionArg 'm = struct { id = "_", typ = IrType.new_name "i64" };
+            let dummy_arg = struct (FunctionArg 'm) { id = "_", typ = IrType.new_name "i64" };
             let fb_body = if acc.data is block {
               acc
             } else {
@@ -1085,7 +1085,7 @@ scope ['m: Region, 'r: Region] {
               b <- prepend_ir_pattern_bindings (env, &a.pat, tmp_name, raw_b, pos);
             }
           }
-          let ma: MatchArm 'm (IrTerm 'm) = struct {
+          let ma = struct (MatchArm 'm (IrTerm 'm)) {
             tag = a.tag,
             arg = arm_arg,
             body = reg.alloc b,
@@ -1117,7 +1117,7 @@ scope ['m: Region, 'r: Region] {
             let qual = sb.freeze ();
             let sym = resolve_term_symbol (env, IrSymbol.mk qual);
             if sym.module_id != "__unresolved" {
-              return struct {
+              return struct IrTerm {
                 data = variant { (IrTermData 'm (IrTerm 'm)) var_t = sym },
                 typ = none_t,
                 pos = pos
@@ -1140,7 +1140,7 @@ scope ['m: Region, 'r: Region] {
         let out = Vec.mk reg;
         for lv in s.values {
           let v = if lv.value.is_set () { lower_expr (env, lv.value.as_raw ()) } else { IrTerm.new_unit () };
-          let ilv: LabelValue 'm (IrTerm 'm) = struct { label = lv.label, value = reg.alloc v };
+          let ilv = struct LabelValue { label = lv.label, value = reg.alloc v };
           out.push ilv;
         }
         IrTerm.new_named_struct (tn, out, none_t, pos)
@@ -1172,7 +1172,7 @@ scope ['m: Region, 'r: Region] {
       },
       ast_var v => {
         let sym = resolve_term_symbol (env, IrSymbol.mk v);
-        struct {
+        struct IrTerm {
           data = variant { (IrTermData 'm (IrTerm 'm)) var_t = sym },
           typ = none_t,
           pos = pos
@@ -1197,7 +1197,7 @@ scope ['m: Region, 'r: Region] {
     }
     let new_args = Vec.mk env.mod_reg;
     for a in f.args {
-      let na: FunctionArg 'm = struct {
+      let na = struct FunctionArg {
         id = a.id,
         typ = resolve_type (env, a.typ)
       };
