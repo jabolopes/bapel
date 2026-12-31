@@ -21,6 +21,11 @@ pub fn grpc_invalid_argument() -> i32 { 3 }
 pub fn grpc_not_found() -> i32 { 5 }
 pub fn grpc_internal() -> i32 { 13 }
 
+pub type UnaryCall ['r: Region, 'req: Type] = struct {
+  reg: RegionHandle 'r,
+  req: 'req
+}
+
 extern {
   pub type GrpcServer ['r: Region]
   impl ['r: Region] (GrpcServer 'r) {
