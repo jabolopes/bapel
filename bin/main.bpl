@@ -8,12 +8,22 @@ imports {
 }
 
 impls {
-  "codegen.bpl"
   "cmd_build.bpl"
   "cmd_cc.bpl"
   "cmd_parse.bpl"
   "cmd_query.bpl"
   "cmd_test.bpl"
+}
+
+scope ['s: Region] {
+  fn getSubArgs(reg: RegionHandle 's, args: &Vec 's (String 's), start: i64) -> Vec 's (String 's) {
+    let sub = Vec.mk reg;
+    let n = args.size ();
+    for i in Range.mk (start, n) {
+      sub.push (args.get i);
+    }
+    sub
+  }
 }
 
 pub fn main(argc: Argc, argv: Argv) -> i32 {

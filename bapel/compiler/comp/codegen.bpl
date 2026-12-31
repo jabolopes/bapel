@@ -1,9 +1,8 @@
-implements bin.main
+implements bapel.compiler.comp
 
 imports {
   bapel.collections
   bapel.compiler.codegen.cpp
-  bapel.compiler.comp
   bapel.compiler.ir
   bapel.core
   bapel.fs
@@ -11,19 +10,10 @@ imports {
 }
 
 scope ['s: Region] {
-  fn mk_session_querier(reg: RegionHandle 's) -> CompQuerier 's {
+  pub fn mk_session_querier(reg: RegionHandle 's) -> CompQuerier 's {
     let finder = CompModuleFinder.empty reg;
     finder.add_prefix ("", ".");
     CompQuerier.mk (reg, finder)
-  }
-
-  fn getSubArgs(reg: RegionHandle 's, args: &Vec 's (String 's), start: i64) -> Vec 's (String 's) {
-    let sub = Vec.mk reg;
-    let n = args.size ();
-    for i in Range.mk (start, n) {
-      sub.push (args.get i);
-    }
-    sub
   }
 
   fn print_module_to_file(
@@ -38,7 +28,7 @@ scope ['s: Region] {
     }
   }
 
-  fn compile_typed_module(
+  pub fn compile_typed_module(
     reg: RegionHandle 's,
     typed: &IrTypedModule 's,
     output_base: String
