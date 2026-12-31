@@ -77,7 +77,7 @@ type CacheState ['c: Region] = struct {
 fn test_sync_region(fails: &i32) -> () {
   let pool = ThreadPool.mk 4;
   region server_reg : Global {
-    let cache: SyncRegion server_reg CacheState = sync region creg : server_reg {
+    let cache = sync region creg : server_reg {
       let s = struct CacheState {
         entries = Map.mk ['creg, String 'creg, String 'creg] creg
       };

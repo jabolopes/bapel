@@ -217,7 +217,7 @@ scope ['r: Region] {
           skip_undefined_term_checks = false
         };
         let n_jobs = jobs.size ();
-        let err_sync: SyncRegion 'r JobErrors = sync region creg : reg [n_jobs] {
+        let err_sync = sync region creg : reg [n_jobs] {
           let v = Vec.mk creg;
           for _ in Range.mk (0, n_jobs) {
             v.push (Optional.none ());
