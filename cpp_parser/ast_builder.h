@@ -1108,6 +1108,34 @@ public:
         reg_, std::move(writer), std::move(parts), pos);
   }
 
+  AstExpr build_format_string_expr(AstExpr reg_expr, std::string_view fmt, Pos pos) {
+    using AstE = ::modules::bapel_compiler_ast::inherents::AstExpr;
+    using AstP = ::modules::bapel_compiler_ast::inherents::AstPattern;
+    std::string sb_name = "$fmt_sb";
+    // let $fmt_sb = StringBuilder::mk reg_expr
+    AstExpr sb_mk = AstE::new_app_term(
+        reg_, AstE::new_var(reg_->copy_string("StringBuilder::mk"), pos), std::move(reg_expr), pos);
+    AstExpr let_sb = AstE::new_let(
+        reg_, AstP::new_var(reg_->copy_string(sb_name), false),
+        ::modules::bapel_core::inherents::Optional<IrType>::none(), std::move(sb_mk), pos);
+    // format (Ptr::mk $fmt_sb, fmt)
+    AstExpr sb_ptr1 = AstE::new_app_term(
+        reg_, AstE::new_var(reg_->copy_string("Ptr::mk"), pos),
+        AstE::new_var(reg_->copy_string(sb_name), pos), pos);
+    AstExpr fmt_expr = build_format_expr(std::move(sb_ptr1), fmt, pos);
+    // StringBuilder::freeze (Ptr::mk $fmt_sb)
+    AstExpr sb_ptr2 = AstE::new_app_term(
+        reg_, AstE::new_var(reg_->copy_string("Ptr::mk"), pos),
+        AstE::new_var(reg_->copy_string(sb_name), pos), pos);
+    AstExpr freeze_expr = AstE::new_app_term(
+        reg_, AstE::new_var(reg_->copy_string("StringBuilder::freeze"), pos), std::move(sb_ptr2), pos);
+    std::vector<AstExpr> stmts;
+    stmts.push_back(std::move(let_sb));
+    stmts.push_back(std::move(fmt_expr));
+    stmts.push_back(std::move(freeze_expr));
+    return AstE::new_block(to_bpl_vec(reg_, stmts), pos);
+  }
+
   antlrcpp::Any visitBlockStatements(bapelParser::BlockStatementsContext *ctx) override {
     std::vector<AstExpr> exprs;
     if (ctx->statements()) {
@@ -1219,11 +1247,15 @@ public:
       AstExpr arg = ctx->basePrimaryExpr()->accept(this).as<AstExpr>();
       Pos pos = make_pos(fun.pos, arg.pos);
       using ExprData = decltype(fun.data);
-      if (fun.data.tag() == ExprData::Tag::ast_var && fun.data.as_ast_var().sv == "format" &&
+      if (fun.data.tag() == ExprData::Tag::ast_var &&
+          (fun.data.as_ast_var().sv == "format" || fun.data.as_ast_var().sv == "format_string") &&
           arg.data.tag() == ExprData::Tag::ast_tuple) {
         auto& elems = arg.data.as_ast_tuple();
         if (elems.size() == 2 && elems.at(1).data.tag() == ExprData::Tag::ast_const &&
             elems.at(1).data.as_ast_const().tag() == IrLiteral::Tag::str_lit) {
+          if (fun.data.as_ast_var().sv == "format_string") {
+            return build_format_string_expr(elems.at(0), elems.at(1).data.as_ast_const().as_str_lit().sv, pos);
+          }
           return build_format_expr(elems.at(0), elems.at(1).data.as_ast_const().as_str_lit().sv, pos);
         }
       }

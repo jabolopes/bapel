@@ -234,9 +234,7 @@ scope ['r: Region] {
                 let (tc_err, typed) = typecheck_module (mod_reg, opts, &norm_mod);
                 match tc_err {
                   some e => {
-                    let msg = StringBuilder.mk mod_reg;
-                    format (&msg, "Typecheck error in {job.baseFile}:\n{e}\n");
-                    let s = msg.freeze ();
+                    let s = format_string (mod_reg, "Typecheck error in {job.baseFile}:\n{e}\n");
                     err_sync.lock (
                       fn [i, s] (creg, je) {
                         je.errs.set (i, Optional.some (s.clone_into creg));
@@ -251,9 +249,7 @@ scope ['r: Region] {
                       *t <- *t + (tc1 - tc0);
                     });
                     if res != 0 {
-                      let msg = StringBuilder.mk mod_reg;
-                      format (&msg, "Failed to compile: {job.baseFile}\n");
-                      let s = msg.freeze ();
+                      let s = format_string (mod_reg, "Failed to compile: {job.baseFile}\n");
                       err_sync.lock (
                         fn [i, s] (creg, je) {
                           je.errs.set (i, Optional.some (s.clone_into creg));
@@ -264,11 +260,9 @@ scope ['r: Region] {
                 }
               },
               err e => {
-                let msg = StringBuilder.mk mod_reg;
-                format (&msg, "Typecheck error in {job.baseFile}:\n{e}\n");
-                let s = msg.freeze ();
+                let s = format_string (mod_reg, "Typecheck error in {job.baseFile}:\n{e}\n");
                 err_sync.lock (
-                  fn ['c: Region] [i, s] (creg: RegionHandle 'c, je: &JobErrors 'c) {
+                  fn [i, s] (creg, je) {
                     je.errs.set (i, Optional.some (s.clone_into creg));
                   }
                 );
@@ -352,9 +346,7 @@ scope ['r: Region] {
     let t3 = monotonic_now_ns ();
     if showStats {
       let ms = (t3 - t2) / 1000000;
-      let sb2 = StringBuilder.mk reg;
-      format (&sb2, "PHASE bazel ms={ms}");
-      eprint (sb2.freeze ());
+      eprint (format_string (reg, "PHASE bazel ms={ms}"));
     }
     if bazel_rc != 0 {
       print "Bazel build failed";

@@ -23,9 +23,7 @@ scope ['r: Region] {
     let t1 = monotonic_now_ns ();
     if showStats {
       let ms = (t1 - t0) / 1000000;
-      let sb = StringBuilder.mk reg;
-      format (&sb, "PHASE cc ms={ms}");
-      eprint (sb.freeze ());
+      eprint (format_string (reg, "PHASE cc ms={ms}"));
     }
     cc_rc
   }
