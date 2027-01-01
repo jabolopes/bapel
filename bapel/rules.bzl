@@ -93,6 +93,7 @@ def bapel_library(
         module_name,
         src,
         impl_srcs = [],
+        cc_srcs = [],
         hdrs = [],
         deps = [],
         copts = [],
@@ -120,7 +121,7 @@ def bapel_library(
     )
     cc_library(
         name = name,
-        srcs = [":" + name + ".cc"],
+        srcs = [":" + name + ".cc"] + cc_srcs,
         hdrs = [":" + name + ".h"] + hdrs,
         copts = ["-std=c++20"] + copts,
         linkopts = linkopts,
@@ -133,6 +134,7 @@ def bapel_binary(
         module_name,
         src,
         impl_srcs = [],
+        cc_srcs = [],
         hdrs = [],
         deps = [],
         copts = [],
@@ -159,7 +161,7 @@ def bapel_binary(
     )
     cc_binary(
         name = name,
-        srcs = [":" + name + ".cc", ":" + name + ".h"] + hdrs,
+        srcs = [":" + name + ".cc", ":" + name + ".h"] + cc_srcs + hdrs,
         copts = ["-std=c++20"] + copts,
         linkopts = linkopts,
         deps = deps,
@@ -171,6 +173,7 @@ def bapel_test(
         module_name,
         src,
         impl_srcs = [],
+        cc_srcs = [],
         hdrs = [],
         deps = [],
         copts = [],
@@ -197,7 +200,7 @@ def bapel_test(
     )
     cc_test(
         name = name,
-        srcs = [":" + name + ".cc", ":" + name + ".h"] + hdrs,
+        srcs = [":" + name + ".cc", ":" + name + ".h"] + cc_srcs + hdrs,
         copts = ["-std=c++20"] + copts,
         linkopts = linkopts,
         deps = deps,

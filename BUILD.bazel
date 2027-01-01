@@ -2,11 +2,11 @@
 
 load("//:bapel/rules.bzl", "bapel_binary", "bapel_library", "bapel_test")
 
-exports_files(["bpl", "bootstrap/bpl"])
+exports_files(["bootstrap/bpl"])
 
 alias(
     name = "bpl_compiler",
-    actual = ":bpl",
+    actual = ":bootstrap/bpl",
     visibility = ["//visibility:public"],
 )
 
@@ -155,6 +155,12 @@ bapel_library(
     name = "bapel_compiler_parser",
     module_name = "bapel.compiler.parser",
     src = "bapel/compiler/parser.bpl",
+    cc_srcs = [
+        "cpp_parser/generated/bapelBaseVisitor.cpp",
+        "cpp_parser/generated/bapelLexer.cpp",
+        "cpp_parser/generated/bapelParser.cpp",
+        "cpp_parser/generated/bapelVisitor.cpp",
+    ],
     hdrs = [
         "cpp_parser/ast_builder.h",
         "cpp_parser/error_listener.h",
@@ -373,6 +379,10 @@ bapel_test(
         ":grpc_grpc",
         ":grpc_kv_pb",
     ],
+    data = glob([
+        "bapel/**/*.bpl",
+        "tests/testdata/**",
+    ]),
 )
 
 bapel_library(
@@ -416,6 +426,10 @@ bapel_test(
         ":bapel_region",
         ":tests_test_util",
     ],
+    data = glob([
+        "bapel/**/*.bpl",
+        "tests/testdata/**",
+    ]),
 )
 
 bapel_test(
@@ -429,6 +443,10 @@ bapel_test(
         ":bapel_region",
         ":tests_test_util",
     ],
+    data = glob([
+        "bapel/**/*.bpl",
+        "tests/testdata/**",
+    ]),
 )
 
 bapel_test(
@@ -446,6 +464,10 @@ bapel_test(
         ":bapel_region",
         ":tests_test_util",
     ],
+    data = glob([
+        "bapel/**/*.bpl",
+        "tests/testdata/**",
+    ]),
 )
 
 bapel_binary(
@@ -479,6 +501,10 @@ bapel_test(
         ":bapel_region",
         ":tests_test_util",
     ],
+    data = glob([
+        "bapel/**/*.bpl",
+        "tests/testdata/**",
+    ]),
 )
 
 bapel_test(
@@ -493,6 +519,10 @@ bapel_test(
         ":bapel_core",
         ":bapel_region",
     ],
+    data = glob([
+        "bapel/**/*.bpl",
+        "tests/testdata/**",
+    ]),
 )
 
 bapel_library(
@@ -526,6 +556,10 @@ bapel_test(
         ":bapel_thread",
         ":tests_test_util",
     ],
+    data = glob([
+        "bapel/**/*.bpl",
+        "tests/testdata/**",
+    ]),
 )
 
 bapel_test(
@@ -542,4 +576,8 @@ bapel_test(
         ":bapel_region",
         ":tests_test_util",
     ],
+    data = glob([
+        "bapel/**/*.bpl",
+        "tests/testdata/**",
+    ]),
 )

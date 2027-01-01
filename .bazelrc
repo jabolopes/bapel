@@ -1,0 +1,9 @@
+build --cxxopt=-std=c++20
+build --cxxopt=-I/usr/include/antlr4-runtime
+build --cxxopt=-Wno-deprecated-declarations
+
+build:san --copt=-fsanitize=address,undefined
+build:san --copt=-fno-omit-frame-pointer
+build:san --copt=-g
+build:san --copt=-DBAPEL_REGION_SAN
+build:san --linkopt=-fsanitize=address,undefined
