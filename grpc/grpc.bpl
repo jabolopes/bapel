@@ -1,4 +1,4 @@
-module grpc.grpc
+pub module grpc.grpc
 
 imports {
   bapel.core

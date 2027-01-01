@@ -1,4 +1,4 @@
-module bapel.region
+pub module bapel.region
 
 imports {
   bapel.core

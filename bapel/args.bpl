@@ -1,4 +1,4 @@
-module bapel.args
+pub module bapel.args
 
 imports {
   bapel.collections

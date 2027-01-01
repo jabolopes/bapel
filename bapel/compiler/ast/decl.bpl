@@ -60,6 +60,7 @@ scope ['m: Region] {
 
   pub type AstSourceFile = struct {
     case_val: AstSourceFileCase,
+    is_pub: bool,
     module_id: ModuleID 'm,
     filename: Filename 'm,
     file_imports: Vec 'm (ModuleID 'm),

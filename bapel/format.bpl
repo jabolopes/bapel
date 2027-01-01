@@ -1,4 +1,4 @@
-module bapel.format
+pub module bapel.format
 
 imports {
   bapel.core

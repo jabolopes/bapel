@@ -26,6 +26,7 @@ struct ID {
 struct SourceFileHeader {
   AstSourceFileCase case_val = ::modules::bapel_compiler_ast::inherents::AstSourceFileCase::ast_base_file();
   ModuleID module_id;
+  bool is_pub = false;
 };
 
 struct Imports {
@@ -200,6 +201,7 @@ public:
     if (src_ctx) body = src_ctx->accept(this).as<std::vector<AstSource>>();
     return AstSourceFile{
         .case_val = header.case_val,
+        .is_pub = header.is_pub,
         .module_id = std::move(header.module_id),
         .filename = Filename{::modules::bapel_core::String(""), Pos{}},
         .file_imports = to_bpl_vec(reg_, imp.ids),
@@ -224,12 +226,20 @@ public:
 
   antlrcpp::Any visitModuleHeader(bapelParser::ModuleHeaderContext *ctx) override {
     ModuleID mid = ctx->moduleID()->accept(this).as<ModuleID>();
-    return SourceFileHeader{::modules::bapel_compiler_ast::inherents::AstSourceFileCase::ast_base_file(), std::move(mid)};
+    return SourceFileHeader{
+        ::modules::bapel_compiler_ast::inherents::AstSourceFileCase::ast_base_file(),
+        std::move(mid),
+        ctx->PUB() != nullptr,
+    };
   }
 
   antlrcpp::Any visitImplementsHeader(bapelParser::ImplementsHeaderContext *ctx) override {
     ModuleID mid = ctx->moduleID()->accept(this).as<ModuleID>();
-    return SourceFileHeader{::modules::bapel_compiler_ast::inherents::AstSourceFileCase::ast_impl_file(), std::move(mid)};
+    return SourceFileHeader{
+        ::modules::bapel_compiler_ast::inherents::AstSourceFileCase::ast_impl_file(),
+        std::move(mid),
+        false,
+    };
   }
 
   antlrcpp::Any visitImportsSection(bapelParser::ImportsSectionContext *ctx) override {

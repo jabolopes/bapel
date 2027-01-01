@@ -1,4 +1,4 @@
-module bapel.thread
+pub module bapel.thread
 
 imports {
   bapel.collections

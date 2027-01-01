@@ -1,4 +1,4 @@
-module bapel.fs
+pub module bapel.fs
 
 imports {
   bapel.collections

@@ -1,4 +1,4 @@
-module bapel.os
+pub module bapel.os
 
 imports {
   bapel.collections

@@ -1,5 +1,5 @@
 
-// Generated from cpp_parser/bapel.g4 by ANTLR 4.9.2
+// Generated from bapel.g4 by ANTLR 4.9.2
 
 #pragma once
 
@@ -213,6 +213,7 @@ public:
     virtual size_t getRuleIndex() const override;
     antlr4::tree::TerminalNode *MODULE();
     ModuleIDContext *moduleID();
+    antlr4::tree::TerminalNode *PUB();
 
 
     virtual antlrcpp::Any accept(antlr4::tree::ParseTreeVisitor *visitor) override;

@@ -1,4 +1,4 @@
-module bapel.collections
+pub module bapel.collections
 
 imports {
   bapel.core

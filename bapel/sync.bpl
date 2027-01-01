@@ -1,4 +1,4 @@
-module bapel.sync
+pub module bapel.sync
 
 imports {
   bapel.core

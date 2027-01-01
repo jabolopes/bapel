@@ -1,4 +1,4 @@
-module bin.main
+pub module bin.main
 
 imports {
   bapel.args

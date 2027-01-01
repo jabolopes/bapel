@@ -1,4 +1,4 @@
-module bapel.core
+pub module bapel.core
 
 impls {
   "core_impl.h"

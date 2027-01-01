@@ -191,7 +191,7 @@ scope ['r: Region] {
               formatStringList (&sb, "deps", &deps);
               formatStringList (&sb, "copts", &copts);
               formatStringList (&sb, "linkopts", &linkopts);
-              if !isTest {
+              if !isTest && sf.is_pub {
                 sb.append "    visibility = [\"//visibility:public\"],\n";
               }
               sb.append ")\n";

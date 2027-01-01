@@ -1,4 +1,4 @@
-module protobuf.wire
+pub module protobuf.wire
 
 imports {
   bapel.core

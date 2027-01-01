@@ -5,7 +5,7 @@ sourceFile: moduleHeader importsSection? implsSection? flagsSection? sources? EO
           | implementsHeader importsSection? implsSection? flagsSection? sources? EOF # implSourceFile
           ;
 
-moduleHeader: MODULE moduleID;
+moduleHeader: PUB? MODULE moduleID;
 implementsHeader: IMPLEMENTS moduleID;
 
 workspace: WORKSPACE LBRACE packagesSection RBRACE;

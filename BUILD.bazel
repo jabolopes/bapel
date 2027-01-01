@@ -54,7 +54,6 @@ bapel_library(
         ":bapel_format",
         ":bapel_region",
     ],
-    visibility = ["//visibility:public"],
 )
 
 bapel_library(
@@ -79,7 +78,6 @@ bapel_library(
         ":bapel_collections",
         ":bapel_region",
     ],
-    visibility = ["//visibility:public"],
 )
 
 bapel_library(
@@ -107,7 +105,6 @@ bapel_library(
         ":bapel_os",
         ":bapel_compiler_codegen_cpp",
     ],
-    visibility = ["//visibility:public"],
 )
 
 bapel_library(
@@ -129,7 +126,6 @@ bapel_library(
         ":bapel_format",
         ":bapel_region",
     ],
-    visibility = ["//visibility:public"],
 )
 
 bapel_library(
@@ -153,7 +149,6 @@ bapel_library(
         ":bapel_compiler_ast",
         ":bapel_compiler_parser",
     ],
-    visibility = ["//visibility:public"],
 )
 
 bapel_library(
@@ -183,7 +178,6 @@ bapel_library(
     linkopts = [
         "-lantlr4-runtime",
     ],
-    visibility = ["//visibility:public"],
 )
 
 bapel_library(
@@ -211,7 +205,6 @@ bapel_library(
         ":bapel_region",
         ":bapel_format",
     ],
-    visibility = ["//visibility:public"],
 )
 
 bapel_library(
@@ -392,7 +385,6 @@ bapel_library(
         ":protobuf_wire",
         ":grpc_grpc",
     ],
-    visibility = ["//visibility:public"],
 )
 
 bapel_library(
@@ -473,7 +465,6 @@ bapel_binary(
         ":bapel_region",
         ":tests_test_util",
     ],
-    visibility = ["//visibility:public"],
 )
 
 bapel_test(
@@ -520,7 +511,6 @@ bapel_library(
         ":bapel_fs",
         ":bapel_region",
     ],
-    visibility = ["//visibility:public"],
 )
 
 bapel_test(
