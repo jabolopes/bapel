@@ -11,18 +11,16 @@ permissions:
 jobs:
   build-linux-x86_64:
     runs-on: ubuntu-24.04
+    container: debian:bookworm
     steps:
       - uses: actions/checkout@v4
 
       - name: Install dependencies
         run: |
-          sudo apt-get update
-          sudo apt-get install -y antlr4 libantlr4-runtime-dev
-
-      - name: Regenerate ANTLR4 parser for host runtime
-        run: |
-          cd cpp_parser
-          antlr4 -Dlanguage=Cpp -visitor -no-listener -o generated bapel.g4
+          apt-get update
+          apt-get install -y curl g++ git libantlr4-runtime-dev
+          curl -fsSL https://github.com/bazelbuild/bazelisk/releases/latest/download/bazelisk-linux-amd64 -o /usr/local/bin/bazel
+          chmod +x /usr/local/bin/bazel
 
       - name: Build bpl
         run: |
