@@ -16,6 +16,35 @@ scope ['s: Region] {
     CompQuerier.mk (reg, finder)
   }
 
+  pub fn mk_session_querier_with_dep_map(reg: RegionHandle 's, dep_map_file: String) -> CompQuerier 's {
+    let finder = CompModuleFinder.empty reg;
+    finder.add_prefix ("", ".");
+    if !(dep_map_file.empty ()) {
+      region tmp : Global {
+        match read_file (tmp, dep_map_file) {
+          some content => {
+            let n = content.size ();
+            let i: i64 = 0;
+            for i < n {
+              let nl = content.find ("\n", i);
+              let end = if nl < 0 { n } else { nl };
+              let line = content.substr (i, end - i);
+              let eq = line.find ("=", 0);
+              if eq > 0 {
+                let mod_name = line.substr (0, eq);
+                let file_path = line.substr (eq + 1, line.size () - eq - 1);
+                finder.add_file (mod_name, file_path);
+              }
+              i <- end + 1;
+            }
+          },
+          none _ => ()
+        }
+      };
+    }
+    CompQuerier.mk (reg, finder)
+  }
+
   fn print_module_to_file(
     mod_reg: RegionHandle 's,
     mod: &IrTypedModule 's,

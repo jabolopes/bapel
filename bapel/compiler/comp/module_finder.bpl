@@ -22,6 +22,7 @@ pub fn rfind_char(s: String, ch: i8) -> i64 {
 scope ['s: Region] {
 pub type CompModuleFinder = struct {
   reg: RegionHandle 's,
+  modules_by_file: Map 's (String 's) (String 's),
   modules_by_name: Map 's (String 's) (String 's),
   modules_by_prefix: Map 's (String 's) (String 's)
 }
@@ -30,9 +31,14 @@ impl CompModuleFinder 's {
   fn empty(reg: RegionHandle 's) -> CompModuleFinder 's {
     struct CompModuleFinder {
       reg = reg,
+      modules_by_file = Map.mk reg,
       modules_by_name = Map.mk reg,
       modules_by_prefix = Map.mk reg
     }
+  }
+
+  fn add_file(self: &Self, name: String, filepath: String) -> () {
+    self.modules_by_file.insert (name.clone_into self.reg, filepath.clone_into self.reg);
   }
 
   fn add_module(self: &Self, name: String, pkg: String) -> () {
@@ -69,6 +75,10 @@ impl CompModuleFinder 's {
   }
 
   fn base_source_filename ['r: Region](self: &Self, reg: RegionHandle 'r, module_id: &ModuleID) -> Filename 'r {
+    let key = module_id.name.clone_into self.reg;
+    if self.modules_by_file.get &key is some f {
+      return struct Filename { value = f.clone_into reg, pos = Pos.empty () };
+    }
     let pkg: String 's = match {
       self.lookup_module_by_name module_id is some v => v,
       self.lookup_module_by_prefix module_id is some v => v,
