@@ -19,14 +19,11 @@ PLATFORMS = {
     ],
 }
 
-# Populate when publishing prebuilt `bpl` binaries to GitHub Releases:
-#
-# BAPEL_VERSIONS = {
-#     "0.1.0": {
-#         "linux_x86_64": {
-#             "url": "https://github.com/bapel-lang/bapel/releases/download/v0.1.0/bpl-linux-x86_64",
-#             "sha256": "<64-hex-sha256>",
-#         },
-#     },
-# }
-BAPEL_VERSIONS = {}
+BAPEL_VERSIONS = {
+    "0.1.0": {
+        "linux_x86_64": {
+            "url": "https://github.com/bapel-lang/bapel/releases/download/v0.1.0/bpl-linux-x86_64",
+            "sha256": "928d27a1ab80ca04ead1a3d4f18312341fd91740640de0353a5185fab3ae0584",
+        },
+    },
+}

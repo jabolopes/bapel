@@ -190,16 +190,28 @@
   "moduleExtensions": {
     "@@bapel+//:bapel/extensions.bzl%bapel_toolchains": {
       "general": {
-        "bzlTransitiveDigest": "v5svL5tqXoMpGwqVSX3cJ+3XRBx2h7fV/y5vYJfk5Os=",
-        "usagesDigest": "i+uANnt7HBPySeh71HhW6ONBoq3tFRNyd00eDwPSXpQ=",
+        "bzlTransitiveDigest": "yOFtS+DRH4Prl7NHFVU7gnoTLKtL72n4uU3QzkER2Xo=",
+        "usagesDigest": "Su5D1i6qir7q90MvZDE3+vpqbgEuGmAl7GAi9izIDlw=",
         "recordedInputs": [
           "REPO_MAPPING:bapel+,bazel_tools bazel_tools"
         ],
         "generatedRepoSpecs": {
+          "bapel_compiler_linux_x86_64": {
+            "repoRuleId": "@@bazel_tools//tools/build_defs/repo:http.bzl%http_file",
+            "attributes": {
+              "urls": [
+                "https://github.com/bapel-lang/bapel/releases/download/v0.1.0/bpl-linux-x86_64"
+              ],
+              "sha256": "928d27a1ab80ca04ead1a3d4f18312341fd91740640de0353a5185fab3ae0584",
+              "executable": true
+            }
+          },
           "bapel_toolchains": {
             "repoRuleId": "@@bapel+//:bapel/extensions.bzl%_bapel_toolchains_repo",
             "attributes": {
-              "platforms": []
+              "platforms": [
+                "linux_x86_64"
+              ]
             }
           }
         }

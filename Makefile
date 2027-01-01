@@ -38,12 +38,3 @@ bpl:
 	rm -f $@
 	cp bazel-bin/bin_main $@
 	chmod +w $@
-
-.PHONY: bootstrap
-bootstrap: bpl
-	rm -f bootstrap/bpl
-	cp bpl bootstrap/bpl
-	bazel build //:bin_main
-	rm -f bpl
-	cp bazel-bin/bin_main bpl
-	chmod +w bpl
