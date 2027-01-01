@@ -40,8 +40,9 @@ def _bapel_codegen_impl(ctx):
     )
 
     out_base = out_h.path[:-2]  # strip ".h"
+    compiler = ctx.toolchains[Label("//:bapel_toolchain_type")].compiler
     ctx.actions.run(
-        executable = ctx.executable._compiler,
+        executable = compiler,
         arguments = [
             "cc",
             "--dep-map",
@@ -76,13 +77,8 @@ _bapel_codegen = rule(
         "src": attr.label(allow_single_file = [".bpl"], mandatory = True),
         "impl_srcs": attr.label_list(allow_files = [".bpl"]),
         "deps": attr.label_list(providers = [BapelInfo]),
-        "_compiler": attr.label(
-            default = Label("//:bpl_compiler"),
-            allow_single_file = True,
-            executable = True,
-            cfg = "exec",
-        ),
     },
+    toolchains = [Label("//:bapel_toolchain_type")],
 )
 
 def _bpl_dep(label):

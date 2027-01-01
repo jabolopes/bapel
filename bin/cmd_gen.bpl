@@ -127,12 +127,21 @@ scope ['r: Region] {
       if !isBapelRepo {
         sb.append "load(\"@bapel//:bapel/rules.bzl\", \"bapel_binary\", \"bapel_library\", \"bapel_test\")\n";
       } else {
-        sb.append "load(\"//:bapel/rules.bzl\", \"bapel_binary\", \"bapel_library\", \"bapel_test\")\n\n";
+        sb.append "load(\"//:bapel/rules.bzl\", \"bapel_binary\", \"bapel_library\", \"bapel_test\")\n";
+        sb.append "load(\"//:bapel/toolchain.bzl\", \"bapel_toolchain\")\n\n";
         sb.append "exports_files([\"bootstrap/bpl\"])\n\n";
-        sb.append "alias(\n";
-        sb.append "    name = \"bpl_compiler\",\n";
-        sb.append "    actual = \":bootstrap/bpl\",\n";
+        sb.append "toolchain_type(\n";
+        sb.append "    name = \"bapel_toolchain_type\",\n";
         sb.append "    visibility = [\"//visibility:public\"],\n";
+        sb.append ")\n\n";
+        sb.append "bapel_toolchain(\n";
+        sb.append "    name = \"bootstrap_bapel_toolchain_impl\",\n";
+        sb.append "    compiler = \":bootstrap/bpl\",\n";
+        sb.append ")\n\n";
+        sb.append "toolchain(\n";
+        sb.append "    name = \"bootstrap_bapel_toolchain\",\n";
+        sb.append "    toolchain = \":bootstrap_bapel_toolchain_impl\",\n";
+        sb.append "    toolchain_type = \":bapel_toolchain_type\",\n";
         sb.append ")\n";
       }
 
