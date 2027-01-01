@@ -10,6 +10,7 @@ imports {
 impls {
   "cmd_build.bpl"
   "cmd_cc.bpl"
+  "cmd_gen.bpl"
   "cmd_parse.bpl"
   "cmd_query.bpl"
   "cmd_test.bpl"
@@ -63,6 +64,7 @@ pub fn main(argc: Argc, argv: Argv) -> i32 {
     let command = args.get 1;
     match {
       command == "cc" => cmd_cc (main_reg, &args, showStats),
+      command == "gen" => cmd_gen (main_reg, &args),
       command == "build" => cmd_build (main_reg, &args, codegenOnly, showStats, san),
       command == "test" => cmd_test (main_reg, &args, &passArgs, showStats, san),
       command == "query" => cmd_query &args,

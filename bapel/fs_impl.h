@@ -1,17 +1,43 @@
 #pragma once
 
+#include <algorithm>
 #include <filesystem>
 #include <fstream>
 #include <sstream>
 #include <string>
 #include <string_view>
+#include <vector>
 
+#include "bapel/collections.h"
 #include "bapel/core.h"
 
 namespace modules::bapel_fs {
 
 inline bool exists(std::string_view path) {
     return std::filesystem::exists(std::filesystem::path(path));
+}
+
+inline bool is_directory(std::string_view path) {
+    return std::filesystem::is_directory(std::filesystem::path(path));
+}
+
+inline ::modules::bapel_collections::Vec<::modules::bapel_core::String> list_dir(
+    bapel::Region* reg, std::string_view path) {
+    auto out = ::modules::bapel_collections::inherents::Vec<::modules::bapel_core::String>::mk(reg);
+    std::vector<std::string> entries;
+    try {
+        for (const auto& entry : std::filesystem::directory_iterator(std::filesystem::path(path))) {
+            entries.push_back(entry.path().filename().string());
+        }
+    } catch (...) {
+    }
+    std::sort(entries.begin(), entries.end());
+    for (const auto& name : entries) {
+        ::modules::bapel_collections::inherents::Vec<::modules::bapel_core::String>::push(
+            ::modules::bapel_core::inherents::Ptr<::modules::bapel_collections::Vec<::modules::bapel_core::String>>::mk(out),
+            reg->copy_string(name));
+    }
+    return out;
 }
 
 inline bool create_directories(std::string_view path) {

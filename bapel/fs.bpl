@@ -1,6 +1,7 @@
 module bapel.fs
 
 imports {
+  bapel.collections
   bapel.core
   bapel.region
 }
@@ -11,6 +12,8 @@ impls {
 
 extern {
   pub exists: String -> bool
+  pub is_directory: String -> bool
+  pub list_dir: forall ['r: Region] (RegionHandle 'r, String) -> Vec 'r (String 'r)
   pub create_directories: String -> bool
   pub remove: String -> bool
   pub copy: (String, String) -> bool

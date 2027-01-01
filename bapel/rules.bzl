@@ -78,6 +78,7 @@ _bapel_codegen = rule(
         "deps": attr.label_list(providers = [BapelInfo]),
         "_compiler": attr.label(
             default = Label("//:bpl_compiler"),
+            allow_single_file = True,
             executable = True,
             cfg = "exec",
         ),
