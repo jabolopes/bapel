@@ -188,6 +188,23 @@
   },
   "selectedYankedVersions": {},
   "moduleExtensions": {
+    "//:bapel/extensions.bzl%bapel_toolchains": {
+      "general": {
+        "bzlTransitiveDigest": "d2E7pQnPrJLRKObwe3IH6tbuw7Q404NNegGHHiKN+0Y=",
+        "usagesDigest": "fK5qI45tYF7sZq6E/WnhoC4m18p3jd04lUUna8cqC0E=",
+        "recordedInputs": [
+          "REPO_MAPPING:,bazel_tools bazel_tools"
+        ],
+        "generatedRepoSpecs": {
+          "bapel_toolchains": {
+            "repoRuleId": "@@//:bapel/extensions.bzl%_bapel_toolchains_repo",
+            "attributes": {
+              "platforms": []
+            }
+          }
+        }
+      }
+    },
     "@@rules_kotlin+//src/main/starlark/core/repositories:bzlmod_setup.bzl%rules_kotlin_extensions": {
       "general": {
         "bzlTransitiveDigest": "WDuVCwqV73DvcHB5Of+02lhUZgPxr9MqtpvMRyUi0eQ=",

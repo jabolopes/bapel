@@ -3,6 +3,13 @@ module(
     version = "0.1.0",
 )
 
+bazel_dep(name = "platforms", version = "1.0.0")
 bazel_dep(name = "rules_cc", version = "0.2.17")
 
-register_toolchains("//:bootstrap_bapel_toolchain")
+bapel_toolchains = use_extension("//:bapel/extensions.bzl", "bapel_toolchains")
+use_repo(bapel_toolchains, "bapel_toolchains")
+
+register_toolchains(
+    "@bapel_toolchains//:all",
+    "//:bootstrap_bapel_toolchain",
+)
