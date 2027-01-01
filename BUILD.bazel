@@ -467,10 +467,10 @@ bapel_test(
     ]),
 )
 
-bapel_binary(
-    name = "tests_golden_tests",
-    module_name = "tests.golden_tests",
-    src = "tests/golden_tests.bpl",
+bapel_test(
+    name = "tests_golden_test",
+    module_name = "tests.golden_test",
+    src = "tests/golden_test.bpl",
     deps = [
         ":bapel_args",
         ":bapel_collections",
@@ -484,6 +484,10 @@ bapel_binary(
         ":bapel_region",
         ":tests_test_util",
     ],
+    data = glob([
+        "bapel/**/*.bpl",
+        "tests/testdata/**",
+    ]),
 )
 
 bapel_test(

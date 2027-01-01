@@ -12,7 +12,6 @@ scope ['r: Region] {
     reg: RegionHandle 'r,
     args: &Vec 'r (String 'r),
     passArgs: &Vec 'r (String 'r),
-    _showStats: bool,
     san: bool
   ) -> i32 {
     let cmd = Vec.mk reg;

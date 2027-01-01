@@ -12,7 +12,7 @@ tests/region_test: tests/region_test.cc bapel/region_runtime.h bapel/core_region
 .PHONY: test
 test: bpl tests/region_test
 	./tests/region_test
-	bazel test //:grpc_grpc_test //:tests_ir_type_test //:tests_query_test //:tests_thread_test //:tests_typecheck_test
+	bazel test //:grpc_grpc_test //:tests_golden_test //:tests_ir_type_test //:tests_query_test //:tests_thread_test //:tests_typecheck_test
 
 tests/region_test_san: tests/region_test.cc bapel/region_runtime.h bapel/core_region.h bapel/core_string.h
 	$(CXX) -O1 -g -std=c++20 -Wno-deprecated-declarations -fsanitize=address,undefined -fno-omit-frame-pointer -I. tests/region_test.cc -o $@
@@ -20,7 +20,7 @@ tests/region_test_san: tests/region_test.cc bapel/region_runtime.h bapel/core_re
 .PHONY: san
 san: bpl tests/region_test_san
 	./tests/region_test_san
-	bazel test --config=san //:grpc_grpc_test //:tests_ir_type_test //:tests_query_test //:tests_thread_test //:tests_typecheck_test
+	bazel test --config=san //:grpc_grpc_test //:tests_golden_test //:tests_ir_type_test //:tests_query_test //:tests_thread_test //:tests_typecheck_test
 
 .PHONY: gen
 gen: bpl

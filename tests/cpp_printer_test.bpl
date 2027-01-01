@@ -69,7 +69,7 @@ fn test_is_valid_cpp (fails: &i32) -> () {
         if directives.should_run_stage "cpp_compile" {
           let in_dir = parent_path (tmp, cc_file);
           let cmd_sb = StringBuilder.mk tmp;
-          format (&cmd_sb, "clang++ -std=c++20 -fsyntax-only {cc_file} -I{in_dir} -I. -Iout");
+          format (&cmd_sb, "clang++ -std=c++20 -fsyntax-only {cc_file} -I{in_dir} -I. -Ibazel-bin");
           let (rc, out) = run_cmd (tmp, cmd_sb.freeze ());
           if rc != 0 {
             format (&err_out, "FAIL: clang++ syntax check failed for {cc_file}:\n{out}\n");
@@ -112,7 +112,7 @@ fn test_cross_module_variant_anon_struct (fails: &i32) -> () {
       return ();
     };
 
-    let (rc, out) = run_cmd (reg, "clang++ -std=c++20 -fsyntax-only /tmp/bapel_cross_mod_variant/mod_b.cc -I/tmp/bapel_cross_mod_variant -I. -Iout");
+    let (rc, out) = run_cmd (reg, "clang++ -std=c++20 -fsyntax-only /tmp/bapel_cross_mod_variant/mod_b.cc -I/tmp/bapel_cross_mod_variant -I. -Ibazel-bin");
     if rc != 0 {
       format (&err_out, "FAIL: clang++ failed for mod_b.cc:\n{out}\n");
       *fails <- *fails + 1;

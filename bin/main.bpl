@@ -34,7 +34,6 @@ pub fn main(argc: Argc, argv: Argv) -> i32 {
     let rawArgs = get_args main_reg;
     let args = Vec.mk main_reg;
     let passArgs = Vec.mk main_reg;
-    let codegenOnly = false;
     let san = false;
     let afterDashDash = false;
     let rawCount = rawArgs.size ();
@@ -47,8 +46,6 @@ pub fn main(argc: Argc, argv: Argv) -> i32 {
       } else if i > 0 && a == "--stats" {
         showStats <- true;
         region_stats_enable ();
-      } else if i > 0 && a == "--codegen-only" {
-        codegenOnly <- true;
       } else if i > 0 && a == "--san" {
         san <- true;
       } else {
@@ -65,8 +62,8 @@ pub fn main(argc: Argc, argv: Argv) -> i32 {
     match {
       command == "cc" => cmd_cc (main_reg, &args, showStats),
       command == "gen" => cmd_gen (main_reg, &args),
-      command == "build" => cmd_build (main_reg, &args, codegenOnly, showStats, san),
-      command == "test" => cmd_test (main_reg, &args, &passArgs, showStats, san),
+      command == "build" => cmd_build (main_reg, &args, san),
+      command == "test" => cmd_test (main_reg, &args, &passArgs, san),
       command == "query" => cmd_query &args,
       command == "parse" => cmd_parse (main_reg, &args),
       _ => {

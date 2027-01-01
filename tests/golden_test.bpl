@@ -1,4 +1,4 @@
-module tests.golden_tests
+module tests.golden_test
 
 imports {
   bapel.args

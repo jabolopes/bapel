@@ -1,6 +1,5 @@
 /.agents/
 /bpl
-out/
 tests/region_test
 tests/region_test_san
 

@@ -53,8 +53,6 @@ scope ['r: Region] {
   fn cmd_build(
     reg: RegionHandle 'r,
     args: &Vec 'r (String 'r),
-    _codegenOnly: bool,
-    _showStats: bool,
     san: bool
   ) -> i32 {
     if args.size () < 3 {
