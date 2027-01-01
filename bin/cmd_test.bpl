@@ -3,66 +3,38 @@ implements bin.main
 imports {
   bapel.collections
   bapel.core
-  bapel.format
-  bapel.fs
   bapel.os
   bapel.region
 }
 
-fn cmd_test ['r: Region](
-  reg: RegionHandle 'r,
-  args: &Vec 'r (String 'r),
-  passArgs: &Vec String,
-  showStats: bool,
-  san: bool
-) -> i32 {
-  let count = args.size ();
-  if count < 3 {
-    print "usage: bpl test [--san] <module...> [-- <args...>]";
-    return 1;
-  };
-
-  let out = Stdout.mk ();
-  let err_out = Stderr.mk ();
-  let total = count - 2;
-  let passed: i64 = 0;
-  let failed: i64 = 0;
-  for i in Range.mk (2, count) {
-    let target = args.get i;
-    let berr = build (reg, target, false, showStats, san);
-    if berr != 0 {
-      format (&err_out, "FAIL {target} (build failed)\n");
-      failed <- failed + 1;
-      continue;
-    };
-
-    let binPath = if san {
-      concat2 (reg, join (reg, "./out", target), ".san")
+scope ['r: Region] {
+  fn cmd_test(
+    reg: RegionHandle 'r,
+    args: &Vec 'r (String 'r),
+    passArgs: &Vec 'r (String 'r),
+    _showStats: bool,
+    san: bool
+  ) -> i32 {
+    let cmd = Vec.mk reg;
+    cmd.push ("test".clone_into reg);
+    if san {
+      cmd.push ("--config=san".clone_into reg);
+    }
+    if args.size () < 3 {
+      cmd.push ("//...".clone_into reg);
     } else {
-      join (reg, "./out", target)
-    };
-    let t0 = monotonic_now_ns ();
-    let (code, output) = exec (reg, binPath, passArgs);
-    let t1 = monotonic_now_ns ();
-    let ms = (t1 - t0) / 1000000;
-
-    if code != 0 {
-      format (&err_out, "FAIL {target} (exit {code}, {ms}ms)\n");
-      if output.size () > 0 {
-        format (&err_out, "{output}");
-      };
-      failed <- failed + 1;
-      continue;
-    };
-
-    if output.size () > 0 {
-      format (&out, "{output}");
-    };
-    format (&out, "PASS {target} ({ms}ms)\n");
-    passed <- passed + 1;
-  };
-  if total > 1 {
-    format (&out, "{passed}/{total} tests passed\n");
-  };
-  if failed != 0 { 1 } else { 0 }
+      let n = args.size ();
+      for i in Range.mk (2, n) {
+        cmd.push (moduleToBazelTarget (reg, args.get i));
+      }
+    }
+    for pa in passArgs {
+      cmd.push (concat2 (reg, "--test_arg=", pa));
+    }
+    let (rc, out) = exec (reg, "bazel", &cmd);
+    if !(out.empty ()) {
+      print out;
+    }
+    i64_to_i32 rc
+  }
 }
