@@ -3,6 +3,7 @@ implements bin.main
 imports {
   bapel.collections
   bapel.core
+  bapel.format
   bapel.os
   bapel.region
 }
@@ -21,13 +22,6 @@ fn vecContains(v: &Vec String, s: String) -> bool {
 }
 
 scope ['r: Region] {
-  fn concat2(reg: RegionHandle 'r, a: String, b: String) -> String 'r {
-    let sb = StringBuilder.mk reg;
-    sb.append a;
-    sb.append b;
-    sb.freeze ()
-  }
-
   fn replaceChar(reg: RegionHandle 'r, s: String, from: i8, to: i8) -> String 'r {
     let sb = StringBuilder.mk reg;
     let n = s.size ();
@@ -46,7 +40,8 @@ scope ['r: Region] {
     if modName.starts_with "//" || modName.starts_with ":" {
       modName.clone_into reg
     } else {
-      concat2 (reg, "//:", replaceChar (reg, modName, '.', '_'))
+      let t = replaceChar (reg, modName, '.', '_');
+      format_string (reg, "//:{t}")
     }
   }
 

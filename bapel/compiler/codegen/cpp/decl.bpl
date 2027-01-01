@@ -706,7 +706,13 @@ fn print_impls(p: &Self) -> () {
   for imp in mod_impls {
     let fn_str = imp.relative_filename.value;
     if fn_str.ends_with ".h" {
-      format (p, "#include \"{fn_str}\"\n");
+      let inc_path = if fn_str.starts_with "external/" {
+        let slash = fn_str.find ("/", 9);
+        if slash >= 0 { fn_str.substr (slash + 1, fn_str.size () - slash - 1) } else { fn_str }
+      } else {
+        fn_str
+      };
+      format (p, "#include \"{inc_path}\"\n");
     }
   }
   p.write "\n";

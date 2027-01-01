@@ -4,6 +4,7 @@ imports {
   bapel.args
   bapel.collections
   bapel.core
+  bapel.format
   bapel.region
 }
 
@@ -67,7 +68,7 @@ pub fn main(argc: Argc, argv: Argv) -> i32 {
       command == "query" => cmd_query &args,
       command == "parse" => cmd_parse (main_reg, &args),
       _ => {
-        print (concat2 (main_reg, "unknown command: ", command));
+        print (format_string (main_reg, "unknown command: {command}"));
         1
       }
     }

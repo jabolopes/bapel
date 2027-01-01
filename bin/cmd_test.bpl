@@ -3,6 +3,7 @@ implements bin.main
 imports {
   bapel.collections
   bapel.core
+  bapel.format
   bapel.os
   bapel.region
 }
@@ -28,7 +29,7 @@ scope ['r: Region] {
       }
     }
     for pa in passArgs {
-      cmd.push (concat2 (reg, "--test_arg=", pa));
+      cmd.push (format_string (reg, "--test_arg={pa}"));
     }
     let (rc, out) = exec (reg, "bazel", &cmd);
     if !(out.empty ()) {

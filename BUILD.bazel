@@ -329,84 +329,15 @@ bapel_binary(
         ":bapel_args",
         ":bapel_collections",
         ":bapel_core",
+        ":bapel_format",
         ":bapel_region",
         ":bapel_os",
         ":bapel_compiler_comp",
         ":bapel_compiler_ir",
-        ":bapel_format",
         ":bapel_compiler_ast",
         ":bapel_compiler_parser",
         ":bapel_fs",
         ":bapel_compiler_normalize",
-    ],
-    visibility = ["//visibility:public"],
-)
-
-bapel_library(
-    name = "grpc_grpc",
-    module_name = "grpc.grpc",
-    src = "grpc/grpc.bpl",
-    hdrs = [
-        "grpc/grpc_impl.h",
-    ],
-    deps = [
-        ":bapel_core",
-        ":bapel_region",
-    ],
-    linkopts = [
-        "-lgrpc++",
-        "-lgrpc",
-        "-lgpr",
-        "-labsl_synchronization",
-    ],
-    visibility = ["//visibility:public"],
-)
-
-bapel_test(
-    name = "grpc_grpc_test",
-    module_name = "grpc.grpc_test",
-    src = "grpc/grpc_test.bpl",
-    deps = [
-        ":bapel_collections",
-        ":bapel_core",
-        ":bapel_format",
-        ":bapel_region",
-        ":bapel_sync",
-        ":bapel_thread",
-        ":grpc_grpc",
-        ":grpc_kv_pb",
-    ],
-    data = glob([
-        "bapel/**/*.bpl",
-        "tests/testdata/**",
-    ]),
-)
-
-bapel_library(
-    name = "grpc_kv_pb",
-    module_name = "grpc.kv_pb",
-    src = "grpc/kv_pb.bpl",
-    deps = [
-        ":bapel_core",
-        ":bapel_region",
-        ":protobuf_wire",
-        ":grpc_grpc",
-    ],
-)
-
-bapel_library(
-    name = "protobuf_wire",
-    module_name = "protobuf.wire",
-    src = "protobuf/wire.bpl",
-    hdrs = [
-        "protobuf/wire_impl.h",
-    ],
-    deps = [
-        ":bapel_core",
-        ":bapel_region",
-    ],
-    linkopts = [
-        "-lprotobuf",
     ],
     visibility = ["//visibility:public"],
 )
