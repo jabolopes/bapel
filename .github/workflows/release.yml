@@ -17,7 +17,12 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y libantlr4-runtime-dev
+          sudo apt-get install -y antlr4 libantlr4-runtime-dev
+
+      - name: Regenerate ANTLR4 parser for host runtime
+        run: |
+          cd cpp_parser
+          antlr4 -Dlanguage=Cpp -visitor -no-listener -o generated bapel.g4
 
       - name: Build bpl
         run: |
