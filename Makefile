@@ -26,6 +26,12 @@ san: bpl tests/region_test_san
 gen: bpl
 	./bpl gen --exclude tests/testdata --test-data "bapel/**/*.bpl" --test-data "tests/testdata/**"
 
+.PHONY: regen
+regen:
+	rm -f tests/testdata/parser/* tests/testdata/normalize/* tests/testdata/typecheck/* tests/testdata/cpp/* tests/testdata/stlc/*.out
+	bazel build //:tests_golden_test
+	./bazel-bin/tests_golden_test -regen
+
 .PHONY: bpl
 bpl:
 	bazel build //:bin_main
