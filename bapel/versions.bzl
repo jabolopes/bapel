@@ -24,7 +24,7 @@ PLATFORMS = {
 # BAPEL_VERSIONS = {
 #     "0.1.0": {
 #         "linux_x86_64": {
-#             "url": "https://github.com/<org>/bapel/releases/download/v0.1.0/bpl-linux-x86_64",
+#             "url": "https://github.com/bapel-lang/bapel/releases/download/v0.1.0/bpl-linux-x86_64",
 #             "sha256": "<64-hex-sha256>",
 #         },
 #     },
