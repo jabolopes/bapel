@@ -190,7 +190,7 @@
   "moduleExtensions": {
     "@@bapel+//:bapel/extensions.bzl%bapel_toolchains": {
       "general": {
-        "bzlTransitiveDigest": "d2E7pQnPrJLRKObwe3IH6tbuw7Q404NNegGHHiKN+0Y=",
+        "bzlTransitiveDigest": "v5svL5tqXoMpGwqVSX3cJ+3XRBx2h7fV/y5vYJfk5Os=",
         "usagesDigest": "i+uANnt7HBPySeh71HhW6ONBoq3tFRNyd00eDwPSXpQ=",
         "recordedInputs": [
           "REPO_MAPPING:bapel+,bazel_tools bazel_tools"

@@ -278,11 +278,14 @@ void emit_service(Printer& p, const ServiceDescriptor* svc) {
 
 class BapelCodeGenerator : public CodeGenerator {
  public:
-  bool Generate(const FileDescriptor* file, const std::string& /*parameter*/,
+  bool Generate(const FileDescriptor* file, const std::string& parameter,
                 GeneratorContext* context, std::string* /*error*/) const override {
     std::string base = strip_proto_ext(file->name());
     std::string out_file = base + "_pb.bpl";
     std::string mod_name = path_to_module(base);
+    if (parameter.rfind("module=", 0) == 0 && parameter.size() > 7) {
+      mod_name = parameter.substr(7);
+    }
 
     std::unique_ptr<ZeroCopyOutputStream> output(context->Open(out_file));
     Printer p(output.get(), '$');
