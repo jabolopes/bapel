@@ -183,23 +183,7 @@ scope ['m: Region] {
       )
     }
 
-    fn new_lambda(reg: RegionHandle 'm, arg: FunctionArg 'm, body: IrTerm 'm, typ: Optional (IrType 'm), pos: Pos 'm) -> IrTerm 'm {
-      IrTerm.new_lambda_ex (reg, arg, body, false, typ, pos)
-    }
-
-    fn new_lambda_ex(reg: RegionHandle 'm, arg: FunctionArg 'm, body: IrTerm 'm, capture_by_ref: bool, typ: Optional (IrType 'm), pos: Pos 'm) -> IrTerm 'm {
-      IrTerm.new_lambda_full (reg, arg, body, capture_by_ref, Vec.mk reg, typ, pos)
-    }
-
-    fn new_lambda_full(reg: RegionHandle 'm, arg: FunctionArg 'm, body: IrTerm 'm, capture_by_ref: bool, captures: Vec 'm (Capture 'm), typ: Optional (IrType 'm), pos: Pos 'm) -> IrTerm 'm {
-      IrTerm.new_lambda_all (reg, arg, body, capture_by_ref, captures, false, typ, pos)
-    }
-
-    fn new_lambda_all(reg: RegionHandle 'm, arg: FunctionArg 'm, body: IrTerm 'm, capture_by_ref: bool, captures: Vec 'm (Capture 'm), is_curried_arg: bool, typ: Optional (IrType 'm), pos: Pos 'm) -> IrTerm 'm {
-      IrTerm.new_lambda_opt (reg, arg.id, Optional.some arg.typ, body, capture_by_ref, captures, is_curried_arg, typ, pos)
-    }
-
-    fn new_lambda_opt(reg: RegionHandle 'm, arg_id: String 'm, arg_type: Optional (IrType 'm), body: IrTerm 'm, capture_by_ref: bool, captures: Vec 'm (Capture 'm), is_curried_arg: bool, typ: Optional (IrType 'm), pos: Pos 'm) -> IrTerm 'm {
+    fn new_lambda(reg: RegionHandle 'm, arg_id: String 'm, arg_type: Optional (IrType 'm), body: IrTerm 'm, capture_by_ref: bool, captures: Vec 'm (Capture 'm), is_curried_arg: bool, typ: Optional (IrType 'm), pos: Pos 'm) -> IrTerm 'm {
       let arg_typ_val = match arg_type {
         some t => t,
         none _ => IrType.new_unit ()

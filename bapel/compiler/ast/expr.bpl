@@ -195,15 +195,7 @@ scope ['m: Region] {
       }
     }
 
-    fn new_lambda(reg: RegionHandle 'm, arg: FunctionArg 'm, body: AstExpr 'm, pos: Pos 'm) -> AstExpr 'm {
-      AstExpr.new_lambda_ex (reg, arg, body, Vec.mk reg, false, pos)
-    }
-
-    fn new_lambda_ex(reg: RegionHandle 'm, arg: FunctionArg 'm, body: AstExpr 'm, captures: Vec 'm (Capture 'm), is_curried_arg: bool, pos: Pos 'm) -> AstExpr 'm {
-      AstExpr.new_lambda_opt (reg, arg.id, Optional.some arg.typ, body, captures, is_curried_arg, pos)
-    }
-
-    fn new_lambda_opt(reg: RegionHandle 'm, arg_id: String 'm, arg_type: Optional (IrType 'm), body: AstExpr 'm, captures: Vec 'm (Capture 'm), is_curried_arg: bool, pos: Pos 'm) -> AstExpr 'm {
+    fn new_lambda(reg: RegionHandle 'm, arg_id: String 'm, arg_type: Optional (IrType 'm), body: AstExpr 'm, captures: Vec 'm (Capture 'm), is_curried_arg: bool, pos: Pos 'm) -> AstExpr 'm {
       struct AstExpr {
         data = variant { (AstExprData 'm (AstExpr 'm)) ast_lambda = struct AstExprData.ast_lambda {
           arg_id = arg_id,

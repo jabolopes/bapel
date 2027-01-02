@@ -144,7 +144,7 @@ inline AstExpr lambda_dsl_opt(bapel::Region* reg, Pos pos, const std::vector<Typ
   }
   if (arg_idx < args.size()) {
     auto caps_vec = (arg_idx == 0) ? to_bpl_vec(reg, captures) : ::modules::bapel_collections::Vec<Capture>(reg);
-    return ::modules::bapel_compiler_ast::inherents::AstExpr::new_lambda_opt(reg, args[arg_idx].id, args[arg_idx].typ, lambda_dsl_opt(reg, pos, tvars, captures, args, std::move(body), tvar_idx, arg_idx + 1), std::move(caps_vec), arg_idx > 0, pos);
+    return ::modules::bapel_compiler_ast::inherents::AstExpr::new_lambda(reg, args[arg_idx].id, args[arg_idx].typ, lambda_dsl_opt(reg, pos, tvars, captures, args, std::move(body), tvar_idx, arg_idx + 1), std::move(caps_vec), arg_idx > 0, pos);
   }
   return body;
 }
@@ -155,7 +155,7 @@ inline AstExpr lambda_dsl(bapel::Region* reg, Pos pos, const std::vector<TypePar
   }
   if (arg_idx < args.size()) {
     auto caps_vec = (arg_idx == 0) ? to_bpl_vec(reg, captures) : ::modules::bapel_collections::Vec<Capture>(reg);
-    return ::modules::bapel_compiler_ast::inherents::AstExpr::new_lambda_ex(reg, args[arg_idx], lambda_dsl(reg, pos, tvars, captures, args, std::move(body), tvar_idx, arg_idx + 1), std::move(caps_vec), arg_idx > 0, pos);
+    return ::modules::bapel_compiler_ast::inherents::AstExpr::new_lambda(reg, args[arg_idx].id, ::modules::bapel_core::Optional<IrType>(std::in_place_index<1>, args[arg_idx].typ), lambda_dsl(reg, pos, tvars, captures, args, std::move(body), tvar_idx, arg_idx + 1), std::move(caps_vec), arg_idx > 0, pos);
   }
   return body;
 }

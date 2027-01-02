@@ -639,7 +639,7 @@ fn infer_lambda(
   }
   let typ = IrType.new_fun (ctx.mod_reg, resolved_arg.typ, expect_body);
   unify (ctx, &self.state, evar, &typ);
-  let out = IrTerm.new_lambda_all (ctx.mod_reg, resolved_arg, body_term, capture_by_ref, captures, is_curried_arg, Optional.some typ, pos);
+  let out = IrTerm.new_lambda (ctx.mod_reg, resolved_arg.id, Optional.some resolved_arg.typ, body_term, capture_by_ref, captures, is_curried_arg, Optional.some typ, pos);
   infer_ok (out, *ctx)
 }
 

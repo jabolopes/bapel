@@ -1004,7 +1004,7 @@ scope ['m: Region, 'r: Region] {
         env.vscope.push lam.arg_id;
         let body = if lam.body.is_set () { lower_expr (env, lam.body.as_raw ()) } else { IrTerm.new_unit pos };
         pop_scope_to (&env.vscope, saved_v);
-        IrTerm.new_lambda_opt (reg, lam.arg_id, arg_type, body, false, lam.captures, lam.is_curried_arg, none_t, pos)
+        IrTerm.new_lambda (reg, lam.arg_id, arg_type, body, false, lam.captures, lam.is_curried_arg, none_t, pos)
       },
       ast_let lt => {
         let vt = match lt.var_type {
@@ -1109,7 +1109,7 @@ scope ['m: Region, 'r: Region] {
               bv.push acc;
               IrTerm.new_block (bv, none_t, pos)
             };
-            let fb_lam = IrTerm.new_lambda_ex (reg, dummy_arg, fb_body, true, none_t, pos);
+            let fb_lam = IrTerm.new_lambda (reg, dummy_arg.id, Optional.some dummy_arg.typ, fb_body, true, Vec.mk reg, false, none_t, pos);
             let let_fb = IrTerm.new_let (reg, fb_name, none_t, fb_lam, none_t, pos);
             let fb_var: IrTerm 'm = IrTerm.new_var (fb_name, pos);
             fb_var.pos <- pos;
