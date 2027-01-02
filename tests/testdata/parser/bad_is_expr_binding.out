@@ -1,0 +1,12 @@
+(SourceFile module bad_is_expr_binding
+  (Fn pub f (opt: Optional i64) -> bool
+    (Block
+      (Let (PatVar b)
+        (Is some (PatVar x)
+          (Var "opt")
+        )
+      )
+      (Var "b")
+    )
+  )
+)

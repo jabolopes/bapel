@@ -1,0 +1,762 @@
+(SourceFile module parser
+  (Import core)
+  (Import vec)
+  (ImplFile "f1.bpl")
+  (ImplFile "f2.cc")
+  (Decl pub f: i8)
+  (Fn assign () -> ()
+    (Block
+      (Assign
+        (Var "r")
+        (Const 1)
+      )
+      (Assign
+        (Var "r")
+        (Var "x")
+      )
+      (Assign
+        (Tuple
+          (Var "r1")
+          (Var "r2")
+        )
+        (Tuple
+          (Var "a1")
+          (Var "a2")
+        )
+      )
+      (Assign
+        (Var "r")
+        (AppTerm
+          (Var "f0")
+          (Unit)
+        )
+      )
+      (Assign
+        (Var "r")
+        (AppTerm
+          (Var "f1")
+          (Var "x")
+        )
+      )
+      (Assign
+        (Var "r")
+        (AppTerm
+          (Var "f2")
+          (Tuple
+            (Var "x")
+            (Var "y")
+          )
+        )
+      )
+      (Assign
+        (Var "r")
+        (Proj .1
+          (Var "x")
+        )
+      )
+      (Assign
+        (Var "r")
+        (Proj .y
+          (Var "x")
+        )
+      )
+      (Assign
+        (Var "r")
+        (AppTerm
+          (Var "-")
+          (Tuple
+            (Const 0)
+            (Var "a")
+          )
+        )
+      )
+      (Assign
+        (Var "r")
+        (AppTerm
+          (Var "+")
+          (Tuple
+            (Var "a")
+            (Var "b")
+          )
+        )
+      )
+    )
+  )
+  (Fn expression () -> ()
+    (Block
+      (Var "x")
+      (AppTerm
+        (Var "f0")
+        (Unit)
+      )
+      (AppTerm
+        (Var "f1")
+        (Var "x")
+      )
+      (AppTerm
+        (Var "f2")
+        (Tuple
+          (Var "x")
+          (Var "y")
+        )
+      )
+      (Proj .1
+        (Var "a")
+      )
+      (Proj .x
+        (Var "a")
+      )
+      (AppTerm
+        (Var "-")
+        (Tuple
+          (Const 0)
+          (Var "a")
+        )
+      )
+      (AppTerm
+        (Var "+")
+        (Tuple
+          (Var "a")
+          (Var "b")
+        )
+      )
+      (AppTerm
+        (Var "!")
+        (Var "a")
+      )
+      (AppType i8
+        (Const 1)
+      )
+    )
+  )
+  (Fn operators () -> ()
+    (Block
+      (AppTerm
+        (Var "!=")
+        (Tuple
+          (Var "a")
+          (Var "b")
+        )
+      )
+      (AppTerm
+        (Var "==")
+        (Tuple
+          (Var "a")
+          (Var "b")
+        )
+      )
+      (AppTerm
+        (Var ">")
+        (Tuple
+          (Var "a")
+          (Var "b")
+        )
+      )
+      (AppTerm
+        (Var ">=")
+        (Tuple
+          (Var "a")
+          (Var "b")
+        )
+      )
+      (AppTerm
+        (Var "<")
+        (Tuple
+          (Var "a")
+          (Var "b")
+        )
+      )
+      (AppTerm
+        (Var "<=")
+        (Tuple
+          (Var "a")
+          (Var "b")
+        )
+      )
+      (AppTerm
+        (Var "+")
+        (Tuple
+          (Var "a")
+          (Var "b")
+        )
+      )
+      (AppTerm
+        (Var "-")
+        (Tuple
+          (Var "a")
+          (Var "b")
+        )
+      )
+      (AppTerm
+        (Var "*")
+        (Tuple
+          (Var "a")
+          (Var "b")
+        )
+      )
+      (AppTerm
+        (Var "/")
+        (Tuple
+          (Var "a")
+          (Var "b")
+        )
+      )
+      (AppTerm
+        (Var "!")
+        (Var "a")
+      )
+    )
+  )
+  (Fn projection () -> ()
+    (Block
+      (Proj .a
+        (Var "x")
+      )
+      (AppTerm
+        (Proj .a
+          (Var "x")
+        )
+        (Unit)
+      )
+    )
+  )
+  (Fn term () -> ()
+    (Block
+      (Assign
+        (Var "x")
+        (Const 1)
+      )
+      (AppTerm
+        (Var "ifelse")
+        (Tuple
+          (Var "x")
+          (Block
+            (Const 0)
+          )
+          (Block
+            (Const 1)
+          )
+        )
+      )
+      (AppTerm
+        (Var "ifelse")
+        (Tuple
+          (AppTerm
+            (Var "!")
+            (Var "x")
+          )
+          (Block
+            (Const 0)
+          )
+          (Block
+            (Const 1)
+          )
+        )
+      )
+      (AppTerm
+        (Var "ifelse")
+        (Tuple
+          (AppType i8
+            (Var "x")
+          )
+          (Block
+            (Const 0)
+          )
+          (Block
+            (Const 1)
+          )
+        )
+      )
+      (Unit)
+      (Tuple
+        (Var "x")
+        (Var "x")
+      )
+      (Var "x")
+    )
+  )
+  (Fn fn1 () -> ()
+    (Block
+      (Unit)
+    )
+  )
+  (Fn fn2 (a: i32) -> ()
+    (Block
+      (Unit)
+    )
+  )
+  (Fn fn3 () -> i64
+    (Block
+      (Unit)
+    )
+  )
+  (Fn fn4 (a: [i32, 9223372036854775807], b: i64) -> ()
+    (Block
+      (Unit)
+    )
+  )
+  (Fn fn5 (a: [i32, 9223372036854775807], b: i64) -> (i32, [i64, 9223372036854775807])
+    (Block
+      (Unit)
+    )
+  )
+  (Fn fn6 ['a] (x: 'a) -> 'a
+    (Block
+      (Unit)
+    )
+  )
+  (Fn fn7 ['a, 'b] (x: 'a, y: 'b) -> ('a, 'b)
+    (Block
+      (Unit)
+    )
+  )
+  (Fn matchTerms () -> ()
+    (Block
+      (Match
+        (Var "v")
+        (Arm none (PatVar l)
+          (Var "l")
+        )
+      )
+      (Match
+        (Var "v")
+        (Arm none (PatVar l)
+          (Var "l")
+        )
+        (Arm some (PatVar r)
+          (Var "v1")
+        )
+      )
+      (Match
+        (Var "v")
+        (Arm none (PatVar l)
+          (Var "l")
+        )
+      )
+      (Match
+        (Var "v")
+        (Arm none (PatVar l)
+          (Var "l")
+        )
+        (Arm some (PatVar r)
+          (Var "v1")
+        )
+      )
+      (Match
+        (Var "v")
+        (Arm none (PatVar l)
+          (Block
+            (Var "l")
+          )
+        )
+        (Arm some (PatVar r)
+          (Var "v1")
+        )
+      )
+      (Match
+        (Var "v")
+        (Arm none (PatVar l)
+          (Block
+            (Var "l")
+          )
+        )
+        (Arm some (PatVar r)
+          (Var "v1")
+        )
+      )
+      (Match
+        (Var "v")
+        (Arm none (PatVar l)
+          (Block
+            (Var "l")
+          )
+        )
+        (Arm some (PatVar r)
+          (Block
+            (Var "v1")
+          )
+        )
+      )
+      (Let (PatVar v2) : V
+        (Match
+          (Var "v")
+          (Arm none (PatVar l)
+            (Var "l")
+          )
+        )
+      )
+      (Let (PatVar v2) : V
+        (Match
+          (Var "v")
+          (Arm none (PatVar l)
+            (Var "l")
+          )
+          (Arm some (PatVar r)
+            (Var "v1")
+          )
+        )
+      )
+      (Let (PatVar v2) : V
+        (Match
+          (Var "v")
+          (Arm none (PatVar l)
+            (Var "l")
+          )
+        )
+      )
+      (Let (PatVar v2) : V
+        (Match
+          (Var "v")
+          (Arm none (PatVar l)
+            (Var "l")
+          )
+          (Arm some (PatVar r)
+            (Var "v1")
+          )
+        )
+      )
+      (Let (PatVar v2) : V
+        (Match
+          (Var "v")
+          (Arm none (PatVar l)
+            (Block
+              (Var "l")
+            )
+          )
+          (Arm some (PatVar r)
+            (Var "v1")
+          )
+        )
+      )
+      (Let (PatVar v2) : V
+        (Match
+          (Var "v")
+          (Arm none (PatVar l)
+            (Block
+              (Var "l")
+            )
+          )
+          (Arm some (PatVar r)
+            (Var "v1")
+          )
+        )
+      )
+      (Let (PatVar v2) : V
+        (Match
+          (Var "v")
+          (Arm none (PatVar l)
+            (Block
+              (Var "l")
+            )
+          )
+          (Arm some (PatVar r)
+            (Block
+              (Var "v1")
+            )
+          )
+        )
+      )
+      (Let (PatVar v2) : V
+        (Match
+          (Injection V left
+            (Var "l")
+          )
+          (Arm left (PatVar l)
+            (Block
+              (Var "l")
+            )
+          )
+          (Arm right (PatVar r)
+            (Const 0)
+          )
+        )
+      )
+      (Unit)
+    )
+  )
+  (Fn structTerms () -> ()
+    (Block
+      (Struct
+      )
+      (Struct
+        (Field a
+          (Const 0)
+        )
+      )
+      (Struct
+        (Field a
+          (Const 0)
+        )
+        (Field b
+          (Const 1)
+        )
+      )
+      (Struct
+        (Field a
+          (Const 0)
+        )
+      )
+      (Struct
+        (Field a
+          (Const 0)
+        )
+        (Field b
+          (Const 1)
+        )
+      )
+      (Let (PatVar s) : S
+        (Struct
+        )
+      )
+      (Let (PatVar s) : S
+        (Struct
+          (Field a
+            (Const 0)
+          )
+        )
+      )
+      (Let (PatVar s) : S
+        (Struct
+          (Field a
+            (Const 0)
+          )
+          (Field b
+            (Const 1)
+          )
+        )
+      )
+      (Let (PatVar s) : S
+        (Struct
+          (Field a
+            (Const 0)
+          )
+        )
+      )
+      (Let (PatVar s) : S
+        (Struct
+          (Field a
+            (Const 0)
+          )
+          (Field b
+            (Const 1)
+          )
+        )
+      )
+      (Assign
+        (Var "s")
+        (Struct
+        )
+      )
+      (Assign
+        (Var "s")
+        (Struct
+          (Field a
+            (Const 0)
+          )
+        )
+      )
+      (Assign
+        (Var "s")
+        (Struct
+          (Field a
+            (Const 0)
+          )
+          (Field b
+            (Const 1)
+          )
+        )
+      )
+      (Assign
+        (Var "s")
+        (Struct
+          (Field a
+            (Const 0)
+          )
+        )
+      )
+      (Assign
+        (Var "s")
+        (Struct
+          (Field a
+            (Const 0)
+          )
+          (Field b
+            (Const 1)
+          )
+        )
+      )
+      (Unit)
+    )
+  )
+  (Fn variantTerms () -> ()
+    (Block
+      (Injection V left
+        (Var "l")
+      )
+      (Injection V left
+        (Var "l")
+      )
+      (Let (PatVar v) : V
+        (Injection V left
+          (Var "l")
+        )
+      )
+      (Let (PatVar v) : V
+        (Injection V left
+          (Var "l")
+        )
+      )
+      (Assign
+        (Var "v")
+        (Injection V left
+          (Var "l")
+        )
+      )
+      (Assign
+        (Var "v")
+        (Injection P left
+          (Var "l")
+        )
+      )
+      (Unit)
+    )
+  )
+  (Fn comments () -> ()
+    (Block
+      (Unit)
+    )
+  )
+  (Fn conditionals () -> ()
+    (Block
+      (AppTerm
+        (Var "ifelse")
+        (Tuple
+          (Var "a")
+          (Block
+            (Var "b")
+          )
+          (Block
+            (Unit)
+          )
+        )
+      )
+      (AppTerm
+        (Var "ifelse")
+        (Tuple
+          (Var "a")
+          (Block
+            (Var "b")
+          )
+          (Block
+            (Var "c")
+          )
+        )
+      )
+      (AppTerm
+        (Var "ifelse")
+        (Tuple
+          (Var "a")
+          (Block
+            (Var "b")
+          )
+          (AppTerm
+            (Var "ifelse")
+            (Tuple
+              (Var "c")
+              (Block
+                (Var "d")
+              )
+              (Block
+                (Unit)
+              )
+            )
+          )
+        )
+      )
+      (AppTerm
+        (Var "ifelse")
+        (Tuple
+          (Var "a")
+          (Block
+            (Var "b")
+          )
+          (AppTerm
+            (Var "ifelse")
+            (Tuple
+              (Var "c")
+              (Block
+                (Var "d")
+              )
+              (Block
+                (Var "e")
+              )
+            )
+          )
+        )
+      )
+      (Unit)
+    )
+  )
+  (Fn blocks () -> ()
+    (Block
+      (Block
+        (Unit)
+      )
+      (Block
+        (Block
+          (Unit)
+        )
+        (Block
+          (Unit)
+        )
+      )
+      (Unit)
+    )
+  )
+  (Fn loops () -> ()
+    (Block
+      (For
+        (AppTerm
+          (Var "<")
+          (Tuple
+            (Var "x")
+            (Const 10)
+          )
+        )
+        (Block
+          (Unit)
+        )
+      )
+      (Unit)
+    )
+  )
+  (Decl x: i8)
+  (Decl x: i16)
+  (Decl x: struct{})
+  (Decl x: struct{a: i8})
+  (Decl x: struct{a: i8, b: i16})
+  (Decl x: struct{a: i8})
+  (Decl x: struct{a: i8, b: i16})
+  (Decl x: variant{left i8})
+  (Decl x: variant{left i8, right i16})
+  (Decl x: variant{left i8})
+  (Decl x: variant{left i8, right i16})
+  (Decl x: ())
+  (Decl x: (i8, i16))
+  (Decl x: [i8, 10])
+  (Decl x: () -> ())
+  (Decl x: i8 -> i16)
+  (Decl x: i8 -> (i8, i16))
+  (Decl x: (i8, i16) -> i8)
+  (Decl x: (i8, i16) -> (i8, i16))
+  (Decl x: forall ['a] 'a -> 'a)
+  (Decl type T = struct{})
+  (Decl type T = struct{a: i8})
+  (Decl type T = struct{a: i8, b: i16})
+  (Decl type T = struct{a: i8})
+  (Decl type T = struct{a: i8, b: i16})
+  (Decl type T = variant{left i8})
+  (Decl type T = variant{left i8, right i16})
+  (Decl type T = variant{left i8})
+  (Decl type T = variant{left i8, right i16})
+)

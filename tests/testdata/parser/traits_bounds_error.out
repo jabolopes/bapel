@@ -1,0 +1,53 @@
+(SourceFile module traits_bounds_error
+  (ImplFile "ptr.h")
+  (Decl pub Ptr::mk: forall ['a] 'a -> Ptr 'a)
+  (Decl pub Ptr::get: forall ['a] Ptr 'a -> 'a)
+  (Decl type Ptr :: ∗ -> ∗)
+  (Trait Size
+    (Sig size -> i64)
+  )
+  (Decl type S = struct{x: i64})
+  (Impl Size for S
+    (Fn size (s: Ptr Self) -> i64
+      (Block
+        (Proj .x
+          (AppTerm
+            (Var "Ptr::get")
+            (Var "s")
+          )
+        )
+      )
+    )
+  )
+  (Decl type Unrelated = struct{y: i64})
+  (Fn printSize ['t: Size] (x: Ptr 't) -> i64
+    (Block
+      (AppTerm
+        (Proj .size
+          (Var "Size")
+        )
+        (Var "x")
+      )
+    )
+  )
+  (Fn run () -> i64
+    (Block
+      (Let (PatVar u) : Unrelated
+        (Struct
+          (Field y
+            (Const 42)
+          )
+        )
+      )
+      (AppTerm
+        (AppType Unrelated
+          (Var "printSize")
+        )
+        (AppTerm
+          (Var "Ptr::mk")
+          (Var "u")
+        )
+      )
+    )
+  )
+)

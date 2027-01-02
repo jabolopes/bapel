@@ -1,0 +1,112 @@
+(SourceFile module named_struct
+  (Import bapel.collections)
+  (Import bapel.region)
+  (Import bapel.sync)
+  (Decl pub type Point = struct{x: i64, y: i64})
+  (Fn pub make_point () -> Point
+    (Block
+      (Let (PatVar p)
+        (Struct Point
+          (Field x
+            (Const 1)
+          )
+          (Field y
+            (Const 2)
+          )
+        )
+      )
+      (Var "p")
+    )
+  )
+  (Decl pub type Box :: Region -> ∗ = fun (r) (struct{val: String 'r}))
+  (Fn pub test_vec_and_sync ['r] (reg: RegionHandle 'r) -> i64
+    (Block
+      (Let (PatVar pts)
+        (AppTerm
+          (Proj .mk
+            (Var "Vec")
+          )
+          (Var "reg")
+        )
+      )
+      (AppTerm
+        (Proj .push
+          (Var "pts")
+        )
+        (Struct Point
+          (Field x
+            (Const 10)
+          )
+          (Field y
+            (Const 20)
+          )
+        )
+      )
+      (Let (PatVar sr) : SyncRegion 'r Box
+        (AppTerm
+          (Var "SyncRegion::mk")
+          (Tuple
+            (Var "reg")
+            (TypeAbs 'creg
+              (Lambda creg : RegionHandle 'creg
+                (Block
+                  (Let (PatVar s)
+                    (AppTerm
+                      (Proj .clone_into
+                        (Const "hello")
+                      )
+                      (Var "creg")
+                    )
+                  )
+                  (Struct Box
+                    (Field val
+                      (Var "s")
+                    )
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+      (AppTerm
+        (Proj .lock
+          (Var "sr")
+        )
+        (Lambda creg [pts]
+          (Lambda b
+            (Block
+              (Let (PatVar s)
+                (AppTerm
+                  (Proj .clone_into
+                    (Proj .val
+                      (Var "b")
+                    )
+                  )
+                  (Var "creg")
+                )
+              )
+              (AppTerm
+                (Var "+")
+                (Tuple
+                  (AppTerm
+                    (Proj .size
+                      (Var "s")
+                    )
+                    (Unit)
+                  )
+                  (AppTerm
+                    (Proj .size
+                      (Var "pts")
+                    )
+                    (Unit)
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+    )
+  )
+)

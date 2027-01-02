@@ -1,0 +1,109 @@
+(SourceFile module let_infer
+  (Import bapel.collections)
+  (Import bapel.format)
+  (Import bapel.region)
+  (Fn pub test_let_infer () -> i64
+    (Block
+      (Let (PatVar i)
+        (Const 0)
+      )
+      (Let (PatVar x)
+        (Const 1.5)
+      )
+      (Let (PatVar _)
+        (Var "x")
+      )
+      (Region r : Global
+        (Block
+          (Let (PatVar v)
+            (AppTerm
+              (Proj .mk
+                (Var "Vec")
+              )
+              (Var "r")
+            )
+          )
+          (AppTerm
+            (Proj .push
+              (Var "v")
+            )
+            (Const 42)
+          )
+          (Let (PatVar n)
+            (AppTerm
+              (Proj .size
+                (Var "v")
+              )
+              (Unit)
+            )
+          )
+          (Let (PatVar sb)
+            (AppTerm
+              (Proj .mk
+                (Var "StringBuilder")
+              )
+              (Var "r")
+            )
+          )
+          (AppTerm
+            (Proj .append
+              (Var "sb")
+            )
+            (Const "hi")
+          )
+          (Let (PatVar s)
+            (AppTerm
+              (Proj .freeze
+                (Var "sb")
+              )
+              (Unit)
+            )
+          )
+          (Let (PatVar j)
+            (Const 0)
+          )
+          (For
+            (AppTerm
+              (Var "<")
+              (Tuple
+                (Var "j")
+                (Var "n")
+              )
+            )
+            (Block
+              (Assign
+                (Var "j")
+                (AppTerm
+                  (Var "+")
+                  (Tuple
+                    (Var "j")
+                    (Const 1)
+                  )
+                )
+              )
+              (Unit)
+            )
+          )
+          (AppTerm
+            (Var "+")
+            (Tuple
+              (AppTerm
+                (Var "+")
+                (Tuple
+                  (Var "i")
+                  (Var "j")
+                )
+              )
+              (AppTerm
+                (Proj .size
+                  (Var "s")
+                )
+                (Unit)
+              )
+            )
+          )
+        )
+      )
+    )
+  )
+)

@@ -1,0 +1,20 @@
+(SourceFile module bad_is_if_else
+  (Fn pub f (opt: Optional i64) -> i64
+    (Block
+      (AppTerm
+        (Var "ifelse")
+        (Tuple
+          (Is some (PatVar x)
+            (Var "opt")
+          )
+          (Block
+            (Var "x")
+          )
+          (Block
+            (Const 0)
+          )
+        )
+      )
+    )
+  )
+)

@@ -1,0 +1,23 @@
+(SourceFile module returns_bad4
+  (Fn return_for_only (n: i64) -> i64
+    (Block
+      (Let (PatVar i) : i64
+        (Const 0)
+      )
+      (For
+        (AppTerm
+          (Var "<")
+          (Tuple
+            (Var "i")
+            (Var "n")
+          )
+        )
+        (Block
+          (Return
+            (Var "i")
+          )
+        )
+      )
+    )
+  )
+)

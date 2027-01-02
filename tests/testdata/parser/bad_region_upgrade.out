@@ -1,0 +1,11 @@
+(SourceFile module bad_region_upgrade
+  (Decl pub type Node = struct{val: i64})
+  (Fn f (gp: RegionPtr Global Node) -> ()
+    (Block
+      (Let (PatVar gmp) : RegionMutPtr Global Node
+        (Var "gp")
+      )
+      (Unit)
+    )
+  )
+)

@@ -1,0 +1,93 @@
+(SourceFile module variant_struct
+  (Import bapel.region)
+  (Decl pub type Expr = variant{lit i64, add struct{lhs: i64, rhs: i64}})
+  (Fn pub wrap_add (a: Expr.add) -> Expr
+    (Block
+      (AppTerm
+        (Proj .add
+          (Var "Expr")
+        )
+        (Var "a")
+      )
+    )
+  )
+  (Fn pub make_expr () -> Expr
+    (Block
+      (AppTerm
+        (Var "wrap_add")
+        (Struct Expr.add
+          (Field lhs
+            (Const 1)
+          )
+          (Field rhs
+            (Const 2)
+          )
+        )
+      )
+    )
+  )
+  (Fn pub eval (e: Expr) -> i64
+    (Block
+      (Match
+        (Var "e")
+        (Arm lit (PatVar x)
+          (Var "x")
+        )
+        (Arm add (PatVar p)
+          (AppTerm
+            (Var "+")
+            (Tuple
+              (Proj .lhs
+                (Var "p")
+              )
+              (Proj .rhs
+                (Var "p")
+              )
+            )
+          )
+        )
+      )
+    )
+  )
+  (Decl pub type Tree :: Region -> ∗ = fun (r) (variant{leaf i64, branch struct{left: RegionPtr 'r (Tree 'r), right: RegionPtr 'r (Tree 'r)}}))
+  (Fn pub make_branch ['r] (reg: RegionHandle 'r, l: Tree 'r, r: Tree 'r) -> Tree 'r
+    (Block
+      (Let (PatVar lp)
+        (AppTerm
+          (Proj .alloc
+            (Var "reg")
+          )
+          (Var "l")
+        )
+      )
+      (Let (PatVar rp)
+        (AppTerm
+          (Proj .alloc
+            (Var "reg")
+          )
+          (Var "r")
+        )
+      )
+      (Injection Tree 'r branch
+        (Struct
+          (Field left
+            (AppTerm
+              (Proj .as_ptr
+                (Var "lp")
+              )
+              (Unit)
+            )
+          )
+          (Field right
+            (AppTerm
+              (Proj .as_ptr
+                (Var "rp")
+              )
+              (Unit)
+            )
+          )
+        )
+      )
+    )
+  )
+)

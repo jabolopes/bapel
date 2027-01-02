@@ -1,0 +1,190 @@
+(SourceFile module block_semicolon
+  (Import bapel.collections)
+  (Import bapel.region)
+  (Fn pub push_one ['r] (v: Ptr (Vec 'r i64), x: i64) -> ()
+    (Block
+      (AppTerm
+        (Proj .push
+          (Var "v")
+        )
+        (Var "x")
+      )
+      (Unit)
+    )
+  )
+  (Fn pub let_only () -> ()
+    (Block
+      (Let (PatVar x)
+        (Const 42)
+      )
+      (Unit)
+    )
+  )
+  (Fn pub test_blocks (flag: bool) -> i64
+    (Block
+      (Region r : Global
+        (Block
+          (Let (PatVar v)
+            (AppTerm
+              (AppType i64
+                (AppType r
+                  (Proj .mk
+                    (Var "Vec")
+                  )
+                )
+              )
+              (Var "r")
+            )
+          )
+          (AppTerm
+            (Var "ifelse")
+            (Tuple
+              (Var "flag")
+              (Block
+                (AppTerm
+                  (Proj .push
+                    (Var "v")
+                  )
+                  (Const 10)
+                )
+                (Unit)
+              )
+              (Block
+                (Unit)
+              )
+            )
+          )
+          (Let (PatVar opt)
+            (AppTerm
+              (Proj .some
+                (Var "Optional")
+              )
+              (Const 20)
+            )
+          )
+          (Match
+            (Var "opt")
+            (Arm some (PatVar x)
+              (Block
+                (AppTerm
+                  (Proj .push
+                    (Var "v")
+                  )
+                  (Var "x")
+                )
+                (Unit)
+              )
+            )
+            (Arm none (PatVar _)
+              (Unit)
+            )
+          )
+          (Let (PatVar copy)
+            (AppTerm
+              (AppType i64
+                (AppType r
+                  (Proj .mk
+                    (Var "Vec")
+                  )
+                )
+              )
+              (Var "r")
+            )
+          )
+          (ForIn (PatVar x)
+            (Var "v")
+            (Block
+              (AppTerm
+                (Proj .push
+                  (Var "copy")
+                )
+                (Var "x")
+              )
+              (Unit)
+            )
+          )
+          (Let (PatVar early)
+            (AppTerm
+              (Var "ifelse")
+              (Tuple
+                (AppTerm
+                  (Var "!")
+                  (Var "flag")
+                )
+                (Block
+                  (Return
+                    (Const 0)
+                  )
+                )
+                (Block
+                  (Const 1)
+                )
+              )
+            )
+          )
+          (Let (PatVar sum)
+            (Const 0)
+          )
+          (ForIn (PatVar x)
+            (Var "copy")
+            (Block
+              (AppTerm
+                (Var "ifelse")
+                (Tuple
+                  (AppTerm
+                    (Var "==")
+                    (Tuple
+                      (Var "x")
+                      (Const 10)
+                    )
+                  )
+                  (Block
+                    (Continue)
+                  )
+                  (Block
+                    (Unit)
+                  )
+                )
+              )
+              (Assign
+                (Var "sum")
+                (AppTerm
+                  (Var "+")
+                  (Tuple
+                    (Var "sum")
+                    (Var "x")
+                  )
+                )
+              )
+              (AppTerm
+                (Var "ifelse")
+                (Tuple
+                  (AppTerm
+                    (Var ">")
+                    (Tuple
+                      (Var "sum")
+                      (Const 100)
+                    )
+                  )
+                  (Block
+                    (Break)
+                  )
+                  (Block
+                    (Unit)
+                  )
+                )
+              )
+            )
+          )
+          (AppTerm
+            (Var "+")
+            (Tuple
+              (Var "sum")
+              (Var "early")
+            )
+          )
+        )
+      )
+    )
+  )
+)

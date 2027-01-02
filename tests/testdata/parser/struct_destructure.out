@@ -1,0 +1,142 @@
+(SourceFile module struct_destructure
+  (Import bapel.collections)
+  (Import bapel.region)
+  (Decl pub type Point = struct{x: i64, y: i64})
+  (Decl pub type Outer = struct{label: i64, inner: Point})
+  (Decl pub type Expr = variant{lit i64, add struct{lhs: i64, rhs: i64}})
+  (Fn pub let_struct () -> i64
+    (Block
+      (Let (PatVar p) : Point
+        (Struct
+          (Field x
+            (Const 10)
+          )
+          (Field y
+            (Const 20)
+          )
+        )
+      )
+      (Let (PatStruct (x (PatVar x)) (y (PatVar y1)))
+        (Var "p")
+      )
+      (Let (PatStruct (x (PatVar a)) (y (PatVar &y)))
+        (Var "p")
+      )
+      (Assign
+        (AppTerm
+          (Var "Ptr::get")
+          (Var "y")
+        )
+        (AppTerm
+          (Var "+")
+          (Tuple
+            (AppTerm
+              (Var "Ptr::get")
+              (Var "y")
+            )
+            (Const 1)
+          )
+        )
+      )
+      (Let (PatVar o) : Outer
+        (Struct
+          (Field label
+            (Const 5)
+          )
+          (Field inner
+            (Var "p")
+          )
+        )
+      )
+      (Let (PatStruct (label (PatVar label)) (inner (PatStruct (x (PatVar ix)))))
+        (Var "o")
+      )
+      (AppTerm
+        (Var "+")
+        (Tuple
+          (AppTerm
+            (Var "+")
+            (Tuple
+              (AppTerm
+                (Var "+")
+                (Tuple
+                  (AppTerm
+                    (Var "+")
+                    (Tuple
+                      (AppTerm
+                        (Var "+")
+                        (Tuple
+                          (Var "x")
+                          (Var "y1")
+                        )
+                      )
+                      (Var "a")
+                    )
+                  )
+                  (AppTerm
+                    (Var "Ptr::get")
+                    (Var "y")
+                  )
+                )
+              )
+              (Var "label")
+            )
+          )
+          (Var "ix")
+        )
+      )
+    )
+  )
+  (Fn pub match_struct (e: Expr) -> i64
+    (Block
+      (Match
+        (Var "e")
+        (Arm lit (PatVar n)
+          (Var "n")
+        )
+        (Arm add (PatStruct (lhs (PatVar lhs)) (rhs (PatVar rhs)))
+          (AppTerm
+            (Var "+")
+            (Tuple
+              (Var "lhs")
+              (Var "rhs")
+            )
+          )
+        )
+      )
+    )
+  )
+  (Fn pub for_struct ['r] (pts: Ptr (Vec 'r Point)) -> i64
+    (Block
+      (Let (PatVar sum)
+        (Const 0)
+      )
+      (ForIn (PatStruct (x (PatVar x)) (y (PatVar y)))
+        (AppTerm
+          (Var "Ptr::get")
+          (Var "pts")
+        )
+        (Block
+          (Assign
+            (Var "sum")
+            (AppTerm
+              (Var "+")
+              (Tuple
+                (AppTerm
+                  (Var "+")
+                  (Tuple
+                    (Var "sum")
+                    (Var "x")
+                  )
+                )
+                (Var "y")
+              )
+            )
+          )
+          (Unit)
+        )
+      )
+      (Var "sum")
+    )
+  )
+)

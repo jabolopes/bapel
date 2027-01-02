@@ -1,0 +1,40 @@
+(SourceFile module multi_file_impl
+  (ImplFile "../impls/multi_file_impl_extra.bpl")
+  (Decl pub type Counter = struct{val: i64})
+  (Impl Counter
+    (Fn mk (v: i64) -> Counter
+      (Block
+        (Struct
+          (Field val
+            (Var "v")
+          )
+        )
+      )
+    )
+    (Fn get (self: Ptr Self) -> i64
+      (Block
+        (Proj .val
+          (Var "self")
+        )
+      )
+    )
+  )
+  (Fn pub test_counter () -> i64
+    (Block
+      (Let (PatVar c)
+        (AppTerm
+          (Proj .mk
+            (Var "Counter")
+          )
+          (Const 10)
+        )
+      )
+      (AppTerm
+        (Proj .add
+          (Var "c")
+        )
+        (Const 5)
+      )
+    )
+  )
+)

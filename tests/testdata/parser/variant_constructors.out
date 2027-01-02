@@ -1,0 +1,63 @@
+(SourceFile module variant_constructors
+  (Import bapel.error)
+  (Decl pub type Color = variant{red (), green (), rgb (i32, i32, i32)})
+  (Decl pub type MyOption :: ∗ -> ∗ = fun (a) (variant{none (), some 'a}))
+  (Fn pub make_red () -> Color
+    (Block
+      (AppTerm
+        (Proj .red
+          (Var "Color")
+        )
+        (Unit)
+      )
+    )
+  )
+  (Fn pub make_rgb (r: i32, g: i32, b: i32) -> Color
+    (Block
+      (AppTerm
+        (Proj .rgb
+          (Var "Color")
+        )
+        (Tuple
+          (Var "r")
+          (Var "g")
+          (Var "b")
+        )
+      )
+    )
+  )
+  (Fn pub make_none () -> MyOption i64
+    (Block
+      (AppTerm
+        (AppType i64
+          (Proj .none
+            (Var "MyOption")
+          )
+        )
+        (Unit)
+      )
+    )
+  )
+  (Fn pub make_some (x: i64) -> MyOption i64
+    (Block
+      (AppTerm
+        (AppType i64
+          (Proj .some
+            (Var "MyOption")
+          )
+        )
+        (Var "x")
+      )
+    )
+  )
+  (Fn pub make_error_code () -> ErrorCode
+    (Block
+      (AppTerm
+        (Proj .not_found
+          (Var "ErrorCode")
+        )
+        (Unit)
+      )
+    )
+  )
+)

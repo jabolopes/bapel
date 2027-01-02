@@ -1,0 +1,115 @@
+(SourceFile module lambda
+  (Fn lambda () -> i8
+    (Block
+      (Let (PatVar add) : i8 -> i8
+        (Lambda x : i8
+          (Block
+            (AppTerm
+              (Var "+")
+              (Tuple
+                (Var "x")
+                (AppType i8
+                  (Const 1)
+                )
+              )
+            )
+          )
+        )
+      )
+      (AppTerm
+        (Var "add")
+        (Const 2)
+      )
+    )
+  )
+  (Fn pub lambda2 () -> i8
+    (Block
+      (Let (PatVar add) : i8 -> i8
+        (Lambda x : i8
+          (Block
+            (AppTerm
+              (Var "+")
+              (Tuple
+                (Var "x")
+                (AppType i8
+                  (Const 1)
+                )
+              )
+            )
+          )
+        )
+      )
+      (AppTerm
+        (Var "add")
+        (Const 2)
+      )
+    )
+  )
+  (Fn pub lambda3 () -> i8
+    (Block
+      (Let (PatVar add) : i32 -> i32
+        (Lambda x : i32
+          (Block
+            (AppTerm
+              (Var "ifelse")
+              (Tuple
+                (AppTerm
+                  (Var ">")
+                  (Tuple
+                    (Var "x")
+                    (Const 0)
+                  )
+                )
+                (Block
+                  (Return
+                    (AppType i32
+                      (Const 0)
+                    )
+                  )
+                )
+                (Block
+                  (Unit)
+                )
+              )
+            )
+            (AppType i32
+              (Const 1)
+            )
+          )
+        )
+      )
+      (Let (PatVar add2)
+        (Lambda x : i32
+          (Block
+            (AppTerm
+              (Var "ifelse")
+              (Tuple
+                (AppTerm
+                  (Var ">")
+                  (Tuple
+                    (Var "x")
+                    (Const 0)
+                  )
+                )
+                (Block
+                  (Return
+                    (AppType i32
+                      (Const 0)
+                    )
+                  )
+                )
+                (Block
+                  (Unit)
+                )
+              )
+            )
+            (AppType i32
+              (Const 1)
+            )
+          )
+        )
+      )
+      (Const 0)
+    )
+  )
+)

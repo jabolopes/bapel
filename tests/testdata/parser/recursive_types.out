@@ -1,0 +1,82 @@
+(SourceFile module recursive_types
+  (Import bapel.region)
+  (Decl pub type Node = struct{val: i64, next: RegionPtr Global Node})
+  (Fn pub mkNode (v: i64) -> Node
+    (Block
+      (Struct
+        (Field val
+          (Var "v")
+        )
+        (Field next
+          (AppTerm
+            (AppType Node
+              (AppType Global
+                (Proj .unset
+                  (Var "RegionPtr")
+                )
+              )
+            )
+            (Unit)
+          )
+        )
+      )
+    )
+  )
+  (Decl pub type IntList = variant{nil (), cons (i64, RegionPtr Global IntList)})
+  (Fn pub sumList (l: RegionPtr Global IntList) -> i64
+    (Block
+      (Match
+        (AppTerm
+          (Proj .get
+            (Var "l")
+          )
+          (Unit)
+        )
+        (Arm nil (PatVar u)
+          (AppType i64
+            (Const 0)
+          )
+        )
+        (Arm cons (PatVar pair)
+          (AppTerm
+            (Var "+")
+            (Tuple
+              (Proj .0
+                (Var "pair")
+              )
+              (AppTerm
+                (Var "sumList")
+                (Proj .1
+                  (Var "pair")
+                )
+              )
+            )
+          )
+        )
+      )
+    )
+  )
+  (Decl pub type Tree :: ∗ -> ∗ = fun (a) (variant{leaf 'a, branch (RegionPtr Global (Tree 'a), RegionPtr Global (Tree 'a))}))
+  (Fn pub mkLeaf ['a] (x: 'a) -> Tree 'a
+    (Block
+      (Injection Tree 'a leaf
+        (Var "x")
+      )
+    )
+  )
+  (Decl pub type Expr = variant{lit i64, app struct{fun: RegionPtr Global Expr, arg: RegionPtr Global Expr}})
+  (Fn pub mkApp (f: RegionPtr Global Expr, a: RegionPtr Global Expr) -> Expr
+    (Block
+      (Injection Expr app
+        (Struct
+          (Field fun
+            (Var "f")
+          )
+          (Field arg
+            (Var "a")
+          )
+        )
+      )
+    )
+  )
+)

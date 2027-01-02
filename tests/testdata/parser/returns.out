@@ -1,0 +1,263 @@
+(SourceFile module returns
+  (Fn return1 () -> i8
+    (Block
+      (Const 0)
+    )
+  )
+  (Fn return2 () -> i8
+    (Block
+      (AppTerm
+        (Var "ifelse")
+        (Tuple
+          (Var "true")
+          (Block
+            (Return
+              (Const 0)
+            )
+          )
+          (Block
+            (Unit)
+          )
+        )
+      )
+      (Const 1)
+    )
+  )
+  (Fn return3 () -> i8
+    (Block
+      (AppTerm
+        (Var "ifelse")
+        (Tuple
+          (Var "true")
+          (Block
+            (Return
+              (Const 0)
+            )
+          )
+          (Block
+            (Return
+              (Const 1)
+            )
+          )
+        )
+      )
+      (Const 2)
+    )
+  )
+  (Fn noop () -> ()
+    (Block
+      (Unit)
+    )
+  )
+  (Fn unit_if_no_else (cond: bool) -> ()
+    (Block
+      (AppTerm
+        (Var "ifelse")
+        (Tuple
+          (Var "cond")
+          (Block
+            (AppTerm
+              (Var "noop")
+              (Unit)
+            )
+            (Unit)
+          )
+          (Block
+            (Unit)
+          )
+        )
+      )
+    )
+  )
+  (Fn unit_early_return_if (cond: bool) -> ()
+    (Block
+      (AppTerm
+        (Var "ifelse")
+        (Tuple
+          (Var "cond")
+          (Block
+            (Return
+              (Unit)
+            )
+          )
+          (Block
+            (Unit)
+          )
+        )
+      )
+      (AppTerm
+        (Var "ifelse")
+        (Tuple
+          (Var "cond")
+          (Block
+            (AppTerm
+              (Var "noop")
+              (Unit)
+            )
+            (Unit)
+          )
+          (Block
+            (Unit)
+          )
+        )
+      )
+    )
+  )
+  (Fn unit_for_loop (n: i64) -> ()
+    (Block
+      (Let (PatVar i) : i64
+        (Const 0)
+      )
+      (For
+        (AppTerm
+          (Var "<")
+          (Tuple
+            (Var "i")
+            (Var "n")
+          )
+        )
+        (Block
+          (Assign
+            (Var "i")
+            (AppTerm
+              (Var "+")
+              (Tuple
+                (Var "i")
+                (Const 1)
+              )
+            )
+          )
+          (AppTerm
+            (Var "noop")
+            (Unit)
+          )
+          (Unit)
+        )
+      )
+    )
+  )
+  (Fn value_if_else_implicit (cond: bool) -> i64
+    (Block
+      (AppTerm
+        (Var "ifelse")
+        (Tuple
+          (Var "cond")
+          (Block
+            (Const 1)
+          )
+          (Block
+            (Const 2)
+          )
+        )
+      )
+    )
+  )
+  (Fn value_for_early_return (n: i64) -> i64
+    (Block
+      (Let (PatVar i) : i64
+        (Const 0)
+      )
+      (For
+        (AppTerm
+          (Var "<")
+          (Tuple
+            (Var "i")
+            (Var "n")
+          )
+        )
+        (Block
+          (AppTerm
+            (Var "ifelse")
+            (Tuple
+              (AppTerm
+                (Var "==")
+                (Tuple
+                  (Var "i")
+                  (Const 5)
+                )
+              )
+              (Block
+                (Return
+                  (Var "i")
+                )
+              )
+              (Block
+                (Unit)
+              )
+            )
+          )
+          (Assign
+            (Var "i")
+            (AppTerm
+              (Var "+")
+              (Tuple
+                (Var "i")
+                (Const 1)
+              )
+            )
+          )
+          (Unit)
+        )
+      )
+      (Const 0)
+    )
+  )
+  (Decl type Choice = variant{a i64, b i64})
+  (Fn match_exhaustive_value (t: Choice) -> i64
+    (Block
+      (Match
+        (Var "t")
+        (Arm a (PatVar x)
+          (Var "x")
+        )
+        (Arm b (PatVar y)
+          (AppTerm
+            (Var "+")
+            (Tuple
+              (Var "y")
+              (Const 1)
+            )
+          )
+        )
+      )
+    )
+  )
+  (Fn match_wildcard_value (t: Choice) -> i64
+    (Block
+      (Match
+        (Var "t")
+        (Arm a (PatVar x)
+          (Var "x")
+        )
+        (Arm _ (PatVar )
+          (Const 0)
+        )
+      )
+    )
+  )
+  (Fn unit_match_exhaustive (t: Choice) -> ()
+    (Block
+      (Match
+        (Var "t")
+        (Arm a (PatVar v)
+          (Block
+            (AppTerm
+              (Var "noop")
+              (Unit)
+            )
+            (Unit)
+          )
+        )
+        (Arm b (PatVar v)
+          (Block
+            (AppTerm
+              (Var "noop")
+              (Unit)
+            )
+            (Unit)
+          )
+        )
+      )
+    )
+  )
+)

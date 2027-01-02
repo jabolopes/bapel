@@ -1,0 +1,207 @@
+(SourceFile module call_infer
+  (Import bapel.collections)
+  (Import bapel.region)
+  (Decl type Holder :: Region -> ∗ = fun (r) (struct{items: Vec 'r i64, opt: Optional i64}))
+  (Fn pub test_opt (flag: bool) -> Optional i64
+    (Block
+      (AppTerm
+        (Var "ifelse")
+        (Tuple
+          (Var "flag")
+          (Block
+            (AppTerm
+              (Proj .some
+                (Var "Optional")
+              )
+              (Const 42)
+            )
+          )
+          (Block
+            (AppTerm
+              (Proj .none
+                (Var "Optional")
+              )
+              (Unit)
+            )
+          )
+        )
+      )
+    )
+  )
+  (Fn pub test_res (flag: bool) -> Result i64 i64
+    (Block
+      (AppTerm
+        (Var "ifelse")
+        (Tuple
+          (Var "flag")
+          (Block
+            (Return
+              (AppTerm
+                (Proj .ok
+                  (Var "Result")
+                )
+                (Const 1)
+              )
+            )
+          )
+          (Block
+            (Unit)
+          )
+        )
+      )
+      (AppTerm
+        (Proj .err
+          (Var "Result")
+        )
+        (Const 2)
+      )
+    )
+  )
+  (Fn pub test_tuple (flag: bool) -> (Optional i64, i64)
+    (Block
+      (AppTerm
+        (Var "ifelse")
+        (Tuple
+          (Var "flag")
+          (Block
+            (Return
+              (Tuple
+                (AppTerm
+                  (Proj .none
+                    (Var "Optional")
+                  )
+                  (Unit)
+                )
+                (Const 0)
+              )
+            )
+          )
+          (Block
+            (Unit)
+          )
+        )
+      )
+      (Tuple
+        (AppTerm
+          (Proj .some
+            (Var "Optional")
+          )
+          (Const 7)
+        )
+        (Const 1)
+      )
+    )
+  )
+  (Fn pub test_collections () -> i64
+    (Block
+      (Region r : Global
+        (Block
+          (Let (PatVar v)
+            (AppTerm
+              (Proj .mk
+                (Var "Vec")
+              )
+              (Var "r")
+            )
+          )
+          (AppTerm
+            (Proj .push
+              (Var "v")
+            )
+            (Const 10)
+          )
+          (Let (PatVar m)
+            (AppTerm
+              (Proj .mk
+                (Var "Map")
+              )
+              (Var "r")
+            )
+          )
+          (Let (PatVar k)
+            (AppTerm
+              (Proj .clone_into
+                (Const "a")
+              )
+              (Var "r")
+            )
+          )
+          (AppTerm
+            (Proj .insert
+              (Var "m")
+            )
+            (Tuple
+              (Var "k")
+              (Const 20)
+            )
+          )
+          (Let (PatVar s)
+            (AppTerm
+              (Proj .mk
+                (Var "Set")
+              )
+              (Var "r")
+            )
+          )
+          (AppTerm
+            (Proj .insert
+              (Var "s")
+            )
+            (Var "k")
+          )
+          (Let (PatVar h) : Holder r
+            (Struct
+              (Field items
+                (AppTerm
+                  (Proj .empty
+                    (Var "Vec")
+                  )
+                  (Unit)
+                )
+              )
+              (Field opt
+                (AppTerm
+                  (Proj .none
+                    (Var "Optional")
+                  )
+                  (Unit)
+                )
+              )
+            )
+          )
+          (Let (PatVar _)
+            (Var "h")
+          )
+          (AppTerm
+            (Var "+")
+            (Tuple
+              (AppTerm
+                (Var "+")
+                (Tuple
+                  (AppTerm
+                    (Proj .size
+                      (Var "v")
+                    )
+                    (Unit)
+                  )
+                  (AppTerm
+                    (Proj .size
+                      (Var "m")
+                    )
+                    (Unit)
+                  )
+                )
+              )
+              (AppTerm
+                (Proj .size
+                  (Var "s")
+                )
+                (Unit)
+              )
+            )
+          )
+        )
+      )
+    )
+  )
+)

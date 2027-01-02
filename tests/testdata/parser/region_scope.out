@@ -1,0 +1,163 @@
+(SourceFile module region_scope
+  (Import bapel.region)
+  (Decl pub type Node = struct{val: i64})
+  (Fn readNode ['r] (p: RegionPtr 'r Node) -> i64
+    (Block
+      (AppTerm
+        (Var "ifelse")
+        (Tuple
+          (AppTerm
+            (Var "!")
+            (AppTerm
+              (Proj .is_set
+                (Var "p")
+              )
+              (Unit)
+            )
+          )
+          (Block
+            (Return
+              (Const 0)
+            )
+          )
+          (Block
+            (Unit)
+          )
+        )
+      )
+      (Proj .val
+        (Var "p")
+      )
+    )
+  )
+  (Fn sumTwo ['r] (a: RegionPtr 'r Node, b: RegionPtr 'r Node) -> i64
+    (Block
+      (AppTerm
+        (Var "+")
+        (Tuple
+          (AppTerm
+            (AppType 'r
+              (Var "readNode")
+            )
+            (Var "a")
+          )
+          (AppTerm
+            (AppType 'r
+              (Var "readNode")
+            )
+            (Var "b")
+          )
+        )
+      )
+    )
+  )
+  (Fn makeNode ['r] (reg: RegionHandle 'r, v: i64) -> RegionMutPtr 'r Node
+    (Block
+      (AppTerm
+        (Proj .alloc
+          (Var "reg")
+        )
+        (Struct
+          (Field val
+            (Var "v")
+          )
+        )
+      )
+    )
+  )
+  (Fn readWithOffset ['r] (offset: i64, p: RegionPtr 'r Node) -> i64
+    (Block
+      (AppTerm
+        (Var "ifelse")
+        (Tuple
+          (AppTerm
+            (Var "!")
+            (AppTerm
+              (Proj .is_set
+                (Var "p")
+              )
+              (Unit)
+            )
+          )
+          (Block
+            (Return
+              (Const 0)
+            )
+          )
+          (Block
+            (Unit)
+          )
+        )
+      )
+      (AppTerm
+        (Var "+")
+        (Tuple
+          (Proj .val
+            (Var "p")
+          )
+          (Var "offset")
+        )
+      )
+    )
+  )
+  (Fn testRegionScope () -> i64
+    (Block
+      (Region rpc : Global
+        (Block
+          (Let (PatVar a) : RegionMutPtr rpc Node
+            (AppTerm
+              (AppType rpc
+                (Var "makeNode")
+              )
+              (Tuple
+                (Var "rpc")
+                (Const 10)
+              )
+            )
+          )
+          (Let (PatVar b) : RegionMutPtr rpc Node
+            (AppTerm
+              (Proj .alloc
+                (Var "rpc")
+              )
+              (Struct
+                (Field val
+                  (Const 20)
+                )
+              )
+            )
+          )
+          (Let (PatVar s) : i64
+            (AppTerm
+              (AppType rpc
+                (Var "sumTwo")
+              )
+              (Tuple
+                (Var "a")
+                (Var "b")
+              )
+            )
+          )
+          (Let (PatVar w) : i64
+            (AppTerm
+              (AppType rpc
+                (Var "readWithOffset")
+              )
+              (Tuple
+                (Const 5)
+                (Var "a")
+              )
+            )
+          )
+          (AppTerm
+            (Var "+")
+            (Tuple
+              (Var "s")
+              (Var "w")
+            )
+          )
+        )
+      )
+    )
+  )
+)

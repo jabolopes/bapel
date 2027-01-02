@@ -1,0 +1,206 @@
+(SourceFile module number_literals
+  (Fn callWithIDs () -> ()
+    (Block
+      (Let (PatVar i) : i8
+        (Const 0)
+      )
+      (Let (PatVar j) : i8
+        (Const 0)
+      )
+      (AppTerm
+        (Var "+")
+        (Tuple
+          (Var "i")
+          (Var "j")
+        )
+      )
+      (Unit)
+    )
+  )
+  (Fn callWithIDAndLiterals () -> ()
+    (Block
+      (Let (PatVar i) : i8
+        (Const 0)
+      )
+      (AppTerm
+        (Var "+")
+        (Tuple
+          (Var "i")
+          (Const 1)
+        )
+      )
+      (Unit)
+    )
+  )
+  (Fn callWithLiterals () -> ()
+    (Block
+      (Let (PatVar i) : i8
+        (Const 0)
+      )
+      (AppTerm
+        (Var "+")
+        (Tuple
+          (Var "i")
+          (Const 1)
+        )
+      )
+      (Unit)
+    )
+  )
+  (Fn letWithIDs () -> ()
+    (Block
+      (Let (PatVar i) : i8
+        (Const 0)
+      )
+      (Let (PatVar j) : i8
+        (Const 0)
+      )
+      (Let (PatVar x) : i8
+        (AppTerm
+          (Var "+")
+          (Tuple
+            (Var "i")
+            (Var "j")
+          )
+        )
+      )
+      (Unit)
+    )
+  )
+  (Fn letWithIDAndLiterals () -> ()
+    (Block
+      (Let (PatVar i) : i8
+        (Const 0)
+      )
+      (Let (PatVar x) : i8
+        (AppTerm
+          (Var "+")
+          (Tuple
+            (Var "i")
+            (Const 1)
+          )
+        )
+      )
+      (Unit)
+    )
+  )
+  (Fn letWithLiterals () -> ()
+    (Block
+      (Let (PatVar x) : i8
+        (AppTerm
+          (Var "+")
+          (Tuple
+            (Const 1)
+            (Const 2)
+          )
+        )
+      )
+      (Unit)
+    )
+  )
+  (Fn assignWithIDs () -> ()
+    (Block
+      (Let (PatVar x) : i8
+        (Const 0)
+      )
+      (Let (PatVar i) : i8
+        (Const 0)
+      )
+      (Let (PatVar j) : i8
+        (Const 0)
+      )
+      (Assign
+        (Var "x")
+        (AppTerm
+          (Var "+")
+          (Tuple
+            (Var "i")
+            (Var "j")
+          )
+        )
+      )
+      (Unit)
+    )
+  )
+  (Fn assignWithIDAndLiterals () -> ()
+    (Block
+      (Let (PatVar x) : i8
+        (Const 0)
+      )
+      (Let (PatVar i) : i8
+        (Const 0)
+      )
+      (Assign
+        (Var "x")
+        (AppTerm
+          (Var "+")
+          (Tuple
+            (Var "i")
+            (Const 1)
+          )
+        )
+      )
+      (Unit)
+    )
+  )
+  (Fn assignWithLiterals () -> ()
+    (Block
+      (Let (PatVar x) : i8
+        (Const 0)
+      )
+      (Assign
+        (Var "x")
+        (AppTerm
+          (Var "+")
+          (Tuple
+            (Const 1)
+            (Const 2)
+          )
+        )
+      )
+      (Unit)
+    )
+  )
+  (Fn returnWithIDs () -> i8
+    (Block
+      (Let (PatVar i) : i8
+        (Const 0)
+      )
+      (Let (PatVar j) : i8
+        (Const 0)
+      )
+      (AppTerm
+        (Var "+")
+        (Tuple
+          (Var "i")
+          (Var "j")
+        )
+      )
+    )
+  )
+  (Fn returnWithIDAndLiterals () -> i8
+    (Block
+      (Let (PatVar i) : i8
+        (Const 0)
+      )
+      (AppTerm
+        (Var "+")
+        (Tuple
+          (Var "i")
+          (Const 1)
+        )
+      )
+    )
+  )
+  (Fn returnWithLiterals () -> i8
+    (Block
+      (AppTerm
+        (Var "+")
+        (Tuple
+          (Const 1)
+          (Const 2)
+        )
+      )
+    )
+  )
+)

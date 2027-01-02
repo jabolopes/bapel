@@ -1,0 +1,10 @@
+(SourceFile module app_type
+  (Fn typeApplicativeConst () -> ()
+    (Block
+      (AppType i8
+        (Const 1)
+      )
+      (Unit)
+    )
+  )
+)

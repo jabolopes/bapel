@@ -1,0 +1,13 @@
+(SourceFile module bad_scope_dup_let
+  (Fn pub f () -> i64
+    (Block
+      (Let (PatVar x) : i64
+        (Const 1)
+      )
+      (Let (PatVar x) : i64
+        (Const 2)
+      )
+      (Var "x")
+    )
+  )
+)

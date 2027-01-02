@@ -1,0 +1,259 @@
+(SourceFile module errors
+  (Import bapel.error)
+  (Decl pub type MyError = variant{bad_input (), missing ()})
+  (Impl Error for MyError
+    (Fn error_code (self: Ptr Self) -> ErrorCode
+      (Block
+        (Match
+          (AppTerm
+            (Var "Ptr::get")
+            (Var "self")
+          )
+          (Arm bad_input (PatVar _)
+            (Injection ErrorCode invalid_argument
+              (Unit)
+            )
+          )
+          (Arm missing (PatVar _)
+            (Injection ErrorCode not_found
+              (Unit)
+            )
+          )
+        )
+      )
+    )
+  )
+  (Decl pub type Pair = struct{a: i64, b: i64})
+  (Fn pub make_ok (x: i64) -> Result i64 MyError
+    (Block
+      (AppTerm
+        (AppType MyError
+          (AppType i64
+            (Proj .ok
+              (Var "Result")
+            )
+          )
+        )
+        (Var "x")
+      )
+    )
+  )
+  (Fn pub make_err () -> Result i64 MyError
+    (Block
+      (AppTerm
+        (AppType MyError
+          (AppType i64
+            (Proj .err
+              (Var "Result")
+            )
+          )
+        )
+        (Injection MyError bad_input
+          (Unit)
+        )
+      )
+    )
+  )
+  (Fn pub propagate_basic (x: i64) -> Result i64 MyError
+    (Block
+      (Let (PatVar v) : i64
+        (Try
+          (AppTerm
+            (Var "make_ok")
+            (Var "x")
+          )
+        )
+      )
+      (AppTerm
+        (AppType MyError
+          (AppType i64
+            (Proj .ok
+              (Var "Result")
+            )
+          )
+        )
+        (AppTerm
+          (Var "+")
+          (Tuple
+            (Var "v")
+            (Const 1)
+          )
+        )
+      )
+    )
+  )
+  (Fn pub propagate_nested (x: i64) -> Result Pair MyError
+    (Block
+      (Let (PatVar p) : Pair
+        (Struct
+          (Field a
+            (Try
+              (AppTerm
+                (Var "make_ok")
+                (Var "x")
+              )
+            )
+          )
+          (Field b
+            (Try
+              (AppTerm
+                (Var "make_ok")
+                (AppTerm
+                  (Var "+")
+                  (Tuple
+                    (Var "x")
+                    (Const 1)
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+      (AppTerm
+        (AppType MyError
+          (AppType Pair
+            (Proj .ok
+              (Var "Result")
+            )
+          )
+        )
+        (Var "p")
+      )
+    )
+  )
+  (Fn pub propagate_in_loop (n: i64) -> Result i64 MyError
+    (Block
+      (Let (PatVar sum) : i64
+        (Const 0)
+      )
+      (Let (PatVar i) : i64
+        (Const 0)
+      )
+      (For
+        (AppTerm
+          (Var "<")
+          (Tuple
+            (Var "i")
+            (Var "n")
+          )
+        )
+        (Block
+          (Let (PatVar v) : i64
+            (Try
+              (AppTerm
+                (Var "make_ok")
+                (Var "i")
+              )
+            )
+          )
+          (Assign
+            (Var "sum")
+            (AppTerm
+              (Var "+")
+              (Tuple
+                (Var "sum")
+                (Var "v")
+              )
+            )
+          )
+          (Assign
+            (Var "i")
+            (AppTerm
+              (Var "+")
+              (Tuple
+                (Var "i")
+                (Const 1)
+              )
+            )
+          )
+          (Unit)
+        )
+      )
+      (AppTerm
+        (AppType MyError
+          (AppType i64
+            (Proj .ok
+              (Var "Result")
+            )
+          )
+        )
+        (Var "sum")
+      )
+    )
+  )
+  (Fn pub propagate_assign (x: i64) -> Result i64 MyError
+    (Block
+      (Let (PatVar acc) : i64
+        (Const 0)
+      )
+      (Assign
+        (Var "acc")
+        (Try
+          (AppTerm
+            (Var "make_ok")
+            (Var "x")
+          )
+        )
+      )
+      (AppTerm
+        (AppType MyError
+          (AppType i64
+            (Proj .ok
+              (Var "Result")
+            )
+          )
+        )
+        (Var "acc")
+      )
+    )
+  )
+  (Fn pub check_helpers (x: i64) -> i32
+    (Block
+      (Let (PatVar r) : Result i64 MyError
+        (AppTerm
+          (Var "make_ok")
+          (Var "x")
+        )
+      )
+      (Let (PatVar _ok) : bool
+        (AppTerm
+          (Proj .is_ok
+            (Var "r")
+          )
+          (Unit)
+        )
+      )
+      (Let (PatVar _err) : bool
+        (AppTerm
+          (Proj .is_err
+            (Var "r")
+          )
+          (Unit)
+        )
+      )
+      (Let (PatVar _u) : i64
+        (AppTerm
+          (Proj .unwrap_or
+            (Var "r")
+          )
+          (Const 0)
+        )
+      )
+      (Let (PatVar code) : ErrorCode
+        (AppTerm
+          (Proj .error_code
+            (Var "r")
+          )
+          (Unit)
+        )
+      )
+      (AppTerm
+        (Proj .to_i32
+          (Var "code")
+        )
+        (Unit)
+      )
+    )
+  )
+)

@@ -1,0 +1,33 @@
+(SourceFile module blocks
+  (Fn blocks1 () -> ()
+    (Block
+      (Block
+        (Unit)
+      )
+      (Block
+        (Block
+          (Unit)
+        )
+        (Block
+          (Unit)
+        )
+      )
+      (Unit)
+    )
+  )
+  (Fn blocks2 () -> ()
+    (Block
+      (Block
+        (Unit)
+      )
+      (Block
+        (Block
+          (Unit)
+        )
+        (Block
+          (Unit)
+        )
+      )
+    )
+  )
+)

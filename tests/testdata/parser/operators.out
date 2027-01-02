@@ -1,0 +1,274 @@
+(SourceFile module operators
+  (Fn operators () -> bool
+    (Block
+      (Let (PatVar x) : i8
+        (Const 0)
+      )
+      (Let (PatVar y) : bool
+        (Var "true")
+      )
+      (AppTerm
+        (Var "||")
+        (Tuple
+          (Var "y")
+          (Var "y")
+        )
+      )
+      (AppTerm
+        (Var "&&")
+        (Tuple
+          (Var "y")
+          (Var "y")
+        )
+      )
+      (AppTerm
+        (Var "!=")
+        (Tuple
+          (Var "x")
+          (Var "x")
+        )
+      )
+      (AppTerm
+        (Var "==")
+        (Tuple
+          (Var "x")
+          (Var "x")
+        )
+      )
+      (AppTerm
+        (Var ">")
+        (Tuple
+          (Var "x")
+          (Var "x")
+        )
+      )
+      (AppTerm
+        (Var ">=")
+        (Tuple
+          (Var "x")
+          (Var "x")
+        )
+      )
+      (AppTerm
+        (Var "<")
+        (Tuple
+          (Var "x")
+          (Var "x")
+        )
+      )
+      (AppTerm
+        (Var "<=")
+        (Tuple
+          (Var "x")
+          (Var "x")
+        )
+      )
+      (AppTerm
+        (Var "+")
+        (Tuple
+          (Var "x")
+          (Const 1)
+        )
+      )
+      (AppTerm
+        (Var "-")
+        (Tuple
+          (Var "x")
+          (Const 1)
+        )
+      )
+      (AppTerm
+        (Var "*")
+        (Tuple
+          (Var "x")
+          (Const 1)
+        )
+      )
+      (AppTerm
+        (Var "/")
+        (Tuple
+          (Var "x")
+          (Const 1)
+        )
+      )
+      (AppTerm
+        (Var "!")
+        (Var "y")
+      )
+      (AppTerm
+        (Var "-")
+        (Tuple
+          (Const 0)
+          (Var "x")
+        )
+      )
+      (AppTerm
+        (AppType i8
+          (Var "!=")
+        )
+        (Tuple
+          (Const 1)
+          (Const 2)
+        )
+      )
+      (AppTerm
+        (AppType i8
+          (Var "==")
+        )
+        (Tuple
+          (Const 1)
+          (Const 2)
+        )
+      )
+      (AppTerm
+        (AppType i8
+          (Var ">")
+        )
+        (Tuple
+          (Const 1)
+          (Const 2)
+        )
+      )
+      (AppTerm
+        (AppType i8
+          (Var ">=")
+        )
+        (Tuple
+          (Const 1)
+          (Const 2)
+        )
+      )
+      (AppTerm
+        (AppType i8
+          (Var "<")
+        )
+        (Tuple
+          (Const 1)
+          (Const 2)
+        )
+      )
+      (AppTerm
+        (AppType i8
+          (Var "<=")
+        )
+        (Tuple
+          (Const 1)
+          (Const 2)
+        )
+      )
+      (AppTerm
+        (AppType i8
+          (Var "+")
+        )
+        (Tuple
+          (Const 1)
+          (Const 2)
+        )
+      )
+      (AppTerm
+        (AppType i8
+          (Var "-")
+        )
+        (Tuple
+          (Const 1)
+          (Const 2)
+        )
+      )
+      (AppTerm
+        (AppType i8
+          (Var "*")
+        )
+        (Tuple
+          (Const 1)
+          (Const 2)
+        )
+      )
+      (AppTerm
+        (AppType i8
+          (Var "/")
+        )
+        (Tuple
+          (Const 1)
+          (Const 2)
+        )
+      )
+      (AppTerm
+        (AppType i8
+          (Var "-")
+        )
+        (Tuple
+          (Const 0)
+          (Const 1)
+        )
+      )
+      (AppTerm
+        (Var "||")
+        (Tuple
+          (Var "true")
+          (Var "false")
+        )
+      )
+      (AppTerm
+        (Var "&&")
+        (Tuple
+          (Var "true")
+          (Var "false")
+        )
+      )
+      (AppTerm
+        (Var "!")
+        (AppTerm
+          (Var "&&")
+          (Tuple
+            (Var "y")
+            (Var "y")
+          )
+        )
+      )
+      (AppTerm
+        (Var "!")
+        (AppTerm
+          (Var "||")
+          (Tuple
+            (Var "y")
+            (Var "y")
+          )
+        )
+      )
+      (AppTerm
+        (Var "!")
+        (AppTerm
+          (Var "==")
+          (Tuple
+            (Var "x")
+            (Const 1)
+          )
+        )
+      )
+      (AppTerm
+        (Var "-")
+        (Tuple
+          (Const 0)
+          (AppTerm
+            (Var "+")
+            (Tuple
+              (Var "x")
+              (Const 1)
+            )
+          )
+        )
+      )
+      (AppTerm
+        (Var "!")
+        (AppTerm
+          (Var "!")
+          (Var "y")
+        )
+      )
+      (AppTerm
+        (Var "!")
+        (Var "true")
+      )
+    )
+  )
+)

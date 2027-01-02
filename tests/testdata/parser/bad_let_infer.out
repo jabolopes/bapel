@@ -1,0 +1,21 @@
+(SourceFile module bad_let_infer
+  (Import bapel.collections)
+  (Import bapel.region)
+  (Fn pub test_unconstrained () -> ()
+    (Block
+      (Region r : Global
+        (Block
+          (Let (PatVar v)
+            (AppTerm
+              (Proj .mk
+                (Var "Vec")
+              )
+              (Var "r")
+            )
+          )
+          (Unit)
+        )
+      )
+    )
+  )
+)

@@ -1,0 +1,18 @@
+(SourceFile module returns_bad5
+  (Fn return_if_else_mismatch (cond: bool) -> i64
+    (Block
+      (AppTerm
+        (Var "ifelse")
+        (Tuple
+          (Var "cond")
+          (Block
+            (Const 1)
+          )
+          (Block
+            (Var "true")
+          )
+        )
+      )
+    )
+  )
+)

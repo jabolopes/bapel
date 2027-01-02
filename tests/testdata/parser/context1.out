@@ -1,0 +1,15 @@
+(SourceFile module context1
+  (Fn print () -> ()
+    (Block
+      (Unit)
+    )
+  )
+  (Fn callPrint () -> ()
+    (Block
+      (AppTerm
+        (Var "print")
+        (Unit)
+      )
+    )
+  )
+)

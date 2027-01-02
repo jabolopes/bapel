@@ -1,0 +1,534 @@
+(SourceFile module traits
+  (ImplFile "ptr.h")
+  (ImplFile "vector.h")
+  (Decl pub Ptr::mk: forall ['a] 'a -> Ptr 'a)
+  (Decl pub Ptr::get: forall ['a] Ptr 'a -> 'a)
+  (Decl pub vector_get: forall ['a] (Ptr (Vector 'a), i64) -> 'a)
+  (Decl pub type Ptr :: ∗ -> ∗)
+  (Trait pub Size
+    (Sig size -> i64)
+  )
+  (Trait pub Add
+    (Sig add -> i64)
+  )
+  (Trait pub Indexable
+    (Sig get -> 'elem)
+  )
+  (Decl pub type Vector :: ∗ -> ∗)
+  (Impl Indexable 'a for Vector 'a
+    (Fn get (v: Ptr Self, index: i64) -> 'a
+      (Block
+        (AppTerm
+          (Var "vector_get")
+          (Tuple
+            (Var "v")
+            (Var "index")
+          )
+        )
+      )
+    )
+  )
+  (Decl pub type Point = struct{x: i64, y: i64})
+  (Impl Size for Point
+    (Fn size (p: Ptr Self) -> i64
+      (Block
+        (AppTerm
+          (Var "+")
+          (Tuple
+            (Proj .x
+              (AppTerm
+                (Var "Ptr::get")
+                (Var "p")
+              )
+            )
+            (Proj .y
+              (AppTerm
+                (Var "Ptr::get")
+                (Var "p")
+              )
+            )
+          )
+        )
+      )
+    )
+  )
+  (Impl Add for Point
+    (Fn add (a: Ptr Self, b: Ptr Self) -> i64
+      (Block
+        (AppTerm
+          (Var "+")
+          (Tuple
+            (AppTerm
+              (Var "+")
+              (Tuple
+                (AppTerm
+                  (Var "+")
+                  (Tuple
+                    (Proj .x
+                      (AppTerm
+                        (Var "Ptr::get")
+                        (Var "a")
+                      )
+                    )
+                    (Proj .y
+                      (AppTerm
+                        (Var "Ptr::get")
+                        (Var "a")
+                      )
+                    )
+                  )
+                )
+                (Proj .x
+                  (AppTerm
+                    (Var "Ptr::get")
+                    (Var "b")
+                  )
+                )
+              )
+            )
+            (Proj .y
+              (AppTerm
+                (Var "Ptr::get")
+                (Var "b")
+              )
+            )
+          )
+        )
+      )
+    )
+  )
+  (Fn pub make_point (x: i64, y: i64) -> Point
+    (Block
+      (Struct
+        (Field x
+          (Var "x")
+        )
+        (Field y
+          (Var "y")
+        )
+      )
+    )
+  )
+  (Decl pub type Node = struct{val: i64, next: Ptr Node})
+  (Impl Size for Node
+    (Fn size (n: Ptr Self) -> i64
+      (Block
+        (AppTerm
+          (Var "+")
+          (Tuple
+            (Proj .val
+              (AppTerm
+                (Var "Ptr::get")
+                (Var "n")
+              )
+            )
+            (AppTerm
+              (Proj .size
+                (Var "Size")
+              )
+              (Proj .next
+                (AppTerm
+                  (Var "Ptr::get")
+                  (Var "n")
+                )
+              )
+            )
+          )
+        )
+      )
+    )
+  )
+  (Decl pub type Color = variant{red (), green ()})
+  (Impl Size for Color
+    (Fn size (c: Ptr Self) -> i64
+      (Block
+        (Match
+          (AppTerm
+            (Var "Ptr::get")
+            (Var "c")
+          )
+          (Arm red (PatVar u)
+            (Const 1)
+          )
+          (Arm _ (PatVar )
+            (Const 2)
+          )
+        )
+      )
+    )
+  )
+  (Decl pub type IntList = variant{nil (), cons (i64, Ptr IntList)})
+  (Impl Size for IntList
+    (Fn size (l: Ptr Self) -> i64
+      (Block
+        (Match
+          (AppTerm
+            (Var "Ptr::get")
+            (Var "l")
+          )
+          (Arm nil (PatVar u)
+            (Const 0)
+          )
+          (Arm cons (PatVar pair)
+            (AppTerm
+              (Var "+")
+              (Tuple
+                (Proj .0
+                  (Var "pair")
+                )
+                (AppTerm
+                  (Proj .size
+                    (Var "Size")
+                  )
+                  (Proj .1
+                    (Var "pair")
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+    )
+  )
+  (Fn pub test_vector (v: Ptr (Vector i64)) -> i64
+    (Block
+      (Let (PatVar a) : i64
+        (AppTerm
+          (Proj .get
+            (Var "v")
+          )
+          (Const 0)
+        )
+      )
+      (Let (PatVar b) : i64
+        (AppTerm
+          (Proj .get
+            (Var "Indexable")
+          )
+          (Tuple
+            (Var "v")
+            (Const 1)
+          )
+        )
+      )
+      (AppTerm
+        (Var "+")
+        (Tuple
+          (Var "a")
+          (Var "b")
+        )
+      )
+    )
+  )
+  (Fn pub test_point () -> i64
+    (Block
+      (Let (PatVar tmp) : i64
+        (AppTerm
+          (Proj .size
+            (AppTerm
+              (Var "make_point")
+              (Tuple
+                (Const 1)
+                (Const 2)
+              )
+            )
+          )
+          (Unit)
+        )
+      )
+      (Let (PatVar p) : Point
+        (AppTerm
+          (Var "make_point")
+          (Tuple
+            (Const 3)
+            (Const 4)
+          )
+        )
+      )
+      (Let (PatVar p2) : Point
+        (AppTerm
+          (Var "make_point")
+          (Tuple
+            (Const 5)
+            (Const 6)
+          )
+        )
+      )
+      (Let (PatVar a) : i64
+        (AppTerm
+          (Proj .size
+            (Var "p")
+          )
+          (Unit)
+        )
+      )
+      (Let (PatVar b) : i64
+        (Proj .size
+          (Var "p")
+        )
+      )
+      (Let (PatVar ref_p) : Ptr Point
+        (AppTerm
+          (Var "Ptr::mk")
+          (Var "p")
+        )
+      )
+      (Let (PatVar c) : i64
+        (AppTerm
+          (Proj .size
+            (Var "ref_p")
+          )
+          (Unit)
+        )
+      )
+      (Let (PatVar d) : i64
+        (Proj .size
+          (Var "ref_p")
+        )
+      )
+      (Let (PatVar e) : i64
+        (AppTerm
+          (Proj .size
+            (Var "Size")
+          )
+          (AppTerm
+            (Var "Ptr::mk")
+            (Var "p")
+          )
+        )
+      )
+      (Let (PatVar f) : i64
+        (AppTerm
+          (Proj .add
+            (Var "p")
+          )
+          (AppTerm
+            (Var "Ptr::mk")
+            (Var "p2")
+          )
+        )
+      )
+      (AppTerm
+        (Var "+")
+        (Tuple
+          (AppTerm
+            (Var "+")
+            (Tuple
+              (AppTerm
+                (Var "+")
+                (Tuple
+                  (AppTerm
+                    (Var "+")
+                    (Tuple
+                      (AppTerm
+                        (Var "+")
+                        (Tuple
+                          (AppTerm
+                            (Var "+")
+                            (Tuple
+                              (Var "tmp")
+                              (Var "a")
+                            )
+                          )
+                          (Var "b")
+                        )
+                      )
+                      (Var "c")
+                    )
+                  )
+                  (Var "d")
+                )
+              )
+              (Var "e")
+            )
+          )
+          (Var "f")
+        )
+      )
+    )
+  )
+  (Fn pub test_node (n: Ptr Node) -> i64
+    (Block
+      (Let (PatVar a) : i64
+        (AppTerm
+          (Proj .size
+            (Var "n")
+          )
+          (Unit)
+        )
+      )
+      (Let (PatVar b) : i64
+        (Proj .size
+          (Var "n")
+        )
+      )
+      (Let (PatVar c) : i64
+        (AppTerm
+          (Proj .size
+            (Var "Size")
+          )
+          (Var "n")
+        )
+      )
+      (AppTerm
+        (Var "+")
+        (Tuple
+          (AppTerm
+            (Var "+")
+            (Tuple
+              (Var "a")
+              (Var "b")
+            )
+          )
+          (Var "c")
+        )
+      )
+    )
+  )
+  (Fn pub test_color () -> i64
+    (Block
+      (Let (PatVar col) : Color
+        (Injection Color red
+          (Unit)
+        )
+      )
+      (Let (PatVar a) : i64
+        (AppTerm
+          (Proj .size
+            (Var "col")
+          )
+          (Unit)
+        )
+      )
+      (Let (PatVar b) : i64
+        (Proj .size
+          (Var "col")
+        )
+      )
+      (Let (PatVar ref_col) : Ptr Color
+        (AppTerm
+          (Var "Ptr::mk")
+          (Var "col")
+        )
+      )
+      (Let (PatVar c) : i64
+        (AppTerm
+          (Proj .size
+            (Var "ref_col")
+          )
+          (Unit)
+        )
+      )
+      (Let (PatVar d) : i64
+        (Proj .size
+          (Var "ref_col")
+        )
+      )
+      (Let (PatVar e) : i64
+        (AppTerm
+          (Proj .size
+            (Var "Size")
+          )
+          (AppTerm
+            (Var "Ptr::mk")
+            (Var "col")
+          )
+        )
+      )
+      (AppTerm
+        (Var "+")
+        (Tuple
+          (AppTerm
+            (Var "+")
+            (Tuple
+              (AppTerm
+                (Var "+")
+                (Tuple
+                  (AppTerm
+                    (Var "+")
+                    (Tuple
+                      (Var "a")
+                      (Var "b")
+                    )
+                  )
+                  (Var "c")
+                )
+              )
+              (Var "d")
+            )
+          )
+          (Var "e")
+        )
+      )
+    )
+  )
+  (Fn pub test_int_list (l: Ptr IntList) -> i64
+    (Block
+      (Let (PatVar empty) : IntList
+        (Injection IntList nil
+          (Unit)
+        )
+      )
+      (Let (PatVar a) : i64
+        (AppTerm
+          (Proj .size
+            (Var "empty")
+          )
+          (Unit)
+        )
+      )
+      (Let (PatVar b) : i64
+        (Proj .size
+          (Var "empty")
+        )
+      )
+      (Let (PatVar c) : i64
+        (AppTerm
+          (Proj .size
+            (Var "l")
+          )
+          (Unit)
+        )
+      )
+      (Let (PatVar d) : i64
+        (Proj .size
+          (Var "l")
+        )
+      )
+      (Let (PatVar e) : i64
+        (AppTerm
+          (Proj .size
+            (Var "Size")
+          )
+          (Var "l")
+        )
+      )
+      (AppTerm
+        (Var "+")
+        (Tuple
+          (AppTerm
+            (Var "+")
+            (Tuple
+              (AppTerm
+                (Var "+")
+                (Tuple
+                  (AppTerm
+                    (Var "+")
+                    (Tuple
+                      (Var "a")
+                      (Var "b")
+                    )
+                  )
+                  (Var "c")
+                )
+              )
+              (Var "d")
+            )
+          )
+          (Var "e")
+        )
+      )
+    )
+  )
+)

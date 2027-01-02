@@ -43,6 +43,7 @@ bapel_library(
     impl_srcs = [
         "bapel/compiler/ast/expr.bpl",
         "bapel/compiler/ast/decl.bpl",
+        "bapel/compiler/ast/format.bpl",
     ],
     deps = [
         ":bapel_collections",

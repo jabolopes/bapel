@@ -1,0 +1,85 @@
+(SourceFile module autoderef
+  (Decl pub type Point = struct{x: i64, y: i64})
+  (Decl pub type Outer = struct{inner: Ptr Point})
+  (Impl Point
+    (Fn sum (self: Ptr Self) -> i64
+      (Block
+        (AppTerm
+          (Var "+")
+          (Tuple
+            (Proj .x
+              (Var "self")
+            )
+            (Proj .y
+              (Var "self")
+            )
+          )
+        )
+      )
+    )
+  )
+  (Fn readField (p: Ptr Point) -> i64
+    (Block
+      (AppTerm
+        (Var "+")
+        (Tuple
+          (Proj .x
+            (Var "p")
+          )
+          (Proj .y
+            (Var "p")
+          )
+        )
+      )
+    )
+  )
+  (Fn readNestedPtr (pp: Ptr (Ptr Point)) -> i64
+    (Block
+      (Proj .x
+        (Var "pp")
+      )
+    )
+  )
+  (Fn readTupleElem (t: Ptr (i64, bool)) -> i64
+    (Block
+      (AppTerm
+        (Var "ifelse")
+        (Tuple
+          (Proj .1
+            (Var "t")
+          )
+          (Block
+            (Proj .0
+              (Var "t")
+            )
+          )
+          (Block
+            (Const 0)
+          )
+        )
+      )
+    )
+  )
+  (Fn readChained (o: Ptr Outer) -> i64
+    (Block
+      (AppTerm
+        (Var "+")
+        (Tuple
+          (Proj .x
+            (Proj .inner
+              (Var "o")
+            )
+          )
+          (AppTerm
+            (Proj .sum
+              (Proj .inner
+                (Var "o")
+              )
+            )
+            (Unit)
+          )
+        )
+      )
+    )
+  )
+)

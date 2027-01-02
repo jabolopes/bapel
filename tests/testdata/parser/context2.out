@@ -1,0 +1,8 @@
+(SourceFile module context2
+  (ImplFile "../impls/context2_impl.bpl")
+  (Fn context2_impl (x: i8) -> i8
+    (Block
+      (Var "x")
+    )
+  )
+)

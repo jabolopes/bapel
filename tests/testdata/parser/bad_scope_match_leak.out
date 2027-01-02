@@ -1,0 +1,19 @@
+(SourceFile module bad_scope_match_leak
+  (Decl pub type Opt = variant{none (), some i64})
+  (Fn pub f (o: Opt) -> i64
+    (Block
+      (Let (PatVar _) : i64
+        (Match
+          (Var "o")
+          (Arm none (PatVar _)
+            (Const 0)
+          )
+          (Arm some (PatVar v)
+            (Var "v")
+          )
+        )
+      )
+      (Var "v")
+    )
+  )
+)

@@ -1,0 +1,24 @@
+(SourceFile module bad_region_sibling
+  (Decl pub type Node = struct{val: i64})
+  (Fn f (gp: RegionPtr Global Node) -> ()
+    (Block
+      (Region r1 : Global
+        (Block
+          (Let (PatVar p1) : RegionPtr r1 Node
+            (Var "gp")
+          )
+          (Region r2 : Global
+            (Block
+              (Let (PatVar p2) : RegionPtr r2 Node
+                (Var "p1")
+              )
+              (Unit)
+            )
+          )
+          (Unit)
+        )
+      )
+      (Unit)
+    )
+  )
+)

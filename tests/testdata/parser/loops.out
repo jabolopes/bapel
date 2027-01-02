@@ -1,0 +1,420 @@
+(SourceFile module loops
+  (Import bapel.format)
+  (Fn testLoop () -> ()
+    (Block
+      (Let (PatVar i) : i64
+        (Const 0)
+      )
+      (For
+        (AppTerm
+          (Var "<")
+          (Tuple
+            (Var "i")
+            (Const 10)
+          )
+        )
+        (Block
+          (AppTerm
+            (AppType i8
+              (Var "print")
+            )
+            (Const 1)
+          )
+          (Assign
+            (Var "i")
+            (AppTerm
+              (Var "+")
+              (Tuple
+                (Var "i")
+                (Const 1)
+              )
+            )
+          )
+        )
+      )
+      (Unit)
+    )
+  )
+  (Fn testBreakContinueReturn (n: i64) -> i64
+    (Block
+      (Let (PatVar i) : i64
+        (Const 0)
+      )
+      (Let (PatVar sum) : i64
+        (Const 0)
+      )
+      (For
+        (AppTerm
+          (Var "<")
+          (Tuple
+            (Var "i")
+            (Var "n")
+          )
+        )
+        (Block
+          (Assign
+            (Var "i")
+            (AppTerm
+              (Var "+")
+              (Tuple
+                (Var "i")
+                (Const 1)
+              )
+            )
+          )
+          (AppTerm
+            (Var "ifelse")
+            (Tuple
+              (AppTerm
+                (Var "==")
+                (Tuple
+                  (Var "i")
+                  (Const 2)
+                )
+              )
+              (Block
+                (Continue)
+              )
+              (Block
+                (Unit)
+              )
+            )
+          )
+          (AppTerm
+            (Var "ifelse")
+            (Tuple
+              (AppTerm
+                (Var "==")
+                (Tuple
+                  (Var "i")
+                  (Const 5)
+                )
+              )
+              (Block
+                (Break)
+              )
+              (Block
+                (Unit)
+              )
+            )
+          )
+          (AppTerm
+            (Var "ifelse")
+            (Tuple
+              (AppTerm
+                (Var "==")
+                (Tuple
+                  (Var "i")
+                  (Const 9)
+                )
+              )
+              (Block
+                (Return
+                  (Const 99)
+                )
+              )
+              (Block
+                (Unit)
+              )
+            )
+          )
+          (Assign
+            (Var "sum")
+            (AppTerm
+              (Var "+")
+              (Tuple
+                (Var "sum")
+                (Var "i")
+              )
+            )
+          )
+          (Unit)
+        )
+      )
+      (Var "sum")
+    )
+  )
+  (Fn testTailForLoop (n: i64) -> ()
+    (Block
+      (Let (PatVar i) : i64
+        (Const 0)
+      )
+      (For
+        (AppTerm
+          (Var "<")
+          (Tuple
+            (Var "i")
+            (Var "n")
+          )
+        )
+        (Block
+          (Assign
+            (Var "i")
+            (AppTerm
+              (Var "+")
+              (Tuple
+                (Var "i")
+                (Const 1)
+              )
+            )
+          )
+          (AppTerm
+            (Var "ifelse")
+            (Tuple
+              (AppTerm
+                (Var "==")
+                (Tuple
+                  (Var "i")
+                  (Const 2)
+                )
+              )
+              (Block
+                (Continue)
+              )
+              (Block
+                (Unit)
+              )
+            )
+          )
+          (AppTerm
+            (Var "ifelse")
+            (Tuple
+              (AppTerm
+                (Var "==")
+                (Tuple
+                  (Var "i")
+                  (Const 5)
+                )
+              )
+              (Block
+                (Break)
+              )
+              (Block
+                (Unit)
+              )
+            )
+          )
+          (AppTerm
+            (Var "ifelse")
+            (Tuple
+              (AppTerm
+                (Var "==")
+                (Tuple
+                  (Var "i")
+                  (Const 9)
+                )
+              )
+              (Block
+                (Return
+                  (Unit)
+                )
+              )
+              (Block
+                (Unit)
+              )
+            )
+          )
+          (AppTerm
+            (AppType i8
+              (Var "print")
+            )
+            (Const 1)
+          )
+          (Unit)
+        )
+      )
+    )
+  )
+  (Fn testTailForEndingWithReturn (n: i64) -> ()
+    (Block
+      (For
+        (AppTerm
+          (Var ">")
+          (Tuple
+            (Var "n")
+            (Const 0)
+          )
+        )
+        (Block
+          (Return
+            (Unit)
+          )
+        )
+      )
+    )
+  )
+  (Fn testTailForEndingWithBreak (n: i64) -> ()
+    (Block
+      (For
+        (AppTerm
+          (Var ">")
+          (Tuple
+            (Var "n")
+            (Const 0)
+          )
+        )
+        (Block
+          (Break)
+        )
+      )
+    )
+  )
+  (Fn testTailForEndingWithContinue (n: i64) -> ()
+    (Block
+      (For
+        (AppTerm
+          (Var ">")
+          (Tuple
+            (Var "n")
+            (Const 0)
+          )
+        )
+        (Block
+          (Continue)
+        )
+      )
+    )
+  )
+  (Fn testInfiniteLoop (n: i64) -> i64
+    (Block
+      (Let (PatVar i) : i64
+        (Const 0)
+      )
+      (For
+        (Block
+          (AppTerm
+            (Var "ifelse")
+            (Tuple
+              (AppTerm
+                (Var ">=")
+                (Tuple
+                  (Var "i")
+                  (Var "n")
+                )
+              )
+              (Block
+                (Break)
+              )
+              (Block
+                (Unit)
+              )
+            )
+          )
+          (Assign
+            (Var "i")
+            (AppTerm
+              (Var "+")
+              (Tuple
+                (Var "i")
+                (Const 1)
+              )
+            )
+          )
+          (Unit)
+        )
+      )
+      (Var "i")
+    )
+  )
+  (Fn checkStep (i: i64) -> Result bool i64
+    (Block
+      (AppTerm
+        (Var "ifelse")
+        (Tuple
+          (AppTerm
+            (Var "<")
+            (Tuple
+              (Var "i")
+              (Const 5)
+            )
+          )
+          (Block
+            (AppTerm
+              (Proj .ok
+                (Var "Result")
+              )
+              (Var "true")
+            )
+          )
+          (Block
+            (AppTerm
+              (Proj .ok
+                (Var "Result")
+              )
+              (Var "false")
+            )
+          )
+        )
+      )
+    )
+  )
+  (Fn testTryInForCondition () -> Result i64 i64
+    (Block
+      (Let (PatVar i) : i64
+        (Const 0)
+      )
+      (For
+        (Try
+          (AppTerm
+            (Var "checkStep")
+            (Var "i")
+          )
+        )
+        (Block
+          (Assign
+            (Var "i")
+            (AppTerm
+              (Var "+")
+              (Tuple
+                (Var "i")
+                (Const 1)
+              )
+            )
+          )
+          (Unit)
+        )
+      )
+      (AppTerm
+        (Proj .ok
+          (Var "Result")
+        )
+        (Var "i")
+      )
+    )
+  )
+  (Fn testBreakInMatch (opt: Optional i64) -> i64
+    (Block
+      (Let (PatVar sum) : i64
+        (Const 0)
+      )
+      (For
+        (Block
+          (Match
+            (Var "opt")
+            (Arm some (PatVar v)
+              (Block
+                (Assign
+                  (Var "sum")
+                  (AppTerm
+                    (Var "+")
+                    (Tuple
+                      (Var "sum")
+                      (Var "v")
+                    )
+                  )
+                )
+                (Break)
+              )
+            )
+            (Arm none (PatVar _)
+              (Block
+                (Break)
+              )
+            )
+          )
+        )
+      )
+      (Var "sum")
+    )
+  )
+)

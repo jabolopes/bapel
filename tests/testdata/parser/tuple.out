@@ -1,0 +1,135 @@
+(SourceFile module tuple
+  (Fn mkTuple1 () -> (i8, i16)
+    (Block
+      (Tuple
+        (Const 1)
+        (Const 2)
+      )
+    )
+  )
+  (Fn mkTuple2 () -> (i8, i16)
+    (Block
+      (Tuple
+        (AppType i8
+          (Const 1)
+        )
+        (AppType i16
+          (Const 2)
+        )
+      )
+    )
+  )
+  (Fn mkTuple3 () -> (i8, i16)
+    (Block
+      (Let (PatVar r1) : (i8, i16)
+        (Tuple
+          (Const 1)
+          (Const 2)
+        )
+      )
+      (Let (PatVar r2) : (i8, i16)
+        (Tuple
+          (AppType i8
+            (Const 1)
+          )
+          (AppType i16
+            (Const 2)
+          )
+        )
+      )
+      (Let (PatVar x) : i8
+        (Proj .0
+          (Var "r1")
+        )
+      )
+      (Let (PatVar y) : i16
+        (Proj .1
+          (Var "r1")
+        )
+      )
+      (Assign
+        (Proj .0
+          (Var "r1")
+        )
+        (Const 3)
+      )
+      (Assign
+        (Proj .1
+          (Var "r1")
+        )
+        (Const 4)
+      )
+      (Let (PatVar r) : (i8, i16)
+        (Var "r1")
+      )
+      (Var "r1")
+    )
+  )
+  (Decl type Point = (i8, i16))
+  (Fn mkPoint1 () -> Point
+    (Block
+      (Tuple
+        (Const 1)
+        (Const 2)
+      )
+    )
+  )
+  (Fn mkPoint2 () -> Point
+    (Block
+      (Tuple
+        (AppType i8
+          (Const 1)
+        )
+        (AppType i16
+          (Const 2)
+        )
+      )
+    )
+  )
+  (Fn mkPoint3 () -> Point
+    (Block
+      (Let (PatVar r1) : Point
+        (Tuple
+          (Const 1)
+          (Const 2)
+        )
+      )
+      (Let (PatVar r2) : Point
+        (Tuple
+          (AppType i8
+            (Const 1)
+          )
+          (AppType i16
+            (Const 2)
+          )
+        )
+      )
+      (Let (PatVar x) : i8
+        (Proj .0
+          (Var "r1")
+        )
+      )
+      (Let (PatVar y) : i16
+        (Proj .1
+          (Var "r1")
+        )
+      )
+      (Assign
+        (Proj .0
+          (Var "r1")
+        )
+        (Const 3)
+      )
+      (Assign
+        (Proj .1
+          (Var "r1")
+        )
+        (Const 4)
+      )
+      (Let (PatVar r) : Point
+        (Var "r1")
+      )
+      (Var "r1")
+    )
+  )
+)

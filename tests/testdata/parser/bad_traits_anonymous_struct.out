@@ -1,0 +1,56 @@
+(SourceFile module bad_traits_anonymous_struct
+  (ImplFile "ptr.h")
+  (Decl pub Ptr::mk: forall ['a] 'a -> Ptr 'a)
+  (Decl pub Ptr::get: forall ['a] Ptr 'a -> 'a)
+  (Decl type Ptr :: ∗ -> ∗)
+  (Trait Size
+    (Sig size -> i64)
+  )
+  (Decl type Point = struct{x: i64, y: i64})
+  (Impl Size for Point
+    (Fn size (p: Ptr Self) -> i64
+      (Block
+        (AppTerm
+          (Var "+")
+          (Tuple
+            (Proj .x
+              (AppTerm
+                (Var "Ptr::get")
+                (Var "p")
+              )
+            )
+            (Proj .y
+              (AppTerm
+                (Var "Ptr::get")
+                (Var "p")
+              )
+            )
+          )
+        )
+      )
+    )
+  )
+  (Fn run () -> i64
+    (Block
+      (Let (PatVar p)
+        (Struct
+          (Field x
+            (Const 10)
+          )
+          (Field y
+            (Const 20)
+          )
+        )
+      )
+      (AppTerm
+        (Proj .size
+          (AppTerm
+            (Var "Ptr::mk")
+            (Var "p")
+          )
+        )
+        (Unit)
+      )
+    )
+  )
+)

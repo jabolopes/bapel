@@ -1,0 +1,383 @@
+(SourceFile module region_lattice
+  (Import bapel.collections)
+  (Import bapel.region)
+  (Decl pub type Node = struct{val: i64})
+  (Fn acceptGlobal (p: RegionPtr Global Node) -> ()
+    (Block
+      (Unit)
+    )
+  )
+  (Fn acceptAny ['r] (p: RegionPtr 'r Node) -> ()
+    (Block
+      (Unit)
+    )
+  )
+  (Fn testCovariantPtr (sp: RegionPtr Static Node, gp: RegionPtr Global Node, gmp: RegionMutPtr Global Node) -> ()
+    (Block
+      (AppTerm
+        (Var "acceptGlobal")
+        (Var "sp")
+      )
+      (AppTerm
+        (Var "acceptGlobal")
+        (Var "gmp")
+      )
+      (Region rpc : Global
+        (Block
+          (Let (PatVar p1) : RegionPtr rpc Node
+            (Var "sp")
+          )
+          (Let (PatVar p2) : RegionPtr rpc Node
+            (Var "gp")
+          )
+          (Let (PatVar p3) : RegionPtr rpc Node
+            (Var "gmp")
+          )
+          (AppTerm
+            (AppType rpc
+              (Var "acceptAny")
+            )
+            (Var "p1")
+          )
+          (AppTerm
+            (AppType rpc
+              (Var "acceptAny")
+            )
+            (Var "p2")
+          )
+          (AppTerm
+            (AppType rpc
+              (Var "acceptAny")
+            )
+            (Var "p3")
+          )
+          (Region child : rpc
+            (Block
+              (Let (PatVar p4) : RegionPtr child Node
+                (Var "p1")
+              )
+              (AppTerm
+                (AppType child
+                  (Var "acceptAny")
+                )
+                (Var "p4")
+              )
+              (Unit)
+            )
+          )
+          (Unit)
+        )
+      )
+      (Unit)
+    )
+  )
+  (Fn testNonEscapingReturn (gp: RegionPtr Global Node) -> RegionPtr Global Node
+    (Block
+      (Region rpc : Global
+        (Block
+          (Var "gp")
+        )
+      )
+    )
+  )
+  (Fn testRegionPtrOps ['r] (rp: RegionPtr 'r Node, rmp: RegionMutPtr 'r Node) -> i64
+    (Block
+      (AppTerm
+        (Var "ifelse")
+        (Tuple
+          (AppTerm
+            (Var "!")
+            (AppTerm
+              (Proj .is_set
+                (Var "rp")
+              )
+              (Unit)
+            )
+          )
+          (Block
+            (Return
+              (Const 0)
+            )
+          )
+          (Block
+            (Unit)
+          )
+        )
+      )
+      (AppTerm
+        (Var "ifelse")
+        (Tuple
+          (AppTerm
+            (Proj .is_set
+              (Var "rmp")
+            )
+            (Unit)
+          )
+          (Block
+            (Assign
+              (Proj .val
+                (Var "rmp")
+              )
+              (Const 99)
+            )
+            (Unit)
+          )
+          (Block
+            (Unit)
+          )
+        )
+      )
+      (Proj .val
+        (Var "rp")
+      )
+    )
+  )
+  (Fn testRegionJoin (cond: bool, sp: RegionPtr Static Node, gp: RegionPtr Global Node, gmp: RegionMutPtr Global Node) -> ()
+    (Block
+      (Region rpc : Global
+        (Block
+          (Let (PatVar p_rpc) : RegionMutPtr rpc Node
+            (AppTerm
+              (Proj .alloc
+                (Var "rpc")
+              )
+              (Struct
+                (Field val
+                  (Const 7)
+                )
+              )
+            )
+          )
+          (Let (PatVar j1) : RegionPtr rpc Node
+            (AppTerm
+              (Var "ifelse")
+              (Tuple
+                (Var "cond")
+                (Block
+                  (Var "gp")
+                )
+                (Block
+                  (Var "p_rpc")
+                )
+              )
+            )
+          )
+          (Let (PatVar j1_inferred)
+            (AppTerm
+              (Var "ifelse")
+              (Tuple
+                (Var "cond")
+                (Block
+                  (Var "gp")
+                )
+                (Block
+                  (Var "p_rpc")
+                )
+              )
+            )
+          )
+          (Let (PatVar j2) : RegionPtr rpc Node
+            (AppTerm
+              (Var "ifelse")
+              (Tuple
+                (Var "cond")
+                (Block
+                  (Var "gmp")
+                )
+                (Block
+                  (Var "p_rpc")
+                )
+              )
+            )
+          )
+          (Let (PatVar j3) : RegionPtr Global Node
+            (AppTerm
+              (Var "ifelse")
+              (Tuple
+                (Var "cond")
+                (Block
+                  (Var "sp")
+                )
+                (Block
+                  (Var "gmp")
+                )
+              )
+            )
+          )
+          (AppTerm
+            (AppType rpc
+              (Var "acceptAny")
+            )
+            (Var "j1")
+          )
+          (AppTerm
+            (AppType rpc
+              (Var "acceptAny")
+            )
+            (Var "j1_inferred")
+          )
+          (AppTerm
+            (AppType rpc
+              (Var "acceptAny")
+            )
+            (Var "j2")
+          )
+          (AppTerm
+            (Var "acceptGlobal")
+            (Var "j3")
+          )
+          (Unit)
+        )
+      )
+    )
+  )
+  (Fn acceptSlice ['r] (s: Slice 'r i64) -> i64
+    (Block
+      (AppTerm
+        (Proj .size
+          (Var "s")
+        )
+        (Unit)
+      )
+    )
+  )
+  (Fn acceptStr ['r] (s: String 'r) -> i64
+    (Block
+      (AppTerm
+        (Proj .size
+          (Var "s")
+        )
+        (Unit)
+      )
+    )
+  )
+  (Fn testCovariantSliceAndString (cond: bool, gs: Slice Global i64, gstr: String Global) -> i64
+    (Block
+      (Region rpc : Global
+        (Block
+          (Let (PatVar v) : Vec rpc i64
+            (AppTerm
+              (AppType i64
+                (AppType rpc
+                  (Proj .mk
+                    (Var "Vec")
+                  )
+                )
+              )
+              (Var "rpc")
+            )
+          )
+          (AppTerm
+            (Proj .push
+              (Var "v")
+            )
+            (Const 42)
+          )
+          (Let (PatVar ms) : MutSlice rpc i64
+            (AppTerm
+              (Proj .as_mut_slice
+                (Var "v")
+              )
+              (Unit)
+            )
+          )
+          (Let (PatVar s1) : Slice rpc i64
+            (Var "ms")
+          )
+          (Let (PatVar s2) : Slice rpc i64
+            (Var "gs")
+          )
+          (Let (PatVar rs1) : String rpc
+            (Var "gstr")
+          )
+          (Let (PatVar rs2) : String rpc
+            (AppTerm
+              (Proj .clone_into
+                (Const "hi")
+              )
+              (Var "rpc")
+            )
+          )
+          (Let (PatVar js) : Slice rpc i64
+            (AppTerm
+              (Var "ifelse")
+              (Tuple
+                (Var "cond")
+                (Block
+                  (Var "gs")
+                )
+                (Block
+                  (Var "ms")
+                )
+              )
+            )
+          )
+          (Let (PatVar jstr) : String rpc
+            (AppTerm
+              (Var "ifelse")
+              (Tuple
+                (Var "cond")
+                (Block
+                  (Var "gstr")
+                )
+                (Block
+                  (Var "rs2")
+                )
+              )
+            )
+          )
+          (AppTerm
+            (Var "+")
+            (Tuple
+              (AppTerm
+                (Var "+")
+                (Tuple
+                  (AppTerm
+                    (Var "+")
+                    (Tuple
+                      (AppTerm
+                        (Var "+")
+                        (Tuple
+                          (AppTerm
+                            (AppType rpc
+                              (Var "acceptSlice")
+                            )
+                            (Var "s1")
+                          )
+                          (AppTerm
+                            (AppType rpc
+                              (Var "acceptSlice")
+                            )
+                            (Var "s2")
+                          )
+                        )
+                      )
+                      (AppTerm
+                        (AppType rpc
+                          (Var "acceptSlice")
+                        )
+                        (Var "js")
+                      )
+                    )
+                  )
+                  (AppTerm
+                    (AppType rpc
+                      (Var "acceptStr")
+                    )
+                    (Var "rs1")
+                  )
+                )
+              )
+              (AppTerm
+                (AppType rpc
+                  (Var "acceptStr")
+                )
+                (Var "jstr")
+              )
+            )
+          )
+        )
+      )
+    )
+  )
+)

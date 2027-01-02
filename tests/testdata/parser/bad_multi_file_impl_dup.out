@@ -1,0 +1,13 @@
+(SourceFile module bad_multi_file_impl_dup
+  (ImplFile "../impls/bad_multi_file_impl_dup_extra.bpl")
+  (Decl pub type Counter = struct{val: i64})
+  (Impl Counter
+    (Fn get (self: Ptr Self) -> i64
+      (Block
+        (Proj .val
+          (Var "self")
+        )
+      )
+    )
+  )
+)

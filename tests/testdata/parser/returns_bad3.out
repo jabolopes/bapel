@@ -1,0 +1,20 @@
+(SourceFile module returns_bad3
+  (Fn return_if_no_else (cond: bool) -> i64
+    (Block
+      (AppTerm
+        (Var "ifelse")
+        (Tuple
+          (Var "cond")
+          (Block
+            (Return
+              (Const 1)
+            )
+          )
+          (Block
+            (Unit)
+          )
+        )
+      )
+    )
+  )
+)

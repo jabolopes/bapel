@@ -1,0 +1,10 @@
+(SourceFile module bad_wildcard_ref
+  (Fn pub f () -> i64
+    (Block
+      (Let (PatVar _) : i64
+        (Const 1)
+      )
+      (Var "_")
+    )
+  )
+)

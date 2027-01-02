@@ -1,0 +1,330 @@
+(SourceFile module formatting
+  (Import bapel.format)
+  (Import bapel.region)
+  (Decl pub type Point = struct{x: i64, y: i64})
+  (Impl Formatter for Point
+    (Fn format ['W: Writer] (self: Ptr Self, w: Ptr 'W, spec: String Static) -> ()
+      (Block
+        (AppTerm
+          (Var "ifelse")
+          (Tuple
+            (AppTerm
+              (Var "==")
+              (Tuple
+                (Var "spec")
+                (Const "pos")
+              )
+            )
+            (Block
+              (AppTerm
+                (Proj .write_str
+                  (Var "w")
+                )
+                (Const "Point(")
+              )
+              (Unit)
+            )
+            (Block
+              (AppTerm
+                (Proj .write_str
+                  (Var "w")
+                )
+                (Const "(")
+              )
+              (Unit)
+            )
+          )
+        )
+        (AppTerm
+          (Proj .format
+            (Proj .x
+              (Var "self")
+            )
+          )
+          (Tuple
+            (Var "w")
+            (Const "")
+          )
+        )
+        (AppTerm
+          (Proj .write_str
+            (Var "w")
+          )
+          (Const ", ")
+        )
+        (AppTerm
+          (Proj .format
+            (Proj .y
+              (Var "self")
+            )
+          )
+          (Tuple
+            (Var "w")
+            (Const "")
+          )
+        )
+        (AppTerm
+          (Proj .write_str
+            (Var "w")
+          )
+          (Const ")")
+        )
+        (Unit)
+      )
+    )
+  )
+  (Fn pub test_formatting () -> i64
+    (Block
+      (Region r : Global
+        (Block
+          (Let (PatVar sb)
+            (AppTerm
+              (Proj .mk
+                (Var "StringBuilder")
+              )
+              (Var "r")
+            )
+          )
+          (Let (PatVar s) : String Static
+            (Const "hello")
+          )
+          (AppTerm
+            (Proj .format
+              (Var "s")
+            )
+            (Tuple
+              (AppTerm
+                (Var "Ptr::mk")
+                (Var "sb")
+              )
+              (Const "")
+            )
+          )
+          (AppTerm
+            (Proj .write_char
+              (Var "sb")
+            )
+            (Const ' ')
+          )
+          (Let (PatVar n) : i64
+            (Const 255)
+          )
+          (AppTerm
+            (Proj .format
+              (Var "n")
+            )
+            (Tuple
+              (AppTerm
+                (Var "Ptr::mk")
+                (Var "sb")
+              )
+              (Const "")
+            )
+          )
+          (AppTerm
+            (Proj .write_str
+              (Var "sb")
+            )
+            (Const " 0x")
+          )
+          (AppTerm
+            (Proj .format
+              (Var "n")
+            )
+            (Tuple
+              (AppTerm
+                (Var "Ptr::mk")
+                (Var "sb")
+              )
+              (Const "x")
+            )
+          )
+          (AppTerm
+            (Proj .write_str
+              (Var "sb")
+            )
+            (Const " 0X")
+          )
+          (AppTerm
+            (Proj .format
+              (Var "n")
+            )
+            (Tuple
+              (AppTerm
+                (Var "Ptr::mk")
+                (Var "sb")
+              )
+              (Const "X")
+            )
+          )
+          (AppTerm
+            (Proj .write_str
+              (Var "sb")
+            )
+            (Const " ")
+          )
+          (Let (PatVar b) : bool
+            (Var "true")
+          )
+          (AppTerm
+            (Proj .format
+              (Var "b")
+            )
+            (Tuple
+              (AppTerm
+                (Var "Ptr::mk")
+                (Var "sb")
+              )
+              (Const "unknown_spec")
+            )
+          )
+          (AppTerm
+            (Proj .write_str
+              (Var "sb")
+            )
+            (Const " ")
+          )
+          (Let (PatVar p) : Point
+            (Struct
+              (Field x
+                (Const 3)
+              )
+              (Field y
+                (Const 4)
+              )
+            )
+          )
+          (AppTerm
+            (Proj .format
+              (Var "p")
+            )
+            (Tuple
+              (AppTerm
+                (Var "Ptr::mk")
+                (Var "sb")
+              )
+              (Const "")
+            )
+          )
+          (AppTerm
+            (Proj .write_str
+              (Var "sb")
+            )
+            (Const " ")
+          )
+          (AppTerm
+            (Proj .format
+              (Var "p")
+            )
+            (Tuple
+              (AppTerm
+                (Var "Ptr::mk")
+                (Var "sb")
+              )
+              (Const "pos")
+            )
+          )
+          (Let (PatVar out)
+            (AppTerm
+              (Proj .mk
+                (Var "Stdout")
+              )
+              (Unit)
+            )
+          )
+          (AppTerm
+            (Proj .format
+              (Var "p")
+            )
+            (Tuple
+              (AppTerm
+                (Var "Ptr::mk")
+                (Var "out")
+              )
+              (Const "pos")
+            )
+          )
+          (AppTerm
+            (Proj .write_char
+              (Var "out")
+            )
+            (Const '\n')
+          )
+          (Fmt
+            (AppTerm
+              (Var "Ptr::mk")
+              (Var "sb")
+            )
+            (FmtLit " | ")
+            (FmtExpr
+              (Var "s")
+            )
+            (FmtLit " ")
+            (FmtExpr
+              (Var "n")
+            )
+            (FmtLit " 0x")
+            (FmtExpr spec="x"
+              (Var "n")
+            )
+            (FmtLit " 0X")
+            (FmtExpr spec="X"
+              (Var "n")
+            )
+            (FmtLit " ")
+            (FmtExpr spec="unknown"
+              (Var "b")
+            )
+            (FmtLit " ")
+            (FmtExpr
+              (Var "p")
+            )
+            (FmtLit " ")
+            (FmtExpr spec="pos"
+              (Var "p")
+            )
+            (FmtLit " {ok} sum=")
+            (FmtExpr
+              (AppTerm
+                (Var "+")
+                (Tuple
+                  (Proj .x
+                    (Var "p")
+                  )
+                  (Proj .y
+                    (Var "p")
+                  )
+                )
+              )
+            )
+          )
+          (Fmt
+            (AppTerm
+              (Var "Ptr::mk")
+              (Var "out")
+            )
+            (FmtLit "Point=")
+            (FmtExpr spec="pos"
+              (Var "p")
+            )
+            (FmtLit "\n")
+          )
+          (Let (PatVar frozen)
+            (AppTerm
+              (Proj .freeze
+                (Var "sb")
+              )
+              (Unit)
+            )
+          )
+          (AppTerm
+            (Proj .size
+              (Var "frozen")
+            )
+            (Unit)
+          )
+        )
+      )
+    )
+  )
+)

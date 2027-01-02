@@ -1,0 +1,55 @@
+(SourceFile module match_by_ref
+  (Decl pub type Counter = variant{empty (), value struct{n: i64}})
+  (Fn pub increment (c: Ptr Counter) -> i64
+    (Block
+      (Match
+        (AppTerm
+          (Var "Ptr::get")
+          (Var "c")
+        )
+        (Arm empty (PatVar _)
+          (Const 0)
+        )
+        (Arm value (PatVar &v)
+          (Block
+            (Assign
+              (Proj .n
+                (Var "v")
+              )
+              (AppTerm
+                (Var "+")
+                (Tuple
+                  (Proj .n
+                    (Var "v")
+                  )
+                  (Const 1)
+                )
+              )
+            )
+            (Proj .n
+              (Var "v")
+            )
+          )
+        )
+      )
+    )
+  )
+  (Fn pub peek (c: Ptr Counter) -> i64
+    (Block
+      (Match
+        (AppTerm
+          (Var "Ptr::get")
+          (Var "c")
+        )
+        (Arm empty (PatVar _)
+          (Const 0)
+        )
+        (Arm value (PatVar &v)
+          (Proj .n
+            (Var "v")
+          )
+        )
+      )
+    )
+  )
+)

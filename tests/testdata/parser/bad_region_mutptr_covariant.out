@@ -1,0 +1,16 @@
+(SourceFile module bad_region_mutptr_covariant
+  (Decl pub type Node = struct{val: i64})
+  (Fn f (gmp: RegionMutPtr Global Node) -> ()
+    (Block
+      (Region rpc : Global
+        (Block
+          (Let (PatVar rmp) : RegionMutPtr rpc Node
+            (Var "gmp")
+          )
+          (Unit)
+        )
+      )
+      (Unit)
+    )
+  )
+)

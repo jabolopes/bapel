@@ -1,0 +1,127 @@
+(SourceFile module scoping
+  (Decl pub type Opt :: ∗ -> ∗ = fun (a) (variant{none (), some 'a}))
+  (Fn pub nested_block_shadow () -> i64
+    (Block
+      (Let (PatVar x) : i64
+        (Const 10)
+      )
+      (Let (PatVar b) : bool
+        (Block
+          (Let (PatVar x) : bool
+            (Var "true")
+          )
+          (Var "x")
+        )
+      )
+      (AppTerm
+        (Var "ifelse")
+        (Tuple
+          (Var "b")
+          (Block
+            (AppTerm
+              (Var "+")
+              (Tuple
+                (Var "x")
+                (Const 1)
+              )
+            )
+          )
+          (Block
+            (Var "x")
+          )
+        )
+      )
+    )
+  )
+  (Fn pub sibling_blocks () -> i64
+    (Block
+      (Let (PatVar a) : i64
+        (Block
+          (Let (PatVar y) : i64
+            (Const 5)
+          )
+          (Var "y")
+        )
+      )
+      (Let (PatVar b) : bool
+        (Block
+          (Let (PatVar y) : bool
+            (Var "true")
+          )
+          (Var "y")
+        )
+      )
+      (AppTerm
+        (Var "ifelse")
+        (Tuple
+          (Var "b")
+          (Block
+            (Var "a")
+          )
+          (Block
+            (Const 0)
+          )
+        )
+      )
+    )
+  )
+  (Fn pub lambda_shadow () -> i64
+    (Block
+      (Let (PatVar x) : i64
+        (Const 42)
+      )
+      (Let (PatVar f) : bool -> bool
+        (Lambda x : bool
+          (Block
+            (Var "x")
+          )
+        )
+      )
+      (AppTerm
+        (Var "ifelse")
+        (Tuple
+          (AppTerm
+            (Var "f")
+            (Var "true")
+          )
+          (Block
+            (Var "x")
+          )
+          (Block
+            (Const 0)
+          )
+        )
+      )
+    )
+  )
+  (Fn pub match_arm_shadow (o: Opt bool) -> i64
+    (Block
+      (Let (PatVar v) : i64
+        (Const 7)
+      )
+      (Let (PatVar b) : bool
+        (Match
+          (Var "o")
+          (Arm none (PatVar _)
+            (Var "false")
+          )
+          (Arm some (PatVar v)
+            (Var "v")
+          )
+        )
+      )
+      (AppTerm
+        (Var "ifelse")
+        (Tuple
+          (Var "b")
+          (Block
+            (Var "v")
+          )
+          (Block
+            (Const 0)
+          )
+        )
+      )
+    )
+  )
+)

@@ -1,0 +1,116 @@
+(SourceFile module wildcard
+  (Fn pub make_ok (x: i64) -> Result i64 i32
+    (Block
+      (AppTerm
+        (AppType i32
+          (AppType i64
+            (Proj .ok
+              (Var "Result")
+            )
+          )
+        )
+        (Var "x")
+      )
+    )
+  )
+  (Fn pub multiple_wildcards (x: i64) -> i64
+    (Block
+      (Let (PatVar _) : i64
+        (AppTerm
+          (Var "+")
+          (Tuple
+            (Var "x")
+            (Const 1)
+          )
+        )
+      )
+      (Let (PatVar _)
+        (AppTerm
+          (Var "+")
+          (Tuple
+            (Var "x")
+            (Const 2)
+          )
+        )
+      )
+      (Let (PatVar _) : bool
+        (AppTerm
+          (Var ">")
+          (Tuple
+            (Var "x")
+            (Const 0)
+          )
+        )
+      )
+      (Let (PatVar _) : i64
+        (AppTerm
+          (Var "ifelse")
+          (Tuple
+            (AppTerm
+              (Var ">")
+              (Tuple
+                (Var "x")
+                (Const 0)
+              )
+            )
+            (Block
+              (Var "x")
+            )
+            (Block
+              (Const 0)
+            )
+          )
+        )
+      )
+      (Var "x")
+    )
+  )
+  (Fn pub wildcard_with_try (x: i64) -> Result i64 i32
+    (Block
+      (Let (PatVar _) : i64
+        (Try
+          (AppTerm
+            (Var "make_ok")
+            (Var "x")
+          )
+        )
+      )
+      (Let (PatVar _) : i64
+        (Try
+          (AppTerm
+            (Var "make_ok")
+            (AppTerm
+              (Var "+")
+              (Tuple
+                (Var "x")
+                (Const 1)
+              )
+            )
+          )
+        )
+      )
+      (Try
+        (AppTerm
+          (Var "make_ok")
+          (AppTerm
+            (Var "+")
+            (Tuple
+              (Var "x")
+              (Const 2)
+            )
+          )
+        )
+      )
+      (AppTerm
+        (AppType i32
+          (AppType i64
+            (Proj .ok
+              (Var "Result")
+            )
+          )
+        )
+        (Var "x")
+      )
+    )
+  )
+)

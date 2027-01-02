@@ -1,0 +1,601 @@
+(SourceFile module traits_inherent_impl
+  (ImplFile "ptr.h")
+  (ImplFile "vector.h")
+  (Decl pub Ptr::mk: forall ['a] 'a -> Ptr 'a)
+  (Decl pub Ptr::get: forall ['a] Ptr 'a -> 'a)
+  (Decl pub vector_get: forall ['a] (Ptr (Vector 'a), i64) -> 'a)
+  (Decl pub type Ptr :: ∗ -> ∗)
+  (Decl pub type Vector :: ∗ -> ∗)
+  (Impl Vector 'a
+    (Fn get (v: Ptr Self, i: i64) -> 'a
+      (Block
+        (AppTerm
+          (Var "vector_get")
+          (Tuple
+            (Var "v")
+            (Var "i")
+          )
+        )
+      )
+    )
+  )
+  (Decl pub type Point = struct{x: i64, y: i64})
+  (Impl Point
+    (Fn mk (x: i64, y: i64) -> Point
+      (Block
+        (Struct
+          (Field x
+            (Var "x")
+          )
+          (Field y
+            (Var "y")
+          )
+        )
+      )
+    )
+    (Fn sum (p: Ptr Self) -> i64
+      (Block
+        (AppTerm
+          (Var "+")
+          (Tuple
+            (Proj .x
+              (AppTerm
+                (Var "Ptr::get")
+                (Var "p")
+              )
+            )
+            (Proj .y
+              (AppTerm
+                (Var "Ptr::get")
+                (Var "p")
+              )
+            )
+          )
+        )
+      )
+    )
+    (Fn add (a: Ptr Self, b: Ptr Point) -> Point
+      (Block
+        (Struct
+          (Field x
+            (AppTerm
+              (Var "+")
+              (Tuple
+                (Proj .x
+                  (AppTerm
+                    (Var "Ptr::get")
+                    (Var "a")
+                  )
+                )
+                (Proj .x
+                  (AppTerm
+                    (Var "Ptr::get")
+                    (Var "b")
+                  )
+                )
+              )
+            )
+          )
+          (Field y
+            (AppTerm
+              (Var "+")
+              (Tuple
+                (Proj .y
+                  (AppTerm
+                    (Var "Ptr::get")
+                    (Var "a")
+                  )
+                )
+                (Proj .y
+                  (AppTerm
+                    (Var "Ptr::get")
+                    (Var "b")
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+    )
+  )
+  (Decl pub type Node = struct{val: i64, next: Ptr Node})
+  (Impl Node
+    (Fn get_val (n: Ptr Self) -> i64
+      (Block
+        (Proj .val
+          (AppTerm
+            (Var "Ptr::get")
+            (Var "n")
+          )
+        )
+      )
+    )
+    (Fn next_val (n: Ptr Self) -> i64
+      (Block
+        (AppTerm
+          (Proj .get_val
+            (Proj .next
+              (AppTerm
+                (Var "Ptr::get")
+                (Var "n")
+              )
+            )
+          )
+          (Unit)
+        )
+      )
+    )
+  )
+  (Decl pub type Color = variant{red (), green ()})
+  (Impl Color
+    (Fn is_red (c: Ptr Self) -> bool
+      (Block
+        (Match
+          (AppTerm
+            (Var "Ptr::get")
+            (Var "c")
+          )
+          (Arm red (PatVar u)
+            (Var "true")
+          )
+          (Arm _ (PatVar )
+            (Var "false")
+          )
+        )
+      )
+    )
+  )
+  (Decl pub type IntList = variant{nil (), cons (i64, Ptr IntList)})
+  (Impl IntList
+    (Fn is_nil (l: Ptr Self) -> bool
+      (Block
+        (Match
+          (AppTerm
+            (Var "Ptr::get")
+            (Var "l")
+          )
+          (Arm nil (PatVar u)
+            (Var "true")
+          )
+          (Arm _ (PatVar )
+            (Var "false")
+          )
+        )
+      )
+    )
+    (Fn sum (l: Ptr Self) -> i64
+      (Block
+        (Match
+          (AppTerm
+            (Var "Ptr::get")
+            (Var "l")
+          )
+          (Arm nil (PatVar u)
+            (Const 0)
+          )
+          (Arm cons (PatVar pair)
+            (AppTerm
+              (Var "+")
+              (Tuple
+                (Proj .0
+                  (Var "pair")
+                )
+                (AppTerm
+                  (Proj .sum
+                    (Proj .1
+                      (Var "pair")
+                    )
+                  )
+                  (Unit)
+                )
+              )
+            )
+          )
+        )
+      )
+    )
+  )
+  (Fn pub test_vector (v: Ptr (Vector i64)) -> i64
+    (Block
+      (Let (PatVar a) : i64
+        (AppTerm
+          (Proj .get
+            (Var "v")
+          )
+          (Const 0)
+        )
+      )
+      (Let (PatVar b) : i64
+        (AppTerm
+          (AppType i64
+            (Proj .get
+              (Var "Vector")
+            )
+          )
+          (Tuple
+            (Var "v")
+            (Const 1)
+          )
+        )
+      )
+      (AppTerm
+        (Var "+")
+        (Tuple
+          (Var "a")
+          (Var "b")
+        )
+      )
+    )
+  )
+  (Fn pub test_point () -> i64
+    (Block
+      (Let (PatVar a) : i64
+        (AppTerm
+          (Proj .sum
+            (AppTerm
+              (Proj .mk
+                (Var "Point")
+              )
+              (Tuple
+                (Const 1)
+                (Const 2)
+              )
+            )
+          )
+          (Unit)
+        )
+      )
+      (Let (PatVar p1) : Point
+        (AppTerm
+          (Proj .mk
+            (Var "Point")
+          )
+          (Tuple
+            (Const 3)
+            (Const 4)
+          )
+        )
+      )
+      (Let (PatVar b) : i64
+        (Proj .sum
+          (Var "p1")
+        )
+      )
+      (Let (PatVar ref_p1) : Ptr Point
+        (AppTerm
+          (Var "Ptr::mk")
+          (Var "p1")
+        )
+      )
+      (Let (PatVar c) : i64
+        (AppTerm
+          (Proj .sum
+            (Var "ref_p1")
+          )
+          (Unit)
+        )
+      )
+      (Let (PatVar d) : i64
+        (Proj .sum
+          (Var "ref_p1")
+        )
+      )
+      (Let (PatVar p2) : Point
+        (AppTerm
+          (Proj .mk
+            (Var "Point")
+          )
+          (Tuple
+            (Const 5)
+            (Const 6)
+          )
+        )
+      )
+      (Let (PatVar p3) : Point
+        (AppTerm
+          (Proj .add
+            (Var "p1")
+          )
+          (AppTerm
+            (Var "Ptr::mk")
+            (Var "p2")
+          )
+        )
+      )
+      (Let (PatVar e) : i64
+        (AppTerm
+          (Proj .sum
+            (Var "Point")
+          )
+          (AppTerm
+            (Var "Ptr::mk")
+            (Var "p3")
+          )
+        )
+      )
+      (AppTerm
+        (Var "+")
+        (Tuple
+          (AppTerm
+            (Var "+")
+            (Tuple
+              (AppTerm
+                (Var "+")
+                (Tuple
+                  (AppTerm
+                    (Var "+")
+                    (Tuple
+                      (Var "a")
+                      (Var "b")
+                    )
+                  )
+                  (Var "c")
+                )
+              )
+              (Var "d")
+            )
+          )
+          (Var "e")
+        )
+      )
+    )
+  )
+  (Fn pub test_node (n: Ptr Node) -> i64
+    (Block
+      (Let (PatVar a) : i64
+        (AppTerm
+          (Proj .get_val
+            (Var "n")
+          )
+          (Unit)
+        )
+      )
+      (Let (PatVar b) : i64
+        (Proj .get_val
+          (Var "n")
+        )
+      )
+      (Let (PatVar c) : i64
+        (AppTerm
+          (Proj .next_val
+            (Var "n")
+          )
+          (Unit)
+        )
+      )
+      (Let (PatVar d) : i64
+        (Proj .next_val
+          (Var "n")
+        )
+      )
+      (Let (PatVar e) : i64
+        (AppTerm
+          (Proj .get_val
+            (Var "Node")
+          )
+          (Var "n")
+        )
+      )
+      (AppTerm
+        (Var "+")
+        (Tuple
+          (AppTerm
+            (Var "+")
+            (Tuple
+              (AppTerm
+                (Var "+")
+                (Tuple
+                  (AppTerm
+                    (Var "+")
+                    (Tuple
+                      (Var "a")
+                      (Var "b")
+                    )
+                  )
+                  (Var "c")
+                )
+              )
+              (Var "d")
+            )
+          )
+          (Var "e")
+        )
+      )
+    )
+  )
+  (Fn pub test_color () -> bool
+    (Block
+      (Let (PatVar c1) : Color
+        (Injection Color red
+          (Unit)
+        )
+      )
+      (Let (PatVar a) : bool
+        (AppTerm
+          (Proj .is_red
+            (Var "c1")
+          )
+          (Unit)
+        )
+      )
+      (Let (PatVar b) : bool
+        (Proj .is_red
+          (Var "c1")
+        )
+      )
+      (Let (PatVar ref_c1) : Ptr Color
+        (AppTerm
+          (Var "Ptr::mk")
+          (Var "c1")
+        )
+      )
+      (Let (PatVar c) : bool
+        (AppTerm
+          (Proj .is_red
+            (Var "ref_c1")
+          )
+          (Unit)
+        )
+      )
+      (Let (PatVar d) : bool
+        (Proj .is_red
+          (Var "ref_c1")
+        )
+      )
+      (Let (PatVar e) : bool
+        (AppTerm
+          (Proj .is_red
+            (Var "Color")
+          )
+          (AppTerm
+            (Var "Ptr::mk")
+            (Var "c1")
+          )
+        )
+      )
+      (AppTerm
+        (Var "&&")
+        (Tuple
+          (AppTerm
+            (Var "&&")
+            (Tuple
+              (AppTerm
+                (Var "&&")
+                (Tuple
+                  (AppTerm
+                    (Var "&&")
+                    (Tuple
+                      (Var "a")
+                      (Var "b")
+                    )
+                  )
+                  (Var "c")
+                )
+              )
+              (Var "d")
+            )
+          )
+          (Var "e")
+        )
+      )
+    )
+  )
+  (Fn pub test_int_list (l: Ptr IntList) -> i64
+    (Block
+      (Let (PatVar empty) : IntList
+        (Injection IntList nil
+          (Unit)
+        )
+      )
+      (Let (PatVar a) : bool
+        (AppTerm
+          (Proj .is_nil
+            (Var "empty")
+          )
+          (Unit)
+        )
+      )
+      (Let (PatVar b) : bool
+        (Proj .is_nil
+          (Var "empty")
+        )
+      )
+      (Let (PatVar c) : bool
+        (AppTerm
+          (Proj .is_nil
+            (Var "l")
+          )
+          (Unit)
+        )
+      )
+      (Let (PatVar d) : bool
+        (Proj .is_nil
+          (Var "l")
+        )
+      )
+      (Let (PatVar s1) : i64
+        (AppTerm
+          (Proj .sum
+            (Var "empty")
+          )
+          (Unit)
+        )
+      )
+      (Let (PatVar s2) : i64
+        (Proj .sum
+          (Var "empty")
+        )
+      )
+      (Let (PatVar s3) : i64
+        (AppTerm
+          (Proj .sum
+            (Var "l")
+          )
+          (Unit)
+        )
+      )
+      (Let (PatVar s4) : i64
+        (Proj .sum
+          (Var "l")
+        )
+      )
+      (Let (PatVar s5) : i64
+        (AppTerm
+          (Proj .sum
+            (Var "IntList")
+          )
+          (Var "l")
+        )
+      )
+      (AppTerm
+        (Var "ifelse")
+        (Tuple
+          (AppTerm
+            (Var "&&")
+            (Tuple
+              (AppTerm
+                (Var "&&")
+                (Tuple
+                  (AppTerm
+                    (Var "&&")
+                    (Tuple
+                      (Var "a")
+                      (Var "b")
+                    )
+                  )
+                  (Var "c")
+                )
+              )
+              (Var "d")
+            )
+          )
+          (Block
+            (AppTerm
+              (Var "+")
+              (Tuple
+                (Var "s1")
+                (Var "s2")
+              )
+            )
+          )
+          (Block
+            (AppTerm
+              (Var "+")
+              (Tuple
+                (AppTerm
+                  (Var "+")
+                  (Tuple
+                    (Var "s3")
+                    (Var "s4")
+                  )
+                )
+                (Var "s5")
+              )
+            )
+          )
+        )
+      )
+    )
+  )
+)

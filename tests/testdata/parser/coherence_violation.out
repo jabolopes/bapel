@@ -1,0 +1,15 @@
+(SourceFile module coherence_violation
+  (Import bapel.error)
+  (Impl Error for String 'r
+    (Fn error_code (self: Ptr Self) -> ErrorCode
+      (Block
+        (AppTerm
+          (Proj .ok
+            (Var "ErrorCode")
+          )
+          (Unit)
+        )
+      )
+    )
+  )
+)

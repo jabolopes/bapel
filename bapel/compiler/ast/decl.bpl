@@ -329,6 +329,10 @@ scope ['m: Region] {
         Optional.none ()
       }
     }
+
+    fn format_ast ['r: Region](self: &Self, reg: RegionHandle 'r) -> String 'r {
+      format_ast_source_file (reg, self)
+    }
   }
 
   impl Formatter for (AstSourceFile 'm) {

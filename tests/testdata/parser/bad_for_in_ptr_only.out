@@ -1,0 +1,102 @@
+(SourceFile module bad_for_in_ptr_only
+  (Decl pub type Range = struct{cur: i64, end: i64})
+  (Impl Iterator i64 for Range
+    (Fn next (self: Ptr Self) -> Optional i64
+      (Block
+        (AppTerm
+          (Var "ifelse")
+          (Tuple
+            (AppTerm
+              (Var "<")
+              (Tuple
+                (Proj .cur
+                  (Var "self")
+                )
+                (Proj .end
+                  (Var "self")
+                )
+              )
+            )
+            (Block
+              (Let (PatVar v)
+                (Proj .cur
+                  (Var "self")
+                )
+              )
+              (Assign
+                (Proj .cur
+                  (Var "self")
+                )
+                (AppTerm
+                  (Var "+")
+                  (Tuple
+                    (Var "v")
+                    (Const 1)
+                  )
+                )
+              )
+              (AppTerm
+                (Proj .some
+                  (Var "Optional")
+                )
+                (Var "v")
+              )
+            )
+            (Block
+              (AppTerm
+                (Proj .none
+                  (Var "Optional")
+                )
+                (Unit)
+              )
+            )
+          )
+        )
+      )
+    )
+  )
+  (Impl Iterable Range for Range
+    (Fn iter (self: Ptr Self) -> Range
+      (Block
+        (AppTerm
+          (Var "Ptr::get")
+          (Var "self")
+        )
+      )
+    )
+  )
+  (Fn pub bad () -> i64
+    (Block
+      (Let (PatVar rng) : Range
+        (Struct
+          (Field cur
+            (Const 0)
+          )
+          (Field end
+            (Const 5)
+          )
+        )
+      )
+      (Let (PatVar s)
+        (Const 0)
+      )
+      (ForIn (PatVar &i)
+        (Var "rng")
+        (Block
+          (Assign
+            (Var "s")
+            (AppTerm
+              (Var "+")
+              (Tuple
+                (Var "s")
+                (Const 1)
+              )
+            )
+          )
+          (Unit)
+        )
+      )
+      (Var "s")
+    )
+  )
+)

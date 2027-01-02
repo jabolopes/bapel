@@ -1,0 +1,54 @@
+(SourceFile module f_bounded_traits
+  (Trait pub Same
+    (Sig same -> bool)
+  )
+  (Impl Same i64 for i64
+    (Fn same (self: Self, other: i64) -> bool
+      (Block
+        (AppTerm
+          (Var "==")
+          (Tuple
+            (Var "self")
+            (Var "other")
+          )
+        )
+      )
+    )
+  )
+  (Fn check_same ['a: Same 'a] (x: 'a, y: 'a) -> bool
+    (Block
+      (AppTerm
+        (Proj .same
+          (Var "Same")
+        )
+        (Tuple
+          (Var "x")
+          (Var "y")
+        )
+      )
+    )
+  )
+  (Fn run (a: i64, b: i64) -> bool
+    (Block
+      (AppTerm
+        (Var "&&")
+        (Tuple
+          (AppTerm
+            (Var "check_same")
+            (Tuple
+              (Var "a")
+              (Var "b")
+            )
+          )
+          (AppTerm
+            (Var "<")
+            (Tuple
+              (Var "a")
+              (Var "b")
+            )
+          )
+        )
+      )
+    )
+  )
+)

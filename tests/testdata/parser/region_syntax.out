@@ -1,0 +1,21 @@
+(SourceFile module region_syntax
+  (Decl pub type Node = struct{val: i64})
+  (Decl pub type Box :: Region -> ∗ -> ∗ = fun (r) (fun (t) (struct{ptr: RegionPtr 'r 't, mut_ptr: RegionMutPtr 'r 't})))
+  (Fn readNode ['r] (p: RegionPtr 'r Node) -> i64
+    (Block
+      (Const 42)
+    )
+  )
+  (Fn withRegion () -> i64
+    (Block
+      (Region rpc : global
+        (Block
+          (Let (PatVar x) : i64
+            (Const 1)
+          )
+          (Var "x")
+        )
+      )
+    )
+  )
+)

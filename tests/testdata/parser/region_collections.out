@@ -1,0 +1,188 @@
+(SourceFile module region_collections
+  (Import bapel.collections)
+  (Import bapel.format)
+  (Import bapel.region)
+  (Fn testRegionCollections () -> i64
+    (Block
+      (Region r : Global
+        (Block
+          (Let (PatVar v) : Vec r i64
+            (AppTerm
+              (AppType i64
+                (AppType r
+                  (Proj .mk
+                    (Var "Vec")
+                  )
+                )
+              )
+              (Var "r")
+            )
+          )
+          (AppTerm
+            (Proj .push
+              (Var "v")
+            )
+            (Const 10)
+          )
+          (AppTerm
+            (Proj .push
+              (Var "v")
+            )
+            (Const 20)
+          )
+          (Let (PatVar ms) : MutSlice r i64
+            (AppTerm
+              (Proj .as_mut_slice
+                (Var "v")
+              )
+              (Unit)
+            )
+          )
+          (AppTerm
+            (Proj .set
+              (Var "ms")
+            )
+            (Tuple
+              (Const 0)
+              (Const 12)
+            )
+          )
+          (Let (PatVar sl) : Slice r i64
+            (AppTerm
+              (Proj .as_slice
+                (Var "v")
+              )
+              (Unit)
+            )
+          )
+          (Let (PatVar sum) : i64
+            (AppTerm
+              (Var "+")
+              (Tuple
+                (AppTerm
+                  (Proj .get
+                    (Var "sl")
+                  )
+                  (Const 0)
+                )
+                (AppTerm
+                  (Proj .get
+                    (Var "sl")
+                  )
+                  (Const 1)
+                )
+              )
+            )
+          )
+          (Let (PatVar sb) : StringBuilder r
+            (AppTerm
+              (AppType r
+                (Proj .mk
+                  (Var "StringBuilder")
+                )
+              )
+              (Var "r")
+            )
+          )
+          (AppTerm
+            (Proj .append
+              (Var "sb")
+            )
+            (Const "hello ")
+          )
+          (AppTerm
+            (Proj .append
+              (Var "sb")
+            )
+            (Const "world")
+          )
+          (Let (PatVar rs) : String r
+            (AppTerm
+              (Proj .freeze
+                (Var "sb")
+              )
+              (Unit)
+            )
+          )
+          (Let (PatVar rs2) : String r
+            (AppTerm
+              (Proj .clone_into
+                (Var "rs")
+              )
+              (Var "r")
+            )
+          )
+          (Let (PatVar slen) : i64
+            (AppTerm
+              (Proj .size
+                (Var "rs2")
+              )
+              (Unit)
+            )
+          )
+          (Let (PatVar m) : Map r (String r) i64
+            (AppTerm
+              (AppType i64
+                (AppType String r
+                  (AppType r
+                    (Proj .mk
+                      (Var "Map")
+                    )
+                  )
+                )
+              )
+              (Var "r")
+            )
+          )
+          (AppTerm
+            (Proj .insert
+              (Var "m")
+            )
+            (Tuple
+              (Const "a")
+              (Const 7)
+            )
+          )
+          (Let (PatVar k) : String r
+            (Const "a")
+          )
+          (Let (PatVar opt) : Optional i64
+            (AppTerm
+              (Proj .get
+                (Var "m")
+              )
+              (AppTerm
+                (Var "Ptr::mk")
+                (Var "k")
+              )
+            )
+          )
+          (Let (PatVar mv) : i64
+            (Match
+              (Var "opt")
+              (Arm some (PatVar v)
+                (Var "v")
+              )
+              (Arm none (PatVar _)
+                (Const 0)
+              )
+            )
+          )
+          (AppTerm
+            (Var "+")
+            (Tuple
+              (AppTerm
+                (Var "+")
+                (Tuple
+                  (Var "sum")
+                  (Var "slen")
+                )
+              )
+              (Var "mv")
+            )
+          )
+        )
+      )
+    )
+  )
+)

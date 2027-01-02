@@ -1,0 +1,28 @@
+(SourceFile module polymorphism
+  (Import bapel.format)
+  (Fn id ['a] (x: 'a) -> 'a
+    (Block
+      (Var "x")
+    )
+  )
+  (Fn callPolymorphic () -> ()
+    (Block
+      (AppTerm
+        (AppType i8
+          (Var "print")
+        )
+        (Const 1)
+      )
+    )
+  )
+  (Fn functionSubtyping () -> ()
+    (Block
+      (Let (PatVar id2) : i8 -> i8
+        (AppType i8
+          (Var "id")
+        )
+      )
+      (Unit)
+    )
+  )
+)

@@ -1,0 +1,244 @@
+(SourceFile module variants
+  (Decl type Choice :: ∗ -> ∗ = fun (a) (variant{left 'a, right i8}))
+  (Fn mkLeft ['a] (value: 'a) -> Choice 'a
+    (Block
+      (Let (PatVar v) : Choice 'a
+        (Injection Choice 'a left
+          (Var "value")
+        )
+      )
+      (Let (PatVar v1) : 'a
+        (Proj .left
+          (Var "v")
+        )
+      )
+      (Let (PatVar v2) : 'a
+        (Proj .0
+          (Var "v")
+        )
+      )
+      (Let (PatVar v3) : 'a
+        (Match
+          (Var "v")
+          (Arm left (PatVar l)
+            (Var "l")
+          )
+          (Arm right (PatVar r)
+            (Var "v1")
+          )
+        )
+      )
+      (Match
+        (Var "v")
+        (Arm left (PatVar l)
+          (Var "l")
+        )
+        (Arm right (PatVar r)
+          (Var "v1")
+        )
+      )
+      (Assign
+        (Var "v")
+        (Injection Choice 'a left
+          (Var "value")
+        )
+      )
+      (Let (PatVar r) : Choice 'a
+        (Var "v")
+      )
+      (Var "r")
+    )
+  )
+  (Fn mkRight ['a] (value: i8) -> Choice 'a
+    (Block
+      (Let (PatVar v) : Choice 'a
+        (Injection Choice 'a right
+          (Var "value")
+        )
+      )
+      (Let (PatVar v1) : i8
+        (Proj .right
+          (Var "v")
+        )
+      )
+      (Let (PatVar v2) : i8
+        (Proj .1
+          (Var "v")
+        )
+      )
+      (Let (PatVar v3) : i8
+        (Match
+          (Var "v")
+          (Arm left (PatVar l)
+            (Var "v2")
+          )
+          (Arm right (PatVar r)
+            (Var "r")
+          )
+        )
+      )
+      (Match
+        (Var "v")
+        (Arm left (PatVar l)
+          (Var "v2")
+        )
+        (Arm right (PatVar r)
+          (Var "r")
+        )
+      )
+      (Assign
+        (Var "v")
+        (Injection Choice 'a right
+          (Var "value")
+        )
+      )
+      (Let (PatVar r) : Choice 'a
+        (Var "v")
+      )
+      (Var "r")
+    )
+  )
+  (Decl pub type Maybe :: ∗ -> ∗ = fun (a) (variant{none (), some 'a}))
+  (Fn pub mkNone ['a] () -> Maybe 'a
+    (Block
+      (Let (PatVar v) : Maybe 'a
+        (Injection Maybe 'a none
+          (Unit)
+        )
+      )
+      (Let (PatVar v1) : ()
+        (Proj .none
+          (Var "v")
+        )
+      )
+      (Let (PatVar v2) : ()
+        (Proj .0
+          (Var "v")
+        )
+      )
+      (Let (PatVar v3) : ()
+        (Match
+          (Var "v")
+          (Arm none (PatVar l)
+            (Var "l")
+          )
+          (Arm some (PatVar r)
+            (Var "v1")
+          )
+        )
+      )
+      (Match
+        (Var "v")
+        (Arm none (PatVar l)
+          (Var "l")
+        )
+        (Arm some (PatVar r)
+          (Var "v1")
+        )
+      )
+      (Assign
+        (Var "v")
+        (Injection Maybe 'a none
+          (Unit)
+        )
+      )
+      (Let (PatVar r) : Maybe 'a
+        (Var "v")
+      )
+      (Var "r")
+    )
+  )
+  (Fn pub mkSome ['a] (value: 'a) -> Maybe 'a
+    (Block
+      (Let (PatVar v) : Maybe 'a
+        (Injection Maybe 'a some
+          (Var "value")
+        )
+      )
+      (Let (PatVar v1) : 'a
+        (Proj .some
+          (Var "v")
+        )
+      )
+      (Let (PatVar v2) : 'a
+        (Proj .1
+          (Var "v")
+        )
+      )
+      (Let (PatVar v3) : 'a
+        (Match
+          (Var "v")
+          (Arm none (PatVar l)
+            (Var "v2")
+          )
+          (Arm some (PatVar r)
+            (Var "r")
+          )
+        )
+      )
+      (Match
+        (Var "v")
+        (Arm none (PatVar l)
+          (Var "v2")
+        )
+        (Arm some (PatVar r)
+          (Var "r")
+        )
+      )
+      (Assign
+        (Var "v")
+        (Injection Maybe 'a some
+          (Var "value")
+        )
+      )
+      (Let (PatVar r) : Maybe 'a
+        (Var "v")
+      )
+      (Var "r")
+    )
+  )
+  (Decl pub type One = variant{one i64})
+  (Fn pub mkOne () -> One
+    (Block
+      (Let (PatVar v) : One
+        (Injection One one
+          (Const 1)
+        )
+      )
+      (Let (PatVar v1) : i64
+        (Proj .one
+          (Var "v")
+        )
+      )
+      (Let (PatVar v2) : i64
+        (Proj .0
+          (Var "v")
+        )
+      )
+      (Let (PatVar v3) : i64
+        (Match
+          (Var "v")
+          (Arm one (PatVar l)
+            (Var "l")
+          )
+        )
+      )
+      (Match
+        (Var "v")
+        (Arm one (PatVar l)
+          (Var "l")
+        )
+      )
+      (Assign
+        (Var "v")
+        (Injection One one
+          (Const 2)
+        )
+      )
+      (Let (PatVar r) : One
+        (Var "v")
+      )
+      (Var "r")
+    )
+  )
+)

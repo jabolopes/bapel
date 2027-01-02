@@ -1,0 +1,476 @@
+(SourceFile module for_in
+  (Import bapel.collections)
+  (Import bapel.region)
+  (Decl pub type Point = struct{x: i64, y: i64})
+  (Fn pub test_for_in () -> i64
+    (Block
+      (Region r : Global
+        (Block
+          (Let (PatVar v)
+            (AppTerm
+              (AppType i64
+                (AppType r
+                  (Proj .mk
+                    (Var "Vec")
+                  )
+                )
+              )
+              (Var "r")
+            )
+          )
+          (AppTerm
+            (Proj .push
+              (Var "v")
+            )
+            (Const 1)
+          )
+          (AppTerm
+            (Proj .push
+              (Var "v")
+            )
+            (Const 2)
+          )
+          (AppTerm
+            (Proj .push
+              (Var "v")
+            )
+            (Const 3)
+          )
+          (Let (PatVar sum)
+            (Const 0)
+          )
+          (ForIn (PatVar x)
+            (Var "v")
+            (Block
+              (AppTerm
+                (Var "ifelse")
+                (Tuple
+                  (AppTerm
+                    (Var "==")
+                    (Tuple
+                      (Var "x")
+                      (Const 2)
+                    )
+                  )
+                  (Block
+                    (Continue)
+                  )
+                  (Block
+                    (Unit)
+                  )
+                )
+              )
+              (Assign
+                (Var "sum")
+                (AppTerm
+                  (Var "+")
+                  (Tuple
+                    (Var "sum")
+                    (Var "x")
+                  )
+                )
+              )
+              (Unit)
+            )
+          )
+          (ForIn (PatVar &x)
+            (Var "v")
+            (Block
+              (AppTerm
+                (Proj .set
+                  (Var "x")
+                )
+                (AppTerm
+                  (Var "*")
+                  (Tuple
+                    (AppTerm
+                      (Proj .get
+                        (Var "x")
+                      )
+                      (Unit)
+                    )
+                    (Const 10)
+                  )
+                )
+              )
+              (Unit)
+            )
+          )
+          (Let (PatVar count)
+            (Const 0)
+          )
+          (ForIn (PatVar _)
+            (Var "v")
+            (Block
+              (Assign
+                (Var "count")
+                (AppTerm
+                  (Var "+")
+                  (Tuple
+                    (Var "count")
+                    (Const 1)
+                  )
+                )
+              )
+              (Unit)
+            )
+          )
+          (Let (PatVar pairs)
+            (Const 0)
+          )
+          (ForIn (PatVar a)
+            (Var "v")
+            (Block
+              (ForIn (PatVar b)
+                (Var "v")
+                (Block
+                  (Assign
+                    (Var "pairs")
+                    (AppTerm
+                      (Var "+")
+                      (Tuple
+                        (AppTerm
+                          (Var "+")
+                          (Tuple
+                            (Var "pairs")
+                            (Var "a")
+                          )
+                        )
+                        (Var "b")
+                      )
+                    )
+                  )
+                  (Unit)
+                )
+              )
+            )
+          )
+          (Let (PatVar pts)
+            (AppTerm
+              (AppType Point
+                (AppType r
+                  (Proj .mk
+                    (Var "Vec")
+                  )
+                )
+              )
+              (Var "r")
+            )
+          )
+          (AppTerm
+            (Proj .push
+              (Var "pts")
+            )
+            (Struct
+              (Field x
+                (Const 3)
+              )
+              (Field y
+                (Const 4)
+              )
+            )
+          )
+          (Let (PatVar px)
+            (Const 0)
+          )
+          (ForIn (PatVar &p)
+            (Var "pts")
+            (Block
+              (Assign
+                (Var "px")
+                (AppTerm
+                  (Var "+")
+                  (Tuple
+                    (Var "px")
+                    (Proj .x
+                      (Var "p")
+                    )
+                  )
+                )
+              )
+              (Unit)
+            )
+          )
+          (Let (PatVar rsum)
+            (Const 0)
+          )
+          (ForIn (PatVar i)
+            (AppTerm
+              (Proj .mk
+                (Var "Range")
+              )
+              (Tuple
+                (Const 0)
+                (Const 5)
+              )
+            )
+            (Block
+              (Assign
+                (Var "rsum")
+                (AppTerm
+                  (Var "+")
+                  (Tuple
+                    (Var "rsum")
+                    (Var "i")
+                  )
+                )
+              )
+              (Unit)
+            )
+          )
+          (Let (PatVar sl)
+            (AppTerm
+              (Proj .as_slice
+                (Var "v")
+              )
+              (Unit)
+            )
+          )
+          (Let (PatVar ssum)
+            (Const 0)
+          )
+          (ForIn (PatVar x)
+            (Var "sl")
+            (Block
+              (Assign
+                (Var "ssum")
+                (AppTerm
+                  (Var "+")
+                  (Tuple
+                    (Var "ssum")
+                    (Var "x")
+                  )
+                )
+              )
+              (Unit)
+            )
+          )
+          (ForIn (PatVar &x)
+            (Var "sl")
+            (Block
+              (Assign
+                (Var "ssum")
+                (AppTerm
+                  (Var "+")
+                  (Tuple
+                    (Var "ssum")
+                    (AppTerm
+                      (Proj .get
+                        (Var "x")
+                      )
+                      (Unit)
+                    )
+                  )
+                )
+              )
+              (Unit)
+            )
+          )
+          (Let (PatVar msl)
+            (AppTerm
+              (Proj .as_mut_slice
+                (Var "v")
+              )
+              (Unit)
+            )
+          )
+          (ForIn (PatVar &x)
+            (Var "msl")
+            (Block
+              (AppTerm
+                (Proj .set
+                  (Var "x")
+                )
+                (AppTerm
+                  (Var "+")
+                  (Tuple
+                    (AppTerm
+                      (Proj .get
+                        (Var "x")
+                      )
+                      (Unit)
+                    )
+                    (Const 1)
+                  )
+                )
+              )
+              (Unit)
+            )
+          )
+          (Let (PatVar msum)
+            (Const 0)
+          )
+          (ForIn (PatVar x)
+            (Var "msl")
+            (Block
+              (Assign
+                (Var "msum")
+                (AppTerm
+                  (Var "+")
+                  (Tuple
+                    (Var "msum")
+                    (Var "x")
+                  )
+                )
+              )
+              (Unit)
+            )
+          )
+          (Let (PatVar mp)
+            (AppTerm
+              (AppType i64
+                (AppType i64
+                  (AppType r
+                    (Proj .mk
+                      (Var "Map")
+                    )
+                  )
+                )
+              )
+              (Var "r")
+            )
+          )
+          (AppTerm
+            (Proj .insert
+              (Var "mp")
+            )
+            (Tuple
+              (Const 1)
+              (Const 10)
+            )
+          )
+          (AppTerm
+            (Proj .insert
+              (Var "mp")
+            )
+            (Tuple
+              (Const 2)
+              (Const 20)
+            )
+          )
+          (Let (PatVar map_sum)
+            (Const 0)
+          )
+          (ForIn (PatVar kv)
+            (Var "mp")
+            (Block
+              (Assign
+                (Var "map_sum")
+                (AppTerm
+                  (Var "+")
+                  (Tuple
+                    (AppTerm
+                      (Var "+")
+                      (Tuple
+                        (Var "map_sum")
+                        (Proj .0
+                          (Var "kv")
+                        )
+                      )
+                    )
+                    (Proj .1
+                      (Var "kv")
+                    )
+                  )
+                )
+              )
+              (Unit)
+            )
+          )
+          (Let (PatVar st)
+            (AppTerm
+              (AppType i64
+                (AppType r
+                  (Proj .mk
+                    (Var "Set")
+                  )
+                )
+              )
+              (Var "r")
+            )
+          )
+          (AppTerm
+            (Proj .insert
+              (Var "st")
+            )
+            (Const 5)
+          )
+          (AppTerm
+            (Proj .insert
+              (Var "st")
+            )
+            (Const 7)
+          )
+          (Let (PatVar set_sum)
+            (Const 0)
+          )
+          (ForIn (PatVar k)
+            (Var "st")
+            (Block
+              (Assign
+                (Var "set_sum")
+                (AppTerm
+                  (Var "+")
+                  (Tuple
+                    (Var "set_sum")
+                    (Var "k")
+                  )
+                )
+              )
+              (Unit)
+            )
+          )
+          (AppTerm
+            (Var "+")
+            (Tuple
+              (AppTerm
+                (Var "+")
+                (Tuple
+                  (AppTerm
+                    (Var "+")
+                    (Tuple
+                      (AppTerm
+                        (Var "+")
+                        (Tuple
+                          (AppTerm
+                            (Var "+")
+                            (Tuple
+                              (AppTerm
+                                (Var "+")
+                                (Tuple
+                                  (AppTerm
+                                    (Var "+")
+                                    (Tuple
+                                      (AppTerm
+                                        (Var "+")
+                                        (Tuple
+                                          (Var "sum")
+                                          (Var "count")
+                                        )
+                                      )
+                                      (Var "pairs")
+                                    )
+                                  )
+                                  (Var "px")
+                                )
+                              )
+                              (Var "rsum")
+                            )
+                          )
+                          (Var "ssum")
+                        )
+                      )
+                      (Var "msum")
+                    )
+                  )
+                  (Var "map_sum")
+                )
+              )
+              (Var "set_sum")
+            )
+          )
+        )
+      )
+    )
+  )
+)

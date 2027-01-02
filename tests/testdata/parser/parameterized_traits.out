@@ -1,0 +1,38 @@
+(SourceFile module parameterized_traits
+  (ImplFile "ptr.h")
+  (ImplFile "vector.h")
+  (Decl pub Ptr::mk: forall ['a] 'a -> Ptr 'a)
+  (Decl pub Ptr::get: forall ['a] Ptr 'a -> 'a)
+  (Decl pub vector_get: forall ['a] (Ptr (Vector 'a), i64) -> 'a)
+  (Decl type Ptr :: ∗ -> ∗)
+  (Decl type Vector :: ∗ -> ∗)
+  (Trait pub Indexable
+    (Sig get -> 'elem)
+  )
+  (Impl Indexable 'a for Vector 'a
+    (Fn get (v: Ptr Self, index: i64) -> 'a
+      (Block
+        (AppTerm
+          (Var "vector_get")
+          (Tuple
+            (Var "v")
+            (Var "index")
+          )
+        )
+      )
+    )
+  )
+  (Fn run (v: Ptr (Vector i8)) -> i8
+    (Block
+      (AppTerm
+        (Proj .get
+          (Var "Indexable")
+        )
+        (Tuple
+          (Var "v")
+          (Const 0)
+        )
+      )
+    )
+  )
+)

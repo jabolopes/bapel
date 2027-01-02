@@ -1,0 +1,384 @@
+(SourceFile module conditionals
+  (Fn conditionals () -> ()
+    (Block
+      (Var "true")
+      (Var "false")
+      (AppTerm
+        (Var "ifelse")
+        (Tuple
+          (Var "true")
+          (Block
+            (Var "true")
+            (Unit)
+          )
+          (Block
+            (Unit)
+          )
+        )
+      )
+      (AppTerm
+        (Var "ifelse")
+        (Tuple
+          (AppTerm
+            (Var "!")
+            (Var "true")
+          )
+          (Block
+            (Var "false")
+            (Unit)
+          )
+          (Block
+            (Unit)
+          )
+        )
+      )
+      (AppTerm
+        (Var "ifelse")
+        (Tuple
+          (AppTerm
+            (Var "==")
+            (Tuple
+              (Var "true")
+              (Var "false")
+            )
+          )
+          (Block
+            (Var "false")
+            (Unit)
+          )
+          (Block
+            (Unit)
+          )
+        )
+      )
+      (Let (PatVar v1) : bool
+        (AppTerm
+          (Var "ifelse")
+          (Tuple
+            (AppTerm
+              (Var "==")
+              (Tuple
+                (Var "true")
+                (Var "false")
+              )
+            )
+            (Block
+              (Var "false")
+            )
+            (Block
+              (Var "true")
+            )
+          )
+        )
+      )
+      (AppTerm
+        (Var "ifelse")
+        (Tuple
+          (AppTerm
+            (Var "==")
+            (Tuple
+              (Var "true")
+              (Var "false")
+            )
+          )
+          (Block
+            (Var "false")
+          )
+          (AppTerm
+            (Var "ifelse")
+            (Tuple
+              (AppTerm
+                (Var "==")
+                (Tuple
+                  (Var "false")
+                  (Var "true")
+                )
+              )
+              (Block
+                (Var "true")
+              )
+              (Block
+                (Var "false")
+              )
+            )
+          )
+        )
+      )
+      (Let (PatVar v2) : bool
+        (AppTerm
+          (Var "ifelse")
+          (Tuple
+            (AppTerm
+              (Var "==")
+              (Tuple
+                (Var "true")
+                (Var "false")
+              )
+            )
+            (Block
+              (Var "false")
+            )
+            (AppTerm
+              (Var "ifelse")
+              (Tuple
+                (AppTerm
+                  (Var "==")
+                  (Tuple
+                    (Var "false")
+                    (Var "true")
+                  )
+                )
+                (Block
+                  (Var "true")
+                )
+                (Block
+                  (Var "false")
+                )
+              )
+            )
+          )
+        )
+      )
+      (AppTerm
+        (Var "ifelse")
+        (Tuple
+          (AppTerm
+            (Var "==")
+            (Tuple
+              (Var "true")
+              (Var "false")
+            )
+          )
+          (Block
+            (Var "false")
+          )
+          (AppTerm
+            (Var "ifelse")
+            (Tuple
+              (AppTerm
+                (Var "==")
+                (Tuple
+                  (Var "false")
+                  (Var "true")
+                )
+              )
+              (Block
+                (Var "true")
+              )
+              (Block
+                (Var "false")
+              )
+            )
+          )
+        )
+      )
+      (Let (PatVar v3) : bool
+        (AppTerm
+          (Var "ifelse")
+          (Tuple
+            (AppTerm
+              (Var "==")
+              (Tuple
+                (Var "true")
+                (Var "false")
+              )
+            )
+            (Block
+              (Var "false")
+            )
+            (AppTerm
+              (Var "ifelse")
+              (Tuple
+                (AppTerm
+                  (Var "==")
+                  (Tuple
+                    (Var "false")
+                    (Var "true")
+                  )
+                )
+                (Block
+                  (Var "true")
+                )
+                (Block
+                  (Var "false")
+                )
+              )
+            )
+          )
+        )
+      )
+      (Unit)
+    )
+  )
+  (Fn ifLastTerm () -> bool
+    (Block
+      (AppTerm
+        (Var "ifelse")
+        (Tuple
+          (Var "true")
+          (Block
+            (Var "false")
+          )
+          (Block
+            (Var "true")
+          )
+        )
+      )
+    )
+  )
+  (Fn ftrue () -> bool
+    (Block
+      (Var "true")
+    )
+  )
+  (Fn id ['a] (x: 'a) -> 'a
+    (Block
+      (Var "x")
+    )
+  )
+  (Fn fconst ['a, 'b] (x: 'a, y: 'b) -> 'a
+    (Block
+      (Var "x")
+    )
+  )
+  (Fn conditionalsPolymorphic () -> bool
+    (Block
+      (AppTerm
+        (Var "ifelse")
+        (Tuple
+          (AppTerm
+            (AppType bool
+              (Var "id")
+            )
+            (Var "true")
+          )
+          (Block
+            (AppTerm
+              (AppType bool
+                (Var "id")
+              )
+              (Var "true")
+            )
+          )
+          (Block
+            (AppTerm
+              (AppType bool
+                (Var "id")
+              )
+              (Var "false")
+            )
+          )
+        )
+      )
+      (AppTerm
+        (Var "ifelse")
+        (Tuple
+          (AppTerm
+            (Var "id")
+            (Var "true")
+          )
+          (Block
+            (AppTerm
+              (Var "id")
+              (Var "true")
+            )
+          )
+          (Block
+            (AppTerm
+              (Var "id")
+              (Var "false")
+            )
+          )
+        )
+      )
+      (AppTerm
+        (Var "ifelse")
+        (Tuple
+          (AppTerm
+            (AppType ()
+              (AppType bool
+                (Var "fconst")
+              )
+            )
+            (Tuple
+              (Var "true")
+              (Unit)
+            )
+          )
+          (Block
+            (Var "true")
+          )
+          (Block
+            (Var "false")
+          )
+        )
+      )
+      (AppTerm
+        (Var "ifelse")
+        (Tuple
+          (AppTerm
+            (Var "fconst")
+            (Tuple
+              (Var "true")
+              (Unit)
+            )
+          )
+          (Block
+            (Var "true")
+          )
+          (Block
+            (Var "false")
+          )
+        )
+      )
+      (AppTerm
+        (Var "ifelse")
+        (Tuple
+          (AppTerm
+            (Var "==")
+            (Tuple
+              (AppTerm
+                (Var "id")
+                (Var "true")
+              )
+              (AppTerm
+                (Var "id")
+                (Var "false")
+              )
+            )
+          )
+          (Block
+            (AppTerm
+              (Var "==")
+              (Tuple
+                (AppTerm
+                  (Var "id")
+                  (Var "true")
+                )
+                (AppTerm
+                  (Var "id")
+                  (Var "false")
+                )
+              )
+            )
+          )
+          (Block
+            (AppTerm
+              (Var "==")
+              (Tuple
+                (AppTerm
+                  (Var "id")
+                  (Var "false")
+                )
+                (AppTerm
+                  (Var "id")
+                  (Var "true")
+                )
+              )
+            )
+          )
+        )
+      )
+    )
+  )
+)

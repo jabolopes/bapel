@@ -1,0 +1,193 @@
+(SourceFile module dot_projection
+  (Import bapel.collections)
+  (Import bapel.region)
+  (Decl pub type Color = variant{red (), rgb (i32, i32, i32)})
+  (Decl pub type MyOption :: ∗ -> ∗ = fun (a) (variant{none (), some 'a}))
+  (Decl pub type Point = struct{x: i64, y: i64})
+  (Impl Point
+    (Fn origin () -> Point
+      (Block
+        (Struct
+          (Field x
+            (Const 0)
+          )
+          (Field y
+            (Const 0)
+          )
+        )
+      )
+    )
+    (Fn sum (self: Ptr Self) -> i64
+      (Block
+        (AppTerm
+          (Var "+")
+          (Tuple
+            (Proj .x
+              (Var "self")
+            )
+            (Proj .y
+              (Var "self")
+            )
+          )
+        )
+      )
+    )
+  )
+  (Fn pub test_variants () -> (Color, Color, MyOption i64, MyOption i64)
+    (Block
+      (Let (PatVar c1)
+        (AppTerm
+          (Proj .red
+            (Var "Color")
+          )
+          (Unit)
+        )
+      )
+      (Let (PatVar c2)
+        (AppTerm
+          (Proj .rgb
+            (Var "Color")
+          )
+          (Tuple
+            (Const 1)
+            (Const 2)
+            (Const 3)
+          )
+        )
+      )
+      (Let (PatVar o1)
+        (AppTerm
+          (AppType i64
+            (Proj .none
+              (Var "MyOption")
+            )
+          )
+          (Unit)
+        )
+      )
+      (Let (PatVar o2)
+        (AppTerm
+          (Proj .some
+            (Var "MyOption")
+          )
+          (Const 42)
+        )
+      )
+      (Tuple
+        (Var "c1")
+        (Var "c2")
+        (Var "o1")
+        (Var "o2")
+      )
+    )
+  )
+  (Fn pub test_associated () -> i64
+    (Block
+      (Let (PatVar p)
+        (AppTerm
+          (Proj .origin
+            (Var "Point")
+          )
+          (Unit)
+        )
+      )
+      (Let (PatVar s1)
+        (AppTerm
+          (Proj .sum
+            (Var "Point")
+          )
+          (AppTerm
+            (Var "Ptr::mk")
+            (Var "p")
+          )
+        )
+      )
+      (Let (PatVar s2)
+        (AppTerm
+          (Proj .sum
+            (Var "p")
+          )
+          (Unit)
+        )
+      )
+      (Let (PatVar opt) : Optional i64
+        (AppTerm
+          (Proj .some
+            (Var "Optional")
+          )
+          (AppTerm
+            (Var "+")
+            (Tuple
+              (Var "s1")
+              (Var "s2")
+            )
+          )
+        )
+      )
+      (Let (PatVar res) : Result i64 i64
+        (AppTerm
+          (Proj .ok
+            (Var "Result")
+          )
+          (Const 10)
+        )
+      )
+      (Let (PatVar a)
+        (Match
+          (Var "opt")
+          (Arm some (PatVar v)
+            (Var "v")
+          )
+          (Arm none (PatVar _)
+            (Const 0)
+          )
+        )
+      )
+      (Let (PatVar b)
+        (Match
+          (Var "res")
+          (Arm ok (PatVar v)
+            (Var "v")
+          )
+          (Arm err (PatVar e)
+            (Var "e")
+          )
+        )
+      )
+      (Region r : Global
+        (Block
+          (Let (PatVar v)
+            (AppTerm
+              (AppType i64
+                (AppType r
+                  (Proj .mk
+                    (Var "Vec")
+                  )
+                )
+              )
+              (Var "r")
+            )
+          )
+          (AppTerm
+            (Proj .push
+              (Var "v")
+            )
+            (AppTerm
+              (Var "+")
+              (Tuple
+                (Var "a")
+                (Var "b")
+              )
+            )
+          )
+          (AppTerm
+            (Proj .get
+              (Var "v")
+            )
+            (Const 0)
+          )
+        )
+      )
+    )
+  )
+)

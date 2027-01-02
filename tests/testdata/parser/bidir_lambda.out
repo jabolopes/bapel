@@ -1,0 +1,87 @@
+(SourceFile module bidir_lambda
+  (Import bapel.region)
+  (Import bapel.sync)
+  (Fn apply (f: i64 -> i64, x: i64) -> i64
+    (Block
+      (AppTerm
+        (Var "f")
+        (Var "x")
+      )
+    )
+  )
+  (Fn pub test_plain () -> i64
+    (Block
+      (AppTerm
+        (Var "apply")
+        (Tuple
+          (Lambda x
+            (Block
+              (AppTerm
+                (Var "+")
+                (Tuple
+                  (Var "x")
+                  (Const 1)
+                )
+              )
+            )
+          )
+          (Const 41)
+        )
+      )
+    )
+  )
+  (Decl type Box :: Region -> ∗ = fun (r) (struct{val: String 'r}))
+  (Fn pub test_sync ['r] (reg: RegionHandle 'r) -> i64
+    (Block
+      (Let (PatVar sr) : SyncRegion 'r Box
+        (AppTerm
+          (Var "SyncRegion::mk")
+          (Tuple
+            (Var "reg")
+            (TypeAbs 'creg
+              (Lambda creg : RegionHandle 'creg
+                (Block
+                  (Let (PatVar b) : Box 'creg
+                    (Struct
+                      (Field val
+                        (Const "hi")
+                      )
+                    )
+                  )
+                  (Var "b")
+                )
+              )
+            )
+          )
+        )
+      )
+      (AppTerm
+        (Proj .lock
+          (Var "sr")
+        )
+        (Lambda creg
+          (Lambda b
+            (Block
+              (Let (PatVar s)
+                (AppTerm
+                  (Proj .clone_into
+                    (Proj .val
+                      (Var "b")
+                    )
+                  )
+                  (Var "creg")
+                )
+              )
+              (AppTerm
+                (Proj .size
+                  (Var "s")
+                )
+                (Unit)
+              )
+            )
+          )
+        )
+      )
+    )
+  )
+)

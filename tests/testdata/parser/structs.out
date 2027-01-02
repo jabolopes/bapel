@@ -1,0 +1,220 @@
+(SourceFile module structs
+  (Decl type Single = struct{x: i8})
+  (Decl type Point = struct{x: i8, y: i16})
+  (Fn mkStruct1 () -> Point
+    (Block
+      (Struct Point
+        (Field x
+          (Const 1)
+        )
+        (Field y
+          (Const 2)
+        )
+      )
+    )
+  )
+  (Fn mkStruct2 () -> Point
+    (Block
+      (Struct Point
+        (Field x
+          (AppType i8
+            (Const 1)
+          )
+        )
+        (Field y
+          (AppType i16
+            (Const 2)
+          )
+        )
+      )
+    )
+  )
+  (Fn mkStruct3 () -> Point
+    (Block
+      (Let (PatVar r1) : Point
+        (Struct
+          (Field x
+            (Const 0)
+          )
+          (Field y
+            (Const 0)
+          )
+        )
+      )
+      (Let (PatVar r2) : Point
+        (Struct
+          (Field x
+            (AppType i8
+              (Const 0)
+            )
+          )
+          (Field y
+            (AppType i16
+              (Const 0)
+            )
+          )
+        )
+      )
+      (Let (PatVar x) : i8
+        (Proj .x
+          (Var "r1")
+        )
+      )
+      (Let (PatVar y) : i16
+        (Proj .y
+          (Var "r1")
+        )
+      )
+      (Assign
+        (Proj .x
+          (Var "r1")
+        )
+        (Const 3)
+      )
+      (Assign
+        (Proj .y
+          (Var "r1")
+        )
+        (Const 4)
+      )
+      (Assign
+        (Proj .0
+          (Var "r1")
+        )
+        (Const 3)
+      )
+      (Assign
+        (Proj .1
+          (Var "r1")
+        )
+        (Const 4)
+      )
+      (Let (PatVar r) : Point
+        (Var "r1")
+      )
+      (Var "r")
+    )
+  )
+  (Fn getStruct1 (r: Single) -> i8
+    (Block
+      (Proj .x
+        (Var "r")
+      )
+    )
+  )
+  (Fn getStruct2 (r: Point) -> i16
+    (Block
+      (Proj .y
+        (Var "r")
+      )
+    )
+  )
+  (Fn mkPoint1 () -> Point
+    (Block
+      (Struct
+        (Field x
+          (Const 1)
+        )
+        (Field y
+          (Const 2)
+        )
+      )
+    )
+  )
+  (Fn mkPoint2 () -> Point
+    (Block
+      (Struct
+        (Field x
+          (AppType i8
+            (Const 1)
+          )
+        )
+        (Field y
+          (AppType i16
+            (Const 2)
+          )
+        )
+      )
+    )
+  )
+  (Fn mkPoint3 () -> Point
+    (Block
+      (Let (PatVar r1) : Point
+        (Struct
+          (Field x
+            (Const 0)
+          )
+          (Field y
+            (Const 0)
+          )
+        )
+      )
+      (Let (PatVar r2) : Point
+        (Struct
+          (Field x
+            (AppType i8
+              (Const 0)
+            )
+          )
+          (Field y
+            (AppType i16
+              (Const 0)
+            )
+          )
+        )
+      )
+      (Let (PatVar x) : i8
+        (Proj .x
+          (Var "r1")
+        )
+      )
+      (Let (PatVar y) : i16
+        (Proj .y
+          (Var "r1")
+        )
+      )
+      (Assign
+        (Proj .x
+          (Var "r1")
+        )
+        (Const 3)
+      )
+      (Assign
+        (Proj .y
+          (Var "r1")
+        )
+        (Const 4)
+      )
+      (Assign
+        (Proj .0
+          (Var "r1")
+        )
+        (Const 3)
+      )
+      (Assign
+        (Proj .1
+          (Var "r1")
+        )
+        (Const 4)
+      )
+      (Let (PatVar r) : Point
+        (Var "r1")
+      )
+      (Var "r")
+    )
+  )
+  (Fn getPoint1 (p: Point) -> i8
+    (Block
+      (Proj .x
+        (Var "p")
+      )
+    )
+  )
+  (Fn getPoint2 (p: Point) -> i16
+    (Block
+      (Proj .y
+        (Var "p")
+      )
+    )
+  )
+)

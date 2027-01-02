@@ -1,0 +1,24 @@
+(SourceFile module bad_assign_type
+  (Decl pub type Point = struct{x: i64, y: i64})
+  (Fn f () -> ()
+    (Block
+      (Let (PatVar p) : Point
+        (Struct
+          (Field x
+            (Const 1)
+          )
+          (Field y
+            (Const 2)
+          )
+        )
+      )
+      (Assign
+        (Proj .x
+          (Var "p")
+        )
+        (Var "true")
+      )
+      (Unit)
+    )
+  )
+)

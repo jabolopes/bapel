@@ -1,0 +1,45 @@
+(SourceFile module pattern_match
+  (Decl pub type Color = variant{red (), green (), blue ()})
+  (Fn pub is_red (c: Color) -> bool
+    (Block
+      (Match
+        (Var "c")
+        (Arm red (PatVar u)
+          (Var "true")
+        )
+        (Arm _ (PatVar )
+          (Var "false")
+        )
+      )
+    )
+  )
+  (Fn pub color_code (c: Color) -> i64
+    (Block
+      (Match
+        (Var "c")
+        (Arm red (PatVar u)
+          (Const 1)
+        )
+        (Arm green (PatVar u)
+          (Const 2)
+        )
+        (Arm blue (PatVar u)
+          (Const 3)
+        )
+        (Arm _ (PatVar )
+          (Const 0)
+        )
+      )
+    )
+  )
+  (Fn pub always_zero (c: Color) -> i64
+    (Block
+      (Match
+        (Var "c")
+        (Arm _ (PatVar )
+          (Const 0)
+        )
+      )
+    )
+  )
+)

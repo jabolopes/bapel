@@ -1,0 +1,20 @@
+(SourceFile module context3
+  (Fn x () -> ()
+    (Block
+      (Unit)
+    )
+  )
+  (Fn y (x: i8) -> i8
+    (Block
+      (Var "x")
+    )
+  )
+  (Fn z () -> i16
+    (Block
+      (Let (PatVar x) : i16
+        (Const 0)
+      )
+      (Var "x")
+    )
+  )
+)

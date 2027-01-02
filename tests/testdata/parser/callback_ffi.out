@@ -1,0 +1,113 @@
+(SourceFile module callback_ffi
+  (Fn invoke0 (cb: () -> i64) -> i64
+    (Block
+      (AppTerm
+        (Var "cb")
+        (Unit)
+      )
+    )
+  )
+  (Fn invoke1 (cb: i64 -> i64, a: i64) -> i64
+    (Block
+      (AppTerm
+        (Var "cb")
+        (Var "a")
+      )
+    )
+  )
+  (Fn invoke2 (cb: (i64, i64) -> i64, a: i64, b: i64) -> i64
+    (Block
+      (AppTerm
+        (Var "cb")
+        (Tuple
+          (Var "a")
+          (Var "b")
+        )
+      )
+    )
+  )
+  (Fn add_pair (x: i64, y: i64) -> i64
+    (Block
+      (AppTerm
+        (Var "+")
+        (Tuple
+          (Var "x")
+          (Var "y")
+        )
+      )
+    )
+  )
+  (Fn zero_fn () -> i64
+    (Block
+      (Const 42)
+    )
+  )
+  (Fn pub test_callbacks () -> i64
+    (Block
+      (Let (PatVar r0)
+        (AppTerm
+          (Var "invoke0")
+          (Var "zero_fn")
+        )
+      )
+      (Let (PatVar r1)
+        (AppTerm
+          (Var "invoke0")
+          (Lambda _ : ()
+            (Block
+              (Const 10)
+            )
+          )
+        )
+      )
+      (Let (PatVar r2)
+        (AppTerm
+          (Var "invoke2")
+          (Tuple
+            (Var "add_pair")
+            (Const 3)
+            (Const 4)
+          )
+        )
+      )
+      (Let (PatVar r3)
+        (AppTerm
+          (Var "invoke1")
+          (Tuple
+            (Lambda x : i64
+              (Block
+                (AppTerm
+                  (Var "*")
+                  (Tuple
+                    (Var "x")
+                    (Const 2)
+                  )
+                )
+              )
+            )
+            (Const 5)
+          )
+        )
+      )
+      (AppTerm
+        (Var "+")
+        (Tuple
+          (AppTerm
+            (Var "+")
+            (Tuple
+              (AppTerm
+                (Var "+")
+                (Tuple
+                  (Var "r0")
+                  (Var "r1")
+                )
+              )
+              (Var "r2")
+            )
+          )
+          (Var "r3")
+        )
+      )
+    )
+  )
+)

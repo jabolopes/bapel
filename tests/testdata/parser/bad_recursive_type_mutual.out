@@ -1,0 +1,4 @@
+(SourceFile module bad_recursive_type_mutual
+  (Decl type A = struct{b: B})
+  (Decl type B = struct{a: A})
+)

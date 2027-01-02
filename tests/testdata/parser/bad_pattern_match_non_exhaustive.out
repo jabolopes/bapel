@@ -1,0 +1,16 @@
+(SourceFile module bad_pattern_match_non_exhaustive
+  (Decl type Color = variant{red (), green (), blue ()})
+  (Fn bad (c: Color) -> i64
+    (Block
+      (Match
+        (Var "c")
+        (Arm red (PatVar u)
+          (Const 1)
+        )
+        (Arm green (PatVar v)
+          (Const 2)
+        )
+      )
+    )
+  )
+)

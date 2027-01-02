@@ -1,0 +1,175 @@
+(SourceFile module region_ops
+  (Import bapel.region)
+  (Decl pub type Node = struct{val: i64})
+  (Fn readNode ['r] (p: RegionPtr 'r Node) -> i64
+    (Block
+      (AppTerm
+        (Var "ifelse")
+        (Tuple
+          (AppTerm
+            (Var "!")
+            (AppTerm
+              (Proj .is_set
+                (Var "p")
+              )
+              (Unit)
+            )
+          )
+          (Block
+            (Return
+              (Const 0)
+            )
+          )
+          (Block
+            (Unit)
+          )
+        )
+      )
+      (Proj .val
+        (Var "p")
+      )
+    )
+  )
+  (Fn testRegionAllocAndDefer () -> i64
+    (Block
+      (Let (PatVar result) : i64
+        (Const 0)
+      )
+      (Region rpc : Global
+        (Block
+          (Let (PatVar p) : RegionMutPtr rpc Node
+            (AppTerm
+              (Proj .alloc
+                (Var "rpc")
+              )
+              (Struct
+                (Field val
+                  (Const 10)
+                )
+              )
+            )
+          )
+          (AppTerm
+            (Var "ifelse")
+            (Tuple
+              (AppTerm
+                (Proj .is_set
+                  (Var "p")
+                )
+                (Unit)
+              )
+              (Block
+                (Assign
+                  (Proj .val
+                    (Var "p")
+                  )
+                  (Const 42)
+                )
+                (Assign
+                  (Var "result")
+                  (AppTerm
+                    (AppType rpc
+                      (Var "readNode")
+                    )
+                    (Var "p")
+                  )
+                )
+                (Unit)
+              )
+              (Block
+                (Unit)
+              )
+            )
+          )
+          (AppTerm
+            (Proj .defer
+              (Var "rpc")
+            )
+            (Lambda _ : ()
+              (Block
+                (Unit)
+              )
+            )
+          )
+          (AppTerm
+            (Var "ifelse")
+            (Tuple
+              (AppTerm
+                (Proj .is_oom
+                  (Var "rpc")
+                )
+                (Unit)
+              )
+              (Block
+                (Assign
+                  (Var "result")
+                  (AppTerm
+                    (Var "-")
+                    (Tuple
+                      (Const 0)
+                      (Const 1)
+                    )
+                  )
+                )
+                (Unit)
+              )
+              (Block
+                (Unit)
+              )
+            )
+          )
+          (Region child : rpc
+            (Block
+              (Let (PatVar c) : RegionMutPtr child Node
+                (AppTerm
+                  (Proj .alloc
+                    (Var "child")
+                  )
+                  (Struct
+                    (Field val
+                      (Const 7)
+                    )
+                  )
+                )
+              )
+              (AppTerm
+                (Var "ifelse")
+                (Tuple
+                  (AppTerm
+                    (Proj .is_set
+                      (Var "c")
+                    )
+                    (Unit)
+                  )
+                  (Block
+                    (Assign
+                      (Var "result")
+                      (AppTerm
+                        (Var "+")
+                        (Tuple
+                          (Var "result")
+                          (AppTerm
+                            (AppType child
+                              (Var "readNode")
+                            )
+                            (Var "c")
+                          )
+                        )
+                      )
+                    )
+                    (Unit)
+                  )
+                  (Block
+                    (Unit)
+                  )
+                )
+              )
+            )
+          )
+          (Unit)
+        )
+      )
+      (Var "result")
+    )
+  )
+)

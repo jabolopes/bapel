@@ -1,0 +1,80 @@
+(SourceFile module traits_temporaries
+  (ImplFile "ptr.h")
+  (Decl pub Ptr::mk: forall ['a] 'a -> Ptr 'a)
+  (Decl pub Ptr::get: forall ['a] Ptr 'a -> 'a)
+  (Decl type Ptr :: ∗ -> ∗)
+  (Trait Size
+    (Sig size -> i64)
+  )
+  (Decl type S = struct{x: i64})
+  (Impl Size for S
+    (Fn size (s: Ptr Self) -> i64
+      (Block
+        (Proj .x
+          (AppTerm
+            (Var "Ptr::get")
+            (Var "s")
+          )
+        )
+      )
+    )
+  )
+  (Fn make_s (val: i64) -> S
+    (Block
+      (Struct
+        (Field x
+          (Var "val")
+        )
+      )
+    )
+  )
+  (Fn printSize ['t: Size] (x: Ptr 't) -> i64
+    (Block
+      (AppTerm
+        (Proj .size
+          (Var "Size")
+        )
+        (Var "x")
+      )
+    )
+  )
+  (Fn run () -> i64
+    (Block
+      (Let (PatVar a) : i64
+        (AppTerm
+          (AppType S
+            (Var "printSize")
+          )
+          (AppTerm
+            (Var "Ptr::mk")
+            (AppTerm
+              (Var "make_s")
+              (Const 10)
+            )
+          )
+        )
+      )
+      (Let (PatVar b) : i64
+        (AppTerm
+          (Proj .size
+            (Var "Size")
+          )
+          (AppTerm
+            (Var "Ptr::mk")
+            (AppTerm
+              (Var "make_s")
+              (Const 20)
+            )
+          )
+        )
+      )
+      (AppTerm
+        (Var "+")
+        (Tuple
+          (Var "a")
+          (Var "b")
+        )
+      )
+    )
+  )
+)

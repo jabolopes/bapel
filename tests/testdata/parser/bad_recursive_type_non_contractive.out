@@ -1,0 +1,8 @@
+(SourceFile module bad_recursive_type_non_contractive
+  (Decl type Loop = Loop)
+  (Fn f (x: Loop) -> Loop
+    (Block
+      (Var "x")
+    )
+  )
+)

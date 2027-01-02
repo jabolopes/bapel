@@ -1,0 +1,3 @@
+(SourceFile module types
+  (Decl type Rune = i8)
+)

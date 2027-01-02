@@ -1,0 +1,26 @@
+(SourceFile module order
+  (Fn mkC () -> C
+    (Block
+      (Struct
+        (Field b
+          (Struct
+            (Field a
+              (AppTerm
+                (Var "mkA")
+                (Unit)
+              )
+            )
+          )
+        )
+      )
+    )
+  )
+  (Decl type C = struct{b: B})
+  (Decl type B = struct{a: A})
+  (Decl mkA: () -> A)
+  (Decl type A)
+  (Decl type a)
+  (Decl type b = struct{a: a})
+  (Decl type c = struct{b: b})
+  (Decl mka: () -> a)
+)

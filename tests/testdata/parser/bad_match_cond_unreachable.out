@@ -1,0 +1,22 @@
+(SourceFile module bad_match_cond_unreachable
+  (Fn pub f (x: i64) -> i64
+    (Block
+      (CondMatch
+        (CondArm
+          (Var "_")
+          (Const 0)
+        )
+        (CondArm
+          (AppTerm
+            (Var ">")
+            (Tuple
+              (Var "x")
+              (Const 0)
+            )
+          )
+          (Const 1)
+        )
+      )
+    )
+  )
+)

@@ -1,0 +1,3 @@
+(SourceFile module bad_recursive_type_partial_app
+  (Decl type Partial :: ∗ -> ∗ -> ∗ = fun (a) (fun (b) (struct{x: 'a, y: 'b, next: Ptr (Partial 'a)})))
+)

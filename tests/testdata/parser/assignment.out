@@ -1,0 +1,241 @@
+(SourceFile module assignment
+  (Decl pub type Point = struct{x: i64, y: i64})
+  (Decl pub type Outer = struct{inner: Point})
+  (Decl pub type OuterPtr = struct{inner_ptr: Ptr Point})
+  (Fn assignPrimitive () -> i64
+    (Block
+      (Let (PatVar x) : i64
+        (Const 1)
+      )
+      (Assign
+        (Var "x")
+        (Const 2)
+      )
+      (Var "x")
+    )
+  )
+  (Fn assignStructField () -> Point
+    (Block
+      (Let (PatVar p) : Point
+        (Struct
+          (Field x
+            (Const 1)
+          )
+          (Field y
+            (Const 2)
+          )
+        )
+      )
+      (Assign
+        (Proj .x
+          (Var "p")
+        )
+        (Const 10)
+      )
+      (Assign
+        (Proj .y
+          (Var "p")
+        )
+        (Const 20)
+      )
+      (Var "p")
+    )
+  )
+  (Fn assignNestedField () -> Outer
+    (Block
+      (Let (PatVar o) : Outer
+        (Struct
+          (Field inner
+            (Struct
+              (Field x
+                (Const 1)
+              )
+              (Field y
+                (Const 2)
+              )
+            )
+          )
+        )
+      )
+      (Assign
+        (Proj .x
+          (Proj .inner
+            (Var "o")
+          )
+        )
+        (Const 30)
+      )
+      (Var "o")
+    )
+  )
+  (Fn assignThroughPtr (p: Ptr Point) -> ()
+    (Block
+      (Assign
+        (Proj .x
+          (Var "p")
+        )
+        (Const 40)
+      )
+      (Assign
+        (Proj .y
+          (AppTerm
+            (Var "Ptr::get")
+            (Var "p")
+          )
+        )
+        (Const 50)
+      )
+      (Unit)
+    )
+  )
+  (Fn assignChainedPtr (o: Ptr OuterPtr) -> ()
+    (Block
+      (Assign
+        (Proj .x
+          (Proj .inner_ptr
+            (Var "o")
+          )
+        )
+        (Const 55)
+      )
+      (Unit)
+    )
+  )
+  (Fn assignDerefPtr (q: Ptr i64) -> ()
+    (Block
+      (Assign
+        (AppTerm
+          (Var "Ptr::get")
+          (Var "q")
+        )
+        (Const 60)
+      )
+      (Unit)
+    )
+  )
+  (Fn assignTupleElem () -> (i64, bool)
+    (Block
+      (Let (PatVar t) : (i64, bool)
+        (Tuple
+          (Const 1)
+          (Var "false")
+        )
+      )
+      (Assign
+        (Proj .0
+          (Var "t")
+        )
+        (Const 70)
+      )
+      (Assign
+        (Proj .1
+          (Var "t")
+        )
+        (Var "true")
+      )
+      (Var "t")
+    )
+  )
+  (Fn assignTupleDestructure () -> i64
+    (Block
+      (Let (PatVar a) : i64
+        (Const 0)
+      )
+      (Let (PatVar b) : bool
+        (Var "false")
+      )
+      (Assign
+        (Tuple
+          (Var "a")
+          (Var "b")
+        )
+        (Tuple
+          (Const 80)
+          (Var "true")
+        )
+      )
+      (AppTerm
+        (Var "ifelse")
+        (Tuple
+          (Var "b")
+          (Block
+            (Var "a")
+          )
+          (Block
+            (Const 0)
+          )
+        )
+      )
+    )
+  )
+  (Fn assignVariant () -> Result i64 i32
+    (Block
+      (Let (PatVar r) : Result i64 i32
+        (AppTerm
+          (Proj .err
+            (Var "Result")
+          )
+          (Const 1)
+        )
+      )
+      (Assign
+        (Var "r")
+        (AppTerm
+          (Proj .ok
+            (Var "Result")
+          )
+          (Const 90)
+        )
+      )
+      (Var "r")
+    )
+  )
+  (Fn getVal () -> Result i64 i32
+    (Block
+      (AppTerm
+        (Proj .ok
+          (Var "Result")
+        )
+        (Const 100)
+      )
+    )
+  )
+  (Fn assignHoistedRhs (p: Ptr Point, cond: bool) -> Result () i32
+    (Block
+      (Assign
+        (Proj .x
+          (Var "p")
+        )
+        (Try
+          (AppTerm
+            (Var "getVal")
+            (Unit)
+          )
+        )
+      )
+      (Assign
+        (Proj .y
+          (Var "p")
+        )
+        (AppTerm
+          (Var "ifelse")
+          (Tuple
+            (Var "cond")
+            (Block
+              (Const 1)
+            )
+            (Block
+              (Const 2)
+            )
+          )
+        )
+      )
+      (AppTerm
+        (Proj .ok
+          (Var "Result")
+        )
+        (Unit)
+      )
+    )
+  )
+)

@@ -1,0 +1,125 @@
+(SourceFile module lets
+  (Decl type V = variant{x i64})
+  (Fn id ['a] (x: 'a) -> 'a
+    (Block
+      (Var "x")
+    )
+  )
+  (Fn lets () -> ()
+    (Block
+      (Let (PatVar x) : i64
+        (Const 0)
+      )
+      (Let (PatVar f1)
+        (Lambda z : i64
+          (Block
+            (Var "z")
+          )
+        )
+      )
+      (Let (PatVar f1t) : i64 -> i64
+        (Lambda z : i64
+          (Block
+            (Var "z")
+          )
+        )
+      )
+      (Let (PatVar f2)
+        (TypeAbs 'a
+          (Lambda z : 'a
+            (Block
+              (Var "z")
+            )
+          )
+        )
+      )
+      (Let (PatVar f2t) : forall ['a] 'a -> 'a
+        (TypeAbs 'a
+          (Lambda x : 'a
+            (Block
+              (Var "x")
+            )
+          )
+        )
+      )
+      (Let (PatVar v1)
+        (AppTerm
+          (Var "f1")
+          (Const 0)
+        )
+      )
+      (Let (PatVar v1t) : i64
+        (AppTerm
+          (Var "f1")
+          (Const 0)
+        )
+      )
+      (Let (PatVar v2)
+        (AppTerm
+          (Var "id")
+          (AppType i64
+            (Const 0)
+          )
+        )
+      )
+      (Let (PatVar v2t) : i64
+        (AppTerm
+          (Var "id")
+          (Const 0)
+        )
+      )
+      (Let (PatVar v3)
+        (Block
+          (Unit)
+        )
+      )
+      (Let (PatVar v3t) : ()
+        (Block
+          (Unit)
+        )
+      )
+      (Let (PatVar v4t) : i64
+        (Const 0)
+      )
+      (Let (PatVar v5)
+        (AppTerm
+          (Var "ifelse")
+          (Tuple
+            (Var "true")
+            (Block
+              (Var "false")
+            )
+            (Block
+              (Var "true")
+            )
+          )
+        )
+      )
+      (Let (PatVar v5t) : bool
+        (AppTerm
+          (Var "ifelse")
+          (Tuple
+            (Var "true")
+            (Block
+              (Var "false")
+            )
+            (Block
+              (Var "true")
+            )
+          )
+        )
+      )
+      (Let (PatVar v6)
+        (Injection V x
+          (Const 0)
+        )
+      )
+      (Let (PatVar v6t) : V
+        (Injection V x
+          (Const 0)
+        )
+      )
+      (Unit)
+    )
+  )
+)

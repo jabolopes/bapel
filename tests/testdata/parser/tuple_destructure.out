@@ -1,0 +1,163 @@
+(SourceFile module tuple_destructure
+  (Import bapel.collections)
+  (Import bapel.region)
+  (Decl pub type Pair = variant{none (), pair (i64, i64)})
+  (Fn pub let_destructure () -> i64
+    (Block
+      (Let (PatTuple (PatVar a) (PatVar b))
+        (Tuple
+          (Const 10)
+          (Const 20)
+        )
+      )
+      (Let (PatTuple (PatVar c) (PatTuple (PatVar d) (PatVar _)))
+        (Tuple
+          (Const 1)
+          (Tuple
+            (Const 2)
+            (Const 3)
+          )
+        )
+      )
+      (Let (PatTuple (PatVar x) (PatVar &y))
+        (Tuple
+          (Const 100)
+          (Const 200)
+        )
+      )
+      (Assign
+        (AppTerm
+          (Var "Ptr::get")
+          (Var "y")
+        )
+        (AppTerm
+          (Var "+")
+          (Tuple
+            (AppTerm
+              (Var "Ptr::get")
+              (Var "y")
+            )
+            (Const 1)
+          )
+        )
+      )
+      (Let (PatVar v)
+        (Const 5)
+      )
+      (Let (PatVar &z)
+        (Var "v")
+      )
+      (Assign
+        (AppTerm
+          (Var "Ptr::get")
+          (Var "z")
+        )
+        (AppTerm
+          (Var "+")
+          (Tuple
+            (AppTerm
+              (Var "Ptr::get")
+              (Var "z")
+            )
+            (Const 1)
+          )
+        )
+      )
+      (AppTerm
+        (Var "+")
+        (Tuple
+          (AppTerm
+            (Var "+")
+            (Tuple
+              (AppTerm
+                (Var "+")
+                (Tuple
+                  (AppTerm
+                    (Var "+")
+                    (Tuple
+                      (AppTerm
+                        (Var "+")
+                        (Tuple
+                          (AppTerm
+                            (Var "+")
+                            (Tuple
+                              (Var "a")
+                              (Var "b")
+                            )
+                          )
+                          (Var "c")
+                        )
+                      )
+                      (Var "d")
+                    )
+                  )
+                  (Var "x")
+                )
+              )
+              (AppTerm
+                (Var "Ptr::get")
+                (Var "y")
+              )
+            )
+          )
+          (AppTerm
+            (Var "Ptr::get")
+            (Var "z")
+          )
+        )
+      )
+    )
+  )
+  (Fn pub match_destructure (p: Pair) -> i64
+    (Block
+      (Match
+        (Var "p")
+        (Arm none (PatVar _)
+          (Const 0)
+        )
+        (Arm pair (PatTuple (PatVar a) (PatVar b))
+          (AppTerm
+            (Var "+")
+            (Tuple
+              (Var "a")
+              (Var "b")
+            )
+          )
+        )
+      )
+    )
+  )
+  (Fn pub for_destructure ['r] (m: Ptr (Map 'r i64 i64)) -> i64
+    (Block
+      (Let (PatVar sum)
+        (Const 0)
+      )
+      (ForIn (PatTuple (PatVar k) (PatVar v))
+        (AppTerm
+          (Var "Ptr::get")
+          (Var "m")
+        )
+        (Block
+          (Assign
+            (Var "sum")
+            (AppTerm
+              (Var "+")
+              (Tuple
+                (AppTerm
+                  (Var "+")
+                  (Tuple
+                    (Var "sum")
+                    (Var "k")
+                  )
+                )
+                (Var "v")
+              )
+            )
+          )
+          (Unit)
+        )
+      )
+      (Var "sum")
+    )
+  )
+)

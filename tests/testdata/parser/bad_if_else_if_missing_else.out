@@ -1,0 +1,27 @@
+(SourceFile module bad_if_else_if_missing_else
+  (Fn pub f (a: bool, b: bool) -> bool
+    (Block
+      (AppTerm
+        (Var "ifelse")
+        (Tuple
+          (Var "a")
+          (Block
+            (Var "false")
+          )
+          (AppTerm
+            (Var "ifelse")
+            (Tuple
+              (Var "b")
+              (Block
+                (Var "true")
+              )
+              (Block
+                (Unit)
+              )
+            )
+          )
+        )
+      )
+    )
+  )
+)

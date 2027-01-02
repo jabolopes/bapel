@@ -55,7 +55,7 @@ fn test_parser_goldens (regen: bool, fails: &i32) -> () {
       region tmp : Global {
         let directives = TestDirectives.parse_from_file (tmp, in_file);
         if directives.should_run_stage "parse" {
-          let want_file = replace_string (tmp, replace_extension (tmp, in_file, ".bpl"), "tests/testdata/in/", "tests/testdata/parser/");
+          let want_file = replace_string (tmp, replace_extension (tmp, in_file, ".out"), "tests/testdata/in/", "tests/testdata/parser/");
           let expect_err = directives.expects_error "parse";
           match parser_ffi::parse_ast_file (tmp, in_file) {
             ok sf => {
@@ -63,7 +63,7 @@ fn test_parser_goldens (regen: bool, fails: &i32) -> () {
                 format (&err_out, "FAIL: expected parse error for {in_file} but parser succeeded\n");
                 *fails <- *fails + 1;
               } else {
-                let got = ensure_trailing_newline (tmp, sf.to_string (tmp, true));
+                let got = ensure_trailing_newline (tmp, sf.format_ast tmp);
                 check_golden (tmp, in_file, want_file, got, regen, fails);
               };
             },

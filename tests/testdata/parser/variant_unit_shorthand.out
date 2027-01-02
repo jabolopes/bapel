@@ -1,0 +1,47 @@
+(SourceFile module variant_unit_shorthand
+  (Decl pub type Color = variant{red (), green (), blue (), rgb (i64, i64, i64)})
+  (Fn pub to_code (c: Color) -> i64
+    (Block
+      (Match
+        (Var "c")
+        (Arm red (PatVar _)
+          (Const 1)
+        )
+        (Arm green (PatVar _)
+          (Const 2)
+        )
+        (Arm blue (PatVar _)
+          (Const 3)
+        )
+        (Arm rgb (PatTuple (PatVar r) (PatVar g) (PatVar b))
+          (AppTerm
+            (Var "+")
+            (Tuple
+              (AppTerm
+                (Var "+")
+                (Tuple
+                  (Var "r")
+                  (Var "g")
+                )
+              )
+              (Var "b")
+            )
+          )
+        )
+      )
+    )
+  )
+  (Fn pub unwrap_or (opt: Optional i64, def: i64) -> i64
+    (Block
+      (Match
+        (Var "opt")
+        (Arm some (PatVar x)
+          (Var "x")
+        )
+        (Arm none (PatVar _)
+          (Var "def")
+        )
+      )
+    )
+  )
+)

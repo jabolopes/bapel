@@ -1,0 +1,16 @@
+(SourceFile module returns_bad7
+  (Decl type Choice = variant{a i64, b bool})
+  (Fn return_match_mismatch (c: Choice) -> i64
+    (Block
+      (Match
+        (Var "c")
+        (Arm a (PatVar x)
+          (Var "x")
+        )
+        (Arm b (PatVar y)
+          (Var "y")
+        )
+      )
+    )
+  )
+)

@@ -1,0 +1,212 @@
+(SourceFile module traits_bounds_ok
+  (ImplFile "ptr.h")
+  (ImplFile "vector.h")
+  (Decl pub Ptr::mk: forall ['a] 'a -> Ptr 'a)
+  (Decl pub Ptr::get: forall ['a] Ptr 'a -> 'a)
+  (Decl pub vector_get: forall ['a] (Ptr (Vector 'a), i64) -> 'a)
+  (Decl pub type Ptr :: ∗ -> ∗)
+  (Trait pub Size
+    (Sig size -> i64)
+  )
+  (Decl pub type Vector :: ∗ -> ∗)
+  (Impl Size for Vector 'a
+    (Fn size (v: Ptr Self) -> i64
+      (Block
+        (Const 0)
+      )
+    )
+  )
+  (Decl pub type Point = struct{x: i64, y: i64})
+  (Impl Size for Point
+    (Fn size (p: Ptr Self) -> i64
+      (Block
+        (AppTerm
+          (Var "+")
+          (Tuple
+            (Proj .x
+              (AppTerm
+                (Var "Ptr::get")
+                (Var "p")
+              )
+            )
+            (Proj .y
+              (AppTerm
+                (Var "Ptr::get")
+                (Var "p")
+              )
+            )
+          )
+        )
+      )
+    )
+  )
+  (Decl pub type Node = struct{val: i64, next: Ptr Node})
+  (Impl Size for Node
+    (Fn size (n: Ptr Self) -> i64
+      (Block
+        (Proj .val
+          (AppTerm
+            (Var "Ptr::get")
+            (Var "n")
+          )
+        )
+      )
+    )
+  )
+  (Decl pub type Color = variant{red (), green ()})
+  (Impl Size for Color
+    (Fn size (c: Ptr Self) -> i64
+      (Block
+        (Match
+          (AppTerm
+            (Var "Ptr::get")
+            (Var "c")
+          )
+          (Arm red (PatVar u)
+            (Const 1)
+          )
+          (Arm _ (PatVar )
+            (Const 2)
+          )
+        )
+      )
+    )
+  )
+  (Decl pub type IntList = variant{nil (), cons (i64, Ptr IntList)})
+  (Impl Size for IntList
+    (Fn size (l: Ptr Self) -> i64
+      (Block
+        (Match
+          (AppTerm
+            (Var "Ptr::get")
+            (Var "l")
+          )
+          (Arm nil (PatVar u)
+            (Const 0)
+          )
+          (Arm cons (PatVar pair)
+            (Proj .0
+              (Var "pair")
+            )
+          )
+        )
+      )
+    )
+  )
+  (Fn pub print_size ['t: Size] (x: Ptr 't) -> i64
+    (Block
+      (AppTerm
+        (Proj .size
+          (Var "Size")
+        )
+        (Var "x")
+      )
+    )
+  )
+  (Fn pub print_size_dot ['t: Size] (x: Ptr 't) -> i64
+    (Block
+      (AppTerm
+        (Proj .size
+          (Var "x")
+        )
+        (Unit)
+      )
+    )
+  )
+  (Fn pub test_vector (v: Ptr (Vector i64)) -> i64
+    (Block
+      (AppTerm
+        (Var "+")
+        (Tuple
+          (AppTerm
+            (AppType Vector i64
+              (Var "print_size")
+            )
+            (Var "v")
+          )
+          (AppTerm
+            (AppType Vector i64
+              (Var "print_size_dot")
+            )
+            (Var "v")
+          )
+        )
+      )
+    )
+  )
+  (Fn pub test_point () -> i64
+    (Block
+      (Let (PatVar p) : Point
+        (Struct
+          (Field x
+            (Const 10)
+          )
+          (Field y
+            (Const 32)
+          )
+        )
+      )
+      (AppTerm
+        (Var "+")
+        (Tuple
+          (AppTerm
+            (AppType Point
+              (Var "print_size")
+            )
+            (AppTerm
+              (Var "Ptr::mk")
+              (Var "p")
+            )
+          )
+          (AppTerm
+            (AppType Point
+              (Var "print_size_dot")
+            )
+            (AppTerm
+              (Var "Ptr::mk")
+              (Var "p")
+            )
+          )
+        )
+      )
+    )
+  )
+  (Fn pub test_node (n: Ptr Node) -> i64
+    (Block
+      (AppTerm
+        (AppType Node
+          (Var "print_size")
+        )
+        (Var "n")
+      )
+    )
+  )
+  (Fn pub test_color () -> i64
+    (Block
+      (Let (PatVar c) : Color
+        (Injection Color red
+          (Unit)
+        )
+      )
+      (AppTerm
+        (AppType Color
+          (Var "print_size")
+        )
+        (AppTerm
+          (Var "Ptr::mk")
+          (Var "c")
+        )
+      )
+    )
+  )
+  (Fn pub test_int_list (l: Ptr IntList) -> i64
+    (Block
+      (AppTerm
+        (AppType IntList
+          (Var "print_size")
+        )
+        (Var "l")
+      )
+    )
+  )
+)

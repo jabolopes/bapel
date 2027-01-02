@@ -1,0 +1,132 @@
+(SourceFile module match_cond
+  (Fn pub classify (a: Optional i64, b: Optional i64, c: i64) -> i64
+    (Block
+      (CondMatch
+        (CondArm
+          (AppTerm
+            (Var "&&")
+            (Tuple
+              (AppTerm
+                (Var "&&")
+                (Tuple
+                  (Is some (PatVar x)
+                    (Var "a")
+                  )
+                  (Is some (PatVar y)
+                    (Var "b")
+                  )
+                )
+              )
+              (AppTerm
+                (Var ">")
+                (Tuple
+                  (Var "x")
+                  (Var "y")
+                )
+              )
+            )
+          )
+          (AppTerm
+            (Var "+")
+            (Tuple
+              (Var "x")
+              (Var "y")
+            )
+          )
+        )
+        (CondArm
+          (AppTerm
+            (Var "&&")
+            (Tuple
+              (Is some (PatVar x)
+                (Var "a")
+              )
+              (AppTerm
+                (Var ">")
+                (Tuple
+                  (Var "x")
+                  (Const 0)
+                )
+              )
+            )
+          )
+          (Var "x")
+        )
+        (CondArm
+          (AppTerm
+            (Var "==")
+            (Tuple
+              (Var "c")
+              (Const 42)
+            )
+          )
+          (Const 42)
+        )
+        (CondArm
+          (Var "_")
+          (Const 0)
+        )
+      )
+    )
+  )
+  (Fn pub update_first (a: Ptr (Optional i64), b: Ptr (Optional i64)) -> ()
+    (Block
+      (CondMatch
+        (CondArm
+          (Is some (PatVar &x)
+            (AppTerm
+              (Var "Ptr::get")
+              (Var "a")
+            )
+          )
+          (Block
+            (Assign
+              (AppTerm
+                (Var "Ptr::get")
+                (Var "x")
+              )
+              (AppTerm
+                (Var "+")
+                (Tuple
+                  (AppTerm
+                    (Var "Ptr::get")
+                    (Var "x")
+                  )
+                  (Const 1)
+                )
+              )
+            )
+            (Unit)
+          )
+        )
+        (CondArm
+          (Is some (PatVar &y)
+            (AppTerm
+              (Var "Ptr::get")
+              (Var "b")
+            )
+          )
+          (Block
+            (Assign
+              (AppTerm
+                (Var "Ptr::get")
+                (Var "y")
+              )
+              (AppTerm
+                (Var "+")
+                (Tuple
+                  (AppTerm
+                    (Var "Ptr::get")
+                    (Var "y")
+                  )
+                  (Const 2)
+                )
+              )
+            )
+            (Unit)
+          )
+        )
+      )
+    )
+  )
+)

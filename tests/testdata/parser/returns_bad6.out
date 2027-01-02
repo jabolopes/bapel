@@ -1,0 +1,9 @@
+(SourceFile module returns_bad6
+  (Fn return_non_unit_in_unit () -> ()
+    (Block
+      (Return
+        (Const 42)
+      )
+    )
+  )
+)

@@ -1,0 +1,303 @@
+(SourceFile module is_expr
+  (Decl pub type Val = variant{none (), num i64, pair (i64, i64), node struct{x: i64, y: i64}})
+  (Fn pub check_bool (v: Val) -> bool
+    (Block
+      (Let (PatVar a)
+        (Is num (PatVar _)
+          (Var "v")
+        )
+      )
+      (Let (PatVar b)
+        (Is num (PatVar _)
+          (Var "v")
+        )
+      )
+      (Let (PatVar c)
+        (AppTerm
+          (Var "!")
+          (Is none (PatVar _)
+            (Var "v")
+          )
+        )
+      )
+      (AppTerm
+        (Var "&&")
+        (Tuple
+          (AppTerm
+            (Var "&&")
+            (Tuple
+              (Var "a")
+              (Var "b")
+            )
+          )
+          (Var "c")
+        )
+      )
+    )
+  )
+  (Fn pub if_is_basic (a: Optional i64, b: Optional i64) -> i64
+    (Block
+      (Let (PatVar out)
+        (Const 0)
+      )
+      (AppTerm
+        (Var "ifelse")
+        (Tuple
+          (AppTerm
+            (Var "&&")
+            (Tuple
+              (AppTerm
+                (Var "&&")
+                (Tuple
+                  (Is some (PatVar x)
+                    (Var "a")
+                  )
+                  (Is some (PatVar y)
+                    (Var "b")
+                  )
+                )
+              )
+              (AppTerm
+                (Var ">")
+                (Tuple
+                  (Var "x")
+                  (Var "y")
+                )
+              )
+            )
+          )
+          (Block
+            (Assign
+              (Var "out")
+              (AppTerm
+                (Var "+")
+                (Tuple
+                  (Var "x")
+                  (Var "y")
+                )
+              )
+            )
+            (Unit)
+          )
+          (Block
+            (Unit)
+          )
+        )
+      )
+      (Var "out")
+    )
+  )
+  (Fn pub if_is_by_ref (v: Ptr Val) -> i64
+    (Block
+      (AppTerm
+        (Var "ifelse")
+        (Tuple
+          (Is num (PatVar &n)
+            (AppTerm
+              (Var "Ptr::get")
+              (Var "v")
+            )
+          )
+          (Block
+            (Assign
+              (AppTerm
+                (Var "Ptr::get")
+                (Var "n")
+              )
+              (AppTerm
+                (Var "+")
+                (Tuple
+                  (AppTerm
+                    (Var "Ptr::get")
+                    (Var "n")
+                  )
+                  (Const 10)
+                )
+              )
+            )
+            (Unit)
+          )
+          (Block
+            (Unit)
+          )
+        )
+      )
+      (AppTerm
+        (Var "ifelse")
+        (Tuple
+          (Is pair (PatTuple (PatVar a) (PatVar &b))
+            (AppTerm
+              (Var "Ptr::get")
+              (Var "v")
+            )
+          )
+          (Block
+            (Assign
+              (AppTerm
+                (Var "Ptr::get")
+                (Var "b")
+              )
+              (AppTerm
+                (Var "+")
+                (Tuple
+                  (Var "a")
+                  (AppTerm
+                    (Var "Ptr::get")
+                    (Var "b")
+                  )
+                )
+              )
+            )
+            (Unit)
+          )
+          (Block
+            (Unit)
+          )
+        )
+      )
+      (AppTerm
+        (Var "ifelse")
+        (Tuple
+          (Is node (PatStruct (x (PatVar x)) (y (PatVar &y)))
+            (AppTerm
+              (Var "Ptr::get")
+              (Var "v")
+            )
+          )
+          (Block
+            (Assign
+              (AppTerm
+                (Var "Ptr::get")
+                (Var "y")
+              )
+              (AppTerm
+                (Var "+")
+                (Tuple
+                  (Var "x")
+                  (AppTerm
+                    (Var "Ptr::get")
+                    (Var "y")
+                  )
+                )
+              )
+            )
+            (Unit)
+          )
+          (Block
+            (Unit)
+          )
+        )
+      )
+      (Match
+        (AppTerm
+          (Var "Ptr::get")
+          (Var "v")
+        )
+        (Arm num (PatVar n)
+          (Var "n")
+        )
+        (Arm pair (PatTuple (PatVar _) (PatVar b))
+          (Var "b")
+        )
+        (Arm node (PatStruct (x (PatVar _)) (y (PatVar y)))
+          (Var "y")
+        )
+        (Arm none (PatVar _)
+          (Const 0)
+        )
+      )
+    )
+  )
+  (Fn next_val (cur: Ptr i64) -> Optional i64
+    (Block
+      (AppTerm
+        (Var "ifelse")
+        (Tuple
+          (AppTerm
+            (Var "<=")
+            (Tuple
+              (AppTerm
+                (Var "Ptr::get")
+                (Var "cur")
+              )
+              (Const 0)
+            )
+          )
+          (Block
+            (Return
+              (AppTerm
+                (Proj .none
+                  (Var "Optional")
+                )
+                (Unit)
+              )
+            )
+          )
+          (Block
+            (Unit)
+          )
+        )
+      )
+      (Let (PatVar v)
+        (AppTerm
+          (Var "Ptr::get")
+          (Var "cur")
+        )
+      )
+      (Assign
+        (AppTerm
+          (Var "Ptr::get")
+          (Var "cur")
+        )
+        (AppTerm
+          (Var "-")
+          (Tuple
+            (Var "v")
+            (Const 1)
+          )
+        )
+      )
+      (AppTerm
+        (Proj .some
+          (Var "Optional")
+        )
+        (Var "v")
+      )
+    )
+  )
+  (Fn pub for_is_loop (n: i64) -> i64
+    (Block
+      (Let (PatVar cur)
+        (Var "n")
+      )
+      (Let (PatVar sum)
+        (Const 0)
+      )
+      (For
+        (Is some (PatVar x)
+          (AppTerm
+            (Var "next_val")
+            (AppTerm
+              (Var "Ptr::mk")
+              (Var "cur")
+            )
+          )
+        )
+        (Block
+          (Assign
+            (Var "sum")
+            (AppTerm
+              (Var "+")
+              (Tuple
+                (Var "sum")
+                (Var "x")
+              )
+            )
+          )
+          (Unit)
+        )
+      )
+      (Var "sum")
+    )
+  )
+)

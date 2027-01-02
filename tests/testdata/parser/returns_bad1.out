@@ -1,0 +1,30 @@
+(SourceFile module returns_bad1
+  (Fn return1 () -> i8
+    (Block
+      (Let (PatVar x) : i32
+        (Const 0)
+      )
+      (AppTerm
+        (Var "ifelse")
+        (Tuple
+          (AppTerm
+            (Var ">")
+            (Tuple
+              (Var "x")
+              (Const 0)
+            )
+          )
+          (Block
+            (Return
+              (Var "x")
+            )
+          )
+          (Block
+            (Unit)
+          )
+        )
+      )
+      (Const 0)
+    )
+  )
+)
