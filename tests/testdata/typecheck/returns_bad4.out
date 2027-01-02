@@ -1,3 +1,2 @@
-in "tests/testdata/in/returns_bad4.bpl" in lines 6-8:
-expected type i64; got ()
+in "tests/testdata/in/returns_bad4.bpl" in lines 6-8: expected type i64; got ()
   subtyping i64 and ()

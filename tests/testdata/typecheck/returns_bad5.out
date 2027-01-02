@@ -1,4 +1,2 @@
-in "tests/testdata/in/returns_bad5.bpl" in lines 4-10:
-in "tests/testdata/in/returns_bad5.bpl" in lines 5-9:
-expected type variant{false_t (), true_t ()}; got i64
+in "tests/testdata/in/returns_bad5.bpl" in lines 5-9: expected type variant{false_t (), true_t ()}; got i64
   subtyping bool and i64

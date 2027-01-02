@@ -270,12 +270,7 @@ fn infer_term_res(
       }
       infer_ok (out_term, out_ctx)
     },
-    err msg => {
-      let err = StringBuilder.mk ctx.reg;
-      format (&err, "{msg}\n  inferring ");
-      term.write_compact &err;
-      infer_err (err.freeze ())
-    }
+    err msg => infer_err (prepend_pos (ctx.reg, &term.pos, msg))
   }
 }
 

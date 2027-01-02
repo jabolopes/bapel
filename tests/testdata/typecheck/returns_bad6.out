@@ -1,4 +1,1 @@
-in "tests/testdata/in/returns_bad6.bpl" in lines 4-6:
-in "tests/testdata/in/returns_bad6.bpl" in line 5:
-in "tests/testdata/in/returns_bad6.bpl" in line 5:
-type () does not implement trait Integer
+in "tests/testdata/in/returns_bad6.bpl" in line 5: type () does not implement trait Integer

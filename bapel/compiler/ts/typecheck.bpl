@@ -10,8 +10,11 @@ imports {
 
 
 fn prepend_pos ['r: Region](reg: RegionHandle 'r, pos: &Pos, err: String) -> String 'r {
+  if err.starts_with "in \"" || pos.is_empty () {
+    return err.clone_into reg;
+  }
   let s = StringBuilder.mk reg;
-  format (&s, "{*pos}:\n{err}");
+  format (&s, "{*pos}: {err}");
   s.freeze ()
 }
 

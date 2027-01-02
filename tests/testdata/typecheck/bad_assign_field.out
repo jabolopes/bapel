@@ -1,9 +1,2 @@
 in "tests/testdata/in/bad_assign_field.bpl" in lines 9-12:
-type Point has no field or method named "nonexistent"
-  inferring p.nonexistent
-  inferring p.nonexistent <- 1
-  inferring {
-  let p: Point = struct{x = 1, y = 2}
-  p.nonexistent <- 1
-  ()
-}
+in "tests/testdata/in/bad_assign_field.bpl" in line 11: type Point has no field or method named "nonexistent"

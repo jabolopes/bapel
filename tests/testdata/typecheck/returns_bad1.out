@@ -1,25 +1,3 @@
 in "tests/testdata/in/returns_bad1.bpl" in lines 4-12:
-expected type i8; got i32
+in "tests/testdata/in/returns_bad1.bpl" in line 8: expected type i8; got i32
   unifying i8 and i32
-  inferring return x
-  inferring {
-  return x
-}
-  inferring case gt_op (Ptr::mk x, Ptr::mk 0) {
-  true_t _ -> {
-  return x
-}
-  false_t _ -> {
-  ()
-}}
-  inferring {
-  let x: i32 = 0
-  case gt_op (Ptr::mk x, Ptr::mk 0) {
-  true_t _ -> {
-  return x
-}
-  false_t _ -> {
-  ()
-}}
-  0
-}

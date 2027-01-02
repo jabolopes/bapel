@@ -1,4 +1,1 @@
-in "tests/testdata/in/bad_try_non_result_operand.bpl" in lines 5-8:
-in "tests/testdata/in/bad_try_non_result_operand.bpl" in line 6:
-in "tests/testdata/in/bad_try_non_result_operand.bpl" in line 6:
-expected variant type in match
+in "tests/testdata/in/bad_try_non_result_operand.bpl" in line 6: expected variant type in match

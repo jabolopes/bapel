@@ -1,16 +1,3 @@
 in "tests/testdata/in/bad_try_non_result_return.bpl" in lines 5-8:
-expected type i64; got Result ^8 i32
+in "tests/testdata/in/bad_try_non_result_return.bpl" in line 6: expected type i64; got Result ^8 i32
   unifying i64 and Result ^8 i32
-  inferring return Result::err $trye1
-  inferring case x {
-  ok $tryv0 -> $tryv0
-  err $trye1 -> return Result::err $trye1}
-  inferring let y: i64 = case x {
-  ok $tryv0 -> $tryv0
-  err $trye1 -> return Result::err $trye1}
-  inferring {
-  let y: i64 = case x {
-  ok $tryv0 -> $tryv0
-  err $trye1 -> return Result::err $trye1}
-  y
-}

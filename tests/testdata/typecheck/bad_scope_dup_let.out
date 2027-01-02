@@ -1,3 +1,1 @@
-in "tests/testdata/in/bad_scope_dup_let.bpl" in lines 4-8:
-in "tests/testdata/in/bad_scope_dup_let.bpl" in line 6:
-Context is not wellformed: term "x" is already defined
+in "tests/testdata/in/bad_scope_dup_let.bpl" in line 6: Context is not wellformed: term "x" is already defined
