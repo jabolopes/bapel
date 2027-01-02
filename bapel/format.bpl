@@ -24,9 +24,21 @@ extern {
     fn write_char_raw(out: Ptr Stderr, c: i8) -> ()
   }
 
+  pub type StringBuilder ['r: Region]
+  impl ['r: Region] (StringBuilder 'r) {
+    fn mk(r: RegionHandle 'r) -> StringBuilder 'r
+    fn append(sb: Ptr (StringBuilder 'r), s: String) -> bool
+    fn append_char(sb: Ptr (StringBuilder 'r), c: i8) -> bool
+    fn append_i64(sb: Ptr (StringBuilder 'r), n: i64) -> bool
+    fn size(sb: Ptr (StringBuilder 'r)) -> i64
+    fn freeze(sb: Ptr (StringBuilder 'r)) -> String 'r
+  }
+
   pub format_i64_to: forall ['W: Writer] (Ptr 'W, i64, String Static) -> ()
   pub format_f32_to: forall ['W: Writer] (Ptr 'W, f32, String Static) -> ()
   pub format_f64_to: forall ['W: Writer] (Ptr 'W, f64, String Static) -> ()
+  pub print: forall ['a] 'a -> ()
+  pub eprint: forall ['a] 'a -> ()
 }
 
 pub trait Writer {
@@ -73,19 +85,19 @@ impl ['s: Region] Formatter for (String 's) {
 
 impl Formatter for i8 {
   fn format ['W: Writer](self: &Self, w: &'W, spec: String Static) -> () {
-    format_i64_to ['W] (w, i8_to_i64 (*self), spec);
+    format_i64_to ['W] (w, cast [i64, i8] (*self), spec);
   }
 }
 
 impl Formatter for i16 {
   fn format ['W: Writer](self: &Self, w: &'W, spec: String Static) -> () {
-    format_i64_to ['W] (w, i16_to_i64 (*self), spec);
+    format_i64_to ['W] (w, cast [i64, i16] (*self), spec);
   }
 }
 
 impl Formatter for i32 {
   fn format ['W: Writer](self: &Self, w: &'W, spec: String Static) -> () {
-    format_i64_to ['W] (w, i32_to_i64 (*self), spec);
+    format_i64_to ['W] (w, cast [i64, i32] (*self), spec);
   }
 }
 

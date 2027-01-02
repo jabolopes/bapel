@@ -2,6 +2,7 @@
 #include "errors.h"
 
 #include "bapel/core.h"
+#include "bapel/error.h"
 
 namespace modules::errors {
 ::modules::bapel_core::Result<int64_t, ::modules::errors::MyError> make_ok(
@@ -172,37 +173,38 @@ int32_t check_helpers(int64_t x) {
           ::modules::bapel_core::inherents::Ptr<::modules::bapel_core::Result<
               int64_t, ::modules::errors::MyError>>::mk(r),
           static_cast<int64_t>(0));
-  ::modules::bapel_core::ErrorCode code = ::modules::bapel_core::traits::Error<
-      ::modules::bapel_core::Result<int64_t, ::modules::errors::MyError>>::
-      error_code(
-          ::modules::bapel_core::inherents::Ptr<::modules::bapel_core::Result<
-              int64_t, ::modules::errors::MyError>>::mk(r));
-  return ::modules::bapel_core::inherents::ErrorCode::to_i32(
+  ::modules::bapel_error::ErrorCode code =
+      ::modules::bapel_error::traits::Error<
+          ::modules::bapel_core::Result<int64_t, ::modules::errors::MyError>>::
+          error_code(::modules::bapel_core::inherents::Ptr<
+                     ::modules::bapel_core::Result<
+                         int64_t, ::modules::errors::MyError>>::mk(r));
+  return ::modules::bapel_error::inherents::ErrorCode::to_i32(
       ::modules::bapel_core::inherents::Ptr<
-          ::modules::bapel_core::ErrorCode>::mk(code));
+          ::modules::bapel_error::ErrorCode>::mk(code));
 }
 
 }  // namespace modules::errors
-namespace modules::bapel_core::traits {
-::modules::bapel_core::ErrorCode Error<::modules::errors::MyError>::error_code(
+namespace modules::bapel_error::traits {
+::modules::bapel_error::ErrorCode Error<::modules::errors::MyError>::error_code(
     ::modules::bapel_core::Ptr<::modules::errors::MyError> self) {
   {
     auto& __bpl_v5 =
         ::modules::bapel_core::inherents::Ptr<::modules::errors::MyError>::get(
             self);
     if (__bpl_v5.index() == 0) {
-      return ::modules::bapel_core::ErrorCode(std::in_place_index<3>,
-                                              std::monostate());
+      return ::modules::bapel_error::ErrorCode(std::in_place_index<3>,
+                                               std::monostate());
     } else if (__bpl_v5.index() == 1) {
-      return ::modules::bapel_core::ErrorCode(std::in_place_index<5>,
-                                              std::monostate());
+      return ::modules::bapel_error::ErrorCode(std::in_place_index<5>,
+                                               std::monostate());
     } else {
       __builtin_unreachable();
     }
   };
 }
 
-}  // namespace modules::bapel_core::traits
+}  // namespace modules::bapel_error::traits
 namespace modules::errors::inherents {
 ::modules::errors::MyError MyError::bad_input() {
   return ::modules::errors::MyError(std::in_place_index<0>, std::monostate());

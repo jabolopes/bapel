@@ -12,6 +12,7 @@
 
 #include "bapel/core.h"
 #include "bapel/core_variant.h"
+#include "bapel/error.h"
 
 namespace modules::variant_constructors {
 template <typename __bpl_T_a>
@@ -35,7 +36,7 @@ namespace modules::variant_constructors {
 ::modules::variant_constructors::MyOption<int64_t> make_some(int64_t x);
 }
 namespace modules::variant_constructors {
-::modules::bapel_core::ErrorCode make_error_code();
+::modules::bapel_error::ErrorCode make_error_code();
 }
 namespace modules::variant_constructors::inherents {
 struct Color {

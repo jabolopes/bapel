@@ -15,7 +15,7 @@ fn parse_i64 ['r: Region](s: String 'r) -> i64 {
   for i in Range.mk (0, n) {
     let c = s.at i;
     if c >= '0' && c <= '9' {
-      val <- val * 10 + i8_to_i64 (c - '0');
+      val <- val * 10 + cast [i64, i8] (c - '0');
     };
   };
   val

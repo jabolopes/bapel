@@ -6,6 +6,7 @@ imports {
   bapel.core
   bapel.format
   bapel.region
+  bapel.string
 }
 
 fn callee_expects_single_param(id: &IrTerm) -> bool {

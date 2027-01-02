@@ -2,6 +2,7 @@
 #include "variant_constructors.h"
 
 #include "bapel/core.h"
+#include "bapel/error.h"
 
 namespace modules::variant_constructors {
 ::modules::variant_constructors::Color make_red() {
@@ -29,8 +30,8 @@ namespace modules::variant_constructors {
 
 }  // namespace modules::variant_constructors
 namespace modules::variant_constructors {
-::modules::bapel_core::ErrorCode make_error_code() {
-  return ::modules::bapel_core::inherents::ErrorCode::not_found();
+::modules::bapel_error::ErrorCode make_error_code() {
+  return ::modules::bapel_error::inherents::ErrorCode::not_found();
 }
 
 }  // namespace modules::variant_constructors

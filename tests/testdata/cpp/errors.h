@@ -12,6 +12,7 @@
 
 #include "bapel/core.h"
 #include "bapel/core_variant.h"
+#include "bapel/error.h"
 
 namespace modules::errors {
 struct Pair {
@@ -50,13 +51,13 @@ propagate_assign(int64_t x);
 namespace modules::errors {
 int32_t check_helpers(int64_t x);
 }
-namespace modules::bapel_core::traits {
+namespace modules::bapel_error::traits {
 template <>
 struct Error<::modules::errors::MyError> {
-  static ::modules::bapel_core::ErrorCode error_code(
+  static ::modules::bapel_error::ErrorCode error_code(
       ::modules::bapel_core::Ptr<::modules::errors::MyError> self);
 };
-}  // namespace modules::bapel_core::traits
+}  // namespace modules::bapel_error::traits
 namespace modules::errors::inherents {
 struct MyError {
   MyError() = delete;

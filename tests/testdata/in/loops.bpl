@@ -3,6 +3,7 @@ module loops
 
 imports {
   bapel.core
+  bapel.format
 }
 
 fn testLoop() -> () {

@@ -13,6 +13,7 @@
 #include "bapel/collections.h"
 #include "bapel/core.h"
 #include "bapel/core_variant.h"
+#include "bapel/format.h"
 #include "bapel/region.h"
 
 namespace modules::let_infer {

@@ -2,10 +2,12 @@
 #include "polymorphism.h"
 
 #include "bapel/core.h"
+#include "bapel/format.h"
+#include "bapel/region.h"
 
 namespace modules::polymorphism::internal {
 std::monostate callPolymorphic() {
-  return ::modules::bapel_core::print<int8_t>(static_cast<int8_t>(1));
+  return ::modules::bapel_format::print<int8_t>(static_cast<int8_t>(1));
 }
 
 }  // namespace modules::polymorphism::internal

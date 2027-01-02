@@ -9,6 +9,7 @@ imports {
   bapel.compiler.ir
   bapel.compiler.normalize
   bapel.core
+  bapel.format
   bapel.region
 }
 

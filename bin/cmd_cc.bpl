@@ -56,7 +56,7 @@ scope ['r: Region] {
             print (mod.to_bpl_string (session_reg, true));
             0
           } else {
-            i64_to_i32 (compile_typed_module (session_reg, &mod, outputBase))
+            cast [i32, i64] (compile_typed_module (session_reg, &mod, outputBase))
           }
         },
         err e => {

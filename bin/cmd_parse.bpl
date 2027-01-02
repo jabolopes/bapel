@@ -4,6 +4,7 @@ imports {
   bapel.collections
   bapel.compiler.parser
   bapel.core
+  bapel.format
   bapel.region
 }
 
@@ -12,6 +13,6 @@ scope ['r: Region] {
     let subArgs = getSubArgs (reg, args, 2);
     let (parse_code, parse_out) = bapel_parser::run (reg, &subArgs);
     print parse_out;
-    i64_to_i32 parse_code
+    cast [i32, i64] parse_code
   }
 }

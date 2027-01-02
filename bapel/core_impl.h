@@ -51,35 +51,6 @@ template <typename T>
   std::abort();
 }
 
-inline std::tuple<bool, int64_t> parse_i64_raw(std::string_view s) {
-  if (s.empty()) {
-    return {false, 0};
-  }
-  int base = 10;
-  if (s.size() > 2 && s[0] == '0' && (s[1] == 'x' || s[1] == 'X')) {
-    base = 16;
-    s.remove_prefix(2);
-  }
-  int64_t val = 0;
-  auto res = std::from_chars(s.data(), s.data() + s.size(), val, base);
-  if (res.ec != std::errc() || res.ptr != s.data() + s.size()) {
-    return {false, 0};
-  }
-  return {true, val};
-}
-
-inline int32_t i8_to_i32(char c) { return c; }
-
-inline int32_t i16_to_i32(int16_t c) { return c; }
-
-inline int64_t i8_to_i64(char c) { return c; }
-
-inline int64_t i16_to_i64(int16_t c) { return c; }
-
-inline int64_t i32_to_i64(int32_t c) { return c; }
-
-inline int32_t i64_to_i32(int64_t c) { return c; }
-
 namespace internal {
 template <typename To, typename From>
 inline To cast_raw(From v) {
@@ -140,18 +111,6 @@ std::ostream& operator<<(std::ostream& os, std::tuple<T1, T2> const& v) {
             << std::get<1>(v)
             << ")"
             << std::endl;
-}
-
-template <typename T>
-std::monostate print(const T& value) {
-  std::cout << value << std::endl;
-  return std::monostate();
-}
-
-template <typename T>
-std::monostate eprint(const T& value) {
-  std::cerr << value << std::endl;
-  return std::monostate();
 }
 
 }  // namespace modules::bapel_core

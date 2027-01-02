@@ -2,6 +2,7 @@ module variant_constructors
 
 imports {
   bapel.core
+  bapel.error
 }
 
 pub type Color = variant {

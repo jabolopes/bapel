@@ -5,6 +5,7 @@ imports {
   bapel.core
   bapel.format
   bapel.region
+  bapel.string
 }
 
 fn vec_contains_str(v: &Vec String, target: &String) -> bool {

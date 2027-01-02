@@ -10,11 +10,13 @@
 namespace modules::bapel_format {
 
 using String = ::modules::bapel_core::String;
+using StringBuilder = ::modules::bapel_core::StringBuilder;
 
 struct Stdout {};
 struct Stderr {};
 
 namespace inherents {
+using StringBuilder = ::modules::bapel_core::inherents::StringBuilder;
 struct Stdout {
   Stdout() = delete;
   static inline ::modules::bapel_format::Stdout mk() { return {}; }
@@ -91,6 +93,18 @@ inline std::monostate format_f64_to(W* w, double val, String /*spec*/) {
   if (res.ec == std::errc()) {
     traits::Writer<W>::write_str(w, String(std::string_view(buf, res.ptr - buf)));
   }
+  return std::monostate();
+}
+
+template <typename T>
+inline std::monostate print(const T& value) {
+  std::cout << value << std::endl;
+  return std::monostate();
+}
+
+template <typename T>
+inline std::monostate eprint(const T& value) {
+  std::cerr << value << std::endl;
   return std::monostate();
 }
 

@@ -3,6 +3,7 @@
 
 #include "bapel/collections.h"
 #include "bapel/core.h"
+#include "bapel/format.h"
 #include "bapel/region.h"
 
 namespace modules::let_infer {
@@ -23,16 +24,16 @@ int64_t test_let_infer() {
       int64_t n = ::modules::bapel_collections::inherents::Vec<int64_t>::size(
           ::modules::bapel_core::inherents::Ptr<
               ::modules::bapel_collections::Vec<int64_t>>::mk(v));
-      ::modules::bapel_core::StringBuilder sb =
-          ::modules::bapel_core::inherents::StringBuilder::mk(r);
-      ::modules::bapel_core::inherents::StringBuilder::append(
+      ::modules::bapel_format::StringBuilder sb =
+          ::modules::bapel_format::inherents::StringBuilder::mk(r);
+      ::modules::bapel_format::inherents::StringBuilder::append(
           ::modules::bapel_core::inherents::Ptr<
-              ::modules::bapel_core::StringBuilder>::mk(sb),
+              ::modules::bapel_format::StringBuilder>::mk(sb),
           "hi");
       ::modules::bapel_core::String s =
-          ::modules::bapel_core::inherents::StringBuilder::freeze(
+          ::modules::bapel_format::inherents::StringBuilder::freeze(
               ::modules::bapel_core::inherents::Ptr<
-                  ::modules::bapel_core::StringBuilder>::mk(sb));
+                  ::modules::bapel_format::StringBuilder>::mk(sb));
       int64_t j = static_cast<int64_t>(0);
       while (true) {
         if ((j) < (n)) {

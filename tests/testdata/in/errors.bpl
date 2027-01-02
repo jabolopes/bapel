@@ -2,6 +2,7 @@ module errors
 
 imports {
   bapel.core
+  bapel.error
 }
 
 pub type MyError = variant {

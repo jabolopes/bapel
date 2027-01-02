@@ -11,13 +11,6 @@ impls {
 extern {
   pub type String ['r: Region] = struct { data: 'r.Ptr i8, len: i64 }
   pub abort: forall ['a] () -> 'a
-  pub parse_i64_raw: String -> (bool, i64)
-  pub i8_to_i32: i8 -> i32
-  pub i16_to_i32: i16 -> i32
-  pub i8_to_i64: i8 -> i64
-  pub i16_to_i64: i16 -> i64
-  pub i32_to_i64: i32 -> i64
-  pub i64_to_i32: i64 -> i32
   decl cast_raw: forall ['to, 'from] 'from -> 'to
   decl bit_and_raw: forall ['a] ('a, 'a) -> 'a
   decl bit_or_raw: forall ['a] ('a, 'a) -> 'a
@@ -28,8 +21,6 @@ extern {
   decl eq_raw: forall ['a, 'b] ('a, 'b) -> bool
   decl lt_raw: forall ['a, 'b] ('a, 'b) -> bool
   decl gt_raw: forall ['a, 'b] ('a, 'b) -> bool
-  pub print: forall ['a] 'a -> ()
-  pub eprint: forall ['a] 'a -> ()
 
   pub type Ptr ['a]
   impl ['a] (Ptr 'a) {
@@ -48,26 +39,11 @@ extern {
     fn starts_with(s: String 'r, pfx: String) -> bool
     fn ends_with(s: String 'r, suffix: String) -> bool
   }
-
-  pub type StringBuilder ['r: Region]
-  impl ['r: Region] (StringBuilder 'r) {
-    fn mk(r: RegionHandle 'r) -> StringBuilder 'r
-    fn append(sb: Ptr (StringBuilder 'r), s: String) -> bool
-    fn append_char(sb: Ptr (StringBuilder 'r), c: i8) -> bool
-    fn append_i64(sb: Ptr (StringBuilder 'r), n: i64) -> bool
-    fn size(sb: Ptr (StringBuilder 'r)) -> i64
-    fn freeze(sb: Ptr (StringBuilder 'r)) -> String 'r
-  }
 }
 
 pub type Optional ['a] = variant {
   none (),
   some 'a
-}
-
-pub fn parse_i64(s: String) -> Optional i64 {
-  let r = parse_i64_raw s;
-  if r.0 { Optional.some r.1 } else { Optional.none () }
 }
 
 pub type Result ['t, 'e] = variant {
@@ -110,63 +86,6 @@ impl ['t, 'e] (Result 't 'e) {
     match *self {
       ok v => func v,
       err err_val => variant { (Result 'u 'e) err = err_val }
-    }
-  }
-}
-
-pub type ErrorCode = variant {
-  ok (),
-  cancelled (),
-  unknown (),
-  invalid_argument (),
-  deadline_exceeded (),
-  not_found (),
-  already_exists (),
-  permission_denied (),
-  resource_exhausted (),
-  failed_precondition (),
-  aborted (),
-  out_of_range (),
-  unimplemented (),
-  internal (),
-  unavailable (),
-  data_loss (),
-  unauthenticated ()
-}
-
-impl ErrorCode {
-  fn to_i32(self: &Self) -> i32 {
-    match *self {
-      ok _ => 0,
-      cancelled _ => 1,
-      unknown _ => 2,
-      invalid_argument _ => 3,
-      deadline_exceeded _ => 4,
-      not_found _ => 5,
-      already_exists _ => 6,
-      permission_denied _ => 7,
-      resource_exhausted _ => 8,
-      failed_precondition _ => 9,
-      aborted _ => 10,
-      out_of_range _ => 11,
-      unimplemented _ => 12,
-      internal _ => 13,
-      unavailable _ => 14,
-      data_loss _ => 15,
-      unauthenticated _ => 16
-    }
-  }
-}
-
-pub trait Error {
-  fn error_code(self: &Self) -> ErrorCode
-}
-
-impl ['t, 'e: Error] Error for (Result 't 'e) {
-  fn error_code(self: &Self) -> ErrorCode {
-    match *self {
-      ok _ => ErrorCode.ok (),
-      err err_val => err_val.error_code ()
     }
   }
 }
@@ -222,9 +141,6 @@ impl Eq f64 for f64 {
 }
 impl ['r: Region, 's: Region] Eq (String 's) for (String 'r) {
   fn eq(self: &Self, other: &(String 's)) -> bool { eq_raw [String 'r, String 's] (*self, *other) }
-}
-impl Eq ErrorCode for ErrorCode {
-  fn eq(self: &Self, other: &ErrorCode) -> bool { eq_raw [i32, i32] (self.to_i32 (), other.to_i32 ()) }
 }
 
 pub type Ordering = variant {

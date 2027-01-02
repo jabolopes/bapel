@@ -2,13 +2,15 @@
 #include "loops.h"
 
 #include "bapel/core.h"
+#include "bapel/format.h"
+#include "bapel/region.h"
 
 namespace modules::loops::internal {
 std::monostate testLoop() {
   int64_t i = static_cast<int64_t>(0);
   while (true) {
     if ((i) < (static_cast<int64_t>(10))) {
-      ::modules::bapel_core::print<int8_t>(static_cast<int8_t>(1));
+      ::modules::bapel_format::print<int8_t>(static_cast<int8_t>(1));
       i = (i) + (static_cast<int64_t>(1));
     } else {
       break;
@@ -67,7 +69,7 @@ std::monostate testTailForLoop(int64_t n) {
         return std::monostate();
         ;
       };
-      ::modules::bapel_core::print<int8_t>(static_cast<int8_t>(1));
+      ::modules::bapel_format::print<int8_t>(static_cast<int8_t>(1));
       std::monostate();
     } else {
       break;

@@ -74,6 +74,7 @@ bapel_library(
         ":bapel_format",
         ":bapel_collections",
         ":bapel_region",
+        ":bapel_string",
     ],
 )
 
@@ -91,12 +92,12 @@ bapel_library(
         ":bapel_collections",
         ":bapel_compiler_ir",
         ":bapel_core",
+        ":bapel_format",
         ":bapel_fs",
         ":bapel_region",
         ":bapel_compiler_ast",
         ":bapel_compiler_normalize",
         ":bapel_compiler_parser",
-        ":bapel_format",
         ":bapel_sync",
         ":bapel_compiler_ts",
         ":bapel_os",
@@ -122,6 +123,7 @@ bapel_library(
         ":bapel_core",
         ":bapel_format",
         ":bapel_region",
+        ":bapel_string",
     ],
 )
 
@@ -225,6 +227,16 @@ bapel_library(
 )
 
 bapel_library(
+    name = "bapel_error",
+    module_name = "bapel.error",
+    src = "bapel/error.bpl",
+    deps = [
+        ":bapel_core",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+bapel_library(
     name = "bapel_format",
     module_name = "bapel.format",
     src = "bapel/format.bpl",
@@ -274,6 +286,19 @@ bapel_library(
     src = "bapel/region.bpl",
     hdrs = [
         "bapel/core_region.h",
+    ],
+    deps = [
+        ":bapel_core",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+bapel_library(
+    name = "bapel_string",
+    module_name = "bapel.string",
+    src = "bapel/string.bpl",
+    hdrs = [
+        "bapel/string_impl.h",
     ],
     deps = [
         ":bapel_core",
@@ -446,6 +471,7 @@ bapel_test(
         ":bapel_compiler_ir",
         ":bapel_compiler_normalize",
         ":bapel_core",
+        ":bapel_format",
         ":bapel_region",
     ],
     data = glob([

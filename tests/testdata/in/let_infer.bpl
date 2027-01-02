@@ -3,6 +3,7 @@ module let_infer
 imports {
   bapel.collections
   bapel.core
+  bapel.format
   bapel.region
 }
 

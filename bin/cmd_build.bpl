@@ -67,6 +67,6 @@ scope ['r: Region] {
     if !(out.empty ()) {
       print out;
     }
-    i64_to_i32 rc
+    cast [i32, i64] rc
   }
 }

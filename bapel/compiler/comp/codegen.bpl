@@ -5,6 +5,7 @@ imports {
   bapel.compiler.codegen.cpp
   bapel.compiler.ir
   bapel.core
+  bapel.format
   bapel.fs
   bapel.region
 }

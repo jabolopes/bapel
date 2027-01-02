@@ -3,6 +3,7 @@ module polymorphism
 
 imports {
   bapel.core
+  bapel.format
 }
 
 fn id['a](x: 'a) -> 'a {

@@ -3,6 +3,7 @@
 
 #include "bapel/collections.h"
 #include "bapel/core.h"
+#include "bapel/format.h"
 #include "bapel/region.h"
 
 namespace modules::region_collections::internal {
@@ -36,20 +37,20 @@ int64_t testRegionCollections() {
               sl, static_cast<int64_t>(0))) +
           (::modules::bapel_collections::inherents::Slice<int64_t>::get(
               sl, static_cast<int64_t>(1)));
-      ::modules::bapel_core::StringBuilder sb =
-          ::modules::bapel_core::inherents::StringBuilder::mk(r);
-      ::modules::bapel_core::inherents::StringBuilder::append(
+      ::modules::bapel_format::StringBuilder sb =
+          ::modules::bapel_format::inherents::StringBuilder::mk(r);
+      ::modules::bapel_format::inherents::StringBuilder::append(
           ::modules::bapel_core::inherents::Ptr<
-              ::modules::bapel_core::StringBuilder>::mk(sb),
+              ::modules::bapel_format::StringBuilder>::mk(sb),
           "hello ");
-      ::modules::bapel_core::inherents::StringBuilder::append(
+      ::modules::bapel_format::inherents::StringBuilder::append(
           ::modules::bapel_core::inherents::Ptr<
-              ::modules::bapel_core::StringBuilder>::mk(sb),
+              ::modules::bapel_format::StringBuilder>::mk(sb),
           "world");
       ::modules::bapel_core::String rs =
-          ::modules::bapel_core::inherents::StringBuilder::freeze(
+          ::modules::bapel_format::inherents::StringBuilder::freeze(
               ::modules::bapel_core::inherents::Ptr<
-                  ::modules::bapel_core::StringBuilder>::mk(sb));
+                  ::modules::bapel_format::StringBuilder>::mk(sb));
       ::modules::bapel_core::String rs2 =
           ::modules::bapel_core::inherents::String::clone_into(rs, r);
       int64_t slen = ::modules::bapel_core::inherents::String::size(rs2);
