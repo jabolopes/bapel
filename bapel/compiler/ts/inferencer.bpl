@@ -496,10 +496,24 @@ fn infer_const(
       return self.infer_term_res (ctx, &wrapped, parent_is_app_type, &opt_t);
     }
   }
+  let lit_bounds = Vec.mk ctx.mod_reg;
+  if lit.is_int () {
+    let b_t: IrType 'm = IrType.new_name "Integer";
+    let i64_t: IrType 'm = IrType.new_name "i64";
+    if ctx.lookup_trait_impl (&b_t, &i64_t) is some {
+      lit_bounds.push b_t;
+    }
+  } else {
+    let b_t: IrType 'm = IrType.new_name "Float";
+    let f64_t: IrType 'm = IrType.new_name "f64";
+    if ctx.lookup_trait_impl (&b_t, &f64_t) is some {
+      lit_bounds.push b_t;
+    }
+  }
   let tp = struct (TypeParam 'm (IrType 'm)) {
     var = "a",
     kind = IrKind.new_type ['m] (),
-    bounds = Vec.mk ctx.mod_reg
+    bounds = lit_bounds
   };
   let typ = IrType.new_forall (ctx.mod_reg, tp, IrType.new_var "a");
   unify (ctx, &self.state, evar, &typ);

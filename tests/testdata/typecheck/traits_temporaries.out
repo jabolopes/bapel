@@ -33,8 +33,8 @@ functions {
   ((Size::size:(forall ['a] Ptr 'a -> i64) ['t]):(Ptr 't -> i64) x:(Ptr 't)):i64
 }:i64
   /* tests/testdata/in/traits_temporaries.bpl:34-38 */fn run() -> i64 {
-  (let a: i64 = ((printSize:(forall ['a: Size] Ptr 'a -> i64) [S]):(Ptr S -> i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [S]):(S -> Ptr S) ((make_s:(i64 -> S) (10:(forall ['a] 'a) [i64]):i64):S)):(Ptr S))):i64):i64
-  (let b: i64 = ((Size::size:(forall ['a] Ptr 'a -> i64) [S]):(Ptr S -> i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [S]):(S -> Ptr S) ((make_s:(i64 -> S) (20:(forall ['a] 'a) [i64]):i64):S)):(Ptr S))):i64):i64
-  ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (a:i64, b:i64):(i64, i64)):i64
+  (let a: i64 = ((printSize:(forall ['a: Size] Ptr 'a -> i64) [S]):(Ptr S -> i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [S]):(S -> Ptr S) ((make_s:(i64 -> S) (10:(forall ['a: Integer] 'a) [i64]):i64):S)):(Ptr S))):i64):i64
+  (let b: i64 = ((Size::size:(forall ['a] Ptr 'a -> i64) [S]):(Ptr S -> i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [S]):(S -> Ptr S) ((make_s:(i64 -> S) (20:(forall ['a: Integer] 'a) [i64]):i64):S)):(Ptr S))):i64):i64
+  ((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (a:i64, b:i64):(i64, i64)):i64
 }:i64
 }

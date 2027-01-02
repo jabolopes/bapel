@@ -254,15 +254,15 @@ traitImpls {
 functions {
   /* tests/testdata/in/match_by_ref.bpl:12-20 */pub fn increment(c: Ptr Counter) -> i64 {
   (case ((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Counter]):(Ptr Counter -> Counter) c:(Ptr Counter)):Counter {
-      empty _ -> (0:(forall ['a] 'a) [i64]):i64
+      empty _ -> (0:(forall ['a: Integer] 'a) [i64]):i64
       value &v -> {
-    ((((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Counter.value]):(Ptr Counter.value -> Counter.value) v:(Ptr Counter.value)):Counter.value.n):i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) ((((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Counter.value]):(Ptr Counter.value -> Counter.value) v:(Ptr Counter.value)):Counter.value.n):i64, (1:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64):()
+    ((((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Counter.value]):(Ptr Counter.value -> Counter.value) v:(Ptr Counter.value)):Counter.value.n):i64 <- ((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) ((((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Counter.value]):(Ptr Counter.value -> Counter.value) v:(Ptr Counter.value)):Counter.value.n):i64, (1:(forall ['a: Integer] 'a) [i64]):i64):(i64, i64)):i64):()
     (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Counter.value]):(Ptr Counter.value -> Counter.value) v:(Ptr Counter.value)):Counter.value.n):i64
   }:i64}):i64
 }:i64
   /* tests/testdata/in/match_by_ref.bpl:22-27 */pub fn peek(c: Ptr Counter) -> i64 {
   (case ((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Counter]):(Ptr Counter -> Counter) c:(Ptr Counter)):Counter {
-      empty _ -> (0:(forall ['a] 'a) [i64]):i64
+      empty _ -> (0:(forall ['a: Integer] 'a) [i64]):i64
       value &v -> (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Counter.value]):(Ptr Counter.value -> Counter.value) v:(Ptr Counter.value)):Counter.value.n):i64}):i64
 }:i64
 }

@@ -40,31 +40,31 @@ traitImpls {
 }
   /* tests/testdata/in/traits.bpl:43-47 */impl Size for Point {
   fn size(p: Ptr Point) -> i64 {
-  ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) ((((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Point]):(Ptr Point -> Point) p:(Ptr Point)):Point.x):i64, (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Point]):(Ptr Point -> Point) p:(Ptr Point)):Point.y):i64):(i64, i64)):i64
+  ((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) ((((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Point]):(Ptr Point -> Point) p:(Ptr Point)):Point.x):i64, (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Point]):(Ptr Point -> Point) p:(Ptr Point)):Point.y):i64):(i64, i64)):i64
 }:i64
 }
   /* tests/testdata/in/traits.bpl:49-53 */impl Add for Point {
   fn add(a: Ptr Point, b: Ptr Point) -> i64 {
-  ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) ((((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Point]):(Ptr Point -> Point) a:(Ptr Point)):Point.x):i64, (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Point]):(Ptr Point -> Point) a:(Ptr Point)):Point.y):i64):(i64, i64)):i64, (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Point]):(Ptr Point -> Point) b:(Ptr Point)):Point.x):i64):(i64, i64)):i64, (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Point]):(Ptr Point -> Point) b:(Ptr Point)):Point.y):i64):(i64, i64)):i64
+  ((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) ((((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Point]):(Ptr Point -> Point) a:(Ptr Point)):Point.x):i64, (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Point]):(Ptr Point -> Point) a:(Ptr Point)):Point.y):i64):(i64, i64)):i64, (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Point]):(Ptr Point -> Point) b:(Ptr Point)):Point.x):i64):(i64, i64)):i64, (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Point]):(Ptr Point -> Point) b:(Ptr Point)):Point.y):i64):(i64, i64)):i64
 }:i64
 }
   /* tests/testdata/in/traits.bpl:65-69 */impl Size for Node {
   fn size(n: Ptr Node) -> i64 {
-  ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) ((((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Node]):(Ptr Node -> Node) n:(Ptr Node)):Node.val):i64, ((Size::size:(forall ['a] Ptr 'a -> i64) [Node]):(Ptr Node -> i64) (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Node]):(Ptr Node -> Node) n:(Ptr Node)):Node.next):(Ptr Node)):i64):(i64, i64)):i64
+  ((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) ((((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Node]):(Ptr Node -> Node) n:(Ptr Node)):Node.val):i64, ((Size::size:(forall ['a] Ptr 'a -> i64) [Node]):(Ptr Node -> i64) (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Node]):(Ptr Node -> Node) n:(Ptr Node)):Node.next):(Ptr Node)):i64):(i64, i64)):i64
 }:i64
 }
   /* tests/testdata/in/traits.bpl:77-84 */impl Size for Color {
   fn size(c: Ptr Color) -> i64 {
   (case ((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Color]):(Ptr Color -> Color) c:(Ptr Color)):Color {
-      red u -> (1:(forall ['a] 'a) [i64]):i64
-      _ -> (2:(forall ['a] 'a) [i64]):i64}):i64
+      red u -> (1:(forall ['a: Integer] 'a) [i64]):i64
+      _ -> (2:(forall ['a: Integer] 'a) [i64]):i64}):i64
 }:i64
 }
   /* tests/testdata/in/traits.bpl:92-99 */impl Size for IntList {
   fn size(l: Ptr IntList) -> i64 {
   (case ((Ptr::get:(forall ['a] Ptr 'a -> 'a) [IntList]):(Ptr IntList -> IntList) l:(Ptr IntList)):IntList {
-      nil u -> (0:(forall ['a] 'a) [i64]):i64
-      cons pair -> ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) ((pair:(i64, Ptr mu 'self. variant{nil (), cons (i64, Ptr 'self)}).0):i64, ((Size::size:(forall ['a] Ptr 'a -> i64) [mu 'self. variant{nil (), cons (i64, Ptr 'self)}]):(Ptr mu 'self. variant{nil (), cons (i64, Ptr 'self)} -> i64) (pair:(i64, Ptr mu 'self. variant{nil (), cons (i64, Ptr 'self)}).1):(Ptr mu 'self. variant{nil (), cons (i64, Ptr 'self)})):i64):(i64, i64)):i64}):i64
+      nil u -> (0:(forall ['a: Integer] 'a) [i64]):i64
+      cons pair -> ((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) ((pair:(i64, Ptr mu 'self. variant{nil (), cons (i64, Ptr 'self)}).0):i64, ((Size::size:(forall ['a] Ptr 'a -> i64) [mu 'self. variant{nil (), cons (i64, Ptr 'self)}]):(Ptr mu 'self. variant{nil (), cons (i64, Ptr 'self)} -> i64) (pair:(i64, Ptr mu 'self. variant{nil (), cons (i64, Ptr 'self)}).1):(Ptr mu 'self. variant{nil (), cons (i64, Ptr 'self)})):i64):(i64, i64)):i64}):i64
 }:i64
 }
   /* tests/testdata/in/traits.bpl:72-75 */impl Color {
@@ -90,14 +90,14 @@ functions {
   struct{x = x:i64, y = y:i64}:Point
 }:Point
   /* tests/testdata/in/traits.bpl:101-105 */pub fn test_vector(v: Ptr (Vector i64)) -> i64 {
-  (let a: i64 = (((Indexable::get:(forall ['a, 'b] (Ptr 'a, i64) -> 'b) [Vector i64]):(forall ['a] (Ptr (Vector i64), i64) -> 'a) [i64]):((Ptr (Vector i64), i64) -> i64) (v:(Ptr (Vector i64)), (0:(forall ['a] 'a) [i64]):i64):(Ptr (Vector i64), i64)):i64):i64
-  (let b: i64 = (((Indexable::get:(forall ['a, 'b] (Ptr 'a, i64) -> 'b) [Vector i64]):(forall ['a] (Ptr (Vector i64), i64) -> 'a) [i64]):((Ptr (Vector i64), i64) -> i64) (v:(Ptr (Vector i64)), (1:(forall ['a] 'a) [i64]):i64):(Ptr (Vector i64), i64)):i64):i64
-  ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (a:i64, b:i64):(i64, i64)):i64
+  (let a: i64 = (((Indexable::get:(forall ['a, 'b] (Ptr 'a, i64) -> 'b) [Vector i64]):(forall ['a] (Ptr (Vector i64), i64) -> 'a) [i64]):((Ptr (Vector i64), i64) -> i64) (v:(Ptr (Vector i64)), (0:(forall ['a: Integer] 'a) [i64]):i64):(Ptr (Vector i64), i64)):i64):i64
+  (let b: i64 = (((Indexable::get:(forall ['a, 'b] (Ptr 'a, i64) -> 'b) [Vector i64]):(forall ['a] (Ptr (Vector i64), i64) -> 'a) [i64]):((Ptr (Vector i64), i64) -> i64) (v:(Ptr (Vector i64)), (1:(forall ['a: Integer] 'a) [i64]):i64):(Ptr (Vector i64), i64)):i64):i64
+  ((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (a:i64, b:i64):(i64, i64)):i64
 }:i64
   /* tests/testdata/in/traits.bpl:107-119 */pub fn test_point() -> i64 {
-  (let tmp: i64 = ((Size::size:(forall ['a] Ptr 'a -> i64) [Point]):(Ptr Point -> i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Point]):(Point -> Ptr Point) ((make_point:((i64, i64) -> Point) ((1:(forall ['a] 'a) [i64]):i64, (2:(forall ['a] 'a) [i64]):i64):(i64, i64)):Point)):(Ptr Point))):i64):i64
-  (let p: Point = (make_point:((i64, i64) -> Point) ((3:(forall ['a] 'a) [i64]):i64, (4:(forall ['a] 'a) [i64]):i64):(i64, i64)):Point):Point
-  (let p2: Point = (make_point:((i64, i64) -> Point) ((5:(forall ['a] 'a) [i64]):i64, (6:(forall ['a] 'a) [i64]):i64):(i64, i64)):Point):Point
+  (let tmp: i64 = ((Size::size:(forall ['a] Ptr 'a -> i64) [Point]):(Ptr Point -> i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Point]):(Point -> Ptr Point) ((make_point:((i64, i64) -> Point) ((1:(forall ['a: Integer] 'a) [i64]):i64, (2:(forall ['a: Integer] 'a) [i64]):i64):(i64, i64)):Point)):(Ptr Point))):i64):i64
+  (let p: Point = (make_point:((i64, i64) -> Point) ((3:(forall ['a: Integer] 'a) [i64]):i64, (4:(forall ['a: Integer] 'a) [i64]):i64):(i64, i64)):Point):Point
+  (let p2: Point = (make_point:((i64, i64) -> Point) ((5:(forall ['a: Integer] 'a) [i64]):i64, (6:(forall ['a: Integer] 'a) [i64]):i64):(i64, i64)):Point):Point
   (let a: i64 = ((Size::size:(forall ['a] Ptr 'a -> i64) [Point]):(Ptr Point -> i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Point]):(Point -> Ptr Point) p:Point):(Ptr Point))):i64):i64
   (let b: i64 = ((Size::size:(forall ['a] Ptr 'a -> i64) [Point]):(Ptr Point -> i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Point]):(Point -> Ptr Point) p:Point):(Ptr Point))):i64):i64
   (let ref_p: Ptr Point = ((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Point]):(Point -> Ptr Point) p:Point):(Ptr Point)):(Ptr Point)
@@ -105,13 +105,13 @@ functions {
   (let d: i64 = ((Size::size:(forall ['a] Ptr 'a -> i64) [Point]):(Ptr Point -> i64) ref_p:(Ptr Point)):i64):i64
   (let e: i64 = ((Size::size:(forall ['a] Ptr 'a -> i64) [Point]):(Ptr Point -> i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Point]):(Point -> Ptr Point) p:Point):(Ptr Point))):i64):i64
   (let f: i64 = ((Add::add:(forall ['a] (Ptr 'a, Ptr 'a) -> i64) [Point]):((Ptr Point, Ptr Point) -> i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Point]):(Point -> Ptr Point) p:Point):(Ptr Point), ((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Point]):(Point -> Ptr Point) p2:Point):(Ptr Point)):(Ptr Point, Ptr Point)):i64):i64
-  ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (tmp:i64, a:i64):(i64, i64)):i64, b:i64):(i64, i64)):i64, c:i64):(i64, i64)):i64, d:i64):(i64, i64)):i64, e:i64):(i64, i64)):i64, f:i64):(i64, i64)):i64
+  ((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (tmp:i64, a:i64):(i64, i64)):i64, b:i64):(i64, i64)):i64, c:i64):(i64, i64)):i64, d:i64):(i64, i64)):i64, e:i64):(i64, i64)):i64, f:i64):(i64, i64)):i64
 }:i64
   /* tests/testdata/in/traits.bpl:121-126 */pub fn test_node(n: Ptr Node) -> i64 {
   (let a: i64 = ((Size::size:(forall ['a] Ptr 'a -> i64) [Node]):(Ptr Node -> i64) n:(Ptr Node)):i64):i64
   (let b: i64 = ((Size::size:(forall ['a] Ptr 'a -> i64) [Node]):(Ptr Node -> i64) n:(Ptr Node)):i64):i64
   (let c: i64 = ((Size::size:(forall ['a] Ptr 'a -> i64) [Node]):(Ptr Node -> i64) n:(Ptr Node)):i64):i64
-  ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (a:i64, b:i64):(i64, i64)):i64, c:i64):(i64, i64)):i64
+  ((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (a:i64, b:i64):(i64, i64)):i64, c:i64):(i64, i64)):i64
 }:i64
   /* tests/testdata/in/traits.bpl:128-137 */pub fn test_color() -> i64 {
   (let col: Color = (variant{Color red = ():()}):Color):Color
@@ -121,7 +121,7 @@ functions {
   (let c: i64 = ((Size::size:(forall ['a] Ptr 'a -> i64) [Color]):(Ptr Color -> i64) ref_col:(Ptr Color)):i64):i64
   (let d: i64 = ((Size::size:(forall ['a] Ptr 'a -> i64) [Color]):(Ptr Color -> i64) ref_col:(Ptr Color)):i64):i64
   (let e: i64 = ((Size::size:(forall ['a] Ptr 'a -> i64) [Color]):(Ptr Color -> i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Color]):(Color -> Ptr Color) col:Color):(Ptr Color))):i64):i64
-  ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (a:i64, b:i64):(i64, i64)):i64, c:i64):(i64, i64)):i64, d:i64):(i64, i64)):i64, e:i64):(i64, i64)):i64
+  ((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (a:i64, b:i64):(i64, i64)):i64, c:i64):(i64, i64)):i64, d:i64):(i64, i64)):i64, e:i64):(i64, i64)):i64
 }:i64
   /* tests/testdata/in/traits.bpl:139-147 */pub fn test_int_list(l: Ptr IntList) -> i64 {
   (let empty: IntList = (variant{IntList nil = ():()}):IntList):IntList
@@ -130,6 +130,6 @@ functions {
   (let c: i64 = ((Size::size:(forall ['a] Ptr 'a -> i64) [IntList]):(Ptr IntList -> i64) l:(Ptr IntList)):i64):i64
   (let d: i64 = ((Size::size:(forall ['a] Ptr 'a -> i64) [IntList]):(Ptr IntList -> i64) l:(Ptr IntList)):i64):i64
   (let e: i64 = ((Size::size:(forall ['a] Ptr 'a -> i64) [IntList]):(Ptr IntList -> i64) l:(Ptr IntList)):i64):i64
-  ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (a:i64, b:i64):(i64, i64)):i64, c:i64):(i64, i64)):i64, d:i64):(i64, i64)):i64, e:i64):(i64, i64)):i64
+  ((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (a:i64, b:i64):(i64, i64)):i64, c:i64):(i64, i64)):i64, d:i64):(i64, i64)):i64, e:i64):(i64, i64)):i64
 }:i64
 }

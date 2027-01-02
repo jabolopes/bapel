@@ -30,12 +30,12 @@ decls {
 traitImpls {
   /* tests/testdata/in/traits_bounds_ok.bpl:23-27 */impl ['a] Size for Vector 'a {
   fn size(v: Ptr (Vector 'a)) -> i64 {
-  (0:(forall ['b] 'b) [i64]):i64
+  (0:(forall ['b: Integer] 'b) [i64]):i64
 }:i64
 }
   /* tests/testdata/in/traits_bounds_ok.bpl:35-39 */impl Size for Point {
   fn size(p: Ptr Point) -> i64 {
-  ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) ((((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Point]):(Ptr Point -> Point) p:(Ptr Point)):Point.x):i64, (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Point]):(Ptr Point -> Point) p:(Ptr Point)):Point.y):i64):(i64, i64)):i64
+  ((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) ((((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Point]):(Ptr Point -> Point) p:(Ptr Point)):Point.x):i64, (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Point]):(Ptr Point -> Point) p:(Ptr Point)):Point.y):i64):(i64, i64)):i64
 }:i64
 }
   /* tests/testdata/in/traits_bounds_ok.bpl:47-51 */impl Size for Node {
@@ -46,14 +46,14 @@ traitImpls {
   /* tests/testdata/in/traits_bounds_ok.bpl:59-66 */impl Size for Color {
   fn size(c: Ptr Color) -> i64 {
   (case ((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Color]):(Ptr Color -> Color) c:(Ptr Color)):Color {
-      red u -> (1:(forall ['a] 'a) [i64]):i64
-      _ -> (2:(forall ['a] 'a) [i64]):i64}):i64
+      red u -> (1:(forall ['a: Integer] 'a) [i64]):i64
+      _ -> (2:(forall ['a: Integer] 'a) [i64]):i64}):i64
 }:i64
 }
   /* tests/testdata/in/traits_bounds_ok.bpl:74-81 */impl Size for IntList {
   fn size(l: Ptr IntList) -> i64 {
   (case ((Ptr::get:(forall ['a] Ptr 'a -> 'a) [IntList]):(Ptr IntList -> IntList) l:(Ptr IntList)):IntList {
-      nil u -> (0:(forall ['a] 'a) [i64]):i64
+      nil u -> (0:(forall ['a: Integer] 'a) [i64]):i64
       cons pair -> (pair:(i64, Ptr mu 'self. variant{nil (), cons (i64, Ptr 'self)}).0):i64}):i64
 }:i64
 }
@@ -83,11 +83,11 @@ functions {
   ((Size::size:(forall ['a] Ptr 'a -> i64) ['t]):(Ptr 't -> i64) x:(Ptr 't)):i64
 }:i64
   /* tests/testdata/in/traits_bounds_ok.bpl:91-93 */pub fn test_vector(v: Ptr (Vector i64)) -> i64 {
-  ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((print_size:(forall ['a: Size] Ptr 'a -> i64) [Vector i64]):(Ptr (Vector i64) -> i64) v:(Ptr (Vector i64))):i64, ((print_size_dot:(forall ['a: Size] Ptr 'a -> i64) [Vector i64]):(Ptr (Vector i64) -> i64) v:(Ptr (Vector i64))):i64):(i64, i64)):i64
+  ((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((print_size:(forall ['a: Size] Ptr 'a -> i64) [Vector i64]):(Ptr (Vector i64) -> i64) v:(Ptr (Vector i64))):i64, ((print_size_dot:(forall ['a: Size] Ptr 'a -> i64) [Vector i64]):(Ptr (Vector i64) -> i64) v:(Ptr (Vector i64))):i64):(i64, i64)):i64
 }:i64
   /* tests/testdata/in/traits_bounds_ok.bpl:95-98 */pub fn test_point() -> i64 {
-  (let p: Point = struct{x = (10:(forall ['a] 'a) [i64]):i64, y = (32:(forall ['a] 'a) [i64]):i64}:Point):Point
-  ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((print_size:(forall ['a: Size] Ptr 'a -> i64) [Point]):(Ptr Point -> i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Point]):(Point -> Ptr Point) p:Point):(Ptr Point))):i64, ((print_size_dot:(forall ['a: Size] Ptr 'a -> i64) [Point]):(Ptr Point -> i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Point]):(Point -> Ptr Point) p:Point):(Ptr Point))):i64):(i64, i64)):i64
+  (let p: Point = struct{x = (10:(forall ['a: Integer] 'a) [i64]):i64, y = (32:(forall ['a: Integer] 'a) [i64]):i64}:Point):Point
+  ((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((print_size:(forall ['a: Size] Ptr 'a -> i64) [Point]):(Ptr Point -> i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Point]):(Point -> Ptr Point) p:Point):(Ptr Point))):i64, ((print_size_dot:(forall ['a: Size] Ptr 'a -> i64) [Point]):(Ptr Point -> i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Point]):(Point -> Ptr Point) p:Point):(Ptr Point))):i64):(i64, i64)):i64
 }:i64
   /* tests/testdata/in/traits_bounds_ok.bpl:100-102 */pub fn test_node(n: Ptr Node) -> i64 {
   ((print_size:(forall ['a: Size] Ptr 'a -> i64) [Node]):(Ptr Node -> i64) n:(Ptr Node)):i64

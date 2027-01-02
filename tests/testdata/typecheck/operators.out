@@ -6,7 +6,7 @@ decls {
 
 functions {
   /* tests/testdata/in/operators.bpl:3-42 */fn operators() -> bool {
-  (let x: i8 = (0:(forall ['a] 'a) [i8]):i8):i8
+  (let x: i8 = (0:(forall ['a: Integer] 'a) [i8]):i8):i8
   (let y: bool = true:bool):bool
   (||:((bool, bool) -> bool) (y:bool, y:bool):(bool, bool)):bool
   (&&:((bool, bool) -> bool) (y:bool, y:bool):(bool, bool)):bool
@@ -16,29 +16,29 @@ functions {
   ((>=:(forall ['a] ('a, 'a) -> bool) [i8]):((i8, i8) -> bool) (x:i8, x:i8):(i8, i8)):bool
   ((<:(forall ['a] ('a, 'a) -> bool) [i8]):((i8, i8) -> bool) (x:i8, x:i8):(i8, i8)):bool
   ((<=:(forall ['a] ('a, 'a) -> bool) [i8]):((i8, i8) -> bool) (x:i8, x:i8):(i8, i8)):bool
-  ((+:(forall ['a] ('a, 'a) -> 'a) [i8]):((i8, i8) -> i8) (x:i8, (1:(forall ['a] 'a) [i8]):i8):(i8, i8)):i8
-  ((-:(forall ['a] ('a, 'a) -> 'a) [i8]):((i8, i8) -> i8) (x:i8, (1:(forall ['a] 'a) [i8]):i8):(i8, i8)):i8
-  ((*:(forall ['a] ('a, 'a) -> 'a) [i8]):((i8, i8) -> i8) (x:i8, (1:(forall ['a] 'a) [i8]):i8):(i8, i8)):i8
-  ((/:(forall ['a] ('a, 'a) -> 'a) [i8]):((i8, i8) -> i8) (x:i8, (1:(forall ['a] 'a) [i8]):i8):(i8, i8)):i8
+  ((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i8]):((i8, i8) -> i8) (x:i8, (1:(forall ['a: Integer] 'a) [i8]):i8):(i8, i8)):i8
+  ((-:(forall ['a: Numeric] ('a, 'a) -> 'a) [i8]):((i8, i8) -> i8) (x:i8, (1:(forall ['a: Integer] 'a) [i8]):i8):(i8, i8)):i8
+  ((*:(forall ['a: Numeric] ('a, 'a) -> 'a) [i8]):((i8, i8) -> i8) (x:i8, (1:(forall ['a: Integer] 'a) [i8]):i8):(i8, i8)):i8
+  ((/:(forall ['a: Numeric] ('a, 'a) -> 'a) [i8]):((i8, i8) -> i8) (x:i8, (1:(forall ['a: Integer] 'a) [i8]):i8):(i8, i8)):i8
   (!:(bool -> bool) y:bool):bool
-  ((-:(forall ['a] ('a, 'a) -> 'a) [i8]):((i8, i8) -> i8) ((0:(forall ['a] 'a) [i8]):i8, x:i8):(i8, i8)):i8
-  ((!=:(forall ['a] ('a, 'a) -> bool) [i8]):((i8, i8) -> bool) ((1:(forall ['a] 'a) [i8]):i8, (2:(forall ['a] 'a) [i8]):i8):(i8, i8)):bool
-  ((==:(forall ['a] ('a, 'a) -> bool) [i8]):((i8, i8) -> bool) ((1:(forall ['a] 'a) [i8]):i8, (2:(forall ['a] 'a) [i8]):i8):(i8, i8)):bool
-  ((>:(forall ['a] ('a, 'a) -> bool) [i8]):((i8, i8) -> bool) ((1:(forall ['a] 'a) [i8]):i8, (2:(forall ['a] 'a) [i8]):i8):(i8, i8)):bool
-  ((>=:(forall ['a] ('a, 'a) -> bool) [i8]):((i8, i8) -> bool) ((1:(forall ['a] 'a) [i8]):i8, (2:(forall ['a] 'a) [i8]):i8):(i8, i8)):bool
-  ((<:(forall ['a] ('a, 'a) -> bool) [i8]):((i8, i8) -> bool) ((1:(forall ['a] 'a) [i8]):i8, (2:(forall ['a] 'a) [i8]):i8):(i8, i8)):bool
-  ((<=:(forall ['a] ('a, 'a) -> bool) [i8]):((i8, i8) -> bool) ((1:(forall ['a] 'a) [i8]):i8, (2:(forall ['a] 'a) [i8]):i8):(i8, i8)):bool
-  ((+:(forall ['a] ('a, 'a) -> 'a) [i8]):((i8, i8) -> i8) ((1:(forall ['a] 'a) [i8]):i8, (2:(forall ['a] 'a) [i8]):i8):(i8, i8)):i8
-  ((-:(forall ['a] ('a, 'a) -> 'a) [i8]):((i8, i8) -> i8) ((1:(forall ['a] 'a) [i8]):i8, (2:(forall ['a] 'a) [i8]):i8):(i8, i8)):i8
-  ((*:(forall ['a] ('a, 'a) -> 'a) [i8]):((i8, i8) -> i8) ((1:(forall ['a] 'a) [i8]):i8, (2:(forall ['a] 'a) [i8]):i8):(i8, i8)):i8
-  ((/:(forall ['a] ('a, 'a) -> 'a) [i8]):((i8, i8) -> i8) ((1:(forall ['a] 'a) [i8]):i8, (2:(forall ['a] 'a) [i8]):i8):(i8, i8)):i8
-  ((-:(forall ['a] ('a, 'a) -> 'a) [i8]):((i8, i8) -> i8) ((0:(forall ['a] 'a) [i8]):i8, (1:(forall ['a] 'a) [i8]):i8):(i8, i8)):i8
+  ((-:(forall ['a: Numeric] ('a, 'a) -> 'a) [i8]):((i8, i8) -> i8) ((0:(forall ['a: Integer] 'a) [i8]):i8, x:i8):(i8, i8)):i8
+  ((!=:(forall ['a] ('a, 'a) -> bool) [i8]):((i8, i8) -> bool) ((1:(forall ['a: Integer] 'a) [i8]):i8, (2:(forall ['a: Integer] 'a) [i8]):i8):(i8, i8)):bool
+  ((==:(forall ['a] ('a, 'a) -> bool) [i8]):((i8, i8) -> bool) ((1:(forall ['a: Integer] 'a) [i8]):i8, (2:(forall ['a: Integer] 'a) [i8]):i8):(i8, i8)):bool
+  ((>:(forall ['a] ('a, 'a) -> bool) [i8]):((i8, i8) -> bool) ((1:(forall ['a: Integer] 'a) [i8]):i8, (2:(forall ['a: Integer] 'a) [i8]):i8):(i8, i8)):bool
+  ((>=:(forall ['a] ('a, 'a) -> bool) [i8]):((i8, i8) -> bool) ((1:(forall ['a: Integer] 'a) [i8]):i8, (2:(forall ['a: Integer] 'a) [i8]):i8):(i8, i8)):bool
+  ((<:(forall ['a] ('a, 'a) -> bool) [i8]):((i8, i8) -> bool) ((1:(forall ['a: Integer] 'a) [i8]):i8, (2:(forall ['a: Integer] 'a) [i8]):i8):(i8, i8)):bool
+  ((<=:(forall ['a] ('a, 'a) -> bool) [i8]):((i8, i8) -> bool) ((1:(forall ['a: Integer] 'a) [i8]):i8, (2:(forall ['a: Integer] 'a) [i8]):i8):(i8, i8)):bool
+  ((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i8]):((i8, i8) -> i8) ((1:(forall ['a: Integer] 'a) [i8]):i8, (2:(forall ['a: Integer] 'a) [i8]):i8):(i8, i8)):i8
+  ((-:(forall ['a: Numeric] ('a, 'a) -> 'a) [i8]):((i8, i8) -> i8) ((1:(forall ['a: Integer] 'a) [i8]):i8, (2:(forall ['a: Integer] 'a) [i8]):i8):(i8, i8)):i8
+  ((*:(forall ['a: Numeric] ('a, 'a) -> 'a) [i8]):((i8, i8) -> i8) ((1:(forall ['a: Integer] 'a) [i8]):i8, (2:(forall ['a: Integer] 'a) [i8]):i8):(i8, i8)):i8
+  ((/:(forall ['a: Numeric] ('a, 'a) -> 'a) [i8]):((i8, i8) -> i8) ((1:(forall ['a: Integer] 'a) [i8]):i8, (2:(forall ['a: Integer] 'a) [i8]):i8):(i8, i8)):i8
+  ((-:(forall ['a: Numeric] ('a, 'a) -> 'a) [i8]):((i8, i8) -> i8) ((0:(forall ['a: Integer] 'a) [i8]):i8, (1:(forall ['a: Integer] 'a) [i8]):i8):(i8, i8)):i8
   (||:((bool, bool) -> bool) (true:bool, false:bool):(bool, bool)):bool
   (&&:((bool, bool) -> bool) (true:bool, false:bool):(bool, bool)):bool
   (!:(bool -> bool) ((&&:((bool, bool) -> bool) (y:bool, y:bool):(bool, bool)):bool)):bool
   (!:(bool -> bool) ((||:((bool, bool) -> bool) (y:bool, y:bool):(bool, bool)):bool)):bool
-  (!:(bool -> bool) (((==:(forall ['a] ('a, 'a) -> bool) [i8]):((i8, i8) -> bool) (x:i8, (1:(forall ['a] 'a) [i8]):i8):(i8, i8)):bool)):bool
-  ((-:(forall ['a] ('a, 'a) -> 'a) [i8]):((i8, i8) -> i8) ((0:(forall ['a] 'a) [i8]):i8, ((+:(forall ['a] ('a, 'a) -> 'a) [i8]):((i8, i8) -> i8) (x:i8, (1:(forall ['a] 'a) [i8]):i8):(i8, i8)):i8):(i8, i8)):i8
+  (!:(bool -> bool) (((==:(forall ['a] ('a, 'a) -> bool) [i8]):((i8, i8) -> bool) (x:i8, (1:(forall ['a: Integer] 'a) [i8]):i8):(i8, i8)):bool)):bool
+  ((-:(forall ['a: Numeric] ('a, 'a) -> 'a) [i8]):((i8, i8) -> i8) ((0:(forall ['a: Integer] 'a) [i8]):i8, ((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i8]):((i8, i8) -> i8) (x:i8, (1:(forall ['a: Integer] 'a) [i8]):i8):(i8, i8)):i8):(i8, i8)):i8
   (!:(bool -> bool) ((!:(bool -> bool) y:bool):bool)):bool
   (!:(bool -> bool) true:bool):bool
 }:bool

@@ -253,14 +253,14 @@ traitImpls {
 }
   /* tests/testdata/impls/multi_file_impl_extra.bpl:7-11 */impl Counter {
   fn add(self: Ptr Counter, n: i64) -> i64 {
-  ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) ((Counter::get:(Ptr Counter -> i64) self:(Ptr Counter)):i64, n:i64):(i64, i64)):i64
+  ((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) ((Counter::get:(Ptr Counter -> i64) self:(Ptr Counter)):i64, n:i64):(i64, i64)):i64
 }:i64
 }
 }
 
 functions {
   /* tests/testdata/in/multi_file_impl.bpl:24-27 */pub fn test_counter() -> i64 {
-  (let c: Counter = (Counter::mk:(i64 -> Counter) (10:(forall ['a] 'a) [i64]):i64):Counter):Counter
-  (Counter::add:((Ptr Counter, i64) -> i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Counter]):(Counter -> Ptr Counter) c:Counter):(Ptr Counter), (5:(forall ['a] 'a) [i64]):i64):(Ptr Counter, i64)):i64
+  (let c: Counter = (Counter::mk:(i64 -> Counter) (10:(forall ['a: Integer] 'a) [i64]):i64):Counter):Counter
+  (Counter::add:((Ptr Counter, i64) -> i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Counter]):(Counter -> Ptr Counter) c:Counter):(Ptr Counter), (5:(forall ['a: Integer] 'a) [i64]):i64):(Ptr Counter, i64)):i64
 }:i64
 }

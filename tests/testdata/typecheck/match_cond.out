@@ -243,40 +243,40 @@ functions {
   {
     (let $fb1: i64 -> i64 = (\(_: i64) -> {
       (let $fb0: i64 -> i64 = (\(_: i64) -> {
-        (case ((==:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (c:i64, (42:(forall ['a] 'a) [i64]):i64):(i64, i64)):bool {
+        (case ((==:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (c:i64, (42:(forall ['a: Integer] 'a) [i64]):i64):(i64, i64)):bool {
             true_t _ -> {
-          (42:(forall ['a] 'a) [i64]):i64
+          (42:(forall ['a: Integer] 'a) [i64]):i64
         }:i64
-            false_t _ -> (0:(forall ['a] 'a) [i64]):i64}):i64
+            false_t _ -> (0:(forall ['a: Integer] 'a) [i64]):i64}):i64
       }:i64):(i64 -> i64)):(i64 -> i64)
       (case a:(Optional i64) {
-          some x -> (case ((>:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (x:i64, (0:(forall ['a] 'a) [i64]):i64):(i64, i64)):bool {
+          some x -> (case ((>:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (x:i64, (0:(forall ['a: Integer] 'a) [i64]):i64):(i64, i64)):bool {
           true_t _ -> {
         x:i64
       }:i64
-          false_t _ -> ($fb0:(i64 -> i64) (0:(forall ['a] 'a) [i64]):i64):i64}):i64
-          _ -> ($fb0:(i64 -> i64) (0:(forall ['a] 'a) [i64]):i64):i64}):i64
+          false_t _ -> ($fb0:(i64 -> i64) (0:(forall ['a: Integer] 'a) [i64]):i64):i64}):i64
+          _ -> ($fb0:(i64 -> i64) (0:(forall ['a: Integer] 'a) [i64]):i64):i64}):i64
     }:i64):(i64 -> i64)):(i64 -> i64)
     (case a:(Optional i64) {
         some x -> (case b:(Optional i64) {
         some y -> (case ((>:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (x:i64, y:i64):(i64, i64)):bool {
         true_t _ -> {
-      ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (x:i64, y:i64):(i64, i64)):i64
+      ((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (x:i64, y:i64):(i64, i64)):i64
     }:i64
-        false_t _ -> ($fb1:(i64 -> i64) (0:(forall ['a] 'a) [i64]):i64):i64}):i64
-        _ -> ($fb1:(i64 -> i64) (0:(forall ['a] 'a) [i64]):i64):i64}):i64
-        _ -> ($fb1:(i64 -> i64) (0:(forall ['a] 'a) [i64]):i64):i64}):i64
+        false_t _ -> ($fb1:(i64 -> i64) (0:(forall ['a: Integer] 'a) [i64]):i64):i64}):i64
+        _ -> ($fb1:(i64 -> i64) (0:(forall ['a: Integer] 'a) [i64]):i64):i64}):i64
+        _ -> ($fb1:(i64 -> i64) (0:(forall ['a: Integer] 'a) [i64]):i64):i64}):i64
   }:i64
 }:i64
   /* tests/testdata/in/match_cond.bpl:16-21 */pub fn update_first(a: Ptr (Optional i64), b: Ptr (Optional i64)) -> () {
   (case ((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Optional i64]):(Ptr (Optional i64) -> Optional i64) a:(Ptr (Optional i64))):(Optional i64) {
       some &x -> {
-    (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [i64]):(Ptr i64 -> i64) x:(Ptr i64)):i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [i64]):(Ptr i64 -> i64) x:(Ptr i64)):i64, (1:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64):()
+    (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [i64]):(Ptr i64 -> i64) x:(Ptr i64)):i64 <- ((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [i64]):(Ptr i64 -> i64) x:(Ptr i64)):i64, (1:(forall ['a: Integer] 'a) [i64]):i64):(i64, i64)):i64):()
     ():()
   }:()
       _ -> (case ((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Optional i64]):(Ptr (Optional i64) -> Optional i64) b:(Ptr (Optional i64))):(Optional i64) {
       some &y -> {
-    (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [i64]):(Ptr i64 -> i64) y:(Ptr i64)):i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [i64]):(Ptr i64 -> i64) y:(Ptr i64)):i64, (2:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64):()
+    (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [i64]):(Ptr i64 -> i64) y:(Ptr i64)):i64 <- ((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [i64]):(Ptr i64 -> i64) y:(Ptr i64)):i64, (2:(forall ['a: Integer] 'a) [i64]):i64):(i64, i64)):i64):()
     ():()
   }:()
       _ -> ():()}):()}):()

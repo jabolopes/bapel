@@ -375,28 +375,28 @@ decls {
 
 functions {
   /* tests/testdata/in/let_infer.bpl:9-26 */pub fn test_let_infer() -> i64 {
-  (let i: i64 = (0:(forall ['a] 'a) [i64]):i64):i64
-  (let x: f64 = (1.5:(forall ['a] 'a) [f64]):f64):f64
+  (let i: i64 = (0:(forall ['a: Integer] 'a) [i64]):i64):i64
+  (let x: f64 = (1.5:(forall ['a: Float] 'a) [f64]):f64):f64
   (let _: f64 = x:f64):f64
   region r : Global {
     (let v: Vec r i64 = (((Vec::mk:(forall ['a, 'b] RegionHandle 'a -> Vec 'a 'b) [r]):(forall ['a] RegionHandle r -> Vec r 'a) [i64]):(RegionHandle r -> Vec r i64) r:(RegionHandle r)):(Vec r i64)):(Vec r i64)
-    (((Vec::push:(forall ['a, 'b] (Ptr (Vec 'a 'b), 'b) -> bool) [r]):(forall ['a] (Ptr (Vec r 'a), 'a) -> bool) [i64]):((Ptr (Vec r i64), i64) -> bool) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Vec r i64]):(Vec r i64 -> Ptr (Vec r i64)) v:(Vec r i64)):(Ptr (Vec r i64)), (42:(forall ['a] 'a) [i64]):i64):(Ptr (Vec r i64), i64)):bool
+    (((Vec::push:(forall ['a, 'b] (Ptr (Vec 'a 'b), 'b) -> bool) [r]):(forall ['a] (Ptr (Vec r 'a), 'a) -> bool) [i64]):((Ptr (Vec r i64), i64) -> bool) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Vec r i64]):(Vec r i64 -> Ptr (Vec r i64)) v:(Vec r i64)):(Ptr (Vec r i64)), (42:(forall ['a: Integer] 'a) [i64]):i64):(Ptr (Vec r i64), i64)):bool
     (let n: i64 = (((Vec::size:(forall ['a, 'b] Ptr (Vec 'a 'b) -> i64) [r]):(forall ['a] Ptr (Vec r 'a) -> i64) [i64]):(Ptr (Vec r i64) -> i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Vec r i64]):(Vec r i64 -> Ptr (Vec r i64)) v:(Vec r i64)):(Ptr (Vec r i64)))):i64):i64
     (let sb: StringBuilder r = ((StringBuilder::mk:(forall ['a] RegionHandle 'a -> StringBuilder 'a) [r]):(RegionHandle r -> StringBuilder r) r:(RegionHandle r)):(StringBuilder r)):(StringBuilder r)
     (((StringBuilder::append:(forall ['a, 'b] (Ptr (StringBuilder 'a), String 'b) -> bool) [r]):(forall ['a] (Ptr (StringBuilder r), String 'a) -> bool) [Static]):((Ptr (StringBuilder r), String Static) -> bool) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [StringBuilder r]):(StringBuilder r -> Ptr (StringBuilder r)) sb:(StringBuilder r)):(Ptr (StringBuilder r)), "hi":(String Static)):(Ptr (StringBuilder r), String Static)):bool
     (let s: String r = ((StringBuilder::freeze:(forall ['a] Ptr (StringBuilder 'a) -> String 'a) [r]):(Ptr (StringBuilder r) -> String r) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [StringBuilder r]):(StringBuilder r -> Ptr (StringBuilder r)) sb:(StringBuilder r)):(Ptr (StringBuilder r)))):(String r)):(String r)
-    (let j: i64 = (0:(forall ['a] 'a) [i64]):i64):i64
+    (let j: i64 = (0:(forall ['a: Integer] 'a) [i64]):i64):i64
     for {
       (case ((<:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (j:i64, n:i64):(i64, i64)):bool {
           true_t _ -> {
-        (j:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (j:i64, (1:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64):()
+        (j:i64 <- ((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (j:i64, (1:(forall ['a: Integer] 'a) [i64]):i64):(i64, i64)):i64):()
         ():()
       }:()
           false_t _ -> {
         break:()
       }:()}):()
     }:():()
-    ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (i:i64, j:i64):(i64, i64)):i64, ((String::size:(forall ['a] String 'a -> i64) [r]):(String r -> i64) s:(String r)):i64):(i64, i64)):i64
+    ((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (i:i64, j:i64):(i64, i64)):i64, ((String::size:(forall ['a] String 'a -> i64) [r]):(String r -> i64) s:(String r)):i64):(i64, i64)):i64
   }:i64:i64
 }:i64
 }

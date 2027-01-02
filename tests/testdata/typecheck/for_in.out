@@ -378,10 +378,10 @@ functions {
   /* tests/testdata/in/for_in.bpl:14-103 */pub fn test_for_in() -> i64 {
   region r : Global {
     (let v: Vec r i64 = (((Vec::mk:(forall ['a, 'b] RegionHandle 'a -> Vec 'a 'b) [r]):(forall ['a] RegionHandle r -> Vec r 'a) [i64]):(RegionHandle r -> Vec r i64) r:(RegionHandle r)):(Vec r i64)):(Vec r i64)
-    (((Vec::push:(forall ['a, 'b] (Ptr (Vec 'a 'b), 'b) -> bool) [r]):(forall ['a] (Ptr (Vec r 'a), 'a) -> bool) [i64]):((Ptr (Vec r i64), i64) -> bool) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Vec r i64]):(Vec r i64 -> Ptr (Vec r i64)) v:(Vec r i64)):(Ptr (Vec r i64)), (1:(forall ['a] 'a) [i64]):i64):(Ptr (Vec r i64), i64)):bool
-    (((Vec::push:(forall ['a, 'b] (Ptr (Vec 'a 'b), 'b) -> bool) [r]):(forall ['a] (Ptr (Vec r 'a), 'a) -> bool) [i64]):((Ptr (Vec r i64), i64) -> bool) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Vec r i64]):(Vec r i64 -> Ptr (Vec r i64)) v:(Vec r i64)):(Ptr (Vec r i64)), (2:(forall ['a] 'a) [i64]):i64):(Ptr (Vec r i64), i64)):bool
-    (((Vec::push:(forall ['a, 'b] (Ptr (Vec 'a 'b), 'b) -> bool) [r]):(forall ['a] (Ptr (Vec r 'a), 'a) -> bool) [i64]):((Ptr (Vec r i64), i64) -> bool) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Vec r i64]):(Vec r i64 -> Ptr (Vec r i64)) v:(Vec r i64)):(Ptr (Vec r i64)), (3:(forall ['a] 'a) [i64]):i64):(Ptr (Vec r i64), i64)):bool
-    (let sum: i64 = (0:(forall ['a] 'a) [i64]):i64):i64
+    (((Vec::push:(forall ['a, 'b] (Ptr (Vec 'a 'b), 'b) -> bool) [r]):(forall ['a] (Ptr (Vec r 'a), 'a) -> bool) [i64]):((Ptr (Vec r i64), i64) -> bool) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Vec r i64]):(Vec r i64 -> Ptr (Vec r i64)) v:(Vec r i64)):(Ptr (Vec r i64)), (1:(forall ['a: Integer] 'a) [i64]):i64):(Ptr (Vec r i64), i64)):bool
+    (((Vec::push:(forall ['a, 'b] (Ptr (Vec 'a 'b), 'b) -> bool) [r]):(forall ['a] (Ptr (Vec r 'a), 'a) -> bool) [i64]):((Ptr (Vec r i64), i64) -> bool) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Vec r i64]):(Vec r i64 -> Ptr (Vec r i64)) v:(Vec r i64)):(Ptr (Vec r i64)), (2:(forall ['a: Integer] 'a) [i64]):i64):(Ptr (Vec r i64), i64)):bool
+    (((Vec::push:(forall ['a, 'b] (Ptr (Vec 'a 'b), 'b) -> bool) [r]):(forall ['a] (Ptr (Vec r 'a), 'a) -> bool) [i64]):((Ptr (Vec r i64), i64) -> bool) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Vec r i64]):(Vec r i64 -> Ptr (Vec r i64)) v:(Vec r i64)):(Ptr (Vec r i64)), (3:(forall ['a: Integer] 'a) [i64]):i64):(Ptr (Vec r i64), i64)):bool
+    (let sum: i64 = (0:(forall ['a: Integer] 'a) [i64]):i64):i64
     {
       (let $it0: VecIter r i64 = (((Iterable::iter:(forall ['a, 'b] Ptr 'a -> 'b) [Vec r i64]):(forall ['a] Ptr (Vec r i64) -> 'a) [VecIter r i64]):(Ptr (Vec r i64) -> VecIter r i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Vec r i64]):(Vec r i64 -> Ptr (Vec r i64)) v:(Vec r i64)):(Ptr (Vec r i64)))):(VecIter r i64)):(VecIter r i64)
       for {
@@ -389,14 +389,14 @@ functions {
         (case $next1:(Optional i64) {
             none _ -> break:()
             some x -> {
-          (case ((==:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (x:i64, (2:(forall ['a] 'a) [i64]):i64):(i64, i64)):bool {
+          (case ((==:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (x:i64, (2:(forall ['a: Integer] 'a) [i64]):i64):(i64, i64)):bool {
               true_t _ -> {
             continue:()
           }:()
               false_t _ -> {
             ():()
           }:()}):()
-          (sum:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (sum:i64, x:i64):(i64, i64)):i64):()
+          (sum:i64 <- ((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (sum:i64, x:i64):(i64, i64)):i64):()
           ():()
         }:()}):()
       }:():()
@@ -408,12 +408,12 @@ functions {
         (case $next3:(Optional (RegionMutPtr r i64)) {
             none _ -> break:()
             some x -> {
-          (((RegionMutPtr::set:(forall ['a, 'b] (RegionMutPtr 'a 'b, 'b) -> ()) [r]):(forall ['a] (RegionMutPtr r 'a, 'a) -> ()) [i64]):((RegionMutPtr r i64, i64) -> ()) (x:(RegionMutPtr r i64), ((*:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) ((((RegionMutPtr::get:(forall ['a, 'b] RegionMutPtr 'a 'b -> 'b) [r]):(forall ['a] RegionMutPtr r 'a -> 'a) [i64]):(RegionMutPtr r i64 -> i64) x:(RegionMutPtr r i64)):i64, (10:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64):(RegionMutPtr r i64, i64)):()
+          (((RegionMutPtr::set:(forall ['a, 'b] (RegionMutPtr 'a 'b, 'b) -> ()) [r]):(forall ['a] (RegionMutPtr r 'a, 'a) -> ()) [i64]):((RegionMutPtr r i64, i64) -> ()) (x:(RegionMutPtr r i64), ((*:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) ((((RegionMutPtr::get:(forall ['a, 'b] RegionMutPtr 'a 'b -> 'b) [r]):(forall ['a] RegionMutPtr r 'a -> 'a) [i64]):(RegionMutPtr r i64 -> i64) x:(RegionMutPtr r i64)):i64, (10:(forall ['a: Integer] 'a) [i64]):i64):(i64, i64)):i64):(RegionMutPtr r i64, i64)):()
           ():()
         }:()}):()
       }:():()
     }:()
-    (let count: i64 = (0:(forall ['a] 'a) [i64]):i64):i64
+    (let count: i64 = (0:(forall ['a: Integer] 'a) [i64]):i64):i64
     {
       (let $it4: VecIter r i64 = (((Iterable::iter:(forall ['a, 'b] Ptr 'a -> 'b) [Vec r i64]):(forall ['a] Ptr (Vec r i64) -> 'a) [VecIter r i64]):(Ptr (Vec r i64) -> VecIter r i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Vec r i64]):(Vec r i64 -> Ptr (Vec r i64)) v:(Vec r i64)):(Ptr (Vec r i64)))):(VecIter r i64)):(VecIter r i64)
       for {
@@ -421,12 +421,12 @@ functions {
         (case $next5:(Optional i64) {
             none _ -> break:()
             some _ -> {
-          (count:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (count:i64, (1:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64):()
+          (count:i64 <- ((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (count:i64, (1:(forall ['a: Integer] 'a) [i64]):i64):(i64, i64)):i64):()
           ():()
         }:()}):()
       }:():()
     }:()
-    (let pairs: i64 = (0:(forall ['a] 'a) [i64]):i64):i64
+    (let pairs: i64 = (0:(forall ['a: Integer] 'a) [i64]):i64):i64
     {
       (let $it8: VecIter r i64 = (((Iterable::iter:(forall ['a, 'b] Ptr 'a -> 'b) [Vec r i64]):(forall ['a] Ptr (Vec r i64) -> 'a) [VecIter r i64]):(Ptr (Vec r i64) -> VecIter r i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Vec r i64]):(Vec r i64 -> Ptr (Vec r i64)) v:(Vec r i64)):(Ptr (Vec r i64)))):(VecIter r i64)):(VecIter r i64)
       for {
@@ -441,7 +441,7 @@ functions {
               (case $next7:(Optional i64) {
                   none _ -> break:()
                   some b -> {
-                (pairs:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (pairs:i64, a:i64):(i64, i64)):i64, b:i64):(i64, i64)):i64):()
+                (pairs:i64 <- ((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (pairs:i64, a:i64):(i64, i64)):i64, b:i64):(i64, i64)):i64):()
                 ():()
               }:()}):()
             }:():()
@@ -450,8 +450,8 @@ functions {
       }:():()
     }:()
     (let pts: Vec r Point = (((Vec::mk:(forall ['a, 'b] RegionHandle 'a -> Vec 'a 'b) [r]):(forall ['a] RegionHandle r -> Vec r 'a) [Point]):(RegionHandle r -> Vec r Point) r:(RegionHandle r)):(Vec r Point)):(Vec r Point)
-    (((Vec::push:(forall ['a, 'b] (Ptr (Vec 'a 'b), 'b) -> bool) [r]):(forall ['a] (Ptr (Vec r 'a), 'a) -> bool) [Point]):((Ptr (Vec r Point), Point) -> bool) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Vec r Point]):(Vec r Point -> Ptr (Vec r Point)) pts:(Vec r Point)):(Ptr (Vec r Point)), struct{x = (3:(forall ['a] 'a) [i64]):i64, y = (4:(forall ['a] 'a) [i64]):i64}:Point):(Ptr (Vec r Point), Point)):bool
-    (let px: i64 = (0:(forall ['a] 'a) [i64]):i64):i64
+    (((Vec::push:(forall ['a, 'b] (Ptr (Vec 'a 'b), 'b) -> bool) [r]):(forall ['a] (Ptr (Vec r 'a), 'a) -> bool) [Point]):((Ptr (Vec r Point), Point) -> bool) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Vec r Point]):(Vec r Point -> Ptr (Vec r Point)) pts:(Vec r Point)):(Ptr (Vec r Point)), struct{x = (3:(forall ['a: Integer] 'a) [i64]):i64, y = (4:(forall ['a: Integer] 'a) [i64]):i64}:Point):(Ptr (Vec r Point), Point)):bool
+    (let px: i64 = (0:(forall ['a: Integer] 'a) [i64]):i64):i64
     {
       (let $it10: VecPtrIter r Point = (((IterablePtr::iter_ptr:(forall ['a, 'b] Ptr 'a -> 'b) [Vec r Point]):(forall ['a] Ptr (Vec r Point) -> 'a) [VecPtrIter r Point]):(Ptr (Vec r Point) -> VecPtrIter r Point) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Vec r Point]):(Vec r Point -> Ptr (Vec r Point)) pts:(Vec r Point)):(Ptr (Vec r Point)))):(VecPtrIter r Point)):(VecPtrIter r Point)
       for {
@@ -459,26 +459,26 @@ functions {
         (case $next11:(Optional (RegionMutPtr r Point)) {
             none _ -> break:()
             some p -> {
-          (px:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (px:i64, ((((RegionMutPtr::get:(forall ['r, 'a] RegionMutPtr 'r 'a -> 'a) [r]):(forall ['a] RegionMutPtr r 'a -> 'a) [Point]):(RegionMutPtr r Point -> Point) p:(RegionMutPtr r Point)):Point.x):i64):(i64, i64)):i64):()
+          (px:i64 <- ((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (px:i64, ((((RegionMutPtr::get:(forall ['r, 'a] RegionMutPtr 'r 'a -> 'a) [r]):(forall ['a] RegionMutPtr r 'a -> 'a) [Point]):(RegionMutPtr r Point -> Point) p:(RegionMutPtr r Point)):Point.x):i64):(i64, i64)):i64):()
           ():()
         }:()}):()
       }:():()
     }:()
-    (let rsum: i64 = (0:(forall ['a] 'a) [i64]):i64):i64
+    (let rsum: i64 = (0:(forall ['a: Integer] 'a) [i64]):i64):i64
     {
-      (let $it12: Range = (((Iterable::iter:(forall ['a, 'b] Ptr 'a -> 'b) [Range]):(forall ['a] Ptr Range -> 'a) [Range]):(Ptr Range -> Range) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Range]):(Range -> Ptr Range) ((Range::mk:((i64, i64) -> Range) ((0:(forall ['a] 'a) [i64]):i64, (5:(forall ['a] 'a) [i64]):i64):(i64, i64)):Range)):(Ptr Range))):Range):Range
+      (let $it12: Range = (((Iterable::iter:(forall ['a, 'b] Ptr 'a -> 'b) [Range]):(forall ['a] Ptr Range -> 'a) [Range]):(Ptr Range -> Range) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Range]):(Range -> Ptr Range) ((Range::mk:((i64, i64) -> Range) ((0:(forall ['a: Integer] 'a) [i64]):i64, (5:(forall ['a: Integer] 'a) [i64]):i64):(i64, i64)):Range)):(Ptr Range))):Range):Range
       for {
         (let $next13: Optional i64 = (((Iterator::next:(forall ['a, 'b] Ptr 'a -> Optional 'b) [Range]):(forall ['a] Ptr Range -> Optional 'a) [i64]):(Ptr Range -> Optional i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Range]):(Range -> Ptr Range) $it12:Range):(Ptr Range))):(Optional i64)):(Optional i64)
         (case $next13:(Optional i64) {
             none _ -> break:()
             some i -> {
-          (rsum:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (rsum:i64, i:i64):(i64, i64)):i64):()
+          (rsum:i64 <- ((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (rsum:i64, i:i64):(i64, i64)):i64):()
           ():()
         }:()}):()
       }:():()
     }:()
     (let sl: Slice r i64 = (((Vec::as_slice:(forall ['a, 'b] Ptr (Vec 'a 'b) -> Slice 'a 'b) [r]):(forall ['a] Ptr (Vec r 'a) -> Slice r 'a) [i64]):(Ptr (Vec r i64) -> Slice r i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Vec r i64]):(Vec r i64 -> Ptr (Vec r i64)) v:(Vec r i64)):(Ptr (Vec r i64)))):(Slice r i64)):(Slice r i64)
-    (let ssum: i64 = (0:(forall ['a] 'a) [i64]):i64):i64
+    (let ssum: i64 = (0:(forall ['a: Integer] 'a) [i64]):i64):i64
     {
       (let $it14: SliceIter r i64 = (((Iterable::iter:(forall ['a, 'b] Ptr 'a -> 'b) [Slice r i64]):(forall ['a] Ptr (Slice r i64) -> 'a) [SliceIter r i64]):(Ptr (Slice r i64) -> SliceIter r i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Slice r i64]):(Slice r i64 -> Ptr (Slice r i64)) sl:(Slice r i64)):(Ptr (Slice r i64)))):(SliceIter r i64)):(SliceIter r i64)
       for {
@@ -486,7 +486,7 @@ functions {
         (case $next15:(Optional i64) {
             none _ -> break:()
             some x -> {
-          (ssum:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (ssum:i64, x:i64):(i64, i64)):i64):()
+          (ssum:i64 <- ((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (ssum:i64, x:i64):(i64, i64)):i64):()
           ():()
         }:()}):()
       }:():()
@@ -498,7 +498,7 @@ functions {
         (case $next17:(Optional (RegionPtr r i64)) {
             none _ -> break:()
             some x -> {
-          (ssum:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (ssum:i64, (((RegionPtr::get:(forall ['a, 'b] RegionPtr 'a 'b -> 'b) [r]):(forall ['a] RegionPtr r 'a -> 'a) [i64]):(RegionPtr r i64 -> i64) x:(RegionPtr r i64)):i64):(i64, i64)):i64):()
+          (ssum:i64 <- ((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (ssum:i64, (((RegionPtr::get:(forall ['a, 'b] RegionPtr 'a 'b -> 'b) [r]):(forall ['a] RegionPtr r 'a -> 'a) [i64]):(RegionPtr r i64 -> i64) x:(RegionPtr r i64)):i64):(i64, i64)):i64):()
           ():()
         }:()}):()
       }:():()
@@ -511,12 +511,12 @@ functions {
         (case $next19:(Optional (RegionMutPtr r i64)) {
             none _ -> break:()
             some x -> {
-          (((RegionMutPtr::set:(forall ['a, 'b] (RegionMutPtr 'a 'b, 'b) -> ()) [r]):(forall ['a] (RegionMutPtr r 'a, 'a) -> ()) [i64]):((RegionMutPtr r i64, i64) -> ()) (x:(RegionMutPtr r i64), ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) ((((RegionMutPtr::get:(forall ['a, 'b] RegionMutPtr 'a 'b -> 'b) [r]):(forall ['a] RegionMutPtr r 'a -> 'a) [i64]):(RegionMutPtr r i64 -> i64) x:(RegionMutPtr r i64)):i64, (1:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64):(RegionMutPtr r i64, i64)):()
+          (((RegionMutPtr::set:(forall ['a, 'b] (RegionMutPtr 'a 'b, 'b) -> ()) [r]):(forall ['a] (RegionMutPtr r 'a, 'a) -> ()) [i64]):((RegionMutPtr r i64, i64) -> ()) (x:(RegionMutPtr r i64), ((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) ((((RegionMutPtr::get:(forall ['a, 'b] RegionMutPtr 'a 'b -> 'b) [r]):(forall ['a] RegionMutPtr r 'a -> 'a) [i64]):(RegionMutPtr r i64 -> i64) x:(RegionMutPtr r i64)):i64, (1:(forall ['a: Integer] 'a) [i64]):i64):(i64, i64)):i64):(RegionMutPtr r i64, i64)):()
           ():()
         }:()}):()
       }:():()
     }:()
-    (let msum: i64 = (0:(forall ['a] 'a) [i64]):i64):i64
+    (let msum: i64 = (0:(forall ['a: Integer] 'a) [i64]):i64):i64
     {
       (let $it20: MutSliceIter r i64 = (((Iterable::iter:(forall ['a, 'b] Ptr 'a -> 'b) [MutSlice r i64]):(forall ['a] Ptr (MutSlice r i64) -> 'a) [MutSliceIter r i64]):(Ptr (MutSlice r i64) -> MutSliceIter r i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [MutSlice r i64]):(MutSlice r i64 -> Ptr (MutSlice r i64)) msl:(MutSlice r i64)):(Ptr (MutSlice r i64)))):(MutSliceIter r i64)):(MutSliceIter r i64)
       for {
@@ -524,15 +524,15 @@ functions {
         (case $next21:(Optional i64) {
             none _ -> break:()
             some x -> {
-          (msum:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (msum:i64, x:i64):(i64, i64)):i64):()
+          (msum:i64 <- ((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (msum:i64, x:i64):(i64, i64)):i64):()
           ():()
         }:()}):()
       }:():()
     }:()
     (let mp: Map r i64 i64 = ((((Map::mk:(forall ['a, 'b, 'c] RegionHandle 'a -> Map 'a 'b 'c) [r]):(forall ['a, 'b] RegionHandle r -> Map r 'a 'b) [i64]):(forall ['a] RegionHandle r -> Map r i64 'a) [i64]):(RegionHandle r -> Map r i64 i64) r:(RegionHandle r)):(Map r i64 i64)):(Map r i64 i64)
-    ((((Map::insert:(forall ['a, 'b, 'c] (Ptr (Map 'a 'b 'c), 'b, 'c) -> bool) [r]):(forall ['a, 'b] (Ptr (Map r 'a 'b), 'a, 'b) -> bool) [i64]):(forall ['a] (Ptr (Map r i64 'a), i64, 'a) -> bool) [i64]):((Ptr (Map r i64 i64), i64, i64) -> bool) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Map r i64 i64]):(Map r i64 i64 -> Ptr (Map r i64 i64)) mp:(Map r i64 i64)):(Ptr (Map r i64 i64)), (1:(forall ['a] 'a) [i64]):i64, (10:(forall ['a] 'a) [i64]):i64):(Ptr (Map r i64 i64), i64, i64)):bool
-    ((((Map::insert:(forall ['a, 'b, 'c] (Ptr (Map 'a 'b 'c), 'b, 'c) -> bool) [r]):(forall ['a, 'b] (Ptr (Map r 'a 'b), 'a, 'b) -> bool) [i64]):(forall ['a] (Ptr (Map r i64 'a), i64, 'a) -> bool) [i64]):((Ptr (Map r i64 i64), i64, i64) -> bool) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Map r i64 i64]):(Map r i64 i64 -> Ptr (Map r i64 i64)) mp:(Map r i64 i64)):(Ptr (Map r i64 i64)), (2:(forall ['a] 'a) [i64]):i64, (20:(forall ['a] 'a) [i64]):i64):(Ptr (Map r i64 i64), i64, i64)):bool
-    (let map_sum: i64 = (0:(forall ['a] 'a) [i64]):i64):i64
+    ((((Map::insert:(forall ['a, 'b, 'c] (Ptr (Map 'a 'b 'c), 'b, 'c) -> bool) [r]):(forall ['a, 'b] (Ptr (Map r 'a 'b), 'a, 'b) -> bool) [i64]):(forall ['a] (Ptr (Map r i64 'a), i64, 'a) -> bool) [i64]):((Ptr (Map r i64 i64), i64, i64) -> bool) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Map r i64 i64]):(Map r i64 i64 -> Ptr (Map r i64 i64)) mp:(Map r i64 i64)):(Ptr (Map r i64 i64)), (1:(forall ['a: Integer] 'a) [i64]):i64, (10:(forall ['a: Integer] 'a) [i64]):i64):(Ptr (Map r i64 i64), i64, i64)):bool
+    ((((Map::insert:(forall ['a, 'b, 'c] (Ptr (Map 'a 'b 'c), 'b, 'c) -> bool) [r]):(forall ['a, 'b] (Ptr (Map r 'a 'b), 'a, 'b) -> bool) [i64]):(forall ['a] (Ptr (Map r i64 'a), i64, 'a) -> bool) [i64]):((Ptr (Map r i64 i64), i64, i64) -> bool) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Map r i64 i64]):(Map r i64 i64 -> Ptr (Map r i64 i64)) mp:(Map r i64 i64)):(Ptr (Map r i64 i64)), (2:(forall ['a: Integer] 'a) [i64]):i64, (20:(forall ['a: Integer] 'a) [i64]):i64):(Ptr (Map r i64 i64), i64, i64)):bool
+    (let map_sum: i64 = (0:(forall ['a: Integer] 'a) [i64]):i64):i64
     {
       (let $it22: MapIter r i64 i64 = (((Iterable::iter:(forall ['a, 'b] Ptr 'a -> 'b) [Map r i64 i64]):(forall ['a] Ptr (Map r i64 i64) -> 'a) [MapIter r i64 i64]):(Ptr (Map r i64 i64) -> MapIter r i64 i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Map r i64 i64]):(Map r i64 i64 -> Ptr (Map r i64 i64)) mp:(Map r i64 i64)):(Ptr (Map r i64 i64)))):(MapIter r i64 i64)):(MapIter r i64 i64)
       for {
@@ -540,15 +540,15 @@ functions {
         (case $next23:(Optional (i64, i64)) {
             none _ -> break:()
             some kv -> {
-          (map_sum:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (map_sum:i64, (kv:(i64, i64).0):i64):(i64, i64)):i64, (kv:(i64, i64).1):i64):(i64, i64)):i64):()
+          (map_sum:i64 <- ((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (map_sum:i64, (kv:(i64, i64).0):i64):(i64, i64)):i64, (kv:(i64, i64).1):i64):(i64, i64)):i64):()
           ():()
         }:()}):()
       }:():()
     }:()
     (let st: Set r i64 = (((Set::mk:(forall ['a, 'b] RegionHandle 'a -> Set 'a 'b) [r]):(forall ['a] RegionHandle r -> Set r 'a) [i64]):(RegionHandle r -> Set r i64) r:(RegionHandle r)):(Set r i64)):(Set r i64)
-    (((Set::insert:(forall ['a, 'b] (Ptr (Set 'a 'b), 'b) -> bool) [r]):(forall ['a] (Ptr (Set r 'a), 'a) -> bool) [i64]):((Ptr (Set r i64), i64) -> bool) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Set r i64]):(Set r i64 -> Ptr (Set r i64)) st:(Set r i64)):(Ptr (Set r i64)), (5:(forall ['a] 'a) [i64]):i64):(Ptr (Set r i64), i64)):bool
-    (((Set::insert:(forall ['a, 'b] (Ptr (Set 'a 'b), 'b) -> bool) [r]):(forall ['a] (Ptr (Set r 'a), 'a) -> bool) [i64]):((Ptr (Set r i64), i64) -> bool) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Set r i64]):(Set r i64 -> Ptr (Set r i64)) st:(Set r i64)):(Ptr (Set r i64)), (7:(forall ['a] 'a) [i64]):i64):(Ptr (Set r i64), i64)):bool
-    (let set_sum: i64 = (0:(forall ['a] 'a) [i64]):i64):i64
+    (((Set::insert:(forall ['a, 'b] (Ptr (Set 'a 'b), 'b) -> bool) [r]):(forall ['a] (Ptr (Set r 'a), 'a) -> bool) [i64]):((Ptr (Set r i64), i64) -> bool) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Set r i64]):(Set r i64 -> Ptr (Set r i64)) st:(Set r i64)):(Ptr (Set r i64)), (5:(forall ['a: Integer] 'a) [i64]):i64):(Ptr (Set r i64), i64)):bool
+    (((Set::insert:(forall ['a, 'b] (Ptr (Set 'a 'b), 'b) -> bool) [r]):(forall ['a] (Ptr (Set r 'a), 'a) -> bool) [i64]):((Ptr (Set r i64), i64) -> bool) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Set r i64]):(Set r i64 -> Ptr (Set r i64)) st:(Set r i64)):(Ptr (Set r i64)), (7:(forall ['a: Integer] 'a) [i64]):i64):(Ptr (Set r i64), i64)):bool
+    (let set_sum: i64 = (0:(forall ['a: Integer] 'a) [i64]):i64):i64
     {
       (let $it24: SetIter r i64 = (((Iterable::iter:(forall ['a, 'b] Ptr 'a -> 'b) [Set r i64]):(forall ['a] Ptr (Set r i64) -> 'a) [SetIter r i64]):(Ptr (Set r i64) -> SetIter r i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Set r i64]):(Set r i64 -> Ptr (Set r i64)) st:(Set r i64)):(Ptr (Set r i64)))):(SetIter r i64)):(SetIter r i64)
       for {
@@ -556,12 +556,12 @@ functions {
         (case $next25:(Optional i64) {
             none _ -> break:()
             some k -> {
-          (set_sum:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (set_sum:i64, k:i64):(i64, i64)):i64):()
+          (set_sum:i64 <- ((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (set_sum:i64, k:i64):(i64, i64)):i64):()
           ():()
         }:()}):()
       }:():()
     }:()
-    ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (sum:i64, count:i64):(i64, i64)):i64, pairs:i64):(i64, i64)):i64, px:i64):(i64, i64)):i64, rsum:i64):(i64, i64)):i64, ssum:i64):(i64, i64)):i64, msum:i64):(i64, i64)):i64, map_sum:i64):(i64, i64)):i64, set_sum:i64):(i64, i64)):i64
+    ((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (sum:i64, count:i64):(i64, i64)):i64, pairs:i64):(i64, i64)):i64, px:i64):(i64, i64)):i64, rsum:i64):(i64, i64)):i64, ssum:i64):(i64, i64)):i64, msum:i64):(i64, i64)):i64, map_sum:i64):(i64, i64)):i64, set_sum:i64):(i64, i64)):i64
   }:i64:i64
 }:i64
 }

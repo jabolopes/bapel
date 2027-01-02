@@ -29,27 +29,27 @@ traitImpls {
 
 functions {
   /* tests/testdata/in/returns.bpl:3-5 */fn return1() -> i8 {
-  (0:(forall ['a] 'a) [i8]):i8
+  (0:(forall ['a: Integer] 'a) [i8]):i8
 }:i8
   /* tests/testdata/in/returns.bpl:7-12 */fn return2() -> i8 {
   (case true:bool {
       true_t _ -> {
-    (return (0:(forall ['a] 'a) [i8]):i8):()
+    (return (0:(forall ['a: Integer] 'a) [i8]):i8):()
   }:()
       false_t _ -> {
     ():()
   }:()}):()
-  (1:(forall ['a] 'a) [i8]):i8
+  (1:(forall ['a: Integer] 'a) [i8]):i8
 }:i8
   /* tests/testdata/in/returns.bpl:14-21 */fn return3() -> i8 {
   (case true:bool {
       true_t _ -> {
-    (return (0:(forall ['a] 'a) [i8]):i8):^1
+    (return (0:(forall ['a: Integer] 'a) [i8]):i8):^1
   }:^1
       false_t _ -> {
-    (return (1:(forall ['a] 'a) [i8]):i8):^1
+    (return (1:(forall ['a: Integer] 'a) [i8]):i8):^1
   }:^1}):^1
-  (2:(forall ['a] 'a) [i8]):i8
+  (2:(forall ['a: Integer] 'a) [i8]):i8
 }:i8
   /* tests/testdata/in/returns.bpl:23-25 */fn noop() -> () {
   ():()
@@ -82,11 +82,11 @@ functions {
   }:()}):()
 }:()
   /* tests/testdata/in/returns.bpl:42-48 */fn unit_for_loop(n: i64) -> () {
-  (let i: i64 = (0:(forall ['a] 'a) [i64]):i64):i64
+  (let i: i64 = (0:(forall ['a: Integer] 'a) [i64]):i64):i64
   for {
     (case ((<:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (i:i64, n:i64):(i64, i64)):bool {
         true_t _ -> {
-      (i:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (i:i64, (1:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64):()
+      (i:i64 <- ((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (i:i64, (1:(forall ['a: Integer] 'a) [i64]):i64):(i64, i64)):i64):()
       (noop:(() -> ()) ():()):()
       ():()
     }:()
@@ -98,42 +98,42 @@ functions {
   /* tests/testdata/in/returns.bpl:50-56 */fn value_if_else_implicit(cond: bool) -> i64 {
   (case cond:bool {
       true_t _ -> {
-    (1:(forall ['a] 'a) [i64]):i64
+    (1:(forall ['a: Integer] 'a) [i64]):i64
   }:i64
       false_t _ -> {
-    (2:(forall ['a] 'a) [i64]):i64
+    (2:(forall ['a: Integer] 'a) [i64]):i64
   }:i64}):i64
 }:i64
   /* tests/testdata/in/returns.bpl:58-67 */fn value_for_early_return(n: i64) -> i64 {
-  (let i: i64 = (0:(forall ['a] 'a) [i64]):i64):i64
+  (let i: i64 = (0:(forall ['a: Integer] 'a) [i64]):i64):i64
   for {
     (case ((<:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (i:i64, n:i64):(i64, i64)):bool {
         true_t _ -> {
-      (case ((==:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (i:i64, (5:(forall ['a] 'a) [i64]):i64):(i64, i64)):bool {
+      (case ((==:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (i:i64, (5:(forall ['a: Integer] 'a) [i64]):i64):(i64, i64)):bool {
           true_t _ -> {
         (return i:i64):()
       }:()
           false_t _ -> {
         ():()
       }:()}):()
-      (i:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (i:i64, (1:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64):()
+      (i:i64 <- ((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (i:i64, (1:(forall ['a: Integer] 'a) [i64]):i64):(i64, i64)):i64):()
       ():()
     }:()
         false_t _ -> {
       break:()
     }:()}):()
   }:():()
-  (0:(forall ['a] 'a) [i64]):i64
+  (0:(forall ['a: Integer] 'a) [i64]):i64
 }:i64
   /* tests/testdata/in/returns.bpl:74-79 */fn match_exhaustive_value(t: Choice) -> i64 {
   (case t:Choice {
       a x -> x:i64
-      b y -> ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (y:i64, (1:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64}):i64
+      b y -> ((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (y:i64, (1:(forall ['a: Integer] 'a) [i64]):i64):(i64, i64)):i64}):i64
 }:i64
   /* tests/testdata/in/returns.bpl:81-86 */fn match_wildcard_value(t: Choice) -> i64 {
   (case t:Choice {
       a x -> x:i64
-      _ -> (0:(forall ['a] 'a) [i64]):i64}):i64
+      _ -> (0:(forall ['a: Integer] 'a) [i64]):i64}):i64
 }:i64
   /* tests/testdata/in/returns.bpl:88-97 */fn unit_match_exhaustive(t: Choice) -> () {
   (case t:Choice {

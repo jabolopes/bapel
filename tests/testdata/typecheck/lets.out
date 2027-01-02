@@ -19,7 +19,7 @@ functions {
   x:'a
 }:'a
   /* tests/testdata/in/lets.bpl:7-34 */fn lets() -> () {
-  (let x: i64 = (0:(forall ['a] 'a) [i64]):i64):i64
+  (let x: i64 = (0:(forall ['a: Integer] 'a) [i64]):i64):i64
   (let f1: i64 -> i64 = (\(z: i64) -> {
     z:i64
   }:i64):(i64 -> i64)):(i64 -> i64)
@@ -32,17 +32,17 @@ functions {
   (let f2t: forall ['a] 'a -> 'a = (Λ'a. (\(x: 'a) -> {
     x:'a
   }:'a):('a -> 'a)):(forall ['a] 'a -> 'a)):(forall ['a] 'a -> 'a)
-  (let v1: i64 = (f1:(i64 -> i64) (0:(forall ['a] 'a) [i64]):i64):i64):i64
-  (let v1t: i64 = (f1:(i64 -> i64) (0:(forall ['a] 'a) [i64]):i64):i64):i64
-  (let v2: i64 = ((id:(forall ['a] 'a -> 'a) [i64]):(i64 -> i64) (0:(forall ['a] 'a) [i64]):i64):i64):i64
-  (let v2t: i64 = ((id:(forall ['a] 'a -> 'a) [i64]):(i64 -> i64) (0:(forall ['a] 'a) [i64]):i64):i64):i64
+  (let v1: i64 = (f1:(i64 -> i64) (0:(forall ['a: Integer] 'a) [i64]):i64):i64):i64
+  (let v1t: i64 = (f1:(i64 -> i64) (0:(forall ['a: Integer] 'a) [i64]):i64):i64):i64
+  (let v2: i64 = ((id:(forall ['a] 'a -> 'a) [i64]):(i64 -> i64) (0:(forall ['a: Integer] 'a) [i64]):i64):i64):i64
+  (let v2t: i64 = ((id:(forall ['a] 'a -> 'a) [i64]):(i64 -> i64) (0:(forall ['a: Integer] 'a) [i64]):i64):i64):i64
   (let v3: () = {
     ():()
   }:()):()
   (let v3t: () = {
     ():()
   }:()):()
-  (let v4t: i64 = (0:(forall ['a] 'a) [i64]):i64):i64
+  (let v4t: i64 = (0:(forall ['a: Integer] 'a) [i64]):i64):i64
   (let v5: bool = (case true:bool {
       true_t _ -> {
     false:bool
@@ -57,8 +57,8 @@ functions {
       false_t _ -> {
     true:bool
   }:bool}):bool):bool
-  (let v6: V = (variant{V x = (0:(forall ['a] 'a) [i64]):i64}):V):V
-  (let v6t: V = (variant{V x = (0:(forall ['a] 'a) [i64]):i64}):V):V
+  (let v6: V = (variant{V x = (0:(forall ['a: Integer] 'a) [i64]):i64}):V):V
+  (let v6t: V = (variant{V x = (0:(forall ['a: Integer] 'a) [i64]):i64}):V):V
   ():()
 }:()
 }

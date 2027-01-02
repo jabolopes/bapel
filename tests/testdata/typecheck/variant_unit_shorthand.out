@@ -259,14 +259,14 @@ traitImpls {
 functions {
   /* tests/testdata/in/variant_unit_shorthand.bpl:14-21 */pub fn to_code(c: Color) -> i64 {
   (case c:Color {
-      red _ -> (1:(forall ['a] 'a) [i64]):i64
-      green _ -> (2:(forall ['a] 'a) [i64]):i64
-      blue _ -> (3:(forall ['a] 'a) [i64]):i64
+      red _ -> (1:(forall ['a: Integer] 'a) [i64]):i64
+      green _ -> (2:(forall ['a: Integer] 'a) [i64]):i64
+      blue _ -> (3:(forall ['a: Integer] 'a) [i64]):i64
       rgb &$pat0 -> {
     (let r: i64 = (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [(i64, i64, i64)]):(Ptr (i64, i64, i64) -> (i64, i64, i64)) $pat0:(Ptr (i64, i64, i64))):(i64, i64, i64).0):i64):i64
     (let g: i64 = (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [(i64, i64, i64)]):(Ptr (i64, i64, i64) -> (i64, i64, i64)) $pat0:(Ptr (i64, i64, i64))):(i64, i64, i64).1):i64):i64
     (let b: i64 = (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [(i64, i64, i64)]):(Ptr (i64, i64, i64) -> (i64, i64, i64)) $pat0:(Ptr (i64, i64, i64))):(i64, i64, i64).2):i64):i64
-    ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (r:i64, g:i64):(i64, i64)):i64, b:i64):(i64, i64)):i64
+    ((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (r:i64, g:i64):(i64, i64)):i64, b:i64):(i64, i64)):i64
   }:i64}):i64
 }:i64
   /* tests/testdata/in/variant_unit_shorthand.bpl:23-28 */pub fn unwrap_or(opt: Optional i64, def: i64) -> i64 {

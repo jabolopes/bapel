@@ -277,7 +277,7 @@ functions {
         ok $tryv0 -> $tryv0:i64
         err $trye1 -> (return (((Result::err:(forall ['a, 'b] 'b -> Result 'a 'b) [i64]):(forall ['a] 'a -> Result i64 'a) [MyError]):(MyError -> Result i64 MyError) $trye1:MyError):(Result i64 MyError)):i64}):i64
   }:i64):i64
-  (((Result::ok:(forall ['a, 'b] 'a -> Result 'a 'b) [i64]):(forall ['a] i64 -> Result i64 'a) [MyError]):(i64 -> Result i64 MyError) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (v:i64, (1:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64)):(Result i64 MyError)
+  (((Result::ok:(forall ['a, 'b] 'a -> Result 'a 'b) [i64]):(forall ['a] i64 -> Result i64 'a) [MyError]):(i64 -> Result i64 MyError) (((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (v:i64, (1:(forall ['a: Integer] 'a) [i64]):i64):(i64, i64)):i64)):(Result i64 MyError)
 }:(Result i64 MyError)
   /* tests/testdata/in/errors.bpl:39-45 */pub fn propagate_nested(x: i64) -> Result Pair MyError {
   (let p: Pair = struct{a = {
@@ -286,7 +286,7 @@ functions {
         ok $tryv0 -> $tryv0:i64
         err $trye1 -> (return (((Result::err:(forall ['a, 'b] 'b -> Result 'a 'b) [Pair]):(forall ['a] 'a -> Result Pair 'a) [MyError]):(MyError -> Result Pair MyError) $trye1:MyError):(Result Pair MyError)):i64}):i64
   }:i64, b = {
-    (let $pat5: Result i64 MyError = (make_ok:(i64 -> Result i64 MyError) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (x:i64, (1:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64)):(Result i64 MyError)):(Result i64 MyError)
+    (let $pat5: Result i64 MyError = (make_ok:(i64 -> Result i64 MyError) (((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (x:i64, (1:(forall ['a: Integer] 'a) [i64]):i64):(i64, i64)):i64)):(Result i64 MyError)):(Result i64 MyError)
     (case $pat5:(Result i64 MyError) {
         ok $tryv3 -> $tryv3:i64
         err $trye4 -> (return (((Result::err:(forall ['a, 'b] 'b -> Result 'a 'b) [Pair]):(forall ['a] 'a -> Result Pair 'a) [MyError]):(MyError -> Result Pair MyError) $trye4:MyError):(Result Pair MyError)):i64}):i64
@@ -294,8 +294,8 @@ functions {
   (((Result::ok:(forall ['a, 'b] 'a -> Result 'a 'b) [Pair]):(forall ['a] Pair -> Result Pair 'a) [MyError]):(Pair -> Result Pair MyError) p:Pair):(Result Pair MyError)
 }:(Result Pair MyError)
   /* tests/testdata/in/errors.bpl:47-56 */pub fn propagate_in_loop(n: i64) -> Result i64 MyError {
-  (let sum: i64 = (0:(forall ['a] 'a) [i64]):i64):i64
-  (let i: i64 = (0:(forall ['a] 'a) [i64]):i64):i64
+  (let sum: i64 = (0:(forall ['a: Integer] 'a) [i64]):i64):i64
+  (let i: i64 = (0:(forall ['a: Integer] 'a) [i64]):i64):i64
   for {
     (case ((<:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (i:i64, n:i64):(i64, i64)):bool {
         true_t _ -> {
@@ -305,8 +305,8 @@ functions {
             ok $tryv0 -> $tryv0:i64
             err $trye1 -> (return (((Result::err:(forall ['a, 'b] 'b -> Result 'a 'b) [i64]):(forall ['a] 'a -> Result i64 'a) [MyError]):(MyError -> Result i64 MyError) $trye1:MyError):(Result i64 MyError)):i64}):i64
       }:i64):i64
-      (sum:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (sum:i64, v:i64):(i64, i64)):i64):()
-      (i:i64 <- ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (i:i64, (1:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64):()
+      (sum:i64 <- ((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (sum:i64, v:i64):(i64, i64)):i64):()
+      (i:i64 <- ((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (i:i64, (1:(forall ['a: Integer] 'a) [i64]):i64):(i64, i64)):i64):()
       ():()
     }:()
         false_t _ -> {
@@ -316,7 +316,7 @@ functions {
   (((Result::ok:(forall ['a, 'b] 'a -> Result 'a 'b) [i64]):(forall ['a] i64 -> Result i64 'a) [MyError]):(i64 -> Result i64 MyError) sum:i64):(Result i64 MyError)
 }:(Result i64 MyError)
   /* tests/testdata/in/errors.bpl:58-62 */pub fn propagate_assign(x: i64) -> Result i64 MyError {
-  (let acc: i64 = (0:(forall ['a] 'a) [i64]):i64):i64
+  (let acc: i64 = (0:(forall ['a: Integer] 'a) [i64]):i64):i64
   (acc:i64 <- {
     (let $pat2: Result i64 MyError = (make_ok:(i64 -> Result i64 MyError) x:i64):(Result i64 MyError)):(Result i64 MyError)
     (case $pat2:(Result i64 MyError) {
@@ -329,7 +329,7 @@ functions {
   (let r: Result i64 MyError = (make_ok:(i64 -> Result i64 MyError) x:i64):(Result i64 MyError)):(Result i64 MyError)
   (let _ok: bool = (((Result::is_ok:(forall ['a, 'b] Ptr (Result 'a 'b) -> bool) [i64]):(forall ['a] Ptr (Result i64 'a) -> bool) [MyError]):(Ptr (Result i64 MyError) -> bool) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Result i64 MyError]):(Result i64 MyError -> Ptr (Result i64 MyError)) r:(Result i64 MyError)):(Ptr (Result i64 MyError)))):bool):bool
   (let _err: bool = (((Result::is_err:(forall ['a, 'b] Ptr (Result 'a 'b) -> bool) [i64]):(forall ['a] Ptr (Result i64 'a) -> bool) [MyError]):(Ptr (Result i64 MyError) -> bool) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Result i64 MyError]):(Result i64 MyError -> Ptr (Result i64 MyError)) r:(Result i64 MyError)):(Ptr (Result i64 MyError)))):bool):bool
-  (let _u: i64 = (((Result::unwrap_or:(forall ['a, 'b] (Ptr (Result 'a 'b), 'a) -> 'a) [i64]):(forall ['a] (Ptr (Result i64 'a), i64) -> i64) [MyError]):((Ptr (Result i64 MyError), i64) -> i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Result i64 MyError]):(Result i64 MyError -> Ptr (Result i64 MyError)) r:(Result i64 MyError)):(Ptr (Result i64 MyError)), (0:(forall ['a] 'a) [i64]):i64):(Ptr (Result i64 MyError), i64)):i64):i64
+  (let _u: i64 = (((Result::unwrap_or:(forall ['a, 'b] (Ptr (Result 'a 'b), 'a) -> 'a) [i64]):(forall ['a] (Ptr (Result i64 'a), i64) -> i64) [MyError]):((Ptr (Result i64 MyError), i64) -> i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Result i64 MyError]):(Result i64 MyError -> Ptr (Result i64 MyError)) r:(Result i64 MyError)):(Ptr (Result i64 MyError)), (0:(forall ['a: Integer] 'a) [i64]):i64):(Ptr (Result i64 MyError), i64)):i64):i64
   (let code: ErrorCode = ((Error::error_code:(forall ['a] Ptr 'a -> ErrorCode) [Result i64 MyError]):(Ptr (Result i64 MyError) -> ErrorCode) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Result i64 MyError]):(Result i64 MyError -> Ptr (Result i64 MyError)) r:(Result i64 MyError)):(Ptr (Result i64 MyError)))):ErrorCode):ErrorCode
   (ErrorCode::to_i32:(Ptr ErrorCode -> i32) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [ErrorCode]):(ErrorCode -> Ptr ErrorCode) code:ErrorCode):(Ptr ErrorCode))):i32
 }:i32

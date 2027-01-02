@@ -12,34 +12,34 @@ decls {
 
 functions {
   /* tests/testdata/in/tuple.bpl:3-5 */fn mkTuple1() -> (i8, i16) {
-  ((1:(forall ['a] 'a) [i8]):i8, (2:(forall ['a] 'a) [i16]):i16):(i8, i16)
+  ((1:(forall ['a: Integer] 'a) [i8]):i8, (2:(forall ['a: Integer] 'a) [i16]):i16):(i8, i16)
 }:(i8, i16)
   /* tests/testdata/in/tuple.bpl:7-9 */fn mkTuple2() -> (i8, i16) {
-  ((1:(forall ['a] 'a) [i8]):i8, (2:(forall ['a] 'a) [i16]):i16):(i8, i16)
+  ((1:(forall ['a: Integer] 'a) [i8]):i8, (2:(forall ['a: Integer] 'a) [i16]):i16):(i8, i16)
 }:(i8, i16)
   /* tests/testdata/in/tuple.bpl:11-23 */fn mkTuple3() -> (i8, i16) {
-  (let r1: (i8, i16) = ((1:(forall ['a] 'a) [i8]):i8, (2:(forall ['a] 'a) [i16]):i16):(i8, i16)):(i8, i16)
-  (let r2: (i8, i16) = ((1:(forall ['a] 'a) [i8]):i8, (2:(forall ['a] 'a) [i16]):i16):(i8, i16)):(i8, i16)
+  (let r1: (i8, i16) = ((1:(forall ['a: Integer] 'a) [i8]):i8, (2:(forall ['a: Integer] 'a) [i16]):i16):(i8, i16)):(i8, i16)
+  (let r2: (i8, i16) = ((1:(forall ['a: Integer] 'a) [i8]):i8, (2:(forall ['a: Integer] 'a) [i16]):i16):(i8, i16)):(i8, i16)
   (let x: i8 = (r1:(i8, i16).0):i8):i8
   (let y: i16 = (r1:(i8, i16).1):i16):i16
-  ((r1:(i8, i16).0):i8 <- (3:(forall ['a] 'a) [i8]):i8):()
-  ((r1:(i8, i16).1):i16 <- (4:(forall ['a] 'a) [i16]):i16):()
+  ((r1:(i8, i16).0):i8 <- (3:(forall ['a: Integer] 'a) [i8]):i8):()
+  ((r1:(i8, i16).1):i16 <- (4:(forall ['a: Integer] 'a) [i16]):i16):()
   (let r: (i8, i16) = r1:(i8, i16)):(i8, i16)
   r1:(i8, i16)
 }:(i8, i16)
   /* tests/testdata/in/tuple.bpl:27-29 */fn mkPoint1() -> Point {
-  ((1:(forall ['a] 'a) [i8]):i8, (2:(forall ['a] 'a) [i16]):i16):(i8, i16)
+  ((1:(forall ['a: Integer] 'a) [i8]):i8, (2:(forall ['a: Integer] 'a) [i16]):i16):(i8, i16)
 }:(i8, i16)
   /* tests/testdata/in/tuple.bpl:31-33 */fn mkPoint2() -> Point {
-  ((1:(forall ['a] 'a) [i8]):i8, (2:(forall ['a] 'a) [i16]):i16):(i8, i16)
+  ((1:(forall ['a: Integer] 'a) [i8]):i8, (2:(forall ['a: Integer] 'a) [i16]):i16):(i8, i16)
 }:(i8, i16)
   /* tests/testdata/in/tuple.bpl:35-47 */fn mkPoint3() -> Point {
-  (let r1: Point = ((1:(forall ['a] 'a) [i8]):i8, (2:(forall ['a] 'a) [i16]):i16):(i8, i16)):Point
-  (let r2: Point = ((1:(forall ['a] 'a) [i8]):i8, (2:(forall ['a] 'a) [i16]):i16):(i8, i16)):Point
+  (let r1: Point = ((1:(forall ['a: Integer] 'a) [i8]):i8, (2:(forall ['a: Integer] 'a) [i16]):i16):(i8, i16)):Point
+  (let r2: Point = ((1:(forall ['a: Integer] 'a) [i8]):i8, (2:(forall ['a: Integer] 'a) [i16]):i16):(i8, i16)):Point
   (let x: i8 = (r1:Point.0):i8):i8
   (let y: i16 = (r1:Point.1):i16):i16
-  ((r1:Point.0):i8 <- (3:(forall ['a] 'a) [i8]):i8):()
-  ((r1:Point.1):i16 <- (4:(forall ['a] 'a) [i16]):i16):()
+  ((r1:Point.0):i8 <- (3:(forall ['a: Integer] 'a) [i8]):i8):()
+  ((r1:Point.1):i16 <- (4:(forall ['a: Integer] 'a) [i16]):i16):()
   (let r: Point = r1:Point):Point
   r1:Point
 }:Point

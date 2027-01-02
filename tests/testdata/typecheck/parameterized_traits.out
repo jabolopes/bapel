@@ -27,6 +27,6 @@ traitImpls {
 
 functions {
   /* tests/testdata/in/parameterized_traits.bpl:29-31 */fn run(v: Ptr (Vector i8)) -> i8 {
-  (((Indexable::get:(forall ['a, 'b] (Ptr 'a, i64) -> 'b) [Vector i8]):(forall ['a] (Ptr (Vector i8), i64) -> 'a) [i8]):((Ptr (Vector i8), i64) -> i8) (v:(Ptr (Vector i8)), (0:(forall ['a] 'a) [i64]):i64):(Ptr (Vector i8), i64)):i8
+  (((Indexable::get:(forall ['a, 'b] (Ptr 'a, i64) -> 'b) [Vector i8]):(forall ['a] (Ptr (Vector i8), i64) -> 'a) [i8]):((Ptr (Vector i8), i64) -> i8) (v:(Ptr (Vector i8)), (0:(forall ['a: Integer] 'a) [i64]):i64):(Ptr (Vector i8), i64)):i8
 }:i8
 }

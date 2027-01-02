@@ -244,7 +244,7 @@ functions {
   x:'a
 }:'a
   /* tests/testdata/in/polymorphism.bpl:12-14 */fn callPolymorphic() -> () {
-  ((print:(forall ['a] 'a -> ()) [i8]):(i8 -> ()) (1:(forall ['a] 'a) [i8]):i8):()
+  ((print:(forall ['a] 'a -> ()) [i8]):(i8 -> ()) (1:(forall ['a: Integer] 'a) [i8]):i8):()
 }:()
   /* tests/testdata/in/polymorphism.bpl:16-19 */fn functionSubtyping() -> () {
   (let id2: i8 -> i8 = (id:(forall ['a] 'a -> 'a) [i8]):(i8 -> i8)):(i8 -> i8)

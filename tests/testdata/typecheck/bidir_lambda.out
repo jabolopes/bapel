@@ -272,8 +272,8 @@ functions {
 }:i64
   /* tests/testdata/in/bidir_lambda.bpl:13-15 */pub fn test_plain() -> i64 {
   (apply:((i64 -> i64, i64) -> i64) ((\(x: i64) -> {
-    ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (x:i64, (1:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64
-  }:i64):(i64 -> i64), (41:(forall ['a] 'a) [i64]):i64):(i64 -> i64, i64)):i64
+    ((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (x:i64, (1:(forall ['a: Integer] 'a) [i64]):i64):(i64, i64)):i64
+  }:i64):(i64 -> i64), (41:(forall ['a: Integer] 'a) [i64]):i64):(i64 -> i64, i64)):i64
 }:i64
   /* tests/testdata/in/bidir_lambda.bpl:22-31 */pub fn test_sync['r Region](reg: RegionHandle 'r) -> i64 {
   (let sr: SyncRegion 'r Box = (((SyncRegion::mk:(forall ['a, 'b] (RegionHandle 'a, forall ['c] RegionHandle 'c -> 'b 'c) -> SyncRegion 'a 'b) ['r]):(forall ['a] (RegionHandle 'r, forall ['b] RegionHandle 'b -> 'a 'b) -> SyncRegion 'r 'a) [Box]):((RegionHandle 'r, forall ['a] RegionHandle 'a -> Box 'a) -> SyncRegion 'r Box) (reg:(RegionHandle 'r), (Λ'creg. (\(creg: RegionHandle 'creg) -> {

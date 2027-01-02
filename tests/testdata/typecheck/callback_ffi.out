@@ -253,20 +253,20 @@ functions {
   (cb:((i64, i64) -> i64) (a:i64, b:i64):(i64, i64)):i64
 }:i64
   /* tests/testdata/in/callback_ffi.bpl:19-21 */fn add_pair(x: i64, y: i64) -> i64 {
-  ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (x:i64, y:i64):(i64, i64)):i64
+  ((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (x:i64, y:i64):(i64, i64)):i64
 }:i64
   /* tests/testdata/in/callback_ffi.bpl:23-25 */fn zero_fn() -> i64 {
-  (42:(forall ['a] 'a) [i64]):i64
+  (42:(forall ['a: Integer] 'a) [i64]):i64
 }:i64
   /* tests/testdata/in/callback_ffi.bpl:27-33 */pub fn test_callbacks() -> i64 {
   (let r0: i64 = (invoke0:((() -> i64) -> i64) zero_fn:(() -> i64)):i64):i64
   (let r1: i64 = (invoke0:((() -> i64) -> i64) ((\(_: ()) -> {
-    (10:(forall ['a] 'a) [i64]):i64
+    (10:(forall ['a: Integer] 'a) [i64]):i64
   }:i64):(() -> i64))):i64):i64
-  (let r2: i64 = (invoke2:(((i64, i64) -> i64, i64, i64) -> i64) (add_pair:((i64, i64) -> i64), (3:(forall ['a] 'a) [i64]):i64, (4:(forall ['a] 'a) [i64]):i64):((i64, i64) -> i64, i64, i64)):i64):i64
+  (let r2: i64 = (invoke2:(((i64, i64) -> i64, i64, i64) -> i64) (add_pair:((i64, i64) -> i64), (3:(forall ['a: Integer] 'a) [i64]):i64, (4:(forall ['a: Integer] 'a) [i64]):i64):((i64, i64) -> i64, i64, i64)):i64):i64
   (let r3: i64 = (invoke1:((i64 -> i64, i64) -> i64) ((\(x: i64) -> {
-    ((*:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (x:i64, (2:(forall ['a] 'a) [i64]):i64):(i64, i64)):i64
-  }:i64):(i64 -> i64), (5:(forall ['a] 'a) [i64]):i64):(i64 -> i64, i64)):i64):i64
-  ((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (r0:i64, r1:i64):(i64, i64)):i64, r2:i64):(i64, i64)):i64, r3:i64):(i64, i64)):i64
+    ((*:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (x:i64, (2:(forall ['a: Integer] 'a) [i64]):i64):(i64, i64)):i64
+  }:i64):(i64 -> i64), (5:(forall ['a: Integer] 'a) [i64]):i64):(i64 -> i64, i64)):i64):i64
+  ((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (r0:i64, r1:i64):(i64, i64)):i64, r2:i64):(i64, i64)):i64, r3:i64):(i64, i64)):i64
 }:i64
 }

@@ -32,7 +32,15 @@ fn operator_type(mod_reg: RegionHandle 'm, op: String) -> IrType 'm {
     args.push a_var;
     return IrType.new_forall (mod_reg, tp_a, IrType.new_fun (mod_reg, IrType.new_tuple args, bool_t));
   }
-  if op == "+" || op == "-" || op == "*" || op == "/" || op == "%" {
+  if op == "+" || op == "-" || op == "*" || op == "/" {
+    tp_a.bounds.push (IrType.new_name "Numeric");
+    let args = Vec.mk mod_reg;
+    args.push a_var;
+    args.push a_var;
+    return IrType.new_forall (mod_reg, tp_a, IrType.new_fun (mod_reg, IrType.new_tuple args, a_var));
+  }
+  if op == "%" {
+    tp_a.bounds.push (IrType.new_name "Integer");
     let args = Vec.mk mod_reg;
     args.push a_var;
     args.push a_var;
@@ -72,6 +80,31 @@ pub fn new_default_context(mod_reg: RegionHandle 'm, reg: RegionHandle 'r) -> Co
   ctx <- ctx.add_bind_unchecked (Binding.new_const ("f32", k));
   ctx <- ctx.add_bind_unchecked (Binding.new_const ("f64", k));
   ctx <- ctx.add_bind_unchecked (Binding.new_const ("void", k));
+
+  // Built-in numeric trait impls so literals and arithmetic operators work even
+  // in standalone modules that do not import bapel.core.
+  let no_tp: Vec 'm (TypeParam 'm (IrType 'm)) = Vec.empty ();
+  let no_m: Vec 'm (IrFunction 'm) = Vec.empty ();
+  let num_t: IrType 'm = IrType.new_name "Numeric";
+  let int_t: IrType 'm = IrType.new_name "Integer";
+  let flt_t: IrType 'm = IrType.new_name "Float";
+  let int_names = Vec.mk mod_reg;
+  int_names.push "i8";
+  int_names.push "i16";
+  int_names.push "i32";
+  int_names.push "i64";
+  int_names.push "u8";
+  int_names.push "u16";
+  int_names.push "u32";
+  int_names.push "u64";
+  for nm in int_names {
+    ctx <- ctx.add_bind_unchecked (Binding.new_trait_impl (no_tp, num_t, IrType.new_name nm, no_m));
+    ctx <- ctx.add_bind_unchecked (Binding.new_trait_impl (no_tp, int_t, IrType.new_name nm, no_m));
+  }
+  ctx <- ctx.add_bind_unchecked (Binding.new_trait_impl (no_tp, num_t, IrType.new_name "f32", no_m));
+  ctx <- ctx.add_bind_unchecked (Binding.new_trait_impl (no_tp, num_t, IrType.new_name "f64", no_m));
+  ctx <- ctx.add_bind_unchecked (Binding.new_trait_impl (no_tp, flt_t, IrType.new_name "f32", no_m));
+  ctx <- ctx.add_bind_unchecked (Binding.new_trait_impl (no_tp, flt_t, IrType.new_name "f64", no_m));
 
   let bool_t: IrType 'm = IrType.new_name "bool";
   ctx <- ctx.add_bind_unchecked (Binding.new_term_decl ("true", bool_t));

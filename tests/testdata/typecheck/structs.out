@@ -17,20 +17,20 @@ decls {
 
 functions {
   /* tests/testdata/in/structs.bpl:6-8 */fn mkStruct1() -> Point {
-  struct{x = (1:(forall ['a] 'a) [i8]):i8, y = (2:(forall ['a] 'a) [i16]):i16}:Point
+  struct{x = (1:(forall ['a: Integer] 'a) [i8]):i8, y = (2:(forall ['a: Integer] 'a) [i16]):i16}:Point
 }:Point
   /* tests/testdata/in/structs.bpl:10-12 */fn mkStruct2() -> Point {
-  struct{x = (1:(forall ['a] 'a) [i8]):i8, y = (2:(forall ['a] 'a) [i16]):i16}:Point
+  struct{x = (1:(forall ['a: Integer] 'a) [i8]):i8, y = (2:(forall ['a: Integer] 'a) [i16]):i16}:Point
 }:Point
   /* tests/testdata/in/structs.bpl:14-29 */fn mkStruct3() -> Point {
-  (let r1: Point = struct{x = (0:(forall ['a] 'a) [i8]):i8, y = (0:(forall ['a] 'a) [i16]):i16}:Point):Point
-  (let r2: Point = struct{x = (0:(forall ['a] 'a) [i8]):i8, y = (0:(forall ['a] 'a) [i16]):i16}:Point):Point
+  (let r1: Point = struct{x = (0:(forall ['a: Integer] 'a) [i8]):i8, y = (0:(forall ['a: Integer] 'a) [i16]):i16}:Point):Point
+  (let r2: Point = struct{x = (0:(forall ['a: Integer] 'a) [i8]):i8, y = (0:(forall ['a: Integer] 'a) [i16]):i16}:Point):Point
   (let x: i8 = (r1:Point.x):i8):i8
   (let y: i16 = (r1:Point.y):i16):i16
-  ((r1:Point.x):i8 <- (3:(forall ['a] 'a) [i8]):i8):()
-  ((r1:Point.y):i16 <- (4:(forall ['a] 'a) [i16]):i16):()
-  ((r1:Point.0):i8 <- (3:(forall ['a] 'a) [i8]):i8):()
-  ((r1:Point.1):i16 <- (4:(forall ['a] 'a) [i16]):i16):()
+  ((r1:Point.x):i8 <- (3:(forall ['a: Integer] 'a) [i8]):i8):()
+  ((r1:Point.y):i16 <- (4:(forall ['a: Integer] 'a) [i16]):i16):()
+  ((r1:Point.0):i8 <- (3:(forall ['a: Integer] 'a) [i8]):i8):()
+  ((r1:Point.1):i16 <- (4:(forall ['a: Integer] 'a) [i16]):i16):()
   (let r: Point = r1:Point):Point
   r:Point
 }:Point
@@ -41,20 +41,20 @@ functions {
   (r:Point.y):i16
 }:i16
   /* tests/testdata/in/structs.bpl:39-41 */fn mkPoint1() -> Point {
-  struct{x = (1:(forall ['a] 'a) [i8]):i8, y = (2:(forall ['a] 'a) [i16]):i16}:Point
+  struct{x = (1:(forall ['a: Integer] 'a) [i8]):i8, y = (2:(forall ['a: Integer] 'a) [i16]):i16}:Point
 }:Point
   /* tests/testdata/in/structs.bpl:43-45 */fn mkPoint2() -> Point {
-  struct{x = (1:(forall ['a] 'a) [i8]):i8, y = (2:(forall ['a] 'a) [i16]):i16}:Point
+  struct{x = (1:(forall ['a: Integer] 'a) [i8]):i8, y = (2:(forall ['a: Integer] 'a) [i16]):i16}:Point
 }:Point
   /* tests/testdata/in/structs.bpl:47-62 */fn mkPoint3() -> Point {
-  (let r1: Point = struct{x = (0:(forall ['a] 'a) [i8]):i8, y = (0:(forall ['a] 'a) [i16]):i16}:Point):Point
-  (let r2: Point = struct{x = (0:(forall ['a] 'a) [i8]):i8, y = (0:(forall ['a] 'a) [i16]):i16}:Point):Point
+  (let r1: Point = struct{x = (0:(forall ['a: Integer] 'a) [i8]):i8, y = (0:(forall ['a: Integer] 'a) [i16]):i16}:Point):Point
+  (let r2: Point = struct{x = (0:(forall ['a: Integer] 'a) [i8]):i8, y = (0:(forall ['a: Integer] 'a) [i16]):i16}:Point):Point
   (let x: i8 = (r1:Point.x):i8):i8
   (let y: i16 = (r1:Point.y):i16):i16
-  ((r1:Point.x):i8 <- (3:(forall ['a] 'a) [i8]):i8):()
-  ((r1:Point.y):i16 <- (4:(forall ['a] 'a) [i16]):i16):()
-  ((r1:Point.0):i8 <- (3:(forall ['a] 'a) [i8]):i8):()
-  ((r1:Point.1):i16 <- (4:(forall ['a] 'a) [i16]):i16):()
+  ((r1:Point.x):i8 <- (3:(forall ['a: Integer] 'a) [i8]):i8):()
+  ((r1:Point.y):i16 <- (4:(forall ['a: Integer] 'a) [i16]):i16):()
+  ((r1:Point.0):i8 <- (3:(forall ['a: Integer] 'a) [i8]):i8):()
+  ((r1:Point.1):i16 <- (4:(forall ['a: Integer] 'a) [i16]):i16):()
   (let r: Point = r1:Point):Point
   r:Point
 }:Point
