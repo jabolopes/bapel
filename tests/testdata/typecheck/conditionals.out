@@ -29,7 +29,7 @@ functions {
       false_t _ -> {
     ():()
   }:()}):()
-  (case ((==:(forall ['a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (true:bool, false:bool):(bool, bool)):bool {
+  (case ((==:(forall ['a: Eq 'a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (true:bool, false:bool):(bool, bool)):bool {
       true_t _ -> {
     false:bool
     ():()
@@ -37,51 +37,51 @@ functions {
       false_t _ -> {
     ():()
   }:()}):()
-  (let v1: bool = (case ((==:(forall ['a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (true:bool, false:bool):(bool, bool)):bool {
+  (let v1: bool = (case ((==:(forall ['a: Eq 'a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (true:bool, false:bool):(bool, bool)):bool {
       true_t _ -> {
     false:bool
   }:bool
       false_t _ -> {
     true:bool
   }:bool}):bool):bool
-  (case ((==:(forall ['a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (true:bool, false:bool):(bool, bool)):bool {
+  (case ((==:(forall ['a: Eq 'a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (true:bool, false:bool):(bool, bool)):bool {
       true_t _ -> {
     false:bool
   }:bool
-      false_t _ -> (case ((==:(forall ['a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (false:bool, true:bool):(bool, bool)):bool {
+      false_t _ -> (case ((==:(forall ['a: Eq 'a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (false:bool, true:bool):(bool, bool)):bool {
       true_t _ -> {
     true:bool
   }:bool
       false_t _ -> {
     false:bool
   }:bool}):bool}):bool
-  (let v2: bool = (case ((==:(forall ['a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (true:bool, false:bool):(bool, bool)):bool {
+  (let v2: bool = (case ((==:(forall ['a: Eq 'a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (true:bool, false:bool):(bool, bool)):bool {
       true_t _ -> {
     false:bool
   }:bool
-      false_t _ -> (case ((==:(forall ['a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (false:bool, true:bool):(bool, bool)):bool {
+      false_t _ -> (case ((==:(forall ['a: Eq 'a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (false:bool, true:bool):(bool, bool)):bool {
       true_t _ -> {
     true:bool
   }:bool
       false_t _ -> {
     false:bool
   }:bool}):bool}):bool):bool
-  (case ((==:(forall ['a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (true:bool, false:bool):(bool, bool)):bool {
+  (case ((==:(forall ['a: Eq 'a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (true:bool, false:bool):(bool, bool)):bool {
       true_t _ -> {
     false:bool
   }:bool
-      false_t _ -> (case ((==:(forall ['a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (false:bool, true:bool):(bool, bool)):bool {
+      false_t _ -> (case ((==:(forall ['a: Eq 'a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (false:bool, true:bool):(bool, bool)):bool {
       true_t _ -> {
     true:bool
   }:bool
       false_t _ -> {
     false:bool
   }:bool}):bool}):bool
-  (let v3: bool = (case ((==:(forall ['a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (true:bool, false:bool):(bool, bool)):bool {
+  (let v3: bool = (case ((==:(forall ['a: Eq 'a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (true:bool, false:bool):(bool, bool)):bool {
       true_t _ -> {
     false:bool
   }:bool
-      false_t _ -> (case ((==:(forall ['a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (false:bool, true:bool):(bool, bool)):bool {
+      false_t _ -> (case ((==:(forall ['a: Eq 'a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (false:bool, true:bool):(bool, bool)):bool {
       true_t _ -> {
     true:bool
   }:bool
@@ -137,12 +137,12 @@ functions {
       false_t _ -> {
     false:bool
   }:bool}):bool
-  (case ((==:(forall ['a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (((id:(forall ['a] 'a -> 'a) [bool]):(bool -> bool) true:bool):bool, ((id:(forall ['a] 'a -> 'a) [bool]):(bool -> bool) false:bool):bool):(bool, bool)):bool {
+  (case ((==:(forall ['a: Eq 'a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (((id:(forall ['a] 'a -> 'a) [bool]):(bool -> bool) true:bool):bool, ((id:(forall ['a] 'a -> 'a) [bool]):(bool -> bool) false:bool):bool):(bool, bool)):bool {
       true_t _ -> {
-    ((==:(forall ['a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (((id:(forall ['a] 'a -> 'a) [bool]):(bool -> bool) true:bool):bool, ((id:(forall ['a] 'a -> 'a) [bool]):(bool -> bool) false:bool):bool):(bool, bool)):bool
+    ((==:(forall ['a: Eq 'a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (((id:(forall ['a] 'a -> 'a) [bool]):(bool -> bool) true:bool):bool, ((id:(forall ['a] 'a -> 'a) [bool]):(bool -> bool) false:bool):bool):(bool, bool)):bool
   }:bool
       false_t _ -> {
-    ((==:(forall ['a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (((id:(forall ['a] 'a -> 'a) [bool]):(bool -> bool) false:bool):bool, ((id:(forall ['a] 'a -> 'a) [bool]):(bool -> bool) true:bool):bool):(bool, bool)):bool
+    ((==:(forall ['a: Eq 'a] ('a, 'a) -> bool) [bool]):((bool, bool) -> bool) (((id:(forall ['a] 'a -> 'a) [bool]):(bool -> bool) false:bool):bool, ((id:(forall ['a] 'a -> 'a) [bool]):(bool -> bool) true:bool):bool):(bool, bool)):bool
   }:bool}):bool
 }:bool
 }

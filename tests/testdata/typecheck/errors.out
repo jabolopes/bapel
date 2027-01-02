@@ -297,7 +297,7 @@ functions {
   (let sum: i64 = (0:(forall ['a: Integer] 'a) [i64]):i64):i64
   (let i: i64 = (0:(forall ['a: Integer] 'a) [i64]):i64):i64
   for {
-    (case ((<:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (i:i64, n:i64):(i64, i64)):bool {
+    (case ((<:(forall ['a: Ord 'a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (i:i64, n:i64):(i64, i64)):bool {
         true_t _ -> {
       (let v: i64 = {
         (let $pat2: Result i64 MyError = (make_ok:(i64 -> Result i64 MyError) i:i64):(Result i64 MyError)):(Result i64 MyError)

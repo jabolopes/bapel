@@ -387,7 +387,7 @@ functions {
     (let s: String r = ((StringBuilder::freeze:(forall ['a] Ptr (StringBuilder 'a) -> String 'a) [r]):(Ptr (StringBuilder r) -> String r) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [StringBuilder r]):(StringBuilder r -> Ptr (StringBuilder r)) sb:(StringBuilder r)):(Ptr (StringBuilder r)))):(String r)):(String r)
     (let j: i64 = (0:(forall ['a: Integer] 'a) [i64]):i64):i64
     for {
-      (case ((<:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (j:i64, n:i64):(i64, i64)):bool {
+      (case ((<:(forall ['a: Ord 'a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (j:i64, n:i64):(i64, i64)):bool {
           true_t _ -> {
         (j:i64 <- ((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (j:i64, (1:(forall ['a: Integer] 'a) [i64]):i64):(i64, i64)):i64):()
         ():()

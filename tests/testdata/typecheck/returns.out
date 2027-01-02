@@ -84,7 +84,7 @@ functions {
   /* tests/testdata/in/returns.bpl:42-48 */fn unit_for_loop(n: i64) -> () {
   (let i: i64 = (0:(forall ['a: Integer] 'a) [i64]):i64):i64
   for {
-    (case ((<:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (i:i64, n:i64):(i64, i64)):bool {
+    (case ((<:(forall ['a: Ord 'a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (i:i64, n:i64):(i64, i64)):bool {
         true_t _ -> {
       (i:i64 <- ((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (i:i64, (1:(forall ['a: Integer] 'a) [i64]):i64):(i64, i64)):i64):()
       (noop:(() -> ()) ():()):()
@@ -107,9 +107,9 @@ functions {
   /* tests/testdata/in/returns.bpl:58-67 */fn value_for_early_return(n: i64) -> i64 {
   (let i: i64 = (0:(forall ['a: Integer] 'a) [i64]):i64):i64
   for {
-    (case ((<:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (i:i64, n:i64):(i64, i64)):bool {
+    (case ((<:(forall ['a: Ord 'a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (i:i64, n:i64):(i64, i64)):bool {
         true_t _ -> {
-      (case ((==:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (i:i64, (5:(forall ['a: Integer] 'a) [i64]):i64):(i64, i64)):bool {
+      (case ((==:(forall ['a: Eq 'a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (i:i64, (5:(forall ['a: Integer] 'a) [i64]):i64):(i64, i64)):bool {
           true_t _ -> {
         (return i:i64):()
       }:()

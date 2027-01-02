@@ -389,7 +389,7 @@ functions {
         (case $next1:(Optional i64) {
             none _ -> break:()
             some x -> {
-          (case ((==:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (x:i64, (2:(forall ['a: Integer] 'a) [i64]):i64):(i64, i64)):bool {
+          (case ((==:(forall ['a: Eq 'a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (x:i64, (2:(forall ['a: Integer] 'a) [i64]):i64):(i64, i64)):bool {
               true_t _ -> {
             continue:()
           }:()

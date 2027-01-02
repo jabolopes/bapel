@@ -1,0 +1,26 @@
+module f_bounded_traits
+
+decls {
+  /* tests/testdata/in/f_bounded_traits.bpl:3-5 */ pub trait Same ['rhs] {
+  fn same(self: 'Self, other: 'rhs) -> bool
+}
+  /* tests/testdata/in/f_bounded_traits.bpl:13-15 */ check_same: forall ['a: Same 'a] ('a, 'a) -> bool
+  /* tests/testdata/in/f_bounded_traits.bpl:17-19 */ run: (i64, i64) -> bool
+}
+
+traitImpls {
+  /* tests/testdata/in/f_bounded_traits.bpl:7-11 */impl Same i64 for i64 {
+  fn same(self: i64, other: i64) -> bool {
+  == (self, other)
+}
+}
+}
+
+functions {
+  /* tests/testdata/in/f_bounded_traits.bpl:13-15 */fn check_same['a ∗](x: 'a, y: 'a) -> bool {
+  Same::same (x, y)
+}
+  /* tests/testdata/in/f_bounded_traits.bpl:17-19 */fn run(a: i64, b: i64) -> bool {
+  && (check_same (a, b), < (a, b))
+}
+}

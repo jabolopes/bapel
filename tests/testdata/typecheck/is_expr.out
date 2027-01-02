@@ -277,7 +277,7 @@ functions {
   (let out: i64 = (0:(forall ['a: Integer] 'a) [i64]):i64):i64
   (case a:(Optional i64) {
       some x -> (case b:(Optional i64) {
-      some y -> (case ((>:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (x:i64, y:i64):(i64, i64)):bool {
+      some y -> (case ((>:(forall ['a: Ord 'a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (x:i64, y:i64):(i64, i64)):bool {
       true_t _ -> {
     (out:i64 <- ((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (x:i64, y:i64):(i64, i64)):i64):()
     ():()
@@ -327,7 +327,7 @@ functions {
       none _ -> (0:(forall ['a: Integer] 'a) [i64]):i64}):i64
 }:i64
   /* tests/testdata/in/is_expr.bpl:47-54 */fn next_val(cur: Ptr i64) -> Optional i64 {
-  (case ((<=:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [i64]):(Ptr i64 -> i64) cur:(Ptr i64)):i64, (0:(forall ['a: Integer] 'a) [i64]):i64):(i64, i64)):bool {
+  (case ((<=:(forall ['a: Ord 'a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [i64]):(Ptr i64 -> i64) cur:(Ptr i64)):i64, (0:(forall ['a: Integer] 'a) [i64]):i64):(i64, i64)):bool {
       true_t _ -> {
     (return ((Optional::none:(forall ['a] () -> Optional 'a) [i64]):(() -> Optional i64) ():()):(Optional i64)):()
   }:()

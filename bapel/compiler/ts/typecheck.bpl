@@ -109,8 +109,11 @@ fn typecheck_app_type(
       if !forall_type.param.kind.equals &arg_kind {
         return Result.err "expected argument in type application to match forall type's kind";
       }
-      if self.satisfies_bounds (arg_type, &forall_type.param.bounds) is some msg {
-        return Result.err msg;
+      for b in forall_type.param.bounds {
+        let sb = IrType.substitute_var (&b, self.mod_reg, forall_type.param.var, arg_type);
+        if self.satisfies_bound (arg_type, &sb) is some msg {
+          return Result.err msg;
+        }
       }
 
       let (is_tm, trait_name, targs) = self.resolve_trait_method_app term;

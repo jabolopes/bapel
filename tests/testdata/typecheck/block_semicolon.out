@@ -430,7 +430,7 @@ functions {
         (case $next3:(Optional i64) {
             none _ -> break:()
             some x -> {
-          (case ((==:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (x:i64, (10:(forall ['a: Integer] 'a) [i64]):i64):(i64, i64)):bool {
+          (case ((==:(forall ['a: Eq 'a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (x:i64, (10:(forall ['a: Integer] 'a) [i64]):i64):(i64, i64)):bool {
               true_t _ -> {
             continue:()
           }:()
@@ -438,7 +438,7 @@ functions {
             ():()
           }:()}):()
           (sum:i64 <- ((+:(forall ['a: Numeric] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (sum:i64, x:i64):(i64, i64)):i64):()
-          (case ((>:(forall ['a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (sum:i64, (100:(forall ['a: Integer] 'a) [i64]):i64):(i64, i64)):bool {
+          (case ((>:(forall ['a: Ord 'a] ('a, 'a) -> bool) [i64]):((i64, i64) -> bool) (sum:i64, (100:(forall ['a: Integer] 'a) [i64]):i64):(i64, i64)):bool {
               true_t _ -> {
             break:()
           }:()
