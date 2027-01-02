@@ -175,6 +175,104 @@ pub trait IterablePtr ['iter] {
   fn iter_ptr(self: &Self) -> 'iter
 }
 
+pub trait Eq {
+  fn eq(self: &Self, other: &Self) -> bool
+}
+
+pub fn ne['a: Eq](a: &'a, b: &'a) -> bool {
+  !(a.eq b)
+}
+
+impl Eq for bool {
+  fn eq(self: &Self, other: &Self) -> bool { *self == *other }
+}
+impl Eq for i8 {
+  fn eq(self: &Self, other: &Self) -> bool { *self == *other }
+}
+impl Eq for i16 {
+  fn eq(self: &Self, other: &Self) -> bool { *self == *other }
+}
+impl Eq for i32 {
+  fn eq(self: &Self, other: &Self) -> bool { *self == *other }
+}
+impl Eq for i64 {
+  fn eq(self: &Self, other: &Self) -> bool { *self == *other }
+}
+impl Eq for f32 {
+  fn eq(self: &Self, other: &Self) -> bool { *self == *other }
+}
+impl Eq for f64 {
+  fn eq(self: &Self, other: &Self) -> bool { *self == *other }
+}
+impl ['r: Region] Eq for (String 'r) {
+  fn eq(self: &Self, other: &Self) -> bool { *self == *other }
+}
+impl Eq for ErrorCode {
+  fn eq(self: &Self, other: &Self) -> bool { self.to_i32 () == other.to_i32 () }
+}
+
+pub type Ordering = variant {
+  less (),
+  equal (),
+  greater ()
+}
+
+pub trait Ord {
+  fn cmp(self: &Self, other: &Self) -> Ordering
+}
+
+pub fn lt['a: Ord](a: &'a, b: &'a) -> bool {
+  match a.cmp b { less _ => true, equal _ => false, greater _ => false }
+}
+
+pub fn le['a: Ord](a: &'a, b: &'a) -> bool {
+  match a.cmp b { less _ => true, equal _ => true, greater _ => false }
+}
+
+pub fn gt['a: Ord](a: &'a, b: &'a) -> bool {
+  match a.cmp b { less _ => false, equal _ => false, greater _ => true }
+}
+
+pub fn ge['a: Ord](a: &'a, b: &'a) -> bool {
+  match a.cmp b { less _ => false, equal _ => true, greater _ => true }
+}
+
+impl Ord for i8 {
+  fn cmp(self: &Self, other: &Self) -> Ordering {
+    if *self < *other { Ordering.less () } else if *self > *other { Ordering.greater () } else { Ordering.equal () }
+  }
+}
+impl Ord for i16 {
+  fn cmp(self: &Self, other: &Self) -> Ordering {
+    if *self < *other { Ordering.less () } else if *self > *other { Ordering.greater () } else { Ordering.equal () }
+  }
+}
+impl Ord for i32 {
+  fn cmp(self: &Self, other: &Self) -> Ordering {
+    if *self < *other { Ordering.less () } else if *self > *other { Ordering.greater () } else { Ordering.equal () }
+  }
+}
+impl Ord for i64 {
+  fn cmp(self: &Self, other: &Self) -> Ordering {
+    if *self < *other { Ordering.less () } else if *self > *other { Ordering.greater () } else { Ordering.equal () }
+  }
+}
+impl Ord for f32 {
+  fn cmp(self: &Self, other: &Self) -> Ordering {
+    if *self < *other { Ordering.less () } else if *self > *other { Ordering.greater () } else { Ordering.equal () }
+  }
+}
+impl Ord for f64 {
+  fn cmp(self: &Self, other: &Self) -> Ordering {
+    if *self < *other { Ordering.less () } else if *self > *other { Ordering.greater () } else { Ordering.equal () }
+  }
+}
+impl ['r: Region] Ord for (String 'r) {
+  fn cmp(self: &Self, other: &Self) -> Ordering {
+    if *self < *other { Ordering.less () } else if *self > *other { Ordering.greater () } else { Ordering.equal () }
+  }
+}
+
 pub trait Numeric {}
 
 impl Numeric for i8 {}
@@ -183,6 +281,18 @@ impl Numeric for i32 {}
 impl Numeric for i64 {}
 impl Numeric for f32 {}
 impl Numeric for f64 {}
+
+pub trait Integer {}
+
+impl Integer for i8 {}
+impl Integer for i16 {}
+impl Integer for i32 {}
+impl Integer for i64 {}
+
+pub trait Float {}
+
+impl Float for f32 {}
+impl Float for f64 {}
 
 pub fn cast['to: Numeric, 'from: Numeric](v: 'from) -> 'to {
   cast_raw ['to, 'from] v
