@@ -242,6 +242,13 @@ scope ['m: Region] {
         }
       }
 
+      // Implicitly import bapel.core as prelude for all modules except bapel.core itself.
+      if mod.module_id.name != "bapel.core" {
+        let core_id = mod.module_id;
+        core_id.name <- "bapel.core";
+        resolve_module_import_rec ['m, tmp, 'Q] (q, reg, &core_id, &mod, &visiting, &completed, tmp)?;
+      }
+
       mod.mod_imports <- sort_resolved_imports (reg, &mod.mod_imports);
       let (fin_err, fin_decls) = comp_finalize_decls (reg, &mod.import_decls);
       if fin_err is some err {

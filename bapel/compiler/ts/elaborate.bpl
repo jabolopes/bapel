@@ -89,50 +89,7 @@ pub fn new_default_context(mod_reg: RegionHandle 'm, reg: RegionHandle 'r) -> Co
   ctx <- ctx.add_bind_unchecked (Binding.new_const ("f64", k));
   ctx <- ctx.add_bind_unchecked (Binding.new_const ("void", k));
 
-  // Built-in numeric and comparison trait impls so literals and operators work
-  // even in standalone modules that do not import bapel.core.
-  let no_tp: Vec 'm (TypeParam 'm (IrType 'm)) = Vec.empty ();
-  let no_m: Vec 'm (IrFunction 'm) = Vec.empty ();
-  let num_t: IrType 'm = IrType.new_name "Numeric";
-  let int_t: IrType 'm = IrType.new_name "Integer";
-  let flt_t: IrType 'm = IrType.new_name "Float";
-  let eq_t: IrType 'm = IrType.new_name "Eq";
-  let ord_t: IrType 'm = IrType.new_name "Ord";
-  let int_names = Vec.mk mod_reg;
-  int_names.push "i8";
-  int_names.push "i16";
-  int_names.push "i32";
-  int_names.push "i64";
-  int_names.push "u8";
-  int_names.push "u16";
-  int_names.push "u32";
-  int_names.push "u64";
-  for nm in int_names {
-    let t: IrType 'm = IrType.new_name nm;
-    ctx <- ctx.add_bind_unchecked (Binding.new_trait_impl (no_tp, num_t, t, no_m));
-    ctx <- ctx.add_bind_unchecked (Binding.new_trait_impl (no_tp, int_t, t, no_m));
-    ctx <- ctx.add_bind_unchecked (Binding.new_trait_impl (no_tp, IrType.new_app (mod_reg, eq_t, t), t, no_m));
-    ctx <- ctx.add_bind_unchecked (Binding.new_trait_impl (no_tp, IrType.new_app (mod_reg, ord_t, t), t, no_m));
-  }
-  let flt_names = Vec.mk mod_reg;
-  flt_names.push "f32";
-  flt_names.push "f64";
-  for nm in flt_names {
-    let t: IrType 'm = IrType.new_name nm;
-    ctx <- ctx.add_bind_unchecked (Binding.new_trait_impl (no_tp, num_t, t, no_m));
-    ctx <- ctx.add_bind_unchecked (Binding.new_trait_impl (no_tp, flt_t, t, no_m));
-    ctx <- ctx.add_bind_unchecked (Binding.new_trait_impl (no_tp, IrType.new_app (mod_reg, eq_t, t), t, no_m));
-    ctx <- ctx.add_bind_unchecked (Binding.new_trait_impl (no_tp, IrType.new_app (mod_reg, ord_t, t), t, no_m));
-  }
   let bool_t: IrType 'm = IrType.new_name "bool";
-  ctx <- ctx.add_bind_unchecked (Binding.new_trait_impl (no_tp, IrType.new_app (mod_reg, eq_t, bool_t), bool_t, no_m));
-  let str_tp = Vec.mk mod_reg;
-  str_tp.push (struct (TypeParam 'm (IrType 'm)) { var = "r", kind = IrKind.new_region (), bounds = Vec.mk mod_reg });
-  str_tp.push (struct (TypeParam 'm (IrType 'm)) { var = "s", kind = IrKind.new_region (), bounds = Vec.mk mod_reg });
-  let str_r = IrType.new_app (mod_reg, IrType.new_name "String", IrType.new_var "r");
-  let str_s = IrType.new_app (mod_reg, IrType.new_name "String", IrType.new_var "s");
-  ctx <- ctx.add_bind_unchecked (Binding.new_trait_impl (str_tp, IrType.new_app (mod_reg, eq_t, str_s), str_r, no_m));
-  ctx <- ctx.add_bind_unchecked (Binding.new_trait_impl (str_tp, IrType.new_app (mod_reg, ord_t, str_s), str_r, no_m));
   ctx <- ctx.add_bind_unchecked (Binding.new_term_decl ("true", bool_t));
   ctx <- ctx.add_bind_unchecked (Binding.new_term_decl ("false", bool_t));
 

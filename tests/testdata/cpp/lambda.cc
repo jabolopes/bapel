@@ -1,6 +1,8 @@
 
 #include "lambda.h"
 
+#include "bapel/core.h"
+
 namespace modules::lambda::internal {
 int8_t lambda() {
   std::function<int8_t(int8_t)> add = [](int8_t x) {

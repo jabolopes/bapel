@@ -1,6 +1,8 @@
 
 #include "blocks.h"
 
+#include "bapel/core.h"
+
 namespace modules::blocks::internal {
 std::monostate blocks1() {
   {

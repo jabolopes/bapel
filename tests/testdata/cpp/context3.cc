@@ -1,6 +1,8 @@
 
 #include "context3.h"
 
+#include "bapel/core.h"
+
 namespace modules::context3::internal {
 std::monostate x() { return std::monostate(); }
 

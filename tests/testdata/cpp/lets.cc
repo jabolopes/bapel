@@ -1,6 +1,8 @@
 
 #include "lets.h"
 
+#include "bapel/core.h"
+
 namespace modules::lets::internal {
 std::monostate lets() {
   int64_t x = static_cast<int64_t>(0);

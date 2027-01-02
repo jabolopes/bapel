@@ -1,6 +1,8 @@
 
 #include "scoping.h"
 
+#include "bapel/core.h"
+
 namespace modules::scoping {
 int64_t nested_block_shadow() {
   int64_t x = static_cast<int64_t>(10);

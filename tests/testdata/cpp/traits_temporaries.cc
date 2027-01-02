@@ -1,6 +1,8 @@
 
 #include "traits_temporaries.h"
 
+#include "bapel/core.h"
+
 namespace modules::traits_temporaries::internal {
 ::modules::traits_temporaries::internal::S make_s(int64_t val) {
   return {.x = val};

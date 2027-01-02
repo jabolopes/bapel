@@ -1,6 +1,8 @@
 
 #include "returns.h"
 
+#include "bapel/core.h"
+
 namespace modules::returns::internal {
 int8_t return1() { return static_cast<int8_t>(0); }
 

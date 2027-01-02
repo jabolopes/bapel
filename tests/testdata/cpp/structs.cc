@@ -1,6 +1,8 @@
 
 #include "structs.h"
 
+#include "bapel/core.h"
+
 namespace modules::structs::internal {
 ::modules::structs::internal::Point mkStruct1() {
   return ::modules::structs::internal::Point{.x = static_cast<int8_t>(1),

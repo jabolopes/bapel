@@ -1,6 +1,8 @@
 
 #include "traits_bounds_ok.h"
 
+#include "bapel/core.h"
+
 namespace modules::traits_bounds_ok {
 int64_t test_vector(::modules::traits_bounds_ok::Ptr<
                     ::modules::traits_bounds_ok::Vector<int64_t>>

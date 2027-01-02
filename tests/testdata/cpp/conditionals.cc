@@ -1,6 +1,8 @@
 
 #include "conditionals.h"
 
+#include "bapel/core.h"
+
 namespace modules::conditionals::internal {
 std::monostate conditionals() {
   true;

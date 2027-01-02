@@ -1,6 +1,8 @@
 
 #include "pattern_match.h"
 
+#include "bapel/core.h"
+
 namespace modules::pattern_match {
 bool is_red(::modules::pattern_match::Color c) {
   {

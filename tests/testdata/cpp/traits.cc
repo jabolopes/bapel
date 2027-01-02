@@ -1,6 +1,8 @@
 
 #include "traits.h"
 
+#include "bapel/core.h"
+
 namespace modules::traits {
 ::modules::traits::Point make_point(int64_t x, int64_t y) {
   return {.x = x, .y = y};

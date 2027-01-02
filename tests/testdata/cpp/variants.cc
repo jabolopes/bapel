@@ -1,6 +1,8 @@
 
 #include "variants.h"
 
+#include "bapel/core.h"
+
 namespace modules::variants {
 ::modules::variants::One mkOne() {
   ::modules::variants::One v =

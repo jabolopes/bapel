@@ -10,6 +10,7 @@
 #include <variant>
 #include <vector>
 
+#include "bapel/core.h"
 #include "bapel/core_variant.h"
 
 namespace modules::types::internal {

@@ -81,6 +81,16 @@ _bapel_codegen = rule(
     toolchains = [Label("//:bapel_toolchain_type")],
 )
 
+_CORE_DEP = str(Label("//:bapel_core"))
+
+def _with_prelude(module_name, deps):
+    if module_name == "bapel.core":
+        return deps
+    for d in deps:
+        if d.endswith(":bapel_core") or d == "bapel_core":
+            return deps
+    return list(deps) + [_CORE_DEP]
+
 def _bpl_dep(label):
     return label + ".bpl"
 
@@ -96,6 +106,7 @@ def bapel_library(
         linkopts = [],
         visibility = None):
     """Compiles a Bapel module into a C++ library."""
+    deps = _with_prelude(module_name, deps)
     codegen_name = name + ".bpl"
     _bapel_codegen(
         name = codegen_name,
@@ -137,6 +148,7 @@ def bapel_binary(
         linkopts = [],
         visibility = None):
     """Compiles a Bapel module with `pub fn main` into a native executable."""
+    deps = _with_prelude(module_name, deps)
     codegen_name = name + ".bpl"
     _bapel_codegen(
         name = codegen_name,
@@ -176,6 +188,7 @@ def bapel_test(
         linkopts = [],
         data = []):
     """Compiles a Bapel `*_test.bpl` module into a Bazel test target."""
+    deps = _with_prelude(module_name, deps)
     codegen_name = name + ".bpl"
     _bapel_codegen(
         name = codegen_name,

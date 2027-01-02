@@ -1,6 +1,8 @@
 
 #include "operators.h"
 
+#include "bapel/core.h"
+
 namespace modules::operators::internal {
 bool operators() {
   int8_t x = static_cast<int8_t>(0);

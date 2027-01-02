@@ -1,6 +1,8 @@
 
 #include "traits_inherent_impl.h"
 
+#include "bapel/core.h"
+
 namespace modules::traits_inherent_impl {
 int64_t test_vector(::modules::traits_inherent_impl::Ptr<
                     ::modules::traits_inherent_impl::Vector<int64_t>>

@@ -1,6 +1,8 @@
 
 #include "number_literals.h"
 
+#include "bapel/core.h"
+
 namespace modules::number_literals::internal {
 std::monostate callWithIDs() {
   int8_t i = static_cast<int8_t>(0);

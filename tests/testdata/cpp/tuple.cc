@@ -1,6 +1,8 @@
 
 #include "tuple.h"
 
+#include "bapel/core.h"
+
 namespace modules::tuple::internal {
 std::tuple<int8_t, int16_t> mkTuple1() {
   return std::make_tuple(static_cast<int8_t>(1), static_cast<int16_t>(2));
