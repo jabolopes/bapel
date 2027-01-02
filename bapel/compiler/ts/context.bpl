@@ -572,9 +572,10 @@ impl Context 'm 'r {
     }
   }
 
-  fn lookup_method(self: &Self, receiver_type: &IrType 'm, method_name: &String 'm) -> (bool, String 'm, IrType 'm, Vec 'm (IrType 'm)) {
+  fn lookup_method(self: &Self, receiver_type: &IrType 'm, method_name: &String 'm) -> (bool, String 'm, IrType 'm, Vec 'm (IrType 'm), Vec 'm (String 'm)) {
     let empty_t = IrType.new_unit ();
     let empty_args = Vec.mk self.mod_reg;
+    let empty_unbound: Vec 'm (String 'm) = Vec.mk self.mod_reg;
     let value_type = *receiver_type;
     for {
       let is_ptr = match value_type.data {
@@ -602,7 +603,7 @@ impl Context 'm 'r {
       format (&sb, "{base_name}::{*method_name}");
       let inh_name = sb.freeze ();
       if self.lookup_term &inh_name is some t {
-        return (true, inh_name, t, empty_args);
+        return (true, inh_name, t, empty_args, empty_unbound);
       }
     }
 
@@ -627,7 +628,7 @@ impl Context 'm 'r {
             for ba in bargs {
               targs.push ba;
             }
-            return (true, tm_name, t, targs);
+            return (true, tm_name, t, targs, empty_unbound);
           }
         }
       }
@@ -664,7 +665,13 @@ impl Context 'm 'r {
                 }
                 targs.push sub_ra;
               }
-              return (true, tm_name, t, targs);
+              let unbound = Vec.mk self.mod_reg;
+              for tp in ti.type_params {
+                if subs.get &(tp.var) is none {
+                  unbound.push tp.var;
+                }
+              }
+              return (true, tm_name, t, targs, unbound);
             }
           }
         }
@@ -672,7 +679,7 @@ impl Context 'm 'r {
       idx <- idx - 1;
     }
     let empty_s: String 'm = "";
-    (false, empty_s, empty_t, empty_args)
+    (false, empty_s, empty_t, empty_args, empty_unbound)
   }
 
   fn add_symbol(self: &Self, d: &IrDecl 'm) -> (Optional (String 'r), Context 'm 'r) {

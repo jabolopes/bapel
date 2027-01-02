@@ -212,7 +212,7 @@ fn infer_projection(
   }
 
   let resolved_raw = self.state.default_if_literal_evar &obj_raw;
-  let (found, method_name, method_type, targs) = ctx.lookup_method (&resolved_raw, &label);
+  let (found, method_name, method_type, targs, unbound) = ctx.lookup_method (&resolved_raw, &label);
   if found {
     let ft = method_type.forall_body ();
     if ft.data is fun_t fun_data {
@@ -225,8 +225,19 @@ fn infer_projection(
         let adj = adjust_receiver (ctx.mod_reg, &obj_term, &obj_type, farg);
         let new_fun = IrTerm.new_var method_name;
         new_fun.pos <- pos;
+        let ub_evars = Vec.mk ctx.mod_reg;
+        for _ in unbound {
+          ub_evars.push (self.state.new_evar ());
+        }
         for targ in targs {
-          new_fun <- IrTerm.new_app_type (ctx.mod_reg, new_fun, targ, none_t, pos);
+          let sub_targ = targ;
+          let ui: i64 = 0;
+          for uv in unbound {
+            let ev = ub_evars.get ui;
+            sub_targ <- IrType.substitute_var (&sub_targ, ctx.mod_reg, uv, &ev);
+            ui <- ui + 1;
+          }
+          new_fun <- IrTerm.new_app_type (ctx.mod_reg, new_fun, sub_targ, none_t, pos);
         }
         let rewritten = IrTerm.new_app_term (ctx.mod_reg, new_fun, adj, none_t, pos);
         return self.infer_term_res (ctx, &rewritten, parent_is_app_type, expect_type);
@@ -299,7 +310,7 @@ fn infer_app_term(
     )?;
     if recv_term.typ is some rtt && ctx.lookup_field_type (&rtt, &proj.label) is none {
       let resolved_rtt = self.state.default_if_literal_evar &rtt;
-      let (found, method_name, method_type, targs) = ctx.lookup_method (&resolved_rtt, &proj.label);
+      let (found, method_name, method_type, targs, unbound) = ctx.lookup_method (&resolved_rtt, &proj.label);
       if found {
         let ft = method_type.forall_body ();
         if ft.data is fun_t fun_data {
@@ -341,8 +352,19 @@ fn infer_app_term(
           }
           let new_fun = IrTerm.new_var method_name;
           new_fun.pos <- fun_ptr.pos;
+          let ub_evars = Vec.mk ctx.mod_reg;
+          for _ in unbound {
+            ub_evars.push (self.state.new_evar ());
+          }
           for targ in targs {
-            new_fun <- IrTerm.new_app_type (ctx.mod_reg, new_fun, targ, none_t, fun_ptr.pos);
+            let sub_targ = targ;
+            let ui: i64 = 0;
+            for uv in unbound {
+              let ev = ub_evars.get ui;
+              sub_targ <- IrType.substitute_var (&sub_targ, ctx.mod_reg, uv, &ev);
+              ui <- ui + 1;
+            }
+            new_fun <- IrTerm.new_app_type (ctx.mod_reg, new_fun, sub_targ, none_t, fun_ptr.pos);
           }
           let rewritten = IrTerm.new_app_term (ctx.mod_reg, new_fun, new_arg, none_t, pos);
           return self.infer_term_res (ctx, &rewritten, parent_is_app_type, expect_type);
