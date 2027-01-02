@@ -25,9 +25,9 @@ extern {
   decl bit_not_raw: forall ['a] 'a -> 'a
   decl shl_raw: forall ['a] ('a, i64) -> 'a
   decl shr_raw: forall ['a] ('a, i64) -> 'a
-  decl eq_raw: forall ['a] ('a, 'a) -> bool
-  decl lt_raw: forall ['a] ('a, 'a) -> bool
-  decl gt_raw: forall ['a] ('a, 'a) -> bool
+  decl eq_raw: forall ['a, 'b] ('a, 'b) -> bool
+  decl lt_raw: forall ['a, 'b] ('a, 'b) -> bool
+  decl gt_raw: forall ['a, 'b] ('a, 'b) -> bool
   pub print: forall ['a] 'a -> ()
   pub eprint: forall ['a] 'a -> ()
 
@@ -184,40 +184,36 @@ pub trait IterablePtr ['iter] {
   fn iter_ptr(self: &Self) -> 'iter
 }
 
-pub trait Eq {
-  fn eq(self: &Self, other: &Self) -> bool
+pub trait Eq ['rhs] {
+  fn eq(self: &Self, other: &'rhs) -> bool
 }
 
-pub fn ne['a: Eq](a: &'a, b: &'a) -> bool {
-  !(a.eq b)
+impl Eq bool for bool {
+  fn eq(self: &Self, other: &bool) -> bool { eq_raw [bool, bool] (*self, *other) }
 }
-
-impl Eq for bool {
-  fn eq(self: &Self, other: &Self) -> bool { eq_raw [bool] (*self, *other) }
+impl Eq i8 for i8 {
+  fn eq(self: &Self, other: &i8) -> bool { eq_raw [i8, i8] (*self, *other) }
 }
-impl Eq for i8 {
-  fn eq(self: &Self, other: &Self) -> bool { eq_raw [i8] (*self, *other) }
+impl Eq i16 for i16 {
+  fn eq(self: &Self, other: &i16) -> bool { eq_raw [i16, i16] (*self, *other) }
 }
-impl Eq for i16 {
-  fn eq(self: &Self, other: &Self) -> bool { eq_raw [i16] (*self, *other) }
+impl Eq i32 for i32 {
+  fn eq(self: &Self, other: &i32) -> bool { eq_raw [i32, i32] (*self, *other) }
 }
-impl Eq for i32 {
-  fn eq(self: &Self, other: &Self) -> bool { eq_raw [i32] (*self, *other) }
+impl Eq i64 for i64 {
+  fn eq(self: &Self, other: &i64) -> bool { eq_raw [i64, i64] (*self, *other) }
 }
-impl Eq for i64 {
-  fn eq(self: &Self, other: &Self) -> bool { eq_raw [i64] (*self, *other) }
+impl Eq f32 for f32 {
+  fn eq(self: &Self, other: &f32) -> bool { eq_raw [f32, f32] (*self, *other) }
 }
-impl Eq for f32 {
-  fn eq(self: &Self, other: &Self) -> bool { eq_raw [f32] (*self, *other) }
+impl Eq f64 for f64 {
+  fn eq(self: &Self, other: &f64) -> bool { eq_raw [f64, f64] (*self, *other) }
 }
-impl Eq for f64 {
-  fn eq(self: &Self, other: &Self) -> bool { eq_raw [f64] (*self, *other) }
+impl ['r: Region, 's: Region] Eq (String 's) for (String 'r) {
+  fn eq(self: &Self, other: &(String 's)) -> bool { eq_raw [String 'r, String 's] (*self, *other) }
 }
-impl ['r: Region] Eq for (String 'r) {
-  fn eq(self: &Self, other: &Self) -> bool { eq_raw [String 'r] (*self, *other) }
-}
-impl Eq for ErrorCode {
-  fn eq(self: &Self, other: &Self) -> bool { eq_raw [i32] (self.to_i32 (), other.to_i32 ()) }
+impl Eq ErrorCode for ErrorCode {
+  fn eq(self: &Self, other: &ErrorCode) -> bool { eq_raw [i32, i32] (self.to_i32 (), other.to_i32 ()) }
 }
 
 pub type Ordering = variant {
@@ -226,59 +222,43 @@ pub type Ordering = variant {
   greater ()
 }
 
-pub trait Ord {
-  fn cmp(self: &Self, other: &Self) -> Ordering
+pub trait Ord ['rhs] {
+  fn cmp(self: &Self, other: &'rhs) -> Ordering
 }
 
-pub fn lt['a: Ord](a: &'a, b: &'a) -> bool {
-  match a.cmp b { less _ => true, equal _ => false, greater _ => false }
-}
-
-pub fn le['a: Ord](a: &'a, b: &'a) -> bool {
-  match a.cmp b { less _ => true, equal _ => true, greater _ => false }
-}
-
-pub fn gt['a: Ord](a: &'a, b: &'a) -> bool {
-  match a.cmp b { less _ => false, equal _ => false, greater _ => true }
-}
-
-pub fn ge['a: Ord](a: &'a, b: &'a) -> bool {
-  match a.cmp b { less _ => false, equal _ => true, greater _ => true }
-}
-
-impl Ord for i8 {
-  fn cmp(self: &Self, other: &Self) -> Ordering {
-    if lt_raw [i8] (*self, *other) { Ordering.less () } else if gt_raw [i8] (*self, *other) { Ordering.greater () } else { Ordering.equal () }
+impl Ord i8 for i8 {
+  fn cmp(self: &Self, other: &i8) -> Ordering {
+    if lt_raw [i8, i8] (*self, *other) { Ordering.less () } else if gt_raw [i8, i8] (*self, *other) { Ordering.greater () } else { Ordering.equal () }
   }
 }
-impl Ord for i16 {
-  fn cmp(self: &Self, other: &Self) -> Ordering {
-    if lt_raw [i16] (*self, *other) { Ordering.less () } else if gt_raw [i16] (*self, *other) { Ordering.greater () } else { Ordering.equal () }
+impl Ord i16 for i16 {
+  fn cmp(self: &Self, other: &i16) -> Ordering {
+    if lt_raw [i16, i16] (*self, *other) { Ordering.less () } else if gt_raw [i16, i16] (*self, *other) { Ordering.greater () } else { Ordering.equal () }
   }
 }
-impl Ord for i32 {
-  fn cmp(self: &Self, other: &Self) -> Ordering {
-    if lt_raw [i32] (*self, *other) { Ordering.less () } else if gt_raw [i32] (*self, *other) { Ordering.greater () } else { Ordering.equal () }
+impl Ord i32 for i32 {
+  fn cmp(self: &Self, other: &i32) -> Ordering {
+    if lt_raw [i32, i32] (*self, *other) { Ordering.less () } else if gt_raw [i32, i32] (*self, *other) { Ordering.greater () } else { Ordering.equal () }
   }
 }
-impl Ord for i64 {
-  fn cmp(self: &Self, other: &Self) -> Ordering {
-    if lt_raw [i64] (*self, *other) { Ordering.less () } else if gt_raw [i64] (*self, *other) { Ordering.greater () } else { Ordering.equal () }
+impl Ord i64 for i64 {
+  fn cmp(self: &Self, other: &i64) -> Ordering {
+    if lt_raw [i64, i64] (*self, *other) { Ordering.less () } else if gt_raw [i64, i64] (*self, *other) { Ordering.greater () } else { Ordering.equal () }
   }
 }
-impl Ord for f32 {
-  fn cmp(self: &Self, other: &Self) -> Ordering {
-    if lt_raw [f32] (*self, *other) { Ordering.less () } else if gt_raw [f32] (*self, *other) { Ordering.greater () } else { Ordering.equal () }
+impl Ord f32 for f32 {
+  fn cmp(self: &Self, other: &f32) -> Ordering {
+    if lt_raw [f32, f32] (*self, *other) { Ordering.less () } else if gt_raw [f32, f32] (*self, *other) { Ordering.greater () } else { Ordering.equal () }
   }
 }
-impl Ord for f64 {
-  fn cmp(self: &Self, other: &Self) -> Ordering {
-    if lt_raw [f64] (*self, *other) { Ordering.less () } else if gt_raw [f64] (*self, *other) { Ordering.greater () } else { Ordering.equal () }
+impl Ord f64 for f64 {
+  fn cmp(self: &Self, other: &f64) -> Ordering {
+    if lt_raw [f64, f64] (*self, *other) { Ordering.less () } else if gt_raw [f64, f64] (*self, *other) { Ordering.greater () } else { Ordering.equal () }
   }
 }
-impl ['r: Region] Ord for (String 'r) {
-  fn cmp(self: &Self, other: &Self) -> Ordering {
-    if lt_raw [String 'r] (*self, *other) { Ordering.less () } else if gt_raw [String 'r] (*self, *other) { Ordering.greater () } else { Ordering.equal () }
+impl ['r: Region, 's: Region] Ord (String 's) for (String 'r) {
+  fn cmp(self: &Self, other: &(String 's)) -> Ordering {
+    if lt_raw [String 'r, String 's] (*self, *other) { Ordering.less () } else if gt_raw [String 'r, String 's] (*self, *other) { Ordering.greater () } else { Ordering.equal () }
   }
 }
 
