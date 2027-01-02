@@ -572,10 +572,9 @@ impl Context 'm 'r {
     }
   }
 
-  fn lookup_method(self: &Self, receiver_type: &IrType 'm, method_name: &String 'm) -> (bool, String 'm, IrType 'm, Vec 'm (IrType 'm), Vec 'm (String 'm)) {
+  fn lookup_method(self: &Self, receiver_type: &IrType 'm, method_name: &String 'm) -> (bool, String 'm, IrType 'm, Vec 'm (IrType 'm)) {
     let empty_t = IrType.new_unit ();
     let empty_args = Vec.mk self.mod_reg;
-    let empty_unbound: Vec 'm (String 'm) = Vec.mk self.mod_reg;
     let value_type = *receiver_type;
     for {
       let is_ptr = match value_type.data {
@@ -603,7 +602,7 @@ impl Context 'm 'r {
       format (&sb, "{base_name}::{*method_name}");
       let inh_name = sb.freeze ();
       if self.lookup_term &inh_name is some t {
-        return (true, inh_name, t, empty_args, empty_unbound);
+        return (true, inh_name, t, empty_args);
       }
     }
 
@@ -628,7 +627,7 @@ impl Context 'm 'r {
             for ba in bargs {
               targs.push ba;
             }
-            return (true, tm_name, t, targs, empty_unbound);
+            return (true, tm_name, t, targs);
           }
         }
       }
@@ -654,24 +653,26 @@ impl Context 'm 'r {
             if self.lookup_term &tm_name is some t {
               let targs = Vec.mk self.mod_reg;
               targs.push value_type;
-              let raw_args = ti.trait_type.app_args self.mod_reg;
-              for ra in raw_args {
-                let sub_ra = ra;
-                let skeys = subs.keys ();
-                for sk in skeys {
-                  if subs.get &sk is some sv {
-                    sub_ra <- IrType.substitute_var (&sub_ra, self.mod_reg, sk, &sv);
-                  }
-                }
-                targs.push sub_ra;
-              }
-              let unbound = Vec.mk self.mod_reg;
+              let has_unbound = false;
               for tp in ti.type_params {
                 if subs.get &(tp.var) is none {
-                  unbound.push tp.var;
+                  has_unbound <- true;
                 }
               }
-              return (true, tm_name, t, targs, unbound);
+              if !has_unbound {
+                let raw_args = ti.trait_type.app_args self.mod_reg;
+                for ra in raw_args {
+                  let sub_ra = ra;
+                  let skeys = subs.keys ();
+                  for sk in skeys {
+                    if subs.get &sk is some sv {
+                      sub_ra <- IrType.substitute_var (&sub_ra, self.mod_reg, sk, &sv);
+                    }
+                  }
+                  targs.push sub_ra;
+                }
+              }
+              return (true, tm_name, t, targs);
             }
           }
         }
@@ -679,7 +680,7 @@ impl Context 'm 'r {
       idx <- idx - 1;
     }
     let empty_s: String 'm = "";
-    (false, empty_s, empty_t, empty_args, empty_unbound)
+    (false, empty_s, empty_t, empty_args)
   }
 
   fn add_symbol(self: &Self, d: &IrDecl 'm) -> (Optional (String 'r), Context 'm 'r) {
