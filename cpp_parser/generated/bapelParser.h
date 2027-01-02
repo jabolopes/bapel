@@ -19,13 +19,13 @@ public:
     ELSE = 25, FOR = 26, BREAK = 27, CONTINUE = 28, TRAIT = 29, IMPL = 30, 
     EXTERN = 31, DOUBLE_COLON = 32, ARROW = 33, FAT_ARROW = 34, LARROW = 35, 
     OR = 36, AND = 37, NE = 38, EQ = 39, GE = 40, LE = 41, GT = 42, LT = 43, 
-    PLUS = 44, MINUS = 45, MUL = 46, DIV = 47, NOT = 48, AMP = 49, DOT = 50, 
-    ASSIGN = 51, COMMA = 52, SEMI = 53, COLON = 54, LBRACE = 55, RBRACE = 56, 
-    LPAREN = 57, RPAREN = 58, LBRACKET = 59, RBRACKET = 60, SINGLE_QUOTE = 61, 
-    QUESTION = 62, IDENTIFIER = 63, INT_LITERAL = 64, FLOAT_LITERAL = 65, 
-    RUNE_LITERAL = 66, STRING_LITERAL = 67, RAW_STRING_LITERAL = 68, UNTERMINATED_RUNE_LITERAL = 69, 
-    UNTERMINATED_STRING_LITERAL = 70, UNTERMINATED_RAW_STRING_LITERAL = 71, 
-    UNTERMINATED_BLOCK_COMMENT = 72, WS = 73, LINE_COMMENT = 74, BLOCK_COMMENT = 75
+    PLUS = 44, MINUS = 45, MUL = 46, DIV = 47, MOD = 48, NOT = 49, AMP = 50, 
+    DOT = 51, ASSIGN = 52, COMMA = 53, SEMI = 54, COLON = 55, LBRACE = 56, 
+    RBRACE = 57, LPAREN = 58, RPAREN = 59, LBRACKET = 60, RBRACKET = 61, 
+    SINGLE_QUOTE = 62, QUESTION = 63, IDENTIFIER = 64, INT_LITERAL = 65, 
+    FLOAT_LITERAL = 66, RUNE_LITERAL = 67, STRING_LITERAL = 68, RAW_STRING_LITERAL = 69, 
+    UNTERMINATED_RUNE_LITERAL = 70, UNTERMINATED_STRING_LITERAL = 71, UNTERMINATED_RAW_STRING_LITERAL = 72, 
+    UNTERMINATED_BLOCK_COMMENT = 73, WS = 74, LINE_COMMENT = 75, BLOCK_COMMENT = 76
   };
 
   enum {
@@ -1622,6 +1622,7 @@ public:
     OperatorExprContext* operatorExpr(size_t i);
     antlr4::tree::TerminalNode *MUL();
     antlr4::tree::TerminalNode *DIV();
+    antlr4::tree::TerminalNode *MOD();
     TypeApplicativeArgsContext *typeApplicativeArgs();
     antlr4::tree::TerminalNode *PLUS();
     antlr4::tree::TerminalNode *MINUS();
@@ -1935,6 +1936,7 @@ public:
     antlr4::tree::TerminalNode *MINUS();
     antlr4::tree::TerminalNode *MUL();
     antlr4::tree::TerminalNode *DIV();
+    antlr4::tree::TerminalNode *MOD();
     antlr4::tree::TerminalNode *NOT();
 
 

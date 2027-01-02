@@ -32,7 +32,7 @@ fn operator_type(mod_reg: RegionHandle 'm, op: String) -> IrType 'm {
     args.push a_var;
     return IrType.new_forall (mod_reg, tp_a, IrType.new_fun (mod_reg, IrType.new_tuple args, bool_t));
   }
-  if op == "+" || op == "-" || op == "*" || op == "/" {
+  if op == "+" || op == "-" || op == "*" || op == "/" || op == "%" {
     let args = Vec.mk mod_reg;
     args.push a_var;
     args.push a_var;
@@ -65,6 +65,10 @@ pub fn new_default_context(mod_reg: RegionHandle 'm, reg: RegionHandle 'r) -> Co
   ctx <- ctx.add_bind_unchecked (Binding.new_const ("i16", k));
   ctx <- ctx.add_bind_unchecked (Binding.new_const ("i32", k));
   ctx <- ctx.add_bind_unchecked (Binding.new_const ("i64", k));
+  ctx <- ctx.add_bind_unchecked (Binding.new_const ("u8", k));
+  ctx <- ctx.add_bind_unchecked (Binding.new_const ("u16", k));
+  ctx <- ctx.add_bind_unchecked (Binding.new_const ("u32", k));
+  ctx <- ctx.add_bind_unchecked (Binding.new_const ("u64", k));
   ctx <- ctx.add_bind_unchecked (Binding.new_const ("f32", k));
   ctx <- ctx.add_bind_unchecked (Binding.new_const ("f64", k));
   ctx <- ctx.add_bind_unchecked (Binding.new_const ("void", k));
@@ -85,6 +89,7 @@ pub fn new_default_context(mod_reg: RegionHandle 'm, reg: RegionHandle 'r) -> Co
   ctx <- ctx.add_bind_unchecked (Binding.new_term_decl ("-", operator_type (mod_reg, "-")));
   ctx <- ctx.add_bind_unchecked (Binding.new_term_decl ("*", operator_type (mod_reg, "*")));
   ctx <- ctx.add_bind_unchecked (Binding.new_term_decl ("/", operator_type (mod_reg, "/")));
+  ctx <- ctx.add_bind_unchecked (Binding.new_term_decl ("%", operator_type (mod_reg, "%")));
   ctx <- ctx.add_bind_unchecked (Binding.new_term_decl ("!", operator_type (mod_reg, "!")));
 
   // Built-in region types: Static, Global :: Region; RegionHandle :: Region -> *; RegionPtr, RegionMutPtr :: Region -> * -> *

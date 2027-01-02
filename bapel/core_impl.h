@@ -80,6 +80,13 @@ inline int64_t i32_to_i64(int32_t c) { return c; }
 
 inline int32_t i64_to_i32(int64_t c) { return c; }
 
+namespace internal {
+template <typename To, typename From>
+inline To cast_raw(From v) {
+  return static_cast<To>(v);
+}
+}  // namespace internal
+
 template <typename T1, typename T2>
 std::ostream& operator<<(std::ostream& os, std::tuple<T1, T2> const& v) {
   return os << "("

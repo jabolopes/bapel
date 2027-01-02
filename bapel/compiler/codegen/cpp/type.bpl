@@ -185,6 +185,14 @@ fn print_type(p: &Self, typ: &IrType 'm) -> () {
         p.write "int32_t";
       } else if nv == "i64" {
         p.write "int64_t";
+      } else if nv == "u8" {
+        p.write "uint8_t";
+      } else if nv == "u16" {
+        p.write "uint16_t";
+      } else if nv == "u32" {
+        p.write "uint32_t";
+      } else if nv == "u64" {
+        p.write "uint64_t";
       } else if nv == "f32" {
         p.write "float";
       } else if nv == "f64" {

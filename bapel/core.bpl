@@ -18,6 +18,7 @@ extern {
   pub i16_to_i64: i16 -> i64
   pub i32_to_i64: i32 -> i64
   pub i64_to_i32: i64 -> i32
+  decl cast_raw: forall ['to, 'from] 'from -> 'to
   pub print: forall ['a] 'a -> ()
   pub eprint: forall ['a] 'a -> ()
 
@@ -172,6 +173,19 @@ pub trait Iterable ['iter] {
 
 pub trait IterablePtr ['iter] {
   fn iter_ptr(self: &Self) -> 'iter
+}
+
+pub trait Numeric {}
+
+impl Numeric for i8 {}
+impl Numeric for i16 {}
+impl Numeric for i32 {}
+impl Numeric for i64 {}
+impl Numeric for f32 {}
+impl Numeric for f64 {}
+
+pub fn cast['to: Numeric, 'from: Numeric](v: 'from) -> 'to {
+  cast_raw ['to, 'from] v
 }
 
 

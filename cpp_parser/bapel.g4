@@ -214,7 +214,7 @@ expressionStatement: expressionWithoutBlock SEMI
 // Operators
 operatorExpr: applicativeExpr                                                       # opApplicative
             | op=(NOT | MINUS) typeApplicativeArgs? operatorExpr                    # opUnary
-            | operatorExpr op=(MUL | DIV) typeApplicativeArgs? operatorExpr         # opBinary
+            | operatorExpr op=(MUL | DIV | MOD) typeApplicativeArgs? operatorExpr   # opBinary
             | operatorExpr op=(PLUS | MINUS) typeApplicativeArgs? operatorExpr      # opBinary
             | operatorExpr op=(GT | GE | LT | LE) typeApplicativeArgs? operatorExpr # opBinary
             | operatorExpr op=(NE | EQ) typeApplicativeArgs? operatorExpr           # opBinary
@@ -276,7 +276,7 @@ tupleExprArgs: expression (COMMA expression)+;
 varExpr: id;
 
 id: idTokens
-  | LPAREN ( OR | AND | NE | EQ | GT | GE | LT | LE | PLUS | MINUS | MUL | DIV | NOT ) RPAREN
+  | LPAREN ( OR | AND | NE | EQ | GT | GE | LT | LE | PLUS | MINUS | MUL | DIV | MOD | NOT ) RPAREN
   ;
 
 idTokens: IDENTIFIER (DOUBLE_COLON IDENTIFIER)*;
@@ -331,6 +331,7 @@ PLUS: '+';
 MINUS: '-';
 MUL: '*';
 DIV: '/';
+MOD: '%';
 NOT: '!';
 AMP: '&';
 DOT: '.';

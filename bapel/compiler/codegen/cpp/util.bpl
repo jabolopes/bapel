@@ -25,6 +25,7 @@ fn is_operator(v: String) -> bool {
   if v == "*" { return true; }
   if v == "/" { return true; }
   if v == "%" { return true; }
+  if v == "%" { return true; }
   if v == "==" { return true; }
   if v == "!=" { return true; }
   if v == "<" { return true; }

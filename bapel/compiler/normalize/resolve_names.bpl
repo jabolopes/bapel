@@ -11,7 +11,8 @@ imports {
 
 fn is_builtin_type(name: String) -> bool {
   name == "bool" || name == "i8" || name == "i16" || name == "i32" ||
-  name == "i64" || name == "f32" || name == "f64" || name == "void" ||
+  name == "i64" || name == "u8" || name == "u16" || name == "u32" ||
+  name == "u64" || name == "f32" || name == "f64" || name == "void" ||
   name == "Static" || name == "Global" || name == "RegionHandle" ||
   name == "RegionPtr" || name == "RegionMutPtr" || name == "Self"
 }
@@ -20,7 +21,7 @@ fn is_builtin_term(name: String) -> bool {
   name == "true" || name == "false" ||
   name == "||" || name == "&&" || name == "!=" || name == "==" ||
   name == ">" || name == ">=" || name == "<" || name == "<=" ||
-  name == "+" || name == "-" || name == "*" || name == "/" || name == "!"
+  name == "+" || name == "-" || name == "*" || name == "/" || name == "%" || name == "!"
 }
 
 fn is_unit_else_block(e: &AstExpr) -> bool {
