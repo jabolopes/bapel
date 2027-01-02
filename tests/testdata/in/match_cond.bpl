@@ -1,8 +1,5 @@
 module match_cond
 
-imports {
-  bapel.core
-}
 
 pub fn classify(a: Optional i64, b: Optional i64, c: i64) -> i64 {
   match {

@@ -2,7 +2,6 @@ module tuple_destructure
 
 imports {
   bapel.collections
-  bapel.core
   bapel.region
 }
 

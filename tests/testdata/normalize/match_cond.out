@@ -244,12 +244,12 @@ importDecls {
 }
 
 decls {
-  /* tests/testdata/in/match_cond.bpl:7-14 */ pub classify: (Optional i64, Optional i64, i64) -> i64
-  /* tests/testdata/in/match_cond.bpl:16-21 */ pub update_first: (Ptr (Optional i64), Ptr (Optional i64)) -> ()
+  /* tests/testdata/in/match_cond.bpl:4-11 */ pub classify: (Optional i64, Optional i64, i64) -> i64
+  /* tests/testdata/in/match_cond.bpl:13-18 */ pub update_first: (Ptr (Optional i64), Ptr (Optional i64)) -> ()
 }
 
 functions {
-  /* tests/testdata/in/match_cond.bpl:7-14 */pub fn classify(a: Optional i64, b: Optional i64, c: i64) -> i64 {
+  /* tests/testdata/in/match_cond.bpl:4-11 */pub fn classify(a: Optional i64, b: Optional i64, c: i64) -> i64 {
   {
     let $fb1 = \(_: i64) -> {
       let $fb0 = \(_: i64) -> {
@@ -278,7 +278,7 @@ functions {
         _ -> $fb1 0}
   }
 }
-  /* tests/testdata/in/match_cond.bpl:16-21 */pub fn update_first(a: Ptr (Optional i64), b: Ptr (Optional i64)) -> () {
+  /* tests/testdata/in/match_cond.bpl:13-18 */pub fn update_first(a: Ptr (Optional i64), b: Ptr (Optional i64)) -> () {
   case Ptr::get a {
       some &x -> {
     Ptr::get x <- Numeric::add (Ptr::get x, 1)

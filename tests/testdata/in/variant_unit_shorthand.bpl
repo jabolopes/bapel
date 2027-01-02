@@ -1,8 +1,5 @@
 module variant_unit_shorthand
 
-imports {
-  bapel.core
-}
 
 pub type Color = variant {
   red,

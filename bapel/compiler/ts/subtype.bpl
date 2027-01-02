@@ -86,15 +86,6 @@ fn satisfies_bound(self: &Self, self_type: &IrType 'm, bound: &IrType 'm) -> Opt
   format (&err, "type {*self_type} does not implement trait {*bound}");
   Optional.some (err.freeze ())
 }
-
-fn satisfies_bounds(self: &Self, self_type: &IrType 'm, bounds: &Vec 'm (IrType 'm)) -> Optional (String 'r) {
-  for b in bounds {
-    if self.satisfies_bound (self_type, &b) is some e {
-      return Optional.some e;
-    }
-  }
-  Optional.none ()
-}
 }
 
 type Subtype = struct {

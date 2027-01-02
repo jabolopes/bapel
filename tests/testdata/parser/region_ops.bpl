@@ -1,14 +1,13 @@
 module /* tests/testdata/in/region_ops.bpl:1 */region_ops
 
-in "tests/testdata/in/region_ops.bpl" in lines 3-6
+in "tests/testdata/in/region_ops.bpl" in lines 3-5
 imports {
-  /* tests/testdata/in/region_ops.bpl:4 */bapel.core
-  /* tests/testdata/in/region_ops.bpl:5 */bapel.region
+  /* tests/testdata/in/region_ops.bpl:4 */bapel.region
 }
 
-/* tests/testdata/in/region_ops.bpl:8-10 */ pub type Node = struct{val: i64}
+/* tests/testdata/in/region_ops.bpl:7-9 */ pub type Node = struct{val: i64}
 
-in "tests/testdata/in/region_ops.bpl" in lines 12-17 fn readNode ['r](p: RegionPtr 'r Node) -> i64 {
+in "tests/testdata/in/region_ops.bpl" in lines 11-16 fn readNode ['r](p: RegionPtr 'r Node) -> i64 {
   ifelse (! (p.is_set ()), {
   return 0
 }, {
@@ -17,7 +16,7 @@ in "tests/testdata/in/region_ops.bpl" in lines 12-17 fn readNode ['r](p: RegionP
   p.val
 }
 
-in "tests/testdata/in/region_ops.bpl" in lines 19-41 fn testRegionAllocAndDefer() -> i64 {
+in "tests/testdata/in/region_ops.bpl" in lines 18-40 fn testRegionAllocAndDefer() -> i64 {
   let result: i64 = 0
   region rpc : Global {
   let p: RegionMutPtr rpc Node = rpc.alloc struct{val = 10}

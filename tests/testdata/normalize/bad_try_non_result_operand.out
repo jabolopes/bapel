@@ -244,11 +244,11 @@ importDecls {
 }
 
 decls {
-  /* tests/testdata/in/bad_try_non_result_operand.bpl:8-11 */ pub f: i64 -> Result i64 i32
+  /* tests/testdata/in/bad_try_non_result_operand.bpl:5-8 */ pub f: i64 -> Result i64 i32
 }
 
 functions {
-  /* tests/testdata/in/bad_try_non_result_operand.bpl:8-11 */pub fn f(x: i64) -> Result i64 i32 {
+  /* tests/testdata/in/bad_try_non_result_operand.bpl:5-8 */pub fn f(x: i64) -> Result i64 i32 {
   let y: i64 = case x {
       ok $tryv0 -> $tryv0
       err $trye1 -> return Result::err $trye1}

@@ -1,1 +1,1 @@
-in "tests/testdata/in/bad_match_cond_unreachable.bpl" in line 10: unreachable match arm after wildcard '_'
+in "tests/testdata/in/bad_match_cond_unreachable.bpl" in line 7: unreachable match arm after wildcard '_'

@@ -3,7 +3,6 @@ module bad_let_infer
 
 imports {
   bapel.collections
-  bapel.core
   bapel.region
 }
 

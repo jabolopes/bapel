@@ -2,7 +2,6 @@
 module polymorphism
 
 imports {
-  bapel.core
   bapel.format
 }
 

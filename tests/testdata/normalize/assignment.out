@@ -244,59 +244,59 @@ importDecls {
 }
 
 decls {
-  /* tests/testdata/in/assignment.bpl:7-10 */ pub type Point = struct{x: i64, y: i64}
-  /* tests/testdata/in/assignment.bpl:12-14 */ pub type Outer = struct{inner: Point}
-  /* tests/testdata/in/assignment.bpl:16-18 */ pub type OuterPtr = struct{inner_ptr: Ptr Point}
-  /* tests/testdata/in/assignment.bpl:44-46 */ assignChainedPtr: Ptr OuterPtr -> ()
-  /* tests/testdata/in/assignment.bpl:48-50 */ assignDerefPtr: Ptr i64 -> ()
-  /* tests/testdata/in/assignment.bpl:76-80 */ assignHoistedRhs: (Ptr Point, bool) -> Result () i32
-  /* tests/testdata/in/assignment.bpl:33-37 */ assignNestedField: () -> Outer
-  /* tests/testdata/in/assignment.bpl:20-24 */ assignPrimitive: () -> i64
-  /* tests/testdata/in/assignment.bpl:26-31 */ assignStructField: () -> Point
-  /* tests/testdata/in/assignment.bpl:39-42 */ assignThroughPtr: Ptr Point -> ()
-  /* tests/testdata/in/assignment.bpl:59-64 */ assignTupleDestructure: () -> i64
-  /* tests/testdata/in/assignment.bpl:52-57 */ assignTupleElem: () -> (i64, bool)
-  /* tests/testdata/in/assignment.bpl:66-70 */ assignVariant: () -> Result i64 i32
-  /* tests/testdata/in/assignment.bpl:72-74 */ getVal: () -> Result i64 i32
+  /* tests/testdata/in/assignment.bpl:4-7 */ pub type Point = struct{x: i64, y: i64}
+  /* tests/testdata/in/assignment.bpl:9-11 */ pub type Outer = struct{inner: Point}
+  /* tests/testdata/in/assignment.bpl:13-15 */ pub type OuterPtr = struct{inner_ptr: Ptr Point}
+  /* tests/testdata/in/assignment.bpl:41-43 */ assignChainedPtr: Ptr OuterPtr -> ()
+  /* tests/testdata/in/assignment.bpl:45-47 */ assignDerefPtr: Ptr i64 -> ()
+  /* tests/testdata/in/assignment.bpl:73-77 */ assignHoistedRhs: (Ptr Point, bool) -> Result () i32
+  /* tests/testdata/in/assignment.bpl:30-34 */ assignNestedField: () -> Outer
+  /* tests/testdata/in/assignment.bpl:17-21 */ assignPrimitive: () -> i64
+  /* tests/testdata/in/assignment.bpl:23-28 */ assignStructField: () -> Point
+  /* tests/testdata/in/assignment.bpl:36-39 */ assignThroughPtr: Ptr Point -> ()
+  /* tests/testdata/in/assignment.bpl:56-61 */ assignTupleDestructure: () -> i64
+  /* tests/testdata/in/assignment.bpl:49-54 */ assignTupleElem: () -> (i64, bool)
+  /* tests/testdata/in/assignment.bpl:63-67 */ assignVariant: () -> Result i64 i32
+  /* tests/testdata/in/assignment.bpl:69-71 */ getVal: () -> Result i64 i32
 }
 
 functions {
-  /* tests/testdata/in/assignment.bpl:20-24 */fn assignPrimitive() -> i64 {
+  /* tests/testdata/in/assignment.bpl:17-21 */fn assignPrimitive() -> i64 {
   let x: i64 = 1
   x <- 2
   x
 }
-  /* tests/testdata/in/assignment.bpl:26-31 */fn assignStructField() -> Point {
+  /* tests/testdata/in/assignment.bpl:23-28 */fn assignStructField() -> Point {
   let p: Point = struct{x = 1, y = 2}
   p.x <- 10
   p.y <- 20
   p
 }
-  /* tests/testdata/in/assignment.bpl:33-37 */fn assignNestedField() -> Outer {
+  /* tests/testdata/in/assignment.bpl:30-34 */fn assignNestedField() -> Outer {
   let o: Outer = struct{inner = struct{x = 1, y = 2}}
   o.inner.x <- 30
   o
 }
-  /* tests/testdata/in/assignment.bpl:39-42 */fn assignThroughPtr(p: Ptr Point) -> () {
+  /* tests/testdata/in/assignment.bpl:36-39 */fn assignThroughPtr(p: Ptr Point) -> () {
   p.x <- 40
   Ptr::get p.y <- 50
   ()
 }
-  /* tests/testdata/in/assignment.bpl:44-46 */fn assignChainedPtr(o: Ptr OuterPtr) -> () {
+  /* tests/testdata/in/assignment.bpl:41-43 */fn assignChainedPtr(o: Ptr OuterPtr) -> () {
   o.inner_ptr.x <- 55
   ()
 }
-  /* tests/testdata/in/assignment.bpl:48-50 */fn assignDerefPtr(q: Ptr i64) -> () {
+  /* tests/testdata/in/assignment.bpl:45-47 */fn assignDerefPtr(q: Ptr i64) -> () {
   Ptr::get q <- 60
   ()
 }
-  /* tests/testdata/in/assignment.bpl:52-57 */fn assignTupleElem() -> (i64, bool) {
+  /* tests/testdata/in/assignment.bpl:49-54 */fn assignTupleElem() -> (i64, bool) {
   let t: (i64, bool) = (1, false)
   t.0 <- 70
   t.1 <- true
   t
 }
-  /* tests/testdata/in/assignment.bpl:59-64 */fn assignTupleDestructure() -> i64 {
+  /* tests/testdata/in/assignment.bpl:56-61 */fn assignTupleDestructure() -> i64 {
   let a: i64 = 0
   let b: bool = false
   (a, b) <- (80, true)
@@ -308,15 +308,15 @@ functions {
     0
   }}
 }
-  /* tests/testdata/in/assignment.bpl:66-70 */fn assignVariant() -> Result i64 i32 {
+  /* tests/testdata/in/assignment.bpl:63-67 */fn assignVariant() -> Result i64 i32 {
   let r: Result i64 i32 = Result::err 1
   r <- Result::ok 90
   r
 }
-  /* tests/testdata/in/assignment.bpl:72-74 */fn getVal() -> Result i64 i32 {
+  /* tests/testdata/in/assignment.bpl:69-71 */fn getVal() -> Result i64 i32 {
   Result::ok 100
 }
-  /* tests/testdata/in/assignment.bpl:76-80 */fn assignHoistedRhs(p: Ptr Point, cond: bool) -> Result () i32 {
+  /* tests/testdata/in/assignment.bpl:73-77 */fn assignHoistedRhs(p: Ptr Point, cond: bool) -> Result () i32 {
   p.x <- {
     let $pat2 = getVal ()
     case $pat2 {

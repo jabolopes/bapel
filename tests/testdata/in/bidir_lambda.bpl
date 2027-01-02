@@ -1,7 +1,6 @@
 module bidir_lambda
 
 imports {
-  bapel.core
   bapel.region
   bapel.sync
 }

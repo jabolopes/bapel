@@ -2,7 +2,6 @@
 module recursive_types
 
 imports {
-  bapel.core
   bapel.region
 }
 

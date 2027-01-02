@@ -9,20 +9,6 @@ imports {
 }
 
 scope ['m: Region] {
-fn operator_type(mod_reg: RegionHandle 'm, op: String) -> IrType 'm {
-  let bool_t: IrType 'm = IrType.new_name "bool";
-  if op == "||" || op == "&&" {
-    let args = Vec.mk mod_reg;
-    args.push bool_t;
-    args.push bool_t;
-    return IrType.new_fun (mod_reg, IrType.new_tuple args, bool_t);
-  }
-  if op == "!" {
-    return IrType.new_fun (mod_reg, bool_t, bool_t);
-  }
-  IrType.new_unit ()
-}
-
 fn alias_body_kind(reg: RegionHandle 'm, typ: &IrType 'm) -> IrKind 'm {
   match typ.data {
     lambda_t l => IrKind.new_arrow (reg, l.kind, alias_body_kind (reg, l.body.as_raw ())),
@@ -56,12 +42,15 @@ pub fn new_default_context(mod_reg: RegionHandle 'm, reg: RegionHandle 'r) -> Co
   ctx <- ctx.add_bind_unchecked (Binding.new_const ("void", k));
 
   let bool_t: IrType 'm = IrType.new_name "bool";
+  let bool_pair = Vec.mk mod_reg;
+  bool_pair.push bool_t;
+  bool_pair.push bool_t;
+  let bool_binop = IrType.new_fun (mod_reg, IrType.new_tuple bool_pair, bool_t);
   ctx <- ctx.add_bind_unchecked (Binding.new_term_decl ("true", bool_t));
   ctx <- ctx.add_bind_unchecked (Binding.new_term_decl ("false", bool_t));
-
-  ctx <- ctx.add_bind_unchecked (Binding.new_term_decl ("||", operator_type (mod_reg, "||")));
-  ctx <- ctx.add_bind_unchecked (Binding.new_term_decl ("&&", operator_type (mod_reg, "&&")));
-  ctx <- ctx.add_bind_unchecked (Binding.new_term_decl ("!", operator_type (mod_reg, "!")));
+  ctx <- ctx.add_bind_unchecked (Binding.new_term_decl ("||", bool_binop));
+  ctx <- ctx.add_bind_unchecked (Binding.new_term_decl ("&&", bool_binop));
+  ctx <- ctx.add_bind_unchecked (Binding.new_term_decl ("!", IrType.new_fun (mod_reg, bool_t, bool_t)));
 
   // Built-in region types: Static, Global :: Region; RegionHandle :: Region -> *; RegionPtr, RegionMutPtr :: Region -> * -> *
   let rk = IrKind.new_region ();
@@ -70,7 +59,6 @@ pub fn new_default_context(mod_reg: RegionHandle 'm, reg: RegionHandle 'r) -> Co
   ctx <- ctx.add_bind_unchecked (Binding.new_const ("Static", rk));
   ctx <- ctx.add_bind_unchecked (Binding.new_const ("Global", rk));
   ctx <- ctx.add_bind_unchecked (Binding.new_const ("RegionHandle", rhandle_k));
-  ctx <- ctx.add_bind_unchecked (Binding.new_const ("String", rhandle_k));
   ctx <- ctx.add_bind_unchecked (Binding.new_const ("RegionPtr", rptr_k));
   ctx <- ctx.add_bind_unchecked (Binding.new_const ("RegionMutPtr", rptr_k));
 

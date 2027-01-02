@@ -1,15 +1,14 @@
 module /* tests/testdata/in/for_in.bpl:1 */for_in
 
-in "tests/testdata/in/for_in.bpl" in lines 3-7
+in "tests/testdata/in/for_in.bpl" in lines 3-6
 imports {
   /* tests/testdata/in/for_in.bpl:4 */bapel.collections
-  /* tests/testdata/in/for_in.bpl:5 */bapel.core
-  /* tests/testdata/in/for_in.bpl:6 */bapel.region
+  /* tests/testdata/in/for_in.bpl:5 */bapel.region
 }
 
-/* tests/testdata/in/for_in.bpl:9-12 */ pub type Point = struct{x: i64, y: i64}
+/* tests/testdata/in/for_in.bpl:8-11 */ pub type Point = struct{x: i64, y: i64}
 
-in "tests/testdata/in/for_in.bpl" in lines 14-103 pub fn test_for_in() -> i64 {
+in "tests/testdata/in/for_in.bpl" in lines 13-102 pub fn test_for_in() -> i64 {
   region r : Global {
   let v = Vec.mk [r, i64] r
   v.push 1

@@ -248,12 +248,12 @@ importDecls {
 }
 
 decls {
-  /* tests/testdata/in/multi_file_impl.bpl:11-13 */ pub type Counter = struct{val: i64}
-  /* tests/testdata/in/multi_file_impl.bpl:24-27 */ pub test_counter: () -> i64
+  /* tests/testdata/in/multi_file_impl.bpl:8-10 */ pub type Counter = struct{val: i64}
+  /* tests/testdata/in/multi_file_impl.bpl:21-24 */ pub test_counter: () -> i64
 }
 
 traitImpls {
-  /* tests/testdata/in/multi_file_impl.bpl:15-22 */impl Counter {
+  /* tests/testdata/in/multi_file_impl.bpl:12-19 */impl Counter {
   fn mk(v: i64) -> Counter {
   struct{val = v:i64}:Counter
 }:Counter
@@ -269,7 +269,7 @@ traitImpls {
 }
 
 functions {
-  /* tests/testdata/in/multi_file_impl.bpl:24-27 */pub fn test_counter() -> i64 {
+  /* tests/testdata/in/multi_file_impl.bpl:21-24 */pub fn test_counter() -> i64 {
   (let c: Counter = (Counter::mk:(i64 -> Counter) (10:(forall ['a: Integer] 'a) [i64]):i64):Counter):Counter
   (Counter::add:((Ptr Counter, i64) -> i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Counter]):(Counter -> Ptr Counter) c:Counter):(Ptr Counter), (5:(forall ['a: Integer] 'a) [i64]):i64):(Ptr Counter, i64)):i64
 }:i64

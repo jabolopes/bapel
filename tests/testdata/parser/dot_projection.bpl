@@ -1,28 +1,27 @@
 module /* tests/testdata/in/dot_projection.bpl:1 */dot_projection
 
-in "tests/testdata/in/dot_projection.bpl" in lines 3-7
+in "tests/testdata/in/dot_projection.bpl" in lines 3-6
 imports {
   /* tests/testdata/in/dot_projection.bpl:4 */bapel.collections
-  /* tests/testdata/in/dot_projection.bpl:5 */bapel.core
-  /* tests/testdata/in/dot_projection.bpl:6 */bapel.region
+  /* tests/testdata/in/dot_projection.bpl:5 */bapel.region
 }
 
-/* tests/testdata/in/dot_projection.bpl:9-12 */ pub type Color = variant{red (), rgb (i32, i32, i32)}
+/* tests/testdata/in/dot_projection.bpl:8-11 */ pub type Color = variant{red (), rgb (i32, i32, i32)}
 
-/* tests/testdata/in/dot_projection.bpl:14-17 */ pub type MyOption :: ∗ -> ∗ = fun (a) (variant{none (), some 'a})
+/* tests/testdata/in/dot_projection.bpl:13-16 */ pub type MyOption :: ∗ -> ∗ = fun (a) (variant{none (), some 'a})
 
-/* tests/testdata/in/dot_projection.bpl:19-22 */ pub type Point = struct{x: i64, y: i64}
+/* tests/testdata/in/dot_projection.bpl:18-21 */ pub type Point = struct{x: i64, y: i64}
 
-in "tests/testdata/in/dot_projection.bpl" in lines 24-32 impl Point {
-  in "tests/testdata/in/dot_projection.bpl" in lines 25-27 fn origin() -> Point {
+in "tests/testdata/in/dot_projection.bpl" in lines 23-31 impl Point {
+  in "tests/testdata/in/dot_projection.bpl" in lines 24-26 fn origin() -> Point {
   struct{x = 0, y = 0}
 }
-  in "tests/testdata/in/dot_projection.bpl" in lines 29-31 fn sum(self: Ptr Self) -> i64 {
+  in "tests/testdata/in/dot_projection.bpl" in lines 28-30 fn sum(self: Ptr Self) -> i64 {
   + (self.x, self.y)
 }
 }
 
-in "tests/testdata/in/dot_projection.bpl" in lines 34-40 pub fn test_variants() -> (Color, Color, MyOption i64, MyOption i64) {
+in "tests/testdata/in/dot_projection.bpl" in lines 33-39 pub fn test_variants() -> (Color, Color, MyOption i64, MyOption i64) {
   let c1 = Color.red ()
   let c2 = Color.rgb (1, 2, 3)
   let o1 = MyOption.none [i64] ()
@@ -30,7 +29,7 @@ in "tests/testdata/in/dot_projection.bpl" in lines 34-40 pub fn test_variants() 
   (c1, c2, o1, o2)
 }
 
-in "tests/testdata/in/dot_projection.bpl" in lines 42-61 pub fn test_associated() -> i64 {
+in "tests/testdata/in/dot_projection.bpl" in lines 41-60 pub fn test_associated() -> i64 {
   let p = Point.origin ()
   let s1 = Point.sum (Ptr::mk p)
   let s2 = p.sum ()

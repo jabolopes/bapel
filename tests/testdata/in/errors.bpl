@@ -1,7 +1,6 @@
 module errors
 
 imports {
-  bapel.core
   bapel.error
 }
 

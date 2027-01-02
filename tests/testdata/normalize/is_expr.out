@@ -244,17 +244,17 @@ importDecls {
 }
 
 decls {
-  /* tests/testdata/in/is_expr.bpl:7-12 */ pub type Val.node = struct{x: i64, y: i64}
-  /* tests/testdata/in/is_expr.bpl:7-12 */ pub type Val = variant{none (), num i64, pair (i64, i64), node Val.node}
-  /* tests/testdata/in/is_expr.bpl:14-19 */ pub check_bool: Val -> bool
-  /* tests/testdata/in/is_expr.bpl:56-63 */ pub for_is_loop: i64 -> i64
-  /* tests/testdata/in/is_expr.bpl:21-27 */ pub if_is_basic: (Optional i64, Optional i64) -> i64
-  /* tests/testdata/in/is_expr.bpl:29-45 */ pub if_is_by_ref: Ptr Val -> i64
-  /* tests/testdata/in/is_expr.bpl:47-54 */ next_val: Ptr i64 -> Optional i64
+  /* tests/testdata/in/is_expr.bpl:4-9 */ pub type Val.node = struct{x: i64, y: i64}
+  /* tests/testdata/in/is_expr.bpl:4-9 */ pub type Val = variant{none (), num i64, pair (i64, i64), node Val.node}
+  /* tests/testdata/in/is_expr.bpl:11-16 */ pub check_bool: Val -> bool
+  /* tests/testdata/in/is_expr.bpl:53-60 */ pub for_is_loop: i64 -> i64
+  /* tests/testdata/in/is_expr.bpl:18-24 */ pub if_is_basic: (Optional i64, Optional i64) -> i64
+  /* tests/testdata/in/is_expr.bpl:26-42 */ pub if_is_by_ref: Ptr Val -> i64
+  /* tests/testdata/in/is_expr.bpl:44-51 */ next_val: Ptr i64 -> Optional i64
 }
 
 traitImpls {
-  /* tests/testdata/in/is_expr.bpl:7-12 */impl Val {
+  /* tests/testdata/in/is_expr.bpl:4-9 */impl Val {
   pub fn none() -> Val {
   variant{Val none = ()}
 }
@@ -271,7 +271,7 @@ traitImpls {
 }
 
 functions {
-  /* tests/testdata/in/is_expr.bpl:14-19 */pub fn check_bool(v: Val) -> bool {
+  /* tests/testdata/in/is_expr.bpl:11-16 */pub fn check_bool(v: Val) -> bool {
   let a = case v {
       num _ -> true
       _ -> false}
@@ -283,7 +283,7 @@ functions {
       _ -> false}
   && (&& (a, b), c)
 }
-  /* tests/testdata/in/is_expr.bpl:21-27 */pub fn if_is_basic(a: Optional i64, b: Optional i64) -> i64 {
+  /* tests/testdata/in/is_expr.bpl:18-24 */pub fn if_is_basic(a: Optional i64, b: Optional i64) -> i64 {
   let out = 0
   case a {
       some x -> case b {
@@ -297,7 +297,7 @@ functions {
       _ -> ()}
   out
 }
-  /* tests/testdata/in/is_expr.bpl:29-45 */pub fn if_is_by_ref(v: Ptr Val) -> i64 {
+  /* tests/testdata/in/is_expr.bpl:26-42 */pub fn if_is_by_ref(v: Ptr Val) -> i64 {
   case Ptr::get v {
       num &n -> {
     Ptr::get n <- Numeric::add (Ptr::get n, 10)
@@ -336,7 +336,7 @@ functions {
   }
       none _ -> 0}
 }
-  /* tests/testdata/in/is_expr.bpl:47-54 */fn next_val(cur: Ptr i64) -> Optional i64 {
+  /* tests/testdata/in/is_expr.bpl:44-51 */fn next_val(cur: Ptr i64) -> Optional i64 {
   case le_op (Ptr::mk (Ptr::get cur), Ptr::mk 0) {
       true_t _ -> {
     return Optional::none ()
@@ -348,7 +348,7 @@ functions {
   Ptr::get cur <- Numeric::sub (v, 1)
   Optional::some v
 }
-  /* tests/testdata/in/is_expr.bpl:56-63 */pub fn for_is_loop(n: i64) -> i64 {
+  /* tests/testdata/in/is_expr.bpl:53-60 */pub fn for_is_loop(n: i64) -> i64 {
   let cur = n
   let sum = 0
   for {

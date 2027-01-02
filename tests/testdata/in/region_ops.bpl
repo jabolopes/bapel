@@ -1,7 +1,6 @@
 module region_ops
 
 imports {
-  bapel.core
   bapel.region
 }
 

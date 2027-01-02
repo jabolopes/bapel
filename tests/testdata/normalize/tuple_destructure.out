@@ -380,14 +380,14 @@ importDecls {
 }
 
 decls {
-  /* tests/testdata/in/tuple_destructure.bpl:9-12 */ pub type Pair = variant{none (), pair (i64, i64)}
-  /* tests/testdata/in/tuple_destructure.bpl:32-38 */ pub for_destructure: forall ['r] Ptr (Map 'r i64 i64) -> i64
-  /* tests/testdata/in/tuple_destructure.bpl:14-23 */ pub let_destructure: () -> i64
-  /* tests/testdata/in/tuple_destructure.bpl:25-30 */ pub match_destructure: Pair -> i64
+  /* tests/testdata/in/tuple_destructure.bpl:8-11 */ pub type Pair = variant{none (), pair (i64, i64)}
+  /* tests/testdata/in/tuple_destructure.bpl:31-37 */ pub for_destructure: forall ['r] Ptr (Map 'r i64 i64) -> i64
+  /* tests/testdata/in/tuple_destructure.bpl:13-22 */ pub let_destructure: () -> i64
+  /* tests/testdata/in/tuple_destructure.bpl:24-29 */ pub match_destructure: Pair -> i64
 }
 
 traitImpls {
-  /* tests/testdata/in/tuple_destructure.bpl:9-12 */impl Pair {
+  /* tests/testdata/in/tuple_destructure.bpl:8-11 */impl Pair {
   pub fn none() -> Pair {
   variant{Pair none = ()}
 }
@@ -398,7 +398,7 @@ traitImpls {
 }
 
 functions {
-  /* tests/testdata/in/tuple_destructure.bpl:14-23 */pub fn let_destructure() -> i64 {
+  /* tests/testdata/in/tuple_destructure.bpl:13-22 */pub fn let_destructure() -> i64 {
   let $pat0 = (10, 20)
   let a = $pat0.0
   let b = $pat0.1
@@ -414,7 +414,7 @@ functions {
   Ptr::get z <- Numeric::add (Ptr::get z, 1)
   Numeric::add (Numeric::add (Numeric::add (Numeric::add (Numeric::add (Numeric::add (a, b), c), d), x), Ptr::get y), Ptr::get z)
 }
-  /* tests/testdata/in/tuple_destructure.bpl:25-30 */pub fn match_destructure(p: Pair) -> i64 {
+  /* tests/testdata/in/tuple_destructure.bpl:24-29 */pub fn match_destructure(p: Pair) -> i64 {
   case p {
       none _ -> 0
       pair &$pat0 -> {
@@ -423,7 +423,7 @@ functions {
     Numeric::add (a, b)
   }}
 }
-  /* tests/testdata/in/tuple_destructure.bpl:32-38 */pub fn for_destructure['r Region](m: Ptr (Map 'r i64 i64)) -> i64 {
+  /* tests/testdata/in/tuple_destructure.bpl:31-37 */pub fn for_destructure['r Region](m: Ptr (Map 'r i64 i64)) -> i64 {
   let sum = 0
   {
     let $it1 = Ptr::get m.iter ()

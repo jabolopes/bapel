@@ -259,16 +259,16 @@ importDecls {
 }
 
 decls {
-  /* tests/testdata/in/region_scope.bpl:8-10 */ pub type Node = struct{val: i64}
-  /* tests/testdata/in/region_scope.bpl:26-28 */ makeNode: forall ['r] (RegionHandle 'r, i64) -> RegionMutPtr 'r Node
-  /* tests/testdata/in/region_scope.bpl:13-18 */ readNode: forall ['r] RegionPtr 'r Node -> i64
-  /* tests/testdata/in/region_scope.bpl:32-37 */ readWithOffset: forall ['r] (i64, RegionPtr 'r Node) -> i64
-  /* tests/testdata/in/region_scope.bpl:20-22 */ sumTwo: forall ['r] (RegionPtr 'r Node, RegionPtr 'r Node) -> i64
-  /* tests/testdata/in/region_scope.bpl:40-48 */ testRegionScope: () -> i64
+  /* tests/testdata/in/region_scope.bpl:7-9 */ pub type Node = struct{val: i64}
+  /* tests/testdata/in/region_scope.bpl:25-27 */ makeNode: forall ['r] (RegionHandle 'r, i64) -> RegionMutPtr 'r Node
+  /* tests/testdata/in/region_scope.bpl:12-17 */ readNode: forall ['r] RegionPtr 'r Node -> i64
+  /* tests/testdata/in/region_scope.bpl:31-36 */ readWithOffset: forall ['r] (i64, RegionPtr 'r Node) -> i64
+  /* tests/testdata/in/region_scope.bpl:19-21 */ sumTwo: forall ['r] (RegionPtr 'r Node, RegionPtr 'r Node) -> i64
+  /* tests/testdata/in/region_scope.bpl:39-47 */ testRegionScope: () -> i64
 }
 
 functions {
-  /* tests/testdata/in/region_scope.bpl:13-18 */fn readNode['r Region](p: RegionPtr 'r Node) -> i64 {
+  /* tests/testdata/in/region_scope.bpl:12-17 */fn readNode['r Region](p: RegionPtr 'r Node) -> i64 {
   case ! (p.is_set ()) {
       true_t _ -> {
     return 0
@@ -278,13 +278,13 @@ functions {
   }}
   p.val
 }
-  /* tests/testdata/in/region_scope.bpl:20-22 */fn sumTwo['r Region](a: RegionPtr 'r Node, b: RegionPtr 'r Node) -> i64 {
+  /* tests/testdata/in/region_scope.bpl:19-21 */fn sumTwo['r Region](a: RegionPtr 'r Node, b: RegionPtr 'r Node) -> i64 {
   Numeric::add (readNode ['r] a, readNode ['r] b)
 }
-  /* tests/testdata/in/region_scope.bpl:26-28 */fn makeNode['r Region](reg: RegionHandle 'r, v: i64) -> RegionMutPtr 'r Node {
+  /* tests/testdata/in/region_scope.bpl:25-27 */fn makeNode['r Region](reg: RegionHandle 'r, v: i64) -> RegionMutPtr 'r Node {
   reg.alloc struct{val = v}
 }
-  /* tests/testdata/in/region_scope.bpl:32-37 */fn readWithOffset['r Region](offset: i64, p: RegionPtr 'r Node) -> i64 {
+  /* tests/testdata/in/region_scope.bpl:31-36 */fn readWithOffset['r Region](offset: i64, p: RegionPtr 'r Node) -> i64 {
   case ! (p.is_set ()) {
       true_t _ -> {
     return 0
@@ -294,7 +294,7 @@ functions {
   }}
   Numeric::add (p.val, offset)
 }
-  /* tests/testdata/in/region_scope.bpl:40-48 */fn testRegionScope() -> i64 {
+  /* tests/testdata/in/region_scope.bpl:39-47 */fn testRegionScope() -> i64 {
   region rpc : Global {
     let a: RegionMutPtr rpc Node = makeNode [rpc] (rpc, 10)
     let b: RegionMutPtr rpc Node = rpc.alloc struct{val = 20}

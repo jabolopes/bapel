@@ -391,18 +391,18 @@ importDecls {
 }
 
 decls {
-  /* tests/testdata/in/named_struct.bpl:21-23 */ pub type Box :: Region -> ∗ = fun (r) (struct{val: String 'r})
-  /* tests/testdata/in/named_struct.bpl:10-13 */ pub type Point = struct{x: i64, y: i64}
-  /* tests/testdata/in/named_struct.bpl:15-18 */ pub make_point: () -> Point
-  /* tests/testdata/in/named_struct.bpl:25-36 */ pub test_vec_and_sync: forall ['r] RegionHandle 'r -> i64
+  /* tests/testdata/in/named_struct.bpl:20-22 */ pub type Box :: Region -> ∗ = fun (r) (struct{val: String 'r})
+  /* tests/testdata/in/named_struct.bpl:9-12 */ pub type Point = struct{x: i64, y: i64}
+  /* tests/testdata/in/named_struct.bpl:14-17 */ pub make_point: () -> Point
+  /* tests/testdata/in/named_struct.bpl:24-35 */ pub test_vec_and_sync: forall ['r] RegionHandle 'r -> i64
 }
 
 functions {
-  /* tests/testdata/in/named_struct.bpl:15-18 */pub fn make_point() -> Point {
+  /* tests/testdata/in/named_struct.bpl:14-17 */pub fn make_point() -> Point {
   (let p: Point = struct{x = (1:(forall ['a: Integer] 'a) [i64]):i64, y = (2:(forall ['a: Integer] 'a) [i64]):i64}:Point):Point
   p:Point
 }:Point
-  /* tests/testdata/in/named_struct.bpl:25-36 */pub fn test_vec_and_sync['r Region](reg: RegionHandle 'r) -> i64 {
+  /* tests/testdata/in/named_struct.bpl:24-35 */pub fn test_vec_and_sync['r Region](reg: RegionHandle 'r) -> i64 {
   (let pts: Vec 'r Point = (((Vec::mk:(forall ['a, 'b] RegionHandle 'a -> Vec 'a 'b) ['r]):(forall ['a] RegionHandle 'r -> Vec 'r 'a) [Point]):(RegionHandle 'r -> Vec 'r Point) reg:(RegionHandle 'r)):(Vec 'r Point)):(Vec 'r Point)
   (((Vec::push:(forall ['a, 'b] (Ptr (Vec 'a 'b), 'b) -> bool) ['r]):(forall ['a] (Ptr (Vec 'r 'a), 'a) -> bool) [Point]):((Ptr (Vec 'r Point), Point) -> bool) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Vec 'r Point]):(Vec 'r Point -> Ptr (Vec 'r Point)) pts:(Vec 'r Point)):(Ptr (Vec 'r Point)), struct{x = (10:(forall ['a: Integer] 'a) [i64]):i64, y = (20:(forall ['a: Integer] 'a) [i64]):i64}:Point):(Ptr (Vec 'r Point), Point)):bool
   (let sr: SyncRegion 'r Box = (((SyncRegion::mk:(forall ['a, 'b] (RegionHandle 'a, forall ['c] RegionHandle 'c -> 'b 'c) -> SyncRegion 'a 'b) ['r]):(forall ['a] (RegionHandle 'r, forall ['b] RegionHandle 'b -> 'a 'b) -> SyncRegion 'r 'a) [Box]):((RegionHandle 'r, forall ['a] RegionHandle 'a -> Box 'a) -> SyncRegion 'r Box) (reg:(RegionHandle 'r), (Λ'creg. (\(creg: RegionHandle 'creg) -> {

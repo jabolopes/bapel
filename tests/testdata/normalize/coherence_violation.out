@@ -275,7 +275,7 @@ importDecls {
 }
 
 traitImpls {
-  /* tests/testdata/in/coherence_violation.bpl:9-13 */impl ['r] Error for String 'r {
+  /* tests/testdata/in/coherence_violation.bpl:8-12 */impl ['r] Error for String 'r {
   fn error_code(self: Ptr (String 'r)) -> ErrorCode {
   ErrorCode::ok ()
 }

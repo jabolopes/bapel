@@ -21,28 +21,7 @@ fn rfind_colon_colon(s: String) -> i64 {
 }
 
 fn is_operator(v: String) -> bool {
-  if v == "+" { return true; }
-  if v == "-" { return true; }
-  if v == "*" { return true; }
-  if v == "/" { return true; }
-  if v == "%" { return true; }
-  if v == "%" { return true; }
-  if v == "==" { return true; }
-  if v == "!=" { return true; }
-  if v == "<" { return true; }
-  if v == "<=" { return true; }
-  if v == ">" { return true; }
-  if v == ">=" { return true; }
-  if v == "&&" { return true; }
-  if v == "||" { return true; }
-  if v == "!" { return true; }
-  if v == "&" { return true; }
-  if v == "|" { return true; }
-  if v == "^" { return true; }
-  if v == "~" { return true; }
-  if v == "<<" { return true; }
-  if v == ">>" { return true; }
-  false
+  v == "&&" || v == "||" || v == "!"
 }
 
 fn is_cpp_statement(term: &IrTerm) -> bool {

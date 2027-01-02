@@ -380,12 +380,12 @@ importDecls {
 }
 
 decls {
-  /* tests/testdata/in/for_in.bpl:9-12 */ pub type Point = struct{x: i64, y: i64}
-  /* tests/testdata/in/for_in.bpl:14-103 */ pub test_for_in: () -> i64
+  /* tests/testdata/in/for_in.bpl:8-11 */ pub type Point = struct{x: i64, y: i64}
+  /* tests/testdata/in/for_in.bpl:13-102 */ pub test_for_in: () -> i64
 }
 
 functions {
-  /* tests/testdata/in/for_in.bpl:14-103 */pub fn test_for_in() -> i64 {
+  /* tests/testdata/in/for_in.bpl:13-102 */pub fn test_for_in() -> i64 {
   region r : Global {
     let v = Vec::mk [r] [i64] r
     v.push 1

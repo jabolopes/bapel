@@ -1,7 +1,6 @@
 module region_scope
 
 imports {
-  bapel.core
   bapel.region
 }
 

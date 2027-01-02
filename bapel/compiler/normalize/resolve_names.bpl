@@ -156,6 +156,14 @@ scope ['m: Region] {
       for f in mod.files {
         let imp_types = Map.mk tmp;
         let imp_terms = Map.mk tmp;
+        if mod.module_id.name != "bapel.core" {
+          let core_name: String tmp = "bapel.core";
+          if decls_by_mod.get &core_name is some md {
+            for d in md {
+              index_import_decl (tmp, &d, &imp_types, &imp_terms);
+            }
+          }
+        }
         for imp in f.file_imports {
           let mname = imp.module_id.name.clone_into tmp;
           if decls_by_mod.get &mname is some md {

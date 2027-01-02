@@ -2,7 +2,6 @@ module dot_projection
 
 imports {
   bapel.collections
-  bapel.core
   bapel.region
 }
 

@@ -1,7 +1,6 @@
 module variant_struct
 
 imports {
-  bapel.core
   bapel.region
 }
 

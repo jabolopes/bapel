@@ -1,8 +1,5 @@
 module bidirectional_infer
 
-imports {
-  bapel.core
-}
 
 pub type Pair = struct {
   x: i64,

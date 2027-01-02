@@ -244,16 +244,16 @@ importDecls {
 }
 
 decls {
-  /* tests/testdata/in/wildcard.bpl:7-9 */ pub make_ok: i64 -> Result i64 i32
-  /* tests/testdata/in/wildcard.bpl:11-17 */ pub multiple_wildcards: i64 -> i64
-  /* tests/testdata/in/wildcard.bpl:19-24 */ pub wildcard_with_try: i64 -> Result i64 i32
+  /* tests/testdata/in/wildcard.bpl:4-6 */ pub make_ok: i64 -> Result i64 i32
+  /* tests/testdata/in/wildcard.bpl:8-14 */ pub multiple_wildcards: i64 -> i64
+  /* tests/testdata/in/wildcard.bpl:16-21 */ pub wildcard_with_try: i64 -> Result i64 i32
 }
 
 functions {
-  /* tests/testdata/in/wildcard.bpl:7-9 */pub fn make_ok(x: i64) -> Result i64 i32 {
+  /* tests/testdata/in/wildcard.bpl:4-6 */pub fn make_ok(x: i64) -> Result i64 i32 {
   (((Result::ok:(forall ['a, 'b] 'a -> Result 'a 'b) [i64]):(forall ['a] i64 -> Result i64 'a) [i32]):(i64 -> Result i64 i32) x:i64):(Result i64 i32)
 }:(Result i64 i32)
-  /* tests/testdata/in/wildcard.bpl:11-17 */pub fn multiple_wildcards(x: i64) -> i64 {
+  /* tests/testdata/in/wildcard.bpl:8-14 */pub fn multiple_wildcards(x: i64) -> i64 {
   (let _: i64 = ((Numeric::add:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (x:i64, (1:(forall ['a: Integer] 'a) [i64]):i64):(i64, i64)):i64):i64
   (let _: i64 = ((Numeric::add:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (x:i64, (2:(forall ['a: Integer] 'a) [i64]):i64):(i64, i64)):i64):i64
   (let _: bool = ((gt_op:(forall ['a: Ord 'a] (Ptr 'a, Ptr 'a) -> bool) [i64]):((Ptr i64, Ptr i64) -> bool) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [i64]):(i64 -> Ptr i64) x:i64):(Ptr i64), ((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [i64]):(i64 -> Ptr i64) (0:(forall ['a: Integer] 'a) [i64]):i64):(Ptr i64)):(Ptr i64, Ptr i64)):bool):bool
@@ -266,7 +266,7 @@ functions {
   }:i64}):i64):i64
   x:i64
 }:i64
-  /* tests/testdata/in/wildcard.bpl:19-24 */pub fn wildcard_with_try(x: i64) -> Result i64 i32 {
+  /* tests/testdata/in/wildcard.bpl:16-21 */pub fn wildcard_with_try(x: i64) -> Result i64 i32 {
   (let _: i64 = {
     (let $pat2: Result i64 i32 = (make_ok:(i64 -> Result i64 i32) x:i64):(Result i64 i32)):(Result i64 i32)
     (case $pat2:(Result i64 i32) {

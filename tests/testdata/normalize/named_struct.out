@@ -391,18 +391,18 @@ importDecls {
 }
 
 decls {
-  /* tests/testdata/in/named_struct.bpl:10-13 */ pub type Point = struct{x: i64, y: i64}
-  /* tests/testdata/in/named_struct.bpl:21-23 */ pub type Box :: Region -> ∗ = fun (r) (struct{val: String 'r})
-  /* tests/testdata/in/named_struct.bpl:15-18 */ pub make_point: () -> Point
-  /* tests/testdata/in/named_struct.bpl:25-36 */ pub test_vec_and_sync: forall ['r] RegionHandle 'r -> i64
+  /* tests/testdata/in/named_struct.bpl:9-12 */ pub type Point = struct{x: i64, y: i64}
+  /* tests/testdata/in/named_struct.bpl:20-22 */ pub type Box :: Region -> ∗ = fun (r) (struct{val: String 'r})
+  /* tests/testdata/in/named_struct.bpl:14-17 */ pub make_point: () -> Point
+  /* tests/testdata/in/named_struct.bpl:24-35 */ pub test_vec_and_sync: forall ['r] RegionHandle 'r -> i64
 }
 
 functions {
-  /* tests/testdata/in/named_struct.bpl:15-18 */pub fn make_point() -> Point {
+  /* tests/testdata/in/named_struct.bpl:14-17 */pub fn make_point() -> Point {
   let p = struct{x = 1, y = 2}
   p
 }
-  /* tests/testdata/in/named_struct.bpl:25-36 */pub fn test_vec_and_sync['r Region](reg: RegionHandle 'r) -> i64 {
+  /* tests/testdata/in/named_struct.bpl:24-35 */pub fn test_vec_and_sync['r Region](reg: RegionHandle 'r) -> i64 {
   let pts = Vec::mk reg
   pts.push struct{x = 10, y = 20}
   let sr: SyncRegion 'r Box = SyncRegion::mk (reg, Λ'creg. \(creg: RegionHandle 'creg) -> {

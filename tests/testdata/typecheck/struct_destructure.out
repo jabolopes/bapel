@@ -380,17 +380,17 @@ importDecls {
 }
 
 decls {
-  /* tests/testdata/in/struct_destructure.bpl:19-22 */ pub type Expr.add = struct{lhs: i64, rhs: i64}
-  /* tests/testdata/in/struct_destructure.bpl:19-22 */ pub type Expr = variant{lit i64, add Expr.add}
-  /* tests/testdata/in/struct_destructure.bpl:9-12 */ pub type Point = struct{x: i64, y: i64}
-  /* tests/testdata/in/struct_destructure.bpl:14-17 */ pub type Outer = struct{label: i64, inner: Point}
-  /* tests/testdata/in/struct_destructure.bpl:41-47 */ pub for_struct: forall ['r] Ptr (Vec 'r Point) -> i64
-  /* tests/testdata/in/struct_destructure.bpl:24-32 */ pub let_struct: () -> i64
-  /* tests/testdata/in/struct_destructure.bpl:34-39 */ pub match_struct: Expr -> i64
+  /* tests/testdata/in/struct_destructure.bpl:18-21 */ pub type Expr.add = struct{lhs: i64, rhs: i64}
+  /* tests/testdata/in/struct_destructure.bpl:18-21 */ pub type Expr = variant{lit i64, add Expr.add}
+  /* tests/testdata/in/struct_destructure.bpl:8-11 */ pub type Point = struct{x: i64, y: i64}
+  /* tests/testdata/in/struct_destructure.bpl:13-16 */ pub type Outer = struct{label: i64, inner: Point}
+  /* tests/testdata/in/struct_destructure.bpl:40-46 */ pub for_struct: forall ['r] Ptr (Vec 'r Point) -> i64
+  /* tests/testdata/in/struct_destructure.bpl:23-31 */ pub let_struct: () -> i64
+  /* tests/testdata/in/struct_destructure.bpl:33-38 */ pub match_struct: Expr -> i64
 }
 
 traitImpls {
-  /* tests/testdata/in/struct_destructure.bpl:19-22 */impl Expr {
+  /* tests/testdata/in/struct_destructure.bpl:18-21 */impl Expr {
   pub fn lit(val: i64) -> Expr {
   (variant{Expr lit = val:i64}):Expr
 }:Expr
@@ -401,7 +401,7 @@ traitImpls {
 }
 
 functions {
-  /* tests/testdata/in/struct_destructure.bpl:24-32 */pub fn let_struct() -> i64 {
+  /* tests/testdata/in/struct_destructure.bpl:23-31 */pub fn let_struct() -> i64 {
   (let p: Point = struct{x = (10:(forall ['a: Integer] 'a) [i64]):i64, y = (20:(forall ['a: Integer] 'a) [i64]):i64}:Point):Point
   (let x: i64 = (p:Point.x):i64):i64
   (let y1: i64 = (p:Point.y):i64):i64
@@ -413,7 +413,7 @@ functions {
   (let ix: i64 = ((o:Outer.inner):Point.x):i64):i64
   ((Numeric::add:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((Numeric::add:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((Numeric::add:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((Numeric::add:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((Numeric::add:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (x:i64, y1:i64):(i64, i64)):i64, a:i64):(i64, i64)):i64, ((Ptr::get:(forall ['a] Ptr 'a -> 'a) [i64]):(Ptr i64 -> i64) y:(Ptr i64)):i64):(i64, i64)):i64, label:i64):(i64, i64)):i64, ix:i64):(i64, i64)):i64
 }:i64
-  /* tests/testdata/in/struct_destructure.bpl:34-39 */pub fn match_struct(e: Expr) -> i64 {
+  /* tests/testdata/in/struct_destructure.bpl:33-38 */pub fn match_struct(e: Expr) -> i64 {
   (case e:Expr {
       lit n -> n:i64
       add &$pat0 -> {
@@ -422,7 +422,7 @@ functions {
     ((Numeric::add:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (lhs:i64, rhs:i64):(i64, i64)):i64
   }:i64}):i64
 }:i64
-  /* tests/testdata/in/struct_destructure.bpl:41-47 */pub fn for_struct['r Region](pts: Ptr (Vec 'r Point)) -> i64 {
+  /* tests/testdata/in/struct_destructure.bpl:40-46 */pub fn for_struct['r Region](pts: Ptr (Vec 'r Point)) -> i64 {
   (let sum: i64 = (0:(forall ['a: Integer] 'a) [i64]):i64):i64
   {
     (let $it1: VecIter 'r Point = (((Iterable::iter:(forall ['a, 'b] Ptr 'a -> 'b) [Vec 'r Point]):(forall ['a] Ptr (Vec 'r Point) -> 'a) [VecIter 'r Point]):(Ptr (Vec 'r Point) -> VecIter 'r Point) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Vec 'r Point]):(Vec 'r Point -> Ptr (Vec 'r Point)) (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Vec 'r Point]):(Ptr (Vec 'r Point) -> Vec 'r Point) pts:(Ptr (Vec 'r Point))):(Vec 'r Point))):(Ptr (Vec 'r Point)))):(VecIter 'r Point)):(VecIter 'r Point)

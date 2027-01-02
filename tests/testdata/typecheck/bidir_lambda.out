@@ -270,22 +270,22 @@ importDecls {
 }
 
 decls {
-  /* tests/testdata/in/bidir_lambda.bpl:18-20 */ type Box :: Region -> ∗ = fun (r) (struct{val: String 'r})
-  /* tests/testdata/in/bidir_lambda.bpl:9-11 */ apply: (i64 -> i64, i64) -> i64
-  /* tests/testdata/in/bidir_lambda.bpl:13-15 */ pub test_plain: () -> i64
-  /* tests/testdata/in/bidir_lambda.bpl:22-31 */ pub test_sync: forall ['r] RegionHandle 'r -> i64
+  /* tests/testdata/in/bidir_lambda.bpl:17-19 */ type Box :: Region -> ∗ = fun (r) (struct{val: String 'r})
+  /* tests/testdata/in/bidir_lambda.bpl:8-10 */ apply: (i64 -> i64, i64) -> i64
+  /* tests/testdata/in/bidir_lambda.bpl:12-14 */ pub test_plain: () -> i64
+  /* tests/testdata/in/bidir_lambda.bpl:21-30 */ pub test_sync: forall ['r] RegionHandle 'r -> i64
 }
 
 functions {
-  /* tests/testdata/in/bidir_lambda.bpl:9-11 */fn apply(f: i64 -> i64, x: i64) -> i64 {
+  /* tests/testdata/in/bidir_lambda.bpl:8-10 */fn apply(f: i64 -> i64, x: i64) -> i64 {
   (f:(i64 -> i64) x:i64):i64
 }:i64
-  /* tests/testdata/in/bidir_lambda.bpl:13-15 */pub fn test_plain() -> i64 {
+  /* tests/testdata/in/bidir_lambda.bpl:12-14 */pub fn test_plain() -> i64 {
   (apply:((i64 -> i64, i64) -> i64) ((\(x: i64) -> {
     ((Numeric::add:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (x:i64, (1:(forall ['a: Integer] 'a) [i64]):i64):(i64, i64)):i64
   }:i64):(i64 -> i64), (41:(forall ['a: Integer] 'a) [i64]):i64):(i64 -> i64, i64)):i64
 }:i64
-  /* tests/testdata/in/bidir_lambda.bpl:22-31 */pub fn test_sync['r Region](reg: RegionHandle 'r) -> i64 {
+  /* tests/testdata/in/bidir_lambda.bpl:21-30 */pub fn test_sync['r Region](reg: RegionHandle 'r) -> i64 {
   (let sr: SyncRegion 'r Box = (((SyncRegion::mk:(forall ['a, 'b] (RegionHandle 'a, forall ['c] RegionHandle 'c -> 'b 'c) -> SyncRegion 'a 'b) ['r]):(forall ['a] (RegionHandle 'r, forall ['b] RegionHandle 'b -> 'a 'b) -> SyncRegion 'r 'a) [Box]):((RegionHandle 'r, forall ['a] RegionHandle 'a -> Box 'a) -> SyncRegion 'r Box) (reg:(RegionHandle 'r), (Λ'creg. (\(creg: RegionHandle 'creg) -> {
     (let b: Box 'creg = struct{val = "hi":(String Static)}:(Box 'creg)):(Box 'creg)
     b:(Box 'creg)

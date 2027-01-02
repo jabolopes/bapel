@@ -244,31 +244,31 @@ importDecls {
 }
 
 decls {
-  /* tests/testdata/in/callback_ffi.bpl:19-21 */ add_pair: (i64, i64) -> i64
-  /* tests/testdata/in/callback_ffi.bpl:7-9 */ invoke0: (() -> i64) -> i64
-  /* tests/testdata/in/callback_ffi.bpl:11-13 */ invoke1: (i64 -> i64, i64) -> i64
-  /* tests/testdata/in/callback_ffi.bpl:15-17 */ invoke2: ((i64, i64) -> i64, i64, i64) -> i64
-  /* tests/testdata/in/callback_ffi.bpl:27-33 */ pub test_callbacks: () -> i64
-  /* tests/testdata/in/callback_ffi.bpl:23-25 */ zero_fn: () -> i64
+  /* tests/testdata/in/callback_ffi.bpl:16-18 */ add_pair: (i64, i64) -> i64
+  /* tests/testdata/in/callback_ffi.bpl:4-6 */ invoke0: (() -> i64) -> i64
+  /* tests/testdata/in/callback_ffi.bpl:8-10 */ invoke1: (i64 -> i64, i64) -> i64
+  /* tests/testdata/in/callback_ffi.bpl:12-14 */ invoke2: ((i64, i64) -> i64, i64, i64) -> i64
+  /* tests/testdata/in/callback_ffi.bpl:24-30 */ pub test_callbacks: () -> i64
+  /* tests/testdata/in/callback_ffi.bpl:20-22 */ zero_fn: () -> i64
 }
 
 functions {
-  /* tests/testdata/in/callback_ffi.bpl:7-9 */fn invoke0(cb: () -> i64) -> i64 {
+  /* tests/testdata/in/callback_ffi.bpl:4-6 */fn invoke0(cb: () -> i64) -> i64 {
   (cb:(() -> i64) ():()):i64
 }:i64
-  /* tests/testdata/in/callback_ffi.bpl:11-13 */fn invoke1(cb: i64 -> i64, a: i64) -> i64 {
+  /* tests/testdata/in/callback_ffi.bpl:8-10 */fn invoke1(cb: i64 -> i64, a: i64) -> i64 {
   (cb:(i64 -> i64) a:i64):i64
 }:i64
-  /* tests/testdata/in/callback_ffi.bpl:15-17 */fn invoke2(cb: (i64, i64) -> i64, a: i64, b: i64) -> i64 {
+  /* tests/testdata/in/callback_ffi.bpl:12-14 */fn invoke2(cb: (i64, i64) -> i64, a: i64, b: i64) -> i64 {
   (cb:((i64, i64) -> i64) (a:i64, b:i64):(i64, i64)):i64
 }:i64
-  /* tests/testdata/in/callback_ffi.bpl:19-21 */fn add_pair(x: i64, y: i64) -> i64 {
+  /* tests/testdata/in/callback_ffi.bpl:16-18 */fn add_pair(x: i64, y: i64) -> i64 {
   ((Numeric::add:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (x:i64, y:i64):(i64, i64)):i64
 }:i64
-  /* tests/testdata/in/callback_ffi.bpl:23-25 */fn zero_fn() -> i64 {
+  /* tests/testdata/in/callback_ffi.bpl:20-22 */fn zero_fn() -> i64 {
   (42:(forall ['a: Integer] 'a) [i64]):i64
 }:i64
-  /* tests/testdata/in/callback_ffi.bpl:27-33 */pub fn test_callbacks() -> i64 {
+  /* tests/testdata/in/callback_ffi.bpl:24-30 */pub fn test_callbacks() -> i64 {
   (let r0: i64 = (invoke0:((() -> i64) -> i64) zero_fn:(() -> i64)):i64):i64
   (let r1: i64 = (invoke0:((() -> i64) -> i64) ((\(_: ()) -> {
     (10:(forall ['a: Integer] 'a) [i64]):i64

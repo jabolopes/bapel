@@ -380,21 +380,21 @@ importDecls {
 }
 
 decls {
-  /* tests/testdata/in/block_semicolon.bpl:15-17 */ pub let_only: () -> ()
-  /* tests/testdata/in/block_semicolon.bpl:10-12 */ pub push_one: forall ['r] (Ptr (Vec 'r i64), i64) -> ()
-  /* tests/testdata/in/block_semicolon.bpl:21-67 */ pub test_blocks: bool -> i64
+  /* tests/testdata/in/block_semicolon.bpl:14-16 */ pub let_only: () -> ()
+  /* tests/testdata/in/block_semicolon.bpl:9-11 */ pub push_one: forall ['r] (Ptr (Vec 'r i64), i64) -> ()
+  /* tests/testdata/in/block_semicolon.bpl:20-66 */ pub test_blocks: bool -> i64
 }
 
 functions {
-  /* tests/testdata/in/block_semicolon.bpl:10-12 */pub fn push_one['r Region](v: Ptr (Vec 'r i64), x: i64) -> () {
+  /* tests/testdata/in/block_semicolon.bpl:9-11 */pub fn push_one['r Region](v: Ptr (Vec 'r i64), x: i64) -> () {
   v.push x
   ()
 }
-  /* tests/testdata/in/block_semicolon.bpl:15-17 */pub fn let_only() -> () {
+  /* tests/testdata/in/block_semicolon.bpl:14-16 */pub fn let_only() -> () {
   let x = 42
   ()
 }
-  /* tests/testdata/in/block_semicolon.bpl:21-67 */pub fn test_blocks(flag: bool) -> i64 {
+  /* tests/testdata/in/block_semicolon.bpl:20-66 */pub fn test_blocks(flag: bool) -> i64 {
   region r : Global {
     let v = Vec::mk [r] [i64] r
     case flag {

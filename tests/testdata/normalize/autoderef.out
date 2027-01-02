@@ -244,16 +244,16 @@ importDecls {
 }
 
 decls {
-  /* tests/testdata/in/autoderef.bpl:7-10 */ pub type Point = struct{x: i64, y: i64}
-  /* tests/testdata/in/autoderef.bpl:12-14 */ pub type Outer = struct{inner: Ptr Point}
-  /* tests/testdata/in/autoderef.bpl:34-36 */ readChained: Ptr Outer -> i64
-  /* tests/testdata/in/autoderef.bpl:22-24 */ readField: Ptr Point -> i64
-  /* tests/testdata/in/autoderef.bpl:26-28 */ readNestedPtr: Ptr (Ptr Point) -> i64
-  /* tests/testdata/in/autoderef.bpl:30-32 */ readTupleElem: Ptr (i64, bool) -> i64
+  /* tests/testdata/in/autoderef.bpl:4-7 */ pub type Point = struct{x: i64, y: i64}
+  /* tests/testdata/in/autoderef.bpl:9-11 */ pub type Outer = struct{inner: Ptr Point}
+  /* tests/testdata/in/autoderef.bpl:31-33 */ readChained: Ptr Outer -> i64
+  /* tests/testdata/in/autoderef.bpl:19-21 */ readField: Ptr Point -> i64
+  /* tests/testdata/in/autoderef.bpl:23-25 */ readNestedPtr: Ptr (Ptr Point) -> i64
+  /* tests/testdata/in/autoderef.bpl:27-29 */ readTupleElem: Ptr (i64, bool) -> i64
 }
 
 traitImpls {
-  /* tests/testdata/in/autoderef.bpl:16-20 */impl Point {
+  /* tests/testdata/in/autoderef.bpl:13-17 */impl Point {
   fn sum(self: Ptr Point) -> i64 {
   Numeric::add (self.x, self.y)
 }
@@ -261,13 +261,13 @@ traitImpls {
 }
 
 functions {
-  /* tests/testdata/in/autoderef.bpl:22-24 */fn readField(p: Ptr Point) -> i64 {
+  /* tests/testdata/in/autoderef.bpl:19-21 */fn readField(p: Ptr Point) -> i64 {
   Numeric::add (p.x, p.y)
 }
-  /* tests/testdata/in/autoderef.bpl:26-28 */fn readNestedPtr(pp: Ptr (Ptr Point)) -> i64 {
+  /* tests/testdata/in/autoderef.bpl:23-25 */fn readNestedPtr(pp: Ptr (Ptr Point)) -> i64 {
   pp.x
 }
-  /* tests/testdata/in/autoderef.bpl:30-32 */fn readTupleElem(t: Ptr (i64, bool)) -> i64 {
+  /* tests/testdata/in/autoderef.bpl:27-29 */fn readTupleElem(t: Ptr (i64, bool)) -> i64 {
   case t.1 {
       true_t _ -> {
     t.0
@@ -276,7 +276,7 @@ functions {
     0
   }}
 }
-  /* tests/testdata/in/autoderef.bpl:34-36 */fn readChained(o: Ptr Outer) -> i64 {
+  /* tests/testdata/in/autoderef.bpl:31-33 */fn readChained(o: Ptr Outer) -> i64 {
   Numeric::add (o.inner.x, o.inner.sum ())
 }
 }

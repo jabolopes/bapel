@@ -1,8 +1,5 @@
 module multi_file_impl
 
-imports {
-  bapel.core
-}
 
 impls {
   "../impls/multi_file_impl_extra.bpl"

@@ -380,14 +380,14 @@ importDecls {
 }
 
 decls {
-  /* tests/testdata/in/tuple_destructure.bpl:9-12 */ pub type Pair = variant{none (), pair (i64, i64)}
-  /* tests/testdata/in/tuple_destructure.bpl:32-38 */ pub for_destructure: forall ['r] Ptr (Map 'r i64 i64) -> i64
-  /* tests/testdata/in/tuple_destructure.bpl:14-23 */ pub let_destructure: () -> i64
-  /* tests/testdata/in/tuple_destructure.bpl:25-30 */ pub match_destructure: Pair -> i64
+  /* tests/testdata/in/tuple_destructure.bpl:8-11 */ pub type Pair = variant{none (), pair (i64, i64)}
+  /* tests/testdata/in/tuple_destructure.bpl:31-37 */ pub for_destructure: forall ['r] Ptr (Map 'r i64 i64) -> i64
+  /* tests/testdata/in/tuple_destructure.bpl:13-22 */ pub let_destructure: () -> i64
+  /* tests/testdata/in/tuple_destructure.bpl:24-29 */ pub match_destructure: Pair -> i64
 }
 
 traitImpls {
-  /* tests/testdata/in/tuple_destructure.bpl:9-12 */impl Pair {
+  /* tests/testdata/in/tuple_destructure.bpl:8-11 */impl Pair {
   pub fn none() -> Pair {
   (variant{Pair none = ():()}):Pair
 }:Pair
@@ -398,7 +398,7 @@ traitImpls {
 }
 
 functions {
-  /* tests/testdata/in/tuple_destructure.bpl:14-23 */pub fn let_destructure() -> i64 {
+  /* tests/testdata/in/tuple_destructure.bpl:13-22 */pub fn let_destructure() -> i64 {
   (let $pat0: (i64, i64) = ((10:(forall ['a: Integer] 'a) [i64]):i64, (20:(forall ['a: Integer] 'a) [i64]):i64):(i64, i64)):(i64, i64)
   (let a: i64 = ($pat0:(i64, i64).0):i64):i64
   (let b: i64 = ($pat0:(i64, i64).1):i64):i64
@@ -414,7 +414,7 @@ functions {
   (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [i64]):(Ptr i64 -> i64) z:(Ptr i64)):i64 <- ((Numeric::add:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [i64]):(Ptr i64 -> i64) z:(Ptr i64)):i64, (1:(forall ['a: Integer] 'a) [i64]):i64):(i64, i64)):i64):()
   ((Numeric::add:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((Numeric::add:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((Numeric::add:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((Numeric::add:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((Numeric::add:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((Numeric::add:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (a:i64, b:i64):(i64, i64)):i64, c:i64):(i64, i64)):i64, d:i64):(i64, i64)):i64, x:i64):(i64, i64)):i64, ((Ptr::get:(forall ['a] Ptr 'a -> 'a) [i64]):(Ptr i64 -> i64) y:(Ptr i64)):i64):(i64, i64)):i64, ((Ptr::get:(forall ['a] Ptr 'a -> 'a) [i64]):(Ptr i64 -> i64) z:(Ptr i64)):i64):(i64, i64)):i64
 }:i64
-  /* tests/testdata/in/tuple_destructure.bpl:25-30 */pub fn match_destructure(p: Pair) -> i64 {
+  /* tests/testdata/in/tuple_destructure.bpl:24-29 */pub fn match_destructure(p: Pair) -> i64 {
   (case p:Pair {
       none _ -> (0:(forall ['a: Integer] 'a) [i64]):i64
       pair &$pat0 -> {
@@ -423,7 +423,7 @@ functions {
     ((Numeric::add:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (a:i64, b:i64):(i64, i64)):i64
   }:i64}):i64
 }:i64
-  /* tests/testdata/in/tuple_destructure.bpl:32-38 */pub fn for_destructure['r Region](m: Ptr (Map 'r i64 i64)) -> i64 {
+  /* tests/testdata/in/tuple_destructure.bpl:31-37 */pub fn for_destructure['r Region](m: Ptr (Map 'r i64 i64)) -> i64 {
   (let sum: i64 = (0:(forall ['a: Integer] 'a) [i64]):i64):i64
   {
     (let $it1: MapIter 'r i64 i64 = (((Iterable::iter:(forall ['a, 'b] Ptr 'a -> 'b) [Map 'r i64 i64]):(forall ['a] Ptr (Map 'r i64 i64) -> 'a) [MapIter 'r i64 i64]):(Ptr (Map 'r i64 i64) -> MapIter 'r i64 i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Map 'r i64 i64]):(Map 'r i64 i64 -> Ptr (Map 'r i64 i64)) (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Map 'r i64 i64]):(Ptr (Map 'r i64 i64) -> Map 'r i64 i64) m:(Ptr (Map 'r i64 i64))):(Map 'r i64 i64))):(Ptr (Map 'r i64 i64)))):(MapIter 'r i64 i64)):(MapIter 'r i64 i64)

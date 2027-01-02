@@ -1,8 +1,5 @@
 module callback_ffi
 
-imports {
-  bapel.core
-}
 
 fn invoke0(cb: () -> i64) -> i64 {
   cb ()

@@ -1,8 +1,5 @@
 module is_expr
 
-imports {
-  bapel.core
-}
 
 pub type Val = variant {
   none (),

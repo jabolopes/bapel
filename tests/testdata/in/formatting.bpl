@@ -1,7 +1,6 @@
 module formatting
 
 imports {
-  bapel.core
   bapel.format
   bapel.region
 }

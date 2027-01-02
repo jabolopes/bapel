@@ -244,12 +244,12 @@ importDecls {
 }
 
 decls {
-  /* tests/testdata/in/bad_for_in_ptr_only.bpl:8-11 */ pub type Range = struct{cur: i64, end: i64}
-  /* tests/testdata/in/bad_for_in_ptr_only.bpl:31-38 */ pub bad: () -> i64
+  /* tests/testdata/in/bad_for_in_ptr_only.bpl:5-8 */ pub type Range = struct{cur: i64, end: i64}
+  /* tests/testdata/in/bad_for_in_ptr_only.bpl:28-35 */ pub bad: () -> i64
 }
 
 traitImpls {
-  /* tests/testdata/in/bad_for_in_ptr_only.bpl:13-23 */impl Iterator i64 for Range {
+  /* tests/testdata/in/bad_for_in_ptr_only.bpl:10-20 */impl Iterator i64 for Range {
   fn next(self: Ptr Range) -> Optional i64 {
   case lt_op (Ptr::mk self.cur, Ptr::mk self.end) {
       true_t _ -> {
@@ -262,7 +262,7 @@ traitImpls {
   }}
 }
 }
-  /* tests/testdata/in/bad_for_in_ptr_only.bpl:25-29 */impl Iterable Range for Range {
+  /* tests/testdata/in/bad_for_in_ptr_only.bpl:22-26 */impl Iterable Range for Range {
   fn iter(self: Ptr Range) -> Range {
   Ptr::get self
 }
@@ -270,7 +270,7 @@ traitImpls {
 }
 
 functions {
-  /* tests/testdata/in/bad_for_in_ptr_only.bpl:31-38 */pub fn bad() -> i64 {
+  /* tests/testdata/in/bad_for_in_ptr_only.bpl:28-35 */pub fn bad() -> i64 {
   let rng: Range = struct{cur = 0, end = 5}
   let s = 0
   {

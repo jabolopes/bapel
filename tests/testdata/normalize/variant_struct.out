@@ -259,18 +259,18 @@ importDecls {
 }
 
 decls {
-  /* tests/testdata/in/variant_struct.bpl:8-14 */ pub type Expr.add = struct{lhs: i64, rhs: i64}
-  /* tests/testdata/in/variant_struct.bpl:8-14 */ pub type Expr = variant{lit i64, add Expr.add}
-  /* tests/testdata/in/variant_struct.bpl:32-38 */ pub type Tree.branch :: Region -> ∗ -> ∗ = fun (r) (fun ($self) (struct{left: RegionPtr 'r '$self, right: RegionPtr 'r '$self}))
-  /* tests/testdata/in/variant_struct.bpl:32-38 */ pub type Tree :: Region -> ∗ = fun (r) (mu 'self. variant{leaf i64, branch Tree.branch 'r 'self})
-  /* tests/testdata/in/variant_struct.bpl:24-29 */ pub eval: Expr -> i64
-  /* tests/testdata/in/variant_struct.bpl:40-49 */ pub make_branch: forall ['r] (RegionHandle 'r, Tree 'r, Tree 'r) -> Tree 'r
-  /* tests/testdata/in/variant_struct.bpl:20-22 */ pub make_expr: () -> Expr
-  /* tests/testdata/in/variant_struct.bpl:16-18 */ pub wrap_add: Expr.add -> Expr
+  /* tests/testdata/in/variant_struct.bpl:7-13 */ pub type Expr.add = struct{lhs: i64, rhs: i64}
+  /* tests/testdata/in/variant_struct.bpl:7-13 */ pub type Expr = variant{lit i64, add Expr.add}
+  /* tests/testdata/in/variant_struct.bpl:31-37 */ pub type Tree.branch :: Region -> ∗ -> ∗ = fun (r) (fun ($self) (struct{left: RegionPtr 'r '$self, right: RegionPtr 'r '$self}))
+  /* tests/testdata/in/variant_struct.bpl:31-37 */ pub type Tree :: Region -> ∗ = fun (r) (mu 'self. variant{leaf i64, branch Tree.branch 'r 'self})
+  /* tests/testdata/in/variant_struct.bpl:23-28 */ pub eval: Expr -> i64
+  /* tests/testdata/in/variant_struct.bpl:39-48 */ pub make_branch: forall ['r] (RegionHandle 'r, Tree 'r, Tree 'r) -> Tree 'r
+  /* tests/testdata/in/variant_struct.bpl:19-21 */ pub make_expr: () -> Expr
+  /* tests/testdata/in/variant_struct.bpl:15-17 */ pub wrap_add: Expr.add -> Expr
 }
 
 traitImpls {
-  /* tests/testdata/in/variant_struct.bpl:8-14 */impl Expr {
+  /* tests/testdata/in/variant_struct.bpl:7-13 */impl Expr {
   pub fn lit(val: i64) -> Expr {
   variant{Expr lit = val}
 }
@@ -278,7 +278,7 @@ traitImpls {
   variant{Expr add = val}
 }
 }
-  /* tests/testdata/in/variant_struct.bpl:32-38 */impl ['r] Tree 'r {
+  /* tests/testdata/in/variant_struct.bpl:31-37 */impl ['r] Tree 'r {
   pub fn leaf(val: i64) -> Tree 'r {
   variant{(Tree 'r) leaf = val}
 }
@@ -289,18 +289,18 @@ traitImpls {
 }
 
 functions {
-  /* tests/testdata/in/variant_struct.bpl:16-18 */pub fn wrap_add(a: Expr.add) -> Expr {
+  /* tests/testdata/in/variant_struct.bpl:15-17 */pub fn wrap_add(a: Expr.add) -> Expr {
   Expr::add a
 }
-  /* tests/testdata/in/variant_struct.bpl:20-22 */pub fn make_expr() -> Expr {
+  /* tests/testdata/in/variant_struct.bpl:19-21 */pub fn make_expr() -> Expr {
   wrap_add struct{lhs = 1, rhs = 2}
 }
-  /* tests/testdata/in/variant_struct.bpl:24-29 */pub fn eval(e: Expr) -> i64 {
+  /* tests/testdata/in/variant_struct.bpl:23-28 */pub fn eval(e: Expr) -> i64 {
   case e {
       lit x -> x
       add p -> Numeric::add (p.lhs, p.rhs)}
 }
-  /* tests/testdata/in/variant_struct.bpl:40-49 */pub fn make_branch['r Region](reg: RegionHandle 'r, l: Tree 'r, r: Tree 'r) -> Tree 'r {
+  /* tests/testdata/in/variant_struct.bpl:39-48 */pub fn make_branch['r Region](reg: RegionHandle 'r, l: Tree 'r, r: Tree 'r) -> Tree 'r {
   let lp = reg.alloc l
   let rp = reg.alloc r
   variant{(Tree 'r) branch = struct{left = lp.as_ptr (), right = rp.as_ptr ()}}

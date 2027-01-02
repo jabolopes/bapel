@@ -2,7 +2,6 @@
 module coherence_violation
 
 imports {
-  bapel.core
   bapel.error
 }
 

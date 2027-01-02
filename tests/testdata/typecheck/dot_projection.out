@@ -380,15 +380,15 @@ importDecls {
 }
 
 decls {
-  /* tests/testdata/in/dot_projection.bpl:19-22 */ pub type Point = struct{x: i64, y: i64}
-  /* tests/testdata/in/dot_projection.bpl:14-17 */ pub type MyOption :: ∗ -> ∗ = fun (a) (variant{none (), some 'a})
-  /* tests/testdata/in/dot_projection.bpl:9-12 */ pub type Color = variant{red (), rgb (i32, i32, i32)}
-  /* tests/testdata/in/dot_projection.bpl:42-61 */ pub test_associated: () -> i64
-  /* tests/testdata/in/dot_projection.bpl:34-40 */ pub test_variants: () -> (Color, Color, MyOption i64, MyOption i64)
+  /* tests/testdata/in/dot_projection.bpl:18-21 */ pub type Point = struct{x: i64, y: i64}
+  /* tests/testdata/in/dot_projection.bpl:13-16 */ pub type MyOption :: ∗ -> ∗ = fun (a) (variant{none (), some 'a})
+  /* tests/testdata/in/dot_projection.bpl:8-11 */ pub type Color = variant{red (), rgb (i32, i32, i32)}
+  /* tests/testdata/in/dot_projection.bpl:41-60 */ pub test_associated: () -> i64
+  /* tests/testdata/in/dot_projection.bpl:33-39 */ pub test_variants: () -> (Color, Color, MyOption i64, MyOption i64)
 }
 
 traitImpls {
-  /* tests/testdata/in/dot_projection.bpl:24-32 */impl Point {
+  /* tests/testdata/in/dot_projection.bpl:23-31 */impl Point {
   fn origin() -> Point {
   struct{x = (0:(forall ['a: Integer] 'a) [i64]):i64, y = (0:(forall ['a: Integer] 'a) [i64]):i64}:Point
 }:Point
@@ -396,7 +396,7 @@ traitImpls {
   ((Numeric::add:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) ((((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Point]):(Ptr Point -> Point) self:(Ptr Point)):Point.x):i64, (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Point]):(Ptr Point -> Point) self:(Ptr Point)):Point.y):i64):(i64, i64)):i64
 }:i64
 }
-  /* tests/testdata/in/dot_projection.bpl:9-12 */impl Color {
+  /* tests/testdata/in/dot_projection.bpl:8-11 */impl Color {
   pub fn red() -> Color {
   (variant{Color red = ():()}):Color
 }:Color
@@ -404,7 +404,7 @@ traitImpls {
   (variant{Color rgb = (v0:i32, v1:i32, v2:i32):(i32, i32, i32)}):Color
 }:Color
 }
-  /* tests/testdata/in/dot_projection.bpl:14-17 */impl ['a] MyOption 'a {
+  /* tests/testdata/in/dot_projection.bpl:13-16 */impl ['a] MyOption 'a {
   pub fn none() -> MyOption 'a {
   (variant{(MyOption 'a) none = ():()}):(MyOption 'a)
 }:(MyOption 'a)
@@ -415,14 +415,14 @@ traitImpls {
 }
 
 functions {
-  /* tests/testdata/in/dot_projection.bpl:34-40 */pub fn test_variants() -> (Color, Color, MyOption i64, MyOption i64) {
+  /* tests/testdata/in/dot_projection.bpl:33-39 */pub fn test_variants() -> (Color, Color, MyOption i64, MyOption i64) {
   (let c1: Color = (Color::red:(() -> Color) ():()):Color):Color
   (let c2: Color = (Color::rgb:((i32, i32, i32) -> Color) ((1:(forall ['a: Integer] 'a) [i32]):i32, (2:(forall ['a: Integer] 'a) [i32]):i32, (3:(forall ['a: Integer] 'a) [i32]):i32):(i32, i32, i32)):Color):Color
   (let o1: MyOption i64 = ((MyOption::none:(forall ['a] () -> MyOption 'a) [i64]):(() -> MyOption i64) ():()):(MyOption i64)):(MyOption i64)
   (let o2: MyOption i64 = ((MyOption::some:(forall ['a] 'a -> MyOption 'a) [i64]):(i64 -> MyOption i64) (42:(forall ['a: Integer] 'a) [i64]):i64):(MyOption i64)):(MyOption i64)
   (c1:Color, c2:Color, o1:(MyOption i64), o2:(MyOption i64)):(Color, Color, MyOption i64, MyOption i64)
 }:(Color, Color, MyOption i64, MyOption i64)
-  /* tests/testdata/in/dot_projection.bpl:42-61 */pub fn test_associated() -> i64 {
+  /* tests/testdata/in/dot_projection.bpl:41-60 */pub fn test_associated() -> i64 {
   (let p: Point = (Point::origin:(() -> Point) ():()):Point):Point
   (let s1: i64 = (Point::sum:(Ptr Point -> i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Point]):(Point -> Ptr Point) p:Point):(Ptr Point))):i64):i64
   (let s2: i64 = (Point::sum:(Ptr Point -> i64) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [Point]):(Point -> Ptr Point) p:Point):(Ptr Point))):i64):i64

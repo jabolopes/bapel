@@ -1,14 +1,13 @@
 module /* tests/testdata/in/let_infer.bpl:1 */let_infer
 
-in "tests/testdata/in/let_infer.bpl" in lines 3-8
+in "tests/testdata/in/let_infer.bpl" in lines 3-7
 imports {
   /* tests/testdata/in/let_infer.bpl:4 */bapel.collections
-  /* tests/testdata/in/let_infer.bpl:5 */bapel.core
-  /* tests/testdata/in/let_infer.bpl:6 */bapel.format
-  /* tests/testdata/in/let_infer.bpl:7 */bapel.region
+  /* tests/testdata/in/let_infer.bpl:5 */bapel.format
+  /* tests/testdata/in/let_infer.bpl:6 */bapel.region
 }
 
-in "tests/testdata/in/let_infer.bpl" in lines 10-27 pub fn test_let_infer() -> i64 {
+in "tests/testdata/in/let_infer.bpl" in lines 9-26 pub fn test_let_infer() -> i64 {
   let i = 0
   let x = 1.5
   let _ = x

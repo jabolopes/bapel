@@ -2,7 +2,6 @@ module for_in
 
 imports {
   bapel.collections
-  bapel.core
   bapel.region
 }
 

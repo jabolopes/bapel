@@ -248,11 +248,11 @@ importDecls {
 }
 
 decls {
-  /* tests/testdata/in/bad_multi_file_impl_dup.bpl:12-14 */ pub type Counter = struct{val: i64}
+  /* tests/testdata/in/bad_multi_file_impl_dup.bpl:9-11 */ pub type Counter = struct{val: i64}
 }
 
 traitImpls {
-  /* tests/testdata/in/bad_multi_file_impl_dup.bpl:16-20 */impl Counter {
+  /* tests/testdata/in/bad_multi_file_impl_dup.bpl:13-17 */impl Counter {
   fn get(self: Ptr Counter) -> i64 {
   self.val
 }

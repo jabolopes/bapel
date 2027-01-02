@@ -1,8 +1,5 @@
 module autoderef
 
-imports {
-  bapel.core
-}
 
 pub type Point = struct {
   x: i64,

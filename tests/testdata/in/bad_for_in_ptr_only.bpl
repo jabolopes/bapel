@@ -1,9 +1,6 @@
 // @expect-error: infer
 module bad_for_in_ptr_only
 
-imports {
-  bapel.core
-}
 
 pub type Range = struct {
   cur: i64,

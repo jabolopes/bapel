@@ -1,23 +1,22 @@
 module /* tests/testdata/in/region_lattice.bpl:1 */region_lattice
 
-in "tests/testdata/in/region_lattice.bpl" in lines 3-7
+in "tests/testdata/in/region_lattice.bpl" in lines 3-6
 imports {
   /* tests/testdata/in/region_lattice.bpl:4 */bapel.collections
-  /* tests/testdata/in/region_lattice.bpl:5 */bapel.core
-  /* tests/testdata/in/region_lattice.bpl:6 */bapel.region
+  /* tests/testdata/in/region_lattice.bpl:5 */bapel.region
 }
 
-/* tests/testdata/in/region_lattice.bpl:9-11 */ pub type Node = struct{val: i64}
+/* tests/testdata/in/region_lattice.bpl:8-10 */ pub type Node = struct{val: i64}
 
-in "tests/testdata/in/region_lattice.bpl" in lines 13-15 fn acceptGlobal(p: RegionPtr Global Node) -> () {
+in "tests/testdata/in/region_lattice.bpl" in lines 12-14 fn acceptGlobal(p: RegionPtr Global Node) -> () {
   ()
 }
 
-in "tests/testdata/in/region_lattice.bpl" in lines 17-19 fn acceptAny ['r](p: RegionPtr 'r Node) -> () {
+in "tests/testdata/in/region_lattice.bpl" in lines 16-18 fn acceptAny ['r](p: RegionPtr 'r Node) -> () {
   ()
 }
 
-in "tests/testdata/in/region_lattice.bpl" in lines 21-39 fn testCovariantPtr(sp: RegionPtr Static Node, gp: RegionPtr Global Node, gmp: RegionMutPtr Global Node) -> () {
+in "tests/testdata/in/region_lattice.bpl" in lines 20-38 fn testCovariantPtr(sp: RegionPtr Static Node, gp: RegionPtr Global Node, gmp: RegionMutPtr Global Node) -> () {
   acceptGlobal sp
   acceptGlobal gmp
   region rpc : Global {
@@ -37,13 +36,13 @@ in "tests/testdata/in/region_lattice.bpl" in lines 21-39 fn testCovariantPtr(sp:
   ()
 }
 
-in "tests/testdata/in/region_lattice.bpl" in lines 41-45 fn testNonEscapingReturn(gp: RegionPtr Global Node) -> RegionPtr Global Node {
+in "tests/testdata/in/region_lattice.bpl" in lines 40-44 fn testNonEscapingReturn(gp: RegionPtr Global Node) -> RegionPtr Global Node {
   region rpc : Global {
   gp
 }
 }
 
-in "tests/testdata/in/region_lattice.bpl" in lines 47-55 fn testRegionPtrOps ['r](rp: RegionPtr 'r Node, rmp: RegionMutPtr 'r Node) -> i64 {
+in "tests/testdata/in/region_lattice.bpl" in lines 46-54 fn testRegionPtrOps ['r](rp: RegionPtr 'r Node, rmp: RegionMutPtr 'r Node) -> i64 {
   ifelse (! (rp.is_set ()), {
   return 0
 }, {
@@ -58,7 +57,7 @@ in "tests/testdata/in/region_lattice.bpl" in lines 47-55 fn testRegionPtrOps ['r
   rp.val
 }
 
-in "tests/testdata/in/region_lattice.bpl" in lines 57-70 fn testRegionJoin(cond: bool, sp: RegionPtr Static Node, gp: RegionPtr Global Node, gmp: RegionMutPtr Global Node) -> () {
+in "tests/testdata/in/region_lattice.bpl" in lines 56-69 fn testRegionJoin(cond: bool, sp: RegionPtr Static Node, gp: RegionPtr Global Node, gmp: RegionMutPtr Global Node) -> () {
   region rpc : Global {
   let p_rpc: RegionMutPtr rpc Node = rpc.alloc struct{val = 7}
   let j1: RegionPtr rpc Node = ifelse (cond, {
@@ -89,15 +88,15 @@ in "tests/testdata/in/region_lattice.bpl" in lines 57-70 fn testRegionJoin(cond:
 }
 }
 
-in "tests/testdata/in/region_lattice.bpl" in lines 72-74 fn acceptSlice ['r](s: Slice 'r i64) -> i64 {
+in "tests/testdata/in/region_lattice.bpl" in lines 71-73 fn acceptSlice ['r](s: Slice 'r i64) -> i64 {
   s.size ()
 }
 
-in "tests/testdata/in/region_lattice.bpl" in lines 76-78 fn acceptStr ['r](s: String 'r) -> i64 {
+in "tests/testdata/in/region_lattice.bpl" in lines 75-77 fn acceptStr ['r](s: String 'r) -> i64 {
   s.size ()
 }
 
-in "tests/testdata/in/region_lattice.bpl" in lines 80-97 fn testCovariantSliceAndString(cond: bool, gs: Slice Global i64, gstr: String Global) -> i64 {
+in "tests/testdata/in/region_lattice.bpl" in lines 79-96 fn testCovariantSliceAndString(cond: bool, gs: Slice Global i64, gstr: String Global) -> i64 {
   region rpc : Global {
   let v: Vec rpc i64 = Vec.mk [rpc, i64] rpc
   v.push 42

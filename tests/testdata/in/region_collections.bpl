@@ -2,7 +2,6 @@ module region_collections
 
 imports {
   bapel.collections
-  bapel.core
   bapel.format
   bapel.region
 }

@@ -2,7 +2,6 @@ module region_lattice
 
 imports {
   bapel.collections
-  bapel.core
   bapel.region
 }
 

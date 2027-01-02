@@ -2,7 +2,6 @@ module named_struct
 
 imports {
   bapel.collections
-  bapel.core
   bapel.region
   bapel.sync
 }

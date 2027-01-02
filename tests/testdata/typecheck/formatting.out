@@ -331,12 +331,12 @@ importDecls {
 }
 
 decls {
-  /* tests/testdata/in/formatting.bpl:9-12 */ pub type Point = struct{x: i64, y: i64}
-  /* tests/testdata/in/formatting.bpl:28-60 */ pub test_formatting: () -> i64
+  /* tests/testdata/in/formatting.bpl:8-11 */ pub type Point = struct{x: i64, y: i64}
+  /* tests/testdata/in/formatting.bpl:27-59 */ pub test_formatting: () -> i64
 }
 
 traitImpls {
-  /* tests/testdata/in/formatting.bpl:14-26 */impl Formatter for Point {
+  /* tests/testdata/in/formatting.bpl:13-25 */impl Formatter for Point {
   fn format['W ∗](self: Ptr Point, w: Ptr 'W, spec: String Static) -> () {
   (case ((eq_op:(forall ['a: Eq 'a] (Ptr 'a, Ptr 'a) -> bool) [String Static]):((Ptr (String Static), Ptr (String Static)) -> bool) (((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [String Static]):(String Static -> Ptr (String Static)) spec:(String Static)):(Ptr (String Static)), ((Ptr::mk:(forall ['a] 'a -> Ptr 'a) [String Static]):(String Static -> Ptr (String Static)) "pos":(String Static)):(Ptr (String Static))):(Ptr (String Static), Ptr (String Static))):bool {
       true_t _ -> {
@@ -357,7 +357,7 @@ traitImpls {
 }
 
 functions {
-  /* tests/testdata/in/formatting.bpl:28-60 */pub fn test_formatting() -> i64 {
+  /* tests/testdata/in/formatting.bpl:27-59 */pub fn test_formatting() -> i64 {
   region r : Global {
     (let sb: StringBuilder r = ((StringBuilder::mk:(forall ['a] RegionHandle 'a -> StringBuilder 'a) [r]):(RegionHandle r -> StringBuilder r) r:(RegionHandle r)):(StringBuilder r)):(StringBuilder r)
     (let s: String Static = "hello":(String Static)):(String Static)

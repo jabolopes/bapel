@@ -2,7 +2,6 @@ module block_semicolon
 
 imports {
   bapel.collections
-  bapel.core
   bapel.region
 }
 

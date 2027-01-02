@@ -1,8 +1,5 @@
 module wildcard
 
-imports {
-  bapel.core
-}
 
 pub fn make_ok(x: i64) -> Result i64 i32 {
   Result.ok [i64, i32] x

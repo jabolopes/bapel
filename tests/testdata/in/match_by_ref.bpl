@@ -1,8 +1,5 @@
 module match_by_ref
 
-imports {
-  bapel.core
-}
 
 pub type Counter = variant {
   empty (),

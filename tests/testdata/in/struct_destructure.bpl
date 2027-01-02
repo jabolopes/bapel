@@ -2,7 +2,6 @@ module struct_destructure
 
 imports {
   bapel.collections
-  bapel.core
   bapel.region
 }
 

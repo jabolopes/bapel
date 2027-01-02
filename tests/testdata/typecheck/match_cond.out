@@ -244,12 +244,12 @@ importDecls {
 }
 
 decls {
-  /* tests/testdata/in/match_cond.bpl:7-14 */ pub classify: (Optional i64, Optional i64, i64) -> i64
-  /* tests/testdata/in/match_cond.bpl:16-21 */ pub update_first: (Ptr (Optional i64), Ptr (Optional i64)) -> ()
+  /* tests/testdata/in/match_cond.bpl:4-11 */ pub classify: (Optional i64, Optional i64, i64) -> i64
+  /* tests/testdata/in/match_cond.bpl:13-18 */ pub update_first: (Ptr (Optional i64), Ptr (Optional i64)) -> ()
 }
 
 functions {
-  /* tests/testdata/in/match_cond.bpl:7-14 */pub fn classify(a: Optional i64, b: Optional i64, c: i64) -> i64 {
+  /* tests/testdata/in/match_cond.bpl:4-11 */pub fn classify(a: Optional i64, b: Optional i64, c: i64) -> i64 {
   {
     (let $fb1: i64 -> i64 = (\(_: i64) -> {
       (let $fb0: i64 -> i64 = (\(_: i64) -> {
@@ -278,7 +278,7 @@ functions {
         _ -> ($fb1:(i64 -> i64) (0:(forall ['a: Integer] 'a) [i64]):i64):i64}):i64
   }:i64
 }:i64
-  /* tests/testdata/in/match_cond.bpl:16-21 */pub fn update_first(a: Ptr (Optional i64), b: Ptr (Optional i64)) -> () {
+  /* tests/testdata/in/match_cond.bpl:13-18 */pub fn update_first(a: Ptr (Optional i64), b: Ptr (Optional i64)) -> () {
   (case ((Ptr::get:(forall ['a] Ptr 'a -> 'a) [Optional i64]):(Ptr (Optional i64) -> Optional i64) a:(Ptr (Optional i64))):(Optional i64) {
       some &x -> {
     (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [i64]):(Ptr i64 -> i64) x:(Ptr i64)):i64 <- ((Numeric::add:(forall ['a] ('a, 'a) -> 'a) [i64]):((i64, i64) -> i64) (((Ptr::get:(forall ['a] Ptr 'a -> 'a) [i64]):(Ptr i64 -> i64) x:(Ptr i64)):i64, (1:(forall ['a: Integer] 'a) [i64]):i64):(i64, i64)):i64):()

@@ -331,12 +331,12 @@ importDecls {
 }
 
 decls {
-  /* tests/testdata/in/formatting.bpl:9-12 */ pub type Point = struct{x: i64, y: i64}
-  /* tests/testdata/in/formatting.bpl:28-60 */ pub test_formatting: () -> i64
+  /* tests/testdata/in/formatting.bpl:8-11 */ pub type Point = struct{x: i64, y: i64}
+  /* tests/testdata/in/formatting.bpl:27-59 */ pub test_formatting: () -> i64
 }
 
 traitImpls {
-  /* tests/testdata/in/formatting.bpl:14-26 */impl Formatter for Point {
+  /* tests/testdata/in/formatting.bpl:13-25 */impl Formatter for Point {
   fn format['W ∗](self: Ptr Point, w: Ptr 'W, spec: String Static) -> () {
   case eq_op (Ptr::mk spec, Ptr::mk "pos") {
       true_t _ -> {
@@ -357,7 +357,7 @@ traitImpls {
 }
 
 functions {
-  /* tests/testdata/in/formatting.bpl:28-60 */pub fn test_formatting() -> i64 {
+  /* tests/testdata/in/formatting.bpl:27-59 */pub fn test_formatting() -> i64 {
   region r : Global {
     let sb = StringBuilder::mk r
     let s: String Static = "hello"
