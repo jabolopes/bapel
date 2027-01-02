@@ -85,6 +85,36 @@ template <typename To, typename From>
 inline To cast_raw(From v) {
   return static_cast<To>(v);
 }
+
+template <typename T>
+inline T bit_and_raw(T a, T b) {
+  return static_cast<T>(a & b);
+}
+
+template <typename T>
+inline T bit_or_raw(T a, T b) {
+  return static_cast<T>(a | b);
+}
+
+template <typename T>
+inline T bit_xor_raw(T a, T b) {
+  return static_cast<T>(a ^ b);
+}
+
+template <typename T>
+inline T bit_not_raw(T a) {
+  return static_cast<T>(~a);
+}
+
+template <typename T>
+inline T shl_raw(T a, int64_t n) {
+  return static_cast<T>(a << n);
+}
+
+template <typename T>
+inline T shr_raw(T a, int64_t n) {
+  return static_cast<T>(a >> n);
+}
 }  // namespace internal
 
 template <typename T1, typename T2>

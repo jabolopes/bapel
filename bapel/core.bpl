@@ -19,6 +19,12 @@ extern {
   pub i32_to_i64: i32 -> i64
   pub i64_to_i32: i64 -> i32
   decl cast_raw: forall ['to, 'from] 'from -> 'to
+  decl bit_and_raw: forall ['a] ('a, 'a) -> 'a
+  decl bit_or_raw: forall ['a] ('a, 'a) -> 'a
+  decl bit_xor_raw: forall ['a] ('a, 'a) -> 'a
+  decl bit_not_raw: forall ['a] 'a -> 'a
+  decl shl_raw: forall ['a] ('a, i64) -> 'a
+  decl shr_raw: forall ['a] ('a, i64) -> 'a
   pub print: forall ['a] 'a -> ()
   pub eprint: forall ['a] 'a -> ()
 
@@ -296,6 +302,30 @@ impl Float for f64 {}
 
 pub fn cast['to: Numeric, 'from: Numeric](v: 'from) -> 'to {
   cast_raw ['to, 'from] v
+}
+
+pub fn bit_and['a: Integer](a: 'a, b: 'a) -> 'a {
+  bit_and_raw ['a] (a, b)
+}
+
+pub fn bit_or['a: Integer](a: 'a, b: 'a) -> 'a {
+  bit_or_raw ['a] (a, b)
+}
+
+pub fn bit_xor['a: Integer](a: 'a, b: 'a) -> 'a {
+  bit_xor_raw ['a] (a, b)
+}
+
+pub fn bit_not['a: Integer](a: 'a) -> 'a {
+  bit_not_raw ['a] a
+}
+
+pub fn shl['a: Integer](a: 'a, n: i64) -> 'a {
+  shl_raw ['a] (a, n)
+}
+
+pub fn shr['a: Integer](a: 'a, n: i64) -> 'a {
+  shr_raw ['a] (a, n)
 }
 
 
