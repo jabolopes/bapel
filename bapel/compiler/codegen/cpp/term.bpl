@@ -207,7 +207,7 @@ fn print_app_term_term(self: &Self, term: &IrTerm 'm) -> () {
             for i in Range.mk (1, en) {
               rest.push (elems.get i);
             }
-            let rest_tuple = IrTerm.new_tuple rest;
+            let rest_tuple = IrTerm.new_tuple (rest, term.pos);
             self.print_term &rest_tuple;
           }
           self.write ")";

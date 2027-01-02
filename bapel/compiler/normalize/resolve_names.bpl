@@ -329,7 +329,7 @@ scope ['m: Region, 'r: Region] {
     let c = conjuncts.get idx;
     match c.data {
       ast_is is_e => {
-        let scrut = if is_e.expr.is_set () { lower_expr (env, is_e.expr.as_raw ()) } else { IrTerm.new_unit () };
+        let scrut = if is_e.expr.is_set () { lower_expr (env, is_e.expr.as_raw ()) } else { IrTerm.new_unit pos };
         let saved_v = env.vscope.size ();
         push_pattern_vscope (env, &is_e.pat);
         let raw_body = lower_cond_list (env, conjuncts, idx + 1, then_ast, fallback, pos);
@@ -374,7 +374,7 @@ scope ['m: Region, 'r: Region] {
         } else {
           let scrut_name = next_pat_tmp env;
           let let_scrut = IrTerm.new_let (reg, scrut_name, none_t, scrut, none_t, c.pos);
-          let scrut_var = IrTerm.new_var scrut_name;
+          let scrut_var = IrTerm.new_var (scrut_name, pos);
           scrut_var.pos <- c.pos;
           let m_term = IrTerm.new_match (reg, scrut_var, arms, none_t, c.pos);
           let stmts = Vec.mk reg;
@@ -704,11 +704,11 @@ scope ['m: Region, 'r: Region] {
               let args = Vec.mk reg;
               args.push lhs_ir;
               args.push rhs_ir;
-              let fn_ir = IrTerm.new_var arith_fn;
+              let fn_ir = IrTerm.new_var (arith_fn, pos);
               if op_targ is some ta {
                 fn_ir <- IrTerm.new_app_type (reg, fn_ir, ta, none_t, fun_e.pos);
               }
-              return IrTerm.new_app_term (reg, fn_ir, IrTerm.new_tuple args, none_t, pos);
+              return IrTerm.new_app_term (reg, fn_ir, IrTerm.new_tuple (args, pos), none_t, pos);
             }
             let cmp_fn: String 'm = if op_name == "==" { "eq_op" }
               else if op_name == "!=" { "neq_op" }
@@ -722,16 +722,16 @@ scope ['m: Region, 'r: Region] {
               let rhs_ast = elems.get 1;
               let lhs_ir = lower_expr (env, &lhs_ast);
               let rhs_ir = lower_expr (env, &rhs_ast);
-              let ptr_mk_l: IrTerm 'm = IrTerm.new_var "Ptr::mk";
-              let ptr_mk_r: IrTerm 'm = IrTerm.new_var "Ptr::mk";
+              let ptr_mk_l: IrTerm 'm = IrTerm.new_var ("Ptr::mk", pos);
+              let ptr_mk_r: IrTerm 'm = IrTerm.new_var ("Ptr::mk", pos);
               let args = Vec.mk reg;
               args.push (IrTerm.new_app_term (reg, ptr_mk_l, lhs_ir, none_t, lhs_ast.pos));
               args.push (IrTerm.new_app_term (reg, ptr_mk_r, rhs_ir, none_t, rhs_ast.pos));
-              let fn_ir = IrTerm.new_var cmp_fn;
+              let fn_ir = IrTerm.new_var (cmp_fn, pos);
               if op_targ is some ta {
                 fn_ir <- IrTerm.new_app_type (reg, fn_ir, ta, none_t, fun_e.pos);
               }
-              return IrTerm.new_app_term (reg, fn_ir, IrTerm.new_tuple args, none_t, pos);
+              return IrTerm.new_app_term (reg, fn_ir, IrTerm.new_tuple (args, pos), none_t, pos);
             }
           }
           if fun_e.data is ast_var v && v == "ifelse" && arg_e.data is ast_tuple elems && elems.size () == 3 {
@@ -741,9 +741,9 @@ scope ['m: Region, 'r: Region] {
             if expr_has_is_bindings &cond_ast {
               if !(is_unit_else_block &else_ast) {
                 set_resolve_err (env, pos, "'is' pattern bindings are not allowed in 'if ... else ...'; use 'match' instead");
-                return IrTerm.new_unit ();
+                return IrTerm.new_unit pos;
               }
-              return lower_cond_chain (env, &cond_ast, &then_ast, IrTerm.new_unit (), pos);
+              return lower_cond_chain (env, &cond_ast, &then_ast, IrTerm.new_unit pos, pos);
             }
             let cond_ir = lower_expr (env, &cond_ast);
             let then_ir = lower_expr (env, &then_ast);
@@ -751,18 +751,18 @@ scope ['m: Region, 'r: Region] {
             return make_bool_match (reg, cond_ir, then_ir, else_ir, pos);
           }
         }
-        let fun = if at.fun.is_set () { lower_expr (env, at.fun.as_raw ()) } else { IrTerm.new_unit () };
-        let arg = if at.arg.is_set () { lower_expr (env, at.arg.as_raw ()) } else { IrTerm.new_unit () };
+        let fun = if at.fun.is_set () { lower_expr (env, at.fun.as_raw ()) } else { IrTerm.new_unit pos };
+        let arg = if at.arg.is_set () { lower_expr (env, at.arg.as_raw ()) } else { IrTerm.new_unit pos };
         IrTerm.new_app_term (reg, fun, arg, none_t, pos)
       },
       ast_app_type at => {
-        let fun = if at.fun.is_set () { lower_expr (env, at.fun.as_raw ()) } else { IrTerm.new_unit () };
+        let fun = if at.fun.is_set () { lower_expr (env, at.fun.as_raw ()) } else { IrTerm.new_unit pos };
         let arg_t = resolve_type (env, at.arg);
         IrTerm.new_app_type (reg, fun, arg_t, none_t, pos)
       },
       ast_assign a => {
-        let ret = if a.ret.is_set () { lower_expr (env, a.ret.as_raw ()) } else { IrTerm.new_unit () };
-        let arg = if a.arg.is_set () { lower_expr (env, a.arg.as_raw ()) } else { IrTerm.new_unit () };
+        let ret = if a.ret.is_set () { lower_expr (env, a.ret.as_raw ()) } else { IrTerm.new_unit pos };
+        let arg = if a.arg.is_set () { lower_expr (env, a.arg.as_raw ()) } else { IrTerm.new_unit pos };
         IrTerm.new_assign (reg, arg, ret, none_t, pos)
       },
       ast_block exprs => {
@@ -775,7 +775,7 @@ scope ['m: Region, 'r: Region] {
                 some t => Optional.some (resolve_type (env, t)),
                 none _ => Optional.none ()
               };
-              let val = if lt.value.is_set () { lower_expr (env, lt.value.as_raw ()) } else { IrTerm.new_unit () };
+              let val = if lt.value.is_set () { lower_expr (env, lt.value.as_raw ()) } else { IrTerm.new_unit pos };
               emit_ir_pattern_bindings (env, &lt.pat, vt, val, e.pos, &terms);
               push_pattern_vscope (env, &lt.pat);
             },
@@ -788,15 +788,15 @@ scope ['m: Region, 'r: Region] {
         IrTerm.new_block (terms, none_t, pos)
       },
       ast_const lit => {
-        let t = IrTerm.new_const lit;
+        let t = IrTerm.new_const (lit, pos);
         t.pos <- pos;
         t
       },
       ast_for_in f => {
-        let iter_expr = if f.iter.is_set () { lower_expr (env, f.iter.as_raw ()) } else { IrTerm.new_unit () };
+        let iter_expr = if f.iter.is_set () { lower_expr (env, f.iter.as_raw ()) } else { IrTerm.new_unit pos };
         let saved_v = env.vscope.size ();
         push_pattern_vscope (env, &f.pat);
-        let raw_body = if f.body.is_set () { lower_expr (env, f.body.as_raw ()) } else { IrTerm.new_unit () };
+        let raw_body = if f.body.is_set () { lower_expr (env, f.body.as_raw ()) } else { IrTerm.new_unit pos };
         pop_scope_to (&env.vscope, saved_v);
 
         let loop_var: String 'm = "";
@@ -816,14 +816,14 @@ scope ['m: Region, 'r: Region] {
 
         let iter_method: String 'm = if is_by_ref { "iter_ptr" } else { "iter" };
         let iter_proj = IrTerm.new_projection (reg, iter_expr, iter_method, none_t, none_t, pos);
-        let iter_call = IrTerm.new_app_term (reg, iter_proj, IrTerm.new_unit (), none_t, pos);
+        let iter_call = IrTerm.new_app_term (reg, iter_proj, IrTerm.new_unit pos, none_t, pos);
         let it_name = env.gen_id "it";
         let let_it = IrTerm.new_let (reg, it_name, none_t, iter_call, none_t, pos);
 
-        let it_var = IrTerm.new_var it_name;
+        let it_var = IrTerm.new_var (it_name, pos);
         it_var.pos <- pos;
         let next_proj = IrTerm.new_projection (reg, it_var, "next", none_t, none_t, pos);
-        let next_call = IrTerm.new_app_term (reg, next_proj, IrTerm.new_unit (), none_t, pos);
+        let next_call = IrTerm.new_app_term (reg, next_proj, IrTerm.new_unit pos, none_t, pos);
 
         let arms = Vec.mk reg;
         let none_body = IrTerm.new_break (none_t, pos);
@@ -845,7 +845,7 @@ scope ['m: Region, 'r: Region] {
         arms.push some_arm;
         let next_name = env.gen_id "next";
         let let_next = IrTerm.new_let (reg, next_name, none_t, next_call, none_t, pos);
-        let next_var = IrTerm.new_var next_name;
+        let next_var = IrTerm.new_var (next_name, pos);
         next_var.pos <- pos;
         let match_term = IrTerm.new_match (reg, next_var, arms, none_t, pos);
 
@@ -861,7 +861,7 @@ scope ['m: Region, 'r: Region] {
         IrTerm.new_block (outer_v, none_t, pos)
       },
       ast_fmt f => {
-        let writer_ir = if f.writer.is_set () { lower_expr (env, f.writer.as_raw ()) } else { IrTerm.new_unit () };
+        let writer_ir = if f.writer.is_set () { lower_expr (env, f.writer.as_raw ()) } else { IrTerm.new_unit pos };
         let w_name = env.gen_id "w";
         let let_w = IrTerm.new_let (reg, w_name, none_t, writer_ir, none_t, pos);
 
@@ -871,41 +871,41 @@ scope ['m: Region, 'r: Region] {
         for part in f.parts {
           match part {
             fmt_lit s => {
-              let w_var = IrTerm.new_var w_name;
+              let w_var = IrTerm.new_var (w_name, pos);
               w_var.pos <- pos;
               let ws_proj = IrTerm.new_projection (reg, w_var, "write_str", none_t, none_t, pos);
-              let lit_term = IrTerm.new_const (variant { (IrLiteral 'm) str_lit = s });
+              let lit_term = IrTerm.new_const (variant { (IrLiteral 'm) str_lit = s }, pos);
               lit_term.pos <- pos;
               let call = IrTerm.new_app_term (reg, ws_proj, lit_term, none_t, pos);
               stmts.push call;
             },
             fmt_expr fe => {
-              let val_ir = if fe.expr.is_set () { lower_expr (env, fe.expr.as_raw ()) } else { IrTerm.new_unit () };
+              let val_ir = if fe.expr.is_set () { lower_expr (env, fe.expr.as_raw ()) } else { IrTerm.new_unit pos };
               let v_name = env.gen_id "v";
               let let_v = IrTerm.new_let (reg, v_name, none_t, val_ir, none_t, pos);
-              let v_var = IrTerm.new_var v_name;
+              let v_var = IrTerm.new_var (v_name, pos);
               v_var.pos <- pos;
               let fmt_proj = IrTerm.new_projection (reg, v_var, "format", none_t, none_t, pos);
-              let w_var = IrTerm.new_var w_name;
+              let w_var = IrTerm.new_var (w_name, pos);
               w_var.pos <- pos;
-              let spec_term = IrTerm.new_const (variant { (IrLiteral 'm) str_lit = fe.spec });
+              let spec_term = IrTerm.new_const (variant { (IrLiteral 'm) str_lit = fe.spec }, pos);
               spec_term.pos <- pos;
               let fmt_args = Vec.mk reg;
               fmt_args.push w_var;
               fmt_args.push spec_term;
-              let fmt_tuple = IrTerm.new_tuple fmt_args;
+              let fmt_tuple = IrTerm.new_tuple (fmt_args, pos);
               fmt_tuple.pos <- pos;
               let fmt_call = IrTerm.new_app_term (reg, fmt_proj, fmt_tuple, none_t, pos);
               let inner = Vec.mk reg;
               inner.push let_v;
               inner.push fmt_call;
-              inner.push (IrTerm.new_unit ());
+              inner.push (IrTerm.new_unit pos);
               stmts.push (IrTerm.new_block (inner, none_t, pos));
             }
           }
         }
 
-        stmts.push (IrTerm.new_unit ());
+        stmts.push (IrTerm.new_unit pos);
         IrTerm.new_block (stmts, none_t, pos)
       },
       ast_for f => {
@@ -921,7 +921,7 @@ scope ['m: Region, 'r: Region] {
             let loop_body = IrTerm.new_block (loop_v, none_t, pos);
             return IrTerm.new_loop (reg, loop_body, none_t, pos);
           }
-          let body = if f.body.is_set () { lower_expr (env, f.body.as_raw ()) } else { IrTerm.new_unit () };
+          let body = if f.body.is_set () { lower_expr (env, f.body.as_raw ()) } else { IrTerm.new_unit pos };
           let cond = lower_expr (env, f.cond.as_raw ());
           let match_term = make_bool_match (reg, cond, body, break_block, pos);
           let loop_v = Vec.mk reg;
@@ -929,19 +929,19 @@ scope ['m: Region, 'r: Region] {
           let loop_body = IrTerm.new_block (loop_v, none_t, pos);
           IrTerm.new_loop (reg, loop_body, none_t, pos)
         } else {
-          let body = if f.body.is_set () { lower_expr (env, f.body.as_raw ()) } else { IrTerm.new_unit () };
+          let body = if f.body.is_set () { lower_expr (env, f.body.as_raw ()) } else { IrTerm.new_unit pos };
           IrTerm.new_loop (reg, body, none_t, pos)
         }
       },
       ast_break _ => IrTerm.new_break (none_t, pos),
       ast_continue _ => IrTerm.new_continue (none_t, pos),
       ast_try t => {
-        let inner = if t.is_set () { lower_expr (env, t.as_raw ()) } else { IrTerm.new_unit () };
+        let inner = if t.is_set () { lower_expr (env, t.as_raw ()) } else { IrTerm.new_unit pos };
         let ok_name = env.gen_id "tryv";
         let err_name = env.gen_id "trye";
-        let ok_body = IrTerm.new_var ok_name;
+        let ok_body = IrTerm.new_var (ok_name, pos);
         ok_body.pos <- pos;
-        let err_var = IrTerm.new_var err_name;
+        let err_var = IrTerm.new_var (err_name, pos);
         err_var.pos <- pos;
         let err_ctor_name: String 'm = "Result::err";
         let err_ctor = IrTerm.mk (
@@ -971,7 +971,7 @@ scope ['m: Region, 'r: Region] {
         } else {
           let scrut_name = next_pat_tmp env;
           let let_scrut = IrTerm.new_let (reg, scrut_name, none_t, inner, none_t, pos);
-          let scrut_var = IrTerm.new_var scrut_name;
+          let scrut_var = IrTerm.new_var (scrut_name, pos);
           scrut_var.pos <- pos;
           let m_term = IrTerm.new_match (reg, scrut_var, arms, none_t, pos);
           let stmts = Vec.mk reg;
@@ -985,14 +985,14 @@ scope ['m: Region, 'r: Region] {
         let saved_t = env.tscope.size ();
         env.vscope.push r.name;
         env.tscope.push r.name;
-        let body = if r.body.is_set () { lower_expr (env, r.body.as_raw ()) } else { IrTerm.new_unit () };
+        let body = if r.body.is_set () { lower_expr (env, r.body.as_raw ()) } else { IrTerm.new_unit pos };
         pop_scope_to (&env.vscope, saved_v);
         pop_scope_to (&env.tscope, saved_t);
         IrTerm.new_region (reg, r.name, r.parent, body, none_t, pos)
       },
       ast_injection inj => {
         let vt = resolve_type (env, inj.variant_type);
-        let val = if inj.value.is_set () { lower_expr (env, inj.value.as_raw ()) } else { IrTerm.new_unit () };
+        let val = if inj.value.is_set () { lower_expr (env, inj.value.as_raw ()) } else { IrTerm.new_unit pos };
         IrTerm.new_injection (reg, vt, inj.tag, val, inj.tag_index, none_t, pos)
       },
       ast_lambda lam => {
@@ -1002,7 +1002,7 @@ scope ['m: Region, 'r: Region] {
         };
         let saved_v = env.vscope.size ();
         env.vscope.push lam.arg_id;
-        let body = if lam.body.is_set () { lower_expr (env, lam.body.as_raw ()) } else { IrTerm.new_unit () };
+        let body = if lam.body.is_set () { lower_expr (env, lam.body.as_raw ()) } else { IrTerm.new_unit pos };
         pop_scope_to (&env.vscope, saved_v);
         IrTerm.new_lambda_opt (reg, lam.arg_id, arg_type, body, false, lam.captures, lam.is_curried_arg, none_t, pos)
       },
@@ -1011,7 +1011,7 @@ scope ['m: Region, 'r: Region] {
           some t => Optional.some (resolve_type (env, t)),
           none _ => Optional.none ()
         };
-        let val = if lt.value.is_set () { lower_expr (env, lt.value.as_raw ()) } else { IrTerm.new_unit () };
+        let val = if lt.value.is_set () { lower_expr (env, lt.value.as_raw ()) } else { IrTerm.new_unit pos };
         let stmts = Vec.mk reg;
         emit_ir_pattern_bindings (env, &lt.pat, vt, val, pos, &stmts);
         if stmts.size () == 1 {
@@ -1023,12 +1023,12 @@ scope ['m: Region, 'r: Region] {
       ast_is is_e => {
         if is_e.pat.has_bindings () {
           set_resolve_err (env, pos, "'is' pattern bindings are only allowed in 'if' and 'for' conditions");
-          return IrTerm.new_unit ();
+          return IrTerm.new_unit pos;
         }
-        let scrut = if is_e.expr.is_set () { lower_expr (env, is_e.expr.as_raw ()) } else { IrTerm.new_unit () };
-        let true_t: IrTerm 'm = IrTerm.new_var "true";
+        let scrut = if is_e.expr.is_set () { lower_expr (env, is_e.expr.as_raw ()) } else { IrTerm.new_unit pos };
+        let true_t: IrTerm 'm = IrTerm.new_var ("true", pos);
         true_t.pos <- pos;
-        let false_t: IrTerm 'm = IrTerm.new_var "false";
+        let false_t: IrTerm 'm = IrTerm.new_var ("false", pos);
         false_t.pos <- pos;
         let arms = Vec.mk reg;
         let match_arm = struct (MatchArm 'm (IrTerm 'm)) {
@@ -1052,7 +1052,7 @@ scope ['m: Region, 'r: Region] {
         } else {
           let scrut_name = next_pat_tmp env;
           let let_scrut = IrTerm.new_let (reg, scrut_name, none_t, scrut, none_t, pos);
-          let scrut_var = IrTerm.new_var scrut_name;
+          let scrut_var = IrTerm.new_var (scrut_name, pos);
           scrut_var.pos <- pos;
           let m_term = IrTerm.new_match (reg, scrut_var, arms, none_t, pos);
           let stmts = Vec.mk reg;
@@ -1065,7 +1065,7 @@ scope ['m: Region, 'r: Region] {
         let n = arms.size ();
         if n == 0 {
           set_resolve_err (env, pos, "empty match expression");
-          return IrTerm.new_unit ();
+          return IrTerm.new_unit pos;
         }
         for i in Range.mk (0, n - 1) {
           let a = arms.get i;
@@ -1073,7 +1073,7 @@ scope ['m: Region, 'r: Region] {
             let ce: AstExpr 'm = *(a.cond.as_raw ());
             if ce.data is ast_var v && v == "_" {
               set_resolve_err (env, ce.pos, "unreachable match arm after wildcard '_'");
-              return IrTerm.new_unit ();
+              return IrTerm.new_unit pos;
             }
           }
         }
@@ -1088,9 +1088,9 @@ scope ['m: Region, 'r: Region] {
           false
         };
         let acc = if last_is_wild {
-          if last_arm.body.is_set () { lower_expr (env, last_arm.body.as_raw ()) } else { IrTerm.new_unit () }
+          if last_arm.body.is_set () { lower_expr (env, last_arm.body.as_raw ()) } else { IrTerm.new_unit pos }
         } else {
-          IrTerm.new_unit ()
+          IrTerm.new_unit pos
         };
         let i = if last_is_wild { n - 2 } else { n - 1 };
         for i >= 0 {
@@ -1111,9 +1111,9 @@ scope ['m: Region, 'r: Region] {
             };
             let fb_lam = IrTerm.new_lambda_ex (reg, dummy_arg, fb_body, true, none_t, pos);
             let let_fb = IrTerm.new_let (reg, fb_name, none_t, fb_lam, none_t, pos);
-            let fb_var: IrTerm 'm = IrTerm.new_var fb_name;
+            let fb_var: IrTerm 'm = IrTerm.new_var (fb_name, pos);
             fb_var.pos <- pos;
-            let zero_t: IrTerm 'm = IrTerm.new_const (variant { (IrLiteral 'm) int_lit = 0 });
+            let zero_t: IrTerm 'm = IrTerm.new_const (variant { (IrLiteral 'm) int_lit = 0 }, pos);
             zero_t.pos <- pos;
             let fb_call = IrTerm.new_app_term (reg, fb_var, zero_t, none_t, pos);
             let arm_term = lower_cond_list (env, &conjuncts, 0, &body_ast, fb_call, cond_ast.pos);
@@ -1129,12 +1129,12 @@ scope ['m: Region, 'r: Region] {
         acc
       },
       ast_match m => {
-        let term = if m.expr.is_set () { lower_expr (env, m.expr.as_raw ()) } else { IrTerm.new_unit () };
+        let term = if m.expr.is_set () { lower_expr (env, m.expr.as_raw ()) } else { IrTerm.new_unit pos };
         let arms = Vec.mk reg;
         for a in m.arms {
           let saved_v = env.vscope.size ();
           push_pattern_vscope (env, &a.pat);
-          let raw_b = if a.body.is_set () { lower_expr (env, a.body.as_raw ()) } else { IrTerm.new_unit () };
+          let raw_b = if a.body.is_set () { lower_expr (env, a.body.as_raw ()) } else { IrTerm.new_unit pos };
           pop_scope_to (&env.vscope, saved_v);
           let arm_arg: String 'm = "";
           let arm_by_ref = false;
@@ -1165,7 +1165,7 @@ scope ['m: Region, 'r: Region] {
         } else {
           let scrut_name = next_pat_tmp env;
           let let_scrut = IrTerm.new_let (reg, scrut_name, none_t, term, none_t, pos);
-          let scrut_var = IrTerm.new_var scrut_name;
+          let scrut_var = IrTerm.new_var (scrut_name, pos);
           scrut_var.pos <- pos;
           let m_term = IrTerm.new_match (reg, scrut_var, arms, none_t, pos);
           let stmts = Vec.mk reg;
@@ -1191,11 +1191,11 @@ scope ['m: Region, 'r: Region] {
             }
           }
         }
-        let term = if p.expr.is_set () { lower_expr (env, p.expr.as_raw ()) } else { IrTerm.new_unit () };
+        let term = if p.expr.is_set () { lower_expr (env, p.expr.as_raw ()) } else { IrTerm.new_unit pos };
         IrTerm.new_projection (reg, term, p.label, none_t, none_t, pos)
       },
       ast_return r => {
-        let val = if r.is_set () { lower_expr (env, r.as_raw ()) } else { IrTerm.new_unit () };
+        let val = if r.is_set () { lower_expr (env, r.as_raw ()) } else { IrTerm.new_unit pos };
         IrTerm.new_return (reg, val, none_t, pos)
       },
       ast_struct s => {
@@ -1205,7 +1205,7 @@ scope ['m: Region, 'r: Region] {
         };
         let out = Vec.mk reg;
         for lv in s.values {
-          let v = if lv.value.is_set () { lower_expr (env, lv.value.as_raw ()) } else { IrTerm.new_unit () };
+          let v = if lv.value.is_set () { lower_expr (env, lv.value.as_raw ()) } else { IrTerm.new_unit pos };
           let ilv = struct LabelValue { label = lv.label, value = reg.alloc v };
           out.push ilv;
         }
@@ -1223,7 +1223,7 @@ scope ['m: Region, 'r: Region] {
           for e in elems {
             out.push (lower_expr (env, &e));
           }
-          let t = IrTerm.new_tuple out;
+          let t = IrTerm.new_tuple (out, pos);
           t.pos <- pos;
           t
         }
@@ -1232,7 +1232,7 @@ scope ['m: Region, 'r: Region] {
         let saved_t = env.tscope.size ();
         env.tscope.push ta.param.var;
         let new_param = resolve_type_param (env, ta.param);
-        let body = if ta.body.is_set () { lower_expr (env, ta.body.as_raw ()) } else { IrTerm.new_unit () };
+        let body = if ta.body.is_set () { lower_expr (env, ta.body.as_raw ()) } else { IrTerm.new_unit pos };
         pop_scope_to (&env.tscope, saved_t);
         IrTerm.new_type_abs (reg, new_param, body, none_t, pos)
       },

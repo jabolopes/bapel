@@ -207,7 +207,7 @@ fn solve_term(ctx: &Context 'm 'r, state: &UnificationState 'm, term: &IrTerm 'm
       for e in elems {
         ne.push (solve_term (ctx, state, &e));
       }
-      let res = IrTerm.new_tuple ne;
+      let res = IrTerm.new_tuple (ne, term.pos);
       res.typ <- new_typ;
       res.pos <- pos;
       res

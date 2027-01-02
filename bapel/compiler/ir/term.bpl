@@ -98,32 +98,32 @@ scope ['m: Region] {
       struct IrTerm { data = data, typ = typ, pos = pos }
     }
 
-    fn new_var(id: String 'm) -> IrTerm 'm {
+    fn new_var(id: String 'm, pos: Pos 'm) -> IrTerm 'm {
       IrTerm.mk (
         variant { (IrTermData 'm (IrTerm 'm)) var_t = IrSymbol.mk id },
         Optional.none (),
-        Pos.empty ()
+        pos
       )
     }
 
-    fn new_const(lit: IrLiteral 'm) -> IrTerm 'm {
+    fn new_const(lit: IrLiteral 'm, pos: Pos 'm) -> IrTerm 'm {
       IrTerm.mk (
         variant { (IrTermData 'm (IrTerm 'm)) const_t = lit },
         Optional.none (),
-        Pos.empty ()
+        pos
       )
     }
 
-    fn new_tuple(elems: Vec 'm (IrTerm 'm)) -> IrTerm 'm {
+    fn new_tuple(elems: Vec 'm (IrTerm 'm), pos: Pos 'm) -> IrTerm 'm {
       IrTerm.mk (
         variant { (IrTermData 'm (IrTerm 'm)) tuple_t = elems },
         Optional.none (),
-        Pos.empty ()
+        pos
       )
     }
 
-    fn new_unit() -> IrTerm 'm {
-      IrTerm.new_tuple (Vec.empty ())
+    fn new_unit(pos: Pos 'm) -> IrTerm 'm {
+      IrTerm.new_tuple (Vec.empty (), pos)
     }
 
     fn new_app_term(reg: RegionHandle 'm, fun: IrTerm 'm, arg: IrTerm 'm, typ: Optional (IrType 'm), pos: Pos 'm) -> IrTerm 'm {
@@ -334,7 +334,7 @@ scope ['m: Region] {
           let (fun, types) = IrTerm.app_types ['m] (at.fun.as_raw (), reg);
           (fun, types, at.arg.get ())
         },
-        _ => (*self, Vec.empty (), IrTerm.new_tuple (Vec.empty ()))
+        _ => (*self, Vec.empty (), IrTerm.new_tuple (Vec.empty (), self.pos))
       }
     }
 

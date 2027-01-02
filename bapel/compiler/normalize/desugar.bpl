@@ -335,14 +335,14 @@ scope ['m: Region] {
                     sb.append_i64 ei;
                     let vname_r = sb.freeze ();
                     args.push (struct FunctionArg { id = vname_r, typ = elems.get ei });
-                    tuple_vars.push (IrTerm.new_var vname_r);
+                    tuple_vars.push (IrTerm.new_var (vname_r, d.pos));
                   }
-                  IrTerm.new_tuple tuple_vars
+                  IrTerm.new_tuple (tuple_vars, d.pos)
                 },
                 _ => {
                   let val_name = "val";
                   args.push (struct (FunctionArg 'm) { id = val_name, typ = tag_typ });
-                  IrTerm.new_var val_name
+                  IrTerm.new_var (val_name, d.pos)
                 }
               };
               let inj = IrTerm.new_injection (mod_reg, 
@@ -563,13 +563,10 @@ scope ['m: Region, 'r: Region] {
           } else {
             let tmp_name = next_pat_tmp env;
             out.push (IrTerm.new_let (reg, tmp_name, none_t, base_term, none_t, pos));
-            let tv = IrTerm.new_var tmp_name;
-            tv.pos <- pos;
-            tv
+            IrTerm.new_var (tmp_name, pos)
           };
           let ptr_mk_name: String 'm = "Ptr::mk";
-          let ptr_mk = IrTerm.new_var ptr_mk_name;
-          ptr_mk.pos <- pos;
+          let ptr_mk = IrTerm.new_var (ptr_mk_name, pos);
           let val = IrTerm.new_app_term (reg, ptr_mk, target, none_t, pos);
           out.push (IrTerm.new_let (reg, v.name, var_type, val, none_t, pos));
         } else {
@@ -582,8 +579,7 @@ scope ['m: Region, 'r: Region] {
         } else {
           let tmp_name = next_pat_tmp env;
           out.push (IrTerm.new_let (reg, tmp_name, var_type, base_term, none_t, pos));
-          let tv = IrTerm.new_var tmp_name;
-          tv.pos <- pos;
+          let tv = IrTerm.new_var (tmp_name, pos);
           emit_tuple_elems (env, &elems, &tv, pos, out);
         }
       },
@@ -593,8 +589,7 @@ scope ['m: Region, 'r: Region] {
         } else {
           let tmp_name = next_pat_tmp env;
           out.push (IrTerm.new_let (reg, tmp_name, var_type, base_term, none_t, pos));
-          let tv = IrTerm.new_var tmp_name;
-          tv.pos <- pos;
+          let tv = IrTerm.new_var (tmp_name, pos);
           emit_struct_fields (env, &fields, &tv, pos, out);
         }
       }
@@ -611,8 +606,7 @@ scope ['m: Region, 'r: Region] {
     let reg = env.mod_reg;
     let none_t = Optional.none ();
     let stmts = Vec.mk reg;
-    let tv = IrTerm.new_var tmp_name;
-    tv.pos <- pos;
+    let tv = IrTerm.new_var (tmp_name, pos);
     match *pat {
       pat_tuple elems => emit_tuple_elems (env, &elems, &tv, pos, &stmts),
       pat_struct fields => emit_struct_fields (env, &fields, &tv, pos, &stmts),

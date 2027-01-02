@@ -36,7 +36,7 @@ fn hoist_expr_opt(p: &'m.MutPtr (IrTerm 'm),
   counter: &i64
 ) -> IrTerm 'm {
   if !(p.is_set ()) {
-    IrTerm.new_unit ()
+    IrTerm.new_unit (Pos.empty ())
   } else {
     hoist_expr (mod_reg, p.as_raw (), stmts, counter)
   }
@@ -46,7 +46,7 @@ fn hoist_stmt_opt(p: &'m.MutPtr (IrTerm 'm),
   counter: &i64
 ) -> IrTerm 'm {
   if !(p.is_set ()) {
-    IrTerm.new_unit ()
+    IrTerm.new_unit (Pos.empty ())
   } else {
     hoist_stmt (mod_reg, p.as_raw (), counter)
   }
@@ -152,7 +152,7 @@ fn hoist_stmt(term: &IrTerm 'm, counter: &i64) -> IrTerm 'm {
         let rewritten = match e.data {
           let_t lt => {
             let new_val = if !(lt.value.is_set ()) {
-              IrTerm.new_unit ()
+              IrTerm.new_unit (Pos.empty ())
             } else if is_cpp_statement (lt.value.as_raw ()) {
               hoist_stmt (mod_reg, lt.value.as_raw (), counter)
             } else {
@@ -219,7 +219,7 @@ fn hoist_stmt(term: &IrTerm 'm, counter: &i64) -> IrTerm 'm {
     let_t lt => {
       let stmts = Vec.mk mod_reg;
       let new_val = if !(lt.value.is_set ()) {
-        IrTerm.new_unit ()
+        IrTerm.new_unit (Pos.empty ())
       } else if is_cpp_statement (lt.value.as_raw ()) {
         hoist_stmt (mod_reg, lt.value.as_raw (), counter)
       } else {

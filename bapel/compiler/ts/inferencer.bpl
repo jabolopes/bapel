@@ -99,7 +99,7 @@ fn adjust_receiver(
       if r_recv_kind == 1 { "RegionPtr::get" } else { "RegionMutPtr::get" }
     };
     return IrTerm.new_app_term (mod_reg,
-      IrTerm.new_var fn_name,
+      IrTerm.new_var (fn_name, recv.pos),
       *recv,
       Optional.none (),
       recv.pos
@@ -108,7 +108,7 @@ fn adjust_receiver(
   let is_ptr = recv_type.is_ptr ();
   if expects_ptr && !is_ptr {
     return IrTerm.new_app_term (mod_reg,
-      IrTerm.new_var "Ptr::mk",
+      IrTerm.new_var ("Ptr::mk", recv.pos),
       *recv,
       Optional.none (),
       recv.pos
@@ -116,7 +116,7 @@ fn adjust_receiver(
   }
   if !expects_ptr && is_ptr {
     return IrTerm.new_app_term (mod_reg,
-      IrTerm.new_var "Ptr::get",
+      IrTerm.new_var ("Ptr::get", recv.pos),
       *recv,
       Optional.none (),
       recv.pos
@@ -223,8 +223,7 @@ fn infer_projection(
       };
       if !is_multi {
         let adj = adjust_receiver (ctx.mod_reg, &obj_term, &obj_type, farg);
-        let new_fun = IrTerm.new_var method_name;
-        new_fun.pos <- pos;
+        let new_fun = IrTerm.new_var (method_name, pos);
         for targ in targs {
           new_fun <- IrTerm.new_app_type (ctx.mod_reg, new_fun, targ, none_t, pos);
         }
@@ -335,12 +334,10 @@ fn infer_app_term(
                 new_elems.push (*arg_ptr);
               }
             }
-            let tup = IrTerm.new_tuple new_elems;
-            tup.pos <- arg_ptr.pos;
+            let tup = IrTerm.new_tuple (new_elems, arg_ptr.pos);
             new_arg <- tup;
           }
-          let new_fun = IrTerm.new_var method_name;
-          new_fun.pos <- fun_ptr.pos;
+          let new_fun = IrTerm.new_var (method_name, fun_ptr.pos);
           for targ in targs {
             new_fun <- IrTerm.new_app_type (ctx.mod_reg, new_fun, targ, none_t, fun_ptr.pos);
           }
@@ -974,9 +971,8 @@ fn infer_tuple(
   }
   let final_t = IrType.new_tuple result_elems;
   unify (ctx, &self.state, evar, &final_t);
-  let out = IrTerm.new_tuple new_elems;
+  let out = IrTerm.new_tuple (new_elems, pos);
   out.typ <- Optional.some final_t;
-  out.pos <- pos;
   infer_ok (out, *ctx)
 }
 
