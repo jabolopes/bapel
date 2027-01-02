@@ -112,6 +112,21 @@ inline T shl_raw(T a, int64_t n) {
 }
 
 template <typename T>
+inline bool eq_raw(const T& a, const T& b) {
+  return a == b;
+}
+
+template <typename T>
+inline bool lt_raw(const T& a, const T& b) {
+  return a < b;
+}
+
+template <typename T>
+inline bool gt_raw(const T& a, const T& b) {
+  return a > b;
+}
+
+template <typename T>
 inline T shr_raw(T a, int64_t n) {
   return static_cast<T>(a >> n);
 }
