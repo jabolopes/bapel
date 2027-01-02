@@ -5,223 +5,223 @@ imports {
 }
 
 importDecls {
-  /* bapel.core:30 */ pub type Ptr :: ∗ -> ∗
-  /* bapel.core:151-155 */ pub type Ordering = variant{less (), equal (), greater ()}
-  /* bapel.core:54-57 */ pub type Result :: ∗ -> ∗ -> ∗ = fun (t) (fun (e) (variant{ok 't, err 'e}))
-  /* bapel.core:49-52 */ pub type Optional :: ∗ -> ∗ = fun (a) (variant{none (), some 'a})
-  /* bapel.core:12 */ pub type String :: Region -> ∗ = fun (r) (struct{data: RegionPtr 'r i8, len: i64})
-  /* bapel.core:110-112 */ pub trait Eq ['rhs] {
+  pub type Ptr :: ∗ -> ∗
+  pub type Ordering = variant{less (), equal (), greater ()}
+  pub type Result :: ∗ -> ∗ -> ∗ = fun (t) (fun (e) (variant{ok 't, err 'e}))
+  pub type Optional :: ∗ -> ∗ = fun (a) (variant{none (), some 'a})
+  pub type String :: Region -> ∗ = fun (r) (struct{data: RegionPtr 'r i8, len: i64})
+  pub trait Eq ['rhs] {
   fn eq(self: Ptr 'Self, other: Ptr 'rhs) -> bool
 }
-  /* bapel.core:338 */ pub trait Float {
+  pub trait Float {
 }
-  /* bapel.core:285-287 */ pub trait Integer {
+  pub trait Integer {
   fn rem(self: 'Self, other: 'Self) -> 'Self
 }
-  /* bapel.core:102-104 */ pub trait Iterable ['iter] {
+  pub trait Iterable ['iter] {
   fn iter(self: Ptr 'Self) -> 'iter
 }
-  /* bapel.core:106-108 */ pub trait IterablePtr ['iter] {
+  pub trait IterablePtr ['iter] {
   fn iter_ptr(self: Ptr 'Self) -> 'iter
 }
-  /* bapel.core:98-100 */ pub trait Iterator ['item] {
+  pub trait Iterator ['item] {
   fn next(self: Ptr 'Self) -> Optional 'item
 }
-  /* bapel.core:217-222 */ pub trait Numeric {
+  pub trait Numeric {
   fn add(self: 'Self, other: 'Self) -> 'Self
   fn sub(self: 'Self, other: 'Self) -> 'Self
   fn mul(self: 'Self, other: 'Self) -> 'Self
   fn div(self: 'Self, other: 'Self) -> 'Self
 }
-  /* bapel.core:157-159 */ pub trait Ord ['rhs] {
+  pub trait Ord ['rhs] {
   fn cmp(self: Ptr 'Self, other: Ptr 'rhs) -> Ordering
 }
-  /* bapel.core:13 */ pub abort: forall ['a] () -> 'a
-  /* bapel.core:347-349 */ pub bit_and: forall ['a: Integer] ('a, 'a) -> 'a
-  /* bapel.core:359-361 */ pub bit_not: forall ['a: Integer] 'a -> 'a
-  /* bapel.core:351-353 */ pub bit_or: forall ['a: Integer] ('a, 'a) -> 'a
-  /* bapel.core:355-357 */ pub bit_xor: forall ['a: Integer] ('a, 'a) -> 'a
-  /* bapel.core:343-345 */ pub cast: forall ['to: Numeric, 'from: Numeric] 'from -> 'to
-  /* bapel.core:314-316 */ pub eq_op: forall ['a: Eq 'a] (Ptr 'a, Ptr 'a) -> bool
-  /* bapel.core:334-336 */ pub ge_op: forall ['a: Ord 'a] (Ptr 'a, Ptr 'a) -> bool
-  /* bapel.core:330-332 */ pub gt_op: forall ['a: Ord 'a] (Ptr 'a, Ptr 'a) -> bool
-  /* bapel.core:326-328 */ pub le_op: forall ['a: Ord 'a] (Ptr 'a, Ptr 'a) -> bool
-  /* bapel.core:322-324 */ pub lt_op: forall ['a: Ord 'a] (Ptr 'a, Ptr 'a) -> bool
-  /* bapel.core:318-320 */ pub neq_op: forall ['a: Eq 'a] (Ptr 'a, Ptr 'a) -> bool
-  /* bapel.core:363-365 */ pub shl: forall ['a: Integer] ('a, i64) -> 'a
-  /* bapel.core:367-369 */ pub shr: forall ['a: Integer] ('a, i64) -> 'a
-  /* bapel.core:147-149 */ pub impl ['r, 's] Eq (String 's) for String 'r {
+  pub abort: forall ['a] () -> 'a
+  pub bit_and: forall ['a: Integer] ('a, 'a) -> 'a
+  pub bit_not: forall ['a: Integer] 'a -> 'a
+  pub bit_or: forall ['a: Integer] ('a, 'a) -> 'a
+  pub bit_xor: forall ['a: Integer] ('a, 'a) -> 'a
+  pub cast: forall ['to: Numeric, 'from: Numeric] 'from -> 'to
+  pub eq_op: forall ['a: Eq 'a] (Ptr 'a, Ptr 'a) -> bool
+  pub ge_op: forall ['a: Ord 'a] (Ptr 'a, Ptr 'a) -> bool
+  pub gt_op: forall ['a: Ord 'a] (Ptr 'a, Ptr 'a) -> bool
+  pub le_op: forall ['a: Ord 'a] (Ptr 'a, Ptr 'a) -> bool
+  pub lt_op: forall ['a: Ord 'a] (Ptr 'a, Ptr 'a) -> bool
+  pub neq_op: forall ['a: Eq 'a] (Ptr 'a, Ptr 'a) -> bool
+  pub shl: forall ['a: Integer] ('a, i64) -> 'a
+  pub shr: forall ['a: Integer] ('a, i64) -> 'a
+  pub impl ['r, 's] Eq (String 's) for String 'r {
   fn eq(self: Ptr (String 'r), other: Ptr (String 's)) -> bool
 }
-  /* bapel.core:114-116 */ pub impl Eq bool for bool {
+  pub impl Eq bool for bool {
   fn eq(self: Ptr bool, other: Ptr bool) -> bool
 }
-  /* bapel.core:141-143 */ pub impl Eq f32 for f32 {
+  pub impl Eq f32 for f32 {
   fn eq(self: Ptr f32, other: Ptr f32) -> bool
 }
-  /* bapel.core:144-146 */ pub impl Eq f64 for f64 {
+  pub impl Eq f64 for f64 {
   fn eq(self: Ptr f64, other: Ptr f64) -> bool
 }
-  /* bapel.core:120-122 */ pub impl Eq i16 for i16 {
+  pub impl Eq i16 for i16 {
   fn eq(self: Ptr i16, other: Ptr i16) -> bool
 }
-  /* bapel.core:123-125 */ pub impl Eq i32 for i32 {
+  pub impl Eq i32 for i32 {
   fn eq(self: Ptr i32, other: Ptr i32) -> bool
 }
-  /* bapel.core:126-128 */ pub impl Eq i64 for i64 {
+  pub impl Eq i64 for i64 {
   fn eq(self: Ptr i64, other: Ptr i64) -> bool
 }
-  /* bapel.core:117-119 */ pub impl Eq i8 for i8 {
+  pub impl Eq i8 for i8 {
   fn eq(self: Ptr i8, other: Ptr i8) -> bool
 }
-  /* bapel.core:132-134 */ pub impl Eq u16 for u16 {
+  pub impl Eq u16 for u16 {
   fn eq(self: Ptr u16, other: Ptr u16) -> bool
 }
-  /* bapel.core:135-137 */ pub impl Eq u32 for u32 {
+  pub impl Eq u32 for u32 {
   fn eq(self: Ptr u32, other: Ptr u32) -> bool
 }
-  /* bapel.core:138-140 */ pub impl Eq u64 for u64 {
+  pub impl Eq u64 for u64 {
   fn eq(self: Ptr u64, other: Ptr u64) -> bool
 }
-  /* bapel.core:129-131 */ pub impl Eq u8 for u8 {
+  pub impl Eq u8 for u8 {
   fn eq(self: Ptr u8, other: Ptr u8) -> bool
 }
-  /* bapel.core:340 */ pub impl Float for f32 {
+  pub impl Float for f32 {
 }
-  /* bapel.core:341 */ pub impl Float for f64 {
+  pub impl Float for f64 {
 }
-  /* bapel.core:292-294 */ pub impl Integer for i16 {
+  pub impl Integer for i16 {
   fn rem(self: i16, other: i16) -> i16
 }
-  /* bapel.core:295-297 */ pub impl Integer for i32 {
+  pub impl Integer for i32 {
   fn rem(self: i32, other: i32) -> i32
 }
-  /* bapel.core:298-300 */ pub impl Integer for i64 {
+  pub impl Integer for i64 {
   fn rem(self: i64, other: i64) -> i64
 }
-  /* bapel.core:289-291 */ pub impl Integer for i8 {
+  pub impl Integer for i8 {
   fn rem(self: i8, other: i8) -> i8
 }
-  /* bapel.core:304-306 */ pub impl Integer for u16 {
+  pub impl Integer for u16 {
   fn rem(self: u16, other: u16) -> u16
 }
-  /* bapel.core:307-309 */ pub impl Integer for u32 {
+  pub impl Integer for u32 {
   fn rem(self: u32, other: u32) -> u32
 }
-  /* bapel.core:310-312 */ pub impl Integer for u64 {
+  pub impl Integer for u64 {
   fn rem(self: u64, other: u64) -> u64
 }
-  /* bapel.core:301-303 */ pub impl Integer for u8 {
+  pub impl Integer for u8 {
   fn rem(self: u8, other: u8) -> u8
 }
-  /* bapel.core:272-277 */ pub impl Numeric for f32 {
+  pub impl Numeric for f32 {
   fn add(self: f32, other: f32) -> f32
   fn sub(self: f32, other: f32) -> f32
   fn mul(self: f32, other: f32) -> f32
   fn div(self: f32, other: f32) -> f32
 }
-  /* bapel.core:278-283 */ pub impl Numeric for f64 {
+  pub impl Numeric for f64 {
   fn add(self: f64, other: f64) -> f64
   fn sub(self: f64, other: f64) -> f64
   fn mul(self: f64, other: f64) -> f64
   fn div(self: f64, other: f64) -> f64
 }
-  /* bapel.core:230-235 */ pub impl Numeric for i16 {
+  pub impl Numeric for i16 {
   fn add(self: i16, other: i16) -> i16
   fn sub(self: i16, other: i16) -> i16
   fn mul(self: i16, other: i16) -> i16
   fn div(self: i16, other: i16) -> i16
 }
-  /* bapel.core:236-241 */ pub impl Numeric for i32 {
+  pub impl Numeric for i32 {
   fn add(self: i32, other: i32) -> i32
   fn sub(self: i32, other: i32) -> i32
   fn mul(self: i32, other: i32) -> i32
   fn div(self: i32, other: i32) -> i32
 }
-  /* bapel.core:242-247 */ pub impl Numeric for i64 {
+  pub impl Numeric for i64 {
   fn add(self: i64, other: i64) -> i64
   fn sub(self: i64, other: i64) -> i64
   fn mul(self: i64, other: i64) -> i64
   fn div(self: i64, other: i64) -> i64
 }
-  /* bapel.core:224-229 */ pub impl Numeric for i8 {
+  pub impl Numeric for i8 {
   fn add(self: i8, other: i8) -> i8
   fn sub(self: i8, other: i8) -> i8
   fn mul(self: i8, other: i8) -> i8
   fn div(self: i8, other: i8) -> i8
 }
-  /* bapel.core:254-259 */ pub impl Numeric for u16 {
+  pub impl Numeric for u16 {
   fn add(self: u16, other: u16) -> u16
   fn sub(self: u16, other: u16) -> u16
   fn mul(self: u16, other: u16) -> u16
   fn div(self: u16, other: u16) -> u16
 }
-  /* bapel.core:260-265 */ pub impl Numeric for u32 {
+  pub impl Numeric for u32 {
   fn add(self: u32, other: u32) -> u32
   fn sub(self: u32, other: u32) -> u32
   fn mul(self: u32, other: u32) -> u32
   fn div(self: u32, other: u32) -> u32
 }
-  /* bapel.core:266-271 */ pub impl Numeric for u64 {
+  pub impl Numeric for u64 {
   fn add(self: u64, other: u64) -> u64
   fn sub(self: u64, other: u64) -> u64
   fn mul(self: u64, other: u64) -> u64
   fn div(self: u64, other: u64) -> u64
 }
-  /* bapel.core:248-253 */ pub impl Numeric for u8 {
+  pub impl Numeric for u8 {
   fn add(self: u8, other: u8) -> u8
   fn sub(self: u8, other: u8) -> u8
   fn mul(self: u8, other: u8) -> u8
   fn div(self: u8, other: u8) -> u8
 }
-  /* bapel.core:49-52 */ pub impl ['a] Optional 'a {
+  pub impl ['a] Optional 'a {
   fn none() -> Optional 'a
   fn some(val: 'a) -> Optional 'a
 }
-  /* bapel.core:211-215 */ pub impl ['r, 's] Ord (String 's) for String 'r {
+  pub impl ['r, 's] Ord (String 's) for String 'r {
   fn cmp(self: Ptr (String 'r), other: Ptr (String 's)) -> Ordering
 }
-  /* bapel.core:201-205 */ pub impl Ord f32 for f32 {
+  pub impl Ord f32 for f32 {
   fn cmp(self: Ptr f32, other: Ptr f32) -> Ordering
 }
-  /* bapel.core:206-210 */ pub impl Ord f64 for f64 {
+  pub impl Ord f64 for f64 {
   fn cmp(self: Ptr f64, other: Ptr f64) -> Ordering
 }
-  /* bapel.core:166-170 */ pub impl Ord i16 for i16 {
+  pub impl Ord i16 for i16 {
   fn cmp(self: Ptr i16, other: Ptr i16) -> Ordering
 }
-  /* bapel.core:171-175 */ pub impl Ord i32 for i32 {
+  pub impl Ord i32 for i32 {
   fn cmp(self: Ptr i32, other: Ptr i32) -> Ordering
 }
-  /* bapel.core:176-180 */ pub impl Ord i64 for i64 {
+  pub impl Ord i64 for i64 {
   fn cmp(self: Ptr i64, other: Ptr i64) -> Ordering
 }
-  /* bapel.core:161-165 */ pub impl Ord i8 for i8 {
+  pub impl Ord i8 for i8 {
   fn cmp(self: Ptr i8, other: Ptr i8) -> Ordering
 }
-  /* bapel.core:186-190 */ pub impl Ord u16 for u16 {
+  pub impl Ord u16 for u16 {
   fn cmp(self: Ptr u16, other: Ptr u16) -> Ordering
 }
-  /* bapel.core:191-195 */ pub impl Ord u32 for u32 {
+  pub impl Ord u32 for u32 {
   fn cmp(self: Ptr u32, other: Ptr u32) -> Ordering
 }
-  /* bapel.core:196-200 */ pub impl Ord u64 for u64 {
+  pub impl Ord u64 for u64 {
   fn cmp(self: Ptr u64, other: Ptr u64) -> Ordering
 }
-  /* bapel.core:181-185 */ pub impl Ord u8 for u8 {
+  pub impl Ord u8 for u8 {
   fn cmp(self: Ptr u8, other: Ptr u8) -> Ordering
 }
-  /* bapel.core:151-155 */ pub impl Ordering {
+  pub impl Ordering {
   fn less() -> Ordering
   fn equal() -> Ordering
   fn greater() -> Ordering
 }
-  /* bapel.core:31-35 */ pub impl ['a] Ptr 'a {
+  pub impl ['a] Ptr 'a {
   fn mk(a: 'a) -> Ptr 'a
   fn get(p: Ptr 'a) -> 'a
   fn set(p: Ptr 'a, a: 'a) -> ()
 }
-  /* bapel.core:54-57 */ pub impl ['t, 'e] Result 't 'e {
+  pub impl ['t, 'e] Result 't 'e {
   fn is_ok(self: Ptr (Result 't 'e)) -> bool
   fn is_err(self: Ptr (Result 't 'e)) -> bool
   fn unwrap_or(self: Ptr (Result 't 'e), default_val: 't) -> 't
@@ -231,7 +231,7 @@ importDecls {
   fn ok(val: 't) -> Result 't 'e
   fn err(val: 'e) -> Result 't 'e
 }
-  /* bapel.core:37-46 */ pub impl ['r] String 'r {
+  pub impl ['r] String 'r {
   fn clone_into ['dst](s: String 'r, dst: RegionHandle 'dst) -> String 'dst
   fn size(s: String 'r) -> i64
   fn empty(s: String 'r) -> bool
@@ -244,12 +244,12 @@ importDecls {
 }
 
 decls {
-  /* tests/testdata/in/bad_recursive_type_non_contractive.bpl:4 */ type Loop = mu 'self. 'self
-  /* tests/testdata/in/bad_recursive_type_non_contractive.bpl:6-8 */ f: Loop -> Loop
+  type Loop = mu 'self. 'self
+  f: Loop -> Loop
 }
 
 functions {
-  /* tests/testdata/in/bad_recursive_type_non_contractive.bpl:6-8 */fn f(x: Loop) -> Loop {
+  fn f(x: Loop) -> Loop {
   x
 }
 }

@@ -109,7 +109,7 @@ fn test_normalize_goldens (regen: bool, fails: &i32) -> () {
                 format (&err_out, "FAIL: expected normalize error for {in_file} but normalization succeeded\n");
                 *fails <- *fails + 1;
               } else {
-                let got = mod.to_bpl_string (tmp, true);
+                let got = mod.to_bpl_string (tmp, false);
                 check_golden (tmp, in_file, want_file, got, regen, fails);
               };
             },
@@ -158,7 +158,7 @@ fn test_infer_goldens (regen: bool, fails: &i32) -> () {
                 format (&err_out, "FAIL: expected infer error for {in_file} but inference succeeded\n");
                 *fails <- *fails + 1;
               } else if !(directives.expects_error "typecheck") {
-                let got = mod.to_bpl_string (tmp, true);
+                let got = mod.to_bpl_string (tmp, false);
                 check_golden (tmp, in_file, want_file, got, regen, fails);
               };
             },
@@ -207,7 +207,7 @@ fn test_typecheck_goldens (regen: bool, fails: &i32) -> () {
                 format (&err_out, "FAIL: expected typecheck error for {in_file} but typechecking succeeded\n");
                 *fails <- *fails + 1;
               } else {
-                let got = mod.to_bpl_string (tmp, true);
+                let got = mod.to_bpl_string (tmp, false);
                 check_golden (tmp, in_file, want_file, got, regen, fails);
               };
             },
@@ -297,7 +297,7 @@ fn test_stlc_goldens (regen: bool, fails: &i32) -> () {
                 format (&err_out, "FAIL: expected stlc infer error for {in_file} but inference succeeded\n");
                 *fails <- *fails + 1;
               } else {
-                let got = mod.to_bpl_string (tmp, true);
+                let got = mod.to_bpl_string (tmp, false);
                 check_golden (tmp, in_file, want_file, got, regen, fails);
               };
             },
