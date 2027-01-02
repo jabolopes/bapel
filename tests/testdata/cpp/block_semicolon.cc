@@ -118,12 +118,19 @@ int64_t test_blocks(bool flag) {
             } else if (__bpl_v2.index() == 1) {
               [[maybe_unused]] auto x = std::get<1>(__bpl_v2);
               {
-                if ((x) == (static_cast<int64_t>(10))) {
+                if (eq_op<int64_t>(
+                        ::modules::bapel_core::inherents::Ptr<int64_t>::mk(x),
+                        ::modules::bapel_core::inherents::Ptr<int64_t>::mk(
+                            static_cast<int64_t>(10)))) {
                   continue;
                   ;
                 };
-                sum = (sum) + (x);
-                if ((sum) > (static_cast<int64_t>(100))) {
+                sum = ::modules::bapel_core::traits::Numeric<int64_t>::add(sum,
+                                                                           x);
+                if (gt_op<int64_t>(
+                        ::modules::bapel_core::inherents::Ptr<int64_t>::mk(sum),
+                        ::modules::bapel_core::inherents::Ptr<int64_t>::mk(
+                            static_cast<int64_t>(100)))) {
                   break;
                   ;
                 };
@@ -132,7 +139,7 @@ int64_t test_blocks(bool flag) {
           };
         };
       };
-      return (sum) + (early);
+      return ::modules::bapel_core::traits::Numeric<int64_t>::add(sum, early);
     }
   };
 }

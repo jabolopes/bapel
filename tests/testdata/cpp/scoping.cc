@@ -12,7 +12,8 @@ int64_t nested_block_shadow() {
     b = x;
   };
   if (b) {
-    return (x) + (static_cast<int64_t>(1));
+    return ::modules::bapel_core::traits::Numeric<int64_t>::add(
+        x, static_cast<int64_t>(1));
   } else {
     return x;
   };

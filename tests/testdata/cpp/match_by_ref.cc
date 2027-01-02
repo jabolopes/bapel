@@ -16,10 +16,11 @@ int64_t increment(
       {
         ::modules::bapel_core::inherents::Ptr<
             ::modules::match_by_ref::Counter_value>::get(v)
-            .n = (::modules::bapel_core::inherents::Ptr<
-                      ::modules::match_by_ref::Counter_value>::get(v)
-                      .n) +
-                 (static_cast<int64_t>(1));
+            .n = ::modules::bapel_core::traits::Numeric<int64_t>::add(
+            ::modules::bapel_core::inherents::Ptr<
+                ::modules::match_by_ref::Counter_value>::get(v)
+                .n,
+            static_cast<int64_t>(1));
         return ::modules::bapel_core::inherents::Ptr<
                    ::modules::match_by_ref::Counter_value>::get(v)
             .n;

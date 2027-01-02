@@ -23,7 +23,7 @@ int64_t run() {
               Ptr<::modules::traits_temporaries::internal::S>::mk(
                   ::modules::traits_temporaries::internal::make_s(
                       static_cast<int64_t>(20))));
-  return (a) + (b);
+  return ::modules::bapel_core::traits::Numeric<int64_t>::add(a, b);
 }
 
 }  // namespace modules::traits_temporaries::internal

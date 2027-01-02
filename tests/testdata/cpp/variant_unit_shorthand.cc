@@ -25,7 +25,8 @@ int64_t to_code(::modules::variant_unit_shorthand::Color c) {
         int64_t b = std::get<2>(
             ::modules::bapel_core::inherents::Ptr<
                 std::tuple<int64_t, int64_t, int64_t>>::get(__bpl_pat0));
-        return ((r) + (g)) + (b);
+        return ::modules::bapel_core::traits::Numeric<int64_t>::add(
+            ::modules::bapel_core::traits::Numeric<int64_t>::add(r, g), b);
       };
     } else {
       __builtin_unreachable();

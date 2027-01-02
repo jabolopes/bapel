@@ -22,7 +22,7 @@ int64_t test_vector(
                                            int64_t>::get(v,
                                                          static_cast<int64_t>(
                                                              1));
-  return (a) + (b);
+  return ::modules::bapel_core::traits::Numeric<int64_t>::add(a, b);
 }
 
 }  // namespace modules::traits
@@ -51,7 +51,18 @@ int64_t test_point() {
   int64_t f = ::modules::traits::traits::Add<::modules::traits::Point>::add(
       ::modules::traits::inherents::Ptr<::modules::traits::Point>::mk(p),
       ::modules::traits::inherents::Ptr<::modules::traits::Point>::mk(p2));
-  return ((((((tmp) + (a)) + (b)) + (c)) + (d)) + (e)) + (f);
+  return ::modules::bapel_core::traits::Numeric<int64_t>::add(
+      ::modules::bapel_core::traits::Numeric<int64_t>::add(
+          ::modules::bapel_core::traits::Numeric<int64_t>::add(
+              ::modules::bapel_core::traits::Numeric<int64_t>::add(
+                  ::modules::bapel_core::traits::Numeric<int64_t>::add(
+                      ::modules::bapel_core::traits::Numeric<int64_t>::add(tmp,
+                                                                           a),
+                      b),
+                  c),
+              d),
+          e),
+      f);
 }
 
 }  // namespace modules::traits
@@ -60,7 +71,8 @@ int64_t test_node(::modules::traits::Ptr<::modules::traits::Node> n) {
   int64_t a = ::modules::traits::traits::Size<::modules::traits::Node>::size(n);
   int64_t b = ::modules::traits::traits::Size<::modules::traits::Node>::size(n);
   int64_t c = ::modules::traits::traits::Size<::modules::traits::Node>::size(n);
-  return ((a) + (b)) + (c);
+  return ::modules::bapel_core::traits::Numeric<int64_t>::add(
+      ::modules::bapel_core::traits::Numeric<int64_t>::add(a, b), c);
 }
 
 }  // namespace modules::traits
@@ -80,7 +92,12 @@ int64_t test_color() {
       ::modules::traits::traits::Size<::modules::traits::Color>::size(ref_col);
   int64_t e = ::modules::traits::traits::Size<::modules::traits::Color>::size(
       ::modules::traits::inherents::Ptr<::modules::traits::Color>::mk(col));
-  return ((((a) + (b)) + (c)) + (d)) + (e);
+  return ::modules::bapel_core::traits::Numeric<int64_t>::add(
+      ::modules::bapel_core::traits::Numeric<int64_t>::add(
+          ::modules::bapel_core::traits::Numeric<int64_t>::add(
+              ::modules::bapel_core::traits::Numeric<int64_t>::add(a, b), c),
+          d),
+      e);
 }
 
 }  // namespace modules::traits
@@ -98,17 +115,21 @@ int64_t test_int_list(::modules::traits::Ptr<::modules::traits::IntList> l) {
       ::modules::traits::traits::Size<::modules::traits::IntList>::size(l);
   int64_t e =
       ::modules::traits::traits::Size<::modules::traits::IntList>::size(l);
-  return ((((a) + (b)) + (c)) + (d)) + (e);
+  return ::modules::bapel_core::traits::Numeric<int64_t>::add(
+      ::modules::bapel_core::traits::Numeric<int64_t>::add(
+          ::modules::bapel_core::traits::Numeric<int64_t>::add(
+              ::modules::bapel_core::traits::Numeric<int64_t>::add(a, b), c),
+          d),
+      e);
 }
 
 }  // namespace modules::traits
 namespace modules::traits::traits {
 int64_t Size<::modules::traits::Point>::size(
     ::modules::traits::Ptr<::modules::traits::Point> p) {
-  return (::modules::traits::inherents::Ptr<::modules::traits::Point>::get(p)
-              .x) +
-         (::modules::traits::inherents::Ptr<::modules::traits::Point>::get(p)
-              .y);
+  return ::modules::bapel_core::traits::Numeric<int64_t>::add(
+      ::modules::traits::inherents::Ptr<::modules::traits::Point>::get(p).x,
+      ::modules::traits::inherents::Ptr<::modules::traits::Point>::get(p).y);
 }
 
 }  // namespace modules::traits::traits
@@ -116,25 +137,29 @@ namespace modules::traits::traits {
 int64_t Add<::modules::traits::Point>::add(
     ::modules::traits::Ptr<::modules::traits::Point> a,
     ::modules::traits::Ptr<::modules::traits::Point> b) {
-  return (((::modules::traits::inherents::Ptr<::modules::traits::Point>::get(a)
-                .x) +
-           (::modules::traits::inherents::Ptr<::modules::traits::Point>::get(a)
-                .y)) +
-          (::modules::traits::inherents::Ptr<::modules::traits::Point>::get(b)
-               .x)) +
-         (::modules::traits::inherents::Ptr<::modules::traits::Point>::get(b)
-              .y);
+  return ::modules::bapel_core::traits::Numeric<int64_t>::add(
+      ::modules::bapel_core::traits::Numeric<int64_t>::add(
+          ::modules::bapel_core::traits::Numeric<int64_t>::add(
+              ::modules::traits::inherents::Ptr<::modules::traits::Point>::get(
+                  a)
+                  .x,
+              ::modules::traits::inherents::Ptr<::modules::traits::Point>::get(
+                  a)
+                  .y),
+          ::modules::traits::inherents::Ptr<::modules::traits::Point>::get(b)
+              .x),
+      ::modules::traits::inherents::Ptr<::modules::traits::Point>::get(b).y);
 }
 
 }  // namespace modules::traits::traits
 namespace modules::traits::traits {
 int64_t Size<::modules::traits::Node>::size(
     ::modules::traits::Ptr<::modules::traits::Node> n) {
-  return (::modules::traits::inherents::Ptr<::modules::traits::Node>::get(n)
-              .val) +
-         (::modules::traits::traits::Size<::modules::traits::Node>::size(
-             ::modules::traits::inherents::Ptr<::modules::traits::Node>::get(n)
-                 .next));
+  return ::modules::bapel_core::traits::Numeric<int64_t>::add(
+      ::modules::traits::inherents::Ptr<::modules::traits::Node>::get(n).val,
+      ::modules::traits::traits::Size<::modules::traits::Node>::size(
+          ::modules::traits::inherents::Ptr<::modules::traits::Node>::get(n)
+              .next));
 }
 
 }  // namespace modules::traits::traits
@@ -165,9 +190,10 @@ int64_t Size<::modules::traits::IntList>::size(
       return static_cast<int64_t>(0);
     } else if (__bpl_v1.index() == 1) {
       [[maybe_unused]] auto pair = std::get<1>(__bpl_v1);
-      return (std::get<0>(pair)) +
-             (::modules::traits::traits::Size<::modules::traits::IntList>::size(
-                 std::get<1>(pair)));
+      return ::modules::bapel_core::traits::Numeric<int64_t>::add(
+          std::get<0>(pair),
+          ::modules::traits::traits::Size<::modules::traits::IntList>::size(
+              std::get<1>(pair)));
     } else {
       __builtin_unreachable();
     }

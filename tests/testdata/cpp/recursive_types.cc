@@ -24,8 +24,9 @@ int64_t sumList(const ::modules::recursive_types::IntList* l) {
         return static_cast<int64_t>(0);
       } else if (__bpl_v0.index() == 1) {
         [[maybe_unused]] auto pair = std::get<1>(__bpl_v0);
-        return (std::get<0>(pair)) +
-               (::modules::recursive_types::sumList(std::get<1>(pair)));
+        return ::modules::bapel_core::traits::Numeric<int64_t>::add(
+            std::get<0>(pair),
+            ::modules::recursive_types::sumList(std::get<1>(pair)));
       } else {
         __builtin_unreachable();
       }

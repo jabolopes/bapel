@@ -49,8 +49,10 @@ int64_t if_is_basic(::modules::bapel_core::Optional<int64_t> a,
         auto& __bpl_v4 = b;
         if (__bpl_v4.index() == 1) {
           [[maybe_unused]] auto y = std::get<1>(__bpl_v4);
-          if ((x) > (y)) {
-            out = (x) + (y);
+          if (gt_op<int64_t>(
+                  ::modules::bapel_core::inherents::Ptr<int64_t>::mk(x),
+                  ::modules::bapel_core::inherents::Ptr<int64_t>::mk(y))) {
+            out = ::modules::bapel_core::traits::Numeric<int64_t>::add(x, y);
             std::monostate();
           };
         } else {
@@ -74,8 +76,9 @@ int64_t if_is_by_ref(::modules::bapel_core::Ptr<::modules::is_expr::Val> v) {
       [[maybe_unused]] auto n = &std::get<1>(__bpl_v5);
       {
         ::modules::bapel_core::inherents::Ptr<int64_t>::get(n) =
-            (::modules::bapel_core::inherents::Ptr<int64_t>::get(n)) +
-            (static_cast<int64_t>(10));
+            ::modules::bapel_core::traits::Numeric<int64_t>::add(
+                ::modules::bapel_core::inherents::Ptr<int64_t>::get(n),
+                static_cast<int64_t>(10));
         std::monostate();
       };
     } else {
@@ -96,7 +99,8 @@ int64_t if_is_by_ref(::modules::bapel_core::Ptr<::modules::is_expr::Val> v) {
                             std::tuple<int64_t, int64_t>>::get(__bpl_pat0)));
         {
           ::modules::bapel_core::inherents::Ptr<int64_t>::get(b) =
-              (a) + (::modules::bapel_core::inherents::Ptr<int64_t>::get(b));
+              ::modules::bapel_core::traits::Numeric<int64_t>::add(
+                  a, ::modules::bapel_core::inherents::Ptr<int64_t>::get(b));
           std::monostate();
         };
       };
@@ -120,7 +124,8 @@ int64_t if_is_by_ref(::modules::bapel_core::Ptr<::modules::is_expr::Val> v) {
                     .y);
         {
           ::modules::bapel_core::inherents::Ptr<int64_t>::get(y) =
-              (x) + (::modules::bapel_core::inherents::Ptr<int64_t>::get(y));
+              ::modules::bapel_core::traits::Numeric<int64_t>::add(
+                  x, ::modules::bapel_core::inherents::Ptr<int64_t>::get(y));
           std::monostate();
         };
       };
@@ -161,14 +166,18 @@ int64_t if_is_by_ref(::modules::bapel_core::Ptr<::modules::is_expr::Val> v) {
 namespace modules::is_expr::internal {
 ::modules::bapel_core::Optional<int64_t> next_val(
     ::modules::bapel_core::Ptr<int64_t> cur) {
-  if ((::modules::bapel_core::inherents::Ptr<int64_t>::get(cur)) <=
-      (static_cast<int64_t>(0))) {
+  if (le_op<int64_t>(
+          ::modules::bapel_core::inherents::Ptr<int64_t>::mk(
+              ::modules::bapel_core::inherents::Ptr<int64_t>::get(cur)),
+          ::modules::bapel_core::inherents::Ptr<int64_t>::mk(
+              static_cast<int64_t>(0)))) {
     return ::modules::bapel_core::inherents::Optional<int64_t>::none();
     ;
   };
   int64_t v = ::modules::bapel_core::inherents::Ptr<int64_t>::get(cur);
   ::modules::bapel_core::inherents::Ptr<int64_t>::get(cur) =
-      (v) - (static_cast<int64_t>(1));
+      ::modules::bapel_core::traits::Numeric<int64_t>::sub(
+          v, static_cast<int64_t>(1));
   return ::modules::bapel_core::inherents::Optional<int64_t>::some(v);
 }
 
@@ -187,7 +196,7 @@ int64_t for_is_loop(int64_t n) {
         if (__bpl_v9.index() == 1) {
           [[maybe_unused]] auto x = std::get<1>(__bpl_v9);
           {
-            sum = (sum) + (x);
+            sum = ::modules::bapel_core::traits::Numeric<int64_t>::add(sum, x);
             std::monostate();
           };
         } else {

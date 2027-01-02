@@ -43,7 +43,11 @@ inline std::monostate Formatter<::modules::formatting::Point>::format(
     ::modules::bapel_core::Ptr<::modules::formatting::Point> self,
     ::modules::bapel_core::Ptr<__bpl_T_W> w,
     ::modules::bapel_core::String spec) {
-  if ((spec) == ("pos")) {
+  if (eq_op<::modules::bapel_core::String>(
+          ::modules::bapel_core::inherents::Ptr<
+              ::modules::bapel_core::String>::mk(spec),
+          ::modules::bapel_core::inherents::Ptr<
+              ::modules::bapel_core::String>::mk("pos"))) {
     ::modules::bapel_format::traits::Writer<__bpl_T_W>::write_str(w, "Point(");
     std::monostate();
   } else {

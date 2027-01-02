@@ -28,7 +28,7 @@ int64_t eval(::modules::variant_struct::Expr e) {
       return x;
     } else if (__bpl_v0.index() == 1) {
       [[maybe_unused]] auto p = std::get<1>(__bpl_v0);
-      return (p.lhs) + (p.rhs);
+      return ::modules::bapel_core::traits::Numeric<int64_t>::add(p.lhs, p.rhs);
     } else {
       __builtin_unreachable();
     }

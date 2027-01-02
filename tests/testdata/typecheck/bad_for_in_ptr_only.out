@@ -10,7 +10,7 @@ type Range has no field or method named "iter_ptr"
   case $next1 {
   none _ -> break
   some i -> {
-  s <- + (s, 1)
+  s <- Numeric::add (s, 1)
   ()
 }}
 }
@@ -25,7 +25,7 @@ type Range has no field or method named "iter_ptr"
   case $next1 {
   none _ -> break
   some i -> {
-  s <- + (s, 1)
+  s <- Numeric::add (s, 1)
   ()
 }}
 }

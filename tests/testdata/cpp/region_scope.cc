@@ -17,8 +17,9 @@ int64_t readNode(const ::modules::region_scope::Node* p) {
 namespace modules::region_scope::internal {
 int64_t sumTwo(const ::modules::region_scope::Node* a,
                const ::modules::region_scope::Node* b) {
-  return (::modules::region_scope::internal::readNode(a)) +
-         (::modules::region_scope::internal::readNode(b));
+  return ::modules::bapel_core::traits::Numeric<int64_t>::add(
+      ::modules::region_scope::internal::readNode(a),
+      ::modules::region_scope::internal::readNode(b));
 }
 
 }  // namespace modules::region_scope::internal
@@ -34,7 +35,8 @@ int64_t readWithOffset(int64_t offset, const ::modules::region_scope::Node* p) {
     return static_cast<int64_t>(0);
     ;
   };
-  return (::RegionPtr::get<::modules::region_scope::Node>(p).val) + (offset);
+  return ::modules::bapel_core::traits::Numeric<int64_t>::add(
+      ::RegionPtr::get<::modules::region_scope::Node>(p).val, offset);
 }
 
 }  // namespace modules::region_scope::internal
@@ -53,7 +55,7 @@ int64_t testRegionScope() {
       int64_t s = ::modules::region_scope::internal::sumTwo(a, b);
       int64_t w = ::modules::region_scope::internal::readWithOffset(
           static_cast<int64_t>(5), a);
-      return (s) + (w);
+      return ::modules::bapel_core::traits::Numeric<int64_t>::add(s, w);
     }
   };
 }

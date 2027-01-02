@@ -36,7 +36,8 @@ int64_t test_associated() {
       ::modules::bapel_core::inherents::Ptr<
           ::modules::dot_projection::Point>::mk(p));
   ::modules::bapel_core::Optional<int64_t> opt =
-      ::modules::bapel_core::inherents::Optional<int64_t>::some((s1) + (s2));
+      ::modules::bapel_core::inherents::Optional<int64_t>::some(
+          ::modules::bapel_core::traits::Numeric<int64_t>::add(s1, s2));
   ::modules::bapel_core::Result<int64_t, int64_t> res =
       ::modules::bapel_core::inherents::Result<int64_t, int64_t>::ok(
           static_cast<int64_t>(10));
@@ -70,7 +71,7 @@ int64_t test_associated() {
       ::modules::bapel_collections::inherents::Vec<int64_t>::push(
           ::modules::bapel_core::inherents::Ptr<
               ::modules::bapel_collections::Vec<int64_t>>::mk(v),
-          (a) + (b));
+          ::modules::bapel_core::traits::Numeric<int64_t>::add(a, b));
       return ::modules::bapel_collections::inherents::Vec<int64_t>::get(
           ::modules::bapel_core::inherents::Ptr<
               ::modules::bapel_collections::Vec<int64_t>>::mk(v),
@@ -87,12 +88,13 @@ namespace modules::dot_projection::inherents {
 
 int64_t Point::sum(
     ::modules::bapel_core::Ptr<::modules::dot_projection::Point> self) {
-  return (::modules::bapel_core::inherents::Ptr<
-              ::modules::dot_projection::Point>::get(self)
-              .x) +
-         (::modules::bapel_core::inherents::Ptr<
-              ::modules::dot_projection::Point>::get(self)
-              .y);
+  return ::modules::bapel_core::traits::Numeric<int64_t>::add(
+      ::modules::bapel_core::inherents::Ptr<
+          ::modules::dot_projection::Point>::get(self)
+          .x,
+      ::modules::bapel_core::inherents::Ptr<
+          ::modules::dot_projection::Point>::get(self)
+          .y);
 }
 
 }  // namespace modules::dot_projection::inherents

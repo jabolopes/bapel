@@ -5,7 +5,7 @@ expected type i8; got i32
   inferring {
   return x
 }
-  inferring case > (x, 0) {
+  inferring case gt_op (Ptr::mk x, Ptr::mk 0) {
   true_t _ -> {
   return x
 }
@@ -14,7 +14,7 @@ expected type i8; got i32
 }}
   inferring {
   let x: i32 = 0
-  case > (x, 0) {
+  case gt_op (Ptr::mk x, Ptr::mk 0) {
   true_t _ -> {
   return x
 }

@@ -11,7 +11,7 @@ int64_t test_vector(::modules::traits_inherent_impl::Ptr<
       v, static_cast<int64_t>(0));
   int64_t b = ::modules::traits_inherent_impl::inherents::Vector<int64_t>::get(
       v, static_cast<int64_t>(1));
-  return (a) + (b);
+  return ::modules::bapel_core::traits::Numeric<int64_t>::add(a, b);
 }
 
 }  // namespace modules::traits_inherent_impl
@@ -45,7 +45,12 @@ int64_t test_point() {
   int64_t e = ::modules::traits_inherent_impl::inherents::Point::sum(
       ::modules::traits_inherent_impl::inherents::Ptr<
           ::modules::traits_inherent_impl::Point>::mk(p3));
-  return ((((a) + (b)) + (c)) + (d)) + (e);
+  return ::modules::bapel_core::traits::Numeric<int64_t>::add(
+      ::modules::bapel_core::traits::Numeric<int64_t>::add(
+          ::modules::bapel_core::traits::Numeric<int64_t>::add(
+              ::modules::bapel_core::traits::Numeric<int64_t>::add(a, b), c),
+          d),
+      e);
 }
 
 }  // namespace modules::traits_inherent_impl
@@ -58,7 +63,12 @@ int64_t test_node(
   int64_t c = ::modules::traits_inherent_impl::inherents::Node::next_val(n);
   int64_t d = ::modules::traits_inherent_impl::inherents::Node::next_val(n);
   int64_t e = ::modules::traits_inherent_impl::inherents::Node::get_val(n);
-  return ((((a) + (b)) + (c)) + (d)) + (e);
+  return ::modules::bapel_core::traits::Numeric<int64_t>::add(
+      ::modules::bapel_core::traits::Numeric<int64_t>::add(
+          ::modules::bapel_core::traits::Numeric<int64_t>::add(
+              ::modules::bapel_core::traits::Numeric<int64_t>::add(a, b), c),
+          d),
+      e);
 }
 
 }  // namespace modules::traits_inherent_impl
@@ -110,9 +120,10 @@ int64_t test_int_list(::modules::traits_inherent_impl::Ptr<
   int64_t s4 = ::modules::traits_inherent_impl::inherents::IntList::sum(l);
   int64_t s5 = ::modules::traits_inherent_impl::inherents::IntList::sum(l);
   if ((((a) && (b)) && (c)) && (d)) {
-    return (s1) + (s2);
+    return ::modules::bapel_core::traits::Numeric<int64_t>::add(s1, s2);
   } else {
-    return ((s3) + (s4)) + (s5);
+    return ::modules::bapel_core::traits::Numeric<int64_t>::add(
+        ::modules::bapel_core::traits::Numeric<int64_t>::add(s3, s4), s5);
   };
 }
 
@@ -125,12 +136,13 @@ namespace modules::traits_inherent_impl::inherents {
 int64_t Point::sum(
     ::modules::traits_inherent_impl::Ptr<::modules::traits_inherent_impl::Point>
         p) {
-  return (::modules::traits_inherent_impl::inherents::Ptr<
-              ::modules::traits_inherent_impl::Point>::get(p)
-              .x) +
-         (::modules::traits_inherent_impl::inherents::Ptr<
-              ::modules::traits_inherent_impl::Point>::get(p)
-              .y);
+  return ::modules::bapel_core::traits::Numeric<int64_t>::add(
+      ::modules::traits_inherent_impl::inherents::Ptr<
+          ::modules::traits_inherent_impl::Point>::get(p)
+          .x,
+      ::modules::traits_inherent_impl::inherents::Ptr<
+          ::modules::traits_inherent_impl::Point>::get(p)
+          .y);
 }
 
 ::modules::traits_inherent_impl::Point Point::add(
@@ -138,18 +150,20 @@ int64_t Point::sum(
         a,
     ::modules::traits_inherent_impl::Ptr<::modules::traits_inherent_impl::Point>
         b) {
-  return {.x = (::modules::traits_inherent_impl::inherents::Ptr<
-                    ::modules::traits_inherent_impl::Point>::get(a)
-                    .x) +
-               (::modules::traits_inherent_impl::inherents::Ptr<
-                    ::modules::traits_inherent_impl::Point>::get(b)
-                    .x),
-          .y = (::modules::traits_inherent_impl::inherents::Ptr<
-                    ::modules::traits_inherent_impl::Point>::get(a)
-                    .y) +
-               (::modules::traits_inherent_impl::inherents::Ptr<
-                    ::modules::traits_inherent_impl::Point>::get(b)
-                    .y)};
+  return {.x = ::modules::bapel_core::traits::Numeric<int64_t>::add(
+              ::modules::traits_inherent_impl::inherents::Ptr<
+                  ::modules::traits_inherent_impl::Point>::get(a)
+                  .x,
+              ::modules::traits_inherent_impl::inherents::Ptr<
+                  ::modules::traits_inherent_impl::Point>::get(b)
+                  .x),
+          .y = ::modules::bapel_core::traits::Numeric<int64_t>::add(
+              ::modules::traits_inherent_impl::inherents::Ptr<
+                  ::modules::traits_inherent_impl::Point>::get(a)
+                  .y,
+              ::modules::traits_inherent_impl::inherents::Ptr<
+                  ::modules::traits_inherent_impl::Point>::get(b)
+                  .y)};
 }
 
 }  // namespace modules::traits_inherent_impl::inherents
@@ -226,9 +240,10 @@ int64_t IntList::sum(::modules::traits_inherent_impl::Ptr<
       return static_cast<int64_t>(0);
     } else if (__bpl_v2.index() == 1) {
       [[maybe_unused]] auto pair = std::get<1>(__bpl_v2);
-      return (std::get<0>(pair)) +
-             (::modules::traits_inherent_impl::inherents::IntList::sum(
-                 std::get<1>(pair)));
+      return ::modules::bapel_core::traits::Numeric<int64_t>::add(
+          std::get<0>(pair),
+          ::modules::traits_inherent_impl::inherents::IntList::sum(
+              std::get<1>(pair)));
     } else {
       __builtin_unreachable();
     }

@@ -18,10 +18,7 @@ fn is_builtin_type(name: String) -> bool {
 }
 
 fn is_builtin_term(name: String) -> bool {
-  name == "true" || name == "false" ||
-  name == "||" || name == "&&" || name == "!=" || name == "==" ||
-  name == ">" || name == ">=" || name == "<" || name == "<=" ||
-  name == "+" || name == "-" || name == "*" || name == "/" || name == "%" || name == "!"
+  name == "true" || name == "false" || name == "||" || name == "&&" || name == "!"
 }
 
 fn is_unit_else_block(e: &AstExpr) -> bool {
@@ -669,6 +666,66 @@ scope ['m: Region, 'r: Region] {
         if at.fun.is_set () && at.arg.is_set () {
           let fun_e: AstExpr 'm = *(at.fun.as_raw ());
           let arg_e: AstExpr 'm = *(at.arg.as_raw ());
+          if arg_e.data is ast_tuple elems && elems.size () == 2 {
+            let op_name: String 'm = "";
+            let op_targ = Optional.none [IrType 'm] ();
+            match fun_e.data {
+              ast_var v => { op_name <- v; },
+              ast_app_type fun_at => {
+                if fun_at.fun.is_set () {
+                  let inner_f: AstExpr 'm = *(fun_at.fun.as_raw ());
+                  if inner_f.data is ast_var v {
+                    op_name <- v;
+                    op_targ <- Optional.some (resolve_type (env, fun_at.arg));
+                  }
+                }
+              },
+              _ => ()
+            }
+            let arith_fn: String 'm = if op_name == "+" { "Numeric::add" }
+              else if op_name == "-" { "Numeric::sub" }
+              else if op_name == "*" { "Numeric::mul" }
+              else if op_name == "/" { "Numeric::div" }
+              else if op_name == "%" { "Integer::rem" }
+              else { "" };
+            if !(arith_fn.empty ()) {
+              let lhs_ast = elems.get 0;
+              let rhs_ast = elems.get 1;
+              let lhs_ir = lower_expr (env, &lhs_ast);
+              let rhs_ir = lower_expr (env, &rhs_ast);
+              let args = Vec.mk reg;
+              args.push lhs_ir;
+              args.push rhs_ir;
+              let fn_ir = IrTerm.new_var arith_fn;
+              if op_targ is some ta {
+                fn_ir <- IrTerm.new_app_type (reg, fn_ir, ta, none_t, fun_e.pos);
+              }
+              return IrTerm.new_app_term (reg, fn_ir, IrTerm.new_tuple args, none_t, pos);
+            }
+            let cmp_fn: String 'm = if op_name == "==" { "eq_op" }
+              else if op_name == "!=" { "neq_op" }
+              else if op_name == "<" { "lt_op" }
+              else if op_name == "<=" { "le_op" }
+              else if op_name == ">" { "gt_op" }
+              else if op_name == ">=" { "ge_op" }
+              else { "" };
+            if !(cmp_fn.empty ()) {
+              let lhs_ast = elems.get 0;
+              let rhs_ast = elems.get 1;
+              let lhs_ir = lower_expr (env, &lhs_ast);
+              let rhs_ir = lower_expr (env, &rhs_ast);
+              let ptr_mk_l: IrTerm 'm = IrTerm.new_var "Ptr::mk";
+              let ptr_mk_r: IrTerm 'm = IrTerm.new_var "Ptr::mk";
+              let args = Vec.mk reg;
+              args.push (IrTerm.new_app_term (reg, ptr_mk_l, lhs_ir, none_t, lhs_ast.pos));
+              args.push (IrTerm.new_app_term (reg, ptr_mk_r, rhs_ir, none_t, rhs_ast.pos));
+              let fn_ir = IrTerm.new_var cmp_fn;
+              if op_targ is some ta {
+                fn_ir <- IrTerm.new_app_type (reg, fn_ir, ta, none_t, fun_e.pos);
+              }
+              return IrTerm.new_app_term (reg, fn_ir, IrTerm.new_tuple args, none_t, pos);
+            }
+          }
           if fun_e.data is ast_var v && v == "ifelse" && arg_e.data is ast_tuple elems && elems.size () == 3 {
             let cond_ast = elems.get 0;
             let then_ast = elems.get 1;

@@ -98,6 +98,31 @@ inline bool gt_raw(const A& a, const B& b) {
 }
 
 template <typename T>
+inline T add_raw(T a, T b) {
+  return static_cast<T>(a + b);
+}
+
+template <typename T>
+inline T sub_raw(T a, T b) {
+  return static_cast<T>(a - b);
+}
+
+template <typename T>
+inline T mul_raw(T a, T b) {
+  return static_cast<T>(a * b);
+}
+
+template <typename T>
+inline T div_raw(T a, T b) {
+  return static_cast<T>(a / b);
+}
+
+template <typename T>
+inline T rem_raw(T a, T b) {
+  return static_cast<T>(a % b);
+}
+
+template <typename T>
 inline T shr_raw(T a, int64_t n) {
   return static_cast<T>(a >> n);
 }

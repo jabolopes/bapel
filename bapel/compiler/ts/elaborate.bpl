@@ -11,12 +11,6 @@ imports {
 scope ['m: Region] {
 fn operator_type(mod_reg: RegionHandle 'm, op: String) -> IrType 'm {
   let bool_t: IrType 'm = IrType.new_name "bool";
-  let a_var: IrType 'm = IrType.new_var "a";
-  let tp_a = struct (TypeParam 'm (IrType 'm)) {
-    var = "a",
-    kind = IrKind.new_type (),
-    bounds = Vec.mk mod_reg
-  };
   if op == "||" || op == "&&" {
     let args = Vec.mk mod_reg;
     args.push bool_t;
@@ -25,34 +19,6 @@ fn operator_type(mod_reg: RegionHandle 'm, op: String) -> IrType 'm {
   }
   if op == "!" {
     return IrType.new_fun (mod_reg, bool_t, bool_t);
-  }
-  if op == "!=" || op == "==" {
-    tp_a.bounds.push (IrType.new_app (mod_reg, IrType.new_name "Eq", a_var));
-    let args = Vec.mk mod_reg;
-    args.push a_var;
-    args.push a_var;
-    return IrType.new_forall (mod_reg, tp_a, IrType.new_fun (mod_reg, IrType.new_tuple args, bool_t));
-  }
-  if op == ">" || op == ">=" || op == "<" || op == "<=" {
-    tp_a.bounds.push (IrType.new_app (mod_reg, IrType.new_name "Ord", a_var));
-    let args = Vec.mk mod_reg;
-    args.push a_var;
-    args.push a_var;
-    return IrType.new_forall (mod_reg, tp_a, IrType.new_fun (mod_reg, IrType.new_tuple args, bool_t));
-  }
-  if op == "+" || op == "-" || op == "*" || op == "/" {
-    tp_a.bounds.push (IrType.new_name "Numeric");
-    let args = Vec.mk mod_reg;
-    args.push a_var;
-    args.push a_var;
-    return IrType.new_forall (mod_reg, tp_a, IrType.new_fun (mod_reg, IrType.new_tuple args, a_var));
-  }
-  if op == "%" {
-    tp_a.bounds.push (IrType.new_name "Integer");
-    let args = Vec.mk mod_reg;
-    args.push a_var;
-    args.push a_var;
-    return IrType.new_forall (mod_reg, tp_a, IrType.new_fun (mod_reg, IrType.new_tuple args, a_var));
   }
   IrType.new_unit ()
 }
@@ -95,17 +61,6 @@ pub fn new_default_context(mod_reg: RegionHandle 'm, reg: RegionHandle 'r) -> Co
 
   ctx <- ctx.add_bind_unchecked (Binding.new_term_decl ("||", operator_type (mod_reg, "||")));
   ctx <- ctx.add_bind_unchecked (Binding.new_term_decl ("&&", operator_type (mod_reg, "&&")));
-  ctx <- ctx.add_bind_unchecked (Binding.new_term_decl ("!=", operator_type (mod_reg, "!=")));
-  ctx <- ctx.add_bind_unchecked (Binding.new_term_decl ("==", operator_type (mod_reg, "==")));
-  ctx <- ctx.add_bind_unchecked (Binding.new_term_decl (">", operator_type (mod_reg, ">")));
-  ctx <- ctx.add_bind_unchecked (Binding.new_term_decl (">=", operator_type (mod_reg, ">=")));
-  ctx <- ctx.add_bind_unchecked (Binding.new_term_decl ("<", operator_type (mod_reg, "<")));
-  ctx <- ctx.add_bind_unchecked (Binding.new_term_decl ("<=", operator_type (mod_reg, "<=")));
-  ctx <- ctx.add_bind_unchecked (Binding.new_term_decl ("+", operator_type (mod_reg, "+")));
-  ctx <- ctx.add_bind_unchecked (Binding.new_term_decl ("-", operator_type (mod_reg, "-")));
-  ctx <- ctx.add_bind_unchecked (Binding.new_term_decl ("*", operator_type (mod_reg, "*")));
-  ctx <- ctx.add_bind_unchecked (Binding.new_term_decl ("/", operator_type (mod_reg, "/")));
-  ctx <- ctx.add_bind_unchecked (Binding.new_term_decl ("%", operator_type (mod_reg, "%")));
   ctx <- ctx.add_bind_unchecked (Binding.new_term_decl ("!", operator_type (mod_reg, "!")));
 
   // Built-in region types: Static, Global :: Region; RegionHandle :: Region -> *; RegionPtr, RegionMutPtr :: Region -> * -> *

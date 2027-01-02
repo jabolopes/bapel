@@ -19,7 +19,9 @@ int64_t invoke2(std::function<int64_t(int64_t, int64_t)> cb, int64_t a,
 
 }  // namespace modules::callback_ffi::internal
 namespace modules::callback_ffi::internal {
-int64_t add_pair(int64_t x, int64_t y) { return (x) + (y); }
+int64_t add_pair(int64_t x, int64_t y) {
+  return ::modules::bapel_core::traits::Numeric<int64_t>::add(x, y);
+}
 
 }  // namespace modules::callback_ffi::internal
 namespace modules::callback_ffi::internal {
@@ -36,9 +38,15 @@ int64_t test_callbacks() {
       ::modules::callback_ffi::internal::add_pair, static_cast<int64_t>(3),
       static_cast<int64_t>(4));
   int64_t r3 = ::modules::callback_ffi::internal::invoke1(
-      [](int64_t x) { return (x) * (static_cast<int64_t>(2)); },
+      [](int64_t x) {
+        return ::modules::bapel_core::traits::Numeric<int64_t>::mul(
+            x, static_cast<int64_t>(2));
+      },
       static_cast<int64_t>(5));
-  return (((r0) + (r1)) + (r2)) + (r3);
+  return ::modules::bapel_core::traits::Numeric<int64_t>::add(
+      ::modules::bapel_core::traits::Numeric<int64_t>::add(
+          ::modules::bapel_core::traits::Numeric<int64_t>::add(r0, r1), r2),
+      r3);
 }
 
 }  // namespace modules::callback_ffi

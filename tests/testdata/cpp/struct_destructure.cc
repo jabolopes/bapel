@@ -15,16 +15,22 @@ int64_t let_struct() {
   ::modules::bapel_core::Ptr<int64_t> y =
       ::modules::bapel_core::inherents::Ptr<int64_t>::mk(p.y);
   ::modules::bapel_core::inherents::Ptr<int64_t>::get(y) =
-      (::modules::bapel_core::inherents::Ptr<int64_t>::get(y)) +
-      (static_cast<int64_t>(1));
+      ::modules::bapel_core::traits::Numeric<int64_t>::add(
+          ::modules::bapel_core::inherents::Ptr<int64_t>::get(y),
+          static_cast<int64_t>(1));
   ::modules::struct_destructure::Outer o = {.label = static_cast<int64_t>(5),
                                             .inner = p};
   int64_t label = o.label;
   int64_t ix = o.inner.x;
-  return (((((x) + (y1)) + (a)) +
-           (::modules::bapel_core::inherents::Ptr<int64_t>::get(y))) +
-          (label)) +
-         (ix);
+  return ::modules::bapel_core::traits::Numeric<int64_t>::add(
+      ::modules::bapel_core::traits::Numeric<int64_t>::add(
+          ::modules::bapel_core::traits::Numeric<int64_t>::add(
+              ::modules::bapel_core::traits::Numeric<int64_t>::add(
+                  ::modules::bapel_core::traits::Numeric<int64_t>::add(x, y1),
+                  a),
+              ::modules::bapel_core::inherents::Ptr<int64_t>::get(y)),
+          label),
+      ix);
 }
 
 }  // namespace modules::struct_destructure
@@ -46,7 +52,7 @@ int64_t match_struct(::modules::struct_destructure::Expr e) {
             ::modules::bapel_core::inherents::Ptr<
                 ::modules::struct_destructure::Expr_add>::get(__bpl_pat0)
                 .rhs;
-        return (lhs) + (rhs);
+        return ::modules::bapel_core::traits::Numeric<int64_t>::add(lhs, rhs);
       };
     } else {
       __builtin_unreachable();
@@ -94,7 +100,9 @@ int64_t for_struct(
             int64_t x = __bpl_pat0.x;
             int64_t y = __bpl_pat0.y;
             {
-              sum = ((sum) + (x)) + (y);
+              sum = ::modules::bapel_core::traits::Numeric<int64_t>::add(
+                  ::modules::bapel_core::traits::Numeric<int64_t>::add(sum, x),
+                  y);
               std::monostate();
             };
           };

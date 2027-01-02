@@ -12,7 +12,10 @@ int64_t apply(std::function<int64_t(int64_t)> f, int64_t x) { return f(x); }
 namespace modules::bidir_lambda {
 int64_t test_plain() {
   return ::modules::bidir_lambda::internal::apply(
-      [](int64_t x) { return (x) + (static_cast<int64_t>(1)); },
+      [](int64_t x) {
+        return ::modules::bapel_core::traits::Numeric<int64_t>::add(
+            x, static_cast<int64_t>(1));
+      },
       static_cast<int64_t>(41));
 }
 

@@ -5,7 +5,7 @@ expected type i8; got i32
   inferring {
   return y
 }
-  inferring case > (x, 0) {
+  inferring case gt_op (Ptr::mk x, Ptr::mk 0) {
   true_t _ -> {
   return y
 }
@@ -14,7 +14,7 @@ expected type i8; got i32
 }}
   inferring {
   let y: i32 = 0
-  case > (x, 0) {
+  case gt_op (Ptr::mk x, Ptr::mk 0) {
   true_t _ -> {
   return y
 }
@@ -25,7 +25,7 @@ expected type i8; got i32
 }
   inferring \(x: i8) -> {
   let y: i32 = 0
-  case > (x, 0) {
+  case gt_op (Ptr::mk x, Ptr::mk 0) {
   true_t _ -> {
   return y
 }
@@ -36,7 +36,7 @@ expected type i8; got i32
 }
   inferring let f: i8 -> i8 = \(x: i8) -> {
   let y: i32 = 0
-  case > (x, 0) {
+  case gt_op (Ptr::mk x, Ptr::mk 0) {
   true_t _ -> {
   return y
 }
@@ -48,7 +48,7 @@ expected type i8; got i32
   inferring {
   let f: i8 -> i8 = \(x: i8) -> {
   let y: i32 = 0
-  case > (x, 0) {
+  case gt_op (Ptr::mk x, Ptr::mk 0) {
   true_t _ -> {
   return y
 }

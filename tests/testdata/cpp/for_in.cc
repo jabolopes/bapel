@@ -48,11 +48,15 @@ int64_t test_for_in() {
             } else if (__bpl_v0.index() == 1) {
               [[maybe_unused]] auto x = std::get<1>(__bpl_v0);
               {
-                if ((x) == (static_cast<int64_t>(2))) {
+                if (eq_op<int64_t>(
+                        ::modules::bapel_core::inherents::Ptr<int64_t>::mk(x),
+                        ::modules::bapel_core::inherents::Ptr<int64_t>::mk(
+                            static_cast<int64_t>(2)))) {
                   continue;
                   ;
                 };
-                sum = (sum) + (x);
+                sum = ::modules::bapel_core::traits::Numeric<int64_t>::add(sum,
+                                                                           x);
                 std::monostate();
               };
             }
@@ -81,9 +85,10 @@ int64_t test_for_in() {
             } else if (__bpl_v1.index() == 1) {
               [[maybe_unused]] auto x = std::get<1>(__bpl_v1);
               {
-                ::RegionMutPtr::set<int64_t>(x,
-                                             (::RegionMutPtr::get<int64_t>(x)) *
-                                                 (static_cast<int64_t>(10)));
+                ::RegionMutPtr::set<int64_t>(
+                    x, ::modules::bapel_core::traits::Numeric<int64_t>::mul(
+                           ::RegionMutPtr::get<int64_t>(x),
+                           static_cast<int64_t>(10)));
                 std::monostate();
               };
             }
@@ -112,7 +117,8 @@ int64_t test_for_in() {
               ;
             } else if (__bpl_v2.index() == 1) {
               {
-                count = (count) + (static_cast<int64_t>(1));
+                count = ::modules::bapel_core::traits::Numeric<int64_t>::add(
+                    count, static_cast<int64_t>(1));
                 std::monostate();
               };
             }
@@ -166,7 +172,10 @@ int64_t test_for_in() {
                       } else if (__bpl_v4.index() == 1) {
                         [[maybe_unused]] auto b = std::get<1>(__bpl_v4);
                         {
-                          pairs = ((pairs) + (a)) + (b);
+                          pairs = ::modules::bapel_core::traits::Numeric<
+                              int64_t>::add(::modules::bapel_core::traits::
+                                                Numeric<int64_t>::add(pairs, a),
+                                            b);
                           std::monostate();
                         };
                       }
@@ -214,8 +223,8 @@ int64_t test_for_in() {
             } else if (__bpl_v5.index() == 1) {
               [[maybe_unused]] auto p = std::get<1>(__bpl_v5);
               {
-                px =
-                    (px) + (::RegionMutPtr::get<::modules::for_in::Point>(p).x);
+                px = ::modules::bapel_core::traits::Numeric<int64_t>::add(
+                    px, ::RegionMutPtr::get<::modules::for_in::Point>(p).x);
                 std::monostate();
               };
             }
@@ -247,7 +256,8 @@ int64_t test_for_in() {
             } else if (__bpl_v6.index() == 1) {
               [[maybe_unused]] auto i = std::get<1>(__bpl_v6);
               {
-                rsum = (rsum) + (i);
+                rsum = ::modules::bapel_core::traits::Numeric<int64_t>::add(
+                    rsum, i);
                 std::monostate();
               };
             }
@@ -281,7 +291,8 @@ int64_t test_for_in() {
             } else if (__bpl_v7.index() == 1) {
               [[maybe_unused]] auto x = std::get<1>(__bpl_v7);
               {
-                ssum = (ssum) + (x);
+                ssum = ::modules::bapel_core::traits::Numeric<int64_t>::add(
+                    ssum, x);
                 std::monostate();
               };
             }
@@ -311,7 +322,8 @@ int64_t test_for_in() {
             } else if (__bpl_v8.index() == 1) {
               [[maybe_unused]] auto x = std::get<1>(__bpl_v8);
               {
-                ssum = (ssum) + (::RegionPtr::get<int64_t>(x));
+                ssum = ::modules::bapel_core::traits::Numeric<int64_t>::add(
+                    ssum, ::RegionPtr::get<int64_t>(x));
                 std::monostate();
               };
             }
@@ -346,9 +358,10 @@ int64_t test_for_in() {
             } else if (__bpl_v9.index() == 1) {
               [[maybe_unused]] auto x = std::get<1>(__bpl_v9);
               {
-                ::RegionMutPtr::set<int64_t>(x,
-                                             (::RegionMutPtr::get<int64_t>(x)) +
-                                                 (static_cast<int64_t>(1)));
+                ::RegionMutPtr::set<int64_t>(
+                    x, ::modules::bapel_core::traits::Numeric<int64_t>::add(
+                           ::RegionMutPtr::get<int64_t>(x),
+                           static_cast<int64_t>(1)));
                 std::monostate();
               };
             }
@@ -379,7 +392,8 @@ int64_t test_for_in() {
             } else if (__bpl_v10.index() == 1) {
               [[maybe_unused]] auto x = std::get<1>(__bpl_v10);
               {
-                msum = (msum) + (x);
+                msum = ::modules::bapel_core::traits::Numeric<int64_t>::add(
+                    msum, x);
                 std::monostate();
               };
             }
@@ -421,7 +435,10 @@ int64_t test_for_in() {
             } else if (__bpl_v11.index() == 1) {
               [[maybe_unused]] auto kv = std::get<1>(__bpl_v11);
               {
-                map_sum = ((map_sum) + (std::get<0>(kv))) + (std::get<1>(kv));
+                map_sum = ::modules::bapel_core::traits::Numeric<int64_t>::add(
+                    ::modules::bapel_core::traits::Numeric<int64_t>::add(
+                        map_sum, std::get<0>(kv)),
+                    std::get<1>(kv));
                 std::monostate();
               };
             }
@@ -461,17 +478,30 @@ int64_t test_for_in() {
             } else if (__bpl_v12.index() == 1) {
               [[maybe_unused]] auto k = std::get<1>(__bpl_v12);
               {
-                set_sum = (set_sum) + (k);
+                set_sum = ::modules::bapel_core::traits::Numeric<int64_t>::add(
+                    set_sum, k);
                 std::monostate();
               };
             }
           };
         };
       };
-      return ((((((((sum) + (count)) + (pairs)) + (px)) + (rsum)) + (ssum)) +
-               (msum)) +
-              (map_sum)) +
-             (set_sum);
+      return ::modules::bapel_core::traits::Numeric<int64_t>::add(
+          ::modules::bapel_core::traits::Numeric<int64_t>::add(
+              ::modules::bapel_core::traits::Numeric<int64_t>::add(
+                  ::modules::bapel_core::traits::Numeric<int64_t>::add(
+                      ::modules::bapel_core::traits::Numeric<int64_t>::add(
+                          ::modules::bapel_core::traits::Numeric<int64_t>::add(
+                              ::modules::bapel_core::traits::Numeric<int64_t>::
+                                  add(::modules::bapel_core::traits::Numeric<
+                                          int64_t>::add(sum, count),
+                                      pairs),
+                              px),
+                          rsum),
+                      ssum),
+                  msum),
+              map_sum),
+          set_sum);
     }
   };
 }

@@ -30,7 +30,8 @@ int64_t Counter::get(
 int64_t Counter::add(
     ::modules::bapel_core::Ptr<::modules::multi_file_impl::Counter> self,
     int64_t n) {
-  return (::modules::multi_file_impl::inherents::Counter::get(self)) + (n);
+  return ::modules::bapel_core::traits::Numeric<int64_t>::add(
+      ::modules::multi_file_impl::inherents::Counter::get(self), n);
 }
 
 }  // namespace modules::multi_file_impl::inherents

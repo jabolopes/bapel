@@ -15,42 +15,56 @@ std::monostate conditionals() {
     false;
     std::monostate();
   };
-  if ((true) == (false)) {
+  if (eq_op<bool>(::modules::bapel_core::inherents::Ptr<bool>::mk(true),
+                  ::modules::bapel_core::inherents::Ptr<bool>::mk(false))) {
     false;
     std::monostate();
   };
   bool v1;
-  if ((true) == (false)) {
+  if (eq_op<bool>(::modules::bapel_core::inherents::Ptr<bool>::mk(true),
+                  ::modules::bapel_core::inherents::Ptr<bool>::mk(false))) {
     v1 = false;
   } else {
     v1 = true;
   };
-  if ((true) == (false)) {
+  if (eq_op<bool>(::modules::bapel_core::inherents::Ptr<bool>::mk(true),
+                  ::modules::bapel_core::inherents::Ptr<bool>::mk(false))) {
     false;
-  } else if ((false) == (true)) {
+  } else if (eq_op<bool>(
+                 ::modules::bapel_core::inherents::Ptr<bool>::mk(false),
+                 ::modules::bapel_core::inherents::Ptr<bool>::mk(true))) {
     true;
   } else {
     false;
   };
   bool v2;
-  if ((true) == (false)) {
+  if (eq_op<bool>(::modules::bapel_core::inherents::Ptr<bool>::mk(true),
+                  ::modules::bapel_core::inherents::Ptr<bool>::mk(false))) {
     v2 = false;
-  } else if ((false) == (true)) {
+  } else if (eq_op<bool>(
+                 ::modules::bapel_core::inherents::Ptr<bool>::mk(false),
+                 ::modules::bapel_core::inherents::Ptr<bool>::mk(true))) {
     v2 = true;
   } else {
     v2 = false;
   };
-  if ((true) == (false)) {
+  if (eq_op<bool>(::modules::bapel_core::inherents::Ptr<bool>::mk(true),
+                  ::modules::bapel_core::inherents::Ptr<bool>::mk(false))) {
     false;
-  } else if ((false) == (true)) {
+  } else if (eq_op<bool>(
+                 ::modules::bapel_core::inherents::Ptr<bool>::mk(false),
+                 ::modules::bapel_core::inherents::Ptr<bool>::mk(true))) {
     true;
   } else {
     false;
   };
   bool v3;
-  if ((true) == (false)) {
+  if (eq_op<bool>(::modules::bapel_core::inherents::Ptr<bool>::mk(true),
+                  ::modules::bapel_core::inherents::Ptr<bool>::mk(false))) {
     v3 = false;
-  } else if ((false) == (true)) {
+  } else if (eq_op<bool>(
+                 ::modules::bapel_core::inherents::Ptr<bool>::mk(false),
+                 ::modules::bapel_core::inherents::Ptr<bool>::mk(true))) {
     v3 = true;
   } else {
     v3 = false;
@@ -97,13 +111,19 @@ bool conditionalsPolymorphic() {
   } else {
     false;
   };
-  if ((::modules::conditionals::internal::id<bool>(true)) ==
-      (::modules::conditionals::internal::id<bool>(false))) {
-    return (::modules::conditionals::internal::id<bool>(true)) ==
-           (::modules::conditionals::internal::id<bool>(false));
+  if (eq_op<bool>(::modules::bapel_core::inherents::Ptr<bool>::mk(
+                      ::modules::conditionals::internal::id<bool>(true)),
+                  ::modules::bapel_core::inherents::Ptr<bool>::mk(
+                      ::modules::conditionals::internal::id<bool>(false)))) {
+    return eq_op<bool>(::modules::bapel_core::inherents::Ptr<bool>::mk(
+                           ::modules::conditionals::internal::id<bool>(true)),
+                       ::modules::bapel_core::inherents::Ptr<bool>::mk(
+                           ::modules::conditionals::internal::id<bool>(false)));
   } else {
-    return (::modules::conditionals::internal::id<bool>(false)) ==
-           (::modules::conditionals::internal::id<bool>(true));
+    return eq_op<bool>(::modules::bapel_core::inherents::Ptr<bool>::mk(
+                           ::modules::conditionals::internal::id<bool>(false)),
+                       ::modules::bapel_core::inherents::Ptr<bool>::mk(
+                           ::modules::conditionals::internal::id<bool>(true)));
   };
 }
 

@@ -7,10 +7,11 @@ namespace modules::traits_bounds_ok {
 int64_t test_vector(::modules::traits_bounds_ok::Ptr<
                     ::modules::traits_bounds_ok::Vector<int64_t>>
                         v) {
-  return (::modules::traits_bounds_ok::print_size<
-             ::modules::traits_bounds_ok::Vector<int64_t>>(v)) +
-         (::modules::traits_bounds_ok::print_size_dot<
-             ::modules::traits_bounds_ok::Vector<int64_t>>(v));
+  return ::modules::bapel_core::traits::Numeric<int64_t>::add(
+      ::modules::traits_bounds_ok::print_size<
+          ::modules::traits_bounds_ok::Vector<int64_t>>(v),
+      ::modules::traits_bounds_ok::print_size_dot<
+          ::modules::traits_bounds_ok::Vector<int64_t>>(v));
 }
 
 }  // namespace modules::traits_bounds_ok
@@ -18,14 +19,15 @@ namespace modules::traits_bounds_ok {
 int64_t test_point() {
   ::modules::traits_bounds_ok::Point p = {.x = static_cast<int64_t>(10),
                                           .y = static_cast<int64_t>(32)};
-  return (::modules::traits_bounds_ok::print_size<
-             ::modules::traits_bounds_ok::Point>(
-             ::modules::traits_bounds_ok::inherents::Ptr<
-                 ::modules::traits_bounds_ok::Point>::mk(p))) +
-         (::modules::traits_bounds_ok::print_size_dot<
-             ::modules::traits_bounds_ok::Point>(
-             ::modules::traits_bounds_ok::inherents::Ptr<
-                 ::modules::traits_bounds_ok::Point>::mk(p)));
+  return ::modules::bapel_core::traits::Numeric<int64_t>::add(
+      ::modules::traits_bounds_ok::print_size<
+          ::modules::traits_bounds_ok::Point>(
+          ::modules::traits_bounds_ok::inherents::Ptr<
+              ::modules::traits_bounds_ok::Point>::mk(p)),
+      ::modules::traits_bounds_ok::print_size_dot<
+          ::modules::traits_bounds_ok::Point>(
+          ::modules::traits_bounds_ok::inherents::Ptr<
+              ::modules::traits_bounds_ok::Point>::mk(p)));
 }
 
 }  // namespace modules::traits_bounds_ok
@@ -59,12 +61,13 @@ int64_t test_int_list(
 namespace modules::traits_bounds_ok::traits {
 int64_t Size<::modules::traits_bounds_ok::Point>::size(
     ::modules::traits_bounds_ok::Ptr<::modules::traits_bounds_ok::Point> p) {
-  return (::modules::traits_bounds_ok::inherents::Ptr<
-              ::modules::traits_bounds_ok::Point>::get(p)
-              .x) +
-         (::modules::traits_bounds_ok::inherents::Ptr<
-              ::modules::traits_bounds_ok::Point>::get(p)
-              .y);
+  return ::modules::bapel_core::traits::Numeric<int64_t>::add(
+      ::modules::traits_bounds_ok::inherents::Ptr<
+          ::modules::traits_bounds_ok::Point>::get(p)
+          .x,
+      ::modules::traits_bounds_ok::inherents::Ptr<
+          ::modules::traits_bounds_ok::Point>::get(p)
+          .y);
 }
 
 }  // namespace modules::traits_bounds_ok::traits

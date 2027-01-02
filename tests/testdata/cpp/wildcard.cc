@@ -11,10 +11,16 @@ namespace modules::wildcard {
 }  // namespace modules::wildcard
 namespace modules::wildcard {
 int64_t multiple_wildcards(int64_t x) {
-  (void)((x) + (static_cast<int64_t>(1)));
-  (void)((x) + (static_cast<int64_t>(2)));
-  (void)((x) > (static_cast<int64_t>(0)));
-  if ((x) > (static_cast<int64_t>(0))) {
+  (void)(::modules::bapel_core::traits::Numeric<int64_t>::add(
+      x, static_cast<int64_t>(1)));
+  (void)(::modules::bapel_core::traits::Numeric<int64_t>::add(
+      x, static_cast<int64_t>(2)));
+  (void)(gt_op<int64_t>(::modules::bapel_core::inherents::Ptr<int64_t>::mk(x),
+                        ::modules::bapel_core::inherents::Ptr<int64_t>::mk(
+                            static_cast<int64_t>(0))));
+  if (gt_op<int64_t>(::modules::bapel_core::inherents::Ptr<int64_t>::mk(x),
+                     ::modules::bapel_core::inherents::Ptr<int64_t>::mk(
+                         static_cast<int64_t>(0)))) {
     x;
   } else {
     static_cast<int64_t>(0);
@@ -43,7 +49,9 @@ namespace modules::wildcard {
   };
   {
     ::modules::bapel_core::Result<int64_t, int32_t> __bpl_pat5 =
-        ::modules::wildcard::make_ok((x) + (static_cast<int64_t>(1)));
+        ::modules::wildcard::make_ok(
+            ::modules::bapel_core::traits::Numeric<int64_t>::add(
+                x, static_cast<int64_t>(1)));
     {
       auto& __bpl_v1 = __bpl_pat5;
       if (__bpl_v1.index() == 0) {
@@ -59,7 +67,9 @@ namespace modules::wildcard {
   };
   {
     ::modules::bapel_core::Result<int64_t, int32_t> __bpl_pat8 =
-        ::modules::wildcard::make_ok((x) + (static_cast<int64_t>(2)));
+        ::modules::wildcard::make_ok(
+            ::modules::bapel_core::traits::Numeric<int64_t>::add(
+                x, static_cast<int64_t>(2)));
     {
       auto& __bpl_v2 = __bpl_pat8;
       if (__bpl_v2.index() == 0) {

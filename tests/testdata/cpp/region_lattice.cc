@@ -172,11 +172,15 @@ int64_t testCovariantSliceAndString(
       } else {
         jstr = rs2;
       };
-      return ((((::modules::region_lattice::internal::acceptSlice(s1)) +
-                (::modules::region_lattice::internal::acceptSlice(s2))) +
-               (::modules::region_lattice::internal::acceptSlice(js))) +
-              (::modules::region_lattice::internal::acceptStr(rs1))) +
-             (::modules::region_lattice::internal::acceptStr(jstr));
+      return ::modules::bapel_core::traits::Numeric<int64_t>::add(
+          ::modules::bapel_core::traits::Numeric<int64_t>::add(
+              ::modules::bapel_core::traits::Numeric<int64_t>::add(
+                  ::modules::bapel_core::traits::Numeric<int64_t>::add(
+                      ::modules::region_lattice::internal::acceptSlice(s1),
+                      ::modules::region_lattice::internal::acceptSlice(s2)),
+                  ::modules::region_lattice::internal::acceptSlice(js)),
+              ::modules::region_lattice::internal::acceptStr(rs1)),
+          ::modules::region_lattice::internal::acceptStr(jstr));
     }
   };
 }

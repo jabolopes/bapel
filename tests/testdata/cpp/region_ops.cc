@@ -32,7 +32,8 @@ int64_t testRegionAllocAndDefer() {
       };
       ::RegionHandle::defer(rpc, []() { return std::monostate(); });
       if (::RegionHandle::is_oom(rpc)) {
-        result = (static_cast<int64_t>(0)) - (static_cast<int64_t>(1));
+        result = ::modules::bapel_core::traits::Numeric<int64_t>::sub(
+            static_cast<int64_t>(0), static_cast<int64_t>(1));
         std::monostate();
       };
       {
@@ -43,7 +44,8 @@ int64_t testRegionAllocAndDefer() {
               ::RegionHandle::alloc<::modules::region_ops::Node>(
                   child, {.val = static_cast<int64_t>(7)});
           if (::RegionMutPtr::is_set<::modules::region_ops::Node>(c)) {
-            result = (result) + (::modules::region_ops::internal::readNode(c));
+            result = ::modules::bapel_core::traits::Numeric<int64_t>::add(
+                result, ::modules::region_ops::internal::readNode(c));
             std::monostate();
           };
         }

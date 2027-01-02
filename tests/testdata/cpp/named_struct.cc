@@ -43,12 +43,13 @@ int64_t test_vec_and_sync(bapel::Region* reg) {
                         ::modules::named_struct::Box>::get(b)
                         .val,
                     creg);
-            return (::modules::bapel_core::inherents::String::size(s)) +
-                   (::modules::bapel_collections::inherents::
-                        Vec<::modules::named_struct::Point>::size(
-                            ::modules::bapel_core::inherents::Ptr<
-                                ::modules::bapel_collections::Vec<
-                                    ::modules::named_struct::Point>>::mk(pts)));
+            return ::modules::bapel_core::traits::Numeric<int64_t>::add(
+                ::modules::bapel_core::inherents::String::size(s),
+                ::modules::bapel_collections::inherents::
+                    Vec<::modules::named_struct::Point>::size(
+                        ::modules::bapel_core::inherents::Ptr<
+                            ::modules::bapel_collections::Vec<
+                                ::modules::named_struct::Point>>::mk(pts)));
           });
 }
 

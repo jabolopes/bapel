@@ -40,8 +40,10 @@ propagate_basic(int64_t x) {
       }
     };
   };
-  return ::modules::bapel_core::inherents::Result<
-      int64_t, ::modules::errors::MyError>::ok((v) + (static_cast<int64_t>(1)));
+  return ::modules::bapel_core::inherents::
+      Result<int64_t, ::modules::errors::MyError>::ok(
+          ::modules::bapel_core::traits::Numeric<int64_t>::add(
+              v, static_cast<int64_t>(1)));
 }
 
 }  // namespace modules::errors
@@ -70,8 +72,9 @@ propagate_nested(int64_t x) {
   int64_t __bpl_hoist1;
   {
     ::modules::bapel_core::Result<int64_t, ::modules::errors::MyError>
-        __bpl_pat5 =
-            ::modules::errors::make_ok((x) + (static_cast<int64_t>(1)));
+        __bpl_pat5 = ::modules::errors::make_ok(
+            ::modules::bapel_core::traits::Numeric<int64_t>::add(
+                x, static_cast<int64_t>(1)));
     {
       auto& __bpl_v2 = __bpl_pat5;
       if (__bpl_v2.index() == 0) {
@@ -98,7 +101,8 @@ propagate_in_loop(int64_t n) {
   int64_t sum = static_cast<int64_t>(0);
   int64_t i = static_cast<int64_t>(0);
   while (true) {
-    if ((i) < (n)) {
+    if (lt_op<int64_t>(::modules::bapel_core::inherents::Ptr<int64_t>::mk(i),
+                       ::modules::bapel_core::inherents::Ptr<int64_t>::mk(n))) {
       int64_t v;
       {
         ::modules::bapel_core::Result<int64_t, ::modules::errors::MyError>
@@ -116,8 +120,9 @@ propagate_in_loop(int64_t n) {
           }
         };
       };
-      sum = (sum) + (v);
-      i = (i) + (static_cast<int64_t>(1));
+      sum = ::modules::bapel_core::traits::Numeric<int64_t>::add(sum, v);
+      i = ::modules::bapel_core::traits::Numeric<int64_t>::add(
+          i, static_cast<int64_t>(1));
       std::monostate();
     } else {
       break;

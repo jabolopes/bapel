@@ -9,9 +9,12 @@ namespace modules::loops::internal {
 std::monostate testLoop() {
   int64_t i = static_cast<int64_t>(0);
   while (true) {
-    if ((i) < (static_cast<int64_t>(10))) {
+    if (lt_op<int64_t>(::modules::bapel_core::inherents::Ptr<int64_t>::mk(i),
+                       ::modules::bapel_core::inherents::Ptr<int64_t>::mk(
+                           static_cast<int64_t>(10)))) {
       ::modules::bapel_format::print<int8_t>(static_cast<int8_t>(1));
-      i = (i) + (static_cast<int64_t>(1));
+      i = ::modules::bapel_core::traits::Numeric<int64_t>::add(
+          i, static_cast<int64_t>(1));
     } else {
       break;
       ;
@@ -26,21 +29,29 @@ int64_t testBreakContinueReturn(int64_t n) {
   int64_t i = static_cast<int64_t>(0);
   int64_t sum = static_cast<int64_t>(0);
   while (true) {
-    if ((i) < (n)) {
-      i = (i) + (static_cast<int64_t>(1));
-      if ((i) == (static_cast<int64_t>(2))) {
+    if (lt_op<int64_t>(::modules::bapel_core::inherents::Ptr<int64_t>::mk(i),
+                       ::modules::bapel_core::inherents::Ptr<int64_t>::mk(n))) {
+      i = ::modules::bapel_core::traits::Numeric<int64_t>::add(
+          i, static_cast<int64_t>(1));
+      if (eq_op<int64_t>(::modules::bapel_core::inherents::Ptr<int64_t>::mk(i),
+                         ::modules::bapel_core::inherents::Ptr<int64_t>::mk(
+                             static_cast<int64_t>(2)))) {
         continue;
         ;
       };
-      if ((i) == (static_cast<int64_t>(5))) {
+      if (eq_op<int64_t>(::modules::bapel_core::inherents::Ptr<int64_t>::mk(i),
+                         ::modules::bapel_core::inherents::Ptr<int64_t>::mk(
+                             static_cast<int64_t>(5)))) {
         break;
         ;
       };
-      if ((i) == (static_cast<int64_t>(9))) {
+      if (eq_op<int64_t>(::modules::bapel_core::inherents::Ptr<int64_t>::mk(i),
+                         ::modules::bapel_core::inherents::Ptr<int64_t>::mk(
+                             static_cast<int64_t>(9)))) {
         return static_cast<int64_t>(99);
         ;
       };
-      sum = (sum) + (i);
+      sum = ::modules::bapel_core::traits::Numeric<int64_t>::add(sum, i);
       std::monostate();
     } else {
       break;
@@ -55,17 +66,25 @@ namespace modules::loops::internal {
 std::monostate testTailForLoop(int64_t n) {
   int64_t i = static_cast<int64_t>(0);
   while (true) {
-    if ((i) < (n)) {
-      i = (i) + (static_cast<int64_t>(1));
-      if ((i) == (static_cast<int64_t>(2))) {
+    if (lt_op<int64_t>(::modules::bapel_core::inherents::Ptr<int64_t>::mk(i),
+                       ::modules::bapel_core::inherents::Ptr<int64_t>::mk(n))) {
+      i = ::modules::bapel_core::traits::Numeric<int64_t>::add(
+          i, static_cast<int64_t>(1));
+      if (eq_op<int64_t>(::modules::bapel_core::inherents::Ptr<int64_t>::mk(i),
+                         ::modules::bapel_core::inherents::Ptr<int64_t>::mk(
+                             static_cast<int64_t>(2)))) {
         continue;
         ;
       };
-      if ((i) == (static_cast<int64_t>(5))) {
+      if (eq_op<int64_t>(::modules::bapel_core::inherents::Ptr<int64_t>::mk(i),
+                         ::modules::bapel_core::inherents::Ptr<int64_t>::mk(
+                             static_cast<int64_t>(5)))) {
         break;
         ;
       };
-      if ((i) == (static_cast<int64_t>(9))) {
+      if (eq_op<int64_t>(::modules::bapel_core::inherents::Ptr<int64_t>::mk(i),
+                         ::modules::bapel_core::inherents::Ptr<int64_t>::mk(
+                             static_cast<int64_t>(9)))) {
         return std::monostate();
         ;
       };
@@ -83,7 +102,9 @@ std::monostate testTailForLoop(int64_t n) {
 namespace modules::loops::internal {
 std::monostate testTailForEndingWithReturn(int64_t n) {
   while (true) {
-    if ((n) > (static_cast<int64_t>(0))) {
+    if (gt_op<int64_t>(::modules::bapel_core::inherents::Ptr<int64_t>::mk(n),
+                       ::modules::bapel_core::inherents::Ptr<int64_t>::mk(
+                           static_cast<int64_t>(0)))) {
       return std::monostate();
       ;
     } else {
@@ -98,7 +119,9 @@ std::monostate testTailForEndingWithReturn(int64_t n) {
 namespace modules::loops::internal {
 std::monostate testTailForEndingWithBreak(int64_t n) {
   while (true) {
-    if ((n) > (static_cast<int64_t>(0))) {
+    if (gt_op<int64_t>(::modules::bapel_core::inherents::Ptr<int64_t>::mk(n),
+                       ::modules::bapel_core::inherents::Ptr<int64_t>::mk(
+                           static_cast<int64_t>(0)))) {
       break;
       ;
     } else {
@@ -113,7 +136,9 @@ std::monostate testTailForEndingWithBreak(int64_t n) {
 namespace modules::loops::internal {
 std::monostate testTailForEndingWithContinue(int64_t n) {
   while (true) {
-    if ((n) > (static_cast<int64_t>(0))) {
+    if (gt_op<int64_t>(::modules::bapel_core::inherents::Ptr<int64_t>::mk(n),
+                       ::modules::bapel_core::inherents::Ptr<int64_t>::mk(
+                           static_cast<int64_t>(0)))) {
       continue;
       ;
     } else {
@@ -129,11 +154,13 @@ namespace modules::loops::internal {
 int64_t testInfiniteLoop(int64_t n) {
   int64_t i = static_cast<int64_t>(0);
   while (true) {
-    if ((i) >= (n)) {
+    if (ge_op<int64_t>(::modules::bapel_core::inherents::Ptr<int64_t>::mk(i),
+                       ::modules::bapel_core::inherents::Ptr<int64_t>::mk(n))) {
       break;
       ;
     };
-    i = (i) + (static_cast<int64_t>(1));
+    i = ::modules::bapel_core::traits::Numeric<int64_t>::add(
+        i, static_cast<int64_t>(1));
     std::monostate();
   };
   return i;
@@ -142,7 +169,9 @@ int64_t testInfiniteLoop(int64_t n) {
 }  // namespace modules::loops::internal
 namespace modules::loops::internal {
 ::modules::bapel_core::Result<bool, int64_t> checkStep(int64_t i) {
-  if ((i) < (static_cast<int64_t>(5))) {
+  if (lt_op<int64_t>(::modules::bapel_core::inherents::Ptr<int64_t>::mk(i),
+                     ::modules::bapel_core::inherents::Ptr<int64_t>::mk(
+                         static_cast<int64_t>(5)))) {
     return ::modules::bapel_core::inherents::Result<bool, int64_t>::ok(true);
   } else {
     return ::modules::bapel_core::inherents::Result<bool, int64_t>::ok(false);
@@ -173,7 +202,8 @@ namespace modules::loops::internal {
         };
       };
       if (__bpl_hoist0) {
-        i = (i) + (static_cast<int64_t>(1));
+        i = ::modules::bapel_core::traits::Numeric<int64_t>::add(
+            i, static_cast<int64_t>(1));
         std::monostate();
       } else {
         break;
@@ -194,7 +224,7 @@ int64_t testBreakInMatch(::modules::bapel_core::Optional<int64_t> opt) {
       if (__bpl_v1.index() == 1) {
         [[maybe_unused]] auto v = std::get<1>(__bpl_v1);
         {
-          sum = (sum) + (v);
+          sum = ::modules::bapel_core::traits::Numeric<int64_t>::add(sum, v);
           break;
           ;
         };

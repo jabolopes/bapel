@@ -32,10 +32,10 @@ int64_t testRegionCollections() {
           ::modules::bapel_collections::inherents::Vec<int64_t>::as_slice(
               ::modules::bapel_core::inherents::Ptr<
                   ::modules::bapel_collections::Vec<int64_t>>::mk(v));
-      int64_t sum =
-          (::modules::bapel_collections::inherents::Slice<int64_t>::get(
-              sl, static_cast<int64_t>(0))) +
-          (::modules::bapel_collections::inherents::Slice<int64_t>::get(
+      int64_t sum = ::modules::bapel_core::traits::Numeric<int64_t>::add(
+          ::modules::bapel_collections::inherents::Slice<int64_t>::get(
+              sl, static_cast<int64_t>(0)),
+          ::modules::bapel_collections::inherents::Slice<int64_t>::get(
               sl, static_cast<int64_t>(1)));
       ::modules::bapel_format::StringBuilder sb =
           ::modules::bapel_format::inherents::StringBuilder::mk(r);
@@ -82,7 +82,8 @@ int64_t testRegionCollections() {
           mv = static_cast<int64_t>(0);
         }
       };
-      return ((sum) + (slen)) + (mv);
+      return ::modules::bapel_core::traits::Numeric<int64_t>::add(
+          ::modules::bapel_core::traits::Numeric<int64_t>::add(sum, slen), mv);
     }
   };
 }

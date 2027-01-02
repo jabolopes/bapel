@@ -36,15 +36,20 @@ int64_t test_let_infer() {
                   ::modules::bapel_format::StringBuilder>::mk(sb));
       int64_t j = static_cast<int64_t>(0);
       while (true) {
-        if ((j) < (n)) {
-          j = (j) + (static_cast<int64_t>(1));
+        if (lt_op<int64_t>(
+                ::modules::bapel_core::inherents::Ptr<int64_t>::mk(j),
+                ::modules::bapel_core::inherents::Ptr<int64_t>::mk(n))) {
+          j = ::modules::bapel_core::traits::Numeric<int64_t>::add(
+              j, static_cast<int64_t>(1));
           std::monostate();
         } else {
           break;
           ;
         };
       };
-      return ((i) + (j)) + (::modules::bapel_core::inherents::String::size(s));
+      return ::modules::bapel_core::traits::Numeric<int64_t>::add(
+          ::modules::bapel_core::traits::Numeric<int64_t>::add(i, j),
+          ::modules::bapel_core::inherents::String::size(s));
     }
   };
 }

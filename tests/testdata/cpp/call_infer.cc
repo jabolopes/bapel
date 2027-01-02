@@ -81,19 +81,21 @@ int64_t test_collections() {
               ::modules::bapel_collections::inherents::Vec<int64_t>::empty(),
           .opt = ::modules::bapel_core::inherents::Optional<int64_t>::none()};
       (void)(h);
-      return ((::modules::bapel_collections::inherents::Vec<int64_t>::size(
+      return ::modules::bapel_core::traits::Numeric<int64_t>::add(
+          ::modules::bapel_core::traits::Numeric<int64_t>::add(
+              ::modules::bapel_collections::inherents::Vec<int64_t>::size(
                   ::modules::bapel_core::inherents::Ptr<
-                      ::modules::bapel_collections::Vec<int64_t>>::mk(v))) +
-              (::modules::bapel_collections::inherents::Map<
-                  ::modules::bapel_core::String, int64_t>::
-                   size(::modules::bapel_core::inherents::Ptr<
-                        ::modules::bapel_collections::Map<
-                            ::modules::bapel_core::String, int64_t>>::mk(m)))) +
-             (::modules::bapel_collections::inherents::
-                  Set<::modules::bapel_core::String>::size(
+                      ::modules::bapel_collections::Vec<int64_t>>::mk(v)),
+              ::modules::bapel_collections::inherents::
+                  Map<::modules::bapel_core::String, int64_t>::size(
                       ::modules::bapel_core::inherents::Ptr<
-                          ::modules::bapel_collections::Set<
-                              ::modules::bapel_core::String>>::mk(s)));
+                          ::modules::bapel_collections::Map<
+                              ::modules::bapel_core::String, int64_t>>::mk(m))),
+          ::modules::bapel_collections::inherents::
+              Set<::modules::bapel_core::String>::size(
+                  ::modules::bapel_core::inherents::Ptr<
+                      ::modules::bapel_collections::Set<
+                          ::modules::bapel_core::String>>::mk(s)));
     }
   };
 }

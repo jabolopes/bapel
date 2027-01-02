@@ -24,17 +24,28 @@ int64_t let_destructure() {
       ::modules::bapel_core::inherents::Ptr<int64_t>::mk(
           std::get<1>(__bpl_pat2));
   ::modules::bapel_core::inherents::Ptr<int64_t>::get(y) =
-      (::modules::bapel_core::inherents::Ptr<int64_t>::get(y)) +
-      (static_cast<int64_t>(1));
+      ::modules::bapel_core::traits::Numeric<int64_t>::add(
+          ::modules::bapel_core::inherents::Ptr<int64_t>::get(y),
+          static_cast<int64_t>(1));
   int64_t v = static_cast<int64_t>(5);
   ::modules::bapel_core::Ptr<int64_t> z =
       ::modules::bapel_core::inherents::Ptr<int64_t>::mk(v);
   ::modules::bapel_core::inherents::Ptr<int64_t>::get(z) =
-      (::modules::bapel_core::inherents::Ptr<int64_t>::get(z)) +
-      (static_cast<int64_t>(1));
-  return ((((((a) + (b)) + (c)) + (d)) + (x)) +
-          (::modules::bapel_core::inherents::Ptr<int64_t>::get(y))) +
-         (::modules::bapel_core::inherents::Ptr<int64_t>::get(z));
+      ::modules::bapel_core::traits::Numeric<int64_t>::add(
+          ::modules::bapel_core::inherents::Ptr<int64_t>::get(z),
+          static_cast<int64_t>(1));
+  return ::modules::bapel_core::traits::Numeric<int64_t>::add(
+      ::modules::bapel_core::traits::Numeric<int64_t>::add(
+          ::modules::bapel_core::traits::Numeric<int64_t>::add(
+              ::modules::bapel_core::traits::Numeric<int64_t>::add(
+                  ::modules::bapel_core::traits::Numeric<int64_t>::add(
+                      ::modules::bapel_core::traits::Numeric<int64_t>::add(a,
+                                                                           b),
+                      c),
+                  d),
+              x),
+          ::modules::bapel_core::inherents::Ptr<int64_t>::get(y)),
+      ::modules::bapel_core::inherents::Ptr<int64_t>::get(z));
 }
 
 }  // namespace modules::tuple_destructure
@@ -51,7 +62,7 @@ int64_t match_destructure(::modules::tuple_destructure::Pair p) {
                                 std::tuple<int64_t, int64_t>>::get(__bpl_pat0));
         int64_t b = std::get<1>(::modules::bapel_core::inherents::Ptr<
                                 std::tuple<int64_t, int64_t>>::get(__bpl_pat0));
-        return (a) + (b);
+        return ::modules::bapel_core::traits::Numeric<int64_t>::add(a, b);
       };
     } else {
       __builtin_unreachable();
@@ -94,7 +105,9 @@ int64_t for_destructure(::modules::bapel_core::Ptr<
             int64_t k = std::get<0>(__bpl_pat0);
             int64_t v = std::get<1>(__bpl_pat0);
             {
-              sum = ((sum) + (k)) + (v);
+              sum = ::modules::bapel_core::traits::Numeric<int64_t>::add(
+                  ::modules::bapel_core::traits::Numeric<int64_t>::add(sum, k),
+                  v);
               std::monostate();
             };
           };

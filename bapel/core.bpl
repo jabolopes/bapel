@@ -21,6 +21,11 @@ extern {
   decl eq_raw: forall ['a, 'b] ('a, 'b) -> bool
   decl lt_raw: forall ['a, 'b] ('a, 'b) -> bool
   decl gt_raw: forall ['a, 'b] ('a, 'b) -> bool
+  decl add_raw: forall ['a] ('a, 'a) -> 'a
+  decl sub_raw: forall ['a] ('a, 'a) -> 'a
+  decl mul_raw: forall ['a] ('a, 'a) -> 'a
+  decl div_raw: forall ['a] ('a, 'a) -> 'a
+  decl rem_raw: forall ['a] ('a, 'a) -> 'a
 
   pub type Ptr ['a]
   impl ['a] (Ptr 'a) {
@@ -209,29 +214,126 @@ impl ['r: Region, 's: Region] Ord (String 's) for (String 'r) {
   }
 }
 
-pub trait Numeric {}
+pub trait Numeric {
+  fn add(self: Self, other: Self) -> Self
+  fn sub(self: Self, other: Self) -> Self
+  fn mul(self: Self, other: Self) -> Self
+  fn div(self: Self, other: Self) -> Self
+}
 
-impl Numeric for i8 {}
-impl Numeric for i16 {}
-impl Numeric for i32 {}
-impl Numeric for i64 {}
-impl Numeric for u8 {}
-impl Numeric for u16 {}
-impl Numeric for u32 {}
-impl Numeric for u64 {}
-impl Numeric for f32 {}
-impl Numeric for f64 {}
+impl Numeric for i8 {
+  fn add(self: Self, other: Self) -> Self { add_raw [i8] (self, other) }
+  fn sub(self: Self, other: Self) -> Self { sub_raw [i8] (self, other) }
+  fn mul(self: Self, other: Self) -> Self { mul_raw [i8] (self, other) }
+  fn div(self: Self, other: Self) -> Self { div_raw [i8] (self, other) }
+}
+impl Numeric for i16 {
+  fn add(self: Self, other: Self) -> Self { add_raw [i16] (self, other) }
+  fn sub(self: Self, other: Self) -> Self { sub_raw [i16] (self, other) }
+  fn mul(self: Self, other: Self) -> Self { mul_raw [i16] (self, other) }
+  fn div(self: Self, other: Self) -> Self { div_raw [i16] (self, other) }
+}
+impl Numeric for i32 {
+  fn add(self: Self, other: Self) -> Self { add_raw [i32] (self, other) }
+  fn sub(self: Self, other: Self) -> Self { sub_raw [i32] (self, other) }
+  fn mul(self: Self, other: Self) -> Self { mul_raw [i32] (self, other) }
+  fn div(self: Self, other: Self) -> Self { div_raw [i32] (self, other) }
+}
+impl Numeric for i64 {
+  fn add(self: Self, other: Self) -> Self { add_raw [i64] (self, other) }
+  fn sub(self: Self, other: Self) -> Self { sub_raw [i64] (self, other) }
+  fn mul(self: Self, other: Self) -> Self { mul_raw [i64] (self, other) }
+  fn div(self: Self, other: Self) -> Self { div_raw [i64] (self, other) }
+}
+impl Numeric for u8 {
+  fn add(self: Self, other: Self) -> Self { add_raw [u8] (self, other) }
+  fn sub(self: Self, other: Self) -> Self { sub_raw [u8] (self, other) }
+  fn mul(self: Self, other: Self) -> Self { mul_raw [u8] (self, other) }
+  fn div(self: Self, other: Self) -> Self { div_raw [u8] (self, other) }
+}
+impl Numeric for u16 {
+  fn add(self: Self, other: Self) -> Self { add_raw [u16] (self, other) }
+  fn sub(self: Self, other: Self) -> Self { sub_raw [u16] (self, other) }
+  fn mul(self: Self, other: Self) -> Self { mul_raw [u16] (self, other) }
+  fn div(self: Self, other: Self) -> Self { div_raw [u16] (self, other) }
+}
+impl Numeric for u32 {
+  fn add(self: Self, other: Self) -> Self { add_raw [u32] (self, other) }
+  fn sub(self: Self, other: Self) -> Self { sub_raw [u32] (self, other) }
+  fn mul(self: Self, other: Self) -> Self { mul_raw [u32] (self, other) }
+  fn div(self: Self, other: Self) -> Self { div_raw [u32] (self, other) }
+}
+impl Numeric for u64 {
+  fn add(self: Self, other: Self) -> Self { add_raw [u64] (self, other) }
+  fn sub(self: Self, other: Self) -> Self { sub_raw [u64] (self, other) }
+  fn mul(self: Self, other: Self) -> Self { mul_raw [u64] (self, other) }
+  fn div(self: Self, other: Self) -> Self { div_raw [u64] (self, other) }
+}
+impl Numeric for f32 {
+  fn add(self: Self, other: Self) -> Self { add_raw [f32] (self, other) }
+  fn sub(self: Self, other: Self) -> Self { sub_raw [f32] (self, other) }
+  fn mul(self: Self, other: Self) -> Self { mul_raw [f32] (self, other) }
+  fn div(self: Self, other: Self) -> Self { div_raw [f32] (self, other) }
+}
+impl Numeric for f64 {
+  fn add(self: Self, other: Self) -> Self { add_raw [f64] (self, other) }
+  fn sub(self: Self, other: Self) -> Self { sub_raw [f64] (self, other) }
+  fn mul(self: Self, other: Self) -> Self { mul_raw [f64] (self, other) }
+  fn div(self: Self, other: Self) -> Self { div_raw [f64] (self, other) }
+}
 
-pub trait Integer {}
+pub trait Integer {
+  fn rem(self: Self, other: Self) -> Self
+}
 
-impl Integer for i8 {}
-impl Integer for i16 {}
-impl Integer for i32 {}
-impl Integer for i64 {}
-impl Integer for u8 {}
-impl Integer for u16 {}
-impl Integer for u32 {}
-impl Integer for u64 {}
+impl Integer for i8 {
+  fn rem(self: Self, other: Self) -> Self { rem_raw [i8] (self, other) }
+}
+impl Integer for i16 {
+  fn rem(self: Self, other: Self) -> Self { rem_raw [i16] (self, other) }
+}
+impl Integer for i32 {
+  fn rem(self: Self, other: Self) -> Self { rem_raw [i32] (self, other) }
+}
+impl Integer for i64 {
+  fn rem(self: Self, other: Self) -> Self { rem_raw [i64] (self, other) }
+}
+impl Integer for u8 {
+  fn rem(self: Self, other: Self) -> Self { rem_raw [u8] (self, other) }
+}
+impl Integer for u16 {
+  fn rem(self: Self, other: Self) -> Self { rem_raw [u16] (self, other) }
+}
+impl Integer for u32 {
+  fn rem(self: Self, other: Self) -> Self { rem_raw [u32] (self, other) }
+}
+impl Integer for u64 {
+  fn rem(self: Self, other: Self) -> Self { rem_raw [u64] (self, other) }
+}
+
+pub fn eq_op['a: Eq 'a](a: &'a, b: &'a) -> bool {
+  Eq.eq (a, b)
+}
+
+pub fn neq_op['a: Eq 'a](a: &'a, b: &'a) -> bool {
+  !(Eq.eq (a, b))
+}
+
+pub fn lt_op['a: Ord 'a](a: &'a, b: &'a) -> bool {
+  Ord.cmp (a, b) is less
+}
+
+pub fn le_op['a: Ord 'a](a: &'a, b: &'a) -> bool {
+  !(Ord.cmp (a, b) is greater)
+}
+
+pub fn gt_op['a: Ord 'a](a: &'a, b: &'a) -> bool {
+  Ord.cmp (a, b) is greater
+}
+
+pub fn ge_op['a: Ord 'a](a: &'a, b: &'a) -> bool {
+  !(Ord.cmp (a, b) is less)
+}
 
 pub trait Float {}
 

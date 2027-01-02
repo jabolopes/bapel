@@ -191,7 +191,8 @@ int64_t test_formatting() {
             ::modules::bapel_format::StringBuilder>::write_str(__bpl_w0,
                                                                " {ok} sum=");
         {
-          int64_t __bpl_v8 = (p.x) + (p.y);
+          int64_t __bpl_v8 =
+              ::modules::bapel_core::traits::Numeric<int64_t>::add(p.x, p.y);
           ::modules::bapel_format::traits::Formatter<int64_t>::template format<
               ::modules::bapel_format::StringBuilder>(
               ::modules::bapel_core::inherents::Ptr<int64_t>::mk(__bpl_v8),
