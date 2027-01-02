@@ -10,42 +10,42 @@ impls {
 
 importDecls {
   /* bapel.core:34 */ pub type Ptr :: ∗ -> ∗
-  /* bapel.core:53 */ pub type StringBuilder :: Region -> ∗
-  /* bapel.core:219-223 */ pub type Ordering = variant{less (), equal (), greater ()}
-  /* bapel.core:118-136 */ pub type ErrorCode = variant{ok (), cancelled (), unknown (), invalid_argument (), deadline_exceeded (), not_found (), already_exists (), permission_denied (), resource_exhausted (), failed_precondition (), aborted (), out_of_range (), unimplemented (), internal (), unavailable (), data_loss (), unauthenticated ()}
-  /* bapel.core:74-77 */ pub type Result :: ∗ -> ∗ -> ∗ = fun (t) (fun (e) (variant{ok 't, err 'e}))
-  /* bapel.core:64-67 */ pub type Optional :: ∗ -> ∗ = fun (a) (variant{none (), some 'a})
+  /* bapel.core:52 */ pub type StringBuilder :: Region -> ∗
+  /* bapel.core:230-234 */ pub type Ordering = variant{less (), equal (), greater ()}
+  /* bapel.core:117-135 */ pub type ErrorCode = variant{ok (), cancelled (), unknown (), invalid_argument (), deadline_exceeded (), not_found (), already_exists (), permission_denied (), resource_exhausted (), failed_precondition (), aborted (), out_of_range (), unimplemented (), internal (), unavailable (), data_loss (), unauthenticated ()}
+  /* bapel.core:73-76 */ pub type Result :: ∗ -> ∗ -> ∗ = fun (t) (fun (e) (variant{ok 't, err 'e}))
+  /* bapel.core:63-66 */ pub type Optional :: ∗ -> ∗ = fun (a) (variant{none (), some 'a})
   /* bapel.core:12 */ pub type String :: Region -> ∗ = fun (r) (struct{data: RegionPtr 'r i8, len: i64})
-  /* bapel.core:187-189 */ pub trait Eq ['rhs] {
+  /* bapel.core:186-188 */ pub trait Eq ['rhs] {
   fn eq(self: Ptr 'Self, other: Ptr 'rhs) -> bool
 }
-  /* bapel.core:162-164 */ pub trait Error {
+  /* bapel.core:161-163 */ pub trait Error {
   fn error_code(self: Ptr 'Self) -> ErrorCode
 }
-  /* bapel.core:281 */ pub trait Float {
+  /* bapel.core:320 */ pub trait Float {
 }
-  /* bapel.core:274 */ pub trait Integer {
+  /* bapel.core:309 */ pub trait Integer {
 }
-  /* bapel.core:179-181 */ pub trait Iterable ['iter] {
+  /* bapel.core:178-180 */ pub trait Iterable ['iter] {
   fn iter(self: Ptr 'Self) -> 'iter
 }
-  /* bapel.core:183-185 */ pub trait IterablePtr ['iter] {
+  /* bapel.core:182-184 */ pub trait IterablePtr ['iter] {
   fn iter_ptr(self: Ptr 'Self) -> 'iter
 }
-  /* bapel.core:175-177 */ pub trait Iterator ['item] {
+  /* bapel.core:174-176 */ pub trait Iterator ['item] {
   fn next(self: Ptr 'Self) -> Optional 'item
 }
-  /* bapel.core:265 */ pub trait Numeric {
+  /* bapel.core:296 */ pub trait Numeric {
 }
-  /* bapel.core:225-227 */ pub trait Ord ['rhs] {
+  /* bapel.core:236-238 */ pub trait Ord ['rhs] {
   fn cmp(self: Ptr 'Self, other: Ptr 'rhs) -> Ordering
 }
   /* bapel.core:13 */ pub abort: forall ['a] () -> 'a
-  /* bapel.core:290-292 */ pub bit_and: forall ['a: Integer] ('a, 'a) -> 'a
-  /* bapel.core:302-304 */ pub bit_not: forall ['a: Integer] 'a -> 'a
-  /* bapel.core:294-296 */ pub bit_or: forall ['a: Integer] ('a, 'a) -> 'a
-  /* bapel.core:298-300 */ pub bit_xor: forall ['a: Integer] ('a, 'a) -> 'a
-  /* bapel.core:286-288 */ pub cast: forall ['to: Numeric, 'from: Numeric] 'from -> 'to
+  /* bapel.core:329-331 */ pub bit_and: forall ['a: Integer] ('a, 'a) -> 'a
+  /* bapel.core:341-343 */ pub bit_not: forall ['a: Integer] 'a -> 'a
+  /* bapel.core:333-335 */ pub bit_or: forall ['a: Integer] ('a, 'a) -> 'a
+  /* bapel.core:337-339 */ pub bit_xor: forall ['a: Integer] ('a, 'a) -> 'a
+  /* bapel.core:325-327 */ pub cast: forall ['to: Numeric, 'from: Numeric] 'from -> 'to
   /* bapel.core:32 */ pub eprint: forall ['a] 'a -> ()
   /* bapel.core:16 */ pub i16_to_i32: i16 -> i32
   /* bapel.core:18 */ pub i16_to_i64: i16 -> i64
@@ -53,42 +53,54 @@ importDecls {
   /* bapel.core:20 */ pub i64_to_i32: i64 -> i32
   /* bapel.core:15 */ pub i8_to_i32: i8 -> i32
   /* bapel.core:17 */ pub i8_to_i64: i8 -> i64
-  /* bapel.core:69-72 */ pub parse_i64: String -> Optional i64
+  /* bapel.core:68-71 */ pub parse_i64: String -> Optional i64
   /* bapel.core:14 */ pub parse_i64_raw: String -> (bool, i64)
   /* bapel.core:31 */ pub print: forall ['a] 'a -> ()
-  /* bapel.core:306-308 */ pub shl: forall ['a: Integer] ('a, i64) -> 'a
-  /* bapel.core:310-312 */ pub shr: forall ['a: Integer] ('a, i64) -> 'a
-  /* bapel.core:212-214 */ pub impl ['r, 's] Eq (String 's) for String 'r {
+  /* bapel.core:345-347 */ pub shl: forall ['a: Integer] ('a, i64) -> 'a
+  /* bapel.core:349-351 */ pub shr: forall ['a: Integer] ('a, i64) -> 'a
+  /* bapel.core:223-225 */ pub impl ['r, 's] Eq (String 's) for String 'r {
   fn eq(self: Ptr (String 'r), other: Ptr (String 's)) -> bool
 }
-  /* bapel.core:215-217 */ pub impl Eq ErrorCode for ErrorCode {
+  /* bapel.core:226-228 */ pub impl Eq ErrorCode for ErrorCode {
   fn eq(self: Ptr ErrorCode, other: Ptr ErrorCode) -> bool
 }
-  /* bapel.core:191-193 */ pub impl Eq bool for bool {
+  /* bapel.core:190-192 */ pub impl Eq bool for bool {
   fn eq(self: Ptr bool, other: Ptr bool) -> bool
 }
-  /* bapel.core:206-208 */ pub impl Eq f32 for f32 {
+  /* bapel.core:217-219 */ pub impl Eq f32 for f32 {
   fn eq(self: Ptr f32, other: Ptr f32) -> bool
 }
-  /* bapel.core:209-211 */ pub impl Eq f64 for f64 {
+  /* bapel.core:220-222 */ pub impl Eq f64 for f64 {
   fn eq(self: Ptr f64, other: Ptr f64) -> bool
 }
-  /* bapel.core:197-199 */ pub impl Eq i16 for i16 {
+  /* bapel.core:196-198 */ pub impl Eq i16 for i16 {
   fn eq(self: Ptr i16, other: Ptr i16) -> bool
 }
-  /* bapel.core:200-202 */ pub impl Eq i32 for i32 {
+  /* bapel.core:199-201 */ pub impl Eq i32 for i32 {
   fn eq(self: Ptr i32, other: Ptr i32) -> bool
 }
-  /* bapel.core:203-205 */ pub impl Eq i64 for i64 {
+  /* bapel.core:202-204 */ pub impl Eq i64 for i64 {
   fn eq(self: Ptr i64, other: Ptr i64) -> bool
 }
-  /* bapel.core:194-196 */ pub impl Eq i8 for i8 {
+  /* bapel.core:193-195 */ pub impl Eq i8 for i8 {
   fn eq(self: Ptr i8, other: Ptr i8) -> bool
 }
-  /* bapel.core:166-173 */ pub impl ['t, 'e] Error for Result 't 'e {
+  /* bapel.core:208-210 */ pub impl Eq u16 for u16 {
+  fn eq(self: Ptr u16, other: Ptr u16) -> bool
+}
+  /* bapel.core:211-213 */ pub impl Eq u32 for u32 {
+  fn eq(self: Ptr u32, other: Ptr u32) -> bool
+}
+  /* bapel.core:214-216 */ pub impl Eq u64 for u64 {
+  fn eq(self: Ptr u64, other: Ptr u64) -> bool
+}
+  /* bapel.core:205-207 */ pub impl Eq u8 for u8 {
+  fn eq(self: Ptr u8, other: Ptr u8) -> bool
+}
+  /* bapel.core:165-172 */ pub impl ['t, 'e] Error for Result 't 'e {
   fn error_code(self: Ptr (Result 't 'e)) -> ErrorCode
 }
-  /* bapel.core:118-136 */ pub impl ErrorCode {
+  /* bapel.core:117-135 */ pub impl ErrorCode {
   fn to_i32(self: Ptr ErrorCode) -> i32
   fn ok() -> ErrorCode
   fn cancelled() -> ErrorCode
@@ -108,56 +120,84 @@ importDecls {
   fn data_loss() -> ErrorCode
   fn unauthenticated() -> ErrorCode
 }
-  /* bapel.core:283 */ pub impl Float for f32 {
+  /* bapel.core:322 */ pub impl Float for f32 {
 }
-  /* bapel.core:284 */ pub impl Float for f64 {
+  /* bapel.core:323 */ pub impl Float for f64 {
 }
-  /* bapel.core:277 */ pub impl Integer for i16 {
+  /* bapel.core:312 */ pub impl Integer for i16 {
 }
-  /* bapel.core:278 */ pub impl Integer for i32 {
+  /* bapel.core:313 */ pub impl Integer for i32 {
 }
-  /* bapel.core:279 */ pub impl Integer for i64 {
+  /* bapel.core:314 */ pub impl Integer for i64 {
 }
-  /* bapel.core:276 */ pub impl Integer for i8 {
+  /* bapel.core:311 */ pub impl Integer for i8 {
 }
-  /* bapel.core:271 */ pub impl Numeric for f32 {
+  /* bapel.core:316 */ pub impl Integer for u16 {
 }
-  /* bapel.core:272 */ pub impl Numeric for f64 {
+  /* bapel.core:317 */ pub impl Integer for u32 {
 }
-  /* bapel.core:268 */ pub impl Numeric for i16 {
+  /* bapel.core:318 */ pub impl Integer for u64 {
 }
-  /* bapel.core:269 */ pub impl Numeric for i32 {
+  /* bapel.core:315 */ pub impl Integer for u8 {
 }
-  /* bapel.core:270 */ pub impl Numeric for i64 {
+  /* bapel.core:306 */ pub impl Numeric for f32 {
 }
-  /* bapel.core:267 */ pub impl Numeric for i8 {
+  /* bapel.core:307 */ pub impl Numeric for f64 {
 }
-  /* bapel.core:64-67 */ pub impl ['a] Optional 'a {
+  /* bapel.core:299 */ pub impl Numeric for i16 {
+}
+  /* bapel.core:300 */ pub impl Numeric for i32 {
+}
+  /* bapel.core:301 */ pub impl Numeric for i64 {
+}
+  /* bapel.core:298 */ pub impl Numeric for i8 {
+}
+  /* bapel.core:303 */ pub impl Numeric for u16 {
+}
+  /* bapel.core:304 */ pub impl Numeric for u32 {
+}
+  /* bapel.core:305 */ pub impl Numeric for u64 {
+}
+  /* bapel.core:302 */ pub impl Numeric for u8 {
+}
+  /* bapel.core:63-66 */ pub impl ['a] Optional 'a {
   fn none() -> Optional 'a
   fn some(val: 'a) -> Optional 'a
 }
-  /* bapel.core:259-263 */ pub impl ['r, 's] Ord (String 's) for String 'r {
+  /* bapel.core:290-294 */ pub impl ['r, 's] Ord (String 's) for String 'r {
   fn cmp(self: Ptr (String 'r), other: Ptr (String 's)) -> Ordering
 }
-  /* bapel.core:249-253 */ pub impl Ord f32 for f32 {
+  /* bapel.core:280-284 */ pub impl Ord f32 for f32 {
   fn cmp(self: Ptr f32, other: Ptr f32) -> Ordering
 }
-  /* bapel.core:254-258 */ pub impl Ord f64 for f64 {
+  /* bapel.core:285-289 */ pub impl Ord f64 for f64 {
   fn cmp(self: Ptr f64, other: Ptr f64) -> Ordering
 }
-  /* bapel.core:234-238 */ pub impl Ord i16 for i16 {
+  /* bapel.core:245-249 */ pub impl Ord i16 for i16 {
   fn cmp(self: Ptr i16, other: Ptr i16) -> Ordering
 }
-  /* bapel.core:239-243 */ pub impl Ord i32 for i32 {
+  /* bapel.core:250-254 */ pub impl Ord i32 for i32 {
   fn cmp(self: Ptr i32, other: Ptr i32) -> Ordering
 }
-  /* bapel.core:244-248 */ pub impl Ord i64 for i64 {
+  /* bapel.core:255-259 */ pub impl Ord i64 for i64 {
   fn cmp(self: Ptr i64, other: Ptr i64) -> Ordering
 }
-  /* bapel.core:229-233 */ pub impl Ord i8 for i8 {
+  /* bapel.core:240-244 */ pub impl Ord i8 for i8 {
   fn cmp(self: Ptr i8, other: Ptr i8) -> Ordering
 }
-  /* bapel.core:219-223 */ pub impl Ordering {
+  /* bapel.core:265-269 */ pub impl Ord u16 for u16 {
+  fn cmp(self: Ptr u16, other: Ptr u16) -> Ordering
+}
+  /* bapel.core:270-274 */ pub impl Ord u32 for u32 {
+  fn cmp(self: Ptr u32, other: Ptr u32) -> Ordering
+}
+  /* bapel.core:275-279 */ pub impl Ord u64 for u64 {
+  fn cmp(self: Ptr u64, other: Ptr u64) -> Ordering
+}
+  /* bapel.core:260-264 */ pub impl Ord u8 for u8 {
+  fn cmp(self: Ptr u8, other: Ptr u8) -> Ordering
+}
+  /* bapel.core:230-234 */ pub impl Ordering {
   fn less() -> Ordering
   fn equal() -> Ordering
   fn greater() -> Ordering
@@ -167,7 +207,7 @@ importDecls {
   fn get(p: Ptr 'a) -> 'a
   fn set(p: Ptr 'a, a: 'a) -> ()
 }
-  /* bapel.core:74-77 */ pub impl ['t, 'e] Result 't 'e {
+  /* bapel.core:73-76 */ pub impl ['t, 'e] Result 't 'e {
   fn is_ok(self: Ptr (Result 't 'e)) -> bool
   fn is_err(self: Ptr (Result 't 'e)) -> bool
   fn unwrap_or(self: Ptr (Result 't 'e), default_val: 't) -> 't
@@ -177,7 +217,7 @@ importDecls {
   fn ok(val: 't) -> Result 't 'e
   fn err(val: 'e) -> Result 't 'e
 }
-  /* bapel.core:41-51 */ pub impl ['r] String 'r {
+  /* bapel.core:41-50 */ pub impl ['r] String 'r {
   fn clone_into ['dst](s: String 'r, dst: RegionHandle 'dst) -> String 'dst
   fn size(s: String 'r) -> i64
   fn empty(s: String 'r) -> bool
@@ -186,9 +226,8 @@ importDecls {
   fn find(s: String 'r, needle: String, pos: i64) -> i64
   fn starts_with(s: String 'r, pfx: String) -> bool
   fn ends_with(s: String 'r, suffix: String) -> bool
-  fn eq(a: String 'r, b: String) -> bool
 }
-  /* bapel.core:54-61 */ pub impl ['r] StringBuilder 'r {
+  /* bapel.core:53-60 */ pub impl ['r] StringBuilder 'r {
   fn mk(r: RegionHandle 'r) -> StringBuilder 'r
   fn append(sb: Ptr (StringBuilder 'r), s: String) -> bool
   fn append_char(sb: Ptr (StringBuilder 'r), c: i8) -> bool

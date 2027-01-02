@@ -15,7 +15,7 @@ fn same_named_ids(a: &Vec (NamedType IrType), b: &Vec (NamedType IrType)) -> boo
   for i in Range.mk (0, n) {
     let fa = a.get i;
     let fb = b.get i;
-    if !String.eq (fa.id, fb.id) { return false; }
+    if !fa.id.eq (&fb.id) { return false; }
   }
   true
 }

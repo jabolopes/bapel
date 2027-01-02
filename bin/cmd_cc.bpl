@@ -20,10 +20,10 @@ scope ['r: Region] {
     let i: i64 = 0;
     for i < n {
       let arg = subArgs.get i;
-      if String.eq (arg, "--dep-map") && i + 1 < n {
+      if arg == "--dep-map" && i + 1 < n {
         i <- i + 1;
         depMapFile <- subArgs.get i;
-      } else if String.eq (arg, "-o") && i + 1 < n {
+      } else if arg == "-o" && i + 1 < n {
         i <- i + 1;
         outputBase <- subArgs.get i;
       } else if !(arg.starts_with "-") {

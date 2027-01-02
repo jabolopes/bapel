@@ -16,13 +16,13 @@ imports {
 fn shouldSkipDir(name: String) -> bool {
   name.starts_with "."
     || name.starts_with "bazel-"
-    || String.eq (name, "out")
+    || name == "out"
 }
 
 fn astHasPubMain(sf: &AstSourceFile) -> bool {
   for s in sf.body {
     if s is ast_fn_source f {
-      if f.export_flag && String.eq (f.id, "main") {
+      if f.export_flag && f.id == "main" {
         return true;
       }
     }
@@ -39,7 +39,7 @@ scope ['r: Region] {
   ) -> () {
     let entries = list_dir (reg, dir);
     for name in entries {
-      let full = if String.eq (dir, ".") {
+      let full = if dir == "." {
         name.clone_into reg
       } else {
         join (reg, dir, name)
@@ -85,10 +85,10 @@ scope ['r: Region] {
     let i: i64 = 2;
     for i < n {
       let a = args.get i;
-      if String.eq (a, "--exclude") && i + 1 < n {
+      if a == "--exclude" && i + 1 < n {
         i <- i + 1;
         excludes.push (args.get i);
-      } else if String.eq (a, "--test-data") && i + 1 < n {
+      } else if a == "--test-data" && i + 1 < n {
         i <- i + 1;
         testDataGlobs.push (args.get i);
       } else if !(a.starts_with "-") {
@@ -256,7 +256,7 @@ scope ['r: Region] {
       return rc;
     }
 
-    let outFile = if String.eq (rootDir, ".") {
+    let outFile = if rootDir == "." {
       "BUILD.bazel".clone_into reg
     } else {
       join (reg, rootDir, "BUILD.bazel")

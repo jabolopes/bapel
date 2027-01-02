@@ -9,7 +9,7 @@ imports {
 
 fn vec_contains_str(v: &Vec String, target: &String) -> bool {
   for s in *v {
-    if String.eq (s, *target) {
+    if s.eq target {
       return true;
     }
   }

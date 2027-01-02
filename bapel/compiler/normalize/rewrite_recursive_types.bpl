@@ -30,7 +30,7 @@ fn rewrite_type_self_rec(
 ) -> Result (IrType 'm) (String 'm) {
   match typ.data {
     name_t n => {
-      if String.eq (n.name, *alias_id) {
+      if n.name.eq alias_id {
         if params.size () == 0 {
           let v = IrType.new_var (*self_var);
           v.pos <- typ.pos;
@@ -42,7 +42,7 @@ fn rewrite_type_self_rec(
     },
     app_t a => {
       let head = typ.app_fun ();
-      if head.data is name_t n && String.eq (n.name, *alias_id) {
+      if head.data is name_t n && n.name.eq alias_id {
         let args = typ.app_args mod_reg;
         let pn = params.size ();
         let an = args.size ();

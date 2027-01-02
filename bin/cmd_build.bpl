@@ -14,7 +14,7 @@ fn isLinkFlag(flag: String) -> bool {
 
 fn vecContains(v: &Vec String, s: String) -> bool {
   for item in v {
-    if String.eq (item, s) {
+    if item.eq (&s) {
       return true;
     }
   }

@@ -19,14 +19,14 @@ fn is_anon_struct_type(t: &IrType) -> bool {
 
 fn has_method_name(methods: &Vec IrFunction, name: &String) -> bool {
   for m in methods {
-    if String.eq (m.id, *name) { return true; }
+    if m.id.eq name { return true; }
   }
   false
 }
 
 fn has_sig_name(methods: &Vec IrSignature, name: &String) -> bool {
   for m in methods {
-    if String.eq (m.id, *name) { return true; }
+    if m.id.eq name { return true; }
   }
   false
 }

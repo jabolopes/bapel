@@ -36,7 +36,7 @@ fn is_unit_else_block(e: &AstExpr) -> bool {
 
 fn scope_contains(scope_vec: &Vec String, name: String) -> bool {
   for s in *scope_vec {
-    if String.eq (s, name) {
+    if s.eq (&name) {
       return true;
     }
   }

@@ -47,7 +47,6 @@ extern {
     fn find(s: String 'r, needle: String, pos: i64) -> i64
     fn starts_with(s: String 'r, pfx: String) -> bool
     fn ends_with(s: String 'r, suffix: String) -> bool
-    fn eq(a: String 'r, b: String) -> bool
   }
 
   pub type StringBuilder ['r: Region]
@@ -203,6 +202,18 @@ impl Eq i32 for i32 {
 impl Eq i64 for i64 {
   fn eq(self: &Self, other: &i64) -> bool { eq_raw [i64, i64] (*self, *other) }
 }
+impl Eq u8 for u8 {
+  fn eq(self: &Self, other: &u8) -> bool { eq_raw [u8, u8] (*self, *other) }
+}
+impl Eq u16 for u16 {
+  fn eq(self: &Self, other: &u16) -> bool { eq_raw [u16, u16] (*self, *other) }
+}
+impl Eq u32 for u32 {
+  fn eq(self: &Self, other: &u32) -> bool { eq_raw [u32, u32] (*self, *other) }
+}
+impl Eq u64 for u64 {
+  fn eq(self: &Self, other: &u64) -> bool { eq_raw [u64, u64] (*self, *other) }
+}
 impl Eq f32 for f32 {
   fn eq(self: &Self, other: &f32) -> bool { eq_raw [f32, f32] (*self, *other) }
 }
@@ -246,6 +257,26 @@ impl Ord i64 for i64 {
     if lt_raw [i64, i64] (*self, *other) { Ordering.less () } else if gt_raw [i64, i64] (*self, *other) { Ordering.greater () } else { Ordering.equal () }
   }
 }
+impl Ord u8 for u8 {
+  fn cmp(self: &Self, other: &u8) -> Ordering {
+    if lt_raw [u8, u8] (*self, *other) { Ordering.less () } else if gt_raw [u8, u8] (*self, *other) { Ordering.greater () } else { Ordering.equal () }
+  }
+}
+impl Ord u16 for u16 {
+  fn cmp(self: &Self, other: &u16) -> Ordering {
+    if lt_raw [u16, u16] (*self, *other) { Ordering.less () } else if gt_raw [u16, u16] (*self, *other) { Ordering.greater () } else { Ordering.equal () }
+  }
+}
+impl Ord u32 for u32 {
+  fn cmp(self: &Self, other: &u32) -> Ordering {
+    if lt_raw [u32, u32] (*self, *other) { Ordering.less () } else if gt_raw [u32, u32] (*self, *other) { Ordering.greater () } else { Ordering.equal () }
+  }
+}
+impl Ord u64 for u64 {
+  fn cmp(self: &Self, other: &u64) -> Ordering {
+    if lt_raw [u64, u64] (*self, *other) { Ordering.less () } else if gt_raw [u64, u64] (*self, *other) { Ordering.greater () } else { Ordering.equal () }
+  }
+}
 impl Ord f32 for f32 {
   fn cmp(self: &Self, other: &f32) -> Ordering {
     if lt_raw [f32, f32] (*self, *other) { Ordering.less () } else if gt_raw [f32, f32] (*self, *other) { Ordering.greater () } else { Ordering.equal () }
@@ -268,6 +299,10 @@ impl Numeric for i8 {}
 impl Numeric for i16 {}
 impl Numeric for i32 {}
 impl Numeric for i64 {}
+impl Numeric for u8 {}
+impl Numeric for u16 {}
+impl Numeric for u32 {}
+impl Numeric for u64 {}
 impl Numeric for f32 {}
 impl Numeric for f64 {}
 
@@ -277,6 +312,10 @@ impl Integer for i8 {}
 impl Integer for i16 {}
 impl Integer for i32 {}
 impl Integer for i64 {}
+impl Integer for u8 {}
+impl Integer for u16 {}
+impl Integer for u32 {}
+impl Integer for u64 {}
 
 pub trait Float {}
 
